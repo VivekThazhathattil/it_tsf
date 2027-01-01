@@ -177,11 +177,11 @@ paper 71 | On the impact of swirl on the growth of coherent structures | Oberlei
 paper 72 | Three-dimensional coherent structures in a swirling jet undergoing vortex breakdown: stability analysis and empirical mode construction | Oberleithner, K. et al. (2011) | ch43: read in full from PDF on 2027-01-02, 32 pages, 29 questions, 15 figures
 paper 73 | Global linear stability analysis of weakly non-parallel shear flows | Monkewitz, P.A., Huerre, P. & Chomaz, J.-M. (1993) | ch43: read in full from PDF on 2027-01-02, 19 pages (journal p. 9 missing from PDF), 24 questions, 1 figure
 paper 74 | Nonlinear self-sustained structures and fronts in spatially developing wake flows | Pier, B. & Huerre, P. (2001) | ch43: read in full from PDF on 2027-01-02, 30 pages, 34 questions, 18 figures
-paper 75 | Bifurcation to fully nonlinear synchronized structures in slowly varying media | Pier, B., Huerre, P. & Chomaz, J.-M. (2001) | ch43: no paper text or abstract accessed (no web lookup); written from memory
-paper 76 | Local and global instabilities in the wake of a sphere | Pier, B. (2008) | ch43: no paper text or abstract accessed (no web lookup); written from memory
-paper 77 | Fully nonlinear dynamics of parallel wakes | Chomaz, J.-M. (2003) | ch43: no paper text or abstract accessed (no web lookup); written from memory
+paper 75 | Bifurcation to fully nonlinear synchronized structures in slowly varying media | Pier, B., Huerre, P. & Chomaz, J.-M. (2001) | ch43: read in full from PDF on 2027-01-02, 48 pages, 35 questions, 14 figures
+paper 76 | Local and global instabilities in the wake of a sphere | Pier, B. (2008) | ch43: read in full from PDF on 2027-01-02, 23 pages, 28 questions, 12 figures
+paper 77 | Fully nonlinear dynamics of parallel wakes | Chomaz, J.-M. (2003) | ch43: read in full from PDF on 2027-01-02, 19 pages (JFM 495, 57-75), 22 questions, 9 figures
 paper 78 | Front propagation into unstable states | van Saarloos, W. (2003) | ch43: no paper text or abstract accessed (no web lookup); written from memory
-paper 79 | A note on the relation between temporally-increasing and spatially-increasing disturbances in hydrodynamic stability | Gaster, M. (1962) | ch43: no paper text or abstract accessed (no web lookup); written from memory
+paper 79 | A note on the relation between temporally-increasing and spatially-increasing disturbances in hydrodynamic stability | Gaster, M. (1962) | ch43: read in full from PDF on 2027-01-02, 3 pages, 11 questions, 0 figures (paper has none)
 paper 80 | Large-scale structures in a forced turbulent mixing layer | Gaster, M., Kit, E. & Wygnanski, I. (1985) | ch43: no paper text or abstract accessed (no web lookup); written from memory
 paper 81 | Stability of slowly diverging jet flow | Crighton, D.G. & Gaster, M. (1976) | ch43: no paper text or abstract accessed (no web lookup); written from memory
 paper 82 | Linear and nonlinear stability of the Blasius boundary layer | Bertolotti, F.P., Herbert, T. & Spalart, P.R. (1992) | ch43: no paper text or abstract accessed (no web lookup); written from memory
