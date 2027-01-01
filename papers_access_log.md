@@ -222,16 +222,16 @@ paper 17 | ch44 topic 3 | Partial mutual information for coupling analysis of mu
 paper 18 | ch44 topic 3 | Escaping the curse of dimensionality in estimating multivariate transfer entropy. Runge, J. et al. (2012) | read in full from PDF on 2027-01-01, 5 pages (PRL 108, 258701; Supplemental Material not in the PDF and not read), 18 questions, 4 figures cropped
 paper 19 | ch44 topic 3 | Causal network reconstruction from time series: from theoretical assumptions to practical estimation. Runge, J. (2018) | read in full from PDF on 2027-01-01, 21 pages, 32 questions, 8 figures
 paper 20 | ch44 topic 3 | Inferring causation from time series in Earth system sciences. Runge, J. et al. (2019) | read in full from PDF on 2027-01-01, 13 pages, 28 questions, 5 figures
-paper 21 | ch44 topic 3 | Detecting and quantifying causal associations in large nonlinear time series datasets. Runge, J. et al. (2019) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 22 | ch44 topic 3 | Detecting causality in complex ecosystems. Sugihara, G. et al. (2012) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 23 | ch44 topic 3 | Detecting strange attractors in turbulence. Takens, F. (1981) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 24 | ch44 topic 3 | Information transport in spatiotemporal systems. Vastano, J.A. & Swinney, H.L. (1988) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 25 | ch44 topic 3 | Determining Lyapunov exponents from a time series. Wolf, A. et al. (1985) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 26 | ch44 topic 3 | Characterization of strange attractors. Grassberger, P. & Procaccia, I. (1983) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 27 | ch44 topic 3 | Estimation of the Kolmogorov entropy from a chaotic signal. Grassberger, P. & Procaccia, I. (1983) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 28 | ch44 topic 3 | Ergodic theory of chaos and strange attractors. Eckmann, J.-P. & Ruelle, D. (1985) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 29 | ch44 topic 3 | On the nature of turbulence. Ruelle, D. & Takens, F. (1971) | full text and abstract not accessed; questions written from memory (marked in answers)
-paper 30 | ch44 topic 3 | Deterministic nonperiodic flow. Lorenz, E.N. (1963) | full text and abstract not accessed; questions written from memory (marked in answers)
+paper 21 | ch44 topic 3 | Detecting and quantifying causal associations in large nonlinear time series datasets. Runge, J. et al. (2019) | read in full from PDF on 2027-01-01, 16 pages (supplement not in PDF), 22 questions, 6 figures
+paper 22 | ch44 topic 3 | Detecting causality in complex ecosystems. Sugihara, G. et al. (2012) | read in full from PDF on 2027-01-01, 6 pages (5 article pages; supplement not in PDF), 16 questions, 6 figures
+paper 23 | ch44 topic 3 | Detecting strange attractors in turbulence. Takens, F. (1981) | read in full from PDF on 2027-01-01, 16 pages, 27 questions, 1 figure
+paper 24 | ch44 topic 3 | Information transport in spatiotemporal systems. Vastano, J.A. & Swinney, H.L. (1988) | read in full from PDF on 2027-01-01, 4 pages, 16 questions, 4 figures
+paper 25 | ch44 topic 3 | Determining Lyapunov exponents from a time series. Wolf, A. et al. (1985) | read in full from PDF on 2027-01-01, 34 pages, 32 questions, 11 figures
+paper 26 | ch44 topic 3 | Characterization of strange attractors. Grassberger, P. & Procaccia, I. (1983) | read in full from PDF on 2027-01-01, 4 pages, 14 questions, 1 figure
+paper 27 | ch44 topic 3 | Estimation of the Kolmogorov entropy from a chaotic signal. Grassberger, P. & Procaccia, I. (1983) | read in full from PDF on 2027-01-01, 3 pages, 14 questions, 4 figures
+paper 28 | ch44 topic 3 | Ergodic theory of chaos and strange attractors. Eckmann, J.-P. & Ruelle, D. (1985) | read in full from PDF on 2027-01-01 (scanned, read as images), 40 pages, 49 questions, 14 figures
+paper 29 | ch44 topic 3 | On the nature of turbulence. Ruelle, D. & Takens, F. (1971) | read in full from PDF on 2027-01-01, 26 pages (scan, formulas read from page images), 28 questions, 6 figures
+paper 30 | ch44 topic 3 | Deterministic nonperiodic flow. Lorenz, E.N. (1963) | read in full from PDF on 2027-01-01, 12 pages (scan, read from page images), 26 questions, 5 figures
 paper 31 | ch44 topic 3 | The predictability of a flow which possesses many scales of motion. Lorenz, E.N. (1969) | full text and abstract not accessed; questions written from memory (marked in answers)
 paper 32 | ch44 topic 3 | Predictability of turbulent flows. Leith, C.E. & Kraichnan, R.H. (1972) | full text and abstract not accessed; questions written from memory (marked in answers)
 paper 33 | ch44 topic 3 | Growth of noninfinitesimal perturbations in turbulence. Aurell, E. et al. (1996) | full text and abstract not accessed; questions written from memory (marked in answers)
