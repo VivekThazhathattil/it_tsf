@@ -1,0 +1,57 @@
+%%CH 06
+\begin{qa}[notebook Q1211]{Differential entropy of a continuous random variable $X$ with density $f_X$ is $h(X)=-\int f_X\ln f_X\,\dd x$ (in nats). Give examples where a simple nonlinear map $Y=g(X)$ changes $h$ substantially, for instance $Y=\ee^{aX}$, $Y=X^2$ and $Y=\tanh X$ with $X$ Gaussian, and explain the mathematical reason.}\label{ch06:cp-q1211}
+\textbf{Rule.} If $g$ is smooth and strictly monotone, $f_Y(y)=f_X(x)/|g'(x)|$ at $y=g(x)$, so
+\[h(Y)=-\E\ln f_Y(Y)=h(X)+\E\ln|g'(X)|.\]
+The change is the average logarithm of the local stretching: $|g'|>1$ spreads probability thinner (entropy up), $|g'|<1$ squeezes it (entropy down).
+
+\textbf{Exponential.} Let $X\sim\mathcal N(0,\sigma^2)$ and $Y=\ee^{aX}$ with $a>0$. Then $\ln|g'|=\ln a+aX$ and $\E X=0$, so $h(Y)=h(X)+\ln a$. For $\sigma=1$, $a=5$ the entropy rises from $1.419$ to $3.028$ nats, although the shape (a lognormal, supported on $y>0$) is very different; with $a=1$ the entropy is unchanged because the stretch factors $\ee^{X}$ and $\ee^{-X}$ average out in the logarithm. The amplification $a$ alone can shift $h$ by any amount.
+
+\textbf{Square.} $Y=X^2$ with $X\sim\mathcal N(0,1)$ is two-to-one, so the two preimages $\pm\sqrt y$ add up: $f_Y(y)=2f_X(\sqrt y)/(2\sqrt y)=\ee^{-y/2}/\sqrt{2\pi y}$, the chi-square density with one degree of freedom, which diverges like $y^{-1/2}$ at $0$ where $g'=2x$ vanishes. The folding gives $h(Y)=h(X)+\E\ln|g'|-\ln 2=h(X)+\E\ln|X|$, the $-\ln2$ being the lost sign bit. Numerically $\E\ln|X|=-0.635$ and $h(Y)=0.784$ nats against $h(X)=1.419$.
+
+\textbf{Hyperbolic tangent.} $Y=\tanh X$ has $g'=\mathrm{sech}^2X\le1$, so $h(Y)\le h(X)$: an unbounded range is squeezed into $(-1,1)$ and the tails saturate. For $X\sim\mathcal N(0,\sigma^2)$ I computed $\E\ln\mathrm{sech}^2X=-0.226,-0.749,-3.613$ for $\sigma=0.5,1,3$, so $h(Y)=0.500,\,0.670,\,-1.096$ nats (direct numerical integration of $-\int f_Y\ln f_Y$ agrees); for large $\sigma$ the entropy even becomes negative.
+
+\textbf{Remember.} $h$ is the log of the volume occupied by the probability, measured in the chosen coordinates, so any non-isometric map moves it; folding maps ($g'=0$, several preimages) additionally destroy information.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook Q1213]{Differential entropy $h(X)=-\int f\ln f\,\dd x$ is not invariant under a change of variables $Y=g(X)$: $h(Y)=h(X)+\E\ln|\det J_g(X)|$ with $J_g$ the Jacobian matrix of $g$. What does this imply for entropy in statistical mechanics, for Bayesian inference (priors, posterior uncertainty) and for machine learning with continuous variables (normalizing flows, variational inference, entropy-based objectives)?}\label{ch06:cp-q1213}
+\textbf{Common cause.} A density is a density with respect to a measure (here Lebesgue measure in the chosen coordinates), and $h$ contains $\ln f$, so it depends on that measure. Only quantities built from ratios of densities, such as relative entropy $D(f\|g)$ and mutual information, are free of the Jacobian.
+
+\textbf{Statistical mechanics.} The Gibbs entropy $S=-k_B\int\rho\ln\rho\,\dd q\,\dd p$ is meaningful because the phase-space measure $\dd q\,\dd p$ is physically distinguished: canonical transformations have $|\det J|=1$ (Liouville), so $S$ is unchanged by Hamiltonian evolution and by canonical changes of variables. Arbitrary rescalings of $q$ or $p$ shift $S$ by an additive constant, which is why classical entropy is defined only up to a constant (fixed by dividing the phase-space volume by $h_{\rm Planck}^{N}$, the quantum cell size).
+
+\textbf{Bayesian inference.} "Uniform in $\theta$" is not "uniform in $\phi=\ln\theta$": $p_\phi(\phi)=p_\theta(\ee^\phi)\ee^\phi$ is proportional to $\ee^\phi$ and not constant. Hence the posterior entropy $h(\theta|D)$ and any "maximum-entropy flat prior" depend on the parametrisation. The remedy is the Jeffreys prior $p_J(\theta)\propto\sqrt{\det I(\theta)}$ with $I$ the Fisher information matrix, which transforms exactly like a density under reparametrisation, so the prior it defines is the same whatever coordinates are used.
+
+\textbf{Machine learning.} Normalizing flows $z=g(x)$ train with $\ln p_X(x)=\ln p_Z(g(x))+\ln|\det J_g(x)|$: the Jacobian term is the entropy correction above, which is why flows are built with cheap triangular Jacobians. In variational autoencoders the ELBO contains $D(q(z|x)\|p(z))$, which is reparametrisation invariant, rather than a bare entropy; maximising $h$ alone is meaningless, since $h(aX)=h(X)+\ln|a|$ can be made arbitrarily large by rescaling. Reliable objectives therefore use $D$, mutual information or likelihood ratios. Natural-gradient descent, $\Delta\theta\propto I(\theta)^{-1}\nabla_\theta L$, similarly makes the update independent of how the parameters are labelled.
+
+\textbf{Remember.} Quote a differential entropy only together with its coordinates and reference measure, or use a relative quantity.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook Q1214]{How does the transformation law $h(Y)=h(X)+\E\ln|\det J_g(X)|$ of differential entropy under $Y=g(X)$ follow from the change-of-variables formula of probability theory, and how does it express the geometric fact that a density is defined relative to a volume form?}\label{ch20:cp-q1214}
+\textbf{Probability.} Let $X\in\mathbb R^n$ have density $f_X$ and $g$ be a smooth bijection with Jacobian matrix $J_g=\partial g/\partial x$. Probability mass is conserved: $f_Y(y)\,\dd y=f_X(x)\,\dd x$ with $\dd y=|\det J_g(x)|\,\dd x$, so $f_Y(g(x))=f_X(x)/|\det J_g(x)|$.
+
+\textbf{Entropy.} Compute the expectation in the $x$ variable, where $Y=g(X)$:
+\[h(Y)=-\int f_X(x)\ln\frac{f_X(x)}{|\det J_g(x)|}\dd x=h(X)+\E\ln|\det J_g(X)|,\]
+provided the integrals exist. If $|\det J_g|>1$ volumes are expanded, the density becomes smaller and $h$ grows; if $<1$ it falls.
+
+\textbf{Geometry.} The Euclidean volume form $\omega=\dd x_1\wedge\dots\wedge\dd x_n$ is pulled back by $g$ to $\det J_g\,\omega$, so $\ln|\det J_g|$ is the logarithmic volume distortion. A density is the coefficient $f$ in the measure $f\omega$: it is not a scalar function but a quantity that changes with the volume form. On a manifold with metric $G$ the natural volume is $\sqrt{\det G}\,\dd x$, and the coordinate-free entropy is the relative entropy with respect to it, $-D(f\,\omega\,\|\,\mathrm{vol})$; Euclidean $h$ is this quantity only in Cartesian coordinates.
+
+\textbf{Consequences.} The log-ratio of two densities, hence relative entropy $D(f\|g)$ and mutual information, has the same factor $|\det J|$ in numerator and denominator, which cancels: they are invariants of the pair of measures. For volume-preserving maps, $|\det J|=1$ (for example Hamiltonian flows, Liouville's theorem) and $h$ is conserved too.
+
+\textbf{Remember.} $h$ is a coordinate-dependent geometric quantity (a log-volume), not a purely probabilistic one.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook Q1218]{The additive white Gaussian noise (AWGN) channel model is $Y(t)=X(t)+Z(t)$, or $Y_i=X_i+Z_i$ in discrete time. What do the assumptions of additivity, whiteness, Gaussianity and stationarity of the noise mean, and when do they fail in practice?}\label{ch06:cp-q1218}
+\textbf{Additivity.} The noise is added to the signal and independent of it: $Y=X+Z$ with $Z$ independent of $X$. It holds when receiver thermal noise dominates. It fails with multiplicative fading $Y=HX+Z$ ($H$ random gain), nonlinear amplifiers and clipping, signal-dependent noise (photon shot noise) and interference from other users.
+
+\textbf{Whiteness.} The noise samples are uncorrelated, $\E[Z_iZ_j]=0$ for $i\ne j$, i.e.\ a flat power spectral density $N_0/2$ over the band; the capacity per real use is then the same in every dimension. It fails for coloured noise from filtering, oscillator phase noise, narrow-band interferers and multipath. The remedy is a water-filling allocation across frequency (or a whitening filter).
+
+\textbf{Gaussianity.} $Z_i\sim\mathcal N(0,\sigma^2)$, justified by the central limit theorem for a sum of many small independent disturbances (thermal agitation). It fails for impulsive, burst, atmospheric or man-made noise (heavy tails), quantisation noise (bounded, uniform) and interference from a few transmitters. It is the safe assumption in one sense: for a fixed noise variance, Gaussian noise gives the smallest capacity, so $\frac12\log(1+P/\sigma^2)$ is a guaranteed lower bound.
+
+\textbf{Stationarity.} The statistics ($\E Z_i=0$, $\mathrm{Var}\,Z_i=\sigma^2$) do not change with time. It fails if interference switches on and off, if mobility changes the fading, or if temperature drifts; the channel is then time-varying and one needs adaptive coding, ergodic or outage capacity.
+
+\textbf{Hidden extra assumptions.} Known bandwidth and power constraint, perfect synchronisation and channel knowledge, and infinitely long codes. Real links have timing and phase offsets, estimation errors and finite blocklength.
+
+\textbf{Remember.} AWGN is the tractable benchmark $C=B\log_2(1+S/N)$ against which the losses due to fading, interference and non-ideal coding are measured.
+\end{qa}

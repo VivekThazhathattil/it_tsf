@@ -1,0 +1,521 @@
+%%CH 35
+\begin{qa}[interview; GT3\#1]{In a graph (nodes joined by edges), what is the difference between a walk, a trail, a path, a closed walk, a circuit and a cycle, why does every walk between two nodes contain a path, and how many of each kind of object exist in the pipe network with six junctions $0,\dots,5$ and eight pipes (edges) $01,02,12,13,24,34,35,45$?}\label{ch35:gt-3-1}
+\textbf{Intuition.} Imagine a fluid particle (or an inspector) travelling along pipes from junction to junction. The words differ in what the traveller is forbidden to repeat. The more you forbid, the fewer objects there are.
+
+\textbf{Definitions.} A \emph{walk} is a sequence of nodes $v_0,v_1,\dots,v_k$ with $v_{i-1}v_i$ an edge for every $i$; $k$ is its length and nothing may be repeated. A \emph{trail} is a walk that never repeats an \emph{edge}. A \emph{path} is a walk that never repeats a \emph{node} (so it is automatically a trail). A walk is \emph{closed} if $v_k=v_0$. A closed trail is a \emph{circuit}. A closed walk with $k\ge3$ whose only repeated node is $v_0=v_k$ is a \emph{cycle} (simple cycle); a path is also called a simple path. Chain of inclusions: paths $\subset$ trails $\subset$ walks, and cycles $\subset$ circuits $\subset$ closed walks. (Some books use ``path'' for what is called walk here: always check the convention.)
+
+\textbf{Small example.} Take a triangle $a,b,c$ with a pendant node $d$ attached to $c$. The sequence $d,c,a,b,c,d$ is a closed walk but not a trail (edge $dc$ is used twice). The sequence $c,a,b,c,d$ is a trail (all four edges distinct) but not a path (node $c$ repeats). $a,b,c,a$ is a circuit and also a cycle; $a,b,c$ is a path.
+
+\textbf{Every walk contains a path.} Take a walk from $u$ to $v$. If a node appears twice, delete the stretch between the two visits. Each deletion shortens the walk and it still joins $u$ to $v$, so after finitely many deletions no node repeats: a path remains. In particular a shortest walk is a path, which is why $u$ and $v$ are connected iff some walk joins them. The analogous statement for closed walks is \emph{false}: $u,v,u$ is a closed walk of length $2$ without any cycle inside (a closed \emph{trail} does contain a cycle).
+
+\textbf{Counting in the six-junction network.} With the adjacency matrix $A$, the entry $(A^k)_{05}$ counts walks of length $k$ from $0$ to $5$: $(A^3)_{05}=2$ and $(A^4)_{05}=4$. Enumerating simple paths from $0$ to $5$ gives $8$ in total: $2$ of length $3$ (such as $0,1,3,5$ and $0,2,4,5$), $4$ of length $4$ and $2$ of length $5$. The network has $6$ simple cycles, of lengths $3,3,4,5,5,6$, and $\mathrm{tr}(A^3)=12$ closed walks of length $3$, which is $6\times2$ triangles ($012$ and $345$): each triangle gives $3$ starting points times $2$ directions. All counts were checked by enumeration.
+
+\textbf{What to remember.} Forbid repeated edges: trail; forbid repeated nodes: path. A closed walk of length $2$ is not a cycle, and the number of walks grows exponentially while simple paths are far fewer (and hard to count). Common mistake: using ``path'' for ``walk'' when applying $A^k$, which counts walks.
+\end{qa}
+
+\begin{qa}[GT3\#2]{What does it mean that a graph is connected, what are its connected components and a giant component, how can the number of components be read off the graph Laplacian $L=D-A$, and what fraction of nodes lies in the giant component of a random graph with mean degree $c$?}\label{ch35:gt-3-2}
+\textbf{Definitions.} Two nodes are \emph{connected} if some path joins them. This is an equivalence relation (reflexive, symmetric, transitive by joining walks), so it splits the nodes into classes, the \emph{connected components}; a graph is connected iff it has exactly one. A \emph{giant component} is, for a family of graphs with $n\to\infty$ nodes, a component containing a finite fraction $S>0$ of all nodes; all other components then have size $O(\log n)$ in a sparse random graph. For a single finite graph the word has no sharp meaning: say ``the largest component'' and give its fraction.
+
+\textbf{Components from the Laplacian.} For any vector $x$ one has $x^{\top}Lx=\sum_{(i,j)\in E}(x_i-x_j)^2\ge0$. It vanishes iff $x_i=x_j$ across every edge, i.e.\ iff $x$ is constant on each component. Hence the eigenvalue $0$ of $L$ has multiplicity equal to the number of components, with the indicator vectors of the components as eigenvectors. Example: the disjoint union of a path on $4$ nodes, a triangle, a single edge and an isolated node has $4$ components of sizes $4,3,2,1$ and the Laplacian has exactly four zero eigenvalues (computed). This is the discrete version of ``a Neumann problem has one constant mode per disconnected domain'': the second-smallest eigenvalue $\lambda_2>0$ iff the graph is connected (algebraic connectivity).
+
+\textbf{Algorithms.} Breadth-first search from each unvisited node, or union--find over the edge list, finds all components in $O(n+m)$ (up to the inverse Ackermann factor).
+
+\textbf{Giant component of the Erd\H{o}s--R\'enyi graph.} If every pair of nodes is linked independently with probability $c/n$, a giant component of relative size $S>0$ exists iff $c>1$, and $S$ solves $S=1-\ee^{-cS}$ (the probability that a node is \emph{not} in the giant component is the probability that none of its Poisson($c$) neighbours is). Numerically $S=0.583$ for $c=1.5$, $0.797$ for $c=2$ and $0.940$ for $c=3$; simulations with $n=20000$ (average of $5$ graphs) gave $0.582$, $0.796$, $0.940$, and $0.001$ for $c=0.5$. Right at $c=1$ the largest component is of order $n^{2/3}$ ($\approx740$ nodes, fraction $0.037$; simulation $0.032$). The derivation of this threshold is in the existing question on the giant component of random graphs.
+
+\textbf{Tricky points.} (i) The giant component is not the whole graph: for $c=3$ about $6\%$ of nodes are outside it, mostly isolated nodes or small trees ($\ee^{-3}\approx5\%$ are isolated). (ii) A graph can have a giant component and still be disconnected; connectivity of $G(n,p)$ needs mean degree $\ln n$, much more than $1$. (iii) Percolation in porous media is exactly this: the giant component is the spanning cluster through which fluid can flow.
+
+\textbf{What to remember.} Components are the equivalence classes of ``joined by a path''; the multiplicity of the Laplacian eigenvalue $0$ counts them; sparse random graphs have a giant component for $c>1$ but are connected only for $c\gtrsim\ln n$.
+\end{qa}
+
+\begin{qa}[GT3\#3]{In a directed graph (each edge has a direction $u\to v$), what are the strongly connected components (SCCs) and the weakly connected components (WCCs), what does ``$v$ is reachable from $u$'' mean and how is the reachability relation computed, and what does the ``bow-tie'' structure of a random directed graph look like? Use the directed graph with edges $1\to2,\ 2\to3,\ 3\to1,\ 3\to4,\ 4\to5,\ 5\to6,\ 6\to4,\ 7\to1,\ 6\to8$.}\label{ch35:gt-3-3}
+\textbf{Definitions.} Node $v$ is \emph{reachable} from $u$ if a directed walk $u\to\dots\to v$ exists (reachability is a preorder, not symmetric). Two nodes are \emph{strongly connected} if each is reachable from the other; the classes are the SCCs. The \emph{weakly connected} components are the components of the underlying undirected graph (directions ignored). Every SCC lies in one WCC, never the other way round.
+
+\textbf{Example.} Cycles $1\to2\to3\to1$ and $4\to5\to6\to4$ are strongly connected, so the SCCs are $\{1,2,3\}$, $\{4,5,6\}$, $\{7\}$, $\{8\}$ (found by Tarjan/Kosaraju, checked with NetworkX), whereas the whole graph is one WCC. Contracting each SCC to a node gives the \emph{condensation}, which is always a directed acyclic graph: here $\{7\}\to\{1,2,3\}\to\{4,5,6\}\to\{8\}$. Flow, information or contagion can only move downward in this order: it can never return.
+
+\textbf{Computing reachability.} Entry $(I+A)^{n-1}_{uv}>0$ iff $v$ is reachable from $u$ (a shortest walk has at most $n-1$ steps), the transitive closure; for the example it has $42$ nonzero entries of $64$, i.e.\ $34$ ordered pairs $u\ne v$. Cheaper: one BFS from $u$ costs $O(n+m)$; SCCs by Tarjan's or Kosaraju's algorithm (two depth-first searches, one on the reversed graph) cost $O(n+m)$ in total. Do not confuse with the undirected case: ``connected'' has no symmetric analogue unless one chooses weak or strong.
+
+\textbf{Bow-tie.} In a large random directed graph with mean out-degree $c>1$ there is a giant strongly connected core (the IN-component can reach it, it can reach the OUT-component), plus tendrils and tubes. Its relative size is $S_{\mathrm{in}}S_{\mathrm{out}}=S^2$ with $S=1-\ee^{-cS}$ (a node needs both a path to and a path from the giant). Simulation, $n=20000$: for $c=1.5$ the largest SCC has fraction $0.334$ (theory $0.5828^2=0.340$) and the largest WCC $0.940$ (theory: undirected, mean degree $2c=3$, $S=0.940$); for $c=3$: SCC $0.878$ (theory $0.885$), WCC $0.997$; for $c=0.8<1$ the SCC is vanishing ($0.0004$) although the WCC is $0.64$, because the undirected graph already has mean degree $1.6>1$. So the weak and strong thresholds differ ($c=1/2$ versus $c=1$).
+
+\textbf{What to remember.} SCC $\Rightarrow$ mutual reachability; WCC ignores direction; the condensation is a DAG; a directed graph is strongly connected iff every node reaches every other, iff one DFS forward and one backward from any node reach everything. Common mistake: asserting that a weakly connected graph can carry flow between any two nodes.
+\end{qa}
+
+\begin{qa}[interview; GT3\#4]{What are a bridge (cut edge) and an articulation point (cut vertex) of a graph, how does Tarjan's low-link algorithm find them in $O(n+m)$ time, and what is tricky about their relation? Use the graph with edges $01,12,20,23,34,45,53,56,67,78,86,19$.}\label{ch35:gt-3-4}
+\textbf{Definitions.} A \emph{bridge} is an edge whose removal increases the number of connected components; an \emph{articulation point} (cut vertex) is a node whose removal (with its edges) does. They are the single points of failure of a network: in a pipe network a bridge pipe or a junction whose loss cuts off a region.
+
+\textbf{Characterisation.} An edge is a bridge iff it lies on no cycle (if it were on a cycle, the rest of the cycle would still connect its ends). Hence every edge of a tree is a bridge. A node $v$ is an articulation point iff two of its neighbours are in different components of $G-v$.
+
+\textbf{Algorithm.} Run a depth-first search that records for each node its discovery time $\mathrm{disc}(v)$ and $\mathrm{low}(v)$, the smallest discovery time reachable from the subtree of $v$ using tree edges downward and at most one back edge. A tree edge $(p,v)$ is a bridge iff $\mathrm{low}(v)>\mathrm{disc}(p)$ (nothing below $v$ escapes above $p$). A non-root $p$ is an articulation point iff it has a child $v$ with $\mathrm{low}(v)\ge\mathrm{disc}(p)$; the DFS root is one iff it has at least two children. Each edge is examined a constant number of times, hence $O(n+m)$.
+
+\textbf{Example (\cref{ch35:fig-gt-blocks}a).} The triangle $\{0,1,2\}$, the triangle $\{3,4,5\}$ and the triangle $\{6,7,8\}$ are joined by the edges $23$ and $56$, and $9$ hangs off node $1$. The bridges are $19$, $23$, $56$ and the articulation points are $1,2,3,5,6$ (computed by NetworkX and by hand with the low-link rule).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{ch35_gt_blocks}
+\caption{(a) The $10$-node example: red dashed edges are bridges, black squares are articulation points, blue edges lie on cycles. (b) The block-cut tree: boxes list the nodes of each block (maximal subgraph without an articulation point), squares are articulation points; it is a tree, here a chain, and shows how the blocks hang together.}\label{ch35:fig-gt-blocks}
+\end{figure}
+
+\textbf{The tricky relations.} (i) Both ends of a bridge are articulation points \emph{unless} the end is a leaf: $19$ is a bridge but $9$ is not an articulation point, while $1$ is. (ii) An articulation point need not be incident to any bridge: the centre of two triangles sharing one node (a ``bow-tie'') is a cut vertex and the graph has no bridge. (iii) A graph with no bridge can still have an articulation point; a graph with no articulation point (for $n\ge3$, a \emph{biconnected} graph) has no bridge. (iv) Removing a bridge raises the number of components by exactly one; removing an articulation point can raise it by many (a star's centre).
+
+\textbf{What to remember.} Bridge $\Leftrightarrow$ edge on no cycle; the low-link test is $\mathrm{low}(v)>\mathrm{disc}(p)$ for bridges and $\ge$ for articulation points. Common mistake: using the same strict inequality for both.
+\end{qa}
+
+\begin{qa}[GT3\#5]{What are the vertex connectivity $\kappa(G)$ and the edge connectivity $\lambda(G)$ of a graph (the sizes of the smallest vertex cut and edge cut that disconnect it), why does Whitney's inequality $\kappa\le\lambda\le\delta$ hold ($\delta$ the minimum degree), and can all three be different? Give values for the Petersen graph, the $4$-dimensional hypercube and the six-junction network.}\label{ch35:gt-3-5}
+\textbf{Definitions.} A \emph{vertex cut} is a set of nodes whose removal leaves a disconnected graph (or a single node), an \emph{edge cut} a set of edges with that property. $\kappa(G)$ and $\lambda(G)$ are the smallest sizes; for the complete graph $K_n$ one sets $\kappa=n-1$. A graph is $k$-connected if $\kappa\ge k$: it survives the loss of any $k-1$ nodes. They measure robustness: how many junction failures or pipe failures the network can take before some region is cut off.
+
+\textbf{Proof of $\kappa\le\lambda\le\delta$.} The edges at a node of minimum degree form an edge cut, so $\lambda\le\delta$. For $\kappa\le\lambda$ let $F$ be a minimum edge cut separating the node sets $X$ and $Y$. If every node of $X$ is adjacent to every node of $Y$, then $\lambda=|X||Y|\ge n-1\ge\kappa$. Otherwise choose non-adjacent $x\in X$ and $y\in Y$ and, for each edge of $F$ (one end in $X$, one in $Y$), delete its endpoint that is not $x$ or $y$; an edge cannot have both ends in $\{x,y\}$ because $x,y$ are not adjacent. Every $x$--$y$ path used an edge of $F$, so at most $\lambda$ deleted nodes separate $x$ from $y$ and $\kappa\le\lambda$. $\square$
+
+\textbf{All three can differ.} Take two complete graphs $K_4$ on nodes $\{0,1,2,3\}$ and $\{5,6,7,8\}$ and a node $4$ joined to $0,1,5,6$. Then $\delta=3$, removing the single node $4$ disconnects it so $\kappa=1$, and the smallest edge cut is $\{45,46\}$ (or $\{40,41\}$) so $\lambda=2$: $\kappa=1<\lambda=2<\delta=3$ (computed).
+
+\begin{center}\small\begin{tabular}{lccc}\toprule graph&$\kappa$&$\lambda$&$\delta$\\\midrule
+Petersen graph ($10$ nodes)&$3$&$3$&$3$\\
+hypercube $Q_4$ ($16$ nodes)&$4$&$4$&$4$\\
+six-junction network&$2$&$2$&$2$\\
+cycle $C_6$&$2$&$2$&$2$\\\bottomrule\end{tabular}\end{center}
+For these highly symmetric graphs (vertex-transitive and connected) one has $\lambda=\delta$; in general equality is not guaranteed. Edge connectivity is found by max-flow between all pairs (or $n-1$ flows), vertex connectivity by the same after splitting nodes (see Menger's theorem below).
+
+\textbf{What to remember.} $\kappa\le\lambda\le\delta$, and strict inequalities occur. A bridge means $\lambda=1$; an articulation point means $\kappa=1$. Common mistake: believing a graph with minimum degree $3$ is $3$-connected.
+\end{qa}
+
+\begin{qa}[interview; GT3\#6]{State Menger's theorem (the maximum number of internally node-disjoint paths between two non-adjacent nodes $s$ and $t$ equals the minimum number of nodes whose removal separates them), prove it with the max-flow min-cut theorem by splitting each node into two, and check it on the six-junction network with edges $01,02,12,13,24,34,35,45$ and on the $4$-cube.}\label{ch35:gt-3-6}
+\textbf{Statement (four versions).} Let $s\neq t$. (V) If $s,t$ are not adjacent, the maximum number of internally node-disjoint $s$--$t$ paths equals the minimum size of a node set (not containing $s,t$) meeting every $s$--$t$ path. (E) The maximum number of edge-disjoint $s$--$t$ paths equals the minimum number of edges in an $s$--$t$ edge cut. Both hold for undirected and directed graphs. Global consequence (Whitney): a graph is $k$-connected iff every two nodes are joined by $k$ internally disjoint paths.
+
+\textbf{Easy direction.} Each path must use a node (resp.\ edge) of any separating set, and disjoint paths use different ones, so paths $\le$ cut. Equality is the content.
+
+\textbf{Proof of (E) by max-flow min-cut.} Give every edge capacity $1$ (an undirected edge becomes two opposite arcs of capacity $1$). A flow of integer value $k$ decomposes into $k$ arc-disjoint paths (plus cycles), and the integrality theorem says the maximum flow can be taken integral. The minimum $s$--$t$ cut capacity is the number of edges in the cheapest edge cut, so max flow $=$ min cut gives (E). (If two opposite arcs of the same edge both carry flow, cancel them.)
+
+\textbf{Proof of (V).} Replace each node $v\ne s,t$ by $v_{\mathrm{in}}\to v_{\mathrm{out}}$ with capacity $1$, every original arc $u\to v$ by $u_{\mathrm{out}}\to v_{\mathrm{in}}$ with capacity $\infty$ (or $1$). A flow path passing through $v$ uses its unit arc, so integral flow paths are node-disjoint, and a minimum cut cannot afford infinite arcs and consists of unit node arcs: a node separator. Max flow $=$ min cut gives (V). Non-adjacency of $s,t$ is needed because an edge $st$ cannot be destroyed by removing other nodes.
+
+\textbf{Check on the six-junction network.} From $0$ to $5$ there are two internally disjoint paths, $0,1,3,5$ and $0,2,4,5$, and the node set $\{3,4\}$ separates them: both equal $2$. The edge version also gives $2$. On the hypercube $Q_4$, between the antipodal nodes $0000$ and $1111$ there are $4$ internally disjoint paths, each of length $4$, matching $\kappa(Q_4)=4$. I also tested the node version on $400$ random pairs in $200$ random graphs with $12$ nodes: the number of disjoint paths found equals the minimum separator every time.
+
+\textbf{Pitfalls.} Vertex-disjoint is stronger than edge-disjoint (see the next question). The directed version holds but needs paths in the right direction. The proof does not give a polynomial \emph{shortcut} for \emph{node-disjoint paths between several pairs} (the disjoint paths problem): that is NP-hard in general.
+
+\textbf{What to remember.} Menger $=$ max-flow min-cut with unit capacities; split nodes for the vertex version; non-adjacency is a hypothesis for (V).
+\end{qa}
+
+\begin{qa}[GT3\#7]{What are vertex-disjoint and edge-disjoint paths, why can there be fewer vertex-disjoint than edge-disjoint paths, how are they computed, and why does the obvious greedy method (repeatedly take a shortest path and delete it) fail? Use two triangles sharing one node and a $6$-node counterexample graph.}\label{ch35:gt-3-7}
+\textbf{Definitions.} Two $s$--$t$ paths are \emph{edge-disjoint} if they share no edge and \emph{internally vertex-disjoint} (just ``vertex-disjoint'') if they share no node other than $s$ and $t$. Vertex-disjoint implies edge-disjoint, so $\kappa(s,t)\le\lambda(s,t)$ for the local connectivities. They count independent routes: redundant flow paths, or independent communication channels.
+
+\textbf{They can differ.} Two triangles $\{0,1,2\}$ and $\{2,3,4\}$ share the node $2$ (a bow-tie). Between $0$ and $4$ the paths $0,2,4$ and $0,1,2,3,4$ are edge-disjoint (no common edge), so $\lambda(0,4)=2$, but they both pass through node $2$, and $\{2\}$ separates $0$ from $4$, so only $1$ vertex-disjoint path exists (computed).
+
+\textbf{Algorithm.} Edge-disjoint: give every edge capacity $1$ and run max-flow; with augmenting paths each of cost $O(m)$ and at most $\lambda$ augmentations, the cost is $O(\lambda m)$, and the flow decomposition gives the paths. Vertex-disjoint: split each node as in the proof of Menger's theorem; the split graph has $2n$ nodes and $m+n$ arcs, and again $O(\kappa m)$.
+
+\textbf{Why greedy fails.} Take nodes $s,a,b,c,d,t$ and edges $sa,sb,ac,bd,ct,dt,ad$. The two paths $s,a,c,t$ and $s,b,d,t$ are node-disjoint, so $\kappa(s,t)=2$. But $s,a,d,t$ is also a shortest path (length $3$, same as the other two): if it is chosen first, nodes $a,d$ are deleted, node $b$ then has no way to reach $t$ and greedy stops at $1$. The fix is exactly the residual graph of Ford--Fulkerson: a second augmenting path $s,b,d,a,c,t$ may traverse the edge $ad$ \emph{backwards}, cancelling the flow on $ad$, and the result is the two disjoint paths $s,a,c,t$ and $s,b,d,t$. Shortest-first deletion is not safe; the optimum cannot be found by local deletion.
+
+\textbf{Connection to fluid networks.} The number of edge-disjoint paths is the maximum flow when all pipes have unit capacity; the number of vertex-disjoint paths is the maximum flow when every junction can pass one unit.
+
+\textbf{What to remember.} $\kappa(s,t)\le\lambda(s,t)\le\min(\deg s,\deg t)$; compute by unit-capacity max-flow (with node splitting for node-disjointness); never greedy.
+\end{qa}
+
+\begin{qa}[GT3\#8]{What are the blocks (biconnected components) of a graph, what is the block-cut tree, and why is a block decomposition useful? Use the $10$-node graph with edges $01,12,20,23,34,45,53,56,67,78,86,19$ and count its spanning trees block by block.}\label{ch35:gt-3-8}
+\textbf{Definition.} A \emph{block} of a graph is a maximal connected subgraph that has no articulation point of its own: a maximal biconnected piece, a single edge (a bridge) or an isolated node. Two blocks share at most one node, and a node shared by two blocks is an articulation point of the graph; every edge belongs to exactly one block, so the blocks partition the edges. (Careful: two nodes can lie in the same block without being adjacent, and a node can lie in several blocks: the blocks partition \emph{edges}, not nodes.)
+
+\textbf{Block-cut tree.} Draw one vertex per block and one per articulation point, and join an articulation point to every block that contains it. The result is a forest (a tree for a connected graph): a cycle in it would merge several blocks into one biconnected piece. It is the skeleton showing how the graph is held together (\cref{ch35:fig-gt-blocks}b). Computation: the same DFS as for articulation points, with a stack of edges, in $O(n+m)$.
+
+\textbf{Example.} The graph of the figure has six blocks: $\{0,1,2\}$, $\{3,4,5\}$ and $\{6,7,8\}$ (triangles) and the three single-edge blocks $\{1,9\}$, $\{2,3\}$, $\{5,6\}$; the articulation points $1,2,3,5,6$ are the squares of the block-cut tree, which is the chain $19-1-012-2-23-3-345-5-56-6-678$.
+
+\textbf{Why decompose.} (i) Reliability: the graph stays connected after removing a non-articulation node, and failures can be analysed block by block. (ii) Counting: the number of spanning trees factorises over blocks, because a spanning tree restricted to a block is a spanning tree of that block, and conversely any choice per block gives one. Here the triangles contribute $3$ each and the three bridges $1$ each: $3\cdot3\cdot3=27$, which equals the determinant of a reduced Laplacian (matrix-tree theorem) computed directly: $27$. Similarly the chromatic polynomial of a graph is the product of those of its blocks divided by powers of $k$, and many problems (planarity, colouring, Hamiltonicity of the block) can be solved block by block, since planarity of a graph is equivalent to planarity of all its blocks. (iii) Linear solvers: a network with articulation points leads to a block-triangular structure in the nodal equations.
+
+\textbf{What to remember.} Blocks partition the edges; consecutive blocks meet at articulation points; the block-cut graph is a tree; spanning trees multiply over blocks. Common mistake: expecting the blocks to partition the nodes.
+\end{qa}
+
+\begin{qa}[interview; GT3\#9]{In a connected graph, what are the eccentricity of a node, the radius, the diameter, the centre and the periphery, why does $\mathrm{rad}\le\mathrm{diam}\le2\,\mathrm{rad}$ hold, how is the diameter of a tree computed in linear time, and how does the diameter of a random graph scale with the number of nodes $n$?}\label{ch35:gt-3-9}
+\textbf{Definitions.} Let $d(u,v)$ be the length of a shortest path. The \emph{eccentricity} of $u$ is $\epsilon(u)=\max_vd(u,v)$ (how far the farthest node is). The \emph{radius} is $\mathrm{rad}=\min_u\epsilon(u)$, the \emph{diameter} $\mathrm{diam}=\max_u\epsilon(u)=\max_{u,v}d(u,v)$. The \emph{centre} is the set of nodes with $\epsilon=\mathrm{rad}$, the \emph{periphery} the set with $\epsilon=\mathrm{diam}$. For a disconnected graph $\epsilon=\infty$: use the largest component, or the harmonic mean distance.
+
+\textbf{Proof of $\mathrm{rad}\le\mathrm{diam}\le2\,\mathrm{rad}$.} The first holds because a minimum of eccentricities is at most a maximum. For the second, let $c$ be a central node and $u,v$ any two nodes. Then $d(u,v)\le d(u,c)+d(c,v)\le2\,\epsilon(c)=2\,\mathrm{rad}$ by the triangle inequality. Both bounds are attained: the star has $\mathrm{rad}=1,\mathrm{diam}=2$; the cycle $C_{10}$ has $5=5$.
+
+\begin{center}\small\begin{tabular}{lcc}\toprule graph&diameter&radius\\\midrule
+path on $10$ nodes&$9$&$5$ (centre: two middle nodes)\\
+cycle $C_{10}$&$5$&$5$\\
+hypercube $Q_4$&$4$&$4$\\
+Petersen graph&$2$&$2$\\
+star with $9$ leaves&$2$&$1$\\
+six-junction network&$3$&$2$ (centre $\{1,2,3,4\}$, periphery $\{0,5\}$)\\\bottomrule\end{tabular}\end{center}
+\textbf{Trees.} For every tree, $\mathrm{diam}\in\{2\,\mathrm{rad}-1,2\,\mathrm{rad}\}$ (checked for all non-isomorphic trees with up to $11$ nodes), and the centre has one or two nodes (remove all leaves repeatedly). The diameter of a tree is found in $O(n)$ by a double sweep: run BFS from any node, take the farthest node $a$, run BFS from $a$ and take the largest distance (verified on a random tree: both give $8$). For general graphs no such linear algorithm is known; the exact diameter needs a BFS from every node, $O(nm)$.
+
+\textbf{Random graphs.} In the Erd\H{o}s--R\'enyi graph with mean degree $c$ the number of nodes within $\ell$ steps grows like $c^{\ell}$, so the typical distance is $\ln n/\ln c$ and the diameter is of the same order (small world). Measured for $c=4$ (largest component, $30$ sampled sources): mean distance $5.06,\ 6.18,\ 7.21$ for $n=10^3,\,4\times10^3,\,1.6\times10^4$, against $\ln n/\ln c=4.98,\,5.98,\,6.98$: a $1$-step offset, and each factor $4$ in $n$ adds one step. The sampled maximum eccentricity was $10,\,12,\,13$, a bit larger than the mean distance. By contrast a $d$-dimensional lattice has $\mathrm{diam}\propto n^{1/d}$.
+
+\textbf{What to remember.} $\mathrm{rad}\le\mathrm{diam}\le2\,\mathrm{rad}$; trees have diam $2\,\mathrm{rad}$ or $2\,\mathrm{rad}-1$; random networks have $\mathrm{diam}\sim\ln n$. Common mistake: confusing the diameter (a maximum) with the average path length, which is much smaller for heavy-tailed networks.
+\end{qa}
+
+\begin{qa}[GT3\#10]{What are the girth (length of the shortest cycle) and the circumference (length of the longest cycle) of a graph, how are they computed, why is the girth at most $2\,\mathrm{diam}+1$, what is the Moore bound relating degree, girth and number of nodes, and why does the Petersen graph, with girth $5$ and circumference $9$, matter?}\label{ch35:gt-3-10}
+\textbf{Definitions.} The \emph{girth} $g$ is the length of a shortest cycle ($\infty$ for a forest), the \emph{circumference} $c$ the length of a longest cycle. Trees have neither. For bipartite graphs $g$ is even and $\ge4$.
+
+\textbf{Computing.} Girth: run a BFS from every node $s$; the first non-tree edge $uv$ met closes a cycle through the BFS tree of length at most $d(s,u)+d(s,v)+1$, and the minimum of this over all $s$ and edges is the girth: $O(nm)$. Circumference is NP-hard in general (it contains Hamiltonicity: $c=n$ iff Hamiltonian).
+
+\textbf{Girth versus diameter.} Take a shortest cycle $C$ of length $g$ and two nodes $u,v$ on it at cycle distance $\lfloor g/2\rfloor$. A shortest path between them must be shorter than the arc or else it would give a shorter cycle, so $d(u,v)=\lfloor g/2\rfloor$ and $\mathrm{diam}\ge\lfloor g/2\rfloor$, i.e.\ $g\le2\,\mathrm{diam}+1$.
+
+\textbf{Moore bound.} In a graph of minimum degree $d\ge3$ and girth $g=2r+1$ the balls of radius $r$ around a node are trees (otherwise a cycle of length $\le2r$ exists) with $1+d\sum_{i=0}^{r-1}(d-1)^i$ nodes, so $n\ge1+d\sum_{i=0}^{r-1}(d-1)^i$; for even $g=2r$ the same argument around an edge gives $n\ge2\sum_{i=0}^{r-1}(d-1)^i$. For $d=3$: $g=5$ gives $n\ge10$ and $g=6$ gives $n\ge14$, $g=8$ gives $n\ge30$. These are attained by the Petersen graph ($n=10$), the Heawood graph ($14$) and the Tutte--Coxeter graph ($30$); I confirmed girths $5,6,8$ and the node counts. Such graphs are the sparsest possible short-diameter networks (cages).
+
+\textbf{The Petersen graph.} It is $3$-regular with $10$ nodes, $15$ edges, diameter $2$, girth $5$ and (by enumeration of all cycles) circumference $9$: it has a Hamiltonian \emph{path} but no Hamiltonian cycle (no cycle of length $10$ exists), although removing any one node leaves a Hamiltonian graph. It is non-planar, has chromatic number $3$, chromatic index $4$, and is the standard counterexample to many conjectures (see the questions on planarity, edge colouring and Hamiltonicity).
+
+\textbf{Girth in random graphs.} In a sparse random graph with mean degree $c$ the expected number of cycles of length $k$ tends to $c^k/(2k)$, independent of $n$ (count $\binom nk\frac{(k-1)!}2p^k$ with $p=c/n$): $c=4$ gives $10.7$ triangles (simulated, $40$ graphs with $n=2000$: $9.6$) and $32$ four-cycles ($30.3$). So the graph is \emph{locally tree-like}: only $O(1)$ short cycles among $n$ nodes, which is why mean-field approximations for epidemics and percolation on such graphs are accurate.
+
+\textbf{What to remember.} $g\le2\,\mathrm{diam}+1$; the Moore bound limits how few nodes a graph of given degree and girth can have; $c=n$ iff Hamiltonian; random sparse graphs have a finite number of short cycles.
+\end{qa}
+
+\begin{qa}[interview; GT3\#11]{When does a graph have an Eulerian circuit (a closed trail using every edge exactly once) or an Eulerian path, how does Hierholzer's algorithm construct it, why were the bridges of K\"onigsberg a problem, and how does the directed version generate a de Bruijn sequence? Prove the degree condition.}\label{ch35:gt-3-11}
+\textbf{Theorem (Euler, 1736).} A connected graph (isolated nodes are ignored: connectedness of the edges is what matters) has an Eulerian circuit iff every node has even degree, and an Eulerian path (not closed) iff exactly two nodes have odd degree, the path then starting and ending at them. For a directed graph: an Eulerian circuit exists iff the graph is connected (weakly, on its edges) and every node has in-degree equal to out-degree.
+
+\textbf{Proof of necessity.} Each time the trail passes through a node it uses one edge to enter and another to leave, so edges at a node are used in pairs; for a circuit the start node's first and last edges also pair up. So all degrees are even (for a path, the two ends have odd degree). \textbf{Sufficiency by induction on $m$.} All degrees even and connected means every node has degree $\ge2$, so the graph contains a cycle (walk without reusing an edge until a node repeats). Remove its edges: every node still has even degree, and each component of the remainder (with edges) touches the cycle by connectedness. By induction each has an Eulerian circuit; splice them into the cycle at the shared nodes. $\square$
+
+\textbf{Hierholzer's algorithm.} Start anywhere, follow unused edges until stuck (necessarily back at the start); while some node on the current circuit has unused edges, start a new closed trail from it and splice it in. Linear time $O(m)$.
+
+\textbf{K\"onigsberg.} The seven bridges give a multigraph on four land masses with degrees $5,3,3,3$: four odd nodes, so neither a circuit nor a path exists (NetworkX agrees).
+
+\textbf{Chinese postman.} If the graph is not Eulerian, the cheapest closed walk covering all edges duplicates edges so that all degrees become even. On the $3\times3$ grid graph (12 edges) the four side-midpoints have odd degree $3$; pairing them at distance $2$ adds $4$ edges, so the shortest tour has $16$ edges. In general one solves a minimum-weight perfect matching on the odd nodes (polynomial). A $4\times4$ grid has $8$ odd nodes.
+
+\textbf{De Bruijn sequences.} Let nodes be the binary strings of length $2$ and draw an edge $ab\to bc$ for each of the $8$ strings $abc$. In- and out-degrees are $2$, so an Eulerian circuit exists; reading the first symbol of each node along it gives a cyclic binary sequence containing every $3$-bit word exactly once, for example $00111010$ (all $8$ cyclic windows distinct; checked). The BEST theorem counts Eulerian circuits as the number $t$ of spanning arborescences times $\prod(\deg-1)!$; here $t=2$ (matrix-tree determinant), so there are $2$ such cyclic sequences, namely $00010111$ and $00011101$ (the sequence found above is a rotation of the second). These sequences are used for shift-register codes and in experiment design.
+
+\textbf{What to remember.} Euler: all degrees even (circuit) or exactly two odd (path), plus connectedness; poly-time construction. Common mistake: forgetting the connectedness condition (two disjoint cycles have all degrees even but no Eulerian circuit).
+\end{qa}
+
+\begin{qa}[GT3\#12]{When does a graph have a Hamiltonian cycle (a cycle through every node exactly once)? Prove Dirac's theorem ($\delta\ge n/2$ suffices), state Ore's theorem, give necessary conditions and tight counterexamples, and test them on all small graphs.}\label{ch35:gt-3-12}
+\textbf{Definition.} A \emph{Hamiltonian path} visits every node once; a \emph{Hamiltonian cycle} is a cycle through all nodes. No simple characterisation is known; deciding existence is NP-complete.
+
+\textbf{Dirac (1952).} If $n\ge3$ and every node has degree $\ge n/2$, the graph is Hamiltonian. \emph{Proof.} First $G$ is connected: two non-adjacent nodes have $\ge n/2$ neighbours each in the other $n-2$ nodes, which must overlap, so any two nodes are joined by a path of length $\le2$. Take a longest path $v_1,\dots,v_k$. All neighbours of $v_1$ and of $v_k$ lie on it (else it would extend). Let $A=\{i:v_1\sim v_{i+1}\}$ and $B=\{i:v_k\sim v_i\}$, both subsets of $\{1,\dots,k-1\}$ with $|A|,|B|\ge n/2$; since $|A|+|B|\ge n\ge k>k-1$, they intersect: there is an $i$ with $v_1\sim v_{i+1}$ and $v_k\sim v_i$. Then $v_1,\dots,v_i,v_k,v_{k-1},\dots,v_{i+1},v_1$ is a cycle on the same $k$ nodes. If $k<n$, connectedness gives a node outside adjacent to the cycle, and a longer path results, contradicting maximality; so $k=n$. $\square$
+
+\textbf{Ore (1960).} If $\deg u+\deg v\ge n$ for every non-adjacent pair $u,v$, the graph is Hamiltonian (same proof). Chv\'atal's theorem on degree sequences generalises both.
+
+\textbf{Necessary conditions.} (i) Connected with no articulation point (a Hamiltonian cycle is $2$-connected). (ii) ``Toughness'': removing $S$ nodes leaves at most $|S|$ components; the complete bipartite graph $K_{2,3}$ violates this (removing the $2$ nodes leaves $3$ isolated nodes) and is not Hamiltonian. (iii) A bipartite graph needs equal sides.
+
+\textbf{Tightness.} $K_{k,k+1}$ has $n=2k+1$, $\delta=k=\lfloor n/2\rfloor$, just below Dirac's bound, and is not Hamiltonian. Two cliques sharing one node are another example. The Petersen graph has $\delta=3<5$ and is not Hamiltonian although it is $3$-connected: conditions (i)--(iii) are necessary but not sufficient.
+
+\textbf{Test on all small graphs.} Among the $994$ connected graphs with $3$ to $7$ nodes, $443$ are Hamiltonian, $55$ satisfy Dirac and $98$ satisfy Ore, and none of the Dirac or Ore graphs is non-Hamiltonian (checked by exhaustive search): the conditions are very restrictive, and far from necessary. Counts of Hamiltonian cycles: $K_5$ has $4!/2=12$, $K_6$ has $60$, the cube $Q_4$ has $1344$, the Petersen graph $0$.
+
+\textbf{Random graphs.} For the Erd\H{o}s--R\'enyi graph with $p=(\ln n+\ln\ln n+x)/n$ the probability of being Hamiltonian tends to $\ee^{-\ee^{-x}}$ (Koml\'os--Szemer\'edi, Bollob\'as): the cycle appears essentially when the last node of degree $<2$ disappears. For $n=14$ (small, so only qualitative) I found probabilities $0.00,\,0.18,\,0.84,\,1.00$ at $x=-2,0,2,4$.
+
+\textbf{What to remember.} Dirac $\delta\ge n/2$, Ore $\deg u+\deg v\ge n$; both only sufficient; no characterisation. Common mistake: believing that a regular, tough, $3$-connected graph is Hamiltonian (Petersen).
+\end{qa}
+
+\begin{qa}[interview; GT3\#13]{Interview: ``What is the difference between an Eulerian and a Hamiltonian path, why is one easy and the other NP-complete, and where do the two appear in practice?'' Include how to reduce Hamiltonian cycle to Hamiltonian path, the Held--Karp dynamic programme, Gray codes on the hypercube and the travelling-salesman problem.}\label{ch35:gt-3-13}
+\textbf{Crisp answer.} An Eulerian trail uses every \emph{edge} exactly once; a Hamiltonian path visits every \emph{node} exactly once. Euler has a local, checkable condition (degrees) and an $O(m)$ algorithm; Hamilton has no known characterisation and is NP-complete (Karp 1972). The difference: for Euler, a partial trail can always be repaired because degrees are balanced; for Hamilton, the choice of which neighbour to visit has global consequences.
+
+\textbf{Reductions.} Hamiltonian path $\Rightarrow$ cycle: add a new node adjacent to all others; the new graph has a Hamiltonian cycle iff the old one has a Hamiltonian path. Conversely, to ask for a cycle through a given edge $uv$, delete it and look for a $u$--$v$ Hamiltonian path. Link between the two: the line graph $L(G)$ (one node per edge of $G$, joined when the edges share a node) is Hamiltonian iff $G$ has a dominating closed trail, a closed trail with an endpoint of every edge on it (Harary and Nash-Williams, 1965); an Eulerian circuit is such a trail, so the line graph of an Eulerian graph is Hamiltonian; the two problems are nevertheless not equivalent.
+
+\textbf{Exact algorithms.} Brute force tests $(n-1)!/2$ cycles. Held--Karp dynamic programming stores, for each subset $S$ of nodes and end node $j\in S$, whether a path starts at node $0$, visits exactly $S$ and ends at $j$: $O(2^nn^2)$ time and $O(2^nn)$ memory, e.g.\ about $4\times10^8$ steps for $n=20$ against $19!/2\approx6\times10^{16}$ cycles. Exponential in any case, so Hamiltonicity is easy only for small or structured graphs.
+
+\textbf{Gray codes.} The $d$-cube $Q_d$ is Hamiltonian for $d\ge2$, and a Hamiltonian cycle is a cyclic Gray code listing all $2^d$ binary words with consecutive words differing in one bit (e.g.\ $000,001,011,010,110,111,101,100$ for $d=3$). It is used in error-resistant encoders and in ordering a grid refinement. $Q_4$ has $1344$ such cycles (counted).
+
+\textbf{TSP.} The travelling-salesman problem asks for the cheapest Hamiltonian cycle in a weighted complete graph; it is NP-hard, and the metric version has Christofides' $3/2$-approximation (using a minimum spanning tree and a matching), while a simple $2$-approximation doubles the MST. Heuristics solve instances with thousands of nodes. Space-filling-curve orderings of mesh cells (Hilbert curves) are Hamiltonian paths of the cell-adjacency graph used in load balancing.
+
+\textbf{Follow-up: ``Is the existence of an Eulerian circuit in a directed graph also easy?''} Yes: connected and in-degree $=$ out-degree at every node, which gives de Bruijn sequences.
+
+\textbf{What to remember.} Euler $=$ edges, $O(m)$, degree test; Hamilton $=$ nodes, NP-complete, only sufficient conditions (Dirac, Ore). Common mistake: treating a cycle that covers all vertices as easy because the analogous edge version is easy.
+\end{qa}
+
+\begin{qa}[interview; GT3\#14]{What are a tree and a forest, and why are the following statements about a graph with $n$ nodes equivalent for a tree: connected and acyclic; connected with $n-1$ edges; acyclic with $n-1$ edges; exactly one path between any two nodes; every edge is a bridge; adding any edge creates exactly one cycle? Why is ``$n-1$ edges'' alone not enough, and how many leaves must a tree have?}\label{ch35:gt-3-14}
+\textbf{Definitions.} A \emph{forest} is an acyclic graph, a \emph{tree} a connected forest; each component of a forest is a tree. A \emph{spanning tree} of a connected graph is a subgraph that is a tree on all nodes; a graph has one iff it is connected (delete edges from cycles until none remain).
+
+\textbf{Key lemma.} A forest with $n$ nodes and $c$ components has exactly $n-c$ edges. \emph{Proof}: start with $n$ isolated nodes ($c=n$, no edges); each added edge of a forest joins two different components (it would otherwise close a cycle), so it decreases $c$ by $1$.
+
+\textbf{The equivalences.} (a) connected$+$acyclic: $c=1$, so $m=n-1$ by the lemma. (b) connected with $m=n-1$: if there were a cycle, remove one of its edges, which keeps connectivity; repeat until acyclic; it would then be a tree with fewer than $n-1$ edges, contradicting the lemma. So acyclic. (c) acyclic with $m=n-1$: the lemma gives $c=n-m=1$, connected. (d) unique path: two paths would give a cycle; conversely connected acyclic gives existence and uniqueness. (e) every edge a bridge $\Leftrightarrow$ no edge on a cycle $\Leftrightarrow$ acyclic. (f) adding an edge $uv$ to a tree creates the cycle formed with the unique $u$--$v$ path, and no other.
+
+\textbf{Why $n-1$ edges alone is not enough.} A triangle plus an isolated node has $4$ nodes and $3$ edges but is neither connected nor acyclic. What is true: for $n-1$ edges, connected $\Leftrightarrow$ acyclic. I tested this on $2000$ random graphs with $8$ nodes and $7$ edges: $459$ were trees, and in every one of the other $1541$ graph both properties failed; never exactly one held.
+
+\textbf{Leaves.} A tree with $n\ge2$ has at least $2$ leaves (nodes of degree $1$): take the ends of a longest path. Moreover $\sum_i(d_i-2)=2(n-1)-2n=-2$, hence $\#\text{leaves}=2+\sum_{d_i\ge3}(d_i-2)$ (checked on a random tree with $30$ nodes: $11=11$). Removing a leaf leaves a tree, which gives inductive proofs. The \emph{centre} (nodes of minimum eccentricity) consists of one or two adjacent nodes, found by repeatedly stripping leaves.
+
+\textbf{Random trees.} In a uniformly random labelled tree the degree of a node is distributed as $1+\mathrm{Poisson}(1)$ for large $n$: $P(d=k)=\ee^{-1}/(k-1)!$, i.e.\ $0.368,0.368,0.184,0.061,0.015$ for $k=1,\dots,5$ (measured, $n=2000$, $20$ trees: $0.369,0.367,0.184,0.063,0.015$): $36.8\%$ of the nodes are leaves.
+
+\textbf{What to remember.} Tree $\Leftrightarrow$ connected and acyclic $\Leftrightarrow$ ($n-1$ edges and either property); forest with $c$ components has $n-c$ edges. Common mistake: ``a graph with $n-1$ edges is a tree''.
+\end{qa}
+
+\begin{qa}[interview; GT3\#15]{Explain Kruskal's and Prim's algorithms for a minimum spanning tree (MST) on a worked example, when the MST is unique, why edge weights may be negative, how the MST differs from the shortest-path tree, which algorithm is faster on sparse or dense graphs, and what the total MST weight is for random weights.}\label{ch35:gt-3-15}
+\textbf{Example.} Nodes $0,\dots,5$, weighted edges $(01,4),(02,1),(12,2),(13,5),(23,8),(24,10),(34,2),(35,6),(45,3)$. \emph{Kruskal} sorts edges: $02{:}1,\ 12{:}2,\ 34{:}2,\ 45{:}3,\ 01{:}4,\ 13{:}5,\dots$ and accepts an edge unless it closes a cycle: it takes $02,12,34,45$, rejects $01$ (nodes $0,1$ already joined through $2$), takes $13$ (joins the two components), and then stops with $n-1=5$ edges and weight $1+2+2+3+5=13$. \emph{Prim} grows one tree from node $0$: it adds $02{:}1$, then $21{:}2$, then $13{:}5$ (the cheapest edge leaving $\{0,1,2\}$ is $13$ with weight $5$, since $01$ is inside and $23$ costs $8$), then $34{:}2$, then $45{:}3$: the same tree, weight $13$ (verified with NetworkX).
+
+\textbf{Correctness: cut and cycle properties.} Cut property: the cheapest edge across any split of the nodes belongs to some MST (exchange argument: swapping it for a costlier crossing edge of the tree cycle lowers the weight). Cycle property: the heaviest edge of any cycle belongs to no MST (if weights are distinct). Kruskal and Prim are repeated applications of the cut property.
+
+\textbf{Uniqueness.} If all weights are distinct the MST is unique. With ties there may be several: the complete graph $K_4$ with unit weights has all $16$ spanning trees as MSTs. Kruskal and Prim use only the \emph{order} of weights, so any increasing transformation (including adding a constant, which makes all weights positive) leaves the MST unchanged: negative weights are harmless. This is unlike shortest paths, where adding a constant penalises long paths and changes the answer.
+
+\textbf{MST is not the shortest-path tree.} Triangle $s,a,b$ with $w(sa)=1.0,\ w(sb)=1.2,\ w(ab)=1.1$. The MST is $\{sa,ab\}$ with weight $2.1$, but the shortest-path tree from $s$ is $\{sa,sb\}$ with weight $2.2$, and in the MST the distance from $s$ to $b$ is $2.1$ instead of the true $1.2$. The MST minimises total cable; the SPT minimises every distance from the root.
+
+\textbf{Complexity.} Kruskal: sort in $O(m\log m)$, union--find nearly constant per edge, so $O(m\log n)$; best for sparse graphs. Prim with a binary heap: $O(m\log n)$; with a Fibonacci heap $O(m+n\log n)$; with a plain array $O(n^2)$, best for dense graphs. Bor\r{u}vka (each component picks its cheapest edge, $O(\log n)$ rounds) is easy to parallelise.
+
+\textbf{Random weights.} For the complete graph $K_n$ with independent uniform $(0,1)$ edge weights the expected MST weight tends to $\zeta(3)=1.2021$ (Frieze, 1985); I measured $1.211,1.211,1.218$ (mean of $5$ samples) for $n=100,400,1000$, with a slow finite-size approach.
+
+\textbf{What to remember.} MST depends only on the order of the weights; unique if weights are distinct; $\ne$ SPT. Common mistake: assuming the path in an MST between two nodes is a shortest path.
+\end{qa}
+
+\begin{qa}[interview; GT3\#16]{What are a rooted tree, a binary tree, and the preorder, inorder, postorder and level-order traversals; how many binary trees with $n$ nodes exist; and can a tree be reconstructed from two of its traversals? Use the tree with root $1$, children $2,3$ of node $1$, children $4,5$ of node $2$ and a left child $6$ of node $3$.}\label{ch35:gt-3-16}
+\textbf{Definitions.} A \emph{rooted tree} designates one node, the root; every other node has a unique \emph{parent} (the neighbour towards the root) and the neighbours further away are its \emph{children}; nodes without children are leaves; the \emph{depth} of a node is its distance to the root and the \emph{height} of the tree the maximum depth. A \emph{binary tree} is a rooted tree in which each node has at most two children, labelled \emph{left} and \emph{right} (so the left-only and right-only child are different trees). A quadtree or octree in adaptive mesh refinement is the same idea with $4$ or $8$ children.
+
+\textbf{Traversals (recursive).} \emph{Preorder}: visit the node, then the left subtree, then the right. \emph{Inorder}: left, node, right. \emph{Postorder}: left, right, node. \emph{Level order}: breadth-first by depth. For the example tree (left child listed first): preorder $1,2,4,5,3,6$; inorder $4,2,5,1,6,3$; postorder $4,5,2,6,3,1$; level order $1,2,3,4,5,6$ (all computed by recursion). Preorder is DFS; level order is BFS. Each costs $O(n)$. Postorder is the order for evaluating an expression tree or freeing memory (children before parents).
+
+\textbf{Reconstruction.} The preorder tells the root (first element); in the inorder the root splits left and right subtrees, whose sizes then split the rest of the preorder, and one recurses: inorder with preorder or postorder determines a binary tree uniquely. Preorder with postorder does \emph{not}: a root $1$ with only a left child $2$ and a root $1$ with only a right child $2$ both give preorder $1,2$ and postorder $2,1$. (For a \emph{full} binary tree, in which every node has $0$ or $2$ children, preorder plus postorder is enough.)
+
+\textbf{Counting.} The number of binary trees with $n$ nodes obeys $B_n=\sum_{i=0}^{n-1}B_iB_{n-1-i}$ (choose the sizes of the two subtrees), whose solution is the Catalan number $B_n=\frac1{n+1}\binom{2n}n$: $1,2,5,14,42,132,429,1430,4862,16796$ for $n=1,\dots,10$ (recursion and formula agree). Hence there are many more shapes than trees on unlabelled nodes with no left/right distinction.
+
+\textbf{Facts.} A binary tree with $n$ nodes has height $\ge\lceil\log_2(n+1)\rceil-1$; a full binary tree has $\#\text{leaves}=\#\text{internal nodes}+1$ (edges: $n-1=2I$, so $L=n-I=I+1$). A complete binary tree stored in an array has parent of $i$ at $\lfloor i/2\rfloor$: this is the binary heap.
+
+\textbf{What to remember.} Preorder/inorder/postorder differ in when the node is visited relative to its subtrees; in+pre or in+post determine the tree, pre+post does not; the number of binary trees is Catalan. Common mistake: forgetting that ``left only'' and ``right only'' children are distinct.
+\end{qa}
+
+\begin{qa}[interview; GT3\#17]{State Cayley's formula for the number $n^{n-2}$ of labelled trees on $n$ nodes, prove it with the Pr\"ufer code, show the correspondence on a worked example, and use it to count trees with a given degree sequence, trees of the complete bipartite graph, and compare with the number of unlabelled trees.}\label{ch35:gt-3-17}
+\textbf{Statement.} The complete graph $K_n$ on nodes labelled $1,\dots,n$ (or $0,\dots,n-1$) has exactly $n^{n-2}$ spanning trees: $1,3,16,125,1296,16807,262144$ for $n=2,\dots,8$.
+
+\textbf{Pr\"ufer bijection.} \emph{Encoding}: for a labelled tree on $n\ge2$ nodes, repeat $n-2$ times: remove the leaf with the smallest label and write down the label of its neighbour. The result is a sequence of length $n-2$ over $n$ symbols. \emph{Decoding}: the degree of node $i$ is $1+$ (number of times $i$ appears in the code); starting from the code, repeatedly join the smallest label that is currently a leaf (and not yet used) to the next code symbol, then update the degrees; finally join the last two remaining nodes. Since decoding inverts encoding and every sequence of length $n-2$ decodes to a tree, the map is a bijection between trees and sequences, so there are $n^{n-2}$ trees. $\square$
+
+\textbf{Example ($n=6$, nodes $0,\dots,5$).} The code $[3,3,3,4]$ gives degrees $d_3=1+3=4$, $d_4=1+1=2$ and $1$ for the others. Decoding yields the edges $03,13,23,34,45$: node $3$ is the hub with leaves $0,1,2$ and a path $3,4,5$. Encoding it back returns $[3,3,3,4]$ (checked).
+
+\textbf{Counting by degree.} Trees with prescribed degrees $d_1,\dots,d_n$ correspond to codes in which symbol $i$ appears $d_i-1$ times: $\binom{n-2}{d_1-1,\dots,d_n-1}$ trees. Example: trees on $6$ labelled nodes in which node $0$ has degree $3$: choose its $2$ positions among the $4$ code places and fill the others with the $5$ other symbols: $\binom42\cdot5^2=150$ (brute force over all $6^4$ codes: $150$). The degree of a given node is $1+\mathrm{Binomial}(n-2,1/n)$, mean $2-2/n$, tending to $1+\mathrm{Poisson}(1)$.
+
+\textbf{Other counts.} Spanning trees of the complete bipartite graph $K_{m,n}$: $m^{\,n-1}n^{\,m-1}$ (verified by the matrix-tree determinant: $12,81,432$ for $K_{2,3},K_{3,3},K_{3,4}$). For general graphs use the matrix-tree theorem, which for $K_n$ gives Cayley's formula again.
+
+\textbf{Labelled versus unlabelled.} Trees with indistinguishable nodes (up to isomorphism) number $1,1,1,2,3,6,11,23,47,106,235,551$ for $n=1,\dots,12$ (enumerated), growing as $\approx2.955^n$ rather than $n^{n-2}$: a tree with $n$ distinct labels can be relabelled in $n!$ ways, so dividing $n^{n-2}$ by $n!$ gives growth $\sim\ee^n$, close to the true $2.955^n$ (trees with symmetries are counted fewer than $n!$ times, which raises the count).
+
+\textbf{What to remember.} $n^{n-2}$ labelled trees; Pr\"ufer code is a sequence of length $n-2$; degree of $i$ is $1+$ occurrences; unlabelled trees are far fewer. Common mistake: using $n^{n-2}$ for unlabelled trees.
+\end{qa}
+
+%%CH 35
+\begin{qa}[GT4\#1]{What is the difference between a planar graph and a plane graph, what are the faces of a planar embedding, why do the face boundaries add up to twice the number of edges, what is the dual graph, and when is the embedding unique? Use the wheel with a hub and six rim nodes, the cube and the octahedron.}\label{ch35:gt-4-1}
+\textbf{Definitions.} A graph is \emph{planar} if it can be drawn in the plane with edges as curves that meet only at common end nodes. A \emph{plane graph} is one such drawing (an \emph{embedding}); planarity is a property of the abstract graph, a plane graph is a graph plus a chosen drawing. The drawing cuts the plane into regions, the \emph{faces}, one of which is unbounded (on the sphere all faces are alike). Think of a 2D mesh: the cells are the faces.
+
+\textbf{Face boundaries.} Walk along the boundary of a face keeping the face on your left. Every edge has two sides, and each side belongs to some face, so summing face lengths counts every edge twice: $\sum_f\ell(f)=2E$ (a bridge has the same face on both sides and is counted twice in that face). For the wheel with hub $h$ and rim $r_1,\dots,r_6$ ($V=7$, $E=12$): six triangular faces $hr_ir_{i+1}$ and the outer hexagon, $6\cdot3+6=24=2E$, and $F=7$ (computed from a planar embedding by NetworkX; $V-E+F=2$).
+
+\begin{center}\small\begin{tabular}{lcccl}\toprule graph&$V$&$E$&$F$&face lengths\\\midrule
+$K_4$&4&6&4&$4\times3$\\
+cube&8&12&6&$6\times4$\\
+octahedron&6&12&8&$8\times3$\\
+dodecahedron&20&30&12&$12\times5$\\
+icosahedron&12&30&20&$20\times3$\\\bottomrule\end{tabular}\end{center}
+\textbf{Dual graph.} Put a node in every face and join two nodes for every edge that separates the two faces. This swaps $V\leftrightarrow F$ and keeps $E$: the cube ($8,12,6$) has the octahedron ($6,12,8$) as dual, and the dodecahedron and icosahedron are dual. In numerical analysis the same construction pairs a Delaunay triangulation with its Voronoi cells (control volumes of a finite-volume scheme).
+
+\textbf{Uniqueness.} A planar graph can have several different embeddings (a pendant node, of degree $1$, can sit in either of two faces, so a graph with such a node has several embeddings). Whitney's theorem: a $3$-connected planar graph has a unique embedding on the sphere up to reflection, so its faces are determined by the graph (they are the induced cycles that do not separate the graph). Fáry's theorem: every planar graph has an embedding with straight edges, which is why meshes can be made with straight cell sides. Planarity can be tested in linear time (Hopcroft and Tarjan, 1974).
+
+\textbf{What to remember.} Face lengths sum to $2E$; the dual swaps nodes and faces; $3$-connected planar graphs have a unique embedding. Common mistake: counting the unbounded face as ``not a face'' (it must be counted in Euler's formula).
+\end{qa}
+
+\begin{qa}[interview; GT4\#2]{Prove Euler's formula $V-E+F=2$ for a connected plane graph (with $V$ nodes, $E$ edges and $F$ faces including the outer face), derive $E\le3V-6$ and the existence of a node of degree at most $5$, and use it to show that there are exactly five Platonic solids and that $K_5$ and $K_{3,3}$ are not planar.}\label{ch35:gt-4-2}
+\textbf{Proof by induction on the number of edges.} A connected plane graph that is a tree has $E=V-1$ and one face ($F=1$, a tree does not enclose anything), so $V-E+F=V-(V-1)+1=2$. Otherwise there is a cycle; delete one of its edges. The graph stays connected, $E$ drops by one, and the two faces on the two sides of the deleted edge (different faces, since a cycle separates the plane by the Jordan curve theorem) merge, so $F$ drops by one: $V-E+F$ is unchanged. Repeat until a tree remains. $\square$ For a graph with $c$ components the formula reads $V-E+F=1+c$. On a surface of genus $g$ (sphere $g=0$, torus $g=1$) it becomes $V-E+F=2-2g$ for suitable embeddings.
+
+\textbf{Consequences.} Let the graph be simple with $E\ge3$. Every face has length $\ge3$, so $2E=\sum_f\ell(f)\ge3F$. Substituting $F=2-V+E$ gives $E\le3V-6$. If the graph is bipartite, faces have even length $\ge4$ and $E\le2V-4$. The average degree is $2E/V<6$, so every planar graph has a node of degree $\le5$ (used in colouring proofs). Non-planarity: $K_5$ has $10>3\cdot5-6=9$; $K_{3,3}$ has $9>2\cdot6-4=8$.
+
+\textbf{Platonic solids.} Take a convex polyhedron whose faces are all $p$-gons and with $q$ edges at every node, $p,q\ge3$. Then $2E=pF=qV$, and Euler's formula $V-E+F=2$ gives $\frac{2E}q-E+\frac{2E}p=2$, i.e.\ $\frac1p+\frac1q=\frac12+\frac1E>\frac12$. The integer solutions with $p,q\ge3$ are exactly $(p,q)=(3,3),(3,4),(4,3),(3,5),(5,3)$ (enumerated; $(4,4)$ gives $\frac12$, the square tiling of the plane, not a solid). With $E=\bigl(\frac1p+\frac1q-\frac12\bigr)^{-1}$ they are the tetrahedron ($E=6$), octahedron ($12$), cube ($12$), icosahedron ($30$) and dodecahedron ($30$); I checked $V,E,F=(4,6,4),(6,12,8),(8,12,6),(12,30,20),(20,30,12)$ with an embedding routine.
+
+\textbf{Tricky points.} (i) The formula needs connectedness (two triangles: $6-6+3=3\ne2$, but $=1+c$). (ii) $E\le3V-6$ is necessary, not sufficient: the Petersen graph has $E=15\le3\cdot10-6=24$ but is not planar (its girth $5$ gives the sharper bound $E\le\frac53(V-2)=13.3$, which it violates), and $K_{3,3}$ has $9\le12$. (iii) The Euler characteristic is a topological invariant, which is why triangulated surfaces of a torus have $V-E+F=0$ (e.g.\ $K_7$ embeds on the torus: $7-21+14=0$).
+
+\textbf{What to remember.} $V-E+F=2$ (connected), $E\le3V-6$, $\delta\le5$; girth $g$ gives $E\le\frac g{g-2}(V-2)$; five Platonic solids. Common mistake: using $E\le3V-6$ as a test that proves planarity.
+\end{qa}
+
+\begin{qa}[GT4\#3]{What do the theorems of Kuratowski and Wagner say about when a graph is planar (a subdivision of $K_5$ or $K_{3,3}$, respectively a minor), what is the difference between a subdivision and a minor, and how are they illustrated by the Petersen graph, which contains a $K_{3,3}$ subdivision and a $K_5$ minor?}\label{ch35:gt-4-3}
+\textbf{Definitions.} A \emph{subdivision} of a graph $H$ replaces edges of $H$ by paths (inserts nodes of degree $2$ on edges). A graph $G$ has $H$ as a \emph{minor} if $H$ can be obtained from $G$ by deleting nodes, deleting edges and \emph{contracting} edges (merging the two end nodes). A subdivision is a special case of a minor (a topological minor); for $H$ with maximum degree $\le3$ the two notions coincide, but not for $K_5$.
+
+\textbf{Kuratowski (1930).} A graph is planar iff it contains no subgraph that is a subdivision of $K_5$ or of $K_{3,3}$. \textbf{Wagner (1937).} A graph is planar iff it has neither $K_5$ nor $K_{3,3}$ as a minor. Both say that the two small graphs are the only obstructions; the forward direction (planar graphs contain none) is easy since subdividing or contracting keeps planarity, the converse is the hard part and gives a linear-time planarity algorithm with an explicit witness.
+
+\textbf{The Petersen graph.} It has $10$ nodes, $15$ edges, girth $5$, so it contains neither $K_5$ (triangles) nor $K_{3,3}$ (four-cycles) as a \emph{subgraph}: the naive test fails. A planarity routine returns a Kuratowski subgraph with $9$ nodes and $12$ edges (the Petersen graph minus one node); suppressing its three nodes of degree $2$ leaves $9$ edges on $6$ nodes, isomorphic to $K_{3,3}$ (\cref{ch35:fig-gt-petersen}a, red). It has no $K_5$ subdivision, since $K_5$'s branch nodes need degree $4$ and the Petersen graph is $3$-regular. But contracting the five ``spokes'' joining the outer pentagon to the inner pentagram gives $5$ nodes and $10$ edges, which is $K_5$: a $K_5$ \emph{minor} (\cref{ch35:fig-gt-petersen}b). Hence it is non-planar by either theorem.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.72\textwidth]{ch35_gt_petersen}
+\caption{(a) The Petersen graph: the red edges (nine nodes, twelve edges) form a subdivision of $K_{3,3}$; the six blue nodes are its branch nodes, the three nodes of degree $2$ lie on subdivided edges and the removed node with its three grey dashed edges is left out. (b) Contracting the five cyan spokes merges each outer node with the inner node attached to it and produces the complete graph $K_5$.}\label{ch35:fig-gt-petersen}
+\end{figure}
+
+\textbf{Sharpness.} Removing a single edge from $K_5$ or from $K_{3,3}$ gives a planar graph (both checked): they are \emph{minimal} non-planar graphs.
+
+\textbf{What to remember.} Planar $\Leftrightarrow$ no $K_5$ or $K_{3,3}$ subdivision $\Leftrightarrow$ no $K_5$ or $K_{3,3}$ minor. Common mistake: looking for $K_5$ or $K_{3,3}$ as an ordinary subgraph; one must allow subdivisions (or minors).
+\end{qa}
+
+\begin{qa}[interview; GT4\#4]{Beyond the greedy bound, what are the key facts about vertex colouring and edge colouring: why $\chi\ge\omega$ is not tight (Mycielski/Gr\"otzsch graph), Brooks' theorem $\chi\le\Delta$, Vizing's theorem $\Delta\le\chi'\le\Delta+1$ for edge colouring, and how is edge colouring a vertex colouring of the line graph? Give numbers for the Petersen graph, $K_5$ and the round-robin timetable.}\label{ch35:gt-4-4}
+\textbf{Setting.} A \emph{vertex colouring} gives adjacent nodes different colours; $\chi(G)$ is the least number of colours. An \emph{edge colouring} gives edges that share a node different colours; $\chi'(G)$ is the least number. $\omega$ is the clique number and $\Delta$ the maximum degree. The simple greedy bound $\chi\le\Delta+1$ and the red--black colouring of a grid are already covered in the existing question on colouring.
+
+\textbf{The gap between $\chi$ and $\omega$.} Clearly $\chi\ge\omega$, but the gap can be arbitrarily large. Mycielski's construction takes a graph $G$ with nodes $v_i$, adds a copy $u_i$ of each node joined to the neighbours of $v_i$, and a new node $w$ joined to all $u_i$: it keeps triangle-freeness and raises $\chi$ by $1$. Starting from $K_2$ one gets $C_5$ ($\chi=3$), then the Gr\"otzsch graph with $11$ nodes and $20$ edges, triangle-free ($\omega=2$) but $\chi=4$, and then a graph with $23$ nodes, $\omega=2$ and $\chi=5$ (all verified by exact search). So $\chi$ cannot be estimated from local cliques.
+
+\textbf{Brooks (1941).} A connected graph that is neither a complete graph nor an odd cycle has $\chi\le\Delta$. The exceptions are exactly the cases where the greedy bound $\Delta+1$ is attained ($K_n$: $\chi=n=\Delta+1$; odd cycle: $3=\Delta+1$). I checked it on all $994$ connected graphs with $3$ to $7$ nodes: no violation. Petersen: $\Delta=3$, $\omega=2$, $\chi=3$.
+
+\textbf{Edge colouring.} A colour class is a matching, so $\chi'\ge\Delta$. Vizing (1964): $\chi'\le\Delta+1$, so every graph is class 1 ($\chi'=\Delta$) or class 2 ($\chi'=\Delta+1$). Bipartite graphs are class 1 (K\"onig): $K_{3,3}$ has $\chi'=3$. The Petersen graph is class 2: $\Delta=3$ but $\chi'=4$; $K_5$ has $\Delta=4$ but $\chi'=5$; $C_5$ has $\Delta=2$, $\chi'=3$ (all computed). Odd $n$ complete graphs and odd cycles are class 2, because a matching in $K_n$ ($n$ odd) has at most $(n-1)/2$ edges, so $\binom n2/\frac{n-1}2=n$ colours are needed.
+
+\textbf{Line graph.} The line graph $L(G)$ has one node per edge of $G$, adjacent if the edges share an end node; then $\chi'(G)=\chi(L(G))$, which is how $\chi'$ was computed above.
+
+\textbf{Round-robin.} In a tournament of $2m$ teams every pair plays once; each round is a matching of the complete graph $K_{2m}$, so the minimum number of rounds is $\chi'(K_{2m})=2m-1$ (for $K_4$: $3$ rounds, computed). With an odd number of teams add a dummy opponent. The same model schedules communication rounds between processors or compute nodes (each round a perfect matching).
+
+\textbf{What to remember.} $\omega\le\chi\le\Delta$ (Brooks, with two exceptions); $\Delta\le\chi'\le\Delta+1$; $\chi'(G)=\chi(L(G))$; deciding $\chi'$ is NP-hard. Common mistake: assuming $\chi=\omega$ (true only for perfect graphs).
+\end{qa}
+
+\begin{qa}[GT4\#5]{What is the chromatic polynomial $P(G,k)$ (the number of proper colourings with $k$ colours), why does deletion--contraction $P(G)=P(G-e)-P(G/e)$ hold, what are the polynomials of trees, cycles and complete graphs, and what do $P(G,-1)$ and the coefficients tell us? Verify on the $4$-cycle, the $5$-cycle and the Petersen graph.}\label{ch35:gt-4-5}
+\textbf{Definition.} $P(G,k)$ is the number of ways to assign one of $k$ colours to every node such that adjacent nodes differ. It is a polynomial in $k$ of degree $n$, because the count is built from products of $(k-j)$ terms. The chromatic number is the smallest positive integer $k$ with $P(G,k)>0$.
+
+\textbf{Deletion--contraction.} Pick an edge $e=uv$. Proper colourings of $G-e$ (edge removed) split into those with $u,v$ coloured differently, which are exactly the proper colourings of $G$, and those with equal colours, which correspond to proper colourings of $G/e$ ($u,v$ merged). Hence $P(G-e,k)=P(G,k)+P(G/e,k)$, i.e.\ $P(G)=P(G-e)-P(G/e)$. Recursing ends at edgeless graphs with $P=k^n$.
+
+\textbf{Basic polynomials.} Tree (or any forest on $n$ nodes with one component): $k(k-1)^{n-1}$, since the root has $k$ choices and each further node $k-1$. Complete graph: $k(k-1)\cdots(k-n+1)$. Cycle: $P(C_n,k)=(k-1)^n+(-1)^n(k-1)$. Disjoint union: product; gluing two graphs along a complete subgraph $K_r$: $P(G_1)P(G_2)/P(K_r)$ (so blocks multiply up to powers of $k$).
+
+\textbf{Checks.} $P(C_4)=k(k-1)(k^2-3k+3)$ gives $2,18,84$ at $k=2,3,4$ (a $4$-cycle is bipartite, $2$ colourings with two colours). $P(C_5,3)=2^5-2=30$ and $P(C_5,2)=0$ (odd cycle). The Petersen graph has
+\[P(k)=k^{10}-15k^9+105k^8-455k^7+1353k^6-2861k^5+4275k^4-4305k^3+2606k^2-704k,\]
+with $P(2)=0$, $P(3)=120$ and $P(4)=12960$; an independent brute-force enumeration of the $3$-colourings of the Petersen graph found exactly $120$.
+
+\textbf{What the coefficients say.} The polynomial is monic of degree $n$; the coefficient of $k^{n-1}$ is $-m$ (the $-15$ above is minus the number of edges); the multiplicity of the root $k=0$ is the number of components; and $(-1)^nP(G,-1)$ is the number of acyclic orientations of $G$ (Stanley, 1973): $|P(C_5,-1)|=30=2^5-2$ (all orientations except the two directed cycles) and $|P(\text{Petersen},-1)|=16680$. The integers $k=0,1,\dots,\chi-1$ are all roots and $\chi$ is the smallest positive integer that is not a root; non-integer (even complex) roots also occur.
+
+\textbf{What to remember.} Delete--contract; tree $k(k-1)^{n-1}$; cycle $(k-1)^n+(-1)^n(k-1)$; second coefficient $-m$; $|P(-1)|$ counts acyclic orientations. Common mistake: concluding $\chi$ from the roots of a factorisation without checking that $P(k)>0$ at the next integer.
+\end{qa}
+
+\begin{qa}[interview; GT4\#6]{State the four-colour theorem (every planar graph, equivalently every map, can be properly coloured with four colours), explain how maps become planar graphs, prove the easy six- and give the idea of the five-colour theorem, and say why the proof is computer-assisted and why the theorem fails on other surfaces.}\label{ch35:gt-4-6}
+\textbf{From maps to graphs.} Put a node in each region (country) and join two nodes when the regions share a boundary \emph{segment} (touching at a single point does not count, otherwise four regions meeting at a corner would form $K_4$ like a pie cut in four). The result is planar (draw the edge through the shared border), and a colouring of the map is a proper colouring of this graph. So the theorem says $\chi(G)\le4$ for every planar graph $G$. The bound is tight: $K_4$ is planar and needs $4$ colours, and so does the icosahedron graph (it has $\omega=3$ but is not $3$-colourable, checked).
+
+\textbf{Six colours suffice.} Induct on $n$. A planar graph has a node $v$ of degree $\le5$ (from $E\le3V-6$). Colour $G-v$ with $6$ colours, which uses at most $5$ colours on the neighbours of $v$, leaving one for $v$. $\square$
+
+\textbf{Five colours (Heawood, 1890).} Same start, but suppose $v$ has degree $5$ with all five neighbours coloured $1,\dots,5$ in cyclic order. Consider the \emph{Kempe chain} of nodes alternating in colours $1$ and $3$ starting at the neighbour coloured $1$. If it does not reach the neighbour coloured $3$, swap colours $1\leftrightarrow3$ in the chain and give $v$ colour $1$. If it does, it forms a closed curve with $v$ that separates the neighbours coloured $2$ and $4$ in the plane, so there is no $2$--$4$ chain between them; swap colours in the $2$--$4$ chain from the neighbour coloured $2$ and give $v$ colour $2$. Kempe's $1879$ ``proof'' of four colours failed exactly where this argument needs a fourth colour; Heawood found the error in $1890$.
+
+\textbf{The four-colour theorem.} Proved by Appel and Haken (1976) by showing that a minimal counterexample must contain one of a finite list of ``reducible configurations'' that is unavoidable (discharging method), with the reducibility checked by computer; simplified and re-verified by Robertson, Sanders, Seymour and Thomas (1997) and formally verified in the Coq proof assistant (Gonthier, 2008).
+
+\textbf{Limits.} (i) If countries may consist of several separate pieces that must share one colour (exclaves), the graph need not be planar and more colours may be needed. (ii) On the torus up to $7$ colours are needed ($K_7$ embeds on the torus), and the Heawood formula $\lfloor(7+\sqrt{1+48g})/2\rfloor$ gives $7$ for genus $g=1$. (iii) Deciding whether a planar graph is $3$-colourable is NP-complete, although deciding $2$-colourability (bipartite) is linear and a $4$-colouring can be found in quadratic time.
+
+\textbf{What to remember.} $\chi(G)\le4$ for planar graphs; six from $\delta\le5$, five from Kempe chains, four by a computer-assisted proof. Common mistake: believing the theorem says four colours suffice on any map drawn on any surface, or counting point-contacts as adjacency.
+\end{qa}
+
+\begin{qa}[interview; GT4\#7]{What are an independent set and a vertex cover, why are they complements ($\alpha(G)+\tau(G)=n$), how does a maximal matching give a vertex cover at most twice the optimum, what lower bound does the Caro--Wei formula give for $\alpha$, and why are both problems hard in general but easy on bipartite graphs? Use the Petersen graph, $C_5$ and the six-junction network.}\label{ch35:gt-4-7}
+\textbf{Definitions.} An \emph{independent set} is a set of nodes no two of which are adjacent; $\alpha(G)$ is the largest size. A \emph{vertex cover} is a set of nodes that touches every edge; $\tau(G)$ is the smallest size. Practical meaning: a vertex cover is a set of junctions at which sensors monitor every pipe, an independent set a set of junctions that do not interact.
+
+\textbf{Gallai's identity.} $S$ is independent $\Leftrightarrow$ no edge has both ends outside $V\setminus S$ $\Leftrightarrow$ $V\setminus S$ is a vertex cover. So the complement of a maximum independent set is a minimum vertex cover, and $\alpha+\tau=n$. Numerical check (exhaustive search): Petersen $4+6=10$, $C_5$ $2+3=5$, cube $Q_3$ $4+4=8$, $K_{3,3}$ $3+3=6$ and the six-junction network $2+4=6$ (so four sensor junctions suffice for all eight pipes, three do not). Independent sets of $G$ are cliques of the complement graph.
+
+\textbf{A $2$-approximation of the cover.} Greedily build a maximal matching $M$ (a set of disjoint edges that cannot be extended) and take both ends of every matched edge. This is a cover: an uncovered edge could be added to $M$, contradicting maximality. Its size is $2|M|$, while any cover needs at least one node per matched edge (the matched edges are disjoint), so $\tau\ge|M|$ and the output has size at most $2\tau$.
+
+\textbf{Caro--Wei lower bound.} $\alpha(G)\ge\sum_v\frac1{d_v+1}$: order the nodes uniformly at random and take every node that precedes all its neighbours; node $v$ is taken with probability $1/(d_v+1)$, the taken nodes are independent, so the expected size is the sum and some ordering achieves it. For the Petersen graph the bound is $10/4=2.5$, so $\alpha\ge3$, while the true value is $4$.
+
+\textbf{Complexity.} Finding $\alpha$ (or $\tau$) is NP-hard, and independent set is also hard to approximate within $n^{1-\varepsilon}$. For bipartite graphs it is polynomial: K\"onig's theorem gives $\tau=\nu$ (maximum matching size), hence $\alpha=n-\nu$, computed by max-flow; for the $Q_3$ cube, $\nu=4$, $\alpha=8-4=4$.
+
+\textbf{What to remember.} $\alpha+\tau=n$; vertex cover is $2$-approximable by a matching; bipartite graphs are easy by K\"onig. Common mistake: confusing the minimum vertex cover with a minimum dominating set (a node set such that every node, not every edge, is covered).
+\end{qa}
+
+\begin{qa}[GT4\#8]{What are a clique and the clique number $\omega$, what is the difference between a maximal and a maximum clique, how many maximal cliques can a graph have (Moon--Moser), what do Tur\'an's and Ramsey's theorems say (including $R(3,3)=6$), and how large is the largest clique in a random graph $G(n,1/2)$?}\label{ch35:gt-4-8}
+\textbf{Definitions.} A \emph{clique} is a set of nodes that are pairwise adjacent; $\omega(G)$ is the size of a largest one. A clique is \emph{maximal} if no node can be added, \emph{maximum} if it has the largest size; every maximum clique is maximal but not conversely. Cliques are the densest local groups (all pairs of vortices within a mutual interaction range, a fully connected sensor group). $\omega\le\chi$ and $\omega(G)=\alpha(\bar G)$ for the complement graph $\bar G$.
+
+\textbf{Enumeration and hardness.} The Bron--Kerbosch algorithm lists all maximal cliques by recursion with pivoting. The number of maximal cliques can be exponential: the Moon--Moser bound says at most $3^{n/3}$ for $n$ nodes, attained by the complete multipartite graph with parts of size $3$, where one picks one node per part: I counted $9,27,81$ maximal cliques for $n=6,9,12$ equal to $3^{n/3}$. Finding $\omega$ is NP-hard (and hard to approximate), though practical for sparse real networks.
+
+\textbf{Tur\'an and Mantel.} A graph with no triangle ($\omega\le2$) has at most $\lfloor n^2/4\rfloor$ edges, attained by $K_{\lfloor n/2\rfloor,\lceil n/2\rceil}$ (values for $n=5,6,7,8$: $6,9,12,16$). Tur\'an's theorem generalises it: no $K_{r+1}$ implies at most $(1-\frac1r)\frac{n^2}2$ edges, attained by the balanced complete $r$-partite graph. \emph{Proof of Mantel by Cauchy--Schwarz:} for each edge $uv$ the sets of neighbours of $u,v$ are disjoint (no triangle), so $d_u+d_v\le n$; summing over edges, $\sum_vd_v^2\le nm$, while $\sum_vd_v^2\ge(\sum d_v)^2/n=4m^2/n$, giving $m\le n^2/4$.
+
+\textbf{Ramsey.} In every group of $6$ people either $3$ are mutual acquaintances or $3$ are mutual strangers: $R(3,3)=6$. Exhaustive check over all $2^{10}=1024$ two-colourings of the edges of $K_5$ shows $12$ colourings without a monochromatic triangle (the red edges form a $5$-cycle through all nodes, $4!/2=12$ choices, and the blue edges the complementary pentagon), but all $2^{15}=32768$ colourings of $K_6$ contain one. Ramsey numbers grow fast; only a few small ones are known exactly.
+
+\textbf{Random graphs.} In $G(n,1/2)$ the expected number of $k$-cliques is $\binom nk2^{-\binom k2}$, which drops below $1$ at $k\approx2\log_2n$, so $\omega\approx2\log_2n$ to leading order, though with very slow convergence (corrections of order $\log\log n$). Measured means over $30$ graphs: $6.4,8.1,9.7$ for $n=30,60,120$, against the leading term $9.8,11.8,13.8$. A planted clique of size $\gg\sqrt n$ stands out; finding one of size $\approx\log_2n$ is believed hard.
+
+\textbf{What to remember.} Maximal $\ne$ maximum; up to $3^{n/3}$ maximal cliques; Mantel $n^2/4$; $R(3,3)=6$; random $\omega\approx2\log_2n$. Common mistake: believing that the greedy extension of a clique finds the largest.
+\end{qa}
+
+\begin{qa}[GT4\#9]{What is a dominating set, what is the domination number $\gamma(G)$, how is it related to independent sets, what are its bounds $n/(\Delta+1)\le\gamma\le n/2$, why do wireless and sensor networks use connected dominating sets, and how hard is the problem? Give values for the Petersen graph, a $4\times4$ grid, a path on $7$ nodes and the cube.}\label{ch35:gt-4-9}
+\textbf{Definition.} A set $D$ of nodes is \emph{dominating} if every node is either in $D$ or adjacent to a node of $D$; $\gamma(G)$ is the smallest size. Think of probes placed so that every grid cell is a probe or has a probe neighbour, or relay stations covering all villages. It differs from a vertex cover (which must touch every \emph{edge}) and from an independent set (a maximal independent set \emph{is} dominating, since otherwise a node could be added; hence $\gamma\le i(G)\le\alpha(G)$, with $i$ the smallest maximal independent set).
+
+\textbf{Bounds.} A node dominates itself and at most $\Delta$ neighbours, so $\gamma\ge n/(\Delta+1)$ (attained by a perfect code, e.g.\ for $C_6$: $\gamma=2=6/3$). If there are no isolated nodes, $\gamma\le n/2$ (Ore): take a spanning forest and split nodes by the parity of depth in each tree; each parity class dominates, the smaller has $\le n/2$ nodes. Exhaustive search gives:
+
+\begin{center}\small\begin{tabular}{lcccc}\toprule graph&$n$&$\Delta$&bounds $n/(\Delta+1)\le\gamma\le n/2$&$\gamma$\\\midrule
+Petersen&10&3&$2.5\le\gamma\le5$&3\\
+cycle $C_6$&6&2&$2\le\gamma\le3$&2\\
+path on $7$ nodes&7&2&$2.3\le\gamma\le3.5$&3\\
+$4\times4$ grid&16&4&$3.2\le\gamma\le8$&4\\
+cube $Q_3$&8&3&$2\le\gamma\le4$&2\\
+star with $6$ leaves&7&6&$1\le\gamma\le3.5$&1\\\bottomrule\end{tabular}\end{center}
+\textbf{Connected dominating set.} In a wireless sensor network a \emph{connected} dominating set forms a backbone: the members can talk to each other, and every other node reaches one directly. For a path on $7$ nodes the smallest connected dominating set is the five internal nodes ($n-2$), far larger than $\gamma=3$: connectivity can be expensive. In a tree the internal nodes are always a connected dominating set.
+
+\textbf{Complexity.} Computing $\gamma$ is NP-hard (even on planar graphs), and the greedy algorithm (always add the node that dominates the most undominated nodes) achieves a factor $\approx\ln\Delta+1$, essentially optimal under standard complexity assumptions; NetworkX's greedy returns $3$ on the Petersen graph, the optimum. On trees a linear-time dynamic programme is exact.
+
+\textbf{What to remember.} Every maximal independent set dominates; $n/(\Delta+1)\le\gamma\le n/2$; connected variants cost more. Common mistake: confusing domination (cover nodes) with vertex cover (cover edges).
+\end{qa}
+
+\begin{qa}[interview; GT4\#10]{What are a matching, a maximal matching and a maximum matching, why is any maximal matching at least half as large as a maximum one, what is an augmenting path, and why does Berge's theorem say a matching is maximum iff it has no augmenting path? Give a worst-case example and the algorithms (Hopcroft--Karp and Edmonds' blossom).}\label{ch35:gt-4-10}
+\textbf{Definitions.} A \emph{matching} $M$ is a set of edges no two of which share a node; its size is $|M|$; $\nu(G)$ is the largest size. $M$ is \emph{maximal} if no edge can be added (any other edge touches $M$) and \emph{maximum} if $|M|=\nu$. Maximal does not mean maximum.
+
+\textbf{Half-approximation.} Let $M$ be maximal and $M^*$ maximum. Every edge of $M^*$ must touch a node of $M$ (else $M$ could be extended), and each node of $M$ touches at most one edge of $M^*$ (a matching), so $|M^*|\le2|M|$. This is sharp: the path on $4$ nodes $a-b-c-d$ has maximal matching $\{bc\}$ of size $1$ and maximum matching $\{ab,cd\}$ of size $2$. Over $300$ random graphs on $12$ nodes, random-order greedy matching reached at worst exactly $1/2$ of the maximum.
+
+\textbf{Augmenting paths and Berge's theorem.} Given $M$, an $M$-\emph{alternating path} alternates between edges outside and inside $M$; it is \emph{augmenting} if it starts and ends at unmatched nodes. Flipping the membership of its edges increases $|M|$ by one. \textbf{Berge (1957):} $M$ is maximum iff there is no augmenting path. \emph{Proof of ``no augmenting path $\Rightarrow$ maximum'':} let $M'$ be a larger matching and look at the symmetric difference $M\triangle M'$; every node has degree $\le2$ in it, so its components are alternating paths and even cycles. Since $|M'|>|M|$, some component is a path with more $M'$ edges than $M$ edges, which is an $M$-augmenting path. $\square$
+
+\textbf{Algorithms.} In bipartite graphs, search for augmenting paths from each unmatched node by DFS/BFS: $O(nm)$; Hopcroft--Karp finds many shortest augmenting paths per phase and takes $O(m\sqrt n)$. In general graphs, odd cycles (``blossoms'') can hide augmenting paths; Edmonds' blossom algorithm (1965) contracts them and finds a maximum matching in polynomial time ($O(n^3)$ in simple form), the first non-trivial polynomial algorithm of this kind. The Petersen graph has a perfect matching ($\nu=5$).
+
+\textbf{What to remember.} Maximal $\ge\frac12$ maximum; augment along alternating paths; Berge: no augmenting path iff maximum. Common mistake: stopping at a maximal matching.
+\end{qa}
+
+\begin{qa}[interview; GT4\#11]{State Hall's marriage theorem for a bipartite graph with sides $X$ and $Y$ (a matching saturating $X$ exists iff $|N(U)|\ge|U|$ for every $U\subseteq X$), prove it, deduce that every regular bipartite graph has a perfect matching, state Tutte's theorem for general graphs, and count perfect matchings (including domino tilings of an $8\times8$ board).}\label{ch35:gt-4-11}
+\textbf{Statement.} $N(U)$ is the set of neighbours of $U$. A matching covering all nodes of $X$ exists iff Hall's condition $|N(U)|\ge|U|$ holds for every $U\subseteq X$. Necessity is obvious: the partners of $U$ are $|U|$ distinct nodes inside $N(U)$.
+
+\textbf{Proof of sufficiency (induction on $|X|$).} For $|X|=1$ trivial. \emph{Case 1:} every nonempty proper subset $U$ has $|N(U)|\ge|U|+1$. Match some $x$ to any neighbour $y$ and delete both; each remaining $U\subseteq X\setminus\{x\}$ loses at most one neighbour, so Hall's condition still holds and induction applies. \emph{Case 2:} some nonempty proper $U_0$ has $|N(U_0)|=|U_0|$. By induction $U_0$ can be matched into $N(U_0)$. In the remaining graph on $X\setminus U_0$ and $Y\setminus N(U_0)$, every $W\subseteq X\setminus U_0$ satisfies $|N(W)\setminus N(U_0)|=|N(W\cup U_0)|-|N(U_0)|\ge|W|+|U_0|-|U_0|=|W|$, so Hall's condition holds there too; combine the two matchings. $\square$
+
+\textbf{Example.} Let $X=\{a,b,c,d\}$, $Y=\{1,\dots,5\}$ with $a,b,c$ each adjacent to $1,2$ only and $d$ adjacent to $3,4$. Then $U=\{a,b,c\}$ has $N(U)=\{1,2\}$, $|N(U)|=2<3$: Hall fails and the maximum matching has size $3$ (one node of $X$ is left unmatched). Violators are exactly the obstructions.
+
+\textbf{Regular bipartite graphs.} If every node has degree $d\ge1$, then $|X|=|Y|$ (count edges) and for $U\subseteq X$ the $d|U|$ edges leaving $U$ end in $N(U)$, which receives at most $d|N(U)|$ edges, so $|N(U)|\ge|U|$: Hall holds, giving a perfect matching. Removing it leaves a $(d-1)$-regular graph, so the edges decompose into $d$ perfect matchings. (The cube $Q_3$ has $9$ perfect matchings, $K_{4,4}$ has $4!=24$.)
+
+\textbf{Tutte (1947).} A general graph has a perfect matching iff for every node set $S$ the number of components with an odd number of nodes in $G-S$ is at most $|S|$. Petersen's theorem: every bridgeless cubic graph has a perfect matching; the Petersen graph has exactly $6$ (counted).
+
+\textbf{Counting.} $K_{2n}$ has $(2n-1)!!$ perfect matchings ($K_6$: $15$), the cycle $C_6$ has $2$, the $4\times4$ grid has $36$. Domino tilings of the $8\times8$ chessboard are perfect matchings of the $8\times8$ grid graph; Kasteleyn's product formula $\prod_{j=1}^{4}\prod_{k=1}^{4}4\bigl(\cos^2\frac{j\pi}9+\cos^2\frac{k\pi}9\bigr)$ evaluates to $12\,988\,816$ (computed). Dimer models in physics count these.
+
+\textbf{What to remember.} Hall: $|N(U)|\ge|U|$ for all $U\subseteq X$; regular bipartite graphs always have perfect matchings; Tutte for general graphs. Common mistake: checking Hall only for single nodes.
+\end{qa}
+
+\begin{qa}[interview; GT4\#12]{State and prove K\"onig's theorem (in a bipartite graph the maximum matching size $\nu$ equals the minimum vertex cover size $\tau$), show how to construct the cover from a maximum matching, and give counterexamples in non-bipartite graphs.}\label{ch35:gt-4-12}
+\textbf{Statement.} For every bipartite graph $\nu(G)=\tau(G)$. Easy half: a cover must contain at least one endpoint of each edge of a matching and these edges are disjoint, so $\tau\ge\nu$ in any graph. The content is $\tau\le\nu$.
+
+\textbf{Constructive proof via alternating paths.} Let the sides be $X,Y$ and $M$ a maximum matching. Let $Z$ be the set of nodes reachable from the \emph{unmatched nodes of $X$} by $M$-alternating paths (go from $X$ to $Y$ along a non-matching edge and from $Y$ to $X$ along a matching edge). Define $K=(X\setminus Z)\cup(Y\cap Z)$.
+
+(a) $K$ is a cover. Take an edge $xy$. If $x\notin Z$, then $x\in K$. If $x\in Z$ and $xy\notin M$, then $y$ is reachable too, so $y\in Z\cap Y\subseteq K$. If $xy\in M$ and $x\in Z$, $x$ was reached through its matching edge, i.e.\ through $y$, so $y\in Z$. So every edge is covered.
+
+(b) $|K|=|M|$. Every node of $Y\cap Z$ is matched (an unmatched one would end an augmenting path, contradicting maximality, by Berge), and every node of $X\setminus Z$ is matched (the unmatched nodes of $X$ are in $Z$). No matching edge has both ends in $K$: if $y\in Y\cap Z$ its partner is in $Z$ and so not in $X\setminus Z$. So each node of $K$ is matched to a distinct matching edge: $|K|\le|M|$. Hence $\tau\le|K|\le\nu$. $\square$ (The same fact follows from max-flow min-cut for the unit-capacity network $s\to X\to Y\to t$, and it is equivalent to Hall's theorem.)
+
+\textbf{Example.} The graph with $a,b,c\to\{1,2\}$ and $d\to\{3,4\}$ has maximum matching $3$; the construction returns the cover $\{1,2,d\}$ of size $3$. Verification over $200$ random bipartite graphs ($6+7$ nodes, edge probability $0.3$): maximum matching $=$ minimum cover (by brute force) every time.
+
+\textbf{Counterexamples without bipartiteness.} The triangle has $\nu=1$ but $\tau=2$; the $5$-cycle has $\nu=2$, $\tau=3$; $K_n$ has $\nu=\lfloor n/2\rfloor$, $\tau=n-1$. For bipartite graphs the linear-programming relaxations of matching and cover have integral optima (total unimodularity); for the triangle the fractional optima are both $3/2$ while the integer ones are $1$ and $2$. Consequently in bipartite graphs the independence number is $\alpha=n-\nu$, but $\alpha$ is NP-hard in general.
+
+\textbf{What to remember.} $\nu=\tau$ for bipartite graphs, via the cover $K=(X\setminus Z)\cup(Y\cap Z)$; fails for odd cycles. Common mistake: applying K\"onig's theorem to a graph containing an odd cycle.
+\end{qa}
+
+\begin{qa}[GT4\#13]{What is a flow network, with capacities, a source and a sink, what are a feasible flow, its value, a circulation and the flow decomposition theorem, how are node capacities and several sources handled, and how does a maximum flow differ from the physical flow in a pipe network? Give a numerical example with two parallel laminar pipes.}\label{ch35:gt-4-13}
+\textbf{Definition.} A \emph{flow network} is a directed graph with a capacity $c(u,v)\ge0$ on every arc, a source $s$ and a sink $t$. A \emph{feasible flow} assigns $0\le f(u,v)\le c(u,v)$ so that at every node other than $s,t$ inflow $=$ outflow (conservation: mass is neither created nor destroyed at junctions). Its \emph{value} is the net outflow of $s$, which equals the net inflow of $t$. A \emph{circulation} has conservation everywhere (no source or sink).
+
+\textbf{Decomposition theorem.} Every feasible flow is a sum of at most $m$ path flows (from $s$ to $t$) and cycle flows: repeatedly follow positive-flow arcs from $s$ until reaching $t$ or closing a cycle, subtract the bottleneck and repeat. For integer flows the paths carry integer amounts; for acyclic networks only paths occur.
+
+\textbf{Modelling tricks.} \emph{Several sources/sinks:} add a super-source joined to each source with infinite (or supply) capacity, and similarly a super-sink. \emph{Node capacities:} split $v$ into $v_{\mathrm{in}}\to v_{\mathrm{out}}$ with the node's capacity. \emph{Undirected pipe:} two opposite arcs with the same capacity. \emph{Lower bounds} on arcs are handled by shifting to a circulation problem. Costs per unit flow give the minimum-cost flow problem, which contains shortest paths and assignment.
+
+\textbf{Max flow is not physical flow.} In a laminar pipe network the flows are not chosen; they are fixed by the pressures: Kirchhoff conservation plus $\Delta p_e=R_eQ_e$ determine the flows uniquely for given boundary pressures (the flow minimises dissipation), while the maximum-flow problem lets an operator \emph{route} flow freely up to the capacities. Example: two parallel pipes between the same two junctions, with resistances proportional to $R_1=1$ and $R_2=3$ and each safely able to carry at most $4$ L/s. The max-flow value is $4+4=8$ L/s. Under a common pressure drop $\Delta p$ the flows are $Q_1=\Delta p/R_1$ and $Q_2=\Delta p/R_2$, in ratio $3:1$; pipe $1$ saturates at $4$ L/s when pipe $2$ carries only $4/3$ L/s, so the physical network gives at most $4+4/3=5.33$ L/s without valves. A max-flow solution corresponds to physical flows only if valves, pumps or control impose the routing.
+
+\textbf{What to remember.} Capacity and conservation define the feasible set; the value is net source outflow; flows decompose into paths and cycles; max flow $\ne$ the flow nature chooses. Common mistake: using max-flow algorithms to predict pressures or the distribution of flow in a passive network (use the Laplacian system instead).
+\end{qa}
+
+\begin{qa}[interview; GT4\#14]{Beyond the statement of the max-flow min-cut theorem: why is a greedy augmentation without reverse (residual) edges wrong, why can there be several minimum cuts, how are all of them described, why does only the capacity from the source side to the sink side count, and why are optimal flows integer for integer capacities? Use a unit-capacity network with five arcs and a chain.}\label{ch35:gt-4-14}
+\textbf{Context.} The existing question on max-flow min-cut states the theorem and proves it with augmenting paths; here are the points interviewers use to test understanding.
+
+\textbf{(1) Greedy without undo fails.} Network: arcs $s\to a,\ s\to b,\ a\to b,\ a\to t,\ b\to t$, all of capacity $1$. The maximum flow is $2$ (via $s,a,t$ and $s,b,t$). If one first pushes $1$ unit along $s\to a\to b\to t$, then $s\to a$ and $b\to t$ are full; a second path $s\to b\to t$ is blocked and a flow-only search stops at $1$. The residual graph, in which each arc $u\to v$ with flow $f$ carries a reverse arc $v\to u$ of capacity $f$, contains the path $s\to b\to a\to t$ using $b\to a$, which \emph{cancels} the flow on $a\to b$: the result is flow $1$ on each of $sa,at,sb,bt$ and $0$ on $ab$. Without reverse arcs the algorithm is only a heuristic.
+
+\textbf{(2) Minimum cuts need not be unique.} Chain $s\to a\ (3),\ a\to b\ (1),\ b\to c\ (1),\ c\to t\ (3)$: the max flow is $1$, and both $\{s,a\}\,|\,\{b,c,t\}$ and $\{s,a,b\}\,|\,\{c,t\}$ are minimum cuts. In general a node set $S\ni s$ ($t\notin S$) is the source side of a minimum cut iff no \emph{residual} arc leaves $S$ (given a max flow). The smallest such set is the set reachable from $s$ in the residual graph; the largest is the complement of the nodes that can reach $t$. All min cuts form a lattice, found from the strongly connected components of the residual graph. If only the minimum capacity matters, the cut found by the algorithm is just one of many.
+
+\textbf{(3) Which arcs count.} The capacity of the cut $(S,T)$ is $\sum_{u\in S,v\in T}c(u,v)$: arcs from $T$ back to $S$ contribute nothing (they do not carry flow forward; in the optimal flow they carry zero). For an undirected edge of capacity $c$ replaced by two arcs, a crossing edge contributes $c$ once.
+
+\textbf{(4) Integrality.} Every augmentation adds an integer (the bottleneck of integer residual capacities), so integer capacities give an integer maximum flow. This is why Menger's theorem and K\"onig's theorem follow (unit capacities), and why bipartite matching is solved by max flow. It is the same fact as the total unimodularity of the incidence matrix of a directed graph.
+
+\textbf{(5) LP duality.} The max-flow problem is a linear programme; its dual assigns a number $\pi_v$ (a ``potential'' or distance label) to each node with $\pi_s=0$, $\pi_t=1$ and minimises $\sum c(u,v)\max(0,\pi_v-\pi_u)$; an optimal solution can be chosen $0/1$, which is exactly a cut. Strong duality is the theorem.
+
+\textbf{What to remember.} Residual reverse arcs are essential; min cuts are non-unique; count only $S\to T$ capacity; integrality. Common mistake: counting both directions of a cut or omitting reverse arcs.
+\end{qa}
+
+\begin{qa}[GT4\#15]{How do the Ford--Fulkerson method and the Edmonds--Karp algorithm (shortest augmenting paths by breadth-first search) differ, why can Ford--Fulkerson take time proportional to the capacities, why does Edmonds--Karp need at most $O(VE)$ augmentations and $O(VE^2)$ time, and what are faster alternatives?}\label{ch35:gt-4-15}
+\textbf{The method.} Ford--Fulkerson repeatedly finds \emph{any} augmenting path in the residual graph and pushes its bottleneck capacity. Edmonds--Karp chooses a \emph{shortest} one (fewest arcs) by BFS.
+
+\textbf{Slow case for arbitrary choice.} Nodes $s,a,b,t$; arcs $s\to a$ and $s\to b$, $a\to t$, $b\to t$ of capacity $M$ and the middle arc $a\to b$ of capacity $1$. The maximum flow is $2M$. If the search alternates between $s\to a\to b\to t$ and $s\to b\to a\to t$ (the latter using the reverse residual arc of $ab$), each augmentation pushes only $1$ unit, so $2M$ augmentations are needed: with $M=1000$ the code performs $2000$ augmentations, against $2$ for BFS ($s\to a\to t$, then $s\to b\to t$), checked by running both. The running time depends on the \emph{numbers} $M$, not only on the size of the graph (pseudo-polynomial). With irrational capacities a bad choice can even fail to converge to the max flow (known counterexamples exist).
+
+\textbf{Edmonds--Karp bound.} Let $\delta_f(v)$ be the BFS distance from $s$ to $v$ in the residual graph. \emph{Claim 1:} $\delta_f(v)$ never decreases during the algorithm. Augmenting along a shortest path only adds reverse arcs that go from a node at distance $d+1$ to one at distance $d$, which cannot create shortcuts. \emph{Claim 2:} in every augmentation some arc on the path is a \emph{bottleneck} (becomes saturated and disappears), and when an arc $(u,v)$ is a bottleneck, $\delta(v)=\delta(u)+1$. For the arc to be a bottleneck again later it must first reappear, which requires flow on $(v,u)$, i.e.\ the arc $(v,u)$ is on a shortest path, so $\delta(u)=\delta(v)+1$ at that time; by monotonicity $\delta(u)$ has grown by at least $2$. As distances are at most $V$, each arc can be a bottleneck at most $V/2$ times, hence at most $E\cdot V/2$ augmentations, each costing $O(E)$ for the BFS: $O(VE^2)$, independent of the capacities. On random networks (200 tests with $10$ nodes) the number of augmentations was below $3\%$ of $VE$ and the value always agreed with NetworkX's maximum flow.
+
+\textbf{Faster algorithms.} Dinic's algorithm sends a blocking flow per BFS level graph: $O(V^2E)$, and $O(E\min(V^{2/3},E^{1/2}))$ for unit capacities; push--relabel algorithms (Goldberg--Tarjan) take $O(V^3)$ in simple form and are the practical standard; recent theory gives almost-linear time $E^{1+o(1)}$ for exact maximum flow (Chen, Kyng, Liu, Peng, Probst Gutenberg, Sachdeva, 2022).
+
+\textbf{What to remember.} Ford--Fulkerson: arbitrary augmenting paths, cost depends on capacities; Edmonds--Karp: BFS paths, $O(VE)$ augmentations, $O(VE^2)$ time. Common mistake: quoting $O(Ef^*)$ for Edmonds--Karp (that is the plain Ford--Fulkerson bound for integer capacities).
+\end{qa}
+
+\begin{qa}[interview; GT4\#16]{How is maximum bipartite matching a flow problem, how does the assignment problem (minimum-cost perfect matching) differ, why is the linear-programming relaxation integral, and how does the Hungarian algorithm solve a $4\times4$ cost matrix? Illustrate with matching tracer particles between two frames of a particle-tracking measurement.}\label{ch35:gt-4-16}
+\textbf{Matching as flow.} Given a bipartite graph with sides $X,Y$, add a source $s$ with arcs $s\to x$ of capacity $1$, a sink $t$ with arcs $y\to t$ of capacity $1$, and give the $X\to Y$ edges capacity $1$. Integral flows correspond to matchings and the flow value is the matching size; augmenting paths are exactly alternating paths. Hopcroft--Karp runs in $O(m\sqrt n)$.
+
+\textbf{Assignment problem.} With a cost $C_{ij}$ for matching $i\in X$ to $j\in Y$ ($|X|=|Y|=n$), find the perfect matching of minimum total cost. Example: particles detected in frame $1$ and frame $2$, cost $=$ squared displacement; minimising the total assigns each particle to its image, which is the core of $3$D particle tracking velocimetry. For the cost matrix
+\[C=\begin{pmatrix}9&2&7&8\\6&4&3&7\\5&8&1&8\\7&6&9&4\end{pmatrix}\]
+the optimal assignment is rows $0,1,2,3\to$ columns $1,0,2,3$ with cost $2+6+1+4=13$ (confirmed by all $24$ permutations). The greedy rule ``each row takes its cheapest free column'' gives $2+3+5+4=14$, not optimal: local choices fail because the cheap column $2$ taken by row $1$ is needed by row $2$.
+
+\textbf{Why an LP works.} Write $x_{ij}\in\{0,1\}$ and relax to $0\le x_{ij}\le1$ with row and column sums equal to $1$ (doubly stochastic matrices). The \emph{Birkhoff--von Neumann theorem} says the vertices of this polytope are exactly the permutation matrices, so a simplex-type solver returns an integral assignment; solving this LP gave value $13.0$ with an integral solution. The dual variables (potentials $u_i+v_j\le C_{ij}$) drive the \emph{Hungarian algorithm}: it maintains a feasible dual and grows a matching on the tight edges, adjusting potentials when no augmenting path exists, in $O(n^3)$. SciPy's solver took $2$, $6.5$ and $38$ ms for random $200$, $400$ and $800$-dimensional matrices.
+
+\textbf{Do not confuse} with the \emph{stable marriage} problem (Gale--Shapley), where each side has preferences and one seeks a matching without a blocking pair; the assignment problem has costs and a global optimum. Also, matching in a non-bipartite graph with weights is solved by the blossom algorithm.
+
+\textbf{What to remember.} Bipartite matching $=$ unit-capacity max flow; assignment $=$ min-cost matching, solved exactly in $O(n^3)$; LP relaxation is integral (total unimodularity). Common mistake: using a greedy nearest-neighbour assignment.
+\end{qa}
+
+\begin{qa}[interview; GT4\#17]{What classical optimisation problems live on graphs (shortest path, minimum spanning tree, matching, maximum flow versus vertex cover, independent set, clique, colouring, Hamiltonian cycle, travelling salesman), which are polynomial and which NP-hard, and why is the minimum \emph{balanced} cut (graph bisection, used for domain decomposition) hard although the minimum $s$--$t$ cut is easy? Compare exact, spectral and Kernighan--Lin bisections on a random geometric graph with $24$ nodes.}\label{ch35:gt-4-17}
+\textbf{Easy (polynomial) problems.} Shortest paths ($O(m+n\log n)$ with Dijkstra), minimum spanning tree ($O(m\log n)$), maximum matching (blossom, $O(n^3)$), maximum flow and minimum $s$--$t$ cut ($O(VE^2)$ and better), global minimum cut without size constraint (Stoer--Wagner, $O(nm+n^2\log n)$), Eulerian circuit ($O(m)$), connected components and planarity testing ($O(n+m)$), minimum vertex cover and maximum independent set \emph{in bipartite graphs} (K\"onig). \textbf{NP-hard:} vertex cover, independent set, clique, dominating set, $k$-colouring ($k\ge3$), Hamiltonian cycle, travelling salesman, maximum cut, minimum bisection, feedback vertex set. If one NP-hard problem had a polynomial algorithm they all would.
+
+\textbf{Why balance makes it hard.} Without a size constraint the minimum cut can split off one low-degree node (cut value $=\delta$): trivial and useless. Demanding two parts of equal size ($|A|=|B|=n/2$) makes the problem NP-hard (Garey, Johnson and Stockmeyer, 1976). In computational fluid dynamics this is the partitioning of a mesh over $p$ processors: balance the work (equal cells) and minimise the communication (cut edges). Maximum cut has the opposite objective and is also NP-hard; the Goemans--Williamson relaxation guarantees $0.878$ of the optimum.
+
+\textbf{A lower bound from the Laplacian.} Let $x_i=\pm1$ mark the two halves; then $\sum_ix_i=0$ (so $x\perp\mathbf 1$) and $x^{\top}Lx=\sum_{ij\in E}(x_i-x_j)^2=4\,\mathrm{cut}$. The Rayleigh quotient gives $x^{\top}Lx\ge\lambda_2x^{\top}x=\lambda_2n$, so $\mathrm{cut}\ge\lambda_2n/4$: the algebraic connectivity limits how small a balanced cut can be (the Fiedler vector solves the relaxed problem).
+
+\textbf{Numerical experiment (\cref{ch35:fig-gt-partition}).} A random geometric graph with $n=24$ nodes (connection radius $0.33$) has $66$ edges and $\lambda_2=0.675$, so $\mathrm{cut}\ge0.675\cdot24/4=4.05$, i.e.\ at least $5$. Exhaustive search over all $\binom{23}{11}=1\,352\,078$ balanced bisections finds the optimum $9$, attained by a single partition. Splitting at the median of the Fiedler vector gives $10$, and the Kernighan--Lin heuristic (swap node pairs with the largest gain, repeat) gives $9$. A random bisection cuts $34.5$ edges on average ($2000$ samples), so any reasonable method is nearly four times better. Practical partitioners (METIS and relatives) apply Kernighan--Lin/Fiduccia--Mattheyses refinement inside a multilevel coarsening scheme.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\textwidth]{ch35_gt_partition}
+\caption{Balanced bisection ($12+12$ nodes) of a random geometric graph with $24$ nodes and $66$ edges. Filled and open circles are the two halves, red dashed lines the cut edges. (a) Exact optimum from exhaustive search (cut $9$). (b) Sign of the Fiedler vector, split at its median (cut $10$). (c) Kernighan--Lin (cut $9$).}\label{ch35:fig-gt-partition}
+\end{figure}
+
+\textbf{What to remember.} Min $s$--$t$ cut is easy (max-flow), balanced bisection and max-cut are NP-hard; $\mathrm{cut}\ge\lambda_2n/4$; spectral partitioning is good but not exact, Kernighan--Lin refines it. Common mistake: believing that polynomial solvability of min-cut covers the balanced version.
+\end{qa}

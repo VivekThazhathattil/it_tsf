@@ -1,0 +1,12 @@
+from figstyle import *
+h=lambda p: -p*np.log2(p)-(1-p)*np.log2(1-p)
+x=np.linspace(1e-6,.5,500);e=np.linspace(0,1,2)
+fig,ax=plt.subplots(figsize=(4.6,3.2))
+ax.plot(e,1-e,'b-',label=r'BEC: $1-\epsilon$ (parameter $\epsilon$)')
+ax.plot(x,1-h(x),'r--',label=r'BSC: $1-h_b(p)$ (parameter $p$)')
+ax.plot([.11,.5],[.5,.5],'k:',lw=1);ax.plot([.5],[.5],'ko',ms=4);ax.plot([.11],[.5],'ko',ms=4)
+ax.annotate(r'$p=0.11$',(.11,.5),(.16,.62),fontsize=8,arrowprops=dict(arrowstyle='-',lw=.6))
+ax.annotate(r'$\epsilon=0.5$',(.5,.5),(.6,.62),fontsize=8,arrowprops=dict(arrowstyle='-',lw=.6))
+ax.set_xlim(0,1);ax.set_ylim(0,1.02);ax.set_xticks([0,.25,.5,.75,1]);ax.set_yticks([0,.25,.5,.75,1])
+ax.set_xlabel(r'erasure probability $\epsilon$ or crossover probability $p$');ax.set_ylabel(r'capacity $C$ (bit per use)');ax.legend(loc='upper right')
+save(fig,'ch04_audit_bec_bsc_cap',params=dict(p_mark=.11,eps_mark=.5))

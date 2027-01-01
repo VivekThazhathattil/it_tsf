@@ -1,0 +1,213 @@
+%%CH 11
+\begin{qa}[notebook Q1973]{The classical three-layer description of a turbulent wall layer (viscous inner layer, logarithmic overlap layer, outer wake region, with friction velocity $u_\tau$, boundary-layer thickness $\delta$ and friction Reynolds number $\Re_\tau=u_\tau\delta/\nu$) rests on a large separation between the viscous length $\nu/u_\tau$ and $\delta$. Discuss where it fails at low $\Re_\tau$, at very high $\Re_\tau$ and in adverse-pressure-gradient flow, and which extra layers or modifications are used in the recent literature.}\label{ch11:cp-q1973}
+\textbf{Intuition.} The three layers are an asymptotic statement: at $\Re_\tau\to\infty$ the wall region ($\nu/u_\tau$) and the outer region ($\delta$) become so far apart that an intermediate range exists that knows about neither. A real flow at finite $\Re_\tau$ is only a partial realisation of this, just as a high-Reynolds-number flow is only approximately inviscid.
+
+\textbf{Low $\Re_\tau$.} Take the overlap as $3\sqrt{\Re_\tau}\lesssim y^+\lesssim0.15\,\Re_\tau$ (the lower bound is the edge of the mesolayer, quoted from memory). Its width in $\ln y$ is $\ln(0.05\sqrt{\Re_\tau})$:
+\begin{center}\begin{tabular}{lcccccc}\toprule$\Re_\tau$&180&550&1000&5200&$2\times10^4$&$10^5$\\\midrule upper/lower bound&0.67&1.17&1.58&3.6&7.1&15.8\\\bottomrule\end{tabular}\end{center}
+(computed). At $\Re_\tau=180$ the bounds cross: there is no overlap, and at $\Re_\tau=1000$ it is a factor $1.6$ in $y$. Then viscosity acts well beyond the buffer layer, the fitted slope $\kappa$ and intercept $B$ drift with $\Re_\tau$ and the range, and a power law can fit as well as a log (the profile is a finite-$\Re_\tau$ blend, not a pure law).
+
+\textbf{High $\Re_\tau$.} The overlap becomes broad, but a new difficulty appears: the large- and very-large-scale motions (streamwise lengths of order $10\delta$ and more) are not confined to the outer layer. Their footprint modulates the near-wall turbulence and the peak of the streamwise variance grows with $\Re_\tau$, so inner scaling of fluctuations is not universal. (The source note puts the onset at $\Re_\tau\gtrsim10^5$; the effect is already measurable at $\Re_\tau\sim10^3$ and merely grows.) The Townsend--Perry attached-eddy picture predicts $\overline{u'^2}^+\approx B_1-A_1\ln(y/\delta)$ with $A_1$ of order one, which the three-layer scheme for the mean velocity does not contain.
+
+\textbf{Adverse pressure gradient.} With $\mathrm dP_e/\mathrm dx>0$ a second velocity scale enters. Clauser's parameter $\beta=(\delta^*/\tau_w)\,\mathrm dP_e/\mathrm dx$ measures the pressure force against the wall stress. The wake strengthens, the log region shrinks, the shear stress peaks away from the wall, and as separation is approached $u_\tau\to0$ so that $y^+$ and $U^+$ lose meaning.
+
+\textbf{Modifications.} (i) A mesolayer ($y^+\sim\sqrt{\Re_\tau}$) between buffer and log layers. (ii) Spectral overlap and attached-eddy hierarchies ($\ell\sim y$) giving log laws for variances and $E_{uu}\sim k_x^{-1}$. (iii) Generalised laws $U^+=\kappa^{-1}\ln y^++B+\Phi$ with $\Phi$ depending on $\beta$, roughness or Mach number. (iv) An intermittent layer near $y\approx\delta$ separating turbulent from irrotational fluid.
+
+\textbf{What to remember.} The three layers are the $\Re_\tau\to\infty$ limit; at laboratory $\Re_\tau$ the log layer is short, and pressure gradient or roughness add parameters.
+\end{qa}
+
+\begin{qa}[notebook Q1975]{In a turbulent wall layer of thickness $\delta$ with friction velocity $u_\tau$ and friction Reynolds number $\Re_\tau=\delta^+=u_\tau\delta/\nu$, how does the thickness of the logarithmic overlap region scale with $\Re_\tau$, and what is the minimum $\delta^+$ needed for a well-defined log layer?}\label{ch11:cp-q1975}
+\textbf{Idea.} The overlap exists where the wall distance is large against the viscous length $\nu/u_\tau$ but small against $\delta$: $1\ll y^+\ll\delta^+$. Its extent therefore depends on how the two ends are placed in practice.
+
+\textbf{Physical thickness.} With the practical choice $30\lesssim y^+\lesssim0.1\,\delta^+$ (the source's values) the thickness in wall units is $\Delta y^+\approx0.1\delta^+-30$, which is $\propto\Re_\tau$: in physical units the log layer occupies a fixed fraction (about $10$--$15\%$) of $\delta$.
+
+\textbf{Extent in scale space.} What matters for a recognisable logarithm is the number of decades of $y$, $\Delta\ln y^+=\ln(0.1\delta^+/30)=\ln(\delta^+/300)$. It grows only logarithmically with $\Re_\tau$, because the lower end is fixed at $30$ while only the upper end moves.
+
+\textbf{Minimum $\delta^+$.} A non-empty range needs $0.1\delta^+>30$, i.e.\ $\delta^+>300$ (marginal: no room for a straight line). One decade, $0.1\delta^+/30\ge10$, needs $\delta^+\ge3000$. If the lower end is placed at the mesolayer edge $3\sqrt{\delta^+}$ (quoted from memory) and the upper at $0.15\delta^+$, the ratio is $0.05\sqrt{\delta^+}$, so $\delta^+=400$ gives ratio one and a full decade requires $\delta^+=4\times10^4$ (computed). Hence the answer depends on the definition: about $10^3$ for a recognisable log layer by the older criterion, a few $10^4$ for a decade with the stricter mesolayer criterion.
+
+\textbf{What to remember.} The log layer thickness grows linearly with $\Re_\tau$ in metres but only as $\ln\Re_\tau$ in decades; a clear plateau of the slope needs $\Re_\tau\gtrsim10^3$ to $10^4$.
+\end{qa}
+
+\begin{qa}[notebook Q1979]{In the outer part of a turbulent boundary layer (free-stream velocity $U_\infty$, friction velocity $u_\tau$, thickness $\delta$) what is the physical meaning of the velocity defect $(U_\infty-u)/u_\tau$, why is it a better variable than the log-law form $u^+=\kappa^{-1}\ln y^++B$ in the outer region, and how does its integral across the layer relate to the displacement thickness?}\label{ch11:cp-q1979}
+\textbf{Meaning.} $U_\infty-u$ is the speed lost relative to the outer stream; multiplied by density it is the missing momentum flux per area, which the wall has extracted through the friction $\tau_w=\rho u_\tau^2$. Dividing by $u_\tau$ measures the loss in units of the wall's own velocity scale. Fluid analogy: a wake behind a body is described by its velocity deficit, not by the absolute speed.
+
+\textbf{Why in the outer region.} (i) Outer scales. There $y\sim\delta$ and $y^+\sim\Re_\tau\gg1$, so the viscous length is irrelevant and only $u_\tau$ and $\delta$ remain: $(U_\infty-u)/u_\tau=F(y/\delta)$. (ii) Subtraction removes the wall. The additive constant $B$ of the log law, which carries all effects of the viscous sublayer, buffer layer (and roughness, $B\to B-\Delta U^+$), cancels in the difference between two points of the outer layer. This is why the defect profiles of smooth and rough walls coincide. (iii) The log law needs $y\ll\delta$ and ignores the wake and the edge; the defect law covers $0<y\le\delta$ and ends at $F(1)=0$.
+
+\textbf{Integral link.} With $\eta=y/\delta$ and $\delta^*=\int_0^\infty(1-u/U_\infty)\,\mathrm dy$:
+\[\frac{\delta^*}{\delta}=\frac{u_\tau}{U_\infty}\int_0^1F(\eta)\,\mathrm d\eta .\]
+For Coles' form $F=-\kappa^{-1}\ln\eta+(\Pi/\kappa)(2-W)$ with $W=2\sin^2(\pi\eta/2)$, $\int_0^1(-\ln\eta)\mathrm d\eta=1$ and $\int_0^1W\,\mathrm d\eta=1$, so $\int_0^1F=(1+\Pi)/\kappa$ (checked numerically). For $\kappa=0.41$ and $\Pi=0.55$ (assumed, typical of zero pressure gradient) this is $3.78$. With $C_f=2(u_\tau/U_\infty)^2=0.003$, $u_\tau/U_\infty=0.0387$ and $\delta^*/\delta=0.146$. So the defect integral fixes the displacement thickness and, through $\delta^*$, the displacement of the outer streamlines.
+
+\textbf{What to remember.} The defect law removes the wall-dependent constant and uses outer scales; its integral gives $\delta^*/\delta\approx3.8\,u_\tau/U_\infty$.
+\end{qa}
+
+\begin{qa}[notebook Q1980]{Distinguish inner scaling, outer scaling and overlap scaling for the mean velocity of a turbulent wall layer (friction velocity $u_\tau$, viscosity $\nu$, thickness $\delta$, free-stream velocity $U_\infty$). Why does the velocity defect law $(U_\infty-u)/u_\tau=F(y/\delta)$ belong to the outer framework, and why can neither the log law nor the defect law alone describe the full profile?}\label{ch11:cp-q1980}
+\textbf{Inner scaling.} Near the wall the velocity depends on the wall shear and the fluid, not on $\delta$: $u/u_\tau=f(y^+)$ with $y^+=yu_\tau/\nu$. Valid for $y/\delta\lesssim0.1$. It contains the viscous sublayer $u^+=y^+$ ($y^+\lesssim5$) and the buffer layer.
+
+\textbf{Outer scaling.} Far from the wall viscosity matters only through setting $u_\tau$; the layer knows $\delta$ and $u_\tau$ and measures speed relative to the stream: $(U_\infty-u)/u_\tau=F(\eta)$, $\eta=y/\delta$. Valid for $y^+\gg1$, i.e.\ roughly $\eta\gtrsim0.02$ at large $\Re_\tau$ and up to the edge.
+
+\textbf{Overlap.} Where $\nu/u_\tau\ll y\ll\delta$ both descriptions hold. Differentiating each with respect to $\ln y$ gives $y^+f'(y^+)=-\eta F'(\eta)$; the left side depends only on $y^+$, the right only on $\eta$, so both equal a constant $1/\kappa$ and $u^+=\kappa^{-1}\ln y^++B$, $F=-\kappa^{-1}\ln\eta+A$.
+
+\textbf{Why the defect law is ``outer''.} It uses the outer coordinate $y/\delta$ and the outer reference $U_\infty$ (not the wall velocity $0$); no viscous length appears, and it fails if $y^+$ is of order one.
+
+\textbf{Why neither law is enough.} The log law omits the viscous layers ($y^+\lesssim30$) and the wake ($y/\delta\gtrsim0.15$, where Coles' term $2\Pi/\kappa$ raises the profile above the log extrapolation at the edge). The defect law omits the viscous layers, being a high-$\Re_\tau$ limit. A single formula requires both: the composite of an inner function plus the wake, $u^+=f(y^+)+(\Pi/\kappa)W(y/\delta)$.
+
+\textbf{What to remember.} Inner variables are $(u^+,y^+)$, outer variables $((U_\infty-u)/u_\tau,\,y/\delta)$; the log law is the part both share.
+\end{qa}
+
+\begin{qa}[notebook Q1982]{In Coles' law of the wake for a turbulent boundary layer, $u^+=\kappa^{-1}\ln y^++B+(\Pi/\kappa)\,W(y/\delta)$ with $W(\eta)=2\sin^2(\pi\eta/2)$, what is the role of the wake function $W$ and of the strength $\Pi$, and how large is the modification of the logarithmic profile at the edge, at mid-layer and in the skin-friction law?}\label{ch11:cp-q1982}
+\textbf{Role.} Away from the wall the measured profile lies above the log line as $y\to\delta$ because large eddies and the intermittent edge carry momentum differently from the equilibrium near-wall turbulence. Coles (1956) separated the profile into the universal log law plus a single smooth ``wake'' correction, so the departure is described by one function and one number.
+
+\textbf{Properties.} $W(0)=0$, so the log law is unchanged at the wall (it is $\sim\eta^2$ for small $\eta$); $W(1)=2$ normalises $\Pi$ so that the lift at the edge is $2\Pi/\kappa$; $\int_0^1W\,\mathrm d\eta=1$; $W'(1)=0$ so the correction is flat at the edge. $\Pi$ is the strength: $\Pi=0$ gives the pure log law, larger $\Pi$ a more prominent wake.
+
+\textbf{Numbers} (computed, $\kappa=0.41$, $\Pi=0.55$, assumed typical value for zero pressure gradient):
+\begin{center}\begin{tabular}{lccc}\toprule $\eta$&0.1&0.5&1\\\midrule $W$&0.049&1&2\\ lift $\Pi W/\kappa$&0.07&1.34&2.68\\\bottomrule\end{tabular}\end{center}
+The wake is therefore negligible below $\eta\approx0.1$ and a $\sim3$ wall unit lift at the edge.
+
+\textbf{Friction law.} At $y=\delta$, $y^+=\Re_\tau$ and $u=U_e$: $U_e^+=\kappa^{-1}\ln\Re_\tau+B+2\Pi/\kappa$. For $\Re_\tau=1000$, $B=5.0$: $U_e^+=24.53$ and $C_f=2/U_e^{+2}=0.00332$. Dropping the wake gives $U_e^+=21.85$ and $C_f=0.00419$, $26\%$ too high. The wake term is $11\%$ of the velocity but a $26\%$ effect on $C_f$ because $C_f\propto U_e^{+-2}$.
+
+\textbf{What to remember.} $\Pi$ is not universal: it grows under adverse pressure gradient and is small in channels and pipes, where there is no free stream and no intermittent edge.
+\end{qa}
+
+\begin{qa}[notebook Q1984]{The velocity defect law $(U_e-u)/u_\tau=F(y/\delta)$, with $u_\tau$ the friction velocity, $\delta$ the layer thickness and $U_e$ the velocity at the outer edge (or at the centreline), is derived for a smooth zero-pressure-gradient boundary layer. To what extent is it universal across zero-pressure-gradient boundary layers, adverse-pressure-gradient layers, pipes, channels and compressible boundary layers?}\label{ch11:cp-q1984}
+\textbf{Principle.} The defect law is exact in the sense of similarity only if $u_\tau$ and $\delta$ are the only parameters of the outer layer (at large $\Re_\tau$, viscosity drops out). Each additional influence adds a parameter and spoils the collapse.
+
+\textbf{Zero pressure gradient.} Good collapse for $\eta\gtrsim0.02$ at high $\Re_\tau$; the common curve is $F=-\kappa^{-1}\ln\eta+(\Pi/\kappa)(2-W)$ with $\Pi\approx0.5$ (quoted from memory). Its integral is $(1+\Pi)/\kappa=3.7$ (computed for $\kappa=0.41$).
+
+\textbf{Pipe and channel.} Same form with $U_e\to U_c$ (centreline) and $\delta\to R$ or $h$ (radius, half-height); the wake is weak, since there is no free stream or turbulent/non-turbulent interface, and the profile at the centre is flat. The pure log law would give $\int F=1/\kappa=2.44$, so the defect profiles of pipe and boundary layer differ in the outer part by a small, systematic amount: the outer layer is \emph{not} universal between internal and external flows. Between the inner-scaled overlaps the log law is shared.
+
+\textbf{Adverse pressure gradient.} The outer layer depends on a second parameter, $\beta=(\delta^*/\tau_w)\,\mathrm dP_e/\mathrm dx$: $F=F(y/\delta,\beta)$. Profiles collapse only within a family of equal $\beta$ (equilibrium layers). The wake grows with $\beta$.
+
+\textbf{Compressible.} Density varies across the layer, so the velocity must be transformed before comparing with the incompressible law, for example by the van Driest integral $u_{vd}=\int_0^u(\rho/\rho_w)^{1/2}\,\mathrm du$, with $u_\tau=\sqrt{\tau_w/\rho_w}$ and $\rho_w$ the wall density. After this transformation the inner and overlap regions collapse onto the incompressible law; the wake region does not collapse as well. (The source writes the integrand as $\rho/\rho_w$ without the square root, which is not the usual van Driest form.)
+
+\textbf{Other violations.} Strong curvature, buoyancy, rough walls with large roughness height compared with $\delta$, history effects. Surface roughness alone is the exception that works (Townsend's wall similarity): the outer defect profile is unchanged if the roughness height is small compared with $\delta$.
+
+\textbf{What to remember.} The defect law is universal within a family sharing $\beta$, geometry and compressibility treatment; it is approximate across families.
+\end{qa}
+
+\begin{qa}[notebook Q1985]{In a turbulent boundary layer with an adverse streamwise pressure gradient $\mathrm dP_e/\mathrm dx>0$ ($P_e$ the pressure imposed by the outer flow), how does the outer velocity profile change and why does the wake strength $\Pi$ of Coles' law increase?}\label{ch11:cp-q1985}
+\textbf{Parameter.} Clauser's pressure-gradient parameter is $\beta=(\delta^*/\tau_w)\,\mathrm dP_e/\mathrm dx$, the pressure force on a layer of thickness $\delta^*$ relative to the wall friction. $\beta=0$ is zero pressure gradient, $\beta>0$ adverse, and $\beta\to\infty$ means $\tau_w\to0$ (separation).
+
+\textbf{Effect on the stress.} Close to the wall convection is negligible and the mean momentum equation gives $\mathrm d\tau/\mathrm dy=\mathrm dP_e/\mathrm dx$ with $\tau$ the total shear stress, so $\tau/\tau_w=1+p^+y^+$, $p^+=\nu\,\mathrm dP_e/\mathrm dx/(\rho u_\tau^3)$. Without pressure gradient $\tau$ is flat to leading order near the wall; with an adverse gradient it \emph{increases} from the wall. We have $p^+=\beta\,\nu/(u_\tau\delta^*)=\beta/\delta^{*+}$; for $\delta^{*+}=150$ (assumed) and $\beta=2$ this is $p^+=0.013$, and $\tau/\tau_w=2.3$ at $y^+=100$. The stress maximum moves to the outer layer and production is largest there.
+
+\textbf{Effect on the profile.} The flow decelerates, the layer thickens, the velocity profile near the wall flattens (lower $\mathrm dU/\mathrm dy$ at the wall, hence lower $u_\tau$) and, relative to $u_\tau$, the log layer shrinks while the outer part lifts away from the log line: $\Pi$ grows with $\beta$. In other words the profile becomes \emph{less} full (larger shape factor $H=\delta^*/\theta$). The source note says ``fuller''; that is incorrect, because a fuller profile is what a favourable gradient produces.
+
+\textbf{Mechanism for wake amplification.} (i) Retarded fluid in the outer layer is not replenished from above, so the velocity defect is larger. (ii) The outer maximum of the stress and of the mean shear, with an inflexion point in $U(y)$, feeds turbulence in the outer layer: it looks more like a free shear layer than a wall layer. (iii) Large eddies, which entrain from the outer stream, take a growing share of momentum transport. The wake is the signature of this outer, non-equilibrium transport.
+
+\textbf{Favourable gradient} ($\beta<0$): the opposite, a smaller wake and a profile close to the pure log law.
+
+\textbf{What to remember.} $\beta>0$ raises $\Pi$, thickens the layer and can force separation; use $\beta$ and not $u_\tau$ alone to classify the state.
+\end{qa}
+
+\begin{qa}[notebook Q1986]{How do experimentalists test the velocity defect law $(U_\infty-u)/u_\tau=F(y/\delta)$ of a turbulent boundary layer with measured mean-velocity profiles, which quantities must be known independently, and which variables must collapse onto one curve for similarity to hold?}\label{ch11:cp-q1986}
+\textbf{Measurements needed.} Mean velocity $u(y)$ at many heights, the free-stream velocity $U_\infty$, the wall shear stress $\tau_w$ (to give $u_\tau=\sqrt{\tau_w/\rho}$) and the layer thickness $\delta$, at several streamwise stations or several $U_\infty$ (so that $\Re_\tau$ varies).
+
+\textbf{Procedure.} (1) Determine $u_\tau$ independently of the defect law: oil-film interferometry or a floating element, the momentum integral, or the Clauser fit to the log law (the last assumes the log law and so is weaker). (2) Choose $\delta$: $u(\delta)=0.99U_\infty$ is noisy because the profile is nearly flat there; more robust are $\delta_{95}$ or an integral thickness, for instance Clauser's $\Delta=\delta^*U_\infty/u_\tau=\delta\int_0^1F\,\mathrm d\eta$. (3) Plot $(U_\infty-u)/u_\tau$ against $\eta=y/\delta$, usually semi-logarithmically in $\eta$ to expose the log part $-\kappa^{-1}\ln\eta$.
+
+\textbf{What must collapse.} Defect profiles from different stations and Reynolds numbers must fall on one curve over $y^+\gg1$ (so $\eta\gtrsim0.02$). Required: the same pressure-gradient history (the same $\beta$, here $\beta\approx0$), the same wall condition (smooth or small roughness) and no strong free-stream turbulence. Plotting in inner variables $(u^+,y^+)$ must collapse at $y^+<0.1\Re_\tau$ instead. Failure of collapse in the outer region at $\eta\gtrsim0.5$ indicates $\Re_\tau$ dependence of the wake.
+
+\textbf{Sensitivity.} The test is sensitive to $u_\tau$. For $U_\infty/u_\tau=25$ (a typical value) a $3\%$ error in $u_\tau$ shifts the whole defect profile by $3\%$ and moves $U_\infty^+$ itself by $0.75$ units, which is comparable to the difference in wake strength between flows. Hence $u_\tau$ must be measured, not fitted from the same data.
+
+\textbf{What to remember.} Collapse of $(U_\infty-u)/u_\tau$ against $y/\delta$, not of $u/U_\infty$, is the test, and it is only as good as the independent $u_\tau$ and a sharp definition of $\delta$.
+\end{qa}
+
+\begin{qa}[notebook Q1987]{What are the limitations of, and the controversies about, the velocity defect law $(U_\infty-u)/u_\tau=F(y/\delta)$ of turbulent boundary layers, and why do high-Reynolds-number experiments and direct numerical simulations sometimes challenge the classical outer similarity?}\label{ch11:cp-q1987}
+\textbf{Classical assumption.} Outer similarity says that at large $\Re_\tau$ the outer layer depends only on $u_\tau$ and $\delta$, because viscosity is irrelevant there and the wall acts only through its stress.
+
+\textbf{Challenges.} (1) \emph{Finite $\Re_\tau$.} The ratio $\delta/(\nu/u_\tau)=\Re_\tau$ is not asymptotically large in experiments and DNS; the log region is short (a factor of only $1.6$ in $y$ at $\Re_\tau=1000$ with the overlap taken as $3\sqrt{\Re_\tau}\lesssim y^+\lesssim0.15\Re_\tau$) and the wake strength drifts with $\Re_\tau$, so $F=F(y/\delta,\Re_\tau)$. (2) \emph{Wall--outer coupling.} Large- and very-large-scale motions modulate and superpose on the near-wall turbulence; thus the outer region is not independent of the wall layer. (3) \emph{Choice of scale.} Several authors (Zagarola and Smits; George and Castillo) argue that the proper outer velocity scale is $U_\infty\delta^*/\delta$ instead of $u_\tau$, since $u_\tau$ is a property of the wall layer; this is the origin of ``incomplete similarity'' discussions. (4) \emph{Definition of $\delta$.} Different thicknesses ($\delta_{99}$, $\delta_{95}$, $\delta^*$-based) change the collapse; $\delta_{99}$ in particular sits in the intermittent edge region. (5) \emph{Pressure gradient, curvature, roughness, compressibility, history} add parameters (pressure-gradient parameter $\beta$, roughness, Mach number).
+
+\textbf{Consequence.} Outer similarity should be read as an approximate, asymptotic statement; the data collapse within an experimental scatter of a few per cent for $\eta\lesssim0.7$ in zero pressure gradient and clearly depend on $\Re_\tau$ in the wake region.
+
+\textbf{What to remember.} The log part of the defect law is robust; the wake part is Reynolds-number and history dependent.
+\end{qa}
+
+\begin{qa}[notebook Q1988]{Define the friction velocity $u_\tau$ of a turbulent wall flow, derive its relation to the wall shear stress and to the skin-friction coefficient $C_f=\tau_w/(\tfrac12\rho U^2)$, and explain why it is a velocity scale that no fluid actually moves with, yet the most important velocity scale of wall turbulence.}\label{ch11:cp-q1988}
+\textbf{Definition and derivation.} The wall shear stress of a Newtonian fluid is $\tau_w=\mu(\mathrm dU/\mathrm dy)_{y=0}$, a force per area $[\mathrm{ML^{-1}T^{-2}}]$. Dividing by density gives $\tau_w/\rho$ with dimension $\mathrm{L^2T^{-2}}$, the square of a velocity. Therefore
+\[u_\tau=\sqrt{\tau_w/\rho}=\sqrt{\nu\,(\mathrm dU/\mathrm dy)_{y=0}} .\]
+With the reference speed $U$ of the flow (free stream, or bulk velocity in a duct), $C_f=\tau_w/(\tfrac12\rho U^2)=2u_\tau^2/U^2$: $C_f$ is the square of the velocity ratio, $u_\tau/U=\sqrt{C_f/2}$. Typical $C_f\approx3\times10^{-3}$ gives $u_\tau/U=0.039$ (computed).
+
+\textbf{Example.} Air ($\rho=1.2$ kg/m$^3$, $\nu=1.5\times10^{-5}$ m$^2$/s) at $U=10$ m/s with $C_f=0.003$: $u_\tau=0.387$ m/s, $\tau_w=\rho u_\tau^2=0.18$ Pa, viscous length $\nu/u_\tau=39\ \mu$m.
+
+\textbf{Why it is not a velocity of anything.} No particle moves with speed $u_\tau$ (the mean velocity is $0$ at the wall and about $15$--$25\,u_\tau$ in the log layer). It is a stress expressed as a speed: the momentum flux $\tau_w$ per density. Fluid analogy: a pressure difference can be written as a velocity through Bernoulli ($\sqrt{2\Delta p/\rho}$) without any fluid moving at that speed.
+
+\textbf{Why it is nevertheless fundamental.} (i) Near the wall the total stress is almost $\tau_w$, so $-\overline{u'v'}\approx u_\tau^2$ in the constant-stress layer and the velocity fluctuations are of order $u_\tau$. (ii) With $\nu$ it defines the viscous length $\nu/u_\tau$ and inner variables $y^+$, $U^+$, which collapse near-wall statistics across Reynolds numbers and flows. (iii) It sets the friction Reynolds number $\Re_\tau=u_\tau\delta/\nu$, the ratio of outer to viscous length. (iv) In the log layer production equals dissipation, $u_\tau^3/(\kappa y)$.
+
+\textbf{What to remember.} $u_\tau$ is a stress in disguise: $u_\tau^2=\tau_w/\rho=\tfrac12C_fU^2$.
+\end{qa}
+
+\begin{qa}[notebook Q1992]{Compare how the skin-friction coefficient depends on the Reynolds number in a laminar flat-plate boundary layer, a turbulent flat-plate boundary layer and fully developed pipe flow (laminar and turbulent), using $C_{f,x}=\tau_w/(\tfrac12\rho U_\infty^2)$ with $\Re_x=U_\infty x/\nu$ for the plate and the Fanning coefficient $C_f=\tau_w/(\tfrac12\rho U_b^2)=f_D/4$ with $\Re_D=U_bD/\nu$ for the pipe ($f_D$ the Darcy friction factor, $U_b$ the bulk velocity)?}\label{ch11:cp-q1992}
+\textbf{Laminar plate.} Viscous diffusion gives $\delta\sim\sqrt{\nu x/U_\infty}=x\,\Re_x^{-1/2}$ and $\tau_w\sim\mu U_\infty/\delta$, hence $C_{f,x}\sim\Re_x^{-1/2}$. Blasius' exact solution has $f''(0)=0.332$, $C_{f,x}=0.664\,\Re_x^{-1/2}$ and mean over the plate $\bar C_f=1.328\,\Re_L^{-1/2}$.
+
+\textbf{Turbulent plate.} Wall stress follows the pipe law $C_f\propto\Re_\delta^{-1/4}$ (Blasius friction law, applied with $\delta$ in place of the pipe diameter) and the momentum integral gives $\delta\propto x\,\Re_x^{-1/5}$, so $\Re_\delta\propto\Re_x^{4/5}$ and $C_{f,x}\propto\Re_x^{-1/5}$. The 1/7 power-law profile gives the coefficient $0.0576$; common correlations use $0.0592$ (quoted from memory), about $3\%$ higher.
+
+\textbf{Pipe.} Laminar: $f_D=64/\Re_D$, so $C_f=16/\Re_D$. Turbulent smooth (Blasius, valid up to $\Re_D\approx10^5$): $f_D=0.316\,\Re_D^{-1/4}$, $C_f=0.079\,\Re_D^{-1/4}$.
+
+\textbf{Numbers} (computed):
+\begin{center}\begin{tabular}{lccc}\toprule&$\Re=10^5$&$10^6$&$10^7$\\\midrule laminar plate $\bar C_f$&$4.2\times10^{-3}$&$1.33\times10^{-3}$&$4.2\times10^{-4}$\\ turbulent plate $\bar C_f=0.074\,\Re_L^{-1/5}$&$7.4\times10^{-3}$&$4.67\times10^{-3}$&$2.95\times10^{-3}$\\ turbulent pipe $0.079\,\Re_D^{-1/4}$&$4.4\times10^{-3}$&(outside range)&(outside range)\\\bottomrule\end{tabular}\end{center}
+At $\Re_L=10^6$ the turbulent layer has $3.5$ times the friction of a laminar one, but the dependence is weaker ($-1/5$ against $-1/2$), because turbulent mixing supplies momentum to the wall and the layer thickens slowly.
+
+\textbf{What to remember.} Exponents: $-1/2$ laminar plate, $-1/5$ turbulent plate, $-1$ laminar pipe, $-1/4$ turbulent pipe; the laminar plate and pipe laws are exact, the turbulent ones empirical power-law fits.
+\end{qa}
+
+\begin{qa}[notebook Q1993]{How are the wall shear stress $\tau_w=\rho u_\tau^2$, the friction velocity $u_\tau$ and the skin-friction coefficient measured experimentally, and what are the strengths and weaknesses of Preston tubes, the Clauser fit, direct measurements (floating-element balances, oil-film interferometry), hot wires and particle image velocimetry (PIV)?}\label{ch11:cp-q1993}
+\textbf{Preston tube.} A small Pitot tube resting on the wall, of outer diameter $d$, measures the pressure difference $\Delta p$ to the static pressure. Because $d$ lies in the wall layer, dimensional analysis gives $\tau_wd^2/(4\rho\nu^2)=F\big(\Delta p\,d^2/(4\rho\nu^2)\big)$ with $F$ calibrated empirically in a known flow (calibrations by Patel and others, not reproduced here). Cheap and robust; inaccurate in pressure gradients, rough walls and at tube sizes beyond the log layer.
+
+\textbf{Clauser fit.} Fit the log law to measured $U(y)$ with assumed $\kappa$, $B$; it gives $u_\tau$ to a few per cent when a true log layer exists (it needs a true log layer, i.e.\ $\Re_\tau\gtrsim10^3$), but is invalid in separation and strong pressure gradients.
+
+\textbf{Direct methods.} Floating-element balance: a flush plate on a force sensor; error sources are the gap, pressure-gradient force on the edges and tilt. Oil-film interferometry: the film thinning rate gives $\tau_w$ from the fringe pattern; accurate to about a few per cent and independent of the log law. MEMS thermal sensors need calibration.
+
+\textbf{Near-wall velocity (hot wire, PIV).} In the viscous sublayer $U^+=y^+$, so $\tau_w\approx\mu U/y$. How good? Using the composite Spalding profile (computed): at $y^+=1$ the error is $0.02\%$, at $3$ it is $0.5\%$, at $5$ it is $2.7\%$ and at $10$ it is $17\%$ (always an underestimate of $\tau_w$ because $U^+<y^+$ off the wall). But the wall position must be known: for $u_\tau=0.5$ m/s in air $\nu/u_\tau=30\ \mu$m, so a $5\ \mu$m position error is $17\%$ of the true height at $y^+=1$ ($y=30\ \mu$m), and the gradient estimate inherits an error of that size. Hot wires are limited by wall-heat conduction and probe size, PIV by laser reflections, interrogation window and differentiation noise.
+
+\textbf{What to remember.} Measure $u_\tau$ by at least one method independent of the log law, and report the wall-unit size of the sensor.
+\end{qa}
+
+\begin{qa}[notebook Q1995]{Define the local skin-friction coefficient $C_{f,x}$ and the average skin-friction coefficient $\bar C_f$ for a flat-plate boundary layer, relate $\bar C_f$ to the drag force, and explain how the definitions differ for fully developed pipe and channel flow, including the relation between the Fanning and the Darcy friction factors.}\label{ch11:cp-q1995}
+\textbf{Flat plate, local.} $C_{f,x}=\tau_w(x)/(\tfrac12\rho U_\infty^2)$ uses the wall stress at one station; $\tau_w$ falls with $x$ because the layer thickens, so $C_{f,x}=C_{f,x}(x)$.
+
+\textbf{Flat plate, average.} For a plate of length $L$ and width $w$ the friction drag is $F_D=w\int_0^L\tau_w\,\mathrm dx$, and
+\[\bar C_f=\frac1L\int_0^LC_{f,x}\,\mathrm dx=\frac{F_D}{\tfrac12\rho U_\infty^2A},\quad A=wL .\]
+If $C_{f,x}\propto x^{-n}$ then $\bar C_f=C_{f,L}/(1-n)$: for the laminar layer $n=1/2$ gives $\bar C_f=2C_{f,L}$ ($0.664\to1.328$ times $\Re_L^{-1/2}$), and for the turbulent layer $n=1/5$ gives $\bar C_f=\tfrac54C_{f,L}$ ($0.0592\to0.074$ times $\Re_L^{-1/5}$, using the quoted coefficients). The averaged value is larger because the stress is highest near the leading edge. A plate with a laminar front followed by a turbulent part needs the separate integrals.
+
+\textbf{Internal flow.} After the entrance region the flow is statistically independent of $x$, $\tau_w$ is constant along the pipe, and local and average coefficients coincide. The reference speed is the bulk velocity $U_b$, since no free stream exists: $C_f=\tau_w/(\tfrac12\rho U_b^2)$ (Fanning). The force balance $\tau_w\pi DL=\Delta p\,\pi D^2/4$ gives $\tau_w=\Delta p\,D/(4L)$; the Darcy factor $f_D=(\Delta p/L)D/(\tfrac12\rho U_b^2)=8\tau_w/(\rho U_b^2)=4C_f$. In the entrance region of a pipe (or a developing duct flow) $\tau_w$ is higher and varies with $x$, so local and mean values differ again.
+
+\textbf{What to remember.} External flow: $\bar C_f$ is the length-average of $C_{f,x}$ and is $2$ (laminar) or $5/4$ (turbulent) times the end value; internal developed flow has a single $C_f$, with $f_D=4C_f$.
+\end{qa}
+
+\begin{qa}[notebook Q1996]{How are drag force, wall shear stress and skin-friction coefficient related, and how does $C_f$ influence (i) aerodynamic skin-friction drag, (ii) wall heat transfer through the Reynolds analogy and (iii) the pumping power of a duct flow? Illustrate with air at $U_b=10$ m/s in a smooth duct of diameter $D=0.2$ m and length $L=50$ m.}\label{ch11:cp-q1996}
+\textbf{Drag.} The tangential force on a wall element is $\mathrm dF=\tau_w\,\mathrm dA$, so $F_D=\int\tau_w\,\mathrm dA$. With $C_f=\tau_w/(\tfrac12\rho U^2)$, $F_D=\tfrac12\rho U^2A\,\bar C_f$: at a given speed and area, drag is proportional to $\bar C_f$. Skin-friction drag matters for slender bodies (aircraft fuselage, ships), where it is the major part of the drag; for bluff bodies it is small against pressure drag.
+
+\textbf{Heat transfer.} Momentum and heat are carried by the same eddies, so a large wall stress goes with a large wall heat flux. With the Stanton number $\mathrm{St}=h/(\rho c_pU)$: $\mathrm{St}=C_f/2$ for $\mathrm{Pr}=1$ (Reynolds analogy) and $\mathrm{St}\,\mathrm{Pr}^{2/3}=C_f/2$ in the Chilton--Colburn form (empirical, for $0.6<\mathrm{Pr}<60$, quoted from memory). Larger friction means better heat transfer, so one cannot reduce drag with a rough surface without paying in heat transfer (or conversely).
+
+\textbf{Pumping power.} A force balance on the fluid in a pipe gives $\Delta p=f_D\,(L/D)\,\tfrac12\rho U_b^2$ with $f_D=4C_f$, and the power is $\dot W=Q\Delta p$ with $Q=U_b\pi D^2/4$. Equivalently $\dot W=\tau_w\,(\pi DL)\,U_b$: the power is the wall stress times the wall area times the bulk speed, an exact statement that all pumping energy is dissipated by wall friction (in the mean).
+
+\textbf{Numbers} (computed). $\Re_D=U_bD/\nu=1.33\times10^5$, $f_D=0.316\Re_D^{-1/4}=0.0165$ (Blasius law), $C_f=0.00413$, and, with $\tfrac12\rho U_b^2=60$ Pa, $\tau_w=C_f\times60=0.248$ Pa, $u_\tau=0.455$ m/s. Then $\Delta p=0.0165\times250\times60=248$ Pa and $Q=0.314$ m$^3$/s, so $\dot W=78$ W; check: $\tau_w\pi DLU_b=0.248\times31.4\times10=78$ W. Heat transfer with $\mathrm{Pr}=0.71$: $\mathrm{St}=C_f/2\cdot\mathrm{Pr}^{-2/3}=2.6\times10^{-3}$ and $h=\mathrm{St}\,\rho c_pU_b\approx31$ W/(m$^2$K) for $c_p=1005$ J/(kg K).
+
+\textbf{What to remember.} $C_f$ gives drag, heat transfer and pumping cost; doubling $\tau_w$ doubles all three.
+\end{qa}
+
+\begin{qa}[notebook Q1997]{What difficulties arise in determining the friction velocity $u_\tau$ and the skin-friction coefficient $C_f$ in (i) adverse-pressure-gradient boundary layers, (ii) rough-wall turbulence, (iii) compressible boundary layers and (iv) very-high-Reynolds-number boundary layers, and what errors do the usual smooth-wall methods produce?}\label{ch11:cp-q1997}
+\textbf{Underlying issue.} Most indirect methods (Clauser fit, Preston tube, velocity at one point) assume the smooth-wall, constant-property, equilibrium log law $U^+=\kappa^{-1}\ln y^++B$. Each situation violates one of these assumptions.
+
+\textbf{(i) Adverse pressure gradient.} The log law is shortened or distorted by the wake and the pressure force; near separation $\tau_w\to0$ and $u_\tau\to0$, so $C_f$ is a small difference of large numbers and inner scaling breaks down. Direct (oil film) or modified methods (including the pressure-gradient term in the near-wall law) are needed; the Clauser fit is unreliable.
+
+\textbf{(ii) Rough wall.} The profile is shifted down, $U^+=\kappa^{-1}\ln y^++B-\Delta U^+(k_s^+)$ with $k_s^+=k_su_\tau/\nu$, and the origin of $y$ (virtual wall position) is ambiguous. A smooth-wall fit of one point at $y^+=300$ with $\Delta U^+=5$ gives (computed) $u_\tau$ too small by $24\%$ and $C_f$ too small by $42\%$ (for $\Delta U^+=2$ the error in $u_\tau$ is $9\%$). The roughness function must be fitted together with $u_\tau$ and the zero-plane shift.
+
+\textbf{(iii) Compressible.} Density and viscosity vary with $y$. The wall stress is still $\tau_w=\mu_w(\mathrm dU/\mathrm dy)_w$, and $u_\tau=\sqrt{\tau_w/\rho_w}$, but the log law holds only for transformed velocity (van Driest, which includes the density ratio under a square root), and $C_f$ must be defined with the free-stream dynamic pressure or reference-state properties; the wall temperature is another parameter.
+
+\textbf{(iv) High $\Re_\tau$.} The viscous length is tiny: for $\nu/u_\tau=10\ \mu$m a probe with a $100\ \mu$m wire spans $10$ wall units and is useless in the sublayer; wall-position errors of microns produce large errors in $\mathrm dU/\mathrm dy|_w$; finite-$\Re_\tau$ and large-scale effects shift apparent $\kappa$ and $B$. Hence at high $\Re_\tau$ one relies on the log-law-based methods, whose accuracy is then limited by the uncertainty of $\kappa$.
+
+\textbf{What to remember.} Indirect $u_\tau$ is only as good as the assumed wall law; in non-canonical flows measure $\tau_w$ directly.
+\end{qa}
+
+%%CH 15
+\begin{qa}[notebook Q1977]{How is the three-layer structure of a turbulent wall layer (viscous sublayer $u^+=y^+$, logarithmic layer $u^+=\kappa^{-1}\ln y^++B$, outer wake layer) used in wall treatments of Reynolds-averaged (RANS) and large-eddy (LES) simulations, and what are the limits of these treatments?}\label{ch15:cp-q1977}
+\textbf{Problem.} The near-wall eddies are of size $\sim\nu/u_\tau$, fixed in wall units, so resolving them at high $\Re_\tau$ is far too costly. The structure of the mean profile is used to avoid it.
+
+\textbf{RANS, resolve the wall (low-Reynolds models).} Put the first grid point at $y_1^+\lesssim1$ and damp the eddy viscosity near the wall (for example van Driest $\nu_t\propto(1-\mathrm e^{-y^+/A^+})^2$ factors, or low-Re $k$--$\varepsilon$ damping functions) so that $\nu_t\to0$ at the wall and the viscous sublayer is computed. Costly, but independent of the log law.
+
+\textbf{RANS, wall functions.} Put the first point in the log layer, $30\lesssim y_1^+\lesssim300$, and compute the wall stress from $U_1/u_\tau=\kappa^{-1}\ln(y_1u_\tau/\nu)+B$. This is an implicit equation in $u_\tau$ solved by iteration. Example: $y^+=30,100,300$ corresponds to $U^+=13.3,16.2,18.9$ for $\kappa=0.41$, $B=5.0$ (computed). A $10\%$ error in $y_1$ changes $U^+$ by $\kappa^{-1}\ln1.1=0.23$, a $1.4\%$ change, hence a $\approx3\%$ change in $\tau_w\propto U_1^2/U^{+2}$. The overlap structure also supplies the turbulence quantities, $\nu_t=\kappa u_\tau y$, $k=u_\tau^2/\sqrt{C_\mu}$, $\varepsilon=u_\tau^3/(\kappa y)$.
+
+\textbf{LES.} Wall-resolved LES keeps all of the inner layer, with spacings of order $\Delta x^+\sim50$, $\Delta z^+\sim20$ and $\Delta y_1^+\sim1$, which is feasible only at moderate $\Re_\tau$. Wall-modelled LES resolves only the outer layer; the wall model takes the velocity at a matching height $y_m$ and returns $\tau_w$ (algebraic from the log law, or from simplified boundary-layer equations solved on an embedded grid); this stress is the boundary condition of the LES. Here the log layer is the bridge transmitting wall stress to the resolved eddies.
+
+\textbf{Limits.} The log law is an equilibrium result: it fails in separation, strong pressure gradients, rough walls, curvature and shock interaction, where $\tau_w\ne\tau(y_1)$; and at low $\Re_\tau$, where no log layer exists. Remedies: pressure-gradient terms, non-equilibrium ODE/PDE wall models, hybrid RANS/LES.
+
+\textbf{What to remember.} Wall functions and wall models both replace the sublayer by the law of the wall; they are accurate only where the law of the wall is.
+\end{qa}

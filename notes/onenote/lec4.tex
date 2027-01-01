@@ -1,0 +1,57 @@
+%%CH 8
+\begin{qa}[LEC-p9\#1]{Two hypotheses $H_0$: $X\sim P^{(0)}$ and $H_1$: $X\sim P^{(1)}$ are given on a finite set $A$, with $P^{(0)}(a)>0$ and $P^{(1)}(a)>0$ for every $a\in A$. Read literally, the likelihood-ratio test with threshold $0$ announces $H_1$ on $D_1=\{a\in A:P^{(1)}(a)/P^{(0)}(a)\ge0\}$. For any other decision region $C_1\subseteq A$ with $P^{(0)}(C_1)\le P^{(0)}(D_1)$, show $P^{(1)}(C_1^c)\ge P^{(1)}(D_1^c)$, and explain why this literal version is trivial and what the intended (non-trivial) statement is.}\label{ch08:lec-p9-1}
+\emph{Plain meaning.} We must decide between two possible laws of an observation. A \emph{decision region} $C_1$ is the set of outcomes for which we announce $H_1$; $C_1^c$ is where we announce $H_0$. The quantity $P^{(0)}(C_1)$ is the false-alarm probability and $P^{(1)}(C_1^c)$ is the probability of missing a true $H_1$. The claim compares the miss probability of an arbitrary test with that of the likelihood-ratio test, whenever the arbitrary test does not raise more false alarms.
+
+\textbf{Literal reading is trivial.} Because $P^{(0)}(a)>0$ and $P^{(1)}(a)>0$ for every $a$, each ratio $P^{(1)}(a)/P^{(0)}(a)$ is strictly positive, hence $\ge0$. So $D_1=A$: the test announces $H_1$ for every outcome and never looks at the data. Then
+\[P^{(0)}(D_1)=1,\quad P^{(1)}(D_1)=1,\quad P^{(1)}(D_1^c)=P^{(1)}(\emptyset)=0 .\]
+The hypothesis $P^{(0)}(C_1)\le P^{(0)}(D_1)=1$ holds for every region $C_1$, and the claim reads $P^{(1)}(C_1^c)\ge0$, true for any probability. So the statement is correct but says nothing; no use is made of the likelihood ratio at all.
+
+\textbf{What is intended.} A ratio threshold of $0$ is natural only for the \emph{log}-likelihood ratio: $\ln\frac{P^{(1)}(a)}{P^{(0)}(a)}\ge0$ is the same as $\frac{P^{(1)}(a)}{P^{(0)}(a)}\ge1$. With that threshold $D_1=\{a:P^{(1)}(a)\ge P^{(0)}(a)\}$ (the outcomes at least as likely under $H_1$) and the claim is the Neyman--Pearson statement: among tests with no more false alarms, $D_1$ misses least. Proof in one line: $P^{(1)}(D_1)-P^{(1)}(C_1)=P^{(1)}(D_1\setminus C_1)-P^{(1)}(C_1\setminus D_1)\ge P^{(0)}(D_1\setminus C_1)-P^{(0)}(C_1\setminus D_1)=P^{(0)}(D_1)-P^{(0)}(C_1)\ge0$, because on $D_1$ the law $P^{(1)}$ is at least $P^{(0)}$ and on $D_1^c$ it is smaller; see \cref{ch08:fig-np} for the picture with two Gaussian laws.
+
+\begin{example}[Numbers]
+Let $A=\{a,b\}$, $P^{(0)}=(0.7,0.3)$, $P^{(1)}=(0.4,0.6)$, so the ratios are $(0.571,\,2)$. Literal threshold $0$: $D_1=\{a,b\}$ and every $C_1$ is admissible, the inequality is vacuous. Ratio threshold $1$: $D_1=\{b\}$, $P^{(0)}(D_1)=0.3$ (false-alarm probability), $P^{(1)}(D_1^c)=0.4$ (miss probability). The only regions with false-alarm probability $\le0.3$ are $\emptyset$ (miss probability $1$), $\{b\}$ (miss $0.4$, same as $D_1$); the region $\{a\}$ has false-alarm probability $0.7>0.3$ and is excluded (it would miss only $0.6\ge0.4$ anyway). Every admissible region has miss probability $\ge0.4$, as claimed.
+\end{example}
+\emph{What to remember:} a likelihood-ratio threshold must be compared with $1$ (equivalently the log ratio with $0$); with positive probabilities a ratio threshold of $0$ accepts everything. \emph{Common mistake:} using the same symbol ``threshold $0$'' for the ratio and for the log ratio.
+\end{qa}
+
+%%CH 8
+\begin{qa}[LEC-p9\#5]{In $100$ throws of a fair die the observed average number of dots per throw is $5$. A proposed solution (i) writes the probability of an empirical distribution $\hat P$ with $n_i$ throws showing $i$ dots as $\frac{100!}{n_1!\cdots n_6!}6^{-100}$, maximises it subject to $\sum n_i=100$ and $\sum i\,n_i/100=5$, and then (ii) takes $P^*=\arg\min D(P\|\hat P)$ over probability vectors $P$. Is step (ii) correct, and what is the right way to obtain the PMF $P^*$ around which the empirical distribution lies with high probability?}\label{ch08:lec-p9-5}
+\emph{Plain meaning.} Step (i) is exactly right: it counts how many throw sequences produce the face counts $(n_1,\dots,n_6)$, multiplied by the probability $6^{-100}$ of each sequence. Step (ii) goes wrong: it uses the empirical law $\hat P$ itself as the reference, but $\hat P$ is the very object we are trying to find, and relative entropy of anything with respect to itself is zero.
+
+\textbf{Why step (ii) fails.} $D(P\|\hat P)\ge0$ with equality iff $P=\hat P$. So minimising over $P$ with $\hat P$ held fixed returns $P^*=\hat P$, whatever $\hat P$ was, and the constraint on the mean plays no role. The optimisation of step (i) is over $\hat P$ (the unknown), the reference in the relative entropy must be the \emph{true} law of the throws, the uniform law $U=(\frac16,\dots,\frac16)$.
+
+\textbf{Correct route.} For a frequency vector $Q=(n_1,\dots,n_6)/100$, Stirling's approximation gives $\frac{100!}{\prod n_i!}6^{-100}\doteq2^{-100\,D(Q\|U)}$ to first order in the exponent, where $D(Q\|U)=\log_26-H(Q)$ (entropies in bits). Maximising the probability in step (i) is therefore the same as
+\[P^*=\arg\min_{Q:\ \sum_i iQ(i)=5}D(Q\|U)=\arg\max_{Q:\ \sum_i iQ(i)=5}H(Q),\]
+the maximum-entropy law with the given mean. Lagrange multipliers give $P^*(i)\propto\mathrm e^{\beta i}$ with $\beta$ fixed by $\sum_iiP^*(i)=5$; solving numerically, $\beta=0.6296$ and
+\[P^*=(0.0205,\ 0.0385,\ 0.0723,\ 0.1357,\ 0.2548,\ 0.4781),\qquad D(P^*\|U)=0.612\ \text{bit}.\]
+(The full discussion with the Gibbs/Boltzmann interpretation and the figure is in the existing answer on the loaded die.)
+
+\begin{example}[Check by exhaustive search over integer counts]
+For $n=100$ all integer vectors with $\sum n_i=100$ and $\sum in_i=500$ were enumerated. The most probable composition is $(n_1,\dots,n_6)=(2,4,7,14,25,48)$ (check: $2+8+21+56+125+288=500$), with $D(Q\|U)=0.612$ bit, the same as $D(P^*\|U)$ to three digits, and $100P^*=(2.05,\,3.85,\,7.23,\,13.57,\,25.48,\,47.81)$. Its probability is $2^{-74.6}$; the exponent $-100D=-61.2$ is smaller in magnitude by $13.4$ bits, the polynomial Stirling prefactor $(2\pi n)^{-5/2}\prod_iQ_i^{-1/2}$ ($13.2$ bits). The two suggested candidates have the same mean but $D=1.863$ bit for $(0.2,0,0,0,0,0.8)$ and $D=1.000$ bit for $(0,0,0,0.33,0.34,0.33)$: relative to $P^*$ they are less likely by factors of about $2^{-125}$ and $2^{-39}$.
+\end{example}
+\emph{What to remember:} to find where a rare empirical distribution concentrates, minimise $D(Q\|\text{true law})$ over $Q$, not $D(P\|\hat P)$. \emph{Common mistake:} putting the empirical law in the reference slot of the relative entropy.
+\end{qa}
+
+%%CH 9
+\begin{qa}[LEC-p10\#4]{A noisy typewriter has five input letters $0,1,2,3,4$ (arithmetic mod $5$) and the same five letters as outputs. Typing letter $x$ prints $x$ with probability $1-p$ and the next letter $x+1\pmod5$ with probability $p$, where $0\le p\le1$. Find its capacity in bits per use as a function of $p$, say how it behaves in $p$, and say whether its zero-error capacity depends on $p$.}\label{ch09:lec-p10-4}
+\emph{Plain meaning.} Picture a probe that reads one of five wrap-around states but sometimes reports the next state instead of the true one. The \emph{capacity} is the largest value of the mutual information $I(X;Y)=H(Y)-H(Y|X)$ over input distributions. The answer generalises the case $p=\tfrac12$ treated in the answer on the typewriter with probability $\tfrac12$.
+
+\textbf{Computation.} Given the input $x$, the output is $x$ or $x+1$, so $H(Y|X=x)=h(p)$ for every $x$, where $h(p)=-p\log_2p-(1-p)\log_2(1-p)$ is the binary entropy. Hence $H(Y|X)=h(p)$ whatever the input law, and
+\[I(X;Y)=H(Y)-h(p)\le\log_25-h(p).\]
+Equality needs $Y$ uniform. For uniform input $\Pr\{Y=y\}=\frac15(1-p)+\frac15p=\frac15$, so the bound is attained:
+\[\boxed{C(p)=\log_25-h(p)\ \text{bit per use}.}\]
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_lec_typewriterp}
+\caption{Capacity $\log_25-h(p)$ of the five-letter noisy typewriter (black) against the probability $p$ of printing the next letter. Circles: Blahut--Arimoto iteration on the transition matrix (it agrees with the formula to four digits). The curve never goes below $1.322$ bit; the dashed blue line is the zero-error capacity $\frac12\log_25=1.161$ bit and the dotted green line is the single-letter zero-error rate of $1$ bit. Read: the noisier the typewriter, the lower the curve, but the lowest point is at $p=\tfrac12$.}\label{ch09:fig-lec-typewriterp}\end{figure}
+
+\textbf{Behaviour.}
+\begin{itemize}
+\item $p=0$ (or $p=1$): noiseless (a fixed relabelling of letters), $C=\log_25=2.322$ bit.
+\item $C(p)=C(1-p)$: swapping ``correct'' and ``next'' just renames the outputs.
+\item The minimum is at $p=\tfrac12$ where $h=1$: $C=\log_2\frac52=1.322$ bit, the value of the $p=\tfrac12$ question. Numbers: $p=0.1$ gives $h=0.469$, $C=1.853$; $p=0.25$ gives $h=0.811$, $C=1.511$.
+\end{itemize}
+
+\textbf{Zero-error capacity.} For every $0<p<1$ the output set of letter $x$ is $\{x,x+1\}$, independent of $p$. Two letters can be confused iff their output sets intersect, so the confusability graph is the pentagon for every $p$, and the zero-error capacity is $\frac12\log_25=1.161$ bit for all $p\in(0,1)$. Only the ordinary capacity feels $p$; the gap $C(p)-C_0\ge0.16$ bit is the price of insisting that the error probability be exactly $0$ instead of tending to $0$.
+
+\emph{What to remember:} $C=\log|\mathcal Y|-h(p)$ for a symmetric channel with uniform optimal output, and $C$ depends on the noise only through its entropy. \emph{Common mistake:} thinking that capacity is smallest when $p$ is largest; the worst case is $p=\tfrac12$.
+\end{qa}

@@ -1,0 +1,147 @@
+%%CH 21
+\begin{qa}[notebook Q984]{An arithmetic coder encodes a long message by repeatedly shrinking a sub-interval $[L,U)$ of $[0,1)$, each symbol $x_k$ cutting the width by the factor $p(x_k)$. Why does a naive implementation with real (floating-point) numbers fail for long messages, and how do practical coders solve the problem with finite-precision integers, renormalisation and the ``underflow'' (straddle) rule?}\label{ch21:cp-q984}
+\textbf{The problem.} After $n$ symbols the interval width is $U-L=\prod_{k\le n}p(x_k)\approx2^{-nH}$, with $H$ the entropy in bits per symbol. A double-precision number has only $53$ significant bits, so $L$ and $U$ cannot be told apart once $2^{-nH}\lesssim2^{-53}$. For a Bernoulli source with $P(1)=0.1$ ($H=0.469$ bit) this happens after about $53/H\approx113$ symbols; in a simulation the floating-point interval collapsed to $L=U$ after $177$ symbols. The interval is mathematically non-empty, but rounding errors then push the code number outside it, and the decoder (which must repeat the same arithmetic exactly) fails for the whole rest of the message.
+
+\textbf{Remedy 1, integer arithmetic.} Work with $b$-bit integer registers: $0\le L<U<2^b$ and integer symbol frequencies with total $T$. A symbol with cumulative count $F_i$ and count $c_i$ updates $L'=L+\lfloor(U-L)F_i/T\rfloor$, $U'=L+\lfloor(U-L)(F_i+c_i)/T\rfloor$. Encoder and decoder use identical integer operations, so there is no rounding mismatch.
+
+\textbf{Remedy 2, renormalisation.} The binary expansions of $L$ and $U$ share a leading bit once the interval lies in the lower half ($U\le\tfrac12$) or the upper half ($L\ge\tfrac12$). That bit can never change again, so it is output, and the interval is stretched: $L\leftarrow2L$, $U\leftarrow2U$ (subtracting $\tfrac12$ first in the upper half). The registers then always hold the most recent $b$ bits only.
+
+\textbf{Remedy 3, underflow (straddle).} If $L\approx0.0111\ldots$ and $U\approx0.1000\ldots$ the interval is tiny yet straddles $\tfrac12$, so no leading bit is settled. If $\tfrac14\le L<\tfrac12<U\le\tfrac34$ the coder expands around $\tfrac12$: $L\leftarrow2(L-\tfrac14)$, $U\leftarrow2(U-\tfrac14)$, and increments a counter of pending bits. When the next bit is finally determined, it is emitted followed by that many copies of its complement (the deferred bits are the opposite of the eventual leading bit).
+
+\textbf{Result.} Finite-precision arithmetic coding loses only a negligible amount (typically far below $10^{-3}$ bit per symbol with $32$-bit registers) relative to the ideal $-\log p(x^n)$ and runs in constant memory.
+\end{qa}
+\begin{qa}[notebook Q985]{Compare arithmetic coding with Huffman coding on four points: compression efficiency, computational cost, adaptability to a changing source model, and behaviour on a very skewed distribution. Use a binary source with $P(A)=0.99$, $P(B)=0.01$ as the test case.}\label{ch21:cp-q985}
+\textbf{Efficiency.} A symbol-by-symbol Huffman code has integer codeword lengths and satisfies $H\le\bar L<H+1$, with redundancy up to nearly one bit per symbol. Arithmetic coding gives the whole message a code length of about $-\log_2P(x^n)+2$ bits, so the per-symbol rate is within $2/n$ of the ideal; fractional bits are shared across the message.
+
+\textbf{Skewed source.} Here $H=-0.99\log_2 0.99-0.01\log_2 0.01=0.0808$ bit per symbol. Binary Huffman must give each symbol at least one bit, so $\bar L=1$, about $12$ times the entropy. Huffman on blocks helps but slowly: blocks of $2,3,4$ symbols give $0.515,\ 0.353,\ 0.273$ bit per symbol (computed by building the codes), and the alphabet grows as $2^n$. Arithmetic coding approaches $0.081$ bit per symbol with a two-symbol alphabet.
+
+\textbf{Complexity.} Huffman encoding and decoding are table look-ups or tree walks, cheap and simple. Arithmetic coding needs a multiplication (or scaled division) per symbol, renormalisation and carry handling, so its constant factor is larger, although modern coders are fast enough for video.
+
+\textbf{Adaptability.} If probabilities change, $p\to p_t$, an arithmetic coder just recomputes the cumulative sums in the current interval split; the model is separate from the coder. A Huffman tree must be rebuilt or updated, which is cumbersome (adaptive Huffman) and still limited by integer lengths.
+
+\textbf{Summary.} Arithmetic coding: better compression, especially for skewed or context-dependent sources, and easy adaptation. Huffman: simpler, faster, and optimal among symbol codes when the probabilities are near dyadic (powers of $\tfrac12$).
+\end{qa}
+\begin{qa}[notebook Q986]{Explain adaptive arithmetic coding. If the source probabilities are unknown, how can an arithmetic coder estimate them from the symbols already seen, and how do encoder and decoder keep their probability models identical? Work an example for the binary sequence $AAAB$.}\label{ch21:cp-q986}
+\textbf{Model.} Keep a count $c_i$ for each letter $a_i$ of the alphabet, started at $c_i=1$ so that no letter has probability zero (Laplace estimator), and total $C=\sum_ic_i$. Before coding symbol $t$ the model is $p_i(t)=c_i/C$, i.e.\ the conditional distribution $P(x_t|x^{t-1})$ built from the past.
+
+\textbf{Encoder.} With current interval $[L,U)$ of width $\Delta=U-L$, the symbol $a_i$ selects the sub-interval
+$[L+\Delta F_i/C,\ L+\Delta(F_i+c_i)/C)$, where $F_i=\sum_{j<i}c_j$ is the cumulative count. After coding, set $c_i\leftarrow c_i+1$.
+
+\textbf{Decoder.} Starting from the same counts, it finds which sub-interval contains the received number, outputs that letter, and applies the same count update. Both sides use only past symbols and the same deterministic rules, so the models stay synchronised and no probability table is transmitted.
+
+\textbf{Code length.} The message probability is the product of the conditional probabilities, so the length is $-\sum_t\log_2p_{x_t}(t)=-\log_2\prod_tP(x_t|x^{t-1})$ bits (plus about $2$). For $AAAB$ with counts $(1,1)$ initially: $P(A)=\tfrac12$, then $\tfrac23$, then $\tfrac34$, and finally $P(B)=\tfrac15$ (after three $A$'s the counts are $A=4$, $B=1$, total $5$). The product is $\tfrac12\cdot\tfrac23\cdot\tfrac34\cdot\tfrac15=\tfrac1{20}$, which equals $3!\,1!/5!$, so the code length is $\log_2 20=4.32$ bits. This is the Bayesian mixture of all Bernoulli sources, so its excess over the best fixed-parameter code grows only like $\tfrac12\log_2n$.
+
+\textbf{Practice.} Counts are halved when they get too large (overflow), which also forgets old statistics and tracks non-stationary data; richer contexts (previous symbols) give context-adaptive coders.
+\end{qa}
+\begin{qa}[notebook Q987]{Where is arithmetic coding used in practice, for example in JPEG, JPEG2000, H.264/HEVC video and context-mixing compressors? What is the common role of the arithmetic coder in these systems, and what must the surrounding model provide?}\label{ch21:cp-q987}
+\textbf{Common role.} An arithmetic coder turns any sequence of conditional probabilities $P(x_t|\text{context})$ into a bit stream of length $\approx-\sum_t\log_2P(x_t|\text{context})$. Compression performance is therefore decided by the \emph{model} (how sharply the context predicts the symbol); the coder is only the lossless converter from probabilities to bits, one that can use probabilities such as $0.99$ without wasting a whole bit.
+
+\textbf{JPEG.} The standard allows an arithmetic-coded entropy stage (QM-coder) instead of Huffman coding of the quantised DCT coefficients. It saves roughly $5$--$10\%$ of file size, but it was rarely used because of patent and speed concerns, so Huffman coding dominated.
+
+\textbf{JPEG2000.} After the wavelet transform, coefficient bit-planes are coded by the MQ binary arithmetic coder; each bit is coded with a probability state chosen from a context formed by the significance of neighbouring coefficients, which captures clustering of large coefficients.
+
+\textbf{H.264/AVC, HEVC, VVC.} CABAC (context-adaptive binary arithmetic coding): each syntax element (motion vector difference, transform coefficient, prediction mode) is binarised into bins, and each bin is coded with an adaptive probability selected by the neighbouring syntax elements. It typically saves $10$--$15\%$ bit rate relative to variable-length codes.
+
+\textbf{Context-mixing and learned compressors.} PPM, PAQ and neural-network compressors produce a predictive distribution over the next symbol (or bit), and an arithmetic coder encodes it; the better the prediction, the shorter the file.
+
+\textbf{What the model must provide.} Identical probabilities at encoder and decoder, computed from past data only, with all probabilities strictly positive. Binary alphabets are popular because the coder is then simple and fast.
+
+\textbf{Remember.} ``Modelling plus arithmetic coding'' separates what is predictable from how bits are produced.
+\end{qa}
+\begin{qa}[notebook Q988]{What are the practical limitations of arithmetic coding: finite-precision arithmetic, encoding latency, sensitivity to bit errors and loss of synchronisation, computational cost, and patent history? How are they mitigated?}\label{ch21:cp-q988}
+\textbf{Finite precision.} The interval shrinks like $2^{-nH}$, so exact real arithmetic is impossible and fixed-width integer registers with renormalisation are used. This costs a small, bounded inefficiency (rounding of interval splits, truncated probabilities) typically far below $10^{-3}$ bit per symbol for $32$-bit registers, and needs carry handling (see the underflow question).
+
+\textbf{Latency.} A bit can be released only when it is the same for every continuation. If the interval stays around the midpoint, many symbols can pass with no output, and a symbol's bits may emerge long after the symbol was encoded. The decoder also needs several bits of look-ahead. Hardware or streaming applications limit this by flushing at fixed block boundaries.
+
+\textbf{Error sensitivity.} Every symbol changes the interval used to decode all later symbols, so one flipped bit or one differing probability update makes the decoder diverge permanently, and the rest of the output is garbage. Prefix codes such as Huffman codes often resynchronise after a few symbols. Mitigations: restart markers, independent blocks or slices (as in video codecs), checksums, and an end-of-block symbol.
+
+\textbf{Model consistency.} Encoder and decoder must compute bit-identical probabilities; floating-point differences between machines can break decoding, which is why standards use integer probability tables.
+
+\textbf{Cost.} Each symbol needs a multiplication/division and renormalisation, so arithmetic coding is slower than table-driven Huffman coding, and cumulative frequencies for large alphabets need data structures such as Fenwick trees; binary arithmetic coding (CABAC, MQ) avoids this by coding bins.
+
+\textbf{Patents.} Arithmetic coding was covered by several patents (IBM, AT\&T, Mitsubishi and others) in the 1980s--90s, which discouraged its use in early standards such as JPEG; they have since expired.
+\end{qa}
+\begin{qa}[notebook Q995]{Compare Lempel--Ziv coding with Shannon coding, Huffman coding and arithmetic coding with respect to what each needs to know about the source, how it adapts, and how close it gets to the entropy rate.}\label{ch21:cp-q995}
+\textbf{Shannon code.} Codeword lengths $\ell_i=\lceil-\log_2p_i\rceil$. It needs the exact pmf, gives $H\le\bar L<H+1$ per symbol, and is not always the best prefix code (a letter with $p=0.99$ and one with $0.01$ get $1$ and $7$ bits, average $1.06$).
+
+\textbf{Huffman code.} Also needs the pmf (or an estimate); it is the optimal prefix code for symbols (or blocks) with $H\le\bar L<H+1$. It is fast, but it is not adaptive unless rebuilt, and it uses no memory between symbols unless the symbols are grouped or modelled.
+
+\textbf{Arithmetic code.} Needs a probability model $P(x_t|\text{past})$, which may be static or adaptive; length $\approx-\log_2P(x^n)+2$, so the rate approaches the entropy of whatever model is supplied, including for skewed sources and sources with memory. The quality of the model decides the result.
+
+\textbf{Lempel--Ziv.} Needs no model. It parses the data into repeated phrases and sends pointers. For any stationary ergodic source the rate tends to the entropy rate $\bar H$ (universal), but the convergence is slow: the redundancy per symbol decays like $\log\log n/\log n$. For a Bernoulli$(0.1)$ source ($H=0.469$) LZ78 used $0.86,\ 0.71,\ 0.63,\ 0.59$ bit per symbol at $n=10^3,10^4,10^5,10^6$, whereas a model-based arithmetic coder with a fitted Bernoulli model costs only about $\tfrac12\log_2n/n$ extra.
+
+\textbf{Which to use.} Known or learnable statistics and a need for the last fraction of a bit: arithmetic coding with a good model. Simple symbols with fast decoding: Huffman. Unknown, repetitive data: Lempel--Ziv. Real systems combine them: DEFLATE is LZ77 followed by Huffman coding.
+\end{qa}
+\begin{qa}[notebook Q997]{Describe the practical Lempel--Ziv based formats LZW, DEFLATE, gzip and PNG compression: which basic algorithm each uses, how the entropy-coding stage is added, and what each contributes.}\label{ch21:cp-q997}
+\textbf{LZW.} A refinement of LZ78. The dictionary starts with all single symbols (e.g.\ $256$ bytes). The encoder finds the longest dictionary phrase $w$ matching the input, sends only its \emph{index}, and adds $wc$ ($c$ the next input symbol) to the dictionary. The decoder rebuilds the same dictionary, with a special case for a phrase referenced before it is complete. It is used in GIF and old Unix \texttt{compress}. Indices are fixed-width or growing-width codes, so there is no separate entropy coder.
+
+\textbf{DEFLATE.} Stage 1 is LZ77: slide through the data with a window (up to $32$ kB) and emit either a literal byte or a (length, distance) pair, meaning ``copy this many bytes from this far back''. Stage 2 Huffman-codes literals together with lengths (one alphabet) and distances (a second alphabet), with code tables sent in each block header (static, dynamic or stored blocks). LZ77 removes repeated strings, Huffman coding squeezes the skewed distribution of what remains.
+
+\textbf{gzip.} A file format and tool wrapping a DEFLATE stream with a header (name, time stamp) and a CRC-32 checksum and length trailer for error detection. The same DEFLATE stream is used in ZIP archives and in zlib streams.
+
+\textbf{PNG.} Lossless image format. Each row is first predicted from neighbours by a filter (none, left, up, average or Paeth), and the residuals are compressed with DEFLATE. Smooth images give small, repetitive residuals, which DEFLATE compresses far better than raw pixels.
+
+\textbf{Check.} In a quick test, \texttt{zlib} compresses $12000$ bytes of repeated text to $61$ bytes, while $36$ bytes of three repetitions only reach $23$ bytes, because the headers and the Huffman tables dominate small inputs.
+
+\textbf{Pattern.} Dictionary or window matching removes repetition; entropy coding removes the remaining skew.
+\end{qa}
+\begin{qa}[notebook Q998]{Discuss the strengths and the limitations of Lempel--Ziv compression: growth of the dictionary, memory use, behaviour on repetitive data, and behaviour on small files and on random (incompressible) data.}\label{ch21:cp-q998}
+\textbf{Strengths.} (i) No source model is required, and it is universal for stationary ergodic sources. (ii) It is adaptive: new patterns are learned as the file is read, so slowly varying statistics are tracked. (iii) It is fast and easy to implement, and decoding is especially cheap. (iv) Repetitive data (long repeated words, headers, runs, repeated records) compress extremely well, because a long repeat costs only one pointer: $12000$ bytes of the same twelve-byte phrase become about $60$ bytes with DEFLATE.
+
+\textbf{Dictionary growth (LZ78/LZW).} Every phrase is added, so the dictionary grows linearly with the file and the index width grows like $\log_2(\text{size})$. Practical coders cap the size, freeze the dictionary, or reset it when the compression ratio drops, at the price of forgetting.
+
+\textbf{Memory (LZ77).} The window must be stored and searched. A bigger window finds more distant repeats but needs more memory and search time, so hash chains, suffix trees or suffix arrays are used. Repeats beyond the window are invisible.
+
+\textbf{Small files.} LZ must see enough data to learn; the first occurrence of every phrase is sent as literal text, and headers and code tables are overhead. A $36$-byte input of three repeated words gave $23$ bytes with \texttt{zlib}, and $20$ random bytes became $29$.
+
+\textbf{Random data.} Incompressible data (entropy near $8$ bits per byte) contains no useful repeats. As Shannon's theorem forbids compression below the entropy, the output cannot be smaller; a block of $10^6$ random bytes grew to $1\,000\,316$ bytes (fall-back ``stored'' blocks keep the expansion to a few hundredths of a percent).
+
+\textbf{Other limits.} Convergence to the entropy rate is slow (redundancy $\sim\log\log n/\log n$), and it exploits probabilistic context less well than arithmetic coding with a strong model.
+\end{qa}
+\begin{qa}[notebook Q1007]{Compare four approaches to universal lossless compression of a source with unknown statistics, by convergence rate (redundancy), complexity and practical use: the method of types (two-part code), typical-set coding, Lempel--Ziv, and context-tree weighting (CTW).}\label{ch21:cp-q1007}
+\textbf{Goal.} A universal code has $\tfrac1nE[L_n]\to H$ (the entropy rate) without knowing the source. Its redundancy is the excess $R_n=L_n-(\text{ideal length})$.
+
+\textbf{Method of types.} For an i.i.d.\ source on $m$ letters, send the type of $x^n$ and then the index of $x^n$ inside its type class: length $\approx nH(P_{x^n})+\tfrac{m-1}2\log n$ to $(m-1)\log n$ bits, with the minimax value $\tfrac{m-1}2\log_2n+O(1)$ for an optimal mixture (NML). The per-symbol redundancy is $O(\log n/n)$, the fastest possible, but the code is block-based, enumerates type classes (combinatorial cost), and handles memory only by blocking. Mainly a theoretical tool, also giving exponential error estimates via Sanov's theorem.
+
+\textbf{Typical-set coding.} Index only the sequences with $-\tfrac1n\log Q^n(x^n)$ close to $H(Q)$: about $nH$ bits plus an escape for atypical ones. It is simple but needs $Q$ itself, and its redundancy is only asymptotic ($O(\epsilon n)$ for a tolerance $\epsilon$); with unknown $Q$ one must use types, so it is not universal by itself.
+
+\textbf{Lempel--Ziv.} Needs no model and works for every stationary ergodic source, in time $O(n)$, online. The price is slow convergence, $R_n/n\sim\log\log n/\log n$; LZ78 on a Bernoulli$(0.1)$ source needed $0.59$ bit per symbol at $n=10^6$ against $H=0.469$. Very practical (gzip, zstd).
+
+\textbf{Context-tree weighting.} A Bayesian mixture over all context trees of depth up to $D$ (with a Krichevsky--Trofimov estimator in each node). For a tree source with $k$ free parameters, the redundancy is about $\tfrac k2\log n+O(1)$ against the best model in the class, the same order as for types but for sources with memory, computed sequentially in time $O(nD)$. Strong compression but heavier than LZ.
+
+\begin{center}\begin{tabular}{llll}\hline Method&Redundancy&Cost&Use\\\hline types&$\frac{m-1}{2}\log n$&combinatorial, blocks&theory\\ typical set&asymptotic only&simple, needs $Q$&proofs\\ LZ&$\sim n\log\log n/\log n$&$O(n)$, online&very practical\\ CTW&$\frac k2\log n$&$O(nD)$, online&practical, high ratio\\\hline\end{tabular}\end{center}
+\end{qa}
+%%CH 02
+\begin{qa}[notebook Q1002]{An $n$-type over a finite alphabet of size $m$ is the empirical distribution of a sequence of length $n$ (letter counts divided by $n$). Prove that the number of distinct $n$-types is $\binom{n+m-1}{m-1}\le(n+1)^m$, hence polynomial in $n$, and explain why this fact is what makes universal source coding with the method of types possible.}\label{ch02:cp-q1002}
+\textbf{Counting.} The type of $x^n$ is fixed by the counts $(N_1,\dots,N_m)$ of the $m$ letters; these are non-negative integers with $N_1+\dots+N_m=n$, and any such vector occurs as a type. By the stars-and-bars argument, arrange $n$ identical stars and $m-1$ bars in a row; the bars cut the stars into $m$ groups, and choosing the $m-1$ bar positions among $n+m-1$ places gives $\binom{n+m-1}{m-1}$ vectors.
+
+\textbf{Bound.} Each count $N_i$ takes one of the $n+1$ values $0,\dots,n$, and the last count $N_m$ is determined by the others, so even more simply $|\mathcal P_n|\le(n+1)^{m-1}\le(n+1)^m$. Also $\binom{n+m-1}{m-1}\sim n^{m-1}/(m-1)!$, a polynomial of degree $m-1$ in $n$. Check: for $n=10$, $m=3$ brute-force enumeration gives $66=\binom{12}{2}$ types, against $3^{10}=59049$ sequences.
+
+\textbf{Why it matters for universal coding.} The sequence space has $m^n$ points, exponentially many, but they are grouped into only polynomially many type classes. A universal encoder first sends the type, costing at most $\log|\mathcal P_n|\le m\log(n+1)$ bits, i.e.\ $O(\log n)$, and then the position of $x^n$ in its type class, costing $\log|T(P)|\le nH(P)$ bits. The total is $nH(P_{x^n})+O(\log n)$, so the cost per symbol exceeds the empirical entropy only by $O(\log n/n)\to0$. If the number of types grew exponentially, describing the type would itself cost order $n$ bits and no rate saving would be possible.
+
+\textbf{Remember.} Few types, many sequences per type: that is the whole trick.
+\end{qa}
+\begin{qa}[notebook Q1003]{Let $P$ be an $n$-type on an alphabet of $m$ letters, so that each letter $a$ appears $nP(a)$ times in the sequences of the type class $T(P)$. Use Stirling's formula to show $\frac1n\log|T(P)|=H(P)+O(\frac{\log n}{n})$, where $H(P)=-\sum_aP(a)\log P(a)$, and give the sharper polynomial prefactor.}\label{ch02:cp-q1003}
+\textbf{Size of the class.} The sequences of $T(P)$ are the distinct arrangements of $nP(a)$ copies of each letter $a$: $|T(P)|=\dfrac{n!}{\prod_a(nP(a))!}$ (multinomial coefficient).
+
+\textbf{Stirling.} Use $\log k!=k\log k-k+O(\log k)$ for each factorial:
+$\log|T(P)|=(n\log n-n)-\sum_a\big[nP(a)\log(nP(a))-nP(a)\big]+O(\log n)$.
+
+\textbf{Cancel the terms.} Since $\sum_aP(a)=1$ the linear terms cancel, $-n+\sum_anP(a)=0$. Also $\sum_anP(a)\log(nP(a))=n\log n+n\sum_aP(a)\log P(a)$, because $\sum_aP(a)=1$. Hence $\log|T(P)|=n\log n-n\log n-n\sum_aP(a)\log P(a)+O(\log n)=nH(P)+O(\log n)$.
+
+\textbf{Result.} Dividing by $n$: $\frac1n\log|T(P)|=H(P)+O(\log n/n)\to H(P)$, i.e.\ $|T(P)|\doteq2^{nH(P)}$. With the full Stirling formula, for all letters present: $|T(P)|\approx\dfrac{2^{nH(P)}}{(2\pi n)^{(m-1)/2}\prod_aP(a)^{1/2}}$. Numerical check for $P=(0.5,0.3,0.2)$, $n=100$: exact $\log_2|T(P)|=141.770$, $nH(P)=148.548$, sharp formula $141.782$.
+
+\textbf{Meaning.} The entropy is the exponential growth rate of the number of arrangements compatible with given letter frequencies; the bounds $(n+1)^{-m}2^{nH(P)}\le|T(P)|\le2^{nH(P)}$ hold exactly for every $n$.
+\end{qa}
+\begin{qa}[notebook Q1005]{Derive the redundancy (regret) of universal coding of an i.i.d.\ source on an alphabet of $m$ letters, where the regret of a code with length function $L$ is $L(x^n)-\min_Q[-\log Q^n(x^n)]$. Show that a type-based code has regret $O(m\log n)$ and that the best possible (minimax) regret is $\frac{m-1}2\log n+O(1)$. Why the factor $\frac12\log n$ per parameter?}\label{ch02:cp-q1005}
+\textbf{Benchmark.} The best i.i.d.\ model in hindsight is the empirical distribution (maximum likelihood), giving the ideal length $-\log P_{x^n}^n(x^n)=nH(P_{x^n})$.
+
+\textbf{Type-based two-part code.} It sends the type ($\le\log|\mathcal P_n|\le m\log(n+1)$ bits) and then the index in $T(P_{x^n})$ ($\log|T|\le nH(P_{x^n})$ bits). So the regret is at most $m\log(n+1)$, $O(m\log n)$. The worst case is a sequence of one repeated letter: $|T|=1$, $nH=0$, and the whole regret is the type cost $\log|\mathcal P_n|$ (binary example: $n=400$, regret $\log_2401=8.65$ bits). For a typical type with all $P(a)$ of order one, $\log|\mathcal P_n|\approx(m-1)\log n$ and $\log|T|-nH\approx-\tfrac{m-1}2\log n$, leaving about $\tfrac{m-1}2\log n$ (binary, $k=n/2$: $4.00$ bits).
+
+\textbf{Minimax regret.} Any code is a probability assignment $q(x^n)=2^{-L(x^n)}$ with $\sum q\le1$. The normalised maximum likelihood (NML) distribution $q^*(x^n)=P^n_{x^n}(x^n)/C_n$, with $C_n=\sum_{y^n}P^n_{y^n}(y^n)$, has the same regret $\log C_n$ for every sequence, and no code can do better in the worst case. Group by types, $C_n=\sum_{P\in\mathcal P_n}|T(P)|2^{-nH(P)}$, and use the sharp Stirling formula: each term is $\approx(2\pi n)^{-(m-1)/2}\prod_aP(a)^{-1/2}$. The types are spaced $1/n$ apart on the $(m-1)$-dimensional simplex, so the sum is $n^{m-1}\int\!dP\,(2\pi n)^{-(m-1)/2}\prod_aP(a)^{-1/2}$, giving
+\[\log C_n=\frac{m-1}2\log\frac n2+\log\frac{\sqrt\pi}{\Gamma(m/2)}+o(1),\]
+using the Dirichlet integral $\int\prod_aP(a)^{-1/2}dP=\pi^{m/2}/\Gamma(m/2)$.
+Exact sums confirm it: $m=2$, $n=400$: $\log_2C_n=4.686$ against $4.648$; $m=3$, $n=400$: $8.734$ against $8.644$.
+
+\textbf{Why $\tfrac12\log n$ per parameter.} An i.i.d.\ law has $m-1$ free parameters. From $n$ samples each can be estimated only to accuracy $n^{-1/2}$, so there are about $n^{1/2}$ distinguishable values per parameter, and naming one costs $\log n^{1/2}=\tfrac12\log n$ bits; in total $\tfrac{m-1}2\log n$, the same as the Bayesian/MDL penalty.
+\end{qa}

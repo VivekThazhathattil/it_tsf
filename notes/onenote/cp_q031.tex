@@ -1,0 +1,138 @@
+%%CH 41
+\begin{qa}[notebook Q551]{For the test equation $y'=\lambda y$ with $\mathrm{Re}\,\lambda<0$ and $z=\lambda\Delta t$ large and negative (a stiff, rapidly decaying mode, for example a grid-scale diffusive mode), compare how explicit Runge--Kutta methods, backward Euler and Crank--Nicolson damp it. Which one damps high-frequency stiff modes best, and without oscillation?}\label{ch41:cp-q551}
+\textbf{Method.} Applying a one-step method to $y'=\lambda y$ gives $y_{n+1}=R(z)y_n$, so after $n$ steps the mode is multiplied by $R(z)^n$. The exact solution multiplies by $\ee^{z}\to0$ per step when $z\to-\infty$; a good stiff method should do the same: small $|R|$ and $R>0$ (no sign flip).
+
+\textbf{Explicit Runge--Kutta.} An $s$-stage explicit method has a polynomial stability function, for the classical order-$s$ methods ($s\le4$) $R(z)=\sum_{k=0}^s z^k/k!$. A non-constant polynomial satisfies $|R(z)|\to\infty$ as $z\to-\infty$. For RK4 the real stability interval is only $-2.785\le z\le0$, and $|R(-10)|=291$, $|R(-100)|=4\times10^{6}$. So a stiff mode with $|z|>2.8$ is amplified, not damped, and $\Delta t$ must be reduced until $|\lambda|\Delta t\lesssim2.8$.
+
+\textbf{Backward Euler.} $R_{BE}(z)=1/(1-z)$. For $z<0$, $0<R_{BE}<1$ and $R_{BE}\to0$ like $1/|z|$ (for example $R=0.091$ at $z=-10$, $0.001$ at $z=-1000$): monotone, positive, strong damping.
+
+\textbf{Crank--Nicolson.} $R_{CN}(z)=(1+z/2)/(1-z/2)$ has $|R_{CN}|<1$ for $z<0$ (stable) but $R_{CN}\to-1$ as $z\to-\infty$ (for example $-0.667$ at $z=-10$, $-0.996$ at $z=-1000$). A stiff mode is therefore almost not damped, and its sign alternates every step: it persists as a grid-scale oscillation.
+
+\textbf{Conclusion.} Backward Euler damps the highest frequencies best and without oscillation: it is A-stable \emph{and} $R(-\infty)=0$ (L-stable), hence strongly smoothing for parabolic problems. Crank--Nicolson is A-stable but non-dissipative at infinite stiffness, and explicit Runge--Kutta methods are limited by a bounded stability region.
+
+\textbf{What to remember.} Look at $R(z)$ as $z\to-\infty$: $\infty$ (explicit), $-1$ (Crank--Nicolson) and $0$ (backward Euler).
+\end{qa}
+
+\begin{qa}[notebook Q552]{Discuss the advantages and disadvantages of A-stability compared with L-stability of a time-stepping method with stability function $R(z)$, $z=\lambda\Delta t$, for long-time integration, for accuracy requirements, and for nonlinear stiff problems.}\label{ch41:cp-q552}
+\textbf{Definitions.} A method is \emph{A-stable} if $|R(z)|\le1$ for all $\mathrm{Re}\,z\le0$: no stable linear mode grows, however large $\Delta t$. It is \emph{L-stable} if in addition $R(z)\to0$ as $z\to-\infty$ (stiff decay).
+
+\textbf{Long-time integration.} A-stability is what allows arbitrarily large steps without blow-up, so it is the minimum for dissipative or oscillatory-dissipative systems. But A-stability alone permits $|R|\to1$ at infinite stiffness: very stiff transients are not eliminated but persist, bounded, as numerical artefacts. For Crank--Nicolson, $R(-1000)=-0.996$, so a fast mode needs about $250$ steps to decay by a factor $\ee$, whereas backward Euler gives $R=0.001$. L-stability removes these modes in one or two steps, which matters for parabolic PDEs, reaction kinetics, nonsmooth initial data and differential-algebraic systems.
+
+\textbf{Accuracy.} L-stable methods such as backward Euler (order 1) or Radau IIA (order $2s-1$) add numerical dissipation to stiff modes, which can overdamp modes that are stiff only at the chosen $\Delta t$ but physically relevant. A-stable, non-L-stable methods such as Crank--Nicolson (or the trapezoidal rule) dissipate less and are more accurate for moderately stiff, smooth dynamics and are time-reversible, preferable for waves.
+
+\textbf{Nonlinear stiff problems.} L-stability makes the Newton iteration converge more easily (the iteration matrix $I-\gamma\Delta tJ$ is well conditioned and the fast components are driven to their quasi-steady values) and suppresses spurious fast components. But neither A- nor L-stability guarantees nonlinear properties such as contractivity (B-stability), positivity, entropy stability or invariant-domain preservation; these must be checked separately.
+
+\textbf{What to remember.} A-stability prevents explosion; L-stability enforces relaxation of fast modes; the price of L-stability is extra damping and (for backward Euler) low order.
+\end{qa}
+
+\begin{qa}[notebook Q553]{How is the stability of a Runge--Kutta method with Butcher coefficients $A,b$ analysed for stiff equations? Define the stability function, A-stability, L-stability and B-stability, state how they differ, and name well-known implicit Runge--Kutta families (Radau IIA, DIRK/SDIRK) that have them.}\label{ch41:cp-q553}
+\textbf{Linear analysis.} For an $s$-stage method with matrix $A=(a_{ij})$, weights $b$ and $\mathbf 1=(1,\dots,1)^T$, applying it to $y'=\lambda y$ gives $y_{n+1}=R(z)y_n$ with
+\[R(z)=1+z\,b^T(I-zA)^{-1}\mathbf 1,\qquad z=\lambda\Delta t.\]
+The stability region is $S=\{z:|R(z)|\le1\}$. For explicit methods $A$ is strictly lower triangular and $R$ is a polynomial; for implicit methods it is rational. For a system $y'=Jy$ one diagonalises $J$ and requires $\lambda_k\Delta t\in S$ for every eigenvalue.
+
+\textbf{Properties.}
+\begin{itemize}
+\item \emph{A-stable}: $\mathrm{Re}\,z\le0\Rightarrow|R(z)|\le1$.
+\item \emph{L-stable}: A-stable and $R(z)\to0$ as $z\to-\infty$.
+\item \emph{B-stable}: a nonlinear property. If $f$ is dissipative, $\langle f(y)-f(\tilde y),y-\tilde y\rangle\le0$, then two numerical solutions satisfy $\|y_{n+1}-\tilde y_{n+1}\|\le\|y_n-\tilde y_n\|$. It implies A-stability (take $f=\lambda y$) but is stronger. Algebraic stability ($b_i\ge0$ and $M=BA+A^TB-bb^T$ positive semidefinite, $B=\mathrm{diag}(b)$) is sufficient.
+\end{itemize}
+
+\textbf{Examples.} Gauss collocation methods are of order $2s$, A-stable, B-stable, but not L-stable ($|R(-\infty)|=1$; for $s=2$ the numerical value is $R(-10^6)=0.99999$). Radau IIA methods (order $2s-1$) are A-, L- and B-stable and stiffly accurate (last row of $A$ equals $b^T$); for $s=2$, $R(-10^6)=-2\times10^{-6}$. Diagonally implicit methods have a lower-triangular $A$, so each stage solves an implicit system of the size of $y$ only; SDIRK/ESDIRK methods with a common diagonal entry (for example $\gamma=1-1/\sqrt2$, order 2) are L-stable and reuse the same Jacobian factorisation. Backward Euler is the one-stage Radau IIA and is L- and B-stable.
+
+\textbf{What to remember.} $R(z)$ tests each linearised mode; B-stability tests whether the nonlinear dissipativity of $f$ is inherited.
+\end{qa}
+
+\begin{qa}[notebook Q554]{Take a reaction--advection--diffusion equation $u_t+F(u)_x=Du_{xx}+R(u)$ whose reaction has a fast relaxation time $\varepsilon\ll1$ (Jacobian eigenvalues of order $-1/\varepsilon$). After discretisation on a grid of spacing $\Delta x$, how does stiffness show up, which time-step restrictions does an explicit method face from each term, and how are they handled in practice?}\label{ch41:cp-q554}
+\textbf{Semi-discrete system.} Discretising in space gives $\dot U=H(U)+D_h(U)+R(U)$ for the vector of grid values $U$, with hyperbolic (advection) part $H$, diffusion part $D_h$ and reaction part $R$. Their Jacobians have very different spectra, which is what stiffness means: eigenvalues of very different magnitudes in the left half plane.
+
+\textbf{Time-step restrictions of an explicit method.}
+\begin{itemize}
+\item Advection, wave speed $a$: eigenvalues of size up to $a/\Delta x$, so $\Delta t\lesssim\Delta x/a$ (CFL).
+\item Diffusion: eigenvalues down to $-4D/\Delta x^2$, so $\Delta t\le\Delta x^2/(2D)$ for forward Euler.
+\item Reaction: eigenvalues about $-1/\varepsilon$, so $\Delta t\lesssim\varepsilon$.
+\end{itemize}
+Example: $\Delta x=0.01$, $a=D=1$, $\varepsilon=10^{-3}$: $\Delta t\le10^{-2}$ (advection), $5\times10^{-5}$ (diffusion), $2\times10^{-3}$ (reaction). The diffusive limit is $200$ times stricter than the CFL limit. Since $\Delta x^2\ll\Delta x$ when $\Delta x\ll1$, and with $\varepsilon\ll1$, the step is dictated by the parabolic or reactive part rather than by wave propagation, although accuracy would allow a step set by the slow advective dynamics.
+
+\textbf{Physical reading.} Waves carry information at finite speed (a slow, accuracy-limited time scale), diffusion removes small scales almost instantly, and fast reactions relax chemical or thermodynamic variables to quasi-equilibrium. Stiffness is the coexistence of slow evolution with fast decaying modes.
+
+\textbf{Remedy.} Implicit--explicit (IMEX) schemes treat the non-stiff hyperbolic flux explicitly and the stiff diffusion and reaction implicitly (for example IMEX Runge--Kutta, BDF2 with extrapolated advection), so the step is limited by the CFL condition or accuracy only. The implicit part gives a sparse (often block-diagonal for reactions) linear system per step.
+\end{qa}
+
+\begin{qa}[notebook Q555]{What is the Dahlquist test equation $y'=\lambda y$, and why does the stability of a time integrator on this scalar problem tell us about stiff stability of general ODE and discretised PDE systems?}\label{ch41:cp-q555}
+\textbf{Equation.} The Dahlquist test equation is $y'=\lambda y$, $y(0)=y_0$, $\lambda\in\mathbb C$. Its solution $y=\ee^{\lambda t}y_0$ decays if $\mathrm{Re}\,\lambda<0$, quickly if $|\lambda|$ is large (a stiff mode), and oscillates if $\lambda$ has an imaginary part (frequency $\mathrm{Im}\,\lambda$).
+
+\textbf{Numerical behaviour.} A one-step method applied to it gives $y_{n+1}=R(z)y_n$, $z=\lambda\Delta t$, and the numerical solution decays iff $|R(z)|\le1$. The method is characterised by a single function of the single dimensionless number $z$. Examples: forward Euler $R=1+z$ (stable only in the disc $|1+z|\le1$), backward Euler $R=1/(1-z)$ (stable on $|z-1|\ge1$, which contains the whole left half plane). For $y'=-1000y$ with $\Delta t=0.01$ ($z=-10$): forward Euler gives $R=-9$ (blows up), backward Euler $R=0.091$ (decays as the exact solution does).
+
+\textbf{Why it is representative.} (i) For a nonlinear ODE, the perturbation $\delta y$ around a trajectory satisfies $\delta y'=J(t)\delta y$, with Jacobian $J$; locally each eigenvalue of $J$ behaves like a Dahlquist mode. (ii) For a semi-discrete PDE $\dot U=LU$ with diagonalisable $L$, the modal amplitudes satisfy $\dot a_m=\lambda_ma_m$; stability needs $\lambda_m\Delta t\in S$ for all $m$, which is the von Neumann/eigenvalue condition. The test equation isolates the interaction between the integrator and one exponential mode. Limits: for strongly non-normal operators eigenvalues are not enough (pseudospectra), for nonautonomous or nonlinear problems one needs more (B-stability), and the test equation says nothing on accuracy of nonsmooth components.
+
+\textbf{What to remember.} Stiff stability = behaviour of $R(z)$ for large $|z|$ in the left half plane.
+\end{qa}
+
+\begin{qa}[notebook Q556]{Explain Dahlquist's second barrier on A-stable linear multistep methods: what is the stability analysis of a $k$-step method, what does the barrier state about order and about explicit methods, and what does it imply for backward differentiation formulas (BDF)?}\label{ch41:cp-q556}
+\textbf{Setting.} A $k$-step linear multistep method is $\sum_{j=0}^k\alpha_jy_{n+j}=\Delta t\sum_{j=0}^k\beta_jf_{n+j}$. Define $\rho(\zeta)=\sum\alpha_j\zeta^j$ and $\sigma(\zeta)=\sum\beta_j\zeta^j$. Applied to $y'=\lambda y$ it gives $\sum(\alpha_j-z\beta_j)y_{n+j}=0$, with characteristic equation $\rho(\zeta)-z\sigma(\zeta)=0$ for the growth factors $\zeta$. The method is \emph{A-stable} if all roots satisfy $|\zeta|\le1$ (simple on the circle) for every $z$ with $\mathrm{Re}\,z\le0$.
+
+\textbf{The barrier (Dahlquist, 1963).} (1) No explicit linear multistep method is A-stable (explicit means $\beta_k=0$, so $z\sigma(\zeta)$ has lower degree and a root goes to infinity as $|z|\to\infty$). (2) An A-stable linear multistep method has order $p\le2$. (3) Among the A-stable methods of order 2, the trapezoidal rule has the smallest error constant, $-1/12$.
+
+\textbf{Consequence for BDF.} BDF1 (backward Euler) and BDF2 are A-stable. BDF3--BDF6 are not: they are only $A(\alpha)$-stable with sector angles about $86^\circ,73^\circ,51^\circ,18^\circ$ (BDF7 and above are unstable). Numerical check: for BDF3, the largest root modulus on the imaginary axis $z=\mathrm iy$ is $1.046>1$, while for BDF2 it stays below $1$. They are nevertheless used for stiff problems with real or nearly real spectra (variable-order BDF codes such as ode15s, CVODE). To obtain high order and A-stability one has to leave the linear multistep class (implicit Runge--Kutta such as Radau IIA).
+
+\textbf{What to remember.} Within linear multistep methods one cannot have both high order and unconditional stability for all decaying linear modes: order 2 is the limit.
+\end{qa}
+
+\begin{qa}[notebook Q557]{How is adaptive time stepping implemented for stiff ODE systems with an implicit method, in particular the error estimate and its normalisation by tolerances, the accept/reject rule, the formula for the next step, and the Newton iteration that solves each implicit step?}\label{ch41:cp-q557}
+\textbf{Error estimate.} The implicit step $y_{n+1}=\Phi_{\Delta t}(y_n)$ is accompanied by a second, lower-order result $\hat y_{n+1}$ (an embedded method of an implicit Runge--Kutta pair, a different-order BDF, or a defect estimate), giving $e_{n+1}=y_{n+1}-\hat y_{n+1}$. With absolute and relative tolerances $\mathrm{atol}_i,\mathrm{rtol}_i$ the normalised error is
+\[E=\Big[\frac1m\sum_{i=1}^m\Big(\frac{e_i}{\mathrm{atol}_i+\mathrm{rtol}_i|y_i|}\Big)^2\Big]^{1/2}.\]
+
+\textbf{Accept or reject.} Accept the step if $E\le1$, otherwise repeat it with a smaller step. The next step is
+\[\Delta t_{\rm new}=s\,\Delta t\,E^{-1/(q+1)},\]
+where $q$ is the order of the lower-order solution (the local error estimate scales like $\Delta t^{q+1}$) and $s\approx0.8$--$0.9$ is a safety factor. The growth factor is limited (for example to between $0.2$ and $5$) and not allowed to increase right after a rejection.
+
+\textbf{Implicit solve.} Each step requires solving $F(y_{n+1})=0$, for example $F=y_{n+1}-y_n-\gamma\Delta tf(y_{n+1})-\cdots$. Newton or simplified Newton iterations are
+\[(I-\gamma\Delta t\,J)\,\delta y=-F,\qquad y_{n+1}\leftarrow y_{n+1}+\delta y,\]
+with $J=\partial f/\partial y$. Cost control: reuse the Jacobian and its LU factorisation over several steps and iterations (re-evaluating only if convergence slows or $\Delta t$ changes a lot), use sparse or iterative linear algebra with preconditioning, and reject the step if Newton fails to converge (halve $\Delta t$).
+
+\textbf{Why this works for stiff problems.} The implicit method's stability does not restrict $\Delta t$, so the error estimator, which is sensitive only to the slow resolved dynamics once fast modes have decayed, chooses $\Delta t$. With an explicit method the step is held at the stability limit while $E$ is far below 1, which is the signature of stiffness. A concrete instance for the backward Euler scheme with step doubling on the heat equation is given in the question on adaptive backward Euler.
+\end{qa}
+
+\begin{qa}[notebook Q558]{What are the advantages and disadvantages of Crank--Nicolson compared with BDF2 and with TR-BDF2 for stiff parabolic PDEs (after discretisation in space)?}\label{ch41:cp-q558}
+\textbf{Crank--Nicolson (CN).} Second order, one step, A-stable, $R_{CN}(z)=(1+z/2)/(1-z/2)$ with the lowest dissipation and exact time reversibility; good for smooth, moderately stiff problems. Defect: $R_{CN}\to-1$ as $z\to-\infty$, so stiff modes are not damped and flip sign each step. For the heat equation with $r=\alpha\Delta t/\Delta x^2=100$ the grid-scale amplification is $(1-2r)/(1+2r)=-0.990$: nonsmooth data or boundary mismatches leave persistent grid oscillations.
+
+\textbf{BDF2.} Second order, A-stable, and the roots of its characteristic equation tend to zero as $z\to-\infty$ (like $|z|^{-1/2}$: $0.022$ at $z=-1000$ and $7\times10^{-4}$ at $z=-10^6$), so stiff modes are damped, but the damping is smaller than for L-stable one-step methods, and it is dissipative for smooth modes too. Disadvantages: two-step (needs a startup step, for example backward Euler), and variable step sizes need care (stable only if the ratio of successive steps is below about $1+\sqrt2$). Robust for long dissipative runs.
+
+\textbf{TR-BDF2.} One step $\Delta t$ consists of a trapezoidal sub-step to $t_n+\gamma\Delta t$ followed by a BDF2 sub-step using $y_n$ and $y_{n+\gamma}$; with $\gamma=2-\sqrt2$ both implicit systems have the same matrix $I-\tfrac\gamma2\Delta tJ$ (one factorisation), the method is second order, A-stable and L-stable. Numerically $R(-10^3)=-0.0048$ and $R(-10^6)=-4.8\times10^{-6}$. It combines the accuracy of CN on smooth parts with the strong stiff damping of BDF2, as a one-step method (easy step-size changes). Cost: two implicit solves per step (about twice that of CN for the same $\Delta t$).
+
+\textbf{Practical rule.} Use CN where the solution is smooth and low dissipation matters (waves, conservation), BDF2 or TR-BDF2 when robustness and suppression of grid-scale transients matter more than minimum dissipation (nonsmooth data, reaction--diffusion, long-time dissipative simulations).
+\end{qa}
+
+%%CH 22
+\begin{qa}[notebook Q559]{What is the Fisher information of a parametric family of probability densities $p(x;\theta)$? Define the score and the likelihood, show that the score has zero mean, give the equivalent curvature form, compute it for a Gaussian with unknown mean, and explain how it limits the accuracy of estimation (the Cram\'er--Rao bound).}\label{ch22:cp-q559}
+\textbf{Likelihood and score.} For a random variable $X$ with density $p(x;\theta)$ and unknown parameter $\theta$, the \emph{likelihood} is the same expression $p(x;\theta)$ viewed as a function of $\theta$ for the observed $x$; one works with $\ln p(x;\theta)$ because products over independent samples become sums. The \emph{score} $S_\theta(x)=\partial_\theta\ln p(x;\theta)$ is its slope: a large $|S|$ means that a small change of $\theta$ strongly changes the plausibility of the data, so the data are informative about $\theta$.
+
+\textbf{Definition.} The Fisher information is the mean squared score,
+\[I(\theta)=\E_\theta\big[(\partial_\theta\ln p(X;\theta))^2\big]=\int(\partial_\theta\ln p)^2\,p\,\dd x\quad(\text{a sum for discrete }X).\]
+The square avoids cancellation between positive and negative scores.
+
+\textbf{Zero mean of the score and curvature form.} Under regularity (one may differentiate under the integral), $\E[S_\theta]=\int\partial_\theta p\,\dd x=\partial_\theta\int p\,\dd x=\partial_\theta1=0$, so $I=\mathrm{Var}(S_\theta)$. Differentiating $\int S_\theta\,p\,\dd x=0$ once more gives $\E[\partial_\theta^2\ln p]+\E[S_\theta^2]=0$ (using $\partial_\theta p=pS_\theta$), hence
+\[I(\theta)=-\E_\theta\big[\partial_\theta^2\ln p(X;\theta)\big]:\]
+the mean curvature of the log-likelihood; a sharp likelihood peak means easy estimation.
+
+\textbf{Gaussian example.} $X\sim N(\theta,\sigma^2)$ with known $\sigma$: $\partial_\theta\ln p=(x-\theta)/\sigma^2$, so $I=\E(X-\theta)^2/\sigma^4=1/\sigma^2$ (check: $-\partial_\theta^2\ln p=1/\sigma^2$). Less noise, more information.
+
+\textbf{Additivity and Cram\'er--Rao.} For $n$ independent observations $I_n=nI$. Any unbiased estimator $\hat\theta$ has $\mathrm{Var}\,\hat\theta\ge1/I_n(\theta)$; for the Gaussian mean this is $\sigma^2/n$, reached by the sample mean. For a parameter vector the information is a matrix, $I_{ij}=\E[\partial_{\theta_i}\ln p\,\partial_{\theta_j}\ln p]$, which acts as a metric on the family (distinguishability of nearby distributions, information geometry).
+\end{qa}
+
+%%CH 01
+\begin{qa}[notebook Q560]{What is the Shannon entropy $H(X)$ of a discrete random variable $X$ with probability mass function $p(x)$? Define surprisal, state the range $0\le H\le\log N$, explain the units, give the fair and the deterministic coin as examples, and say how it differs from the differential entropy of a continuous variable.}\label{ch01:cp-q560}
+\textbf{Definition.} The entropy of $X$ is
+\[H(X)=-\sum_xp(x)\log p(x).\]
+With $\log_2$ it is measured in bits, with $\ln$ in nats ($1$ nat $=1.4427$ bits). Terms with $p=0$ contribute $0$ ($p\log p\to0$).
+
+\textbf{Surprisal.} The surprisal (information content) of an outcome is $I(x)=-\log p(x)$: rare outcomes are more surprising. Entropy is its expectation, $H(X)=\E[I(X)]$: the average uncertainty of $X$, or the average number of bits needed to specify the outcome with an optimal code (it lies within one bit of the optimal mean codeword length).
+
+\textbf{Range.} $H\ge0$ because $-\log p\ge0$, with equality iff $X$ is deterministic ($p(x^*)=1$ for some $x^*$). For $N$ possible values, Jensen's inequality for the concave $\log$ gives $H=\E\log\frac1{p}\le\log\E\frac1p=\log N$, with equality iff all $N$ values are equally likely: $H=-\sum\frac1N\log\frac1N=\log N$. Hence $0\le H(X)\le\log N$.
+
+\textbf{Examples.} Fair coin: $H=-\frac12\log_2\frac12-\frac12\log_2\frac12=1$ bit. Deterministic coin ($p=1,0$): $H=0$. Biased coin with $p=0.1$: $H=0.332+0.137=0.469$ bit. Fair six-sided die: $\log_26=2.585$ bits.
+
+\textbf{Continuous variables.} For a density $p(x)$ the corresponding quantity is the differential entropy $h(X)=-\int p\log p\,\dd x$. It is not the limit of $H$ for finer bins (that diverges as $\log(1/\Delta)$), it can be negative, and it changes under rescaling, $h(aX)=h(X)+\log|a|$; differences such as mutual information remain meaningful.
+
+\textbf{What to remember.} A sharply peaked distribution has low entropy, a broad or uniform one has high entropy; $H$ is the uncertainty in predicting the outcome.
+\end{qa}

@@ -1,0 +1,153 @@
+%%CH 04
+\begin{qa}[notebook Q1105]{A discrete memoryless channel $p(y|x)$ with input alphabet $\mathcal X$ is used under a cost constraint: sending symbol $x$ costs $c(x)\ge0$ (energy, intensity, time, \dots) and the average cost may not exceed a budget $\Gamma$. Define the constrained channel and its capacity $C(\Gamma)$, and list the constraints that are common in practice.}\label{ch04:cp-q1105}
+\textbf{Definition.} A block code of length $n$ obeys the constraint if every codeword satisfies $\frac1n\sum_{i=1}^nc(x_i)\le\Gamma$ (a per-codeword average, so a codeword may use expensive symbols as long as it compensates elsewhere). The capacity is the largest rate of codes of this kind with vanishing error probability, and (see the capacity--cost theorem for the proof)
+\[C(\Gamma)=\max_{p(x):\ \sum_xp(x)c(x)\le\Gamma}\I{X}{Y}.\]
+Without a constraint the optimiser may be impossible or unphysical (for a continuous input it can be infinite); the constraint restricts the feasible set of input laws to a convex subset (the probability simplex cut by a half-space).
+
+\textbf{Common constraints.} (i) Average power $c(x)=x^2$, $\E X^2\le P$: the standard Gaussian-channel constraint, giving $C=\frac12\log_2(1+P/\sigma^2)$ bit per real use, e.g.\ $1.73$ bit at $P/\sigma^2=10$. (ii) Peak amplitude $|X|\le A$ (saturating amplifiers, actuators): it holds for every symbol, not on average. (iii) Nonnegativity with mean intensity, $X\ge0$, $\E X\le\Lambda$ (optical intensity). (iv) Duty cycle or sparsity, $\Pr(X\ne0)\le\delta$ (low-power sensors). (v) Bandwidth $|f|\le W$ (it limits the number of real degrees of freedom to $2W$ per second). (vi) Energy-harvesting causality $\sum_{k\le i}X_k^2\le\sum_{k\le i}E_k$ for every $i$ (this is a constraint on the sequence, not just on the average).
+
+\textbf{Worked example.} A noiseless three-level input $x\in\{0,1,2\}$ with cost $c(x)=x$ (think of the number of heating pulses). Then $C(\Gamma)=\max H(X)$ subject to $\E X\le\Gamma$. For $\Gamma\ge1$ the uniform law wins, $C=\log_23=1.585$ bit. For $\Gamma=0.5$ the maximiser has the geometric form $p(x)\propto q^x$ with $q=0.434$ (fixed by $\E X=0.5$), i.e.\ $p=(0.616,0.268,0.116)$, and $C(0.5)=1.300$ bit: the budget costs $0.285$ bit per use. The slope $dC/d\Gamma=\log_2(1/q)=1.20$ bit per unit cost at that budget is the price of the resource.
+
+\textbf{What to remember.} The cost is on the codeword average, $C(\Gamma)$ is concave and nondecreasing in $\Gamma$, and it is flat once $\Gamma$ exceeds the cost of the unconstrained optimum.
+\end{qa}
+
+\begin{qa}[notebook Q1112]{Give practical examples of cost constraints on a communication link and the mathematical form each takes: (a) wireless radio, (b) optical communication, (c) battery-powered sensors, (d) satellite links. Show what a constraint is worth in numbers.}\label{ch04:cp-q1112}
+\textbf{Principle.} Each physical limitation becomes either an average constraint $\E c(X)\le\Gamma$ or a pointwise one $c(X)\le\Gamma$, and capacity becomes $\max\I XY$ over inputs that obey it.
+
+\textbf{(a) Wireless.} Transmit power $\E|X|^2\le P$ (battery, amplifier heating, emission limits), bandwidth $|f|\le W$, and a leakage constraint towards other users, $\E|h_{\rm sp}X|^2\le I_{\max}$ (cognitive radio). Multicarrier (OFDM) signals add a peak-to-average power ratio limit: the sum of $N$ subcarriers has a peak at most $N$ times the mean power ($10\log_{10}64=18$ dB for $N=64$, reached only when all phases align), and an amplifier must be backed off accordingly.
+
+\textbf{(b) Optical.} The input is an intensity, so $X\ge0$, together with mean power $\E X\le\Lambda$ (eye safety, heat) and often a peak $X\le A$ (laser saturation). A nonnegative input cannot have a symmetric zero-mean Gaussian law, so the optimal input is not the radio one.
+
+\textbf{(c) Battery.} The energy used up to time $i$ cannot exceed the energy available up to then, $\sum_{k\le i}X_k^2\le\sum_{k\le i}E_k$, and radios are switched off most of the time (duty cycle $\Pr(X\ne0)\le\delta$). The relevant efficiency is bits per joule. For an ideal receiver in thermal noise at $290$ K, $N_0=kT=4.0\times10^{-21}$ W/Hz, so at least $E_b=N_0\ln2=2.8\times10^{-21}$ J per bit is needed whatever the code (the low-rate limit of the Gaussian channel); real links spend orders of magnitude more.
+
+\textbf{(d) Satellite.} Solar-panel power gives an average constraint $\E|X|^2\le P_{\rm sat}$, while the traveling-wave tube amplifier saturates, giving a peak constraint $|X|\le A$ and favouring near-constant-envelope modulation. Bandwidth is licensed and scarce, and deep-space links operate at very low SNR where capacity is linear in power, $C\approx\frac{P}{N_0}\log_2e$ bit/s, so energy per bit, not spectrum, is the quantity to optimise.
+
+\textbf{Value of power.} At high SNR doubling $P$ adds only $\frac12$ bit per real use ($\frac12\log_22$): the Gaussian capacity grows logarithmically, so a gain of $1.6$ bit needs nine times the power ($\frac12\log_29=1.58$), while at low SNR capacity is proportional to $P$.
+\end{qa}
+
+%%CH 05
+\begin{qa}[notebook Q1099]{For which channels can noiseless output feedback to the transmitter increase capacity, although it never does for a discrete memoryless channel? Say why the memoryless proof breaks down in each case.}\label{ch05:cp-q1099}
+\textbf{Why the DMC proof works.} With feedback $X_i=f_i(W,Y^{i-1})$ the converse uses $H(Y_i|Y^{i-1},W,X_i)=H(Y_i|X_i)$: given the present input, the output is independent of the message and of all earlier outputs. Hence $I(W;Y^n)\le\sum_iI(X_i;Y_i)\le nC$. The past outputs only tell the transmitter about noise realisations that will never occur again, so the information it gains is useless for the future.
+
+\textbf{When feedback helps.} Whenever the past output says something about the future behaviour of the channel, or about other users.
+\begin{itemize}
+\item \emph{Channels with memory or state}, $p(y_i|x^i,y^{i-1})\ne p(y_i|x_i)$. Feedback lets the transmitter learn the state and steer it. An example with a known answer: the trapdoor channel has feedback capacity $\log_2\frac{1+\sqrt5}2=0.694$ bit per use.
+\item \emph{Gaussian noise with memory (coloured noise)}, $Y_i=X_i+Z_i$ with correlated $Z_i$. Past outputs reveal past noise, which predicts $Z_i$, so the transmitter can pre-compensate. The gain is bounded (Cover--Pombra): $C_{\rm fb}\le\min\{2C,\ C+\tfrac12\text{ bit}\}$ per use, and it vanishes for white noise. (Worked examples with two correlated uses appear in the questions on Gaussian feedback with correlated noise.)
+\item \emph{Multiple-access channels}: the senders see each other's contribution in the common output and can cooperate (Gaussian MAC with feedback, Cover--Leung and Ozarow); this enlarges the capacity region. For the physically degraded broadcast channel feedback does not enlarge the region, but it can for non-degraded ones.
+\end{itemize}
+
+\textbf{Key difference.} Memoryless channel: feedback reveals only irrelevant past noise. Channel with memory, state or other users: feedback reveals information that is relevant for future use, so the bound $I(W;Y^n)\le\sum_iI(X_i;Y_i)$ fails, and one needs directed information.
+
+\textbf{What to remember.} ``Feedback does not increase capacity'' is a theorem about memoryless point-to-point channels, not a general law.
+\end{qa}
+
+\begin{qa}[notebook Q1101]{Compare three communication systems: (a) a transmitter that sees nothing of the receiver, $X_i=f_i(W)$; (b) one with noiseless feedback of the channel outputs, $X_i=f_i(W,Y^{i-1})$; (c) one with noisy feedback, $X_i=f_i(W,\tilde Y^{i-1})$ where $\tilde Y$ is a corrupted copy of the outputs. For a discrete memoryless channel of capacity $C$, how do capacity, reliability and coding strategy differ?}\label{ch05:cp-q1101}
+\textbf{Capacity.} For a DMC all three have the same capacity $C=\max_{p(x)}\I XY$. Noisy feedback is a degraded version of noiseless feedback, and noiseless feedback gives no gain; hence no feedback of any quality can beat $C$.
+
+\textbf{(a) No feedback.} Fixed, non-adaptive codebook: the codewords are chosen in advance and the receiver decodes after the block. Error probability decays as $\ee^{-nE(R)}$ for $R<C$ with the random-coding/sphere-packing exponent $E(R)$. Block, convolutional, LDPC and polar codes live here.
+
+\textbf{(b) Noiseless feedback.} The transmitter knows exactly what the receiver saw and can adapt: re-send what was lost, refine an estimate (Schalkwijk--Kailath), or stop when the receiver is sure (variable length). Rates stay below $C$, but delay and error probability improve a lot: on a binary erasure channel with erasure probability $\epsilon$, repeat-until-received needs $1/(1-\epsilon)$ uses per bit on average with zero error, whereas a fixed-length code without feedback has to accept a nonzero block error.
+
+\textbf{(c) Noisy feedback.} The transmitter has only an uncertain picture. Acknowledgements may be lost or flipped, and acting on a wrong one wastes channel uses (an unnecessary retransmission) or loses data (a missing retransmission), so protocols add sequence numbers and timeouts.
+
+\textbf{Worked example.} A BEC with $\epsilon=0.2$ and an ACK link that delivers each acknowledgement with probability $a$. The transmitter repeats a bit until it hears an ACK; the receiver acknowledges every copy and discards duplicates. Each use ends the procedure with probability $(1-\epsilon)a$, so the mean number of uses per bit is $1/[(1-\epsilon)a]$: $1.25$ for $a=1$, $1.39$ for $a=0.9$, $2.5$ for $a=0.5$, giving throughputs $0.8$, $0.72$, $0.4$ bit per use, never above $C=1-\epsilon=0.8$.
+
+\textbf{What to remember.} Feedback changes the strategy and the error behaviour, not the DMC capacity; poorer feedback gives smaller gains, never a loss of capacity.
+\end{qa}
+
+\begin{qa}[notebook Q1102]{Explain the role of feedback in (a) ARQ protocols, (b) hybrid ARQ with Chase combining or incremental redundancy, (c) adaptive coding and modulation, (d) estimation and control. Illustrate hybrid ARQ with a numerical example.}\label{ch05:cp-q1102}
+\textbf{(a) ARQ (automatic repeat request).} The receiver checks each packet (error-detecting code) and returns ACK or NACK; the transmitter re-sends on NACK or on time-out. Detected errors become delay instead of corrupted data. The price is variable delay and lost throughput when the channel is poor.
+
+\textbf{(b) Hybrid ARQ.} A failed packet is not thrown away: the receiver stores its soft information and combines it with the next transmission. In \emph{Chase combining} the same coded packet is repeated and the copies are added (the SNRs add). In \emph{incremental redundancy} each retransmission carries new parity bits, so the mutual information accumulates. Feedback tells the transmitter when more is needed, so the code adapts to the actual channel instead of the worst one.
+
+\textbf{(c) Adaptive coding and modulation.} The receiver feeds back a channel-quality indicator; the transmitter picks modulation order, code rate, power and beam direction. Good channel: high rate; poor channel: robust code. It needs the channel to change slower than the feedback delay.
+
+\textbf{(d) Estimation and control.} A controller loops \emph{measure $\to$ estimate $\to$ act $\to$ measure}; the same idea is Schalkwijk--Kailath estimation refinement, where each transmission carries only the receiver's current error. A limited-rate link between sensor and controller restricts how unstable a plant can be stabilised.
+
+\textbf{Numerical example (hybrid ARQ).} A complex Gaussian link with per-transmission SNR $0.6$ carries a packet encoded for $1.2$ bit per channel use. One transmission supports only $\log_2(1+0.6)=0.68$ bit, so plain ARQ, which discards the failed copy, never succeeds. Chase combining after $k$ copies has SNR $0.6k$ and supports $\log_2(1+0.6k)=1.14$ ($k=2$, fails) and $1.49$ bit ($k=3$, succeeds): $0.4$ bit per use delivered. Incremental redundancy accumulates $k\log_2(1.6)=1.36$ bit at $k=2$, enough, so the packet is delivered after two transmissions, $0.6$ bit per use. Combining beats discarding; incremental redundancy beats repetition because $\log_2(1+kS)<k\log_2(1+S)$.
+\end{qa}
+
+\begin{qa}[notebook Q1103]{Define the directed information $I(X^n\to Y^n)=\sum_{i=1}^nI(X^i;Y_i|Y^{i-1})$ and explain why, rather than the mutual information $I(X^n;Y^n)$, it is the right quantity for channels with feedback and with memory. Show the difference on a small example.}\label{ch05:cp-q1103}
+\textbf{Why mutual information fails.} Without feedback, inputs are chosen independently of past outputs and $I(X^n;Y^n)$ measures the information flowing forward from input to output. With feedback, $X_i$ depends on $Y^{i-1}$, so part of $I(X^n;Y^n)$ is output information that has been copied back into the input and merely shows up as dependence; it is not new information carried by the channel.
+
+\textbf{Directed information.} Each term $I(X^i;Y_i|Y^{i-1})$ asks how much the inputs so far tell about the \emph{present} output beyond what the past outputs already tell, respecting the arrow of time. Massey's conservation law splits the mutual information:
+\[I(X^n;Y^n)=I(X^n\to Y^n)+\sum_{i=2}^nI(Y^{i-1};X_i|X^{i-1}),\]
+the second sum being the information fed back from outputs to inputs. It vanishes when there is no feedback, then $I(X^n\to Y^n)=I(X^n;Y^n)$.
+
+\textbf{Capacity.} For a channel with memory and feedback, under regularity conditions (for example stationarity or finite state), $C_{\rm fb}=\lim_{n\to\infty}\frac1n\max I(X^n\to Y^n)$, the maximum over causally conditioned input laws $\prod_ip(x_i|x^{i-1},y^{i-1})$. For a DMC the maximum equals $nC$, so feedback gives nothing, while for channels with memory the larger set of encoders can raise it.
+
+\textbf{Example.} A binary symmetric channel with flip probability $p=0.1$ is used twice: $X_1$ is a fair bit, $Y_1=X_1\oplus Z_1$; with feedback $X_2=Y_1$ (repeat what the receiver got); $Y_2=X_2\oplus Z_2$. Direct enumeration gives $I(X^2;Y^2)=1.000$ bit, which would suggest a whole bit per two uses. The directed information is $I(X_1;Y_1)+I(X^2;Y_2|Y_1)=0.531+0=0.531$ bit, which equals $1-h(0.1)$: the second use gave nothing new. The remaining $0.469=h(0.1)$ bit is $I(Y_1;X_2|X_1)$, the noise realisation fed back into $X_2$.
+
+\textbf{What to remember.} Mutual information counts all dependence; directed information counts only the forward flow, and the two differ by the feedback flow.
+\end{qa}
+
+%%CH 07
+\begin{qa}[notebook Q1113]{How do cost (power and amplitude) constraints shape coding, modulation and energy efficiency in a Gaussian link? Include the energy-per-bit limit as a function of spectral efficiency, probabilistic shaping, and power allocation over fading states.}\label{ch07:cp-q1113}
+\textbf{Coding: the energy-per-bit limit.} With average power $P$ and bit rate $R$ in bandwidth $W$ the capacity $R<W\log_2(1+P/(N_0W))$ gives, with $E_b=P/R$ and spectral efficiency $\rho=R/W$, $E_b/N_0\ge(2^\rho-1)/\rho$:
+\begin{center}\begin{tabular}{ccccc}\toprule $\rho$ (bit/s/Hz)&$\to0$&$1$&$2$&$4$\\\midrule $E_b/N_0$ minimum (dB)&$-1.59$&$0$&$1.76$&$5.74$\\\bottomrule\end{tabular}\end{center}
+($\rho=8$ needs $15.0$ dB). The limit $\ln 2=-1.59$ dB is the low-rate end. Long codes with iterative decoding (LDPC, turbo, polar) operate within about a decibel of this bound; the constraint tells the designer how much power each extra bit/s/Hz costs.
+
+\textbf{Modulation: average versus peak.} Under an average power constraint the optimal input is Gaussian, so dense constellations with nonuniform probabilities $p(x_i)\propto\ee^{-\lambda x_i^2}$ (probabilistic shaping) approach capacity; the $\lambda$ is the Lagrange multiplier of the power constraint. Under a peak constraint $|X|\le A$ the optimal input is discrete, and constant-envelope formats (PSK, FSK) tolerate saturated amplifiers; OFDM instead needs clipping or backoff against its large peak-to-average ratio.
+
+\textbf{Sparse low-rate regimes.} At low SNR $C\approx\frac{P}{N_0}\log_2e$ is linear in $P$, so a battery-powered node should signal rarely and strongly (low duty cycle) rather than weakly and often.
+
+\textbf{Fading: power allocation.} With gain $g=|h|^2$ known to the transmitter and $\E P(g)\le P$, maximising $\E\log_2(1+gP(g)/N_0)$ gives water-filling $P(g)=(\mu-N_0/g)^+$. Example: $N_0=1$, $P=2$, $g=4$ or $0.1$ with probability $\frac12$ each. Uniform power gives $\frac12[\log_29+\log_21.2]=1.72$ bit; water-filling switches off the weak state, puts $P(4)=4$ in the strong one and gets $\frac12\log_217=2.04$ bit.
+
+\textbf{What to remember.} The cost constraint turns capacity into a trade-off curve, $E_b/N_0$ versus $\rho$, and decides whether the optimal input is Gaussian (average) or discrete (peak).
+\end{qa}
+
+\begin{qa}[notebook Q1114]{Describe how the constrained capacity $C(\Gamma)=\max_{\E c(X)\le\Gamma}\I XY$ extends to (a) fading channels, (b) channels with memory (intersymbol interference), (c) multiuser channels (multiple access, MIMO), (d) finite blocklength. Give a number for the finite-blocklength loss.}\label{ch07:cp-q1114}
+\textbf{(a) Fading.} For $Y=hX+N$ with random gain $h$ and receiver-only knowledge, the ergodic capacity is $C=\E_h\log_2(1+|h|^2P/N_0)$. For Rayleigh fading at mean SNR $10$ ($10$ dB) it is $2.91$ bit per use against $3.46$ bit for the unfaded channel. With transmitter knowledge, power adapts, $P(h)=(\mu-N_0/|h|^2)^+$ with $\E P(h)\le P$ (water-filling over states). In slow fading one speaks of outage: rate $R$ fails with probability $\Pr(\log_2(1+|h|^2P/N_0)<R)$; for $R=1$ bit at the same SNR this is $1-\ee^{-1/10}=0.095$.
+
+\textbf{(b) Memory.} For $Y_k=\sum_mh_mX_{k-m}+N_k$ one has $C=\lim\frac1n\max\I{X^n}{Y^n}$ with the power constraint on $X^n$, and for stationary Gaussian noise the optimal input spectrum is water-filling in frequency, $S_X(f)=(\mu-S_N(f)/|H(f)|^2)^+$, with $C=\int\log_2(1+S_X|H|^2/S_N)\,\dd f$ over the band.
+
+\textbf{(c) Several users.} In the Gaussian multiple-access channel $Y=\sum_{i=1}^KX_i+N$ with powers $P_i$, rates satisfy $\sum_{i\in S}R_i\le\frac12\log_2(1+\sum_{i\in S}P_i/N)$ for every subset $S$. With MIMO, $Y=HX+N$ and $\mathrm{tr}\,Q\le P$ for $Q=\E XX^{\dagger}$, capacity is $\max_Q\log_2\det(I+HQH^{\dagger}/N_0)$ and $Q$ is water-filled over the eigenmodes of $H$.
+
+\textbf{(d) Finite blocklength.} The capacity is an $n\to\infty$ limit. For block length $n$ and error probability $\epsilon$ the best rate is $R^*(n,\epsilon)\approx C-\sqrt{V/n}\,Q^{-1}(\epsilon)$, with dispersion $V=\frac{\mathrm{snr}(\mathrm{snr}+2)}{2(1+\mathrm{snr})^2}(\log_2e)^2$ bit$^2$ for the real AWGN channel. At $\mathrm{snr}=1$: $C=0.5$, $V=0.78$, and for $n=500$, $\epsilon=10^{-3}$ ($Q^{-1}=3.09$) $R^*\approx0.378$ bit, i.e.\ only $76\%$ of capacity (the correction $O(\log n/n)$ is neglected).
+
+\textbf{What to remember.} The structure is always ``maximise mutual information over an admissible set''; fading, memory and many users only change the set, and finite $n$ costs a back-off proportional to $1/\sqrt n$.
+\end{qa}
+
+\begin{qa}[notebook Q1118]{A memoryless source $S$ with rate--distortion function $R(D)$ is sent over a memoryless channel of capacity $C$ per use, with $\kappa$ channel uses per source symbol. Prove that distortion $D$ is achievable if $R(D)<\kappa C$ (achievability) and is impossible if $R(D)>\kappa C$ (converse), explain what separation means here, and illustrate on a binary source.}\label{ch07:cp-q1118}
+\textbf{Achievability.} Pick $R$ with $R(D)<R<\kappa C$. By the rate--distortion theorem there is a source code at $R$ bits per source symbol with distortion at most $D+\delta$ (block length $m$). It produces $mR$ bits; the channel code of rate $R/\kappa<C$ carries these over $\kappa m$ uses with block error probability $\epsilon\to0$. If the channel decoder is right, the distortion is $\le D+\delta$; if it fails (probability $\epsilon$) the distortion is at most $d_{\max}$ for bounded distortion measures. The mean distortion is $\le D+\delta+\epsilon d_{\max}\to D$.
+
+\textbf{Converse.} Let any scheme map $S^m\to X^{\kappa m}\to Y^{\kappa m}\to\hat S^m$ with mean distortion $\le D$. Data processing and the memoryless-channel bound give
+\[I(S^m;\hat S^m)\le I(X^{\kappa m};Y^{\kappa m})\le\sum_iI(X_i;Y_i)\le\kappa mC.\]
+For independent source symbols $I(S^m;\hat S^m)\ge\sum_jI(S_j;\hat S_j)\ge\sum_jR(D_j)\ge mR(\bar D)$, where $D_j=\E d(S_j,\hat S_j)$, $\bar D=\frac1m\sum_jD_j\le D$, and the last step uses convexity of $R$. Since $R$ is nonincreasing, $mR(D)\le mR(\bar D)\le\kappa mC$, i.e.\ $R(D)\le\kappa C$.
+
+\textbf{Separation.} The achievability scheme designs the source code (needs only $p(s)$ and $d$) and the channel code (needs only $p(y|x)$) independently with a bit interface; the converse says no joint design does better. It is a statement for one source, one receiver, long blocks.
+
+\textbf{Example.} Fair binary source, Hamming distortion, $R(D)=1-h(D)$ with $h$ the binary entropy, BSC with crossover $0.11$ ($C=1-h(0.11)=0.500$). One channel use per symbol ($\kappa=1$): $1-h(D)\le0.5$ gives $D\ge0.110$, the same as sending the bits uncoded. Two uses per symbol ($\kappa=2$): $R(0)=1\le2(0.500)$, so asymptotically lossless transmission is possible.
+
+\textbf{What to remember.} Boundary case $R(D)=\kappa C$ is not covered by either argument; and the theorem needs the source and the channel to be matched in time, $\kappa$ uses per symbol.
+\end{qa}
+
+%%CH 19
+\begin{qa}[notebook Q1104]{Discuss the practical value and the limits of feedback in wireless links, satellite links and networks, with a numerical example of the effect of a long feedback delay.}\label{ch19:cp-q1104}
+\textbf{Wireless.} Receivers feed back channel quality, so the transmitter picks modulation, code rate, power and scheduling; with several antennas, feedback of the channel direction allows beamforming, which concentrates the power on the receiver. ACK/NACK with hybrid ARQ in cellular and Wi-Fi systems means the code need not be designed for the worst channel.
+
+\textbf{Networks.} TCP uses acknowledgements and inferred loss to adjust its sending rate (congestion and flow control); routing and retransmission also depend on feedback. With many receivers (multicast) the feedback itself becomes a traffic problem.
+
+\textbf{Limitations.} (i) Delay: the information is old on arrival. (ii) Noise and errors in the feedback itself. (iii) Overhead: feedback uses bandwidth and energy. (iv) Complexity and security. For a point-to-point memoryless channel feedback gives no capacity gain, so the benefit is reliability, delay and adaptation.
+
+\textbf{Satellite example.} A geostationary satellite is $35\,786$ km above the equator. A packet sent ground $\to$ satellite $\to$ ground travels at least $2\times35786$ km at $c=2.998\times10^5$ km/s, i.e.\ $0.239$ s, and the acknowledgement needs the same, so the round trip is $0.477$ s. With a stop-and-wait protocol on a $10$ Mbit/s link and $1500$-byte ($12$ kbit) packets, one packet occupies the channel for $1.2$ ms and then the sender waits $477$ ms: throughput $12\ \mathrm{kbit}/0.478\ \mathrm{s}=25$ kbit/s, only $0.25\%$ of the link. Keeping the link full needs a window of rate $\times$ round trip $=4.8$ Mbit, about $400$ packets in flight. In the same way, channel information in a fading link is useful only if the channel changes little during $0.477$ s; for fast fading that is hopeless, whereas slow weather-driven rain fade can be tracked.
+
+\textbf{What to remember.} Feedback pays when its delay is shorter than the time scale of what it reports, and its cost must be counted.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook Q1120]{Describe the architecture of a digital communication system built on the source--channel separation theorem: the four blocks source encoder, channel encoder, channel decoder, source decoder, what each must achieve, and a numerical example for a binary source over a binary symmetric channel.}\label{ch21:cp-q1120}
+\textbf{Chain.} source $\to$ source encoder $\to$ channel encoder $\to$ channel $\to$ channel decoder $\to$ source decoder $\to$ user. The interface between the two halves is a stream of bits, so each half can be designed, tested and standardised separately.
+
+\textbf{Source encoder.} Removes redundancy. Lossless: target rate close to the entropy rate $H$ (Huffman, arithmetic or Lempel--Ziv coding). Lossy: quantisation and transform coding at rate close to $R(D)$ for the allowed distortion $D$.
+
+\textbf{Channel encoder.} Adds structured redundancy at a rate $R_c<C$ so that errors can be corrected (block, convolutional, LDPC, turbo, polar codes). It needs only the channel statistics, not the meaning of the bits.
+
+\textbf{Channel decoder.} Estimates the transmitted bitstream from the noisy output (soft decisions where possible); if $R_c<C$ and the block is long, its error probability is small.
+
+\textbf{Source decoder.} Reconstructs the data: exact in the lossless case, within distortion $D$ in the lossy case. A residual channel-decoding error can corrupt a whole compressed block, which is why compressed streams carry error detection.
+
+\textbf{Numerical example.} A binary source emits $1$ with probability $0.1$, one symbol per channel use, over a BSC with crossover $0.05$. The entropy is $H=h(0.1)=0.469$ bit and $C=1-h(0.05)=0.714$ bit per use. Because $H<C$ reliable transmission is possible. Take $n=1000$ source symbols: the source encoder produces about $469$ bits (plus a small overhead), and the channel encoder maps them to $1000$ channel bits (code rate about $0.47$, well below $0.714$). The margin $0.714-0.469=0.245$ bit per use pays for imperfect finite-length codes.
+
+\textbf{What to remember.} Compress to $H$ or $R(D)$, protect at a rate below $C$, and the system is asymptotically optimal; the price is long blocks and delay.
+\end{qa}

@@ -1,0 +1,374 @@
+%%CH 10
+\begin{qa}[interview; IQ10\#1]{Estimate the Reynolds number $\Re=UL/\nu$ (velocity scale $U$, length scale $L$, kinematic viscosity $\nu$) of ten everyday flows, from a bacterium to the atmospheric boundary layer, and say which of them are turbulent.}\label{ch10:iq-1}
+\textbf{Idea.} $\Re$ is the ratio of the inertial acceleration $U^2/L$ to the viscous acceleration $\nu U/L^2$. Turbulence needs $\Re$ large \emph{for the geometry at hand}: roughly $\Re_D\gtrsim2300$--$4000$ in a pipe (diameter $D$), $\Re_x\gtrsim3\times10^5$--$10^6$ on a flat plate (distance $x$ from the leading edge), and $\gtrsim10^3$--$10^4$ for jets and wakes. So the estimate is only the first step; one also asks whether the flow is forced or disturbed.
+
+\textbf{Numbers} (my choices of $U,L,\nu$; computed as $UL/\nu$).
+\begin{center}\small\begin{tabular}{lccccl}
+flow & $U$ [m/s] & $L$ [m] & $\nu$ [m$^2$/s] & $\Re$ & regime\\\hline
+bacterium swimming & $3\times10^{-5}$ & $2\times10^{-6}$ & $10^{-6}$ & $6\times10^{-5}$ & Stokes flow\\
+stirring honey & $0.2$ & $0.07$ & $7\times10^{-3}$ & $2$ & laminar\\
+blood in the aorta (mean) & $0.3$ & $0.025$ & $3.5\times10^{-6}$ & $2.1\times10^3$ & laminar, transitional at peak\\
+aorta at systolic peak & $1$ & $0.025$ & $3.5\times10^{-6}$ & $7\times10^3$ & disturbed\\
+stirring coffee & $0.2$ & $0.07$ & $10^{-6}$ & $1.4\times10^4$ & turbulent\\
+garden hose & $2$ & $0.016$ & $10^{-6}$ & $3.2\times10^4$ & turbulent\\
+cyclist & $10$ & $1$ & $1.5\times10^{-5}$ & $6.7\times10^5$ & turbulent wake\\
+river & $1$ & $2$ (depth) & $10^{-6}$ & $2\times10^6$ & turbulent\\
+airliner wing, landing & $80$ & $5$ (chord) & $1.5\times10^{-5}$ & $2.7\times10^7$ & turbulent\\
+atmospheric boundary layer & $5$ & $10^3$ & $1.5\times10^{-5}$ & $3.3\times10^8$ & turbulent
+\end{tabular}\end{center}
+\textbf{Reading the table.} Spans $13$ orders of magnitude, yet only the last six are in the turbulent regime of their geometry. The aorta shows the caution: the mean value $2100$ is below the pipe threshold, but pulsation, curvature and the valve make the peak flow disturbed even though the mean $\Re$ looks laminar.
+
+\textbf{What to remember.} (i) State $U$, $L$ and $\nu$, not just a number. (ii) A large $\Re$ is necessary, not sufficient (a clean flow can stay laminar well above $2300$ in a carefully built pipe). (iii) A common mistake is using the wrong length: the aorta diameter, not its length; the chord, not the span. (iv) The values here are order-of-magnitude estimates; a factor of two in $U$ or $L$ moves no flow across a regime boundary except the aorta.
+\end{qa}
+
+\begin{qa}[interview; IQ10\#2]{Is turbulence just random noise? A signal $u(t)$ recorded at one point of a turbulent flow looks random. What distinguishes it from white noise, and why is it nevertheless deterministic?}\label{ch10:iq-2}
+\textbf{Short answer.} The velocity field $\uu(\xx,t)$ obeys the deterministic Navier--Stokes equations. It looks random because the equations are chaotic: two initial states that differ by $\delta_0$ separate as $\delta(t)\sim\delta_0\ee^{\lambda t}$, with a largest Lyapunov exponent $\lambda$ whose order of magnitude is the inverse of the Kolmogorov time $\tau_\eta=(\nu/\varepsilon)^{1/2}$ ($\nu$ kinematic viscosity, $\varepsilon$ mean dissipation rate per unit mass). I give this scaling as an order of magnitude, with a prefactor of about $0.1$ that I quote from memory of numerical studies and have not checked here. So predictability is lost after a few tens of $\tau_\eta$, no matter how precise the initial data.
+
+\textbf{Why it is not white noise.} White noise has independent values at different times: autocorrelation $\rho(\tau)=\delta(\tau)$ and a flat spectrum. A turbulent record has
+\begin{enumerate}
+\item \emph{memory}: $\rho(\tau)$ decays over the integral time $T_I\sim L/u'$ ($L$ large-eddy size, $u'$ rms velocity), and the spectrum falls as $\kappa^{-5/3}$ in the inertial range, then exponentially;
+\item \emph{smoothness}: viscosity makes $u(t)$ differentiable, with $\overline{(\partial_tu)^2}$ finite, whereas for white noise it is infinite;
+\item \emph{non-Gaussian small scales}: increments and velocity gradients have heavy tails.
+\end{enumerate}
+\textbf{A computed warning.} A Gaussian random-phase signal with a $\kappa^{-5/3}$ spectrum (synthetic, $2^{18}$ points) has a derivative flatness $\overline{u_x^4}/\overline{u_x^2}^2=3.01$ (the Gaussian value), the same as for white noise ($2.99$). Real turbulent velocity derivatives have flatness well above $3$ (growing with $\Re$; of order $5$--$10$ at moderate $\Re_\lambda$, from memory). Thus \emph{matching the spectrum is not enough}: a synthetic field with the right spectrum but random phases has no vortex stretching, no energy transfer and no intermittency.
+
+\textbf{What to remember.} Turbulence is deterministic chaos with coherent structures, strong phase correlations among scales and a finite correlation time. Statistics are used because individual realisations are unpredictable, not because the physics is random. Common mistake: ``spectrum $\propto\kappa^{-5/3}$ implies turbulence''. It does not.
+\end{qa}
+
+\begin{qa}[IQ10\#3]{Can a flow be turbulent without any mean shear $\mathrm dU/\mathrm dy$? Name the mechanisms that supply turbulent kinetic energy, i.e.\ the energy per unit mass $k=\tfrac12\overline{u_i'u_i'}$ of the fluctuations $u_i'$, and give an example of each.}\label{ch10:iq-3}
+\textbf{Intuition.} Turbulence needs a continuous energy supply because viscosity removes it at rate $\varepsilon$. Mean shear is the commonest source in engineering flows but not the only one: any process that stirs the fluid at large scales and keeps the nonlinear cascade fed will do.
+
+\textbf{Energy budget.} For a statistically homogeneous flow the $k$-equation reads $\mathrm dk/\mathrm dt=\mathcal P+\mathcal B+\mathcal F-\varepsilon$, with
+\begin{itemize}
+\item $\mathcal P=-\overline{u_i'u_j'}\,\partial U_i/\partial x_j$: shear production (needs mean gradients);
+\item $\mathcal B=\dfrac{g}{\rho_0}\overline{\rho'w'}$ (negative of the work against gravity; $g$ gravity, $\rho_0$ reference density, $\rho'$ density fluctuation, $w'$ vertical velocity fluctuation): buoyancy production, positive when light fluid rises (unstable stratification);
+\item $\mathcal F=\overline{u_i'f_i}$: power injected by an external stirring force $f_i$.
+\end{itemize}
+\textbf{Examples without mean shear.}
+\begin{enumerate}
+\item \emph{Rayleigh--B\'enard convection} (buoyancy). A $1$ m air layer heated from below by $\Delta T=1$ K has Rayleigh number $\mathrm{Ra}=g\beta\Delta T L^3/(\nu\alpha)=1.0\times10^8$ with $\beta=1/300$ K$^{-1}$, $\nu=1.5\times10^{-5}$, $\alpha=2.1\times10^{-5}$ m$^2$/s (computed), vastly above the onset value $\mathrm{Ra}_c\approx1708$ for rigid walls, so the flow is turbulent although the mean velocity is zero.
+\item \emph{Forced box turbulence} in a periodic domain, as in direct numerical simulations: $\mathcal F$ at large scales, $\mathcal P=0$.
+\item \emph{Grid turbulence}: no sustained supply at all. The mesh wakes inject energy once; downstream $k$ decays (roughly as a power law of time) in a flow with a uniform mean velocity.
+\item \emph{Oscillating grids, breaking waves, a bubble plume, a rising smoke plume}: stirring or buoyancy.
+\end{enumerate}
+\textbf{What to remember.} The correct statement is ``turbulence needs a source of energy at large scales'', not ``turbulence needs mean shear''. Common mistake: concluding from $\partial U/\partial y=0$ that Reynolds stresses vanish; the stresses $\overline{u_i'u_j'}$ need not vanish, only the shear production does (and the stress $\overline{u'v'}$ is zero by symmetry in homogeneous isotropic flow).
+\end{qa}
+
+\begin{qa}[IQ10\#4]{Along a turbulent free shear flow (a round or plane jet, a plane mixing layer, a plane or round wake) the width $b(x)$ and the characteristic velocity $\Delta U(x)$ change with the distance $x$ from the origin. Define a local Reynolds number $\Re_\mathrm{loc}=\Delta U\,b/\nu$ and find how it varies with $x$ for each of the five flows. Which flows become more turbulent and which tend to relaminarise?}\label{ch10:iq-4}
+\textbf{Idea.} The local Reynolds number tells whether the local eddies can sustain themselves. Far from the origin each flow is self-similar and the width and velocity follow power laws that follow from conservation of momentum flux (jets) or momentum deficit (wakes), or from the absence of any length scale (mixing layer).
+
+\textbf{Scalings} ($\propto$ means for large $x$; exponents from momentum conservation as for any textbook self-similar solution):
+\begin{center}\small\begin{tabular}{lccc}
+flow & $b\propto$ & $\Delta U\propto$ & $\Re_\mathrm{loc}\propto$\\\hline
+round jet & $x$ & $x^{-1}$ & $x^{0}$ (constant)\\
+plane jet & $x$ & $x^{-1/2}$ & $x^{+1/2}$\\
+mixing layer & $x$ & $x^{0}$ (fixed $U_2-U_1$) & $x^{+1}$\\
+plane wake & $x^{1/2}$ & $x^{-1/2}$ & $x^{0}$ (constant)\\
+round wake & $x^{1/3}$ & $x^{-2/3}$ & $x^{-1/3}$
+\end{tabular}\end{center}
+\textbf{Derivation example (round wake).} Momentum deficit $\rho\int U_dU\,2\pi r\,\mathrm dr\sim\rho U_0U_db^2$ ($U_d$ deficit, $U_0$ free-stream speed) is constant, so $U_db^2=$ const. Spreading by an eddy viscosity $\nu_t\sim U_db$ over the convection time $x/U_0$ gives $b^2\sim\nu_tx/U_0$, i.e.\ $b\,\mathrm db/\mathrm dx\sim U_db/U_0$, hence $\mathrm db/\mathrm dx\sim U_d/U_0$. With $U_d\propto b^{-2}$: $b^2\mathrm db\propto\mathrm dx$, so $b\propto x^{1/3}$, $U_d\propto x^{-2/3}$ and $U_db\propto x^{-1/3}$.
+
+\textbf{Numbers.} Round jet, nozzle diameter $d$: with the usual $U_c\approx6U_jd/x$ and half-width $r_{1/2}\approx0.094x$ (typical values), $\Re_\mathrm{loc}=U_cr_{1/2}/\nu\approx0.56\,U_jd/\nu$: about half the nozzle Reynolds number everywhere, so a jet that is turbulent at the nozzle stays equally turbulent. Round wake from $x/D=10$ to $1000$: $\Re_\mathrm{loc}$ drops by $100^{-1/3}=0.22$; a wake with $\Re=10^4$ at $x/D=10$ has $2\times10^3$ at $x/D=1000$, near the point where turbulence of that type can no longer be sustained, so the far round wake tends to relaminarise (ambient stratification or disturbances usually intervene first). For a plane jet from $x/h=10$ to $1000$, $\Re_\mathrm{loc}$ grows $10$-fold.
+
+\textbf{What to remember.} Constant $\Re_\mathrm{loc}$ in the round jet explains why its spreading rate is independent of $\Re$ once turbulent. The round wake is the only canonical flow whose local Reynolds number decreases. The exponents are derivable in a minute from momentum conservation plus $\mathrm db/\mathrm dx\sim\Delta U/U_\mathrm{ref}$; the table values for the jet constants $6$ and $0.094$ are typical, not universal.
+\end{qa}
+
+\begin{qa}[IQ10\#5]{Behind a circular cylinder of diameter $D$ in a stream of speed $U_0$ (Reynolds number $\Re_D=U_0D/\nu\sim10^4$), the time-averaged flow shows a closed, symmetric recirculation bubble, yet no instantaneous snapshot looks like it. How can that be, and what does the Reynolds stress contain if the wake sheds vortices periodically?}\label{ch10:iq-5}
+\textbf{Intuition.} The Navier--Stokes equations are nonlinear, so the average of a solution is not a solution. A shedding wake alternates between a vortex rolled up on the upper side and one on the lower side. Averaging over many cycles gives a symmetric picture: a pair of counter-rotating mean eddies behind the body that never exists at any instant. Streamlines of the mean flow are not paths of any fluid particle.
+
+\textbf{Mathematics.} Use the triple (phase) decomposition $u=U+\tilde u+u'$: $U$ long-time mean, $\tilde u$ the coherent periodic part at the shedding frequency $f_s=\mathrm{St}\,U_0/D$ (Strouhal number $\mathrm{St}\approx0.2$ over a wide range of $\Re_D$), $u'$ the incoherent turbulence. Time-averaging the momentum equation gives the Reynolds-averaged equation with stress $-\rho(\overline{\tilde u_i\tilde u_j}+\overline{u_i'u_j'})$: the \emph{periodic} motion contributes to the ``Reynolds stress'' of a plain time average.
+
+\textbf{Example (computed by hand).} On the centreline, with transverse velocity $\tilde v=A\sin\omega t$ and streamwise velocity at twice the frequency (the centreline sees every vortex once on each side), $\tilde u=B\sin(2\omega t+\phi)$: $\overline{\tilde u\tilde v}=0$ for every $\phi$ and $\overline{\tilde v^2}=A^2/2$. Off the centreline $\tilde u=B\sin(\omega t+\phi)$ and $\overline{\tilde u\tilde v}=\tfrac12AB\cos\phi\ne0$: the periodic motion carries momentum flux across the wake. For $D=0.1$ m and $U_0=10$ m/s, $f_s\approx20$ Hz.
+
+\textbf{Consequences.} (i) A steady RANS model assumes all of $\overline{u_i'u_j'}$ is modelled by turbulence; here a large part is the deterministic shedding, which a steady computation cannot represent. (ii) Unsteady RANS with a time step of about $T_s/100=5\times10^{-4}$ s (here) resolves $\tilde u$ and models only $u'$. (iii) Mean bubble length and drag from experiment are phase-averaged \emph{means}, not snapshots.
+
+\textbf{What to remember.} Mean flow $\neq$ typical flow; the mean of a bimodal or periodic flow can look like nothing that ever occurs. Common mistake: interpreting mean streamlines as particle paths, or mean recirculation as a standing eddy.
+\end{qa}
+
+%%CH 11
+\begin{qa}[IQ11\#1]{Riblets are tiny streamwise grooves of spacing $s$ that reduce skin friction. For an aircraft at cruise (speed $U=250$ m/s, kinematic viscosity $\nu=3.9\times10^{-5}$ m$^2$/s at about $11$ km) on a surface $x=10$ m downstream of the nose, estimate the friction velocity $u_\tau$, the viscous length $\nu/u_\tau$ and the optimal riblet spacing if the best spacing in wall units is $s^+=su_\tau/\nu\approx15$. How much drag could they save in total?}\label{ch11:iq-1}
+\textbf{Idea.} Surface features act on a turbulent boundary layer when their size is of the order of the near-wall structures, whose size scales with the viscous length $\delta_\nu=\nu/u_\tau$ ($u_\tau=\sqrt{\tau_w/\rho}$, wall shear stress $\tau_w$, density $\rho$). Riblets are effective only for spacing $s^+\lesssim15$--$20$; the groove tips impede the spanwise motion of the near-wall streamwise vortices. Larger grooves enhance drag again (the optimum $s^+\approx15$ and a maximum local reduction of order $8$--$10\%$ are values I quote from the riblet literature from memory).
+
+\textbf{Estimate (computed).} Local Reynolds number $\Re_x=Ux/\nu=6.4\times10^7$. Use the flat-plate correlation $C_f=0.455/(\log_{10}\Re_x)^{2.58}=0.00227$ (a standard empirical fit for turbulent flow over a smooth plate). Then
+$$u_\tau=U\sqrt{C_f/2}=250\sqrt{0.00227/2}=8.4\ \text{m/s},\qquad\delta_\nu=\frac{\nu}{u_\tau}=4.6\ \mu\text{m}.$$
+Optimal groove spacing $s=15\delta_\nu\approx70\ \mu\text{m}$ ($46\ \mu$m for $s^+=10$): a surface texture finer than a human hair.
+
+\textbf{Total saving, an assumption chain.} If skin friction is about half of the aircraft drag (a rough figure for transport aircraft), riblets cover $70\%$ of the wetted area and reduce local friction by $8\%$, the drag drops by $0.08\times0.5\times0.7=2.8\%$, i.e.\ some $3\%$ of fuel burn, still valuable for an aircraft.
+
+\textbf{Practical issues.} Because $s^+$ depends on $u_\tau$, the surface is optimal only at one flight condition; at the fixed $s=70\ \mu$m, a take-off at lower altitude has smaller $\nu$ and a different $u_\tau$, and grooves become too large in wall units; dirt, manufacturing tolerance and erosion matter.
+
+\textbf{What to remember.} The wall-unit scaling $s=s^+\nu/u_\tau$ is the whole calculation: friction controls the viscous scale, which sets the device size. Common mistake: designing in millimetres without computing $u_\tau$.
+\end{qa}
+
+\begin{qa}[interview; IQ11\#2]{Water of kinematic viscosity $\nu=10^{-6}$ m$^2$/s flows at a volume rate $Q=1$ L/s through a smooth pipe. If the pipe diameter $D$ is doubled (from $40$ mm to $80$ mm), by what factor does the pressure drop per unit length change in laminar flow and in turbulent flow? What if $Q$ is doubled instead?}\label{ch11:iq-2}
+\textbf{Setup.} Pressure drop per length: $\Delta p/L=f\rho U^2/(2D)$ ($f$ Darcy friction factor, $\rho$ density, $U=4Q/\pi D^2$ bulk velocity). Then $\Re_D=UD/\nu=4Q/(\pi\nu D)$.
+
+\textbf{Laminar.} $f=64/\Re_D$ gives Poiseuille's law $\Delta p/L=128\mu Q/(\pi D^4)\propto D^{-4}$ ($\mu$ dynamic viscosity). Doubling $D$: factor $1/16=0.0625$.
+
+\textbf{Turbulent, smooth wall, Blasius range.} $f=0.316\Re_D^{-1/4}$ with $\Re_D\propto Q/D$ gives $\Delta p/L\propto f\,Q^2D^{-5}\propto Q^{-1/4}D^{1/4}Q^2D^{-5}$, i.e.
+$$\frac{\Delta p}{L}\propto Q^{7/4}D^{-19/4}.$$
+Doubling $D$: $2^{-4.75}=0.0372$; doubling $Q$: $2^{1.75}=3.36$.
+
+\textbf{Numbers with Prandtl's smooth-pipe law} $1/\sqrt f=2\log_{10}(\Re_D\sqrt f)-0.8$ (solved numerically): $D=40$ mm: $U=0.796$ m/s, $\Re_D=3.2\times10^4$, $f=0.0232$, $\Delta p/L=183$ Pa/m. $D=80$ mm: $U=0.199$ m/s, $\Re_D=1.6\times10^4$, $f=0.0274$, $\Delta p/L=6.8$ Pa/m. Ratio $0.0370$ (Blasius exponent predicts $0.0372$). Doubling $Q$ in the $40$ mm pipe: ratio $3.42$ (against $3.36$). The pumping power over $100$ m, $\Delta p\,Q$, falls from $18.3$ W to $0.68$ W.
+
+\textbf{Why the exponents differ.} In the laminar case the wall stress is viscous, $\propto\mu U/D$. In the turbulent case it is inertial, $\propto\rho U^2f$ with a slowly varying $f$: $\rho U^2/D\propto Q^2D^{-5}$, and $f\propto\Re_D^{-1/4}\propto D^{1/4}$, so $D^{-4.75}$ results.
+
+\textbf{What to remember.} Pipe cost is dominated by diameter ($D^{-4.75}$ turbulent, $D^{-4}$ laminar), so a modest increase in diameter cuts pumping power drastically. Common mistake: quoting the laminar $D^{-4}$ law in a turbulent pipe, or treating $f$ as constant ($D^{-5}$), which would give $0.031$ instead of $0.037$.
+\end{qa}
+
+\begin{qa}[IQ11\#3]{Compare the four canonical wall-bounded turbulent flows: plane Couette flow, channel (Poiseuille) flow, pipe flow and the zero-pressure-gradient boundary layer. What is the same near the wall, and what differs in the outer region?}\label{ch11:iq-3}
+\textbf{Near-wall region: universal.} At $y^+\lesssim50$ ($y^+=yu_\tau/\nu$, wall distance $y$ in viscous units) the mean velocity follows $U^+=y^+$ in the viscous sublayer ($y^+<5$) and the log law $U^+=\kappa^{-1}\ln y^++B$ for $y^+\gtrsim30$ and $y/\delta\lesssim0.15$, where $\delta$ is the layer thickness (half-height, radius, boundary-layer thickness). The constants $\kappa\approx0.4$, $B\approx5$ are the same, within the scatter of the literature, for all four. The reason: close to the wall the flow does not know what drives the outer flow, only the local stress $\tau_w$.
+
+\textbf{Outer region: differs.}
+\begin{center}\small\begin{tabular}{p{2.1cm}p{3cm}p{3.2cm}p{4.3cm}}
+flow & total stress $\tau(y)$ & driving & outer features\\\hline
+Couette & constant $=\tau_w$ across the gap & moving wall & log law plus a flat core; large streamwise rolls\\
+channel & $\tau_w(1-y/\delta)$, symmetric & pressure gradient & weak wake; core nearly uniform\\
+pipe & $\tau_w(1-r/R)$ & pressure gradient & like channel, curvature effect small\\
+boundary layer & decreases to $0$ at an irregular edge & free stream, upstream history & strong wake, intermittent edge
+\end{tabular}\end{center}
+\textbf{Why the stress profile matters.} In channel and pipe, the mean momentum balance $0=-\mathrm dP/\mathrm dx+\mathrm d\tau/\mathrm dy$ with uniform $\mathrm dP/\mathrm dx$ gives the linear stress, so the outer region sees a shear stress that decreases to zero while the log layer sees a nearly constant one ($\tau\approx\tau_w$ for $y\ll\delta$). In Couette flow the total stress is constant across the whole gap, so the stress does not drop away from the wall and the outer region is different in character.
+
+\textbf{Friction laws.} Channel: Dean's $C_f\approx0.073\Re_b^{-1/4}$ (bulk Reynolds number $\Re_b$); pipe: Prandtl's smooth-pipe law $1/\sqrt f=2\log_{10}(\Re_D\sqrt f)-0.8$; boundary layer: $C_f$ against $\Re_\theta$ or $\Re_x$; Couette: $C_f$ against the wall-velocity Reynolds number. The coefficients differ, but each follows from the same log law integrated over the different outer geometry.
+
+\textbf{What to remember.} Universality near the wall; geometry- and history-dependence far from it. Common mistake: assuming the wake component of the velocity profile is the same in all flows (it is strongest in the boundary layer) or that a pipe and a channel at equal $\Re_\tau$ have identical mean profiles (they match near the wall and differ by a few per cent in the core). I give the qualitative ranking, not measured coefficients.
+\end{qa}
+
+\begin{qa}[IQ11\#4]{In a smooth pipe of diameter $D=50$ mm carrying water ($\nu=10^{-6}$ m$^2$/s, density $\rho=1000$ kg/m$^3$) at bulk speed $U=2$ m/s, the pressure drop is measured. Show how it gives the mean dissipation rate $\varepsilon$ of turbulent kinetic energy and then the Kolmogorov length $\eta$, and compare with the viscous length $\nu/u_\tau$.}\label{ch11:iq-4}
+\textbf{Idea.} In a statistically steady, fully developed pipe flow the power supplied by the pressure gradient per unit volume equals the total dissipation, so a pressure drop measurement is also a measurement of the volume-averaged dissipation.
+
+\textbf{Derivation.} The pressure force per unit volume is $(\Delta p/L)$ (pressure drop $\Delta p$ over length $L$); it acts on fluid moving at the bulk speed $U$, so the power per unit volume is $(\Delta p/L)U$. Per unit mass, $\bar\varepsilon=(\Delta p/L)U/\rho$. Using $\Delta p/L=f\rho U^2/(2D)$ ($f$ Darcy friction factor):
+$$\bar\varepsilon=\frac{fU^3}{2D}.$$
+(Strictly this is the sum of the mean-flow viscous dissipation and the turbulent dissipation; the first is a small share at this $\Re$, which I have not quantified, so $\bar\varepsilon$ is mainly turbulent.)
+
+\textbf{Numbers (computed).} $\Re_D=UD/\nu=10^5$; Prandtl's smooth-pipe law gives $f=0.0180$. Then $\Delta p/L=720$ Pa/m, $\bar\varepsilon=1.44$ m$^2$/s$^3$ (that is $1.44$ kW per cubic metre of water), $\eta=(\nu^3/\bar\varepsilon)^{1/4}=29\ \mu$m, so $D/\eta=1700$. The friction velocity is $u_\tau=U\sqrt{f/8}=0.095$ m/s, the viscous length $\nu/u_\tau=10.5\ \mu$m, $\Re_\tau=u_\tau(D/2)/\nu=2370$.
+
+\textbf{Local values.} Dissipation is not uniform; in the log layer $\varepsilon\approx u_\tau^3/(\kappa y)$ ($\kappa=0.41$, wall distance $y$), so $\eta\propto y^{1/4}$: at $y^+=100$ ($y=1.05$ mm) $\varepsilon=2.0$ m$^2$/s$^3$, $\eta=27\ \mu$m; at $y^+=30$ $\varepsilon=6.6$, $\eta=20\ \mu$m (the log-layer formula is only indicative there and not valid at $y^+=15$). Because $\eta\propto\varepsilon^{-1/4}$, even a $5$-fold variation of $\varepsilon$ changes $\eta$ by only $1.5$.
+
+\textbf{Consequence for measurement and simulation.} A probe or grid that resolves $\eta\approx20$--$30\ \mu$m is required, comparable to $2$--$3$ viscous lengths: the Kolmogorov scale is larger than $\nu/u_\tau$ in the log layer, but of the same order.
+
+\textbf{What to remember.} $\bar\varepsilon=fU^3/(2D)$ ties the engineering friction factor to the small-scale physics. Common mistake: confusing the Kolmogorov length with the viscous length scale $\nu/u_\tau$; they coincide in magnitude only near the wall.
+\end{qa}
+
+%%CH 12
+\begin{qa}[IQ12\#1]{A RANS simulation uses first-order upwind differencing for the convective terms. How large is the numerical (false) diffusion compared with the eddy viscosity $\nu_t$, and when does it matter?}\label{ch12:iq-1}
+\textbf{Intuition.} First-order upwind is stable and keeps $k$, $\varepsilon$ positive but its truncation error is a diffusion term. In a Reynolds-averaged simulation this artificial diffusion competes with the physical eddy viscosity $\nu_t=C_\mu k^2/\varepsilon$ ($C_\mu=0.09$, $k$ turbulent kinetic energy, $\varepsilon$ dissipation rate).
+
+\textbf{Derivation.} For the 1-D steady equation $U\,\partial_x\phi=\Gamma\,\partial_x^2\phi$ ($\phi$ transported quantity, $U$ speed, $\Gamma$ physical diffusivity), upwind differences $\partial_x\phi\approx(\phi_i-\phi_{i-1})/h$ ($h$ cell width) satisfy $(\phi_i-\phi_{i-1})/h=\partial_x\phi-\tfrac h2\partial_x^2\phi+\dots$, so the scheme actually solves $U\partial_x\phi=(\Gamma+\tfrac12Uh)\partial_x^2\phi$, i.e.\ an extra effective diffusivity
+$$\Gamma_\mathrm{num}=\tfrac12Uh.$$
+For flow at an angle $\theta$ to the grid lines in 2-D, the classical estimate (de Vahl Davis and Mallinson) for square cells is
+$$\Gamma_\mathrm{false}=\frac{\rho Uh\sin2\theta}{4(\sin^3\theta+\cos^3\theta)}$$
+which I evaluated: $0.089\rho Uh$ at $10^\circ$, $0.185$ at $20^\circ$, $0.28$ at $30^\circ$, $0.354\rho Uh$ at $45^\circ$, and vanishes for flow aligned with the grid.
+
+\textbf{When it matters.} Compare $\Gamma_\mathrm{false}$ with $\nu_t$. In a shear layer of width $b$ and velocity difference $\Delta U$, $\nu_t\sim0.01$--$0.02\,\Delta U\,b$ (of order). With $\theta=45^\circ$ and $U\sim\Delta U$, $0.35h\gtrsim0.1\times0.015b$ already for $h/b\gtrsim0.004$ (i.e.\ fewer than about $250$ cells per width): the artificial diffusion exceeds $10\%$ of the model viscosity. In a well-aligned jet, false diffusion is negligible; for a wake in a skewed grid or a recirculation zone it is not.
+
+\textbf{Practical consequences.} (i) A ``grid-converged'' first-order solution may be converged to the wrong spreading rate; the usual trap is attributing the error to the turbulence model. (ii) Second-order upwind or bounded central differencing for momentum, with first-order allowed only for $k,\varepsilon$ in the first iterations. (iii) Check by refining the grid or aligning it with the flow; compare to the model's own sensitivity.
+
+\textbf{What to remember.} $\Gamma_\mathrm{num}\approx\tfrac12Uh$ (times a factor depending on flow angle): compute the ratio to $\nu_t$ before blaming the closure. Common mistake: reporting $\nu_t/\nu$ and ignoring that the cell Peclet-type number $Uh/\nu_t$ may be large.
+\end{qa}
+
+\begin{qa}[interview; IQ12\#2]{A steady RANS computation (for example $k$--$\omega$ SST) of flow past a bluff body (a circular cylinder at $\Re_D\sim10^5$) will not converge: residuals oscillate and the drag keeps changing between iterations. What is going on and what should one do?}\label{ch12:iq-2}
+\textbf{Diagnosis.} The physical flow has a strong periodic component, the von K\'arm\'an vortex street at frequency $f_s=\mathrm{St}\,U_0/D$ ($\mathrm{St}\approx0.2$, $U_0$ free-stream speed, $D$ diameter). A steady solver seeks a time-independent solution of the Reynolds-averaged equations. If no stable steady solution exists, or one exists but is dynamically unstable, the iteration (which is a pseudo-time march) either finds the weakly unstable steady state, and then amplifies round-off or grid asymmetry into oscillations, or it converges to a limit cycle of the iteration rather than to a point.
+
+\textbf{What the oscillation means.} The solver is trying to represent shedding. Shedding is resolved scales, not turbulence: its time scale $1/f_s$ is long compared with the modelled turbulence time $k/\varepsilon$.
+
+\textbf{Remedies.}
+\begin{enumerate}
+\item Switch to unsteady RANS (URANS) with physical time stepping. For $D=0.1$ m and $U_0=10$ m/s, $f_s=20$ Hz; use about $100$ steps per period, $\Delta t=5\times10^{-4}$ s, with a few inner iterations per step; average over at least $10$ shedding periods ($0.5$ s) after the start-up transient.
+\item Interpret the output by the triple decomposition (mean plus periodic plus modelled stochastic part); the model supplies only the last.
+\item If a steady answer is required (design loops), reduce the pseudo-time step (under-relaxation), use a symmetric grid and accept that the answer is a ``steady mean'' flawed by missing shedding contributions; drag is usually under- or over-predicted by a model-dependent amount.
+\item Do not tighten the convergence tolerance: it will never be reached, because the flow is not steady.
+\end{enumerate}
+\textbf{Cautions.} URANS with an eddy-viscosity model tends to over-damp (too large $\nu_t$ in the wake) and may suppress shedding altogether; check by looking for a clear peak at $f_s$. For massively separated flows LES or hybrid RANS--LES is more reliable.
+
+\textbf{What to remember.} Non-convergence is information: the flow has resolvable unsteadiness. Common mistake: iterating further or lowering residual targets.
+\end{qa}
+
+\begin{qa}[interview; IQ12\#3]{A RANS run with a $k$--$\varepsilon$ model crashes because $k$ or $\varepsilon$ becomes negative. Why can this happen mathematically, and how is it prevented in practice?}\label{ch12:iq-3}
+\textbf{Mathematics.} The exact $k$ and $\varepsilon$ are non-negative, but a discretisation does not guarantee it. In the simplest setting (homogeneous decay, no production) the modelled equations are $\dot k=-\varepsilon$ and $\dot\varepsilon=-C_{\varepsilon2}\varepsilon^2/k$ with $C_{\varepsilon2}=1.92$ (a standard value, quoted from memory), whose exact solution decays as a power law of time and stays positive. With explicit Euler stepping of size $\Delta t$ the update $k_{n+1}=k_n-\Delta t\,\varepsilon_n$ is negative whenever $\Delta t>k_n/\varepsilon_n$, the turbulence time scale $\tau=k/\varepsilon$.
+
+\textbf{Computed demonstration} ($k_0=\varepsilon_0=1$, so $\tau=1$): for $\Delta t=0.2$ and $0.5$ the iteration stays positive ($k$ after four steps $0.52$ and $0.44$); for $\Delta t=1.2$ the sequence $k=-0.20,\,1.37,\,-20.6,\,635$ oscillates and diverges. Treating the sink implicitly in its linearised form, $k_{n+1}=k_n/(1+\Delta t\,\varepsilon_n/k_n)$, $\varepsilon_{n+1}=\varepsilon_n/(1+C_{\varepsilon2}\Delta t\,\varepsilon_n/k_n)$, with the same $\Delta t=1.2$ stays positive (and decays smoothly, $k=0.455,0.317,0.247,\dots$).
+
+\textbf{In a real solver the culprits are:}
+\begin{itemize}
+\item negative source terms treated explicitly (dissipation sinks on the right-hand side);
+\item a poor initial field ($\varepsilon\approx0$ gives $\nu_t=C_\mu k^2/\varepsilon\to\infty$);
+\item central differencing of the convection terms giving over/undershoots at steep gradients;
+\item very large production $\mathcal P$ in strain-dominated regions (stagnation).
+\end{itemize}
+\textbf{Standard cures.} Move sinks to the diagonal of the matrix (``source linearisation''), so the discrete operator stays an M-matrix; use first-order upwind for $k$ and $\varepsilon$ at least in the first iterations; initialise from $k=\tfrac32(IU)^2$ and $\varepsilon=C_\mu^{3/4}k^{3/2}/\ell$ (turbulence intensity $I$, length scale $\ell$) rather than zero; limit the production (for example $\mathcal P\le10\varepsilon$ as in SST) and clip $k$ and $\varepsilon$ to small positive values (clipping removes the symptom, so check that it triggers in few cells); under-relax the turbulence equations.
+
+\textbf{What to remember.} The remedy is implicit linearised sinks plus bounded convection, not tiny time steps alone. Common mistake: setting a floor on $k$ and not asking why it was needed.
+\end{qa}
+
+%%CH 13
+\begin{qa}[IQ13\#1]{In homogeneous isotropic turbulence with mean dissipation rate $\varepsilon$ and density $\rho$, what is the form of the wavenumber spectrum $E_p(\kappa)$ of the pressure fluctuations in the inertial range? Obtain it by dimensional analysis and say what a synthetic velocity field tells about it.}\label{ch13:iq-1}
+\textbf{Intuition.} Pressure in incompressible flow has no equation of its own: it obeys a Poisson equation $\nabla^2p=-\rho\,\partial_i\partial_j(u_iu_j)$, so it responds instantaneously to the \emph{product} of velocities. The pressure fluctuations are therefore driven by the same inertial-range velocity field and have no new scale in the inertial range.
+
+\textbf{Dimensional analysis.} Define $E_p(\kappa)$ by $\overline{p'^2}=\int E_p\,\mathrm d\kappa$ ($p'$ pressure fluctuation, $\kappa$ wavenumber). Units: $[E_p]=\mathrm{Pa}^2\,\mathrm m=\rho^2\,\mathrm m^5\mathrm s^{-4}$. In the inertial range only $\rho$, $\varepsilon$ ($\mathrm m^2/\mathrm s^3$) and $\kappa$ ($\mathrm m^{-1}$) are available; hence $E_p=C_p\rho^2\varepsilon^a\kappa^b$. Matching metres: $2a-b=5$; matching seconds: $-3a=-4$; so $a=4/3$ and $b=2a-5=-7/3$:
+$$E_p(\kappa)=C_p\,\rho^2\varepsilon^{4/3}\kappa^{-7/3}.$$
+(I checked the units symbolically; $C_p$ is a constant of order one that I do not quote.) The same argument gives $-5/3$ for $E(\kappa)$ and the ratio $p'\sim\rho u'^2$: the scale-$\ell$ pressure variation is $\rho(\varepsilon\ell)^{2/3}$.
+
+\textbf{Numerical check.} I built a Gaussian random solenoidal field on a $192^3$ grid with $E\propto\kappa^{-5/3}$ for $2\le\kappa\le64$, solved $\nabla^2p=-\partial_i\partial_j(u_iu_j)$ spectrally and fitted shell spectra. Velocity slope $-1.65$ over $4\le\kappa\le24$; pressure slope $-1.75$ ($4$--$12$), $-2.14$ ($8$--$24$), $-2.29$ ($12$--$40$): it steepens towards $-7/3\approx-2.33$ with increasing $\kappa$ (low shells contain the sweeping of small scales by large ones and the finite range), consistent with, but not a proof of, the dimensional result. A Gaussian field is not real turbulence, so the check concerns the Poisson step only.
+
+\textbf{Consequence.} Pressure spectra measured with probes behind a flat or convecting mean flow show $-7/3$ only if the inertial range is wide and the sensor resolves it; the wavenumber of a turbulent boundary-layer wall-pressure spectrum is dominated by different physics at low frequency.
+
+\textbf{What to remember.} Spectrum of $p$: $\rho^2\varepsilon^{4/3}\kappa^{-7/3}$; slope steeper than velocity because $p\sim u^2$ is a nonlinear, non-local functional of $u$. Common mistake: expecting $-5/3$ for pressure.
+\end{qa}
+
+\begin{qa}[IQ13\#2]{In homogeneous turbulence of kinematic viscosity $\nu$, show that the mean dissipation rate of kinetic energy per unit mass equals $\varepsilon=\nu\overline{\omega^2}$ ($\omega=|\nabla\times\uu|$ vorticity magnitude), and estimate the vorticity scale from $\varepsilon$ and $\nu$.}\label{ch13:iq-2}
+\textbf{Intuition.} Viscous dissipation is the rate at which velocity gradients are turned into heat. Gradients come as strain (deformation) and vorticity (rotation); in a homogeneous flow the two contributions are equal on average, so dissipation can be measured either way.
+
+\textbf{Derivation.} The dissipation is $\varepsilon=2\nu\overline{S_{ij}S_{ij}}$ with strain rate $S_{ij}=\tfrac12(\partial_iu_j+\partial_ju_i)$. Expand with $A_{ij}=\partial_ju_i$: $2S_{ij}S_{ij}=\partial_ju_i\partial_ju_i+\partial_ju_i\partial_iu_j$. The vorticity identity is $\omega^2=\partial_ju_i\partial_ju_i-\partial_ju_i\partial_iu_j$. Hence
+$$2S_{ij}S_{ij}=\omega^2+2\,\partial_ju_i\partial_iu_j.$$
+In a homogeneous flow $\overline{\partial_ju_i\partial_iu_j}=\overline{\partial_j(u_i\partial_iu_j)}-\overline{u_i\partial_i\partial_ju_j}=0$ (the first is a divergence of a homogeneous quantity, the second vanishes by $\partial_ju_j=0$). Therefore $\varepsilon=\nu\overline{\omega^2}$: dissipation equals viscosity times the \emph{enstrophy} $\overline{\omega^2}$.
+
+\textbf{Numerical check.} On the synthetic periodic solenoidal field above ($96^3$ points, Gaussian, $\kappa^{-5/3}$) I computed the three averages: $\overline{\omega^2}/(2\overline{S_{ij}S_{ij}})=1.00000$ and $\overline{\partial_ju_i\partial_iu_j}$ is $10^{-18}$ times $\overline{S_{ij}S_{ij}}$ (round-off), as the identity requires.
+
+\textbf{Scale.} Since $\varepsilon\sim\nu\omega_\mathrm{rms}^2$, $\omega_\mathrm{rms}=\sqrt{\varepsilon/\nu}=1/\tau_\eta$, the inverse Kolmogorov time $\tau_\eta=(\nu/\varepsilon)^{1/2}$. For $\varepsilon=1.44$ m$^2$/s$^3$ in water ($\nu=10^{-6}$): $\tau_\eta=0.83$ ms, $\omega_\mathrm{rms}\approx1200$ s$^{-1}$, though the instantaneous vorticity is far from uniform (it is large in thin tubes).
+
+\textbf{Where the identity fails.} Near walls and in shear flows with inhomogeneity the divergence term does not vanish (the wall dissipation involves $\partial_yu$ and the identity is corrected by boundary terms); in 2-D turbulence the dissipation of energy is still $\nu\overline{\omega^2}$ but the enstrophy is not independent of $\varepsilon$.
+
+\textbf{What to remember.} $\varepsilon=\nu\overline{\omega^2}=15\nu\overline{(\partial_xu)^2}$ (isotropic): three equivalent ways to measure it. Common mistake: using it in an inhomogeneous region without checking the correction terms.
+\end{qa}
+
+\begin{qa}[IQ13\#3]{A hot wire records a statistically stationary, approximately Gaussian velocity fluctuation $u(t)$. How can the Taylor microscale be estimated simply by counting the zero crossings of $u-\overline u$, and what can go wrong?}\label{ch13:iq-3}
+\textbf{Idea.} For a smooth Gaussian signal, how often it crosses zero is set by the ratio of the rms of its derivative to the rms of the signal, and that same ratio defines the Taylor microscale $\lambda_f$ ($\lambda_f^2=2\overline{u^2}/\overline{(\partial_xu)^2}$, longitudinal; via Taylor's frozen-flow hypothesis $\partial_x=-U^{-1}\partial_t$ with mean speed $U$).
+
+\textbf{Rice's formula.} For a stationary Gaussian process with zero mean, the expected number of zero crossings (both up and down) per unit length is
+$$N_0=\frac1\pi\sqrt{\frac{\overline{(\partial_xu)^2}}{\overline{u^2}}}=\frac{\sqrt2}{\pi\lambda_f}.$$
+So $\lambda_f=\sqrt2/(\pi N_0)$. For a record of length $T$ at speed $U$ with $n$ crossings, $N_0=n/(UT)$ and $\lambda_f=\sqrt2\,UT/(\pi n)$.
+
+\textbf{Numerical check.} For a synthetic Gaussian signal with $2^{20}$ points ($\kappa^{-5/3}$ spectrum from a low-wavenumber cutoff to a Gaussian roll-off, $\lambda_f=19.5$ grid spacings): counted $0.02324$ crossings per spacing, Rice formula $0.02311$ (agreement to $0.5\%$).
+
+\textbf{What goes wrong.}
+\begin{enumerate}
+\item \emph{Noise}: adding $1\%$ (of rms) white measurement noise raised the count by only $2\%$, but $5\%$ noise raised it by $40\%$, so the inferred $\lambda_f$ would be $29\%$ too small. Always filter first, with a cut-off above the dissipation range.
+\item \emph{Non-Gaussianity}: velocity gradients are strongly non-Gaussian in real turbulence, so the formula is not exact; it is useful as a quick estimate (from memory, within a few tens of per cent).
+\item \emph{Sampling}: the frozen-flow hypothesis fails when the turbulence intensity $u'/U$ is large ($\gtrsim0.2$) or in strong shear; low-frequency drift in $\overline u$ biases the count (remove the mean over a window, not just the global mean).
+\end{enumerate}
+\textbf{What to remember.} $\lambda_f=\sqrt2/(\pi N_0)$ turns a counting experiment into a scale. Common mistake: counting crossings of the raw voltage including noise, or counting only up-crossings and forgetting that Rice's $N_0$ here counts both directions.
+\end{qa}
+
+\begin{qa}[interview; IQ13\#4]{At what Reynolds number does a turbulent flow have a decade of $\kappa^{-5/3}$ inertial range?}\label{ch13:iq-4}
+\textbf{Definitions.} Let $k$ be the turbulent kinetic energy, $\varepsilon$ the dissipation rate, $\nu$ the viscosity; the large-eddy length $L=k^{3/2}/\varepsilon$, the Kolmogorov length $\eta=(\nu^3/\varepsilon)^{1/4}$, and the turbulence Reynolds number $\Re_L=k^2/(\varepsilon\nu)$, for which $L/\eta=\Re_L^{3/4}$ (exact algebra). The Taylor-scale Reynolds number is $\Re_\lambda=\sqrt{20\Re_L/3}$ (checked algebraically: $\Re_\lambda^2=15u'^4/(\varepsilon\nu)$ with $k=\tfrac32u'^2$).
+
+\textbf{What counts as inertial range.} Following Pope's convention (scales quoted from his textbook, from memory): the inertial range lies between the energy-containing range, which ends at $\ell_\mathrm{EI}\approx L/6$, and the dissipation range, which begins at $\ell_\mathrm{DI}\approx60\eta$. Its width in scale is $\ell_\mathrm{EI}/\ell_\mathrm{DI}=L/(360\eta)=\Re_L^{3/4}/360$.
+
+\textbf{Requirement.} One decade: $\Re_L^{3/4}/360\ge10$, i.e.\ $L/\eta\ge3600$, $\Re_L\ge3600^{4/3}=5.5\times10^4$, so $\Re_\lambda\ge\sqrt{20\times5.5\times10^4/3}\approx610$. Table (computed): $\Re_\lambda=100$: $L/\eta=240$, ratio $0.67$ (no inertial range by this definition); $\Re_\lambda=1000$: $L/\eta=7600$, ratio $21$ (more than a decade).
+
+\textbf{Interpretation.} A clean $-5/3$ slope over a full decade is not found in laboratory flows at moderate $\Re_\lambda$ (tens to a few hundred); at $\Re_\lambda\sim100$ the spectrum merely bends continuously from the energy-containing to the dissipation range. Atmospheric flows reach $\Re_\lambda$ of order $10^4$ and show the $-5/3$ range clearly. The result depends on the boundaries $L/6$ and $60\eta$: since $\Re_\lambda\propto(L/\eta)^{2/3}$, changing the factor $360$ by two changes the needed $\Re_\lambda$ by $2^{2/3}=1.6$.
+
+\textbf{What to remember.} The needed $\Re_\lambda$ is of order $10^3$. Each further decade of inertial range needs $L/\eta$ larger by $10$, i.e.\ $\Re_L$ larger by $10^{4/3}=21.5$ and $\Re_\lambda$ by $4.6$. Common mistake: saying ``high Reynolds number'' for any $\Re>10^4$ based on a bulk Reynolds number without checking $\Re_\lambda$.
+\end{qa}
+
+%%CH 14
+\begin{qa}[interview; IQ14\#1]{In a large-eddy simulation with the Smagorinsky model, the subgrid eddy viscosity is $\nu_T=(C_s\Delta)^2|\overline S|$ (filter width $\Delta$, Smagorinsky constant $C_s$, resolved strain-rate magnitude $|\overline S|=\sqrt{2\overline S_{ij}\overline S_{ij}}$). How does the ratio $\nu_T/\nu$ ($\nu$ molecular viscosity) depend on $\Delta/\eta$ ($\eta$ Kolmogorov length), and for which filter width does the LES turn into a DNS?}\label{ch14:iq-1}
+\textbf{Idea.} If $\Delta$ is as small as the dissipative scales, the filter hardly removes anything and the model viscosity should vanish relative to $\nu$: the LES should converge to DNS. The Smagorinsky model does so, and the dependence is easy to compute.
+
+\textbf{Estimate with all strain resolved.} For the full field $\overline{S_{ij}S_{ij}}=\varepsilon/(2\nu)$ (mean dissipation $\varepsilon$), so $\overline{|S|}\approx(\varepsilon/\nu)^{1/2}=1/\tau_\eta$ (Kolmogorov time), and with $\eta^2=\nu\tau_\eta$:
+$$\frac{\nu_T}{\nu}=\frac{(C_s\Delta)^2}{\nu\tau_\eta}=C_s^2\Big(\frac\Delta\eta\Big)^2.$$
+With $C_s=0.17$ (Lilly's value, $0.17$), $\nu_T=\nu$ at $\Delta=\eta/C_s\approx5.9\eta$.
+
+\textbf{With a realistic spectrum (computed).} The resolved strain is $\overline S_{ij}\overline S_{ij}=\int_0^{\kappa_c}\kappa^2E\,\mathrm d\kappa$ with cutoff $\kappa_c=\pi/\Delta$. With Pope's model spectrum (constants $C=1.5$, $\beta=5.2$, $c_\eta=0.40$, $c_L=6.78$, quoted from memory; I verified that it reproduces $2\nu\int\kappa^2E\,\mathrm d\kappa=0.994\varepsilon$ and $0.997\varepsilon$ for $\Re_L=10^4$ and $10^6$), $|\overline S|\tau_\eta$ and $\nu_T/\nu$ are:
+\begin{center}\small\begin{tabular}{c|ccccccc}
+$\Delta/\eta$ & 1 & 2 & 4 & 8 & 16 & 32 & 64\\\hline
+$|\overline S|\tau_\eta$ & 1.00 & 1.00 & 0.96 & 0.77 & 0.50 & 0.32 & 0.20\\
+$\nu_T/\nu$ & 0.03 & 0.12 & 0.44 & 1.4 & 3.7 & 9.4 & 23
+\end{tabular}\end{center}
+The results for $\Re_L=10^4$ and $10^6$ are the same to two digits. So $\nu_T=\nu$ near $\Delta\approx6.5\eta$ and at $\Delta=\eta$ the model viscosity is only $3\%$ of $\nu$. Beyond $\Delta\approx8\eta$ the resolved strain declines as $\Delta^{-2/3}$ in the inertial range, so $\nu_T\propto\Delta^{4/3}$ instead of $\Delta^2$.
+
+\textbf{Caveats.} I used the mean-square strain, not the mean of $|\overline S|$ (intermittency makes the latter somewhat smaller), and a sharp cutoff to define $\kappa_c$ instead of an actual filter; both change $\nu_T$ by tens of per cent, not by orders of magnitude.
+
+\textbf{What to remember.} $\nu_T/\nu=C_s^2(\Delta/\eta)^2$ for $\Delta\lesssim\eta$; for a high-Reynolds-number LES the model viscosity exceeds $\nu$ by a factor $10$--$10^3$, so molecular viscosity is irrelevant to the resolved dynamics. Common mistake: assuming the Smagorinsky model vanishes in laminar shear; it does not (see the wall-damping question).
+\end{qa}
+
+\begin{qa}[IQ14\#2]{In a large-eddy simulation of a turbulent wall flow with friction velocity $u_\tau$, filter width $\Delta$ and the Smagorinsky model, what fraction of the total shear stress does the subgrid stress carry at wall distance $y$ in the logarithmic layer, as a function of $\Delta/y$?}\label{ch14:iq-2}
+\textbf{Setup.} In the log layer the total shear stress is $\tau\approx\rho u_\tau^2$ (constant to a good approximation for $y\ll\delta$, the layer thickness) and is carried by the resolved Reynolds stress (the correlation of the resolved streamwise and wall-normal fluctuations), the molecular stress (negligible in the log layer) and the subgrid stress $\tau^\mathrm{sgs}_{12}=-\nu_T\,\mathrm d\overline U/\mathrm dy$ ($\overline U$ resolved mean velocity). In terms of the mean log profile $\mathrm d\overline U/\mathrm dy=u_\tau/(\kappa y)$ ($\kappa\approx0.41$ von K\'arm\'an constant):
+$$\nu_T\frac{\mathrm d\overline U}{\mathrm dy}\approx(C_s\Delta)^2\Big(\frac{u_\tau}{\kappa y}\Big)^2\ \Rightarrow\ \frac{\tau^\mathrm{sgs}_{12}}{u_\tau^2}=\Big(\frac{C_s\Delta}{\kappa y}\Big)^2.$$
+(I replaced $|\overline S|$ by $\mathrm d\overline U/\mathrm dy$, which ignores the fluctuating strain, a lower bound on the model stress; wall damping of $C_s$ reduces it further close to the wall.)
+
+\textbf{Numbers (computed, $C_s=0.17$).} $\Delta=0.1y$: $0.17\%$; $\Delta=0.25y$: $1.1\%$; $\Delta=0.5y$: $4.3\%$; $\Delta=y$: $17\%$. The SGS contribution rises quickly as the grid becomes coarse relative to the local distance from the wall. Since $\Delta$ is tied to the grid, a uniform grid with $\Delta\approx$ const has an increasing SGS share close to the wall ($y\to$ small), the reason wall-resolved grids are refined at the wall and wall-modelled LES replaces the near-wall region.
+
+\textbf{Practical use.} (i) Statistics from an LES are the sum of resolved and modelled contributions: $\overline{u_iu_j}^\mathrm{total}=\overline{\overline u_i'\,\overline u_j'}+\overline{\tau_{ij}}+\dots$ (the modelled stress $\overline{\tau_{ij}}$ adds to the resolved Reynolds stress, and the normal stresses also contain the unresolved kinetic energy $\tau_{kk}/3$ per component). (ii) If the SGS stress carries more than $\sim10$--$20\%$ of the total, the mean profile is sensitive to the model. (iii) Compare $\langle\nu_T\rangle/\nu$ and $\tau^\mathrm{sgs}/\tau_w$ across $y$ as a standard quality check.
+
+\textbf{What to remember.} $\tau^\mathrm{sgs}/u_\tau^2=(C_s\Delta/\kappa y)^2$ turns the grid resolution into an a priori accuracy estimate. Common mistake: reporting only the resolved Reynolds stress and forgetting the modelled part.
+\end{qa}
+
+\begin{qa}[interview; IQ14\#3]{What would an LES at very high Reynolds number give if the molecular viscosity were set to zero ($\nu=0$) in the filtered equations? Why is the answer insensitive to $\nu$ and what does this say about implicit LES?}\label{ch14:iq-3}
+\textbf{Short answer.} For $\Delta$ in the inertial range the resolved solution is almost unchanged. The filtered momentum equation contains $\nu\nabla^2\overline u_i$ and the model term $\partial_j(2\nu_T\overline S_{ij})$ with $\nu_T\gg\nu$; the molecular term is negligible there.
+
+\textbf{Numbers.} From the table in the previous Smagorinsky question: $\Delta=32\eta$ gives $\nu_T/\nu=9.4$ and $\Delta=64\eta$ gives $23$. For $\Re_L=10^6$ ($L/\eta=3\times10^4$) a filter with $\Delta=L/30\approx10^3\eta$ would have $\nu_T/\nu\sim10^2$ from the $\Delta^{4/3}$ scaling continued from $64\eta$ ($\sim23\times(10^3/64)^{4/3}\approx10^3$). Removing $\nu$ changes the effective viscosity by $0.1$--$1\%$.
+
+\textbf{Why this is allowed.} Energy is dissipated at the Kolmogorov scale at the rate $\varepsilon$ regardless of $\nu$ (the dissipative anomaly: $\varepsilon$ is independent of $\nu$ as $\nu\to0$). The LES model only has to extract energy from the resolved scales at that same rate $\Pi_\Delta=\varepsilon$; the actual mechanism, molecular or modelled, is irrelevant to the large scales. The viscosity matters only for the near-wall layer (where the wall condition and $\tau_w=\mu\,\partial U/\partial y$ involve $\nu$ explicitly) and for the Reynolds-number dependence of the flow when $\Delta$ approaches $\eta$.
+
+\textbf{Implicit LES (ILES).} If the numerical scheme itself dissipates at the cutoff (upwind-biased or flux-limited schemes, spectral vanishing viscosity), no explicit model is needed: the discretisation acts as $\nu_T$. The risk is that numerical dissipation depends on the scheme, grid and flow, so there is no controllable model constant and the effective dissipation is hard to diagnose; the benefit is cost and simplicity.
+
+\textbf{What to remember.} At high $\Re$ the LES result depends on $\Delta$ and the closure, not on $\nu$, except through the wall. A common mistake is thinking one needs $\Delta\sim\eta$ for \emph{any} LES to ``resolve viscosity''; the point of LES is that one does not.
+\end{qa}
+
+%%CH 15
+\begin{qa}[interview; IQ15\#1]{Why is the pressure Poisson equation the bottleneck of an incompressible LES code, and how does the number of iterations of the Jacobi, Gauss--Seidel, conjugate-gradient and multigrid solvers scale with the number of grid points per direction $N$?}\label{ch15:iq-1}
+\textbf{Idea.} In a fractional-step method each time step requires solving $\nabla^2p=\nabla\cdot\uu^*/\Delta t$ ($p$ pressure, $\uu^*$ intermediate velocity, $\Delta t$ time step) so that the new velocity is divergence free. The equation is elliptic: every point depends on every other point instantaneously, so information must travel across the whole domain every step, whereas the other terms are local.
+
+\textbf{Iteration counts for the model problem} (2-D Poisson on an $N\times N$ grid, Dirichlet, residual reduced by $10^{-6}$).
+\begin{itemize}
+\item Jacobi: the spectral radius is $\rho=\cos(\pi/(N+1))\approx1-\pi^2/(2N^2)$, so the number of iterations is $\sim\ln(10^6)\,2N^2/\pi^2\propto N^2$ (asymptotically $2.9\times10^6$ for $N=1024$). Measured on a random right-hand side: $N=32$: $2467$ iterations, $N=64$: $8083$ (ratio $3.3$, tending to $4$).
+\item Gauss--Seidel: half of Jacobi, still $\propto N^2$.
+\item Conjugate gradients (CG): $\propto\sqrt{\text{condition number}}\propto N$. Measured: $85$, $165$, $325$ for $N=32,64,128$ (ratio $\approx2$).
+\item Multigrid: $O(1)$ cycles each costing $O(N^2)$; I have not run it here, the statement is standard theory for smooth coefficients.
+\item Fast Fourier transform in a homogeneous direction (as in channel flow): direct solve at $O(N^2\log N)$.
+\end{itemize}
+\textbf{Consequence.} The total cost of one time step with Jacobi grows like $N^{2+d}$ in $d$ dimensions, while the rest of the step is $N^d$. At resolutions of $10^9$ cells Jacobi is hopeless, CG feasible with a good preconditioner, multigrid or FFT-based solvers standard. Parallel scaling is limited by global communication in the reductions.
+
+\textbf{What to remember.} Pressure solves are the non-local part: $N^2$ for classical relaxation, $N$ for CG, $O(1)$ cycles for multigrid. Common mistake: converging the Poisson equation to a loose tolerance, which leaves a divergence error that feeds energy errors into the flow; tolerances must be much tighter than the time-integration error.
+\end{qa}
+
+\begin{qa}[IQ15\#2]{An LES code is run on $P$ processor cores. Explain Amdahl's law and the communication cost of domain decomposition. For a serial fraction of $1\%$, what speed-up can be achieved with $100$, $1000$ and $10000$ cores, and how large must the sub-domain per core be for the halo exchange to cost less than $10\%$ of the work?}\label{ch15:iq-2}
+\textbf{Amdahl's law.} Let $s$ be the fraction of the run time that cannot be parallelised. The speed-up on $P$ cores is
+$$S(P)=\frac{1}{s+(1-s)/P}\le\frac1s.$$
+For $s=0.01$: $S(100)=50$, $S(1000)=91$, $S(10^4)=99$; for $s=0.001$: $S(1000)=500$, $S(10^4)=909$ (computed). One percent serial work caps the speed-up at $100$ however many cores are used. (Weak scaling, which grows the problem with $P$, is governed by Gustafson's law and is far more favourable; LES typically uses weak scaling, but needs a strong-scaling run for a fixed grid.)
+
+\textbf{Domain decomposition.} Split the grid into cubes of $n^3$ cells per core. The work per step is $\propto n^3$; the halo exchange (the layer of ghost cells from the neighbours, one cell thick for a second-order scheme) is $\propto6n^2$ values. The ratio of communication to computation $\sim6/n$: $n=100$: $6\%$; $n=50$: $12\%$; $n=20$: $30\%$; $n=10$: $60\%$. For communication below $10\%$ one needs roughly $n\gtrsim60$, i.e.\ $2\times10^5$ cells per core (ignoring the different speed of memory and network, which sets the actual coefficient). High-order or compact schemes need wider halos or global solves and worsen the ratio.
+
+\textbf{Serial parts in an LES code.} Input/output, global reductions (the CFL maximum, residual norms), the Poisson solver's coarse grid, and statistics accumulation. Writing a field of $10^9$ points through one process is a classic serial bottleneck; parallel file formats remove it.
+
+\textbf{What to remember.} Strong scaling stops where $n$ becomes small (the surface-to-volume ratio $6/n$ takes over); Amdahl bounds it from above. Common mistake: reporting speed-up on a small mesh at many cores; the efficiency collapses because $n$ has shrunk below $\sim$ $20$ cells.
+\end{qa}
+
+\begin{qa}[interview; IQ15\#3]{An LES of channel flow ``blows up'' after a few hundred time steps: velocities grow without bound. Give a systematic checklist of causes, ordered by how often they occur, with the numbers one should check.}\label{ch15:iq-3}
+\textbf{Strategy.} Find when and where the first non-physical value appears (the first cell with $|u|$ or CFL beyond a limit), then go through the list. Most blow-ups are numerical, not physical.
+\begin{enumerate}
+\item \emph{Time step too large (CFL).} Courant number $\mathrm{CFL}=|u|\Delta t/h$ ($h$ cell size, $u$ local speed) must stay below the scheme's limit ($\approx1$ to $2.8$ depending on the Runge--Kutta stage count and spatial scheme). Example: $|u|=100$ m/s, $h=1$ mm needs $\Delta t\le9\times10^{-6}$ s for $\mathrm{CFL}=0.9$. Check the maximum over the whole domain, including the wall-adjacent cells with small $h$.
+\item \emph{Diffusion limit.} For explicit viscous terms $\Delta t\le h^2/(2d\,\nu_\mathrm{eff})$ ($d$ dimension, $\nu_\mathrm{eff}=\nu+\nu_T$): $h=10\ \mu$m, $\nu_\mathrm{eff}=10^{-3}$ m$^2$/s gives $\Delta t\le1.7\times10^{-8}$ s. A thin wall-normal cell can force this limit even when the CFL is satisfied; implicit treatment of wall-normal diffusion cures it.
+\item \emph{Pressure solve not converged}, so divergence error accumulates (see the Poisson question).
+\item \emph{Central scheme without dissipation on a stretched or distorted grid}: aliasing and non-conservation of kinetic energy. Use a skew-symmetric or energy-conserving form, and avoid expansion ratios above about $1.1$--$1.2$ (a rule of thumb).
+\item \emph{Boundary conditions}: reflecting outflow, inconsistent inflow (inlet turbulence generating large divergence), an unbalanced pressure gradient or mass flux.
+\item \emph{Bad initial field}: random perturbations of too large amplitude or not divergence free. Start from a laminar profile plus small solenoidal noise.
+\item \emph{SGS model}: negative total viscosity (dynamic model without clipping or averaging); this gives anti-diffusion and an explosive growth.
+\item \emph{Resolution}: grid too coarse near the wall for the chosen (wall-resolved) formulation is not a crash cause but a quality problem.
+\end{enumerate}
+\textbf{Debugging tools.} Halve $\Delta t$: if the blow-up is delayed, time step is the issue; switch to a first-order dissipative scheme for a few steps; monitor total kinetic energy and the maximum divergence; test a laminar solution (Poiseuille flow should be steady to round-off).
+
+\textbf{What to remember.} Order of checks: $\Delta t$ (convective and viscous), pressure solve, scheme and grid, boundary and initial conditions, model. Common mistake: lowering the CFL only to $0.5$ and concluding the code is wrong when the viscous limit is the culprit.
+\end{qa}
+
+\begin{qa}[IQ15\#4]{What is the immersed-boundary method for LES of flow around complex geometry, how does it differ from a body-fitted grid, and what accuracy and resolution problems does it bring near the wall?}\label{ch15:iq-4}
+\textbf{Idea.} A body-fitted (boundary-conforming) grid has cell faces on the surface, so no-slip is imposed exactly but generating the grid for a complex shape is laborious and may give poor cells. In an immersed-boundary method (IBM) the body is placed in a simple (usually Cartesian) grid that does not conform to it, and the effect of the body is introduced by modifying the equations near the surface.
+
+\textbf{Main variants} (the following is the usual classification).
+\begin{itemize}
+\item \emph{Forcing methods}: add a body-force term $\mathbf f$ to the momentum equation, chosen so that the velocity on the surface equals the body velocity (direct forcing: $\mathbf f=(\uu_\mathrm{body}-\uu^*)/\Delta t$ interpolated to the cells near the surface); the force is spread to the grid by a smoothed delta function (diffuse interface) or only to the cells cut by the surface.
+\item \emph{Cut-cell or ghost-cell (sharp interface) methods}: reconstruct velocity in cells inside the body so that the interpolated value at the surface satisfies the boundary condition.
+\end{itemize}
+\textbf{Advantages.} Easy grid generation, moving or deforming bodies without regridding, structured-grid solvers (fast, with FFT or multigrid Poisson solvers).
+
+\textbf{Problems.}
+\begin{enumerate}
+\item The boundary layer on the surface must still be resolved in wall units, but a Cartesian grid cannot be refined only normal to a curved wall, so cells are wasted in the tangential directions; this makes wall-resolved LES expensive, and wall models are used instead, whose input velocity at some distance from a surface that cuts the cells arbitrarily is harder to obtain.
+\item Accuracy near the surface is usually only first or second order; diffuse forcing smears the no-slip condition over a few cells (effective surface thickness of order $\Delta$) and produces spurious pressure oscillations in time and space.
+\item Mass conservation and the pressure boundary condition at the surface are approximate, and the force on the body has to be extracted carefully (from the forcing term, not by integrating the unresolved wall pressure).
+\item Time-step restrictions for tiny cut cells (small volume cells) unless cells are merged.
+\end{enumerate}
+\textbf{What to remember.} IBM trades grid-generation effort for a loss of near-wall accuracy. Common mistake: expecting skin friction from an IBM LES without a wall model to be accurate at a high Reynolds number; the near-wall resolution requirement does not go away. I describe the method qualitatively and have run no case.
+\end{qa}

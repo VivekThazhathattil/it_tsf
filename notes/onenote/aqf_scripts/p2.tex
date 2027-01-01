@@ -1,0 +1,253 @@
+\begin{qa}[interview; AIQF\#19]{Interview question (token budgets of vision-language models). A vision encoder splits an image into $p\times p$ pixel patches, each becoming a token that a projector passes to the language model. How many tokens do typical image sizes produce, how does this compare with cross-attention and native-token designs, and what does it do to cost?}\label{ch34:ai-19}
+\textbf{Idea.} An image costs tokens in proportion to its area: $n=(H/p)(W/p)$, divided by $r^2$ if neighbouring patches are merged $r\times r$. Tokens are the currency: each costs prefill compute, key--value (KV) memory and latency.
+
+\textbf{Numbers (computed, patch $p=14$).} $224\times224$: $256$ tokens. $336\times336$: $576$. $448\times448$ with $2\times2$ merging: $256$. $1344\times1344$ with $2\times2$ merging: $2304$. $1792\times1344$ with merging: $3072$. So a high-resolution photograph can cost as much context as several pages of text.
+
+\textbf{Three interfaces.} (i) Projector (linear layer or small MLP): encoder outputs become tokens in the LLM sequence; simple, the image tokens are attended by all later text, cost grows with the number of tokens. (ii) Cross-attention layers inserted in the LLM: image features are kept out of the sequence and read through extra attention layers; the text sequence stays short, but new parameters are trained and the image is re-read at each inserted layer. (iii) Native tokens: the image is quantised into discrete codes, or patches embedded directly, and the same transformer is trained on all modalities from scratch, which allows image generation too but needs much larger joint training. Quoted from memory: the first has been the most common open design; not run.
+
+\textbf{Cost levers.} Merge or pool tokens ($2\times2$ merging cuts tokens by $4$), choose resolution per task (a classification does not need $1344$ pixels, reading a receipt does), tile large images and add a downscaled overview, drop tokens by learned selection, cache the image tokens when many questions are asked about the same image.
+
+\textbf{What to remember.} Tokens scale as area over $p^2r^2$, and the choice of resolution is a quality--cost dial. Common mistake: sending a $4000\times3000$ image to a model that will downsample it silently to $336$ pixels.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#20]{What changes when a vision-language model moves from single images to video? Estimate the number of tokens and the key--value memory for a one-minute clip and describe how to keep the cost manageable.}\label{ch34:ai-20}
+\textbf{Idea.} Video is a stack of images with strong redundancy between neighbouring frames. Naively treating every frame as an image multiplies cost by the number of frames; temporal redundancy and time must be handled explicitly.
+
+\textbf{Numbers (computed).} At $256$ tokens per frame, a $60$ s clip sampled at $0.5$, $1$ and $2$ frames/s gives $7\,680$, $15\,360$ and $30\,720$ tokens. Full self-attention touches $n^2$ query--key pairs: $0.059\times10^9$, $0.24\times10^9$ and $0.94\times10^9$ per layer. KV memory for a $7$-billion-parameter-class decoder with $32$ layers and hidden size $4096$ (keys and values in half precision, $2\cdot32\cdot4096\cdot2=524$ kB per token) is $4.0$, $8.1$ and $16.1$ GB. At $2$ frames/s the cache of one video exceeds the weights of the model.
+
+\textbf{What changes.} (i) Temporal position: tokens need time as well as space indices, otherwise ``before'' and ``after'' are indistinguishable; timestamps in the text help. (ii) Sampling: uniform sampling misses short events; use adaptive sampling (scene cuts, motion). (iii) Compression: merge tokens across time ($2$ frames into one), pool, or keep keyframes at full resolution and the rest at low resolution. (iv) Long videos: retrieve relevant segments (video RAG) instead of putting everything in context; summarise hierarchically. (v) Audio is a second stream to align.
+
+\textbf{Evaluation.} Questions that need temporal order (``what happened after the door opened?'') and counting across frames are more diagnostic than single-frame questions; a text-only baseline reveals how much a benchmark leaks.
+
+\textbf{What to remember.} Cost is frames $\times$ tokens per frame; compress in time, not just in space. Common mistake: evaluating with questions answerable from one frame.
+\end{qa}
+
+\begin{qa}[AIQF\#21]{Why does a vision-language model that answers single-image questions fail on multi-page documents, and how is document understanding with layouts engineered? Compute the token cost of a page at different resolutions.}\label{ch34:ai-21}
+\textbf{Idea.} A page holds small text, tables and structure, so it needs high resolution; a document has many pages, so the token count explodes. The two requirements fight over a finite context window.
+
+\textbf{Token cost (computed, $14$-pixel patches).} An A4 page ($8.27\times11.69$ in) at $100$ dpi is $827\times1169$ pixels, about $4\,900$ tokens; at $200$ dpi about $19\,700$ tokens. Ten-point text has an x-height of roughly $10$ px at $150$ dpi, smaller than one patch at $100$ dpi, so text may be illegible to the encoder. Forty pages at $1\,024$ tokens (a low-resolution budget) is $41\,000$ tokens; at $4\,096$ per page it is $164\,000$.
+
+\textbf{Failure causes.} (i) Per-page resolution is squeezed to fit the context, so the text is unreadable; (ii) position encodings trained on one image do not separate pages (page index is not encoded); (iii) no cross-page structure: a table continued on the next page, a reference to ``Table 3''; (iv) attention dilution over tens of thousands of tokens.
+
+\textbf{Engineering.} Parse first: run OCR or a layout model that returns text blocks, tables (as structure), figures and reading order, so that most pages become text with a few image crops. Retrieve pages relevant to the question and send only those at full resolution. Label pages explicitly (``page 7'') in the input. Use dedicated layout-aware encoders (text plus bounding boxes plus image) for forms. Validate extracted fields against rules and report a source page and region for each answer (provenance).
+
+\textbf{What to remember.} Resolution times pages is the budget; parse and retrieve before reading images. Common mistake: concatenating all pages at thumbnail size and trusting the answer.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#22]{Debugging. A multimodal language model describes images with details that are not there, or answers as if the image were absent. How do you diagnose each failure and fix it? Show how contrastive decoding changes the next-token distribution.}\label{ch34:ai-22}
+\textbf{Idea.} The model combines two sources of evidence: the image and a strong language prior. If the prior dominates, it ``hallucinates'' plausible text, like a filter whose measurement noise covariance is set so large that it trusts its model and ignores the sensor.
+
+\textbf{Diagnosis.} (i) Blind test: remove or blank the image; if accuracy hardly drops, the benchmark or the model ignores vision. (ii) Counterfactual images: swap in an image where the answer differs and see whether the output changes. (iii) Measure the attention or the log-probability gain from the image, $\log p(y\mid\text{image},\text{text})-\log p(y\mid\text{text})$, per generated token: hallucinated tokens have a gain near zero or negative. (iv) Check resolution (a downsampled image removes small objects) and training data (captions that mention objects not visible).
+
+\textbf{Fixes.} Data: high-quality, grounded captions; negative samples (questions about absent objects with the correct answer ``no''); preference training against hallucinated answers; higher resolution and better alignment of vision features. Decoding: visual contrastive decoding amplifies what the image adds, $\tilde s_i=(1+\alpha)\log p(y_i\mid I,x)-\alpha\log p(y_i\mid x)$.
+
+\textbf{Toy numbers (computed).} Three candidate tokens: A is favoured by the language prior, B is supported by the image. With image $p=(0.5,\,0.4,\,0.1)$ and without image $p=(0.9,\,0.07,\,0.03)$, the renormalised contrastive distribution is: $\alpha=0$: $(0.50,0.40,0.10)$; $\alpha=0.5$: $(0.25,0.63,0.12)$; $\alpha=1$: $(0.10,0.79,0.12)$; $\alpha=2$: $(0.01,0.91,0.08)$. The image-supported token overtakes the prior-driven one.
+
+\textbf{Limits.} Large $\alpha$ makes text ungrammatical and penalises true statements that the prior also supports; add a plausibility cut-off (restrict to tokens with probability above a fraction of the maximum under the image-conditioned model). Not run on a real model.
+
+\textbf{What to remember.} Measure the image's contribution, then rebalance data or decoding. Common mistake: tuning only on caption overlap metrics, which do not penalise invented details.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#23]{A diffusion image model needs $50$ to $1000$ network evaluations per image. Why does reducing the number of sampling steps blur or wash out the result, and what fixes it (deterministic samplers, distillation, consistency models)? Show it on an exactly solvable Gaussian example.}\label{ch34:ai-23}
+\textbf{Idea.} Sampling integrates an ordinary or stochastic differential equation backwards in time, like a numerical solver for a flow; few big steps give large discretisation error. In addition, a step that jumps straight to the predicted clean image $\hat x_0$ outputs the conditional \emph{mean}, which is a blurred image, not a sample.
+
+\textbf{Exact example (computed).} Take data $x_0\sim N(0,s^2)$ with $s=2$. Then the marginal at noise level $\bar\alpha$ is $N(0,\bar\alpha s^2+1-\bar\alpha)$ and the ideal noise predictor is known in closed form, $\hat\varepsilon=\sqrt{1-\bar\alpha}\,x_t/(\bar\alpha s^2+1-\bar\alpha)$. Running the deterministic DDIM update with this exact predictor from pure noise, the standard deviation of the generated samples is: $0.81$ for $2$ steps, $1.34$ for $4$, $1.71$ for $10$ and $1.94$ for $50$ steps, against the true value $2$. With a perfect network the only error is the discretisation, and it shows up as lost variance, the Gaussian analogue of blur: the one-step output is $E[x_0\mid x_T]$, whose variance is smaller than the data variance.
+
+\textbf{Remedies.} (i) Better solvers (higher-order ODE solvers reduce discretisation error at $20$--$30$ steps). (ii) Distillation: train a student to match two teacher steps in one, halving repeatedly (progressive distillation) or to map any point on a trajectory to its endpoint (consistency models), reaching $1$--$4$ steps at some cost in diversity. (iii) Adversarial or distribution-matching losses to restore sharpness. (iv) Latent-space models (the network runs on a $8\times$ downsampled latent, so each step is about $64\times$ cheaper per pixel count). (v) Caching of feature maps between steps.
+
+\textbf{Trade-off.} Fewer steps reduce quality and diversity; guidance interacts with step count. Not run on a real image model; the Gaussian result is exact for the sampler as coded.
+
+\textbf{What to remember.} Few steps lose variance; use better solvers or distillation, and judge by FID plus diversity. Common mistake: judging a distilled model by a few sharp samples.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#24]{A diffusion model with classifier-free guidance produces sharp images but they look repetitive. Why does a larger guidance scale reduce diversity, and how do you balance quality against diversity? Demonstrate it with a one-dimensional mixture.}\label{ch34:ai-24}
+\textbf{Idea.} Guidance samples from the tilted density $p_w(x\mid c)\propto p(x\mid c)^{1+w}/p(x)^{w}=p(x\mid c)\,[p(c\mid x)]^{w}\cdot\text{const}$: it multiplies the conditional density by the classifier-likelihood raised to $w$. Regions of the class that look less like the class (minority styles, unusual compositions) lose weight.
+
+\textbf{Exactly computable example.} Class $c$ has two styles: a majority at $x=-0.8$ (weight $0.7$, width $0.3$) and a minority at $x=+0.8$ (weight $0.3$). The unconditional density also contains another class at $-4$ and one at $1.6$ (width $0.6$) that overlaps the minority style. On a grid (computed), the minority share is $30.2\%$ at $w=0$, $18.3\%$ at $w=1$, $11.4\%$ at $w=2$, $4.4\%$ at $w=4$, $0.7\%$ at $w=8$, and the entropy falls from $0.82$ to $0.64,\ 0.51,\ 0.34,\ 0.19$ nats. If the unconditional density were equally low at both styles the share would stay at $30\%$ at all $w$: guidance sharpens only along directions in which the condition is informative.
+
+\textbf{Balancing.} (i) Use a moderate scale ($w$ around $1$--$4$ in the notation above, quoted from memory), and a scale that varies with the noise level (apply guidance in the middle of the trajectory, not at the beginning when structure is formed, nor at the end). (ii) Clip or normalise the guided prediction to avoid saturation. (iii) Increase prompt diversity and add noise or random seeds to the conditioning. (iv) Measure both fidelity (FID, precision) and diversity (recall, pairwise distance of embeddings, entropy of attributes) and choose the point on the precision--recall curve you need.
+
+\textbf{What to remember.} Guidance trades coverage for fidelity; report precision and recall, not FID alone. Common mistake: tuning the scale on a few cherry-picked prompts.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#25]{Design a content-moderation system for images, video and live streams that combines cheap classifiers, a multimodal language model and human reviewers. How do thresholds and costs determine the routing?}\label{ch34:ai-25}
+\textbf{Idea.} It is a cascade: a cheap model screens everything, an expensive model examines the uncertain band, humans see only the hardest and most severe cases. The threshold choice is an optimisation of cost and error.
+
+\textbf{Toy cascade (computed).} Of $10^6$ items, $1\%$ are violating. A fast classifier score is $N(2,1)$ for violating and $N(0,1)$ for benign items. Items with score above $t_{\text{hi}}$ are removed automatically, below $t_{\text{lo}}$ are accepted, and in between go to the LLM (cost $50$ units versus $1$ for the classifier). Band $(0.5,\,2.5)$: $30.6\%$ of items go to the LLM, $3\,085$ violating items are auto-removed, $6\,147$ benign items are wrongly auto-removed, $668$ violating items are accepted unseen; total cost $16.3$ million units. Narrow band $(1.0,\,2.0)$: $13.8\%$ to the LLM, $22\,522$ benign items wrongly auto-removed, $1\,586$ missed, cost $7.9$ million. Wide band $(-0.5,\,3.0)$: $69\%$ to the LLM, only $62$ missed and $1\,336$ wrong removals, cost $35.6$ million. The band width sets the cost--error trade-off; severity-specific thresholds should differ (child-safety content gets a low threshold and human review; spam gets a high one).
+
+\textbf{Modalities.} Image classifiers and perceptual hashes (matching known bad content), video sampled by scene and audio transcribed and checked, text in the image read by OCR, cross-modal cases (an innocent image with a harmful caption) via a multimodal model. Live streams add a deadline: sample frames and audio windows every few seconds, score continuously, and use a short delay buffer or a rapid take-down path; accept a higher miss rate than for uploads.
+
+\textbf{Operations.} Policy as versioned rules in the prompt; human labels fed back; audit samples of auto-accepted items to estimate the miss rate (stratified, since violations are rare); appeals; per-language and per-region metrics, because classifiers degrade on low-resource languages.
+
+\textbf{What to remember.} Route by calibrated scores and severity; audit the unseen items. Common mistake: measuring only precision on what was flagged.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#26]{How do you build one retrieval index over text, images and video, and why do image and text embeddings from a contrastive model form separate clouds (the modality gap)? Estimate the index size for ten thousand hours of video.}\label{ch34:ai-26}
+\textbf{Idea.} A contrastive image--text model maps both modalities to one unit sphere and makes matched pairs close, but not on top of each other; each modality occupies its own off-centre region, so within-modality similarities exceed cross-modality ones.
+
+\textbf{Simulation (computed).} Synthetic matched pairs: a shared latent code plus modality-specific noise, with the image cloud shifted by $+0.7$ and the text cloud by $-0.7$ along every one of $64$ coordinates; the distance between the two cloud centres on the sphere is $0.96$. Image-to-text top-1 retrieval is $78.5\%$. In a mixed index of $4000$ items, text queries find text items for $99.9\%$ of the top-$10$ results, even though the matching image is the target. After subtracting each modality's mean before normalising, image-to-text top-1 rises to $97.2\%$ and the top-$10$ share of text items falls to about $50\%$, the balanced value. This is a toy, not a trained model.
+
+\textbf{Design.} (i) Use a joint-embedding model for cross-modal queries and separate per-modality indices (merge results by reciprocal-rank fusion or per-modality score calibration) rather than one raw ranked list. (ii) Centre or calibrate per modality. (iii) For video, segment into shots, take one or several keyframes per shot, embed and also embed transcript text; store timestamps. (iv) Re-rank with a stronger multimodal model.
+
+\textbf{Index size (computed).} Ten thousand hours at one frame per second is $3.6\times10^7$ frames; $768$-dimensional half-precision vectors need $55$ GB; product quantisation at $64$ bytes per vector needs $2.3$ GB plus the graph or inverted lists. Shot-level keyframes would reduce it by an order of magnitude.
+
+\textbf{What to remember.} Joint embedding does not mean one comparable score scale; calibrate and fuse. Common mistake: concatenating modalities into one index and trusting raw cosine scores.
+\end{qa}
+
+\begin{qa}[AIQF\#27]{Design a text-to-video generation service: estimate the number of latent tokens and the attention compute of one clip, and explain what dominates capacity and cost compared with a text-to-image service.}\label{ch34:ai-27}
+\textbf{Idea.} A video diffusion transformer denoises a spatio-temporal latent through tens of steps; compute is dominated by self-attention over all latent tokens, which grows quadratically with clip length times resolution.
+
+\textbf{Estimate (assumed architecture, computed).} A $5$ s clip at $24$ frames/s, $720\times1280$ pixels, is $120$ frames. With a variational-autoencoder compression of $4\times$ in time and $8\times8$ in space and $2\times2$ patches, the latent grid is $30\times45\times80=108\,000$ tokens. Self-attention costs about $4dT^2$ FLOPs per layer (score and value products) for width $d$ and $T$ tokens: for $d=3072$, $30$ layers, one forward pass needs about $4.3\times10^{3}$ TFLOP of attention; with $50$ sampling steps and guidance (two passes) that is $100$ passes, about $4.3\times10^{2}$ PFLOP. At an assumed $160$ TFLOP/s effective per accelerator that is roughly $45$ accelerator-minutes of attention alone per clip, ignoring the MLP and VAE decoding. The figures follow from the stated assumptions and are not measurements of any product.
+
+\textbf{Service design.} Because one job occupies a GPU group for minutes, use asynchronous queues with job ids, priorities and progress, not request--response. Batch across users where memory allows, use sequence parallelism for long token sequences, reduce cost with fewer steps (distillation), lower resolution first then upsample, windowed or sparse attention, and cached text embeddings. Preview with a low-resolution draft. Add moderation before (prompt) and after (frames, audio), and watermarking. Capacity planning follows queue theory with long service times, so utilisation must stay lower than for chat to keep waiting times acceptable.
+
+\textbf{Comparison with images.} An image has $\sim4096$ latent tokens at $1024$ pixels ($8\times8$ and $2\times2$), so attention is $(108000/4096)^2\approx700$ times larger for the video clip, with the same number of steps.
+
+\textbf{What to remember.} Tokens $=$ frames $\times$ area, attention $\propto T^2$; cost per clip is minutes of GPU time. Common mistake: sizing a video service like an image service.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#28]{Interview question (LLM caching). Compare exact-match caching, prefix (prompt) caching and semantic caching of LLM answers. How do you choose the similarity threshold of a semantic cache, and when does prompt caching pay for itself?}\label{ch34:ai-28}
+\textbf{Idea.} Three different things are cached: the final answer (exact or semantic key), or the model's internal state for a repeated prompt prefix (the key--value tensors). They save different costs and have different risks.
+
+\textbf{Exact cache.} Key is the hash of the normalised prompt and parameters; safe and cheap, but the hit rate is low unless prompts are templated or temperature is zero.
+
+\textbf{Prefix (prompt) caching.} The provider or server stores the KV state of a long shared prefix (system prompt, documents, tool definitions); a later request with an identical prefix skips its prefill. The answer is still freshly generated, so correctness is unchanged. Economics (illustrative pricing, assumed): writing the cache costs $1.25\times$ the normal input price and reading it $0.1\times$. For $k$ requests sharing the prefix the relative cost is $(1.25+0.1(k-1))/k$: $1.25$ for $k=1$ (a loss), $0.675$ for $k=2$, $0.48$ for $k=3$, $0.33$ for $k=5$ (computed). Break-even is already at the second use if the cache lifetime is not exceeded. Put variable content last, since only an identical prefix matches.
+
+\textbf{Semantic cache.} Embed the query, return the stored answer of the nearest cached query if the cosine similarity exceeds $\theta$. Risk: near-paraphrases with different intents (``cancel my order'' versus ``cancel my subscription'') are close in embedding space. In a toy simulation (computed; unit vectors, $150$ paraphrase pairs and $150$ near-intent pairs with mean cosine $0.93$, artificial noise levels) the true-paraphrase hit rate versus the wrong-hit rate was: $\theta=0.7$: $100\%$ and $78\%$; $0.8$: $54\%$ and $25\%$; $0.85$: $6\%$ and $14\%$; $0.9$: $0\%$ and $3\%$. The two curves overlap, so no threshold separates them well; this is why real systems add a verification step (a cross-encoder or a small LLM judge), scope caches per tenant and per prompt template, avoid caching personalised or time-sensitive answers, and set a time-to-live.
+
+\textbf{Saving.} With hit rate $h$ and lookup cost $e$ (fraction of an LLM call), savings are $h-e$ (computed example: $h=0.3$, $e=0.01$ gives $29\%$). A wrong hit costs more than a miss, so choose $\theta$ from labelled pairs at an acceptable wrong-hit rate.
+
+\textbf{What to remember.} Prompt caching is safe and cheap; semantic caching trades correctness for cost and needs a validator. Common mistake: one global similarity threshold for all intents.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#29]{Interview question (latency versus quality). Design a router that sends easy requests to a small, cheap model and hard ones to a large model. How do routing errors affect quality and cost, and how do you set the threshold?}\label{ch34:ai-29}
+\textbf{Idea.} It is a decision under a noisy difficulty estimate. The router pays the small model's cost always and the large model's cost on the routed fraction; its imperfection shows up as hard requests answered poorly or easy requests wasted on the big model.
+
+\textbf{Simulation (computed, assumed models).} Difficulty $d\sim\mathrm{Beta}(2,3)$; small-model quality $1-1.2d$, large-model quality $1-0.4d$ (both clipped to $[0,1]$); costs $1$ and $20$. All small: quality $0.52$, cost $1$. All large: quality $0.84$, cost $20$. A perfect router with threshold $0.3$ sends $65\%$ to the large model, quality $0.79$, cost $13.4$; with threshold $0.5$, $31\%$ routed, quality $0.68$, cost $6.95$. A noisy router (difficulty estimated with standard deviation $0.4$) at threshold $0.5$ routes $41\%$ and obtains the same quality $0.68$ at cost $8.8$, i.e.\ $27\%$ more cost for no benefit; at threshold $0.3$ it loses $0.05$ quality (0.735 versus 0.788) while saving only about $9\%$ cost.
+
+\textbf{Setting the threshold.} Collect labelled outcomes (user feedback or judged answers) for both models on a sample, then fit the router (a classifier on features: prompt length, task type, embedding, small-model confidence) to predict $q_{\text{large}}-q_{\text{small}}$; send to the large model when the predicted gain exceeds the cost ratio times a price-of-quality parameter $\lambda$. Plot the quality--cost frontier by sweeping $\lambda$ and choose the point on a budget.
+
+\textbf{Alternatives.} Cascade (run the small model, escalate when its self-reported or token-probability confidence is low; costs extra latency on escalated requests), speculative decoding (always exact quality), and early-exit. Monitor drift, as the request mix changes.
+
+\textbf{What to remember.} The router's accuracy decides how much of the gap you capture; evaluate the router on the quality--cost frontier. Common mistake: judging the router by classification accuracy instead of by end-to-end quality at equal cost.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#30]{Interview question (consumer-scale chat serving). Estimate the number of requests per second, the output tokens per second and the number of GPUs needed for a chat assistant with $3\times10^8$ weekly users, and say what else besides compute determines the fleet size.}\label{ch34:ai-30}
+\textbf{Idea.} A back-of-envelope chain: users $\to$ requests $\to$ tokens $\to$ accelerators, with every assumption stated so that it can be challenged, as with a flow-rate estimate for a pipe network.
+
+\textbf{Chain (assumptions explicit).} Daily active users $=40\%$ of weekly users: $1.2\times10^8$. Eight messages per active user per day: $9.6\times10^8$ requests per day, $11\,100$ requests/s on average. Peak-to-mean ratio $3$: $33\,000$ requests/s. Mean output $400$ tokens: peak decode demand $1.3\times10^7$ tokens/s (computed). If one accelerator sustains $2\,500$ output tokens/s at a large batch (assumed; it depends on model size, quantisation and context length), the peak needs $5\,300$ accelerators at full utilisation or about $8\,900$ at $60\%$ utilisation. Doubling the assumed throughput halves the fleet.
+
+\textbf{Beyond decode throughput.} (i) Prefill compute for prompts that include history and files. (ii) KV-cache memory: at long contexts the number of concurrent sequences per GPU is limited by memory, not FLOPs. (iii) Latency objectives (time to first token and inter-token time) force smaller batches than the throughput optimum. (iv) Redundancy and multi-region: capacity for losing a region, plus regional peaks following local daytimes, so the global peak is lower than the sum of local peaks. (v) Mixed workloads (free versus paid, short versus reasoning requests with thousands of hidden tokens) that need priority queues. (vi) Model variants and canaries.
+
+\textbf{Sanity check.} The answer is an order of magnitude ($10^3$--$10^4$ accelerators), not a number; present the sensitivity to each factor and ask which assumption could be measured first.
+
+\textbf{What to remember.} State assumptions, multiply, check units, give a range. Common mistake: dividing average, not peak, demand by peak throughput.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#31]{Interview question (on-device assistant). How fast can a language model generate tokens on a phone or laptop, why is memory bandwidth rather than compute the limit, and which choices (quantisation, model size, context) fit the device?}\label{ch34:ai-31}
+\textbf{Idea.} In decoding, each new token requires reading all weights once from memory (batch size $1$): arithmetic intensity is about $2$ FLOPs per weight byte at fp16 and the device is bandwidth-bound, like a pump limited by the pipe diameter rather than by its motor.
+
+\textbf{Bound.} Tokens per second $\le B/(P\,b/8)$, where $B$ is memory bandwidth, $P$ the number of parameters and $b$ the bits per weight. Computed: a $7\times10^9$-parameter model at $4$ bits is $3.5$ GB; with $50$ GB/s (an assumed phone-class bandwidth) the ceiling is $14$ tokens/s. A $3\times10^9$ model at $4$ bits ($1.5$ GB) gives $33$ tokens/s. A $7\times10^9$ model at $16$ bits ($14$ GB) on a $100$ GB/s laptop gives $7$ tokens/s, and an $8\times10^9$ model at $4$ bits on a $400$ GB/s unified-memory machine gives $100$ tokens/s. The KV cache adds bytes read per token that grow with the context.
+
+\textbf{Fit.} (i) Memory capacity: weights plus KV cache plus operating system must fit in RAM; a phone with $8$ GB cannot hold the $14$ GB fp16 model at all. (ii) Quantisation (weight-only $4$-bit with group scales) cuts memory by $4\times$ relative to fp16 with a small quality loss on most tasks; verify on your task. (iii) Small models ($1$--$4\times10^9$ parameters), distillation, and task-specific adapters. (iv) Prefill is compute-bound: a $2000$-token prompt takes seconds on a phone neural processor. (v) Speculative decoding with a tiny draft model raises tokens per weight read. (vi) Thermal throttling and battery limit sustained speed.
+
+\textbf{Hybrid design.} On-device for private, short, latency-critical tasks; cloud fallback for hard ones, with a router.
+
+\textbf{What to remember.} Tokens/s $\approx$ bandwidth / model bytes. Common mistake: quoting TFLOPs of the chip as if they determined decoding speed. Bandwidth values are assumed; no device was benchmarked.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#32]{Interview question (end-to-end plan). Outline how a ChatGPT-like assistant goes from pretraining to serving and estimate the pretraining compute and accelerator time with the rule $6ND$.}\label{ch34:ai-32}
+\textbf{Stages.} (1) Data collection, filtering and deduplication, tokenisation. (2) Pretraining: next-token prediction on trillions of tokens. (3) Post-training: supervised fine-tuning on demonstrations, then preference optimisation or reinforcement learning against a reward (human or verifiable), plus safety training. (4) Evaluation, red-teaming. (5) Serving: quantised weights, continuous batching, paged KV cache, caching, routing, safety classifiers, logging. (6) Feedback loop and retraining.
+
+\textbf{Compute rule.} For a dense transformer with $N$ parameters trained on $D$ tokens, the forward and backward pass cost about $6ND$ FLOPs (2 forward, 4 backward per parameter per token), ignoring attention terms at moderate context. Computed with an assumed $400$ TFLOP/s peak and $40\%$ utilisation ($160$ TFLOP/s effective per accelerator): $N=70\times10^9$, $D=2\times10^{12}$ gives $8.4\times10^{23}$ FLOPs, $6.1\times10^4$ accelerator-days, or $3.8$ days on $16\,000$ accelerators; $N=4\times10^{11}$, $D=1.5\times10^{13}$ gives $3.6\times10^{25}$ FLOPs, $2.6\times10^6$ accelerator-days, $163$ days on $16\,000$ accelerators. These are order-of-magnitude figures from stated assumptions.
+
+\textbf{Pitfalls.} Utilisation is lower than the peak because of communication and failures; at that scale hardware failures occur every few hours, so checkpointing and restart tooling matter. Post-training uses far less compute but needs careful data and evaluation. Training dominates one-off cost; serving dominates cost over the product life, which is why smaller, longer-trained models can be better overall.
+
+\textbf{Serving numbers.} See the consumer-scale estimate in the neighbouring question.
+
+\textbf{What to remember.} $\text{FLOPs}\approx6ND$, divide by effective throughput. Common mistake: forgetting that the effective throughput is a fraction of the peak.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#33]{Interview question (enterprise search with permissions). A retrieval system over $10^7$ documents must return only documents the asking user may read. Compare pre-filtering, post-filtering and partitioned indices, and show quantitatively why post-filtering an approximate nearest-neighbour search fails for selective permissions.}\label{ch34:ai-33}
+\textbf{Idea.} Access control must be enforced \emph{before} text reaches the language model, since anything retrieved can leak into the answer. The difficulty is that permissions are a filter with selectivity $s$ (the fraction of documents the user can see) which may be tiny.
+
+\textbf{Post-filtering.} Retrieve the top $K$ globally, then drop forbidden ones. If a fraction $s$ is visible and relevance is independent of permission, the visible results number $\mathrm{Binomial}(K,s)$. To get $k=10$ visible results one needs $K\approx k/s$: $20$ for $s=0.5$, $100$ for $s=0.1$, $1000$ for $s=0.01$, $10^4$ for $s=0.001$ (computed). With $K=100$ fixed, the probability of at least $10$ visible results is $100\%$, $55\%$, $7.6\times10^{-8}$ and $0$ for those four selectivities. Moreover, relevant documents may simply be absent from the top $K$, so recall collapses silently.
+
+\textbf{Pre-filtering.} Apply the filter inside the search: for graph indices the traversal skips forbidden nodes, but with low $s$ the graph is disconnected for the user, so recall drops unless the index is built for filtered search (additional edges, or switch to brute force over the allowed set when $sN$ is small, since $sN=10^4$ vectors is a trivial scan).
+
+\textbf{Partitioned or per-tenant indices.} Separate indices by tenant or group; precise and fast, but users belong to many groups and the number of ACL combinations is large, so use a hybrid: coarse partitions by large groups plus a final check.
+
+\textbf{Always.} Re-check permissions at read time against the source of truth (ACLs change), propagate deletions and revocations promptly, log what was retrieved, and test with adversarial users who should get nothing.
+
+\textbf{What to remember.} Post-filter needs $K\approx k/s$; use filtered search or scans for selective filters. Common mistake: enforcing permissions in the prompt (``do not reveal'') instead of in retrieval.
+\end{qa}
+
+\begin{qa}[AIQF\#34]{How do you build a retrieval-augmented system that handles conflicting information from different sources (for example two documents with different prices or policy versions)? Show how weighting sources by learned reliability beats simple majority voting.}\label{ch34:ai-34}
+\textbf{Idea.} Conflicts have different causes: the facts changed over time, sources differ in authority, or one source is wrong. Treating them as a single average hides these causes. The classical formulation is truth discovery: jointly estimate the true value of each fact and the reliability of each source.
+
+\textbf{Practical steps.} (i) Attach metadata (source, date, version, authority) to each chunk and show it to the model. (ii) Rules before the model: prefer the latest effective version and the primary source (the contract over an email). (iii) Detect conflicts: group retrieved passages by the question's entity and attribute and compare extracted values. (iv) Resolve or present: if resolvable by a rule, answer with the citation; otherwise say that sources disagree, give each with its date, and avoid inventing a merge.
+
+\textbf{Reliability weighting (computed demonstration).} Five sources make claims about $300$ facts with four possible values; their true accuracies are $0.9,0.8,0.6,0.55,0.5$ (so the third to fifth are poor). Majority vote is right on $95.3\%$ of facts. An iterative scheme assigns each source a weight $\log\frac{3w_s}{1-w_s}$ from its current estimated accuracy $w_s$ (its agreement with the current consensus), recomputes the weighted consensus, and repeats; after $20$ iterations the consensus is right on $96.0\%$ and the recovered source accuracies were $0.89,0.85,0.72,0.68,0.63$, ranking the sources correctly though over-estimating the weak ones (their errors coincide with the consensus by chance). The gain is modest here because even the unweighted majority is strong; it grows when unreliable sources are the majority.
+
+\textbf{Caveats.} Sources may copy each other (correlated errors) so independence is violated; an authoritative minority may be right; temporal conflicts are not errors. Evaluate with a test set of known conflicts and measure whether the system flags them.
+
+\textbf{What to remember.} Metadata and rules first, reliability estimation second, transparent disagreement last. Common mistake: letting the model pick the majority wording.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#35]{Design a text-to-SQL system over a warehouse with thousands of tables. How do you fit the schema into the model, how do you choose tables and columns, and how do you make the generated query safe and correct?}\label{ch34:ai-35}
+\textbf{Idea.} The schema is far too large for the prompt, and ambiguous names make naive generation unreliable. Treat it as retrieval followed by constrained generation and verification.
+
+\textbf{Size.} $5000$ tables with $25$ columns and $10$ tokens per column description is $1.25$ million tokens (computed), beyond any context. Retrieving the top $20$ tables with their columns is about $5\,000$ tokens.
+
+\textbf{Schema linking.} (i) Index table and column names, descriptions, sample values and past successful queries as embedded documents; retrieve by the question's embedding plus keyword search for identifiers. (ii) Expand along foreign keys so that join paths are included. (iii) Ask the model for the entities it needs, then match them to the catalogue (two-stage). (iv) Add a business glossary mapping terms (``active customer'') to definitions, since the hardest errors are semantic, not syntactic.
+
+\textbf{Generation and checks.} Few-shot examples retrieved by similarity; generate SQL; parse it with a SQL parser; check that every table and column exists, that joins use known keys, run \texttt{EXPLAIN} to bound cost, execute read-only with a row limit, a timeout and a restricted role; use the error message for one or two repair attempts. For ambiguity (several candidate tables), generate multiple queries and compare results, or ask the user.
+
+\textbf{Evaluation.} Execution accuracy (the result set matches the gold query's) on a set of real questions, not exact-string match; split errors into linking, join, aggregation and semantic mistakes; track by table group. Safety: no write statements, row- and column-level security applied through the database role, not through the prompt.
+
+\textbf{What to remember.} Retrieval and verification matter more than the model size. Common mistake: judging by queries that run without errors; a runnable query can answer the wrong question. Not run.
+\end{qa}
+
+\begin{qa}[AIQF\#36]{Design the indexing for an AI coding assistant over a large repository: chunking, incremental updates when files change, and how much has to be re-embedded after a small edit? Show the idea with a hash tree.}\label{ch34:ai-36}
+\textbf{Idea.} The repository changes continuously; re-indexing everything on each edit is wasteful. Hash each file, hash directories from their children (a Merkle tree), and compare the new tree with the stored one: only the paths whose hashes differ need work, the same idea as detecting where two flow fields differ by comparing coarse block averages first.
+
+\textbf{Demonstration (run).} $10\,000$ files grouped into $100$ directories of $100$ files; one file edited. Directory hashes differ in exactly one directory, so only that directory is traversed and $100$ files are rehashed rather than $10\,000$ (a two-level tree; a deeper tree makes this $\sim\log$). Only the one changed file is re-chunked and re-embedded.
+
+\textbf{Chunking.} Split on syntax (functions, classes) using a parser, not fixed windows, and add context (file path, enclosing class, imports) to each chunk; chunk content hashes allow reusing embeddings of unchanged chunks when a file is edited elsewhere. Store embeddings and a symbol index (definitions and references) since keyword and symbol search beat embeddings for exact identifiers.
+
+\textbf{Context assembly.} For a request combine: the open file and cursor region, retrieved chunks (embedding plus lexical plus recently edited files), the definitions of symbols used, and project rules. Rank under a token budget; prefer precision. For edits, return a diff or search-and-replace blocks and apply with a fuzzy matcher, then run the formatter, compiler and tests, and feed errors back.
+
+\textbf{Privacy and scale.} Index on the client or store only hashes and embeddings, respect ignore files, per-user access. Cost of the first index is proportional to repository size; subsequent updates are proportional to the change.
+
+\textbf{Evaluation.} Retrieval recall of the files a human edited for the task, task success on a benchmark of real commits with tests, latency to first suggestion.
+
+\textbf{What to remember.} Merkle tree plus syntactic chunks give incremental indexing. Common mistake: embedding fixed-size windows that cut functions in half.
+\end{qa}
+
+\begin{qa}[AIQF\#37]{Design long-term memory for a conversational assistant that spans sessions: what is stored, how is it retrieved, how is it updated and forgotten, and what does it cost in tokens?}\label{ch34:ai-37}
+\textbf{Idea.} The context window is a short-term memory; long-term memory is an external store that is queried and summarised, like keeping a small set of integrated statistics instead of the whole record of past flow.
+
+\textbf{Size.} A year of use at $20$ messages per day and $60$ tokens each is $0.44$ million tokens (computed), too much for the prompt of every turn but small as a database.
+
+\textbf{Memory types.} (i) Profile facts (name, preferences, constraints) extracted as short structured statements with a timestamp and source; (ii) episodic summaries of past sessions; (iii) raw logs kept for retrieval but not injected by default; (iv) task state for ongoing projects.
+
+\textbf{Retrieval.} Embed memories and the current message, retrieve the top few with a score combining similarity, recency decay and importance, $\mathrm{score}=\mathrm{sim}+\beta\,\mathrm{e}^{-\Delta t/\tau}+\gamma\,\mathrm{imp}$, then pass them under a fixed token budget (for example $500$ tokens). Always-on facts are few; everything else is retrieved on demand.
+
+\textbf{Update and forgetting.} After a session, an extraction step proposes new or updated memories; a reconciliation step detects contradictions (``moved to Berlin'' supersedes ``lives in Paris'') and stores the newer as current while keeping history; summaries are compacted hierarchically; the user can view, edit and delete memories, and deletion must propagate to indices and backups. Do not store sensitive categories without consent, and never write memories from untrusted tool output without checking (memory poisoning by prompt injection).
+
+\textbf{Evaluation.} Recall of facts after $N$ sessions, correct handling of updates, no leakage across users, and the rate of irrelevant memories injected.
+
+\textbf{What to remember.} Extract, retrieve under a budget, reconcile, forget on request. Common mistake: appending raw history until the window overflows.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#38]{Design an LLM evaluation platform that gates releases: how many test cases are needed to detect a regression of $2$ points in accuracy, and why is a paired comparison cheaper than comparing two independent estimates?}\label{ch34:ai-38}
+\textbf{Idea.} A release gate is a hypothesis test with a stated minimum effect, power and false-alarm rate; it needs enough cases, stable scoring and a paired design.
+
+\textbf{Independent samples.} For accuracy $p_0=0.80$ against $p_1=0.78$ (a $2$-point drop), two-sided level $0.05$ and power $0.8$, $n=\dfrac{(z_{0.975}\sqrt{2\bar p(1-\bar p)}+z_{0.8}\sqrt{p_0(1-p_0)+p_1(1-p_1)})^2}{(p_0-p_1)^2}\approx6\,340$ cases per model (computed).
+
+\textbf{Paired samples.} The same $n$ questions go to both models. Only the discordant cases carry information: if the two models disagree on a fraction $d=8\%$ of questions, McNemar's test needs about $n\approx(z_{0.975}+z_{0.8})^2d/\delta^2=(2.8)^2\cdot0.08/0.02^2\approx1\,570$ cases (computed approximation). The saving, a factor $4$, comes from the strong correlation between the two models' errors on the same item; it is larger the more the models agree.
+
+\textbf{Platform design.} Versioned datasets with slices (languages, tasks, difficulty), frozen prompts, deterministic or seeded sampling with several samples per prompt, automatic scoring (exact match, unit tests, an LLM judge calibrated against human labels with agreement reported), cost and latency as metrics, confidence intervals via the paired bootstrap, a regression dashboard comparing against the production model, and gates per slice with Bonferroni or false-discovery control because many slices create many chances for false alarms. Contamination checks (is the test set in the training data?) and a held-back private set.
+
+\textbf{What to remember.} Size the gate for the smallest effect you care about; pair the comparison. Common mistake: declaring a $1$-point drop on $200$ cases a regression (the standard error of a single accuracy of $80\%$ on $200$ cases is already $2.8$ points).
+\end{qa}

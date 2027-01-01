@@ -1,0 +1,134 @@
+%%CH 25
+\begin{qa}[notebook Q1507]{Compare the predictions of inviscid potential flow with what is observed in real high-Reynolds-number flow ($\Re=UL/\nu\gg1$, $U$ the stream speed, $L$ the body size, $\nu$ the kinematic viscosity) for three bodies: a circular cylinder, a sphere and an airfoil. Which physical phenomena are missing from the ideal theory?}\label{ch25:cp-q1507}
+\textbf{Cylinder.} Potential flow gives a fore--aft symmetric attached flow with surface speed $u_\theta=-2U\sin\theta$, pressure coefficient $C_p=1-4\sin^2\theta$ and zero drag. In reality the boundary layer separates (near $\theta\approx80^\circ$ from the front stagnation point when laminar), a wide low-pressure wake forms and, for $\Re\gtrsim50$, vortices are shed periodically. The drag coefficient $C_D=D/(\tfrac12\rho U^2d)$ stays of order $1$ ($\approx1.2$) over $10^3\lesssim\Re\lesssim2\times10^5$ because it is pressure (form) drag set by the wake, not by viscous friction.
+
+\textbf{Sphere.} Potential flow again gives $D=0$ with surface speed $\tfrac32U\sin\theta$. Real spheres have $C_D\approx0.47$ for laminar separation; near $\Re\approx3\times10^5$ the boundary layer turns turbulent before separating, separation moves downstream, the wake narrows and $C_D$ drops to about $0.1$--$0.2$ (the drag crisis).
+
+\textbf{Airfoil.} Potential flow plus circulation $\Gamma$ gives the lift $L'=\rho U\Gamma$ (Kutta--Joukowski theorem) accurately at small angle of attack, provided $\Gamma$ is fixed by the Kutta condition. But the ideal theory has $D=0$ and cannot give the profile (skin-friction and form) drag, transition, laminar separation bubbles or stall at large angle of attack.
+
+\textbf{Missing physics.} Everything that depends on vorticity created at the wall by the no-slip condition: boundary layers, adverse-pressure-gradient separation, wakes, shed vortices, transition to turbulence, and the dissipation of energy (irreversibility). Even the Kutta condition is viscous in origin (it picks the circulation for which the flow leaves the sharp trailing edge smoothly).
+
+\textbf{What to remember.} Potential flow is a good model of the pressure field outside the boundary layer of attached flow, and of lift on slender bodies; it is wrong for drag on bluff bodies and near stall.
+\end{qa}
+
+%%CH 26
+\begin{qa}[notebook Q1506]{A body is held in a steady high-Reynolds-number stream of speed $U_\infty$ and density $\rho$. How does boundary-layer separation, caused by an adverse streamwise pressure gradient $\mathrm dp_e/\mathrm dx>0$ ($p_e$ the pressure imposed on the boundary layer by the outer flow, $x$ along the wall), produce the form (pressure) drag $D_p=-\oint p\,n_x\,\mathrm dS$, and why can ideal irrotational inviscid flow never produce a wake?}\label{ch26:cp-q1506}
+\textbf{Separation.} In the boundary layer the fluid near the wall has little momentum (it has been slowed by viscosity). Where the outer flow decelerates, $\mathrm dp_e/\mathrm dx>0$, this low-momentum fluid cannot climb the pressure rise, so it decelerates further until the wall shear $\tau_w=\mu(\partial u/\partial y)_w$ ($u$ the streamwise velocity, $y$ the wall-normal distance, $\mu$ the viscosity) falls to zero. Beyond that point the near-wall flow reverses and the layer leaves the surface.
+
+\textbf{Form drag.} Behind a bluff body the separated region is a slowly recirculating wake at nearly constant pressure, well below the front stagnation pressure $p_\infty+\tfrac12\rho U_\infty^2$. The pressure forces on the front and the rear faces therefore no longer cancel: with $n_x$ the streamwise component of the outward normal, $D_p=-\oint p\,n_x\,\mathrm dS>0$. The wake pressure is low because the pressure recovery that attached flow would enjoy on the rear face is blocked by the separated layer.
+
+\textbf{Momentum view.} A control volume around the body and wake shows the same drag as a momentum deficit downstream: $D=\rho\int u(U_\infty-u)\,\mathrm dA$ over a far-wake cross-section, so a wake (a region with $u<U_\infty$) means drag.
+
+\textbf{Why no wake in potential flow.} The potential-flow solution is irrotational and obeys the Laplace equation $\nabla^2\phi=0$. Its streamlines close smoothly behind the body, the rear stagnation point restores the pressure, and the pressure distribution is fore--aft symmetric. There is no viscosity, so no no-slip condition, no near-wall low-momentum layer, no vorticity source and no mechanism for separation; the solution is also reversible, whereas a wake carries irreversibly dissipated energy.
+
+\textbf{What to remember.} Separation is the link: viscosity makes it happen, and its effect on drag appears through the pressure (form) drag.
+\end{qa}
+
+\begin{qa}[notebook Q1508]{In flow at $\Re=UL/\nu\gg1$ past a body of size $L$ in a stream $U$, how does Prandtl's boundary-layer idea (an outer inviscid flow plus a thin viscous layer of thickness $\delta\ll L$ at the wall) resolve d'Alembert's paradox? Derive the thickness scaling $\delta/L\sim\Re^{-1/2}$ and the boundary-layer equations, and say why this was historically important.}\label{ch26:cp-q1508}
+\textbf{Idea.} Away from the body the viscous term $\nu\nabla^2\bm u$ is smaller than the inertia $(\bm u\cdot\nabla)\bm u$ by a factor $1/\Re$, so the Euler/potential solution holds there. But it cannot satisfy no-slip, so a thin layer exists next to the wall in which the streamwise velocity $u$ goes from $0$ to its outer value. Setting $\nu\nabla^2\bm u\to$ small everywhere would be a singular perturbation (it drops the highest derivative), which is why the limit $\nu\to0$ is not uniform near walls.
+
+\textbf{Scaling.} In the layer $x\sim L$, $y\sim\delta$, $u\sim U$. Inertia $u\partial_xu\sim U^2/L$ must balance viscous diffusion $\nu\partial_y^2u\sim\nu U/\delta^2$, so $\delta^2\sim\nu L/U$, i.e. $\delta/L\sim\Re^{-1/2}$. Continuity gives $v\sim U\delta/L\ll U$, and the $y$-momentum equation gives $\partial p/\partial y\approx0$, so the pressure is that of the outer flow, $p_e(x)$.
+
+\textbf{Equations.} Steady two-dimensional incompressible flow:
+\[ u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac1\rho\frac{\mathrm dp_e}{\mathrm dx}+\nu\frac{\partial^2u}{\partial y^2},\qquad \frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0, \]
+with $u=v=0$ at the wall and $u\to U_e(x)$ at the outer edge.
+
+\textbf{Resolution.} The layer's wall shear stays $O(\mu U/\delta)$, giving a small friction drag, but more importantly it carries vorticity. Where the outer flow has an adverse gradient $\mathrm dp_e/\mathrm dx>0$ the layer separates, the wake forms, and the pressure drag is finite and nearly independent of $\nu$. So an arbitrarily small viscosity changes the global solution, and the paradox disappears.
+
+\textbf{Importance.} Prandtl (1904) reconciled ideal-fluid theory with experiment and created the asymptotic matching of thin inner layers to an outer flow, the template for aerodynamics, heat transfer and turbulence modelling.
+\end{qa}
+
+\begin{qa}[notebook Q1509]{Why can a body in a flow with a very large Reynolds number $\Re=\rho UL/\mu$ ($\rho$ density, $U$ speed, $L$ size, $\mu$ viscosity) still experience a substantial drag although viscous forces are negligible outside a thin wall layer? Contrast the Reynolds-number dependence of the drag of a streamlined plate with that of a bluff body.}\label{ch26:cp-q1509}
+\textbf{Streamlined case.} For a flat plate parallel to the stream (length $L$, one side) the laminar boundary layer has $\delta/L\sim\Re^{-1/2}$ and wall shear $\tau_w\sim\mu U/\delta$, so the drag coefficient $C_D=D/(\tfrac12\rho U^2L)$ (per unit width) is $\sim\tau_w/(\tfrac12\rho U^2)\sim\Re^{-1/2}$; Blasius gives $C_f=1.328\,\Re^{-1/2}$ (mean value). At $\Re=10^4$ this is $0.013$ and at $\Re=10^6$ it is $0.0013$ (computed). Friction drag therefore decays with $\Re$.
+
+\textbf{Bluff case.} For a cylinder or sphere the boundary layer separates and the drag is dominated by pressure drag from the wake. Its coefficient is $O(1)$ ($\approx1.2$ for a cylinder, $0.47$ for a sphere) and nearly independent of $\Re$ over a wide range, because the pressure forces scale as $\rho U^2L^2$ whatever the viscosity. Viscosity matters only in deciding where the layer separates (a turbulent layer separates later and lowers $C_D$ at the drag crisis).
+
+\textbf{Why drag persists.} Drag equals the momentum deficit of the wake, $D=\rho\int u(U-u)\,\mathrm dA$ (the Reynolds stress $-\rho\overline{u_i'u_j'}$ spreads and mixes this deficit when the wake is turbulent). The deficit was created at the wall by viscous (no-slip) effects, but it is then carried far downstream by inertia, not by viscous diffusion.
+
+\textbf{What to remember.} At large $\Re$ viscosity is a trigger (vorticity source, separation point), not the carrier: the drag comes from the large-scale pressure and wake, hence $C_D\to$ const.
+\end{qa}
+
+%%CH 25
+\begin{qa}[notebook Q1513]{A steady incompressible source emits volume per unit time. Compare the two-dimensional line source (strength $m$ = volume flux per unit length, m$^2$/s) with the three-dimensional point source (strength $Q$, m$^3$/s): derive the radial velocity and the velocity potential of each, and explain from geometry why the decay with the distance $r$ from the source differs.}\label{ch25:cp-q1513}
+\textbf{Method.} For a symmetric source the flow is purely radial and, by incompressibility, the volume flux through a closed surface around the source equals the source strength.
+
+\textbf{2D line source.} The surface is a circle of circumference $2\pi r$ (per unit length along the line): $2\pi r\,u_r=m$, so $u_r=m/(2\pi r)$. With $u_r=\partial\phi/\partial r$, $\phi=(m/2\pi)\ln r$, which grows without bound at infinity.
+
+\textbf{3D point source.} The surface is a sphere of area $4\pi r^2$: $4\pi r^2u_r=Q$, so $u_r=Q/(4\pi r^2)$ and $\phi=-Q/(4\pi r)$ (zero at infinity).
+
+\textbf{Reason for the difference.} The same flux must cross a surface whose size grows like $r^{d-1}$ in $d$ dimensions, so $u_r\sim r^{-(d-1)}$: $1/r$ in two dimensions, $1/r^2$ in three. Equivalently $u_r$ solves $\nabla^2\phi=0$ away from the source, and the Laplace operator in $d$ dimensions has the radial solutions $\ln r$ ($d=2$) and $r^{2-d}$ ($d\ge3$).
+
+\textbf{Consequences.} A 3D source influences the surroundings less far away: its far-field decays faster, and likewise its dipole (doublet) fields decay as $1/r^2$ in 2D and $1/r^3$ in 3D, which is why the flow around a sphere is disturbed over a smaller region than the flow around a cylinder of the same radius.
+
+\textbf{What to remember.} The statement ``3D flow diffuses momentum faster'' is not the reason; it is purely the geometric spreading of a conserved flux.
+\end{qa}
+
+\begin{qa}[notebook Q1515]{Show how the superposition of a uniform stream $U$ along the $z$-axis and a three-dimensional point doublet at the origin, of potential $\phi_D=-\mu\cos\theta/(4\pi r^2)$ ($\mu$ the doublet strength, $(r,\theta)$ spherical coordinates with $\theta$ measured from the $+z$ axis), gives the inviscid flow past a sphere of radius $a$. Find $\mu$ and the final potential.}\label{ch25:cp-q1515}
+\textbf{Superposition.} The uniform stream has potential $\phi_U=Ur\cos\theta$. Both $\phi_U$ and $\phi_D$ satisfy $\nabla^2\phi=0$, and Laplace's equation is linear, so $\phi=Ur\cos\theta-\mu\cos\theta/(4\pi r^2)$ is also harmonic.
+
+\textbf{Velocity.} $u_r=\partial\phi/\partial r=\cos\theta\,[U+\mu/(2\pi r^3)]$ and $u_\theta=r^{-1}\partial\phi/\partial\theta=-\sin\theta\,[U-\mu/(4\pi r^3)]$.
+
+\textbf{Body condition.} The surface of a solid sphere must be impermeable: $u_r(a,\theta)=0$ for all $\theta$. Since $\cos\theta$ is not zero in general, the bracket must vanish: $U+\mu/(2\pi a^3)=0$, so $\mu=-2\pi Ua^3$. A negative $\mu$ means the doublet is oriented opposite to the stream (its sink side faces upstream).
+
+\textbf{Result.}
+\[ \phi=U\cos\theta\Big(r+\frac{a^3}{2r^2}\Big),\qquad u_r=U\cos\theta\Big(1-\frac{a^3}{r^3}\Big),\qquad u_\theta=-U\sin\theta\Big(1+\frac{a^3}{2r^3}\Big). \]
+(Checked symbolically: $\nabla^2\phi=0$, $u_r(a)=0$.) The sphere $r=a$ is the closed streamline (the zero streamline of the Stokes stream function), the flow at infinity is $U$, and the disturbance decays like $1/r^3$. On the sphere $u_\theta=-\tfrac32U\sin\theta$. The no-slip condition is not satisfied, which is acceptable for an inviscid model.
+
+\textbf{What to remember.} Uniqueness of the exterior Neumann problem makes this the only potential flow past the sphere that tends to $U$ at infinity and has no singularity outside the body.
+\end{qa}
+
+\begin{qa}[notebook Q1521]{What boundary conditions are needed to determine an incompressible irrotational flow $\bm u=\nabla\phi$ ($\nabla^2\phi=0$) past a solid body at rest in a stream $U_\infty$? Prove that the resulting velocity field is unique, and explain why the boundary data are needed at all.}\label{ch25:cp-q1521}
+\textbf{Conditions.} Since the Laplace equation is elliptic, one condition is needed on the whole boundary. For a body $B$ with surface $S$ and outward normal $\bm n$, and a fluid occupying the exterior domain $\Omega$: (i) impermeability, $\partial\phi/\partial n=\bm u\cdot\bm n=0$ on $S$ (a Neumann condition; for a moving body $\partial\phi/\partial n=\bm V_b\cdot\bm n$); (ii) at infinity $\bm u\to U_\infty\bm e_x$, i.e. the perturbation potential $\phi'=\phi-U_\infty x\to0$. Dirichlet data ($\phi$ prescribed) are used for example on a free surface at constant pressure or at an inlet.
+
+\textbf{Uniqueness.} Let two solutions have the same boundary data and let $\chi=\phi_1-\phi_2$. Then $\nabla^2\chi=0$, $\partial\chi/\partial n=0$ on $S$ and $\nabla\chi\to0$ at infinity fast enough (the perturbation velocity decays at least as $1/r^2$ in 3D). Green's identity gives
+\[ \int_\Omega|\nabla\chi|^2\,\mathrm dV=\oint_{\partial\Omega}\chi\frac{\partial\chi}{\partial n}\,\mathrm dS=0, \]
+because the integrand vanishes on $S$ and the surface integral at infinity tends to zero. So $\nabla\chi=0$ and the velocity is unique; $\phi$ is unique up to an additive constant. (In a multiply connected region, such as a 2D cylinder, the circulation $\Gamma$ must also be given, since $\phi$ is then multivalued.)
+
+\textbf{Why data are needed.} Without boundary data one can add any harmonic function $h$ ($\nabla^2h=0$) to a solution: e.g. an extra uniform flow, doublet or source. The boundary conditions select the one flow that is physically realised.
+
+\textbf{What to remember.} Neumann data fix the velocity but only up to a constant in $\phi$; the compatibility condition $\oint\partial\phi/\partial n\,\mathrm dS=0$ (no net flux) is required for a closed boundary.
+\end{qa}
+
+\begin{qa}[notebook Q1522]{What is the impermeability (no-penetration) condition for an inviscid fluid at a rigid wall, how is it written in terms of the velocity potential, and how is it used to satisfy the condition on a sphere of radius $a$ in a stream?}\label{ch25:cp-q1522}
+\textbf{Statement.} Fluid particles cannot cross a solid surface $S$. If the surface moves with velocity $\bm V_b$ and $\bm n$ is the unit normal to it, the fluid velocity relative to the surface must be tangential: $(\bm u-\bm V_b)\cdot\bm n=0$ on $S$. For a fixed wall this is $\bm u\cdot\bm n=0$.
+
+\textbf{Potential form.} With $\bm u=\nabla\phi$, $\partial\phi/\partial n=\bm V_b\cdot\bm n$ (zero for a fixed wall): a Neumann condition for $\nabla^2\phi=0$. Geometrically, the velocity is tangent to $S$, so the wall is a streamline. In 2D flow this means that the stream function $\psi$ is constant along the wall.
+
+\textbf{Sphere.} Here $\bm n=\bm e_r$, so the condition is $u_r(a,\theta)=\partial\phi/\partial r=0$ for every $\theta$. For the stream plus doublet $\phi=U\cos\theta\,(r+\mu'/r^2)$ it gives $1-2\mu'/a^3=0$, so $\mu'=a^3/2$: the doublet strength is fixed by the wall condition, giving $u_r=U\cos\theta(1-a^3/r^3)$.
+
+\textbf{Remark.} Only the normal velocity is constrained. The tangential velocity at the wall is free, and ($u_\theta=-\tfrac32U\sin\theta$ on the sphere) it slips, which is why the no-slip condition of a real viscous fluid cannot be imposed too.
+\end{qa}
+
+\begin{qa}[notebook Q1523]{Why can an inviscid potential flow satisfy only the no-penetration condition at a wall and not the no-slip condition? Which physical effects are lost by neglecting viscosity?}\label{ch25:cp-q1523}
+\textbf{Order of the equations.} The viscous (Navier--Stokes) equations contain second derivatives of the velocity, so they can take a condition on every velocity component at a wall: no penetration $\bm u\cdot\bm n=0$ and no slip $\bm u\times\bm n=\bm V_b\times\bm n$. The Euler equations ($\mu=0$) are first order in the velocity, and Laplace's equation for $\phi$ is a second-order problem for one scalar: once $\partial\phi/\partial n$ is given on the boundary the solution is unique (see the uniqueness argument for Neumann data), so the tangential velocity is already determined and cannot also be prescribed.
+
+\textbf{Physics.} The wall stress is $\tau_{ij}=\mu(\partial_ju_i+\partial_iu_j)$, which vanishes for $\mu=0$, so an ideal fluid transmits no tangential force to the wall and can slip over it freely. No-slip arises from molecular momentum exchange with the wall; it creates a layer of strong shear, that is, vorticity, which a globally irrotational flow cannot contain.
+
+\textbf{Consequences of neglecting viscosity.} No boundary layers, no vorticity generation at walls, no skin-friction drag, no separation and wakes, no turbulence and no dissipation. The theory therefore gives zero drag on a body (d'Alembert's paradox), although it describes the outer pressure field of attached high-Reynolds-number flow well.
+
+\textbf{Practical use.} The inviscid solution is the outer boundary condition for the boundary layer: its slip velocity at the wall is the layer's edge velocity $U_e(x)$, and its wall pressure is $p_e(x)$.
+\end{qa}
+
+\begin{qa}[notebook Q1524]{For steady incompressible potential flow past a localized body in an unbounded fluid, what is the far-field boundary condition on the velocity potential $\phi$, and why must the velocity approach a uniform stream $\bm U_\infty$ at infinity?}\label{ch25:cp-q1524}
+\textbf{Condition.} $\bm u=\nabla\phi\to\bm U_\infty$ as $|\bm x|\to\infty$. Equivalently, $\phi\sim\bm U_\infty\cdot\bm x$, and the perturbation potential $\phi'=\phi-\bm U_\infty\cdot\bm x$, which satisfies $\nabla^2\phi'=0$, must give $\nabla\phi'\to0$.
+
+\textbf{Physical reason.} The body is localized, so far from it nothing distinguishes the flow from the undisturbed stream. The condition defines the problem: an exterior problem has to say what happens at infinity. Frame choice: in the frame fixed to the body the stream is $\bm U_\infty$; for a body moving in still fluid the condition is $\bm u\to0$.
+
+\textbf{Decay rate.} The body is felt only through its net source strength (zero for a closed body, as the net flux through it is zero) and the lowest multipole, a doublet. In 3D the doublet has $\phi'\sim\cos\theta/r^2$ and $|\nabla\phi'|\sim r^{-3}$; in 2D, $\phi'\sim\cos\theta/r$ and $|\nabla\phi'|\sim r^{-2}$. Circulation adds a vortex whose velocity decays as $1/r$ in 2D.
+
+\textbf{Why it selects the solution.} Laplace's equation also has harmonic solutions growing at infinity (for example a uniform strain $\phi=x^2-y^2$ or higher polynomials). The far-field condition removes these, and with the impermeability condition on the body it yields a unique solution (finite kinetic energy of the disturbance in 3D).
+
+\textbf{What to remember.} A uniform stream must be imposed, not derived; it is the ``zeroth'' term of the exterior expansion.
+\end{qa}
+
+\begin{qa}[notebook Q1526]{In two-dimensional incompressible irrotational flow, the velocity components $(u,v)$ are written through a velocity potential $\phi$ and a stream function $\psi$. How do the wall boundary conditions on $\phi$ and on $\psi$ express flow tangency, and how is the flux between two streamlines read off from $\psi$?}\label{ch25:cp-q1526}
+\textbf{Definitions.} $u=\partial\phi/\partial x=\partial\psi/\partial y$ and $v=\partial\phi/\partial y=-\partial\psi/\partial x$ (Cauchy--Riemann equations). Incompressibility makes $\psi$ exist, irrotationality makes $\phi$ exist, and both are harmonic: $\nabla^2\phi=\nabla^2\psi=0$.
+
+\textbf{Orthogonality.} $\nabla\phi\cdot\nabla\psi=u\,(-v)+v\,u=0$: lines of constant $\phi$ (equipotentials) are everywhere perpendicular to the streamlines $\psi=$ const.
+
+\textbf{Wall conditions.} Impermeability means $\bm u\cdot\bm n=\partial\phi/\partial n=0$: a Neumann condition for $\phi$. The velocity is then tangent to the wall, which is therefore a streamline, so $\psi=$ const on it: a Dirichlet condition for $\psi$. The Neumann problem for $\phi$ and the Dirichlet problem for $\psi$ are the same physical problem (the two are conjugate harmonic functions). The constant may differ on different disconnected walls; the difference is the volume flux between them.
+
+\textbf{Flux.} The volume flow per unit depth across any curve joining two streamlines is $\psi_2-\psi_1$ (sign according to orientation), so channel walls are the lines of constant $\psi$ that confine the flow and the spacing of streamlines is inversely proportional to the speed.
+
+\textbf{What to remember.} Neumann for $\phi$ is Dirichlet for $\psi$; Dirichlet data for $\phi$ would instead prescribe the pressure-like (potential) level, as at an open boundary.
+\end{qa}

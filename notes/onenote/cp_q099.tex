@@ -1,0 +1,84 @@
+%%CH 11
+\begin{qa}[notebook Q2000]{Integral methods for a turbulent flat-plate boundary layer (free-stream speed $U_\infty$, thickness $\delta$, wall distance $y$, $\eta=y/\delta$) need an assumed mean-velocity profile $u/U_\infty=f(\eta)$ to evaluate the displacement thickness $\delta^*$, momentum thickness $\theta$ and shape factor $H=\delta^*/\theta$. Which profiles are commonly used (power law $\eta^{1/n}$, logarithmic law of the wall, Coles' wake law), what do they give for $\delta^*,\theta,H$, and why is each chosen?}\label{ch11:cp-q2000}
+\textbf{Why a profile is needed.} The momentum-integral equation is one equation for the unknowns $\theta$, $H$ and the wall shear $\tau_w$. A profile shape $f(\eta)$ turns $\delta^*$ and $\theta$ into fixed multiples of $\delta$ and fixes $H$; a separate friction law then supplies $\tau_w$.
+
+\textbf{Power law.} Take $u/U_\infty=\eta^{1/n}$. Then
+\[\frac{\delta^*}{\delta}=\int_0^1(1-\eta^{1/n})\,\mathrm d\eta=\frac1{n+1},\qquad \frac\theta\delta=\int_0^1\eta^{1/n}(1-\eta^{1/n})\,\mathrm d\eta=\frac n{(n+1)(n+2)}.\]
+For $n=7$: $\delta^*=\delta/8$, $\theta=7\delta/72=0.0972\,\delta$, $H=9/7=1.286$. For $n=5$ and $9$ one gets $H=1.40$ and $1.22$: the larger $n$ (higher Reynolds number) the fuller the profile. The power law is chosen because every integral is a closed-form rational number and it describes the bulk of the layer (and Blasius' pipe friction law, $f\propto\Re^{-1/4}$) well at moderate $\Re$.
+
+Its defect: the slope $\mathrm du/\mathrm dy$ is infinite at $y=0$, so $\tau_w$ cannot be computed from the profile; one must borrow an empirical friction law.
+
+\textbf{Log law with wake.} For high Reynolds numbers the inner/outer matching gives $u^+=\kappa^{-1}\ln y^++B$ in the overlap layer, and Coles adds $(\Pi/\kappa)W(\eta)$ for the outer layer. This profile fixes $\tau_w$ itself: $U_\infty^+=\kappa^{-1}\ln\delta^++B+2\Pi/\kappa$ and $C_f=2/(U_\infty^+)^2$. Integrating numerically (Spalding's law for the inner part, $W=2\sin^2(\pi\eta/2)$, $\kappa=0.41$, $B=5$, $\Pi=0.55$) gives, for $\delta^+=\delta u_\tau/\nu=500,\,1000,\,5000$: $\theta/\delta=0.118,\,0.112,\,0.102$ and $H=1.48,\,1.41,\,1.31$, with $C_f=0.0038,\,0.0033,\,0.0025$.
+
+\textbf{Comparison.} The $1/7$ law gives $\theta/\delta=0.097$, $H=1.29$, which matches the log-wake profile only at very high $\Re$ ($\delta^+\gtrsim5000$): a fixed exponent cannot follow the slow drift of $H$ with $\Re$ that the logarithm captures. Power laws are an algebraic convenience; the log law has the asymptotic justification (scale separation).
+
+\textbf{What to remember.} For $u/U_\infty=\eta^{1/n}$ the shape factor is $H=1+2/n$, so $n=7$ gives $9/7$.
+\end{qa}
+
+\begin{qa}[notebook Q2007]{What assumptions underlie von K\'arm\'an's integral method for a turbulent boundary layer with edge velocity $U_e(x)$, momentum thickness $\theta$, shape factor $H$ and skin-friction coefficient $C_f$, which closures does it need, and what can it not predict compared with Reynolds-averaged (RANS) and direct numerical simulation (DNS)? Illustrate with a decelerating flow $U_e=U_0(1-0.5\,x/L)$ at $U_0L/\nu=10^6$, comparing the choices $H=1.29$, $1.5$ and $2$.}\label{ch11:cp-q2007}
+\textbf{The equation and its unknowns.} Integrating the boundary-layer equations across the layer gives
+\[\frac{\mathrm d\theta}{\mathrm dx}+(2+H)\frac\theta{U_e}\frac{\mathrm dU_e}{\mathrm dx}=\frac{C_f}2 .\]
+This is a single ordinary differential equation for three unknowns $\theta(x)$, $H(x)$, $C_f(x)$. It therefore needs two closures: a shape-factor law (or an assumed profile $u/U_e=f(y/\delta)$) and a friction law $C_f(\Re_\theta,H)$. With the $1/7$ profile the friction law follows from Blasius' pipe law as $C_f=0.0251\,\Re_\theta^{-1/4}$.
+
+\textbf{Assumptions.} Thin boundary layer (boundary-layer equations hold), predominantly two-dimensional streamwise flow, known inviscid edge velocity $U_e(x)$ with $\mathrm dp/\mathrm dx=-\rho U_e U_e'$, a self-similar (equilibrium) profile family, and empirical turbulence closures. The Reynolds stress enters only through $\tau_w$, which is why no turbulence model appears.
+
+\textbf{Worked example.} Integrate the ODE from the leading edge to $x=0.8L$. With $H$ frozen at $1.286$ one finds $\theta/L=5.59\times10^{-3}$; with $H=1.5$: $6.04\times10^{-3}$; with $H=2$: $7.23\times10^{-3}$, a $29\%$ spread from the closure alone. Real layers raise $H$ towards $2$--$2.5$ near separation, but the method with fixed $H$ cannot tell when this happens: separation must be added through an extra equation for $H$ (entrainment or lag equations).
+
+\textbf{Comparison.} RANS solves $\overline{u_j}\,\partial_j\overline{u_i}=-\rho^{-1}\partial_i\overline p+\nu\nabla^2\overline{u_i}-\partial_j\overline{u_i'u_j'}$ and models the Reynolds stresses, so it gives full profiles, $k$ and $\overline{u'v'}$ (but with model error). DNS solves the unaveraged Navier--Stokes equations with no model and resolves all structures, at a cost that grows at least like $\Re^{9/4}$ and faster for wall-bounded flow because of the thin near-wall structures. The integral method is cheap and transparent but delivers only $\delta^*$, $\theta$, $\tau_w$, and fails for strong separation, three-dimensionality, unsteadiness and non-equilibrium (rapidly changing) layers.
+
+\textbf{Common mistake.} Treating the integral equation as ``exact'': it is exact, but only after $H$ and $C_f$ are supplied by empirical closure, so its accuracy is that of the closure.
+\end{qa}
+
+\begin{qa}[notebook Q2013]{Nikuradse's equivalent sand-grain roughness $k_s$ is used to characterise rough walls. What does it mean, how is it obtained from measured pipe-flow data (diameter $D$, bulk speed $U_b$, Darcy friction factor $f$) via the fully rough law, and why is it used for real engineering surfaces? Illustrate with water ($\nu=10^{-6}$ m$^2$/s) at $U_b=10$ m/s in a pipe of diameter $0.1$ m with measured $f=0.030$.}\label{ch11:cp-q2013}
+\textbf{Definition.} $k_s$ is the height of uniform, densely packed sand grains (Nikuradse's experiment) that would give the same drag as the real surface in the fully rough regime. It is a hydraulic length, not a measured geometric height.
+
+\textbf{Why the fully rough law defines it.} When roughness elements stick out of the viscous sublayer the viscosity drops out and the mean velocity depends on $y/k_s$: $U^+=\kappa^{-1}\ln(y/k_s)+B_{FR}$, with $B_{FR}\approx8.5$ for $\kappa=0.41$. Integrating over the pipe gives the friction law
+\[\frac1{\sqrt f}=-2\log_{10}\frac{k_s/D}{3.7}\quad(\text{fully rough}),\]
+where $f=8\tau_w/(\rho U_b^2)$ is independent of $\Re$. (Check: it equals $1.99\log_{10}(R/k_s)+1.71$ of the log-law integration to within $1.5\%$.)
+
+\textbf{Determining $k_s$.} Measure $f$ at high $\Re$ (pressure drop over a length $L$ gives $f=2D\,\Delta p/(\rho LU_b^2)$), check that $f$ no longer changes with $\Re$, invert: $k_s/D=3.7\cdot10^{-1/(2\sqrt f)}$.
+
+\textbf{Example.} $f=0.030$: $1/(2\sqrt f)=2.887$, so $k_s/D=3.7\times10^{-2.887}=4.8\times10^{-3}$, $k_s=0.48$ mm. Check that the pipe is really fully rough: $u_\tau=U_b\sqrt{f/8}=0.61$ m/s, $k_s^+=k_su_\tau/\nu=294>70$, so the assumption holds. (If $k_s^+$ had come out below about $70$ the pipe would be transitionally rough and the inversion invalid.)
+
+\textbf{Why useful.} Real surfaces (corrosion, paint, scale, biofouling) have irregular shapes and spacing that cannot be reduced to one height, yet in the fully rough regime their effect on the mean flow is a single number: the downward shift of the log law. $k_s$ is that number expressed as a sand-grain height, so it can be used in the Moody chart and Colebrook formula. It is not the geometric height: surfaces of equal rms height can have different $k_s$.
+\end{qa}
+
+\begin{qa}[notebook Q2015]{How does wall roughness change the mean velocity profile of a turbulent channel or boundary layer ($U^+=\kappa^{-1}\ln y^++B$ on a smooth wall, friction velocity $u_\tau$, roughness height $k_s$, $k_s^+=k_su_\tau/\nu$)? Define the roughness function $\Delta U^+$, say whether the von K\'arm\'an constant $\kappa$ changes, and explain the role of a displacement height $d$. Estimate the increase in skin friction for $k_s^+=100$.}\label{ch11:cp-q2015}
+\textbf{Roughness function.} On a rough wall the log layer keeps its slope but moves down:
+\[U^+=\frac1\kappa\ln y^++B-\Delta U^+ .\]
+In the fully rough regime $\Delta U^+=\kappa^{-1}\ln k_s^++B-B_{FR}$ with $B_{FR}\approx8.5$ (Nikuradse), which with $\kappa=0.41$, $B=5$ gives $\Delta U^+=2.44\ln k_s^+-3.5$. Values: $k_s^+=10,30,70,100,300$ give $\Delta U^+=2.1,4.8,6.9,7.7,10.4$. For $k_s^+\lesssim5$, $\Delta U^+\approx0$ (hydraulically smooth).
+
+\textbf{Is $\kappa$ changed?} The slope $1/\kappa$ is set by the overlap-layer argument $\mathrm dU/\mathrm dy=u_\tau/(\kappa y)$, which does not involve the wall details. Experiments (and wall-resolved DNS with roughness) are consistent with the same $\kappa\approx0.4$; scatter in the literature is mostly due to roughness that is too large compared with $\delta$, to a wrongly chosen wall origin or to a poorly estimated $u_\tau$. Townsend's outer-layer similarity says the outer flow only feels roughness through $u_\tau$.
+
+\textbf{Displacement height.} Roughness elements bury the effective origin of the log law below their crests, so one writes $U^+=\kappa^{-1}\ln[(y-d)/k_s]+B_{FR}$ with $d$ of the order of $k_s$. If the log law is fitted without $d$ the apparent slope changes: for a synthetic profile with $d=0.3k_s$ fitted over $5<y/k_s<30$ the apparent $\kappa$ is $0.400$ instead of $0.410$, and for $d=0.5k_s$ it is $0.394$; $d$ biases $k_s$ and $\kappa$ unless it is fitted.
+
+\textbf{Skin friction.} At the same $u_\tau$ the bulk velocity drops by about $\Delta U^+$. If the smooth bulk velocity is $U_b^+\approx20$ and $\Delta U^+=7.7$ then $C_f=2/U_b^{+2}$ rises by $(20/12.3)^2=2.6$. (Rough estimate, valid when $k_s\ll\delta$.)
+
+\textbf{Physical reason.} Pressure drag on the elements, separation and recirculation behind them replace viscous drag, so near-wall production grows and momentum exchange with the wall is more efficient.
+\end{qa}
+
+\begin{qa}[notebook Q2016]{The Blasius friction law for smooth-pipe turbulent flow is $f=0.3164\,\Re_D^{-1/4}$ ($f=8\tau_w/\rho U_b^2$ the Darcy friction factor, $\Re_D=U_bD/\nu$). Show how it is tied to the one-seventh power-law mean velocity profile $U/U_c=(y/R)^{1/7}$ ($U_c$ centreline speed, pipe radius $R$), and compare it numerically with the logarithmic Prandtl law $1/\sqrt f=2\log_{10}(\Re_D\sqrt f)-0.8$ to show its limitations.}\label{ch11:cp-q2016}
+\textbf{Status of the constant.} The factor $0.3164$ is an empirical fit to smooth-pipe data in $4\times10^3\lesssim\Re_D\lesssim10^5$. What can be derived is its consistency with the $1/7$ profile.
+
+\textbf{Bulk and centreline speeds.} For $U/U_c=(y/R)^{1/7}$ the area average is $U_b/U_c=2/[(1+\tfrac17)(2+\tfrac17)]=49/60=0.817$.
+
+\textbf{Wall-stress law.} Write $\tau_w=\tfrac18f\rho U_b^2$ and use $\Re_D=(49/30)U_cR/\nu$:
+\[\frac{\tau_w}{\rho U_c^2}=\frac{0.3164}8\Big(\frac{49}{60}\Big)^2\Big(\frac{49}{30}\Big)^{-1/4}\Big(\frac{\nu}{U_cR}\Big)^{1/4}=0.0233\Big(\frac\nu{U_cR}\Big)^{1/4},\]
+the textbook form $\tau_w\approx0.0225\rho U_c^2(\nu/U_cR)^{1/4}$.
+
+\textbf{Profile exponent follows.} With $u_\tau^2=\tau_w/\rho$ this reads $U_c/u_\tau=6.55\,(U_cR/\nu)^{1/8}$. Substituting $U_cR/\nu=(Ru_\tau/\nu)(U_c/u_\tau)$ and solving gives $U_c/u_\tau=6.55^{8/7}(Ru_\tau/\nu)^{1/7}=8.6\,(Ru_\tau/\nu)^{1/7}$, i.e. a power law with exponent exactly $1/7$ (Prandtl's constant $8.74$ results from rounding $0.0225$). The two empirical facts, $f\propto\Re^{-1/4}$ and $U\propto y^{1/7}$, imply one another.
+
+\textbf{Numerical comparison.} Solving Prandtl's law by root finding gives (Blasius / Prandtl): $\Re_D=4\times10^3$: $0.0398/0.0399$; $10^4$: $0.0316/0.0309$; $10^5$: $0.0178/0.0180$; $10^6$: $0.0100/0.0116$ ($-14\%$); $10^7$: $0.0056/0.0081$ ($-31\%$); $10^8$: $0.0032/0.0059$ ($-47\%$).
+
+\textbf{Limitations.} Within $\pm2\%$ below $10^5$, but a pure power law keeps decaying as $\Re^{-1/4}$ while the true friction decays more slowly (logarithmically); the exponent of the profile also drifts, $1/n$ with $n$ growing with $\Re$. It has no asymptotic justification, ignores roughness, and fails near transition ($\Re_D\approx2300$--$4000$).
+\end{qa}
+
+\begin{qa}[notebook Q2017]{A pipe wall has an irregular roughness (corrosion, scale, fouling) that is not like uniform sand grains. How can its hydraulic effect be characterised, what is the transitionally rough regime ($k_s^+=k_su_\tau/\nu$ between about $5$ and $70$), and what are the limitations of the Moody chart and Colebrook formula for such walls?}\label{ch11:cp-q2017}
+\textbf{Characterise through the velocity shift.} For any rough wall the log law is displaced downward by the roughness function $\Delta U^+=U^+_{\rm smooth}-U^+_{\rm rough}$ at the same $y^+$, measured from a velocity profile or from the pressure drop at known $u_\tau$. In the fully rough regime $\Delta U^+=\kappa^{-1}\ln k_s^++B-8.5$, which defines the equivalent sand-grain height $k_s$ from the measured shift. Example: a measured $\Delta U^+=8$ at $u_\tau=0.5$ m/s in water gives, with $\kappa=0.41$, $B=5$, $k_s^+=\exp[0.41(8+3.5)]=112$ and $k_s=112\,\nu/u_\tau=0.22$ mm. This inversion is valid only if the result lies in the fully rough range ($k_s^+\gtrsim70$), which it does here.
+
+\textbf{Transitionally rough regime.} For $5\lesssim k_s^+\lesssim70$ the elements are comparable to the viscous sublayer thickness: viscous shear and form drag both matter, so $f$ depends on $\Re$ and on the roughness geometry (shape, density, skewness, spacing). Then $k_s$ alone no longer predicts $\Delta U^+$. Uniform sand (Nikuradse) shows a dip and overshoot in $f$ before reaching the plateau; irregular surfaces typically follow the monotonic Colebrook curve instead.
+
+\textbf{What Colebrook does.} $1/\sqrt f=-2\log_{10}[(k_s/D)/3.7+2.51/(\Re\sqrt f)]$ interpolates smoothly. For $k_s/D=2\times10^{-3}$: $f=0.0338,\,0.0251,\,0.0236,\,0.0234$ at $\Re=10^4,10^5,10^6,10^7$, tending to the fully rough value $0.0234$ only for $\Re\gtrsim10^6$.
+
+\textbf{Limits of the chart.} It assumes a single $k_s$ describing uniform, isotropic, homogeneous roughness, fully developed pipe flow, and a transitional curve of one specific (Colebrook) shape. It fails for strongly anisotropic textures (ribs, riblets), multiscale or sparse roughness, large $k_s/D$ where roughness changes the outer flow, and for surfaces whose $k_s$ depends on the flow (fouling that grows). Better practice is to measure $\Delta U^+$ or $f$ directly, or use roughness statistics or DNS.
+\end{qa}

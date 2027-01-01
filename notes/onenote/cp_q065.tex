@@ -1,0 +1,129 @@
+%%CH 20
+\begin{qa}[notebook Q1307]{The exponential probability density of a waiting time $x\ge0$ is written $f_X(x)=\lambda\ee^{-\lambda x}$ with rate $\lambda>0$. Why is there a factor $\lambda$ in front of $\ee^{-\lambda x}$, and why can the density not simply be defined as $\ee^{-\lambda x}$?}\label{ch20:cp-q1307}
+\textbf{Normalisation.} A probability density must integrate to one. For the proposal $g(x)=\ee^{-\lambda x}$ the integral is $\int_0^\infty\ee^{-\lambda x}\dd x=\big[-\ee^{-\lambda x}/\lambda\big]_0^\infty=1/\lambda$, which equals one only for $\lambda=1$. Write $f_X=C\ee^{-\lambda x}$ instead: $C/\lambda=1$ gives $C=\lambda$. So the prefactor is the normalisation constant, nothing more.
+
+\textbf{Dimensions.} A density is probability per unit of $x$, so $[f_X]=[x]^{-1}$. The exponent $\lambda x$ must be dimensionless (we take the exponential of it), hence $[\lambda]=[x]^{-1}$ (if $x$ is a time, $\lambda$ is a rate in s$^{-1}$). Then $\ee^{-\lambda x}$ is dimensionless and cannot be a density, while $\lambda\ee^{-\lambda x}$ has dimension $[x]^{-1}$ as required.
+
+\textbf{Area argument.} Changing $\lambda$ stretches the curve along $x$ by the factor $1/\lambda$. To keep the area equal to one, the height at $x=0$ must scale as $\lambda$: a slowly decaying curve (small $\lambda$) is wide and low, a fast one is narrow and tall. A fluid analogy is a fixed mass of dye spread over a pipe: a longer smear must be thinner.
+
+\textbf{Moments.} $\E X=\int_0^\infty x\lambda\ee^{-\lambda x}\dd x=1/\lambda$ and $\Var X=1/\lambda^2$ (for example $\lambda=2$ gives mean $0.5$ and variance $0.25$, confirmed numerically). The equivalent parametrisation $f_X=\tau^{-1}\ee^{-x/\tau}$ with $\tau=1/\lambda$ the mean makes the characteristic scale explicit.
+
+\textbf{What to remember.} The factor $\lambda$ is the normalisation constant and makes the density have units of $1/x$. Common mistake: treating $\ee^{-\lambda x}$ as a density; it is the survival function $\Pr(X>x)$, which equals one at $x=0$.
+\end{qa}
+
+\begin{qa}[notebook Q1308]{A linear dynamical system $\dot{\bm x}=A\bm x$ with constant matrix $A\in\R^{n\times n}$ has the state $\bm x(t)=\Phi(t)\bm x_0$ with $\Phi(t)=\ee^{At}$. If the initial state is a Gaussian random vector $\bm x_0\sim\mathcal N(\bm\mu_0,\Sigma_0)$, prove that $\bm x(t)$ is again Gaussian and find its mean and covariance.}\label{ch20:cp-q1308}
+\textbf{Claim.} $\bm x(t)\sim\mathcal N(\Phi\bm\mu_0,\ \Phi\Sigma_0\Phi^{\mathsf T})$.
+
+\textbf{Proof by change of variables (density).} The matrix $\Phi=\ee^{At}$ is always invertible, with $\Phi^{-1}=\ee^{-At}$. For an invertible linear map the density transforms as $p(\bm x,t)=p_0(\Phi^{-1}\bm x)\,|\det\Phi^{-1}|$. Insert $p_0(\bm y)=(2\pi)^{-n/2}|\Sigma_0|^{-1/2}\exp[-\tfrac12(\bm y-\bm\mu_0)^{\mathsf T}\Sigma_0^{-1}(\bm y-\bm\mu_0)]$ with $\bm y=\Phi^{-1}\bm x$. Because $\Phi^{-1}\bm x-\bm\mu_0=\Phi^{-1}(\bm x-\Phi\bm\mu_0)$, the exponent becomes $-\tfrac12(\bm x-\Phi\bm\mu_0)^{\mathsf T}\Phi^{-\mathsf T}\Sigma_0^{-1}\Phi^{-1}(\bm x-\Phi\bm\mu_0)$. With $\Sigma(t)=\Phi\Sigma_0\Phi^{\mathsf T}$ we have $\Sigma^{-1}=\Phi^{-\mathsf T}\Sigma_0^{-1}\Phi^{-1}$ and $|\Sigma|^{1/2}=|\det\Phi|\,|\Sigma_0|^{1/2}$, so the Jacobian factor exactly supplies the right normalisation: the result is a Gaussian density with mean $\bm\mu(t)=\Phi\bm\mu_0$ and covariance $\Sigma(t)$.
+
+\textbf{Proof by characteristic function.} For a Gaussian, $\E\ee^{\ii\bm k\cdot\bm x_0}=\exp(\ii\bm k\cdot\bm\mu_0-\tfrac12\bm k^{\mathsf T}\Sigma_0\bm k)$. Then $\E\ee^{\ii\bm k\cdot\Phi\bm x_0}=\E\ee^{\ii(\Phi^{\mathsf T}\bm k)\cdot\bm x_0}=\exp(\ii\bm k\cdot\Phi\bm\mu_0-\tfrac12\bm k^{\mathsf T}\Phi\Sigma_0\Phi^{\mathsf T}\bm k)$, which is again Gaussian; this proof does not even need $\Phi$ to be invertible.
+
+\textbf{Evolution equations.} Differentiating $\bm\mu=\Phi\bm\mu_0$ and $\Sigma=\Phi\Sigma_0\Phi^{\mathsf T}$ with $\dot\Phi=A\Phi$ gives $\dot{\bm\mu}=A\bm\mu$ and $\dot\Sigma=A\Sigma+\Sigma A^{\mathsf T}$.
+
+\textbf{Why.} A Gaussian is fixed by a quadratic form in the exponent; a linear flow only stretches, rotates and shears state space, which maps ellipsoids of constant probability to ellipsoids. Non-Gaussianity needs nonlinear dynamics or non-Gaussian forcing.
+
+\textbf{What to remember.} Linear maps preserve the Gaussian family: only the mean and covariance need to be tracked. Common mistake: transforming the covariance as $\Phi\Sigma_0\Phi$ instead of $\Phi\Sigma_0\Phi^{\mathsf T}$.
+\end{qa}
+
+\begin{qa}[notebook Q1313]{What is the joint probability density function $f_{X,Y}(x,y)$ and the joint cumulative distribution function $F_{X,Y}(x,y)$ of two random variables $X$ and $Y$? State their mathematical properties, how marginal and conditional densities follow from them, what independence means, and give their geometric meaning, for example for a bivariate Gaussian.}\label{ch20:cp-q1313}
+\textbf{Definitions.} The joint density is non-negative, $f_{X,Y}\ge0$, with $\iint f_{X,Y}\dd x\dd y=1$, and the probability of a region $R$ of the $(x,y)$ plane is $\Pr((X,Y)\in R)=\iint_Rf_{X,Y}\dd x\dd y$; for a tiny rectangle $\Pr(x<X<x+\dd x,\,y<Y<y+\dd y)\approx f_{X,Y}\dd x\dd y$. So $f$ is probability per unit area, just as a one-variable density is probability per unit length. The joint CDF is $F_{X,Y}(x,y)=\Pr(X\le x,Y\le y)=\int_{-\infty}^x\!\int_{-\infty}^yf_{X,Y}(\xi,\eta)\dd\eta\dd\xi$, and $f_{X,Y}=\partial^2F_{X,Y}/\partial x\partial y$. The CDF is non-decreasing in each argument and tends to $1$ at $(\infty,\infty)$ and to $0$ if either argument goes to $-\infty$. For $n$ variables the same holds with $\dd^nx$.
+
+\textbf{Marginals and conditionals.} Integrating out one variable gives the marginal, $f_X(x)=\int f_{X,Y}(x,y)\dd y$. The conditional density is $f_{Y|X}(y|x)=f_{X,Y}(x,y)/f_X(x)$ for $f_X(x)>0$, so $f_{X,Y}=f_{Y|X}f_X$. Independence means the joint law factorises: $f_{X,Y}=f_Xf_Y$, equivalently $F_{X,Y}=F_XF_Y$.
+
+\textbf{Geometry.} $f_{X,Y}$ is a surface above the $(x,y)$ plane and probabilities are volumes under it; $F_{X,Y}$ accumulates the volume over the quadrant $(-\infty,x]\times(-\infty,y]$ and is a monotonically increasing surface. The bivariate Gaussian has covariance $\Sigma=\begin{psmallmatrix}\sigma_X^2&\rho\sigma_X\sigma_Y\\\rho\sigma_X\sigma_Y&\sigma_Y^2\end{psmallmatrix}$ and density $\exp[-\tfrac12(\bm x-\bm\mu)^{\mathsf T}\Sigma^{-1}(\bm x-\bm\mu)]/(2\pi|\Sigma|^{1/2})$ (with $\bm x=(x,y)^{\mathsf T}$). Its contour lines are ellipses: axis-aligned for $\rho=0$, tilted towards positive slope for $\rho>0$ and negative slope for $\rho<0$, so the shape of the hill encodes the dependence.
+
+\textbf{Fluid example.} $P(u,v)$ for streamwise and wall-normal fluctuations in a boundary layer is a tilted hill (the Reynolds shear stress is its tilt); a one-point density loses this information.
+
+\textbf{What to remember.} The joint law contains the marginals but the marginals do not contain the joint law. Common mistake: concluding independence from the marginals alone.
+\end{qa}
+
+\begin{qa}[notebook Q1314]{Give the definition and the computing formulas of the covariance $\Cov(X,Y)$ of two random variables, for discrete variables (joint probability mass function $p(x_i,y_j)$) and for continuous variables (joint density $f_{X,Y}$), together with its main properties and its meaning.}\label{ch20:cp-q1314}
+\textbf{Definition.} $\Cov(X,Y)=\E[(X-\mu_X)(Y-\mu_Y)]$ with $\mu_X=\E X$, $\mu_Y=\E Y$. Expanding the product and using linearity of $\E$, $\Cov(X,Y)=\E[XY]-\mu_X\mu_Y$, valid in every case.
+
+\textbf{Discrete.} With $\Pr(X=x_i,Y=y_j)=p(x_i,y_j)$ and marginals $p_X(x_i)=\sum_jp(x_i,y_j)$, $p_Y(y_j)=\sum_ip(x_i,y_j)$, the means are $\mu_X=\sum_ix_ip_X(x_i)$, $\mu_Y=\sum_jy_jp_Y(y_j)$ and
+$$\Cov(X,Y)=\sum_i\sum_j(x_i-\mu_X)(y_j-\mu_Y)\,p(x_i,y_j)=\sum_{i,j}x_iy_jp(x_i,y_j)-\mu_X\mu_Y.$$
+\textbf{Continuous.} With marginals $f_X=\int f_{X,Y}\dd y$, $f_Y=\int f_{X,Y}\dd x$,
+$$\Cov(X,Y)=\int\!\!\int(x-\mu_X)(y-\mu_Y)f_{X,Y}(x,y)\dd x\dd y=\int\!\!\int xy\,f_{X,Y}\dd x\dd y-\mu_X\mu_Y.$$
+\textbf{Example.} For $f_{X,Y}=x+y$ on the unit square, $\E X=\E Y=7/12$ and $\E XY=1/3$, so $\Cov(X,Y)=1/3-49/144=-1/144$ (checked symbolically): the variables are slightly anticorrelated.
+
+\textbf{Properties.} $\Var X=\Cov(X,X)$; $\Cov(X,Y)=\Cov(Y,X)$; $\Cov(aX+b,cY+d)=ac\,\Cov(X,Y)$; $\Cov(X,Y)=0$ if $X,Y$ are independent, but the converse is false in general (it holds for jointly Gaussian variables). The sign tells whether large values of one variable tend to accompany large ($>0$) or small ($<0$) values of the other. It has the units of $XY$; for the bivariate Gaussian it is the off-diagonal entry of $\Sigma$ and sets the tilt of the probability ellipses. In turbulence the Reynolds stress is $\overline{u'v'}=\Cov(u,v)$.
+
+\textbf{What to remember.} Covariance is the mean product of fluctuations about the means. Common mistake: forgetting to subtract the means (use $\E[XY]-\mu_X\mu_Y$, not $\E[XY]$).
+\end{qa}
+
+\begin{qa}[notebook Q1315]{Show that the covariance of two random variables detects only the linear part of their dependence: compute it for $Y=aX+b$, then for $Y=X^2$ with $X$ Gaussian with zero mean, and explain through a decomposition of $Y$ into a linear part and a remainder uncorrelated with $X$ why a perfectly deterministic dependence can have zero covariance.}\label{ch20:cp-q1315}
+\textbf{Linear case.} For $Y=aX+b$, linearity gives $\Cov(X,Y)=a\Cov(X,X)+\Cov(X,b)=a\Var X$, because a constant does not fluctuate. The sign of $\Cov$ is the sign of the slope $a$, and the normalised value $\rho=\Cov/(\sigma_X\sigma_Y)$ equals $\pm1$.
+
+\textbf{Nonlinear case.} Take $X\sim\mathcal N(0,\sigma^2)$ and $Y=X^2$. Then $\Cov(X,X^2)=\E X^3-\E X\,\E X^2=\E X^3=0$ since the density is even and $X^3$ odd. Yet $Y$ is a deterministic function of $X$. The reason is cancellation: a positive and a negative $X$ of the same magnitude give the same $Y$, so the products $(X-\mu_X)(Y-\mu_Y)$ of opposite signs cancel in the average. A Monte Carlo with $10^6$ samples gives a correlation $-5\times10^{-4}$, i.e. zero within noise.
+
+\textbf{General decomposition.} Let $a=\Cov(X,Y)/\Var X$ and $g=Y-\E Y-a(X-\mu_X)$ be the residual of the best linear fit. By the choice of $a$, $\E[(X-\mu_X)g]=0$: the residual is uncorrelated with $X$. Therefore $\Cov(X,Y)=a\Var X+\Cov(X,g)=a\Var X$: whatever part of $Y$ is orthogonal to $X$ (in the sense of the inner product $\langle U,V\rangle=\E[UV]$ of centred variables) is invisible to covariance. Covariance is a projection of $Y$ onto the direction of $X$. For $Y=X^2$ with symmetric $X$ the entire dependence sits in the residual, so $a=0$. A polynomial $Y=\sum a_kX^k$ gives $\Cov=\sum a_k\Cov(X,X^k)$, and for symmetric $X$ all even powers drop out.
+
+\textbf{Consequence.} Correlation inherits the limitation. Dependences are detected in general by higher moments such as $\E[X^2Y]$, or by mutual information $I(X;Y)$, which is positive for $Y=X^2$.
+
+\textbf{What to remember.} Zero covariance means no linear relation, not independence. Common mistake: using $\rho=0$ to conclude that two flow quantities are unrelated.
+\end{qa}
+
+\begin{qa}[notebook Q1316]{What is the (Pearson) correlation coefficient $\rho_{XY}$ of two random variables, how is it expressed for discrete and continuous variables, why is it dimensionless, and why does it lie between $-1$ and $1$?}\label{ch20:cp-q1316}
+\textbf{Definition.} The correlation coefficient is the covariance normalised by the standard deviations,
+$$\rho_{XY}=\frac{\Cov(X,Y)}{\sigma_X\sigma_Y}=\frac{\E[XY]-\E X\,\E Y}{\sqrt{\Var X\,\Var Y}},\qquad\sigma_X=\sqrt{\Var X}.$$
+For discrete variables the numerator is $\sum_i\sum_j(x_i-\mu_X)(y_j-\mu_Y)p(x_i,y_j)$ and for continuous variables $\iint(x-\mu_X)(y-\mu_Y)f_{X,Y}\dd x\dd y$; the denominator is the same in both cases.
+
+\textbf{Dimensionless.} The covariance carries the units of $XY$ and $\sigma_X\sigma_Y$ carries the same units, so $\rho_{XY}$ is a pure number independent of units and scaling: $\rho_{aX+b,cY+d}=\operatorname{sgn}(ac)\,\rho_{XY}$.
+
+\textbf{Bound.} Put $\tilde X=(X-\mu_X)/\sigma_X$ and $\tilde Y=(Y-\mu_Y)/\sigma_Y$, so $\rho=\E[\tilde X\tilde Y]$ and $\E\tilde X^2=\E\tilde Y^2=1$. Then $0\le\E(\tilde X\mp\tilde Y)^2=2\mp2\rho$, hence $-1\le\rho\le1$ (this is the Cauchy--Schwarz inequality). The equality $\rho=\pm1$ holds exactly when $\tilde Y=\pm\tilde X$ with probability one, i.e. $Y$ is an exact linear function of $X$.
+
+\textbf{Interpretation.} $\rho$ is the cosine of the angle between the centred fluctuations viewed as vectors in the space with inner product $\E[UV]$, so $\rho^2$ is the fraction of the variance of $Y$ explained by the best linear fit on $X$. In a boundary layer $\overline{u'v'}/(u_{\rm rms}v_{\rm rms})$ is a negative number, which measures how efficiently the fluctuations transport momentum.
+
+\textbf{What to remember.} $\rho\in[-1,1]$, units cancel, and it measures only linear association (see the example $Y=X^2$ where $\rho=0$). Common mistake: reading $\rho=0$ as independence.
+\end{qa}
+
+\begin{qa}[notebook Q1318]{Can a discrete random variable take uncountably many values? Explain precisely what "discrete" requires of the support, and why a distribution with an uncountable set of values that each have positive probability is impossible.}\label{ch20:cp-q1318}
+\textbf{Answer: no.} A discrete random variable has a probability mass function $p_i=\Pr(X=x_i)\ge0$ on a finite or countably infinite list $x_1,x_2,\dots$ with $\sum_ip_i=1$. The set of values that carry positive probability (the atoms) must therefore be countable.
+
+\textbf{Proof.} Let $A_n=\{x:\Pr(X=x)>1/n\}$. If $A_n$ contained $n+1$ distinct points, their probabilities would add up to more than $(n+1)/n>1$, which is impossible; hence $A_n$ has at most $n$ elements. The set of all atoms is $\bigcup_{n\ge1}A_n$, a countable union of finite sets, hence countable. So an uncountable set of values each with strictly positive probability would give an infinite (indeed unbounded) total mass instead of $1$: an uncountable sum of positive numbers diverges.
+
+\textbf{What is allowed.} A variable may take uncountably many possible values, as a continuous variable does, but then almost all of them have probability zero ($\Pr(X=x)=0$ for a uniform variable on $[0,1]$) and one describes it by a density or CDF instead of a mass function. A mixed variable has a countable set of atoms plus a continuous part, for example the wall shear stress that is exactly zero with probability $p$ (reversed-flow indicator) and otherwise has a density.
+
+\textbf{What to remember.} Positive probability can sit only on countably many points. Common mistake: confusing "countably infinite" (for example a Poisson variable on $0,1,2,\dots$, which is discrete) with "uncountable".
+\end{qa}
+
+%%CH 29
+\begin{qa}[notebook Q1309]{Compare the tails of a normal and a log-normal distribution (a variable $X$ is log-normal if $\ln X\sim\mathcal N(\mu,\sigma^2)$), say which one decays faster and why, and explain what the difference implies for extreme events and for turbulence statistics such as the dissipation rate.}\label{ch29:cp-q1309}
+\textbf{Tails.} The Gaussian density $\propto\exp[-(x-\mu)^2/2\sigma^2]$ has the exponent quadratic in $x$. The log-normal density $f(x)=\dfrac{1}{x\sigma\sqrt{2\pi}}\exp[-(\ln x-\mu)^2/2\sigma^2]$ has, for large $x$, the exponent $-(\ln x)^2/2\sigma^2$. Since $(\ln x)^2\ll x^2$ for large $x$, the log-normal tail decays far more slowly: it is heavier than any Gaussian, but still lighter than a power law $x^{-\alpha}$, because $\ee^{-(\ln x)^2/2\sigma^2}$ falls faster than any $x^{-\alpha}$.
+
+\textbf{Numbers.} For a Gaussian, $\Pr(X>\mu+5\sigma)=2.87\times10^{-7}$ and $\Pr(X>\mu+3\sigma)=1.35\times10^{-3}$. For a log-normal with $\sigma_{\ln}=1$ (computed with scipy) $\Pr(X>\text{mean}+5\,\text{std})=5.8\times10^{-3}$, about $2\times10^4$ times larger, equivalent to a $2.5$-standard-deviation Gaussian event; for $\sigma_{\ln}=0.5$ it is $2.2\times10^{-3}$.
+
+\textbf{Shape.} The Gaussian is symmetric about its mean; the log-normal lives on $x>0$, is strongly right-skewed, with a short left tail and a long right tail.
+
+\textbf{Origin.} Sums of many independent contributions tend to a Gaussian (central limit theorem). Products $X=X_0\prod\xi_i$ of independent positive factors have $\ln X=\ln X_0+\sum\ln\xi_i$ Gaussian, hence $X$ log-normal: multiplicative processes such as a cascade create heavy right tails.
+
+\textbf{Implications.} In a Gaussian system extremes are exponentially suppressed and fluctuations stay near the mean. In a log-normal system rare large events dominate the averages of high powers and the transport. Velocity fluctuations at large scales are close to Gaussian, whereas the dissipation rate $\varepsilon$ and the enstrophy are frequently modelled as log-normal (Kolmogorov 1962 refined similarity hypothesis) because the cascade is multiplicative: most of the flow dissipates weakly and rare intense structures produce bursts.
+
+\textbf{What to remember.} Quadratic versus logarithmic-squared exponent: the log-normal tail is much heavier but not a power law. Common mistake: judging the tail from the fit in the core of the PDF, where both laws can look alike.
+\end{qa}
+
+\begin{qa}[notebook Q1310]{How do the higher-order moments (skewness, kurtosis, raw moments $\E X^n$) of a normal distribution compare with those of a log-normal distribution ($\ln X\sim\mathcal N(\mu,\sigma^2)$), and what does the difference imply about extreme events and intermittency?}\label{ch29:cp-q1310}
+\textbf{Gaussian.} For $X\sim\mathcal N(\mu,\sigma^2)$ the moment-generating function is $\exp(\mu t+\sigma^2t^2/2)$, so all cumulants above the second vanish. Odd central moments are zero and even ones are $\mu_{2n}=(2n-1)!!\,\sigma^{2n}$: $\mu_4=3\sigma^4$, $\mu_6=15\sigma^6$, $\mu_8=105\sigma^8$. Skewness $S=\mu_3/\sigma^3=0$ and kurtosis (flatness) $K=\mu_4/\sigma^4=3$ for every Gaussian; everything is fixed by mean and variance and grows only polynomially in $n$ (the factors $1,3,15,105$).
+
+\textbf{Log-normal.} Since $X^n=\ee^{n\ln X}$, $\E X^n=\exp(n\mu+n^2\sigma^2/2)$: the exponent is quadratic in $n$, so the moments grow faster than exponentially. For $\mu=0$, $\sigma=1$: $\E X^n=\ee^{n^2/2}=1.65,\,7.39,\,90.0,\,2981$ for $n=1,2,3,4$. Skewness and kurtosis follow from these:
+$$S=(\ee^{\sigma^2}+2)\sqrt{\ee^{\sigma^2}-1},\qquad K=\ee^{4\sigma^2}+2\ee^{3\sigma^2}+3\ee^{2\sigma^2}-3 .$$
+For $\sigma=0.5$ these are $S=1.75$, $K=8.9$; for $\sigma=1$, $S=6.18$, $K=113.9$ (both verified with scipy), and both diverge as $\sigma\to\infty$. For $\sigma\to0$ they tend to $0$ and $3$: a narrow log-normal is nearly Gaussian.
+
+\textbf{Meaning.} A moment of order $n$ weights deviations by $|X-\mu|^n$, so it is dominated by the tail: variance is insensitive to rare events, flatness and higher moments are very sensitive. Gaussian higher moments are modest and predictable from the variance; log-normal moments are dominated by a few large realisations, so sample estimates converge slowly and become unreliable at high order.
+
+\textbf{Turbulence.} Velocity increments at large scales have flatness $\approx3$, but dissipation-rate statistics and small-scale increments have large flatness ($K\gg3$): low-order moments look regular while high-order ones reveal intense intermittent bursts (anomalous scaling of structure functions, $\zeta_p\neq p/3$).
+
+\textbf{What to remember.} Flatness $=3$ is the Gaussian reference, and $K\gg3$ signals heavy tails/intermittency. Common mistake: quoting excess kurtosis ($K-3$) as if it were $K$.
+\end{qa}
+
+\begin{qa}[notebook Q1312]{How are power-law distributions related to fractal dimension? Show, for a self-similar set such as the Cantor set, how the fractal (similarity) dimension $D$ appears as the exponent of a power law for counts and sizes, and explain what this means for intermittent dissipation in turbulence concentrated on a set of dimension $D<3$.}\label{ch29:cp-q1312}
+\textbf{Scale invariance gives power laws.} If a quantity $f$ has no preferred scale, $f(\lambda x)=\lambda^\beta f(x)$ for all $\lambda$; the only solution is $f\propto x^\beta$. A fractal looks statistically the same under magnification, so the quantities measured at scale $r$ are power laws, and the exponents are fractal dimensions.
+
+\textbf{Counting.} A set built from $N$ copies of itself, each scaled by the factor $r<1$, has the similarity dimension $D=\ln N/\ln(1/r)$; equivalently the number of boxes of side $\varepsilon$ needed to cover it is $N(\varepsilon)\propto\varepsilon^{-D}$. Likewise the mass (number of points) within a ball of radius $\ell$ around a point of the set is $M(\ell)\propto\ell^{D}$.
+
+\textbf{Size distribution.} Take the middle-thirds Cantor set: $N=2$, $r=1/3$, so $D=\ln2/\ln3=0.631$. At stage $k$ it has $2^{k-1}$ gaps of length $3^{-k}$. The number of gaps longer than $\ell=3^{-k}$ is about $\sum_{j\le k}2^{j-1}\propto2^k=\ell^{-D}$. Thus the cumulative count follows $\mathcal N(>\ell)\propto\ell^{-D}$, i.e. the probability density of gap sizes is the power law $p(\ell)\propto\ell^{-(D+1)}$. The exponent of the power law is read directly from the dimension.
+
+\textbf{Turbulence.} The Kolmogorov 1941 theory assumes that dissipation fills space ($D=3$). If instead the active (strongly dissipating) eddies at scale $\ell$ occupy only the volume fraction $(\ell/L)^{3-D}$ with $D<3$, intermittency follows. In the simple $\beta$-model the structure-function exponents become $\zeta_p=p/3+(3-D)(1-p/3)$ (Frisch's textbook result), for example for $D=2.5$: $\zeta_2=0.833$, $\zeta_4=1.167$, $\zeta_6=1.5$ instead of $0.667$, $1.333$, $2$. The anomalous $\zeta_p\neq p/3$ is the footprint of a fractal (or multifractal) support: in multifractal models singularities $\delta u\sim\ell^h$ live on sets of dimension $D(h)$.
+
+\textbf{What to remember.} No preferred scale means a power law, and its exponent is a (fractal) dimension plus one for density. Common mistake: treating the exponent of a cumulative count and of the density as the same, they differ by one.
+\end{qa}

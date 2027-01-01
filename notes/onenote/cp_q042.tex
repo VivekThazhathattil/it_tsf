@@ -1,0 +1,184 @@
+%%CH 01
+\begin{qa}[notebook Q800]{A binary memoryless source emits $1$ with probability $p$ and $0$ otherwise, with entropy $H=h_b(p)$ bits per symbol. Compare three ways of compressing blocks of $n$ symbols to about $H$ bits per symbol: typical-set coding (fixed-length indices for the $\epsilon$-typical sequences), Huffman coding and arithmetic coding. What are the practical limitations of the typical-set approach at finite block length? Illustrate with $p=0.1$.}\label{ch01:cp-q800}
+\textbf{Typical-set coding.} List the sequences $x^n$ with $|-\frac1n\log p(x^n)-H|\le\epsilon$. There are at most $2^{n(H+\epsilon)}$ of them, so $\lceil n(H+\epsilon)\rceil+1$ bits (one flag bit separates typical from atypical) give each an index; an atypical sequence is declared an error or sent with an escape code. The rate tends to $H+\epsilon$ and the error probability to $0$, but the scheme is a proof device: encoder and decoder must store or enumerate an exponentially large table.
+
+\textbf{Huffman coding.} A prefix code for a known pmf has mean length in $[H,H+1)$ per coded symbol. Applied symbol by symbol it wastes up to $1$ bit per symbol; applied to blocks of $b$ symbols the waste is below $1/b$ bit per source symbol, but the codebook has $2^b$ entries.
+
+\textbf{Arithmetic coding.} The whole sequence is mapped to an interval of length $p(x^n)$ and described by about $-\log p(x^n)+2$ bits, so the expected length is below $H(X^n)+2$ bits: redundancy $2/n$ per symbol with no table, only the running probabilities.
+
+\textbf{Numbers for $p=0.1$} ($H=0.469$ bit; all computed exactly). Huffman per symbol: $1.000$; per block of $2,4,8$ symbols: $0.645,\,0.493,\,0.476$ bit per symbol (codebooks of $4,16,256$ words). Arithmetic coding: $0.484$ bit at $n=100$ and $0.4705$ at $n=1000$. Typical-set coding with $\epsilon=0.05$: at $n=100$ the set has $2^{47.2}\approx1.6\times10^{14}$ members, rate $0.472$ before the flag bit, but it carries only $38\%$ of the probability; at $n=1000$ the set has $2^{510}$ members, rate $0.510$, and carries $90\%$.
+
+\textbf{Limitations of typical-set coding.} (i) The table size grows as $2^{nH}$. (ii) At moderate $n$ either the atypical probability is large (as above) or $\epsilon$ must be large, which inflates the rate. (iii) It needs the exact source law. (iv) Atypical sequences need an escape. Huffman and arithmetic coding realise the same entropy limit with a table or a few numbers, which is why practice uses them. What to remember: the AEP gives the target rate, not the algorithm.
+\end{qa}
+
+\begin{qa}[notebook Q803]{An i.i.d.\ source has entropy $H$. The asymptotic equipartition property (AEP) says that blocks of $n$ symbols can be compressed to $nH$ bits with vanishing error. What goes wrong when one tries to use this directly for real-world compression: finite block length, the cost of encoding and decoding with the typical set, redundancy and overhead, and extension to lossy compression? Use the Bernoulli source with $\Pr(1)=0.1$ for numbers.}\label{ch01:cp-q803}
+\textbf{Finite block length.} The AEP is a first-order, asymptotic statement. For the Bernoulli$(0.1)$ source ($H=0.469$ bit), the $\epsilon=0.05$ typical set contains only $38\%$ of the probability at $n=100$ ($90\%$ at $n=1000$). The fluctuations of $-\log p(X^n)$ about $nH$ are of order $\sqrt{nV}$, with the varentropy $V=\mathrm{Var}[-\log p(X)]=0.904\ \text{bit}^2$ here, so the redundancy is of order $\sqrt{V/n}$ per symbol, not $0$.
+
+\textbf{Complexity.} The typical set has about $2^{nH}$ elements: $1.6\times10^{14}$ at $n=100$ and $2^{469}$ at $n=1000$. Enumerating, storing or searching it is impossible. A practical coder must compute the index of a sequence from the sequence (as arithmetic coding does) without a table.
+
+\textbf{Overhead.} Real systems add: a description of the model or its estimation cost (about $\frac12\log n$ bits per free parameter), escape codes for atypical sequences, finite-precision arithmetic, synchronisation and headers, and mismatch between assumed and true law, which costs a divergence $D(p\|q)$ per symbol. Real data are also non-stationary, dependent and high-dimensional, so the i.i.d.\ entropy is the wrong target; the entropy rate or a model-based conditional entropy is.
+
+\textbf{Lossy compression.} AEP is replaced by joint typicality and covering: a codebook of $2^{nR}$ reproduction sequences covers the typical source sequences within distortion $D$ iff $R>R(D)=\min_{p(\hat x|x):\E d\le D}\I X{\hat X}$. A practical lossy coder must also search the codebook (exponential), choose a distortion measure that matches perception, and cope with model mismatch.
+
+What to remember: AEP says what rate is possible, not how to reach it with bounded memory, time and data.
+\end{qa}
+
+\begin{qa}[notebook Q805]{A typical-set code for an i.i.d.\ source with entropy $H$ uses fixed-length indices for the $\epsilon$-typical sequences $A_\epsilon^{(n)}$. Derive its asymptotic redundancy (rate minus $H$), and then the finite-block-length redundancy when a block error probability $\delta$ is tolerated, in terms of the varentropy $V=\mathrm{Var}[-\log p(X)]$.}\label{ch01:cp-q805}
+\textbf{Asymptotic part.} The typical set satisfies $|A_\epsilon^{(n)}|\le2^{n(H+\epsilon)}$ (each member has probability $\ge2^{-n(H+\epsilon)}$ and the probabilities add to at most $1$). Index its members with $\lceil n(H+\epsilon)\rceil$ bits and add one flag bit for atypical blocks. The rate is
+\[R_n\le H+\epsilon+\frac2n,\qquad R_n-H\le\epsilon+\frac2n.\]
+The error probability is $\Pr(X^n\notin A_\epsilon^{(n)})\to0$ by the AEP. If $\epsilon=\epsilon_n\to0$ slowly enough that this probability still vanishes (for instance $\epsilon_n=n^{-1/3}$ by Chebyshev, since $\Pr(\text{atypical})\le V/(n\epsilon_n^2)$), then $R_n-H\to0$.
+
+\textbf{Finite-$n$ part.} Put $S_n=-\log p(X^n)=\sum_i-\log p(X_i)$, a sum of i.i.d.\ terms with mean $H$ and variance $V$. By the central limit theorem $S_n\approx nH+\sqrt{nV}\,Z$, $Z\sim\mathcal N(0,1)$. Keep all sequences with $-\log p(x^n)\le t$; each has $p\ge2^{-t}$ so there are at most $2^t$ of them. Their probability is $\Pr(S_n\le t)$; requiring the complement to be $\delta$ gives $t=nH+\sqrt{nV}\,Q^{-1}(\delta)$, where $Q$ is the Gaussian tail function. Hence
+\[\ell_n=nH+\sqrt{nV}\,Q^{-1}(\delta)+o(\sqrt n),\qquad \frac{\ell_n}n-H\approx\sqrt{\frac Vn}\,Q^{-1}(\delta).\]
+\textbf{Numbers} (Bernoulli$(0.1)$, $H=0.469$, $V=0.904$, $\delta=0.01$, $Q^{-1}=2.326$). Exact minimal rate by keeping the most probable sequences: $0.629$ at $n=100$ and $0.5315$ at $n=1000$; Gaussian formula: $0.690$ and $0.539$. The $\sqrt{V/n}$ law is accurate to about $0.01$ bit at $n=1000$ and rougher at $n=100$ (the binomial is discrete and skewed).
+
+Conclusion: the typical-set code attains $H$ to first order, with a redundancy decaying only like $n^{-1/2}$, and the constant is set by the varentropy, not by $H$. A source with $V=0$ (uniform) has no such penalty.
+\end{qa}
+
+\begin{qa}[notebook Q806]{Can a source with entropy $H(X)$ be compressed at rate $H(X)$ bits per symbol with zero error probability? Distinguish fixed-length block codes from variable-length codes, and illustrate with a Bernoulli source with $\Pr(1)=0.1$.}\label{ch01:cp-q806}
+\textbf{Fixed length, zero error: no (rate $\log K$).} Suppose each symbol takes $K$ values with positive probability. A fixed-length code with zero error must give distinct indices to all $K^n$ possible blocks, so $2^{nR}\ge K^n$, i.e.\ $R\ge\log K$. Unless the source is uniform, $H(X)<\log K$. For the Bernoulli$(0.1)$ source $K=2$: zero-error fixed-length coding needs $1$ bit per symbol, while $H=0.469$.
+
+\textbf{Almost lossless: yes, but with error.} If an error probability $\epsilon>0$, however small, is allowed, the typical set of size about $2^{nH}$ suffices and any rate $R>H$ works as $n\to\infty$. Rates below $H$ fail for every $\epsilon<1$ (strong converse). The vanishing error is essential: the very unlikely sequences (all ones, probability $10^{-n}$) are what force the rate up to $\log K$ when they must be coded without error.
+
+\textbf{Variable length, zero error: yes in expectation.} A prefix code can be exactly lossless and have mean length per symbol approaching $H$: $H(X^n)\le\E\ell(X^n)<H(X^n)+1$, so $\frac1n\E\ell\to H$. Example: Huffman on blocks of $8$ gives $0.476$ bit per symbol. But (i) equality $\E\ell=nH$ at finite $n$ holds only for dyadic probabilities ($p=2^{-\ell_i}$), because lengths are integers (Kraft); (ii) the length is random, up to $n\log(1/p_{\min})$ for the rarest block, so a fixed-rate channel or buffer needs a variable-rate interface.
+
+What to remember: $H$ is the limit for mean length or for vanishing error, never for fixed length with zero error.
+\end{qa}
+
+%%CH 02
+\begin{qa}[notebook Q801]{A stationary ergodic source $X_1,X_2,\dots$ on a finite alphabet has entropy rate $\bar H=\lim\frac1nH(X^n)$. State the Shannon--McMillan--Breiman (SMB) theorem and explain how it extends the typical-set argument of i.i.d.\ sources to sources with memory, what compression rate it implies, and what role Lempel--Ziv coding plays. Give a numerical example with a Markov source.}\label{ch02:cp-q801}
+\textbf{Statement.} For a stationary ergodic finite-alphabet source,
+\[-\frac1n\log p(X_1,\dots,X_n)\longrightarrow\bar H\quad\text{almost surely (and in }L^1).\]
+For i.i.d.\ sources this is the law of large numbers applied to $\sum_i-\log p(X_i)$. With memory the terms are dependent, but ergodicity makes the time average of the stationary sequence $-\log p(X_i|X_{i-1},\dots)$ converge to its mean $\bar H=H(X_0|X_{-1},X_{-2},\dots)$.
+
+\textbf{Typical set.} Define $A_\epsilon^{(n)}=\{x^n:|-\frac1n\log p(x^n)-\bar H|\le\epsilon\}$. By SMB $\Pr(A_\epsilon^{(n)})\to1$; every member has probability between $2^{-n(\bar H+\epsilon)}$ and $2^{-n(\bar H-\epsilon)}$, so $|A_\epsilon^{(n)}|\le2^{n(\bar H+\epsilon)}$ and, for large $n$, $|A_\epsilon^{(n)}|\ge(1-\epsilon)2^{n(\bar H-\epsilon)}$.
+
+\textbf{Compression.} Indexing the typical set gives rate $\bar H+\epsilon$ with vanishing error; the converse (Fano or a counting argument) shows no lower rate works. So the optimal lossless rate is $\bar H$ (not $H(X_1)$), with $\bar H\le H(X_1)$: memory lowers the rate by the amount of predictability.
+
+\textbf{Example.} A stationary symmetric binary Markov chain flips its value with probability $0.1$. Marginally the bits are fair, $H(X_1)=1$ bit, but $\bar H=H(X_2|X_1)=h_b(0.1)=0.469$ bit. A coder that ignores memory needs $1$ bit per symbol; one that uses it needs $0.469$: compression by a factor $2.13$. The typical set holds about $2^{0.469n}$ of the $2^n$ sequences.
+
+\textbf{Caveats.} Ergodicity is essential: for a mixture of two different i.i.d.\ coins chosen once, $-\frac1n\log p$ converges to a random limit (the entropy of the coin actually chosen), not to a constant. Universal coders such as Lempel--Ziv reach $\bar H$ on every stationary ergodic source without knowing the law. What to remember: SMB makes the entropy rate the operational compression limit.
+\end{qa}
+
+%%CH 04
+\begin{qa}[notebook Q809]{Let $(X_i,Y_i)$ be i.i.d.\ pairs with joint pmf $p(x,y)$. Write the definition of the (weak) jointly typical set $A_\epsilon^{(n)}(X,Y)$ using the sample entropies of $x^n$, $y^n$ and $(x^n,y^n)$, and compute it for a concrete example.}\label{ch04:cp-q809}
+\textbf{Definition.} With $p(x^n,y^n)=\prod_ip(x_i,y_i)$, $p(x^n)=\prod_ip_X(x_i)$, $p(y^n)=\prod_ip_Y(y_i)$,
+\[A_\epsilon^{(n)}(X,Y)=\Big\{(x^n,y^n):\ \Big|-\tfrac1n\log p(x^n)-H(X)\Big|\le\epsilon,\ \Big|-\tfrac1n\log p(y^n)-H(Y)\Big|\le\epsilon,\ \Big|-\tfrac1n\log p(x^n,y^n)-H(X,Y)\Big|\le\epsilon\Big\}.\]
+The \emph{sample entropy} (empirical information density) of a sequence is $-\frac1n\log$ of its probability; typicality means it is within $\epsilon$ of the true entropy. All three conditions are needed: the joint one alone would allow pairs whose components are individually atypical.
+
+\textbf{Example.} $X$ is a fair bit and $Y=X\oplus Z$ with $Z\sim$ Bernoulli$(0.1)$ independent, $n=100$, $\epsilon=0.05$. Then $H(X)=H(Y)=1$ and $H(X,Y)=1+h_b(0.1)=1.469$ bit. If $k$ is the number of positions where $x_i\ne y_i$, then $p(x^n)=p(y^n)=2^{-n}$ (so the marginal conditions always hold) and $-\frac1n\log p(x^n,y^n)=1+\frac kn\log\frac1{0.1}+(1-\frac kn)\log\frac1{0.9}$. This lies within $0.05$ of $1.469$ only for $k=9,10,11$. Since $k\sim\mathrm{Bin}(100,0.1)$, $\Pr(A_\epsilon^{(n)})=0.382$ at this $n$, tending to $1$ as $n$ grows. A pair with, say, $k=20$ is individually typical in both components yet \emph{not} jointly typical: the two sequences are too different for this channel.
+\end{qa}
+
+\begin{qa}[notebook Q810]{State and prove the joint asymptotic equipartition property for i.i.d.\ pairs $(X_i,Y_i)\sim p(x,y)$ on finite alphabets, with the weakly jointly typical set $A_\epsilon^{(n)}$ defined by the three sample-entropy conditions (for $x^n$, $y^n$ and $(x^n,y^n)$). Show the three properties: (1) $\Pr((X^n,Y^n)\in A_\epsilon^{(n)})\to1$, (2) $|A_\epsilon^{(n)}|\le2^{n(H(X,Y)+\epsilon)}$, (3) $|A_\epsilon^{(n)}|\ge(1-\epsilon)2^{n(H(X,Y)-\epsilon)}$ for large $n$, and every member has probability about $2^{-nH(X,Y)}$.}\label{ch04:cp-q810}
+\textbf{Joint AEP.} The triples $-\log p(X_i)$, $-\log p(Y_i)$, $-\log p(X_i,Y_i)$ are i.i.d.\ across $i$ with means $H(X),H(Y),H(X,Y)$ (all finite for finite alphabets). By the weak law of large numbers, in probability,
+\[-\tfrac1n\log p(X^n)\to H(X),\quad-\tfrac1n\log p(Y^n)\to H(Y),\quad-\tfrac1n\log p(X^n,Y^n)\to H(X,Y).\]
+
+\textbf{(1) Probability.} Let $E_1,E_2,E_3$ be the events that the three sample entropies deviate by more than $\epsilon$. Each has probability $\to0$, and by the union bound $\Pr(A_\epsilon^{(n)\,c})\le\sum_j\Pr(E_j)\to0$.
+
+\textbf{Equiprobability.} By definition every $(x^n,y^n)\in A_\epsilon^{(n)}$ obeys $2^{-n(H(X,Y)+\epsilon)}\le p(x^n,y^n)\le2^{-n(H(X,Y)-\epsilon)}$.
+
+\textbf{(2) Upper size bound.} $1\ge\sum_{A_\epsilon^{(n)}}p(x^n,y^n)\ge|A_\epsilon^{(n)}|\,2^{-n(H(X,Y)+\epsilon)}$.
+
+\textbf{(3) Lower size bound.} For $n$ large, property (1) gives $1-\epsilon\le\sum_{A_\epsilon^{(n)}}p(x^n,y^n)\le|A_\epsilon^{(n)}|\,2^{-n(H(X,Y)-\epsilon)}$.
+
+\textbf{Check.} For $X$ fair, $Y=X\oplus Z$, $Z\sim$ Bern$(0.1)$, $n=100$, $\epsilon=0.05$: $\log_2|A_\epsilon^{(n)}|=\log_2\big(2^{100}\sum_{k=9}^{11}\binom{100}k\big)=147.19$, between $n(H(X,Y)-\epsilon)+\log_2(1-\epsilon)=141.8$ and $n(H(X,Y)+\epsilon)=151.9$ (the lower bound holds here although $\Pr(A_\epsilon^{(n)})=0.38<1-\epsilon$, because the proof needs $n$ large enough for property (1)). The exponent is $H(X,Y)$ because the objects counted are ordered pairs, whose number is set by the joint uncertainty, not by $H(X)$ or $H(Y)$ separately.
+\end{qa}
+
+\begin{qa}[notebook Q813]{For jointly distributed i.i.d.\ pairs $(X_i,Y_i)\sim p(x,y)$ define, for a fixed sequence $x^n$, the conditionally typical set $A_\epsilon^{(n)}(Y|x^n)=\{y^n:(x^n,y^n)\in A_\epsilon^{(n)}(X,Y)\}$. State its main properties (probability, size, probability of each member) and give a numerical example.}\label{ch04:cp-q813}
+\textbf{Definition.} It is the slice of the jointly typical set at fixed $x^n$. In the finite-alphabet strong version, $y^n$ is conditionally typical if the empirical conditional frequencies $N(a,b|x^n,y^n)/N(a|x^n)$ are close to $p(b|a)$ for all $a$ with $N(a|x^n)>0$.
+
+\textbf{Properties (weak definition, $x^n$ itself typical).}
+(i) \emph{Probability.} If $Y^n$ is drawn from $\prod_ip(y_i|x_i)$ then $\Pr(Y^n\in A_\epsilon^{(n)}(Y|x^n)\,|\,x^n)\to1$ for all but a vanishing fraction of typical $x^n$; this is the joint AEP restated, since $(X^n,Y^n)\in A_\epsilon^{(n)}$ with probability $\to1$.
+(ii) \emph{Probability of a member.} $p(y^n|x^n)=p(x^n,y^n)/p(x^n)$, and the typicality bounds on numerator and denominator give $2^{-n(H(Y|X)+2\epsilon)}\le p(y^n|x^n)\le2^{-n(H(Y|X)-2\epsilon)}$, using $H(X,Y)-H(X)=H(Y|X)$.
+(iii) \emph{Size.} The conditional probabilities of the members sum to at most $1$, so $|A_\epsilon^{(n)}(Y|x^n)|\le2^{n(H(Y|X)+2\epsilon)}$; when (i) holds with probability $\ge1-\epsilon$ the size is at least $(1-\epsilon)2^{n(H(Y|X)-2\epsilon)}$.
+
+\textbf{Meaning.} Given $x^n$ the output is, on the exponential scale, uniform over about $2^{nH(Y|X)}$ sequences: $H(Y|X)$ is the uncertainty left about $y^n$. This is the packing/covering count behind channel coding and Slepian--Wolf.
+
+\textbf{Example.} $Y=X\oplus Z$, $Z\sim$ Bern$(0.1)$, $n=100$, $\epsilon=0.05$. For \emph{every} $x^n$ the conditional set is $\{y^n$ differing from $x^n$ in $9,10$ or $11$ places$\}$, of size $\sum_{k=9}^{11}\binom{100}k=2^{47.19}$, to be compared with $nH(Y|X)=46.90$ (inside the $\pm2n\epsilon=\pm10$ bit tolerance). Its probability is $0.38$ at this $n$.
+\end{qa}
+
+\begin{qa}[notebook Q816]{Show that if $(x^n,y^n)$ is jointly typical then the empirical information density $i_n(x^n;y^n)=\frac1n\log\frac{p(x^n,y^n)}{p(x^n)p(y^n)}$ is close to the mutual information $I(X;Y)$, with a bound in terms of $\epsilon$. Why does this explain that an independent sequence looks jointly typical with probability about $2^{-nI(X;Y)}$?}\label{ch04:cp-q816}
+\textbf{Identity.} Write the sample entropies $s_X=-\frac1n\log p(x^n)$, $s_Y=-\frac1n\log p(y^n)$, $s_{XY}=-\frac1n\log p(x^n,y^n)$. Then
+\[i_n(x^n;y^n)=s_X+s_Y-s_{XY},\]
+the sample version of $I(X;Y)=H(X)+H(Y)-H(X,Y)$.
+
+\textbf{Bound.} Joint typicality says $|s_X-H(X)|\le\epsilon$, $|s_Y-H(Y)|\le\epsilon$, $|s_{XY}-H(X,Y)|\le\epsilon$. Subtracting the identity of the entropies and applying the triangle inequality,
+\[|i_n(x^n;y^n)-I(X;Y)|\le|s_X-H(X)|+|s_Y-H(Y)|+|s_{XY}-H(X,Y)|\le3\epsilon.\]
+
+\textbf{Consequence.} Typical pairs satisfy $\frac{p(x^n,y^n)}{p(x^n)p(y^n)}\ge2^{n(I-3\epsilon)}$. If $\tilde Y^n$ is drawn independently of $x^n$, for fixed typical $x^n$ the probability that it lands in the typical set is $\sum_{y^n:(x^n,y^n)\in A}p(y^n)\le2^{-n(I-3\epsilon)}\sum_{y^n}p(y^n|x^n)\le2^{-n(I-3\epsilon)}$, because each such $y^n$ has $p(y^n)\le p(y^n|x^n)\,2^{-n(I-3\epsilon)}$, so a wrong codeword passes the test with probability about $2^{-nI}$.
+
+\textbf{Numbers.} $X$ fair bit, $Y=X\oplus Z$, $Z\sim$ Bern$(0.1)$: $I=1-h_b(0.1)=0.531$ bit. For $n=100$, $\epsilon=0.05$ the typical pairs (disagreements $k=9,10,11$) have $i_n=0.563,\,0.531,\,0.499$, within $0.032$ of $I$ (inside $3\epsilon=0.15$; here the marginals are exactly uniform, so the true deviation is at most $\epsilon$).
+\end{qa}
+
+\begin{qa}[notebook Q818]{How is joint typicality generalised to more than two random variables, to continuous random variables, and to non-i.i.d.\ sources (stationary ergodic processes and non-ergodic ones)?}\label{ch04:cp-q818}
+\textbf{Several variables.} For $X_1,\dots,X_k$ i.i.d.\ over time, call $(x_1^n,\dots,x_k^n)$ jointly typical if for every non-empty subset $S\subseteq\{1,\dots,k\}$ the sample entropy of $x_S^n$ is within $\epsilon$ of $H(X_S)$. There are $2^k-1$ conditions, each failing with probability $\to0$, so by the union bound $\Pr(A_\epsilon^{(n)})\ge1-(2^k-1)\delta_n\to1$; the set has size about $2^{nH(X_1,\dots,X_k)}$, and conditional slices have size about $2^{nH(X_S|X_T)}$. Network information theory (MAC, broadcast, relay) uses exactly these counts.
+
+\textbf{Continuous variables.} With joint density $f$, use $\big|-\frac1n\log f(x^n,y^n)-h(X,Y)\big|\le\epsilon$ plus the marginal conditions. The counting of sequences is replaced by Lebesgue volume: $\mathrm{Vol}(A_\epsilon^{(n)})\le2^{n(h(X,Y)+\epsilon)}$ and $\ge(1-\epsilon)2^{n(h(X,Y)-\epsilon)}$. Differential entropies can be negative, and are not invariant under change of variables, but differences of them, such as $\I XY$, are, and these are what appear in the capacity results (for example $\frac12\log(1+\mathrm{SNR})$ for the Gaussian channel).
+
+\textbf{Stationary ergodic sources.} Replace the single-letter entropies by entropy rates: by the Shannon--McMillan--Breiman theorem $-\frac1n\log p(X^n,Y^n)\to\bar h(X,Y)$ almost surely for a jointly stationary ergodic pair, and similarly for the marginals. Hence the same definition works with $\bar h$ in place of $H$.
+
+\textbf{Non-ergodic or non-stationary sources.} The sample entropy no longer converges to a constant (for a mixture of two coins it converges to a random limit), so a single typical set fails. The information-spectrum approach replaces the entropy by the limit-superior or limit-inferior in probability of the information density $\frac1n\log\frac{p(x^n,y^n)}{p(x^n)p(y^n)}$, which gives capacity and source-coding limits for general sources.
+\end{qa}
+
+\begin{qa}[notebook Q820]{What is the difference between weak and strong joint typicality for i.i.d.\ pairs $(X_i,Y_i)$ on finite alphabets? Give a definition of each, show that strong implies weak (up to a change of $\epsilon$), and give an example showing that weak does not imply strong.}\label{ch04:cp-q820}
+\textbf{Weak typicality} constrains only sample entropies: $|-\frac1n\log p(x^n,y^n)-H(X,Y)|\le\epsilon$ together with the same conditions on $x^n$ and $y^n$. It sees a sequence only through the value of $\log p$.
+
+\textbf{Strong typicality} constrains the empirical joint distribution (type): $\big|N(a,b|x^n,y^n)/n-p(a,b)\big|\le\delta$ for all $(a,b)$, and no occurrence of any pair with $p(a,b)=0$. Summing over $b$ gives strong typicality of $x^n$, so the marginals are automatically typical; it also fixes empirical conditional distributions, which weak typicality does not.
+
+\textbf{Strong $\Rightarrow$ weak.} Writing $-\frac1n\log p(x^n,y^n)=\sum_{a,b}\frac{N(a,b)}n\log\frac1{p(a,b)}$, strong typicality gives $|\text{this}-H(X,Y)|\le\delta\sum_{a,b}\log\frac1{p(a,b)}$, which is $\le\epsilon$ if $\delta\le\epsilon/\sum\log\frac1{p(a,b)}$ (sum over the support).
+
+\textbf{Weak $\not\Rightarrow$ strong.} Take a single variable on $\{a,b,c\}$ with $p=(\frac12,\frac14,\frac14)$, so $H=1.5$ bit. A sequence made of $n/2$ letters $a$ and $n/2$ letters $b$ (no $c$) has $-\frac1n\log p=\frac12(1)+\frac12(2)=1.5$ exactly, hence is weakly typical, but its type $(\frac12,\frac12,0)$ is far from $p$. (The same trick works for pairs.)
+
+\textbf{Which to use.} Weak typicality is simple and extends to general alphabets via information densities, so it suffices for point-to-point proofs (channel coding, rate--distortion with bounded distortion). Strong typicality is preferred when empirical conditional frequencies matter: conditional typicality lemmas, Markov lemmas and network problems with side information.
+\end{qa}
+
+\begin{qa}[notebook Q823]{Can joint typicality decoding be used in practical coding schemes? Using a binary symmetric channel with crossover probability $0.11$ and block length $n=100$, show the finite-block-length difficulties: the choice of the typicality width $\epsilon$, the false-negative and false-positive probabilities, and the cost of the search over codewords. What do practical codes do instead?}\label{ch04:cp-q823}
+\textbf{Setting.} Channel capacity $1-h_b(0.11)=0.500$ bit per use. Take rate $R=0.4$, i.e.\ $M=2^{40}\approx1.1\times10^{12}$ codewords, uniform inputs. The decoder accepts $m$ if $(x^n(m),y^n)$ is jointly typical, meaning (the marginals being uniform and exact) that $|\frac kn\log\frac1{0.11}+(1-\frac kn)\log\frac1{0.89}-h_b(0.11)|\le\epsilon$, with $k$ the number of disagreements.
+
+\textbf{Error analysis} (computed exactly from binomial sums). False negative: the true codeword fails, probability $\Pr(\mathrm{Bin}(100,0.11)\notin\text{window})$. False positive: a given wrong codeword passes, probability $2^{-n}\sum_{k\in\text{window}}\binom nk$, to be multiplied by $M$.
+\begin{center}\small\begin{tabular}{ccc}
+$\epsilon$ & false negative & $M\times$ false positive\\\hline
+$0.02$ & $0.87$ & $1.2\times10^{-4}$\\
+$0.05$ & $0.63$ & $1.0\times10^{-3}$\\
+$0.10$ & $0.26$ & $0.046$
+\end{tabular}\end{center}
+The asymptotic bound $2^{-n(I-\epsilon)}$ is respected but loose by about one order of magnitude. So at $n=100$ the error is dominated by false negatives; widening $\epsilon$ reduces them but raises false positives, and even $\epsilon=0.1$ leaves a total error of about $0.3$, far from reliable although $R=0.4$ is $20\%$ below capacity. Finite-length effects are of order $\sqrt{V/n}$ in rate (the channel dispersion), so $n$ must be of the order of $10^3$--$10^4$ for small error.
+
+\textbf{Search cost.} Testing all $2^{nR}=2^{40}$ codewords is infeasible, and storing a random codebook of $2^{40}\times100$ bits too.
+
+\textbf{What is done in practice.} Structured codes (linear codes, LDPC, polar, convolutional/turbo) with algorithms that exploit the structure: syndrome and belief-propagation decoding, successive cancellation, Viterbi on a trellis, with linear-time or polynomial complexity; lossy compression uses quantisation algorithms instead of a covering search. Joint typicality remains a tool for proofs and for exponents, not a decoder.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook Q807]{How does the asymptotic equipartition property justify that arithmetic coding is asymptotically optimal? Quantify the code length for an i.i.d.\ source and give numbers for a Bernoulli source with $\Pr(1)=0.1$.}\label{ch21:cp-q807}
+\textbf{Code length.} Arithmetic coding maps the sequence $x^n$ to a subinterval of $[0,1)$ of width $p(x^n)$ (the product of the symbol probabilities, updated one symbol at a time) and transmits a binary fraction inside it. A number with $\lceil-\log p(x^n)\rceil+1$ bits can always be found whose whole dyadic cell lies in the interval, so, with a finite-precision implementation losing at most a constant $c$,
+\[\ell(x^n)\le-\log p(x^n)+2+c.\]
+
+\textbf{Expected length.} Averaging, $\E\ell(X^n)\le H(X^n)+2+c$, which equals $nH(X)+2+c$ for an i.i.d.\ source. Per symbol, $\frac1n\E\ell\le H(X)+\frac{2+c}n$. The converse for prefix codes, $\E\ell\ge H(X^n)$, shows the rate cannot be lower: the redundancy is $O(1/n)$ per symbol.
+
+\textbf{Role of the AEP.} $-\frac1n\log p(X^n)\to H(X)$ in probability, so $\ell(X^n)/n\to H(X)$ in probability as well: almost every long sequence receives a codeword of about $nH$ bits, exactly the typical-set length, but arithmetic coding never builds the set; it assigns each sequence its ideal length $-\log p(x^n)$ implicitly. This gives the AEP a constructive, memory-light form.
+
+\textbf{Numbers} ($H=0.469$ bit, length $\lceil-\log p\rceil+1$, averaged exactly over the binomial law): $0.607$ bit per symbol at $n=10$, $0.484$ at $n=100$, $0.4705$ at $n=1000$, against the bound $H+2/n=0.669,\,0.489,\,0.471$. Symbol-by-symbol Huffman coding stays at $1$ bit.
+
+What to remember: the loss is a constant number of bits per \emph{block}, not per symbol; practical coders therefore run one arithmetic code over the whole file, with adaptive probabilities for unknown sources.
+\end{qa}
+
+\begin{qa}[notebook Q808]{Discuss practical compressors such as LZ77, Brotli and Zstandard in the light of AEP theory: what rate do they aim for, what do they have in common with typical-set or entropy coding, and why do they miss the entropy at finite length? Include a small experiment on an i.i.d.\ source.}\label{ch21:cp-q808}
+\textbf{Theoretical target.} For a stationary ergodic source with entropy rate $\bar h$, the AEP/SMB theorem says that about $n\bar h$ bits suffice for a block of $n$ symbols. No compressor can do better on average, so $\bar h$ is the benchmark.
+
+\textbf{LZ77.} It replaces a repeated substring by a pointer (distance, length) into a sliding window of earlier text. Lempel--Ziv type algorithms are universal: without knowing the source law, their rate tends to $\bar h$ on any stationary ergodic source. The reason is an AEP-like one: long repeated substrings occur with frequency about $2^{-n\bar h}$ for $n$ symbols, so the pointer cost per character matches the entropy.
+
+\textbf{Brotli and Zstandard.} As far as I am certain: both combine an LZ77-style match finder with an entropy-coding stage (Huffman coding in Brotli, with context modelling and a built-in static dictionary; finite-state-entropy coding of the match tokens and Huffman coding of literals in Zstandard) and engineering heuristics for speed. They never form a typical set. The entropy-coding stage assigns short codewords to frequent symbols, i.e.\ approximates the ideal $-\log p$ length, which is the arithmetic-coding idea in a faster form.
+
+\textbf{Why they fall short at finite length.} Finite-window and finite-memory limits, headers and table descriptions, integer code lengths, latency and speed trade-offs, non-stationary real data, and a slow $O(\log\log n/\log n)$-type convergence of LZ for universal coding.
+
+\textbf{Experiment} (computed here with the Python standard library). Draw $n$ i.i.d. bytes from $p=(0.7,0.2,0.05,0.05)$, entropy $1.257$ bit per symbol, and compress. Rate in bits per symbol:
+\begin{center}\small\begin{tabular}{rccc}
+$n$ & zlib (LZ77+Huffman) & bzip2 & LZMA\\\hline
+$10^3$ & $2.01$ & $2.10$ & $2.72$\\
+$10^4$ & $1.72$ & $1.71$ & $1.72$\\
+$10^5$ & $1.63$ & $1.65$ & $1.52$\\
+$10^6$ & $1.59$ & $1.63$ & $1.45$
+\end{tabular}\end{center}
+Even at $10^6$ symbols all are $15$--$30\%$ above $1.257$: general-purpose tools carry no model of the i.i.d.\ source (a dedicated arithmetic coder with the true $p$ would be within $0.001$ bit), and they improve only slowly with $n$. What to remember: practical compressors approximate entropy-rate coding under resource and generality constraints; they do not implement typical-set coding.
+\end{qa}

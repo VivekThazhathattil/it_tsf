@@ -1,0 +1,9 @@
+# a_ch41_3 log (ch41, qa blocks 93-138: Q503 ... Q443)
+Substantive errors (recomputed in numpy):
+- Q510: Crank--Nicolson and backward Euler error tables were wrong (CN 2.73e-3.. vs recomputed 2.99e-2,6.88e-3,1.69e-3,4.20e-4, p=2.12,2.03,2.01; BE 1.33e-1..2.16e-2, p=0.80,0.88,0.94). FIXED.
+- Q422/Q424: Jacobi/GS/SOR/CG iteration counts for N=31,63 not reproducible; replaced by reproducible fixed-seed values (J 573,2172,8346; GS 256,1043,4314; SOR 37,79,169; CG 38,82,164); Q423 CG 163->164. FIXED.
+- Q437: LF square-wave max 0.992 -> 1.000 (recomputed); Gaussian/square-wave definitions added. FIXED.
+- Q521: claim that G(theta) is normal/FTCS "unstable for every ratio" made precise (fixed ratio; Dt=O(Dx^2) tolerated); normality remark corrected, LF/LW system symbol clarified. FIXED.
+Other:
+93 Q503 OK; 94 Q504 GLOSS+1 (uniform boundedness); 95 Q506 OK (numbers verified); 96 Q508 OK; 97 Q510 FIXED; 98 Q511 OK; 99 Q512 OK; 100 Q513 CLARIFIED (r defined); 101 Q514 CLARIFIED (r defined); 102 Q515 OK; 103 Q516 OK; 104 Q517 OK (numbers verified); 105 Q518 OK; 106 Q519 OK (verified); 107 Q520 OK; 108 Q521 FIXED; 109 Q522 OK; 110 Q523 OK (norms verified 10.08/38.7/0.03); 111 Q524 OK; 112 Q525 OK; 113 Q551 OK; 114 Q552 OK; 115 Q553 OK; 116 Q554 OK; 117 Q555 GLOSS+1 (pseudospectra); 118 Q556 GLOSS+1 (A(alpha)); BDF3 1.046 verified; 119 Q557 OK; 120 Q558 OK (TR-BDF2 -0.0048 verified); 121 Q422 FIXED; 122 Q423 FIXED (164); 123 Q424 FIXED; 124 Q425 OK; 125 Q426 CLARIFIED (exact lap f used; numbers verified); 126 Q427 OK; 127 Q428 OK; 128 Q430 OK (verified); 129 Q432 OK; 130 Q433 OK (table verified); 131 Q435 OK (verified); 132 Q436 CLARIFIED (initial shock position); 133 Q437 FIXED; 134 Q439 OK (coefficients verified); 135 Q440 OK (tests verified); 136 Q441 OK; 137 Q442 OK (minmod numbers verified; Gaussian width not recorded, 0.0056 vs 0.0050 recomputed at sigma=0.06); 138 Q443 OK (verified).
+No figures added.

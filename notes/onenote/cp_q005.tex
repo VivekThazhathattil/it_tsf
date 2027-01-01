@@ -1,0 +1,182 @@
+%%CH 39
+\begin{qa}[notebook Q49]{A first-order equation $dy/dx=f(y/x)$ is called homogeneous (its right-hand side depends only on the ratio $y/x$). The standard substitution is $v=y/x$. Can the inverse ratio $v=x/y$ be used instead, does it give the same solution, and when is it preferable?}\label{ch39:cp-q49}
+\textbf{Why both work.} The equation is unchanged by the scaling $(x,y)\mapsto(\lambda x,\lambda y)$, so only the direction of the point $(x,y)$ seen from the origin matters. The ratios $y/x$ and $x/y=(y/x)^{-1}$ both label that direction, so both reduce the equation to a separable one and give the same family of integral curves.
+
+\textbf{Standard route, $v=y/x$.} With $y=vx$, $dy/dx=v+x\,dv/dx$, so $x\,dv/dx=f(v)-v$, i.e.\ $\int dv/(f(v)-v)=\ln|x|+C$.
+
+\textbf{Inverse route, $u=x/y$.} Now $x=uy$. Differentiating with respect to $x$ gives $1=y\,du/dx+u\,dy/dx=y\,du/dx+u\,f(1/u)$, and with $y=x/u$ this becomes
+\[ x\frac{du}{dx}=u-u^2f\!\Big(\frac1u\Big), \]
+again separable. Since $u=1/v$, the two results are the same relation written with different variables.
+
+\textbf{When $x/y$ is better.} If the equation is more natural with $x$ as the dependent variable, treat $x(y)$ and use $u=x/y$ with $dx/dy=u+y\,du/dy$. Example: $dy/dx=y/(x+y)$. With $v=y/x$ one gets $x\,v'=-v^2/(1+v)$, whose solution is $\ln y-x/y=C$. With $u=x/y$, $dx/dy=(x+y)/y=u+1$, so $y\,du/dy=1$ and $u=\ln y+C$, i.e.\ $x/y=\ln y+C$, the same curves in one line (checked numerically).
+
+\textbf{Singular regions.} $v=y/x$ breaks down on $x=0$, $u=x/y$ on $y=0$; choose the variable regular where the solution lives. Dividing by $f(v)-v$ also hides the constant solutions $y=v^*x$ with $f(v^*)=v^*$ (straight lines through the origin), which the other substitution hides as well.
+
+\textbf{What to remember.} Both substitutions give the same integral curves; pick the one that avoids reciprocals and singularities.
+\end{qa}
+
+\begin{qa}[notebook Q50]{For the initial value problem $dy/dx=f(x,y)$, $y(x_0)=y_0$, state the Picard--Lindel\"of theorem precisely: the hypotheses on a rectangle around $(x_0,y_0)$, the conclusion, and the size of the interval on which the solution is guaranteed. What does each hypothesis buy you?}\label{ch39:cp-q50}
+\textbf{Setting.} Take the closed rectangle $R=\{(x,y):|x-x_0|\le a,\ |y-y_0|\le b\}$ and suppose
+
+(i) $f$ is continuous on $R$, so it is bounded there; let $M=\max_R|f|$;
+
+(ii) $f$ is Lipschitz in $y$ on $R$: there is $L$ with $|f(x,y_1)-f(x,y_2)|\le L|y_1-y_2|$ for all $(x,y_1),(x,y_2)\in R$.
+
+\textbf{Conclusion.} The problem has exactly one solution $y(x)$, defined and continuously differentiable on the interval $|x-x_0|\le h$ with
+\[ h=\min\Big(a,\frac bM\Big). \]
+The guarantee is local, and $h$ is determined by the geometry of $R$ and the largest slope $M$, not by $L$.
+
+\textbf{Why $h=\min(a,b/M)$.} Since $|y'|\le M$, the graph moves vertically by at most $M|x-x_0|$ and cannot leave the rectangle through its top or bottom before $|x-x_0|=b/M$; $a$ stops the interval at the sides.
+
+\textbf{What each hypothesis buys.}
+\begin{itemize}
+\item Continuity gives \emph{existence} (Peano's theorem) and makes the integral form $y(x)=y_0+\int_{x_0}^xf(s,y(s))\,ds$ meaningful, with $y$ of class $C^1$.
+\item The Lipschitz condition gives \emph{uniqueness}, and continuous dependence on $y_0$: two solutions satisfy $|y_1-y_2|\le|y_1(x_0)-y_2(x_0)|\,\ee^{L|x-x_0|}$ (Gronwall). Without it integral curves may branch, as for $y'=y^{1/3}$.
+\item Boundedness of $f$ on the compact rectangle supplies $M$ and hence the size of $h$.
+\end{itemize}
+A convenient sufficient test is that $\partial f/\partial y$ exists and is continuous on $R$: then $L=\max_R|\partial f/\partial y|$.
+
+\textbf{Example of how small $h$ can be.} For $y'=y^2$, $y(0)=1$: on $|y-1|\le b$, $M=(1+b)^2$ and $h=\min(a,b/(1+b)^2)\le\tfrac14$ (the maximum $\tfrac14$ is at $b=1$, computed numerically), while the true solution $1/(1-x)$ exists up to $x=1$. The theorem is a safe but conservative guarantee.
+
+\textbf{What to remember.} Continuity gives existence, Lipschitz gives uniqueness, and the guaranteed interval $h=\min(a,b/M)$ is local.
+\end{qa}
+
+\begin{qa}[notebook Q51]{Outline the Picard iteration scheme for $y'=f(x,y)$, $y(x_0)=y_0$ with $f$ continuous and Lipschitz in $y$ (constant $L$). Why does it converge, and what role does the Banach fixed-point theorem play in the proof?}\label{ch39:cp-q51}
+\textbf{Integral form and operator.} Integrating the equation from $x_0$ gives the equivalent problem $y(x)=y_0+\int_{x_0}^xf(s,y(s))\,ds$. Define the map $(Ty)(x)=y_0+\int_{x_0}^xf(s,y(s))\,ds$ acting on continuous functions. A solution of the initial value problem is exactly a \emph{fixed point} $Ty=y$.
+
+\textbf{Iteration.} Start from the constant function $u_0(x)=y_0$ and set $u_{n+1}=Tu_n$, i.e.\ $u_{n+1}(x)=y_0+\int_{x_0}^xf(s,u_n(s))\,ds$. Each iterate corrects the slope field using the previous trajectory.
+
+\textbf{Why it converges.} Work on $X=C([x_0-h,x_0+h])$ with the sup norm $\|y\|_\infty=\max|y(x)|$; this space is complete (a uniform limit of continuous functions is continuous). Restrict to functions with $|y-y_0|\le b$; with $h\le b/M$ the map $T$ sends this set into itself, because $|Ty-y_0|\le M|x-x_0|\le Mh\le b$. By the Lipschitz condition,
+\[ |(Ty_1-Ty_2)(x)|\le\Big|\int_{x_0}^xL|y_1-y_2|\,ds\Big|\le Lh\,\|y_1-y_2\|_\infty. \]
+If $Lh<1$, $T$ is a \emph{contraction}.
+
+\textbf{Banach's theorem.} Every contraction of a complete metric space has exactly one fixed point, and iterating from any starting point converges to it, with $\|u_{n+1}-u_n\|_\infty\le(Lh)^n\|u_1-u_0\|_\infty$ (geometric convergence). Hence $u_n\to y$ uniformly, $y$ is the unique solution on that interval, and it is continuously differentiable because the integrand is continuous.
+
+\textbf{Removing the condition $Lh<1$.} Iterating the Lipschitz estimate gives the sharper bound $|u_{n+1}(x)-u_n(x)|\le M L^n|x-x_0|^{n+1}/(n+1)!$, which is summable for any $h$ (factorials beat $(Lh)^n$). So the iteration converges on the whole interval $h=\min(a,b/M)$, and uniqueness there follows from Gronwall's inequality, or by gluing short intervals.
+
+\textbf{What to remember.} Solutions are fixed points of $T$; Lipschitz makes $T$ (or a power of it) a contraction and Banach turns that into existence, uniqueness and convergence.
+\end{qa}
+
+\begin{qa}[notebook Q53]{Give an example of an initial value problem $y'=f(x,y)$, $y(x_0)=y_0$ for which no solution exists at all. Which hypothesis of the Picard--Lindel\"of theorem fails, what weaker theorem applies instead, and what does it say?}\label{ch39:cp-q53}
+\textbf{Example.} $dy/dx=1/x$ with $y(0)=0$. Here $f(x,y)=1/x$ is not even defined at $x=0$, so it is not continuous on any rectangle around the initial point $(0,0)$: the continuity hypothesis fails (the Lipschitz condition in $y$ holds trivially, since $f$ does not depend on $y$).
+
+\textbf{No solution exists.} A solution would have to be differentiable at $x=0$ with $y'(0)=1/0$, which is meaningless. More concretely, for $x\ne0$ the equation integrates to $y=\ln|x|+C_\pm$ on each side, and $\ln|x|\to-\infty$ as $x\to0$, so no choice of constants gives a function that is finite at $0$, let alone equal to $0$ and differentiable there. The only way to get a solution is to start at a point with $x_0\ne0$.
+
+\textbf{Peano's theorem.} If $f$ is merely continuous on a rectangle around $(x_0,y_0)$, then at least one solution exists on $|x-x_0|\le h=\min(a,b/M)$; uniqueness is not guaranteed (compare $y'=y^{1/3}$, which has infinitely many). So Picard--Lindel\"of = Peano + Lipschitz, and the three situations are:
+\begin{itemize}
+\item $f$ continuous and Lipschitz in $y$: exactly one solution;
+\item $f$ continuous only: at least one solution (non-uniqueness possible);
+\item $f$ discontinuous or singular at the initial point: no guarantee, and existence can fail, as here.
+\end{itemize}
+Peano does not apply to $y'=1/x$ because $1/x$ is not continuous at $x=0$.
+
+\textbf{Geometric picture.} The slope field is vertical (infinite slope) along the line $x=0$, so there is no finite tangent direction for an integral curve to leave the point $(0,0)$.
+
+\textbf{What to remember.} Failure of existence comes from a discontinuous or singular right-hand side at the starting point; failure of uniqueness comes from lack of the Lipschitz condition.
+\end{qa}
+
+\begin{qa}[notebook Q54]{A function $f$ is Lipschitz continuous on a set $D$ if $|f(x)-f(y)|\le L|x-y|$ for some constant $L$ and all $x,y\in D$. How does this differ from continuity and from differentiability? Give an example of a function that is Lipschitz but not differentiable, and examples that are differentiable but not Lipschitz.}\label{ch39:cp-q54}
+\textbf{Definition and hierarchy.} Lipschitz continuity says the difference quotient is bounded by one constant $L$ over the whole set: the graph can never be steeper than slope $L$. For functions on an interval,
+\[ C^1\ \text{on a compact set}\ \Rightarrow\ \text{Lipschitz}\ \Rightarrow\ \text{uniformly continuous}\ \Rightarrow\ \text{continuous}, \]
+and none of the arrows reverses. Continuity only says nearby points have nearby values (the closeness may depend on the point). Differentiability is a local linearisation statement; it does not bound slopes uniformly. By the mean value theorem, if $|f'|\le L$ on an interval then $f$ is Lipschitz with constant $L$, and conversely a Lipschitz function has $|f'|\le L$ wherever it is differentiable (a Lipschitz function is differentiable almost everywhere).
+
+\textbf{(a) Lipschitz, not differentiable.} $f(x)=|x|$: by the reverse triangle inequality $\big||x|-|y|\big|\le|x-y|$, so $L=1$. But the one-sided derivatives at $0$ are $-1$ and $+1$, so $f$ has a corner and is not differentiable there.
+
+\textbf{(b) Differentiable, not Lipschitz.}
+\begin{itemize}
+\item $f(x)=x^2$ on all of $\mathbb R$: $|x^2-y^2|=|x-y||x+y|$ and $|x+y|$ is unbounded, so no global $L$ exists ($f'=2x$ is unbounded). It is Lipschitz on every bounded interval, i.e.\ locally Lipschitz; the same holds for $x^{3/2}$ on $[0,\infty)$.
+\item For a function that fails to be Lipschitz even near a point, take $f(x)=x^2\sin(1/x^2)$ with $f(0)=0$: it is differentiable everywhere, but $f'(x)=2x\sin(1/x^2)-(2/x)\cos(1/x^2)$ is unbounded near $0$, so no Lipschitz constant exists on any interval containing $0$.
+\item $f(x)=x^{1/3}$ is continuous with infinite slope at $0$ ($f'=\tfrac13x^{-2/3}$): difference quotients $d^{1/3}/d=d^{-2/3}$ over $[0,d]$ are $4.6,\ 100,\ 10^4$ for $d=10^{-1},10^{-3},10^{-6}$, growing without bound. It is not differentiable at $0$ either, but this is the example that matters for ODEs, since $y'=y^{1/3}$ loses uniqueness.
+\end{itemize}
+
+\textbf{What to remember.} Lipschitz means a uniform slope bound: weaker than $C^1$ on a compact set (corners allowed) but stronger than mere continuity.
+\end{qa}
+
+\begin{qa}[notebook Q55]{The Picard--Lindel\"of theorem guarantees a unique solution of $y'=f(x,y)$, $y(x_0)=y_0$ only on a short interval $|x-x_0|\le h$. How can the solution be extended beyond this interval, what is the maximal interval of existence, and what can terminate it? Illustrate with $y'=y^2$, $y(0)=1$ and with $y'=1/(1-x)$, $y(0)=0$.}\label{ch39:cp-q55}
+\textbf{Continuation.} Suppose $f$ is continuous and locally Lipschitz in $y$ on an open set $D\subset\mathbb R^2$. If the solution has reached the point $(x_1,y(x_1))$ at the edge of the interval and this point lies in $D$, the theorem can be applied again with the new initial condition $y(x_1)=y_1$. By uniqueness the new local solution agrees with the old one where they overlap, so they patch into a single solution on a longer interval. Repeating this gives the union of all such intervals, the \emph{maximal interval of existence} $(\alpha,\beta)\ni x_0$: the solution cannot be extended further.
+
+\textbf{What can end it.} The continuation theorem says that, as $x\to\beta^-$ (or $x\to\alpha^+$), a maximal solution either has $\beta=+\infty$ or leaves every compact subset of $D$. Practically, one of the following happens:
+\begin{enumerate}
+\item the solution blows up, $|y(x)|\to\infty$ at finite $x$;
+\item the point $(x,y(x))$ approaches a place where $f$ is singular or undefined (the boundary of $D$);
+\item the solution leaves the domain on which the equation is regular.
+\end{enumerate}
+
+\textbf{Example 1, blow-up.} $y'=y^2$, $y(0)=1$: separation gives $-1/y=x-1$, so $y=1/(1-x)$. The equation is smooth everywhere, but $y\to+\infty$ as $x\to1^-$, so the maximal interval is $(-\infty,1)$: the right-hand side grows faster than linearly, so the growth rate feeds on itself.
+
+\textbf{Example 2, singular right-hand side.} $y'=1/(1-x)$, $y(0)=0$: integration gives $y=-\ln(1-x)$, again with maximal interval $(-\infty,1)$ ($y\to\infty$ there too, but now because $f$ itself is singular at $x=1$, not because of self-amplification).
+
+\textbf{What to remember.} The theorem is local; patching local solutions gives the maximal interval, which ends only by blow-up or by running into a singularity of the equation.
+\end{qa}
+
+\begin{qa}[notebook Q56]{Apply Picard iteration to the initial value problem $y'=y$, $y(0)=1$, starting from the constant function $1$. Compute the successive iterates, prove their form by induction, show that they converge to $\ee^x$, and identify the series that appears.}\label{ch39:cp-q56}
+\textbf{Integral form.} The problem is equivalent to $y(x)=1+\int_0^xy(s)\,ds$, so the Picard iteration is $u_{n+1}(x)=1+\int_0^xu_n(s)\,ds$, starting from $u_0(x)=1$.
+
+\textbf{First iterates.}
+\[ u_1=1+\int_0^x1\,ds=1+x,\qquad u_2=1+\int_0^x(1+s)\,ds=1+x+\frac{x^2}{2!},\qquad u_3=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}. \]
+(Checked with polynomial arithmetic: the coefficients are $1,1,\tfrac12,\tfrac16,\tfrac1{24},\tfrac1{120}$.)
+
+\textbf{Induction.} Claim $u_n(x)=\sum_{k=0}^n x^k/k!$. It holds for $n=0$. If it holds for $n$, then
+\[ u_{n+1}(x)=1+\int_0^x\sum_{k=0}^n\frac{s^k}{k!}\,ds=1+\sum_{k=0}^n\frac{x^{k+1}}{(k+1)!}=\sum_{j=0}^{n+1}\frac{x^j}{j!}. \]
+Each iteration adds exactly one more term: integrating the previous iterate raises the degree by one.
+
+\textbf{Convergence.} The iterates are the Taylor partial sums of the exponential. The series $\sum x^k/k!$ converges absolutely for every $x$ and uniformly on every bounded interval $|x|\le R$ (Weierstrass test with the convergent series $\sum R^k/k!$), and the remainder satisfies $|\ee^x-u_n(x)|\le\ee^{|x|}|x|^{n+1}/(n+1)!$. Here the factorials give convergence on the whole line, with no smallness condition on the interval.
+
+\textbf{Limit.} $u=\lim u_n=\sum_{k\ge0}x^k/k!$ can be differentiated term by term (uniform convergence), $u'=u$, $u(0)=1$, so $u=\ee^x$ by uniqueness.
+
+\textbf{What to remember.} Picard iteration for $y'=y$ regenerates the exponential series term by term: growth feeding on itself, one order at a time.
+\end{qa}
+
+\begin{qa}[notebook Q57]{How does the Picard--Lindel\"of theorem extend to a system $\bm y'=\bm F(x,\bm y)$, $\bm y(x_0)=\bm y_0$, with $\bm y(x)\in\mathbb R^n$? State the theorem and explain what the Lipschitz condition becomes.}\label{ch39:cp-q57}
+\textbf{Setting.} Let $\bm y=(y_1,\dots,y_n)^{T}$, $\bm F=(F_1,\dots,F_n)^{T}$ and take the rectangle (a cylinder in $\mathbb R\times\mathbb R^n$) $R=\{(x,\bm y):|x-x_0|\le a,\ \|\bm y-\bm y_0\|\le b\}$, with $\|\cdot\|$ any norm (all norms on $\mathbb R^n$ are equivalent, so the choice only changes constants).
+
+\textbf{Hypotheses.}
+\begin{enumerate}
+\item $\bm F$ is continuous on $R$; set $M=\max_R\|\bm F\|$.
+\item $\bm F$ is Lipschitz in $\bm y$: there is $L$ with $\|\bm F(x,\bm y_1)-\bm F(x,\bm y_2)\|\le L\|\bm y_1-\bm y_2\|$ for all $(x,\bm y_1),(x,\bm y_2)\in R$.
+\end{enumerate}
+
+\textbf{Conclusion.} There is exactly one solution $\bm y(x)$ on $|x-x_0|\le h$, $h=\min(a,b/M)$.
+
+\textbf{Proof idea, unchanged.} Write $\bm y(x)=\bm y_0+\int_{x_0}^x\bm F(s,\bm y(s))\,ds$ and define $(T\bm y)(x)$ as the right-hand side. $T$ acts on the complete space $C([x_0-h,x_0+h],\mathbb R^n)$ with norm $\max_x\|\bm y(x)\|$; the same estimates (with norms replacing absolute values) show $T$ is a contraction on a short interval, and Banach's fixed-point theorem gives existence and uniqueness.
+
+\textbf{The Lipschitz condition in practice.} If $\bm F$ is $C^1$ in $\bm y$, with Jacobian $D_{\bm y}\bm F=[\partial F_i/\partial y_j]$, then on the convex set $R$ the multivariable mean value inequality gives
+\[ \|\bm F(x,\bm y_1)-\bm F(x,\bm y_2)\|\le\max_R\|D_{\bm y}\bm F\|\,\|\bm y_1-\bm y_2\|, \]
+so $L=\max_R\|D_{\bm y}\bm F\|$ (an operator norm). A bounded Jacobian plays the role of a bounded $\partial f/\partial y$. The Jacobian is also the matrix whose size controls how fast neighbouring trajectories separate.
+
+\textbf{Why it matters.} Any higher-order equation, for instance $y''=g(x,y,y')$ with $\bm y=(y,y')$, is a first-order system, so the theorem applies to them as well; the same applies to time-dependent PDE discretisations, nonlinear oscillators and reduced-order turbulence models.
+
+\textbf{What to remember.} Replace $|\cdot|$ by a norm and $\partial f/\partial y$ by the Jacobian matrix; the statement and proof are otherwise identical.
+\end{qa}
+
+\begin{qa}[notebook Q58]{Does the Picard--Lindel\"of theorem apply to $y'=y^2$, $y(0)=1$? Verify the hypotheses, find the explicit solution, and explain how the theorem's local guarantee relates to the global behaviour of the solution.}\label{ch39:cp-q58}
+\textbf{Hypotheses.} $f(x,y)=y^2$ is continuous on $\mathbb R^2$ and $\partial f/\partial y=2y$ is continuous. On any rectangle $R=\{|x|\le a,\ |y-1|\le b\}$ we have $|2y|\le2(1+b)$, so $f$ is Lipschitz in $y$ there with $L=2(1+b)$ (not globally, since $2y$ is unbounded on $\mathbb R$). The theorem applies and gives a unique solution on $|x|\le h$, $h=\min(a,b/M)$ with $M=(1+b)^2$; optimising over $b$ gives $b=1$ and $h=\tfrac14$ (the maximum of $b/(1+b)^2$ was confirmed numerically).
+
+\textbf{Explicit solution.} The equation is separable: $y^{-2}\,dy=dx$, so $-1/y=x+C$. From $y(0)=1$, $C=-1$, hence
+\[ y(x)=\frac1{1-x}. \]
+It exists for $x<1$ (continued from $x=0$) and $y\to+\infty$ as $x\to1^-$. The maximal interval is $(-\infty,1)$.
+
+\textbf{No contradiction.} The theorem is local: it says nothing about the solution beyond $|x|\le\tfrac14$, and indeed $\tfrac14<1$. It does not promise global existence, because $L$ and $M$ grow with $b$, so the guaranteed interval cannot be enlarged by taking a bigger box. The cause of the blow-up is the superlinear growth of $f$: since $y'=y^2$, the larger $y$ is, the faster it grows, so it reaches infinity in finite $x$; it leaves every compact set of the phase space. Using the continuation theorem, this is exactly the alternative (blow-up) which can end a maximal solution.
+
+\textbf{What to remember.} Smooth is not enough for global existence; a locally Lipschitz right-hand side with superlinear growth produces finite-time blow-up.
+\end{qa}
+
+\begin{qa}[notebook Q60]{What is an autonomous ordinary differential equation $\dot y=f(y)$, how does it differ from a non-autonomous one $\dot y=f(t,y)$, and why does the absence of explicit time dependence make a geometric (phase-space) analysis possible?}\label{ch39:cp-q60}
+\textbf{Definitions.} An ODE is \emph{autonomous} if the independent variable $t$ does not appear explicitly in the right-hand side: $\dot{\bm y}=\bm f(\bm y)$ with $\bm y\in\mathbb R^n$. It is \emph{non-autonomous} if the law changes with time: $\dot{\bm y}=\bm f(t,\bm y)$. Fluid analogy: an autonomous system is a \emph{steady} velocity field, and a trajectory is a streamline; a non-autonomous one is an unsteady field, where pathlines and streamlines differ.
+
+\textbf{Time-translation invariance.} If $\bm y(t)$ solves $\dot{\bm y}=\bm f(\bm y)$, so does $\bm y(t+t_0)$: its derivative is $\dot{\bm y}(t+t_0)=\bm f(\bm y(t+t_0))$. So only the \emph{time elapsed} matters, and one picture in the phase space of $\bm y$ describes all solutions. For $\dot y=ty$ this fails: $y(t+t_0)$ solves $\dot y=(t+t_0)y$, a different equation.
+
+\textbf{Consequences.}
+\begin{itemize}
+\item The vector field $\bm f(\bm y)$ assigns one fixed tangent vector to each point of phase space; by uniqueness, trajectories never cross.
+\item Equilibria are the zeros of $\bm f$. In one dimension the sign of $f$ gives the direction of motion ($f>0$ increases $y$, $f<0$ decreases it), so the whole behaviour can be read from the phase line without solving.
+\item Linearising at an equilibrium $y^*$ with $\eta=y-y^*$ gives $\dot\eta=f'(y^*)\eta$: stable if $f'(y^*)<0$, unstable if $f'(y^*)>0$ (inconclusive if $f'(y^*)=0$).
+\item Phase portraits, separatrices and invariant sets can be drawn without knowing $t$.
+\end{itemize}
+
+\textbf{Non-autonomous case.} The same point $y$ can have different velocities at different times, so the state $y$ alone does not determine the motion; trajectories in $y$-space can cross (for $\dot y=t$ the solutions $y=t^2/2+C$ pass through $y=0$ with different velocities). The proper picture is the extended space $(t,y)$.
+
+\textbf{Autonomisation.} Adding time as a state variable, $\dot t=1$, $\dot{\bm y}=\bm f(t,\bm y)$, gives an autonomous system in dimension $n+1$, but it has no equilibria, since $\dot t=1\neq0$.
+
+\textbf{What to remember.} Autonomous means a steady vector field: only the state matters, so phase-space geometry (equilibria, signs of $f$, stability) describes the dynamics.
+\end{qa}

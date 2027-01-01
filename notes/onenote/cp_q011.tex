@@ -1,0 +1,185 @@
+%%CH 39
+\begin{qa}[notebook Q166]{A linear ordinary differential equation of order $n$ with constant coefficients, $a_ny^{(n)}+\dots+a_1y'+a_0y=f(t)$ for $t\ge0$, is given with initial values $y(0),y'(0),\dots,y^{(n-1)}(0)$ and an arbitrary forcing $f(t)$ (possibly discontinuous or impulsive). How is it solved with the Laplace transform $Y(s)=\int_0^\infty \ee^{-st}y(t)\,\dd t$, and what are the advantages over the classical methods of undetermined coefficients and variation of parameters?}\label{ch39:cp-q166}
+\textbf{Procedure.} (1) Transform every term. Integration by parts turns derivatives into multiplication by $s$ plus initial-value corrections:
+\[ \mathcal L\{y^{(k)}\}=s^kY-s^{k-1}y(0)-s^{k-2}y'(0)-\dots-y^{(k-1)}(0). \]
+(2) Collect terms. With the characteristic polynomial $P(s)=a_ns^n+\dots+a_1s+a_0$ and $F=\mathcal L\{f\}$, the differential equation becomes the algebraic equation $P(s)Y(s)=F(s)+Q(s)$, where $Q(s)$ is a polynomial in $s$ built only from the initial values and the $a_k$. Hence
+\[ Y(s)=\frac{F(s)+Q(s)}{P(s)}. \]
+(3) Decompose $Y$ by partial fractions, the shifting theorems, convolution, or a table. (4) Invert, $y(t)=\mathcal L^{-1}\{Y\}$.
+\textbf{Example with a delayed forcing.} If $Y(s)=\ee^{-as}/\big((s+1)(s^2+4)\big)$ the factor $\ee^{-as}$ means a time delay: $y(t)=H(t-a)\,g(t-a)$ with $H$ the unit step and $g=\mathcal L^{-1}\{1/((s+1)(s^2+4))\}$. Partial fractions $\frac15\frac1{s+1}+\frac15\frac{1-s}{s^2+4}$ give $g(t)=\frac15\ee^{-t}-\frac15\cos2t+\frac1{10}\sin2t$ (checked numerically by transforming $g$ back at $s=1.7$).
+\textbf{Why it works.} The operator $\dd/\dd t$ is replaced by the number $s$, so $P(\dd/\dd t)y=f$ becomes $P(s)Y=F$. The zeros of $P$ are the poles of $Y$: a pole $s=\sigma+\ii\omega$ gives a mode $\ee^{\sigma t}\mathrm{e}^{\ii\omega t}$, so $\sigma<0$ means decay and $\omega$ is the oscillation frequency. The ratio $G(s)=Y/F$ with zero initial data is the transfer function; its inverse $h(t)$ is the impulse response and $y=h*f$.
+\textbf{Advantages.} (i) Initial conditions enter automatically; no constants to fit afterwards. (ii) Discontinuous, impulsive ($\delta(t-a)$) and delayed ($H(t-a)$) forcing are algebraically simple through the factor $\ee^{-as}$, whereas undetermined coefficients needs a guess matching $f$ and fails for general $f$. (iii) One procedure covers all forcings and links directly to Green's functions and transfer functions (circuits, vibrations, control, fluid transients). (iv) Variation of parameters needs repeated integrals; Laplace needs only algebra plus a table.
+\textbf{Remember.} It reduces calculus to algebra, but only for constant coefficients and initial-value problems.
+\end{qa}
+
+\begin{qa}[notebook Q167]{The Laplace transform solves many linear initial-value problems, but what are its limitations (existence, variable coefficients, nonlinear terms, boundary-value problems, difficult inversion), and when should one prefer Fourier transforms, variation of parameters, or series (Frobenius) solutions instead?}\label{ch39:cp-q167}
+\textbf{Limitations.}
+\begin{enumerate}
+\item \emph{Existence and domain.} $\mathcal L\{f\}=\int_0^\infty \ee^{-st}f\,\dd t$ needs $|f(t)|\le M\ee^{\alpha t}$ for large $t$, so $\ee^{t^2}$ has no transform. The method is built for $t\in[0,\infty)$ with data given at $t=0$.
+\item \emph{Variable coefficients.} Multiplication by $t$ becomes differentiation, $\mathcal L\{tf\}=-F'(s)$, so $t^2y''+ty'+y=0$ turns into a differential equation in $s$ and the replacement $\dd/\dd t\to s$ no longer gives pure algebra. (It helps only when the coefficients are low-degree polynomials in $t$, since the transformed equation is then of low order.)
+\item \emph{Nonlinear terms.} $\mathcal L\{y^2\}\neq Y(s)^2$; it is a convolution of $Y$ with itself in the transform variable, so $y''+y^2=0$ does not close algebraically.
+\item \emph{Boundary-value problems} on a finite interval $0<x<L$ with conditions at both ends are more naturally handled by eigenfunction (Fourier) expansions, because the transform encodes conditions at one end only.
+\item \emph{Inversion} can require contour integrals, branch cuts or numerical inversion when $Y(s)$ is not a rational function.
+\end{enumerate}
+\textbf{When to use something else.}
+\emph{Fourier transform:} problems on the whole line $x\in(-\infty,\infty)$ or with oscillatory/spectral structure, e.g. $u_t=\kappa u_{xx}$ gives $\hat u_t=-\kappa k^2\hat u$; translation invariance turns derivatives into multiplication by $\ii k$, which is why energy spectra $E(k)$ in turbulence are Fourier based.
+\emph{Variation of parameters:} $y''+p(x)y'+q(x)y=g(x)$ with variable coefficients when two homogeneous solutions $y_1,y_2$ are known; it gives $y_p$ directly by quadratures with no transform inversion.
+\emph{Series (Frobenius):} near singular points and for special functions, e.g. Bessel $x^2y''+xy'+(x^2-\nu^2)y=0$ and Legendre $(1-x^2)y''-2xy'+n(n+1)y=0$, where the local behaviour at the singularity is read from a power-series recursion.
+\emph{Eigenfunction expansions} $u=\sum a_n(t)\phi_n(x)$ with $L\phi_n=\lambda_n\phi_n$ suit PDEs on bounded domains.
+\textbf{Remember.} Laplace is best for linear, constant-coefficient, causal initial-value problems with rough forcing.
+\end{qa}
+
+\begin{qa}[notebook Q168]{Prove the differentiation theorem $\mathcal L\{f'\}=sF(s)-f(0)$ and the integration theorem $\mathcal L\{\int_0^tf(\tau)\,\dd\tau\}=F(s)/s$ for the Laplace transform $F(s)=\int_0^\infty \ee^{-st}f(t)\,\dd t$, and use them to solve $y'+ay=f(t)$ with $y(0)=y_0$ and the integro-differential equation $y'(t)=\int_0^ty(\tau)\,\dd\tau$ with $y(0)=1$.}\label{ch39:cp-q168}
+\textbf{Differentiation theorem.} Let $f$ be piecewise smooth and $|f|\le M\ee^{\alpha t}$, and take $\mathrm{Re}\,s>\alpha$. Integrate by parts with $u=\ee^{-st}$, $\dd v=f'\dd t$:
+\[ \int_0^\infty \ee^{-st}f'(t)\,\dd t=\Big[\ee^{-st}f(t)\Big]_0^\infty+s\int_0^\infty \ee^{-st}f(t)\,\dd t=-f(0)+sF(s), \]
+because $\ee^{-st}f(t)\to0$ as $t\to\infty$ for $\mathrm{Re}\,s>\alpha$. Repeating gives $\mathcal L\{f^{(n)}\}=s^nF-s^{n-1}f(0)-\dots-f^{(n-1)}(0)$.
+\textbf{Integration theorem.} Put $g(t)=\int_0^tf(\tau)\dd\tau$, so $g'=f$ and $g(0)=0$. The differentiation theorem gives $F(s)=\mathcal L\{g'\}=sG(s)-g(0)=sG(s)$, hence $G(s)=F(s)/s$. (Equivalently $g=H*f$ with $H=1$ and $\mathcal L\{1\}=1/s$.)
+\textbf{Application 1.} Transform $y'+ay=f$: $sY-y_0+aY=F$, so $Y=\frac{y_0}{s+a}+\frac{F(s)}{s+a}$. Inversion, with the convolution theorem for the second term, gives
+\[ y(t)=y_0\ee^{-at}+\int_0^t \ee^{-a(t-\tau)}f(\tau)\,\dd\tau, \]
+the decaying initial condition plus the accumulated causal response to the forcing.
+\textbf{Application 2.} Transform $y'=\int_0^ty$: the integration theorem makes the right side $Y/s$, so $sY-1=Y/s$, i.e. $(s^2-1)Y=s$ and $Y=s/(s^2-1)$. Hence $y=\cosh t$. (Check: $y'=\sinh t=\int_0^t\cosh\tau\,\dd\tau$ and $y(0)=1$.)
+\textbf{Remember.} $\dd/\dd t\mapsto s$ and $\int_0^t\mapsto1/s$; the $-f(0)$ is where the initial condition enters.
+\end{qa}
+
+\begin{qa}[notebook Q169]{How is a linear system of coupled first-order differential equations $\mathbf x'=A\mathbf x+\mathbf f(t)$, $\mathbf x(0)=\mathbf x_0$, with a constant $n\times n$ matrix $A$, solved by the Laplace transform? Illustrate with $x'=y$, $y'=-x$, $x(0)=1$, $y(0)=0$, and explain the role of the resolvent $(sI-A)^{-1}$.}\label{ch39:cp-q169}
+\textbf{Method.} Transform componentwise, $X(s)=\mathcal L\{\mathbf x\}$ and $\mathbf F(s)=\mathcal L\{\mathbf f\}$. Since $\mathcal L\{\mathbf x'\}=sX-\mathbf x_0$,
+\[ sX-\mathbf x_0=AX+\mathbf F\quad\Longrightarrow\quad (sI-A)X=\mathbf x_0+\mathbf F\quad\Longrightarrow\quad X(s)=(sI-A)^{-1}\big(\mathbf x_0+\mathbf F(s)\big). \]
+The coupled differential system has become an algebraic linear system, which one solves by elimination, Cramer's rule or matrix inversion, and then inverts each component. For two unknowns with $x'=ax+by+f_1$, $y'=cx+dy+f_2$ the transformed equations are $(s-a)X-bY=x_0+F_1$ and $-cX+(s-d)Y=y_0+F_2$.
+\textbf{Example.} $sX-1=Y$ and $sY=-X$. Substituting, $s(sX-1)=-X$, so $(s^2+1)X=s$: $X=\frac{s}{s^2+1}$, $Y=\frac{-1}{s^2+1}$, hence
+\[ x(t)=\cos t,\qquad y(t)=-\sin t \]
+(this is uniform rotation; indeed $x'=-\sin t=y$ and $y'=-\cos t=-x$).
+\textbf{Resolvent.} $(sI-A)^{-1}$ is the resolvent matrix. Its poles are the roots of $\det(sI-A)=0$, i.e. the eigenvalues of $A$, which fix the modes: negative real parts decay, complex eigenvalues oscillate (here $\pm\ii$), positive real parts grow. Comparing with the time-domain solution $\mathbf x=\ee^{At}\mathbf x_0+\int_0^t\ee^{A(t-\tau)}\mathbf f(\tau)\dd\tau$ shows $\mathcal L\{\ee^{At}\}=(sI-A)^{-1}$: the matrix exponential is the impulse response of the coupled system.
+\textbf{Remember.} Poles of the transformed solution are the eigenvalues of $A$; the equation $\det(sI-A)=0$ is the characteristic equation.
+\end{qa}
+
+\begin{qa}[notebook Q170]{Derive the Laplace transform of a periodic function $f(t+T)=f(t)$, $t\ge0$, with period $T>0$, in terms of one period, and apply it to the rectangular pulse train equal to $1$ for $0<t<a$ and $0$ for $a<t<T$ in each period.}\label{ch39:cp-q170}
+Assume $f$ is piecewise continuous on $[0,T]$ (hence bounded). Split the integral into periods,
+\[ F(s)=\sum_{n=0}^\infty\int_{nT}^{(n+1)T}\ee^{-st}f(t)\,\dd t. \]
+In the $n$th period substitute $t=\tau+nT$, $0\le\tau\le T$. Periodicity gives $f(\tau+nT)=f(\tau)$ and $\ee^{-st}=\ee^{-s\tau}\ee^{-snT}$, so each term is $\ee^{-snT}\int_0^T\ee^{-s\tau}f(\tau)\,\dd\tau$; the integral over one period does not depend on $n$ and factors out:
+\[ F(s)=\Big(\int_0^T\ee^{-s\tau}f(\tau)\,\dd\tau\Big)\sum_{n=0}^\infty \ee^{-snT}. \]
+For $\mathrm{Re}\,s>0$ the series is geometric, $\sum_n(\ee^{-sT})^n=1/(1-\ee^{-sT})$. Therefore
+\[ \boxed{\;F(s)=\frac{\int_0^T\ee^{-st}f(t)\,\dd t}{1-\ee^{-sT}},\qquad \mathrm{Re}\,s>0.\;} \]
+The numerator is the transform of one cycle; the factor $1/(1-\ee^{-sT})$ accounts for the infinitely many repeated, exponentially discounted copies (the $n$th cycle is delayed by $nT$, i.e. multiplied by $\ee^{-nsT}$).
+\textbf{Pulse train.} $\int_0^T\ee^{-st}f\,\dd t=\int_0^a\ee^{-st}\dd t=(1-\ee^{-as})/s$, so
+\[ F(s)=\frac{1-\ee^{-as}}{s\,(1-\ee^{-sT})}. \]
+Numerical check with $a=1$, $T=3$, $s=1.7$: summing the first $60$ pulses gives $0.25801$ and the formula gives $0.25801$. Limiting case $a=T$ (constant $1$): $F=1/s$, as it should.
+\textbf{Remember.} One period over $(1-\ee^{-sT})$; it applies to square waves, sawtooth, rectified sine, and so on.
+\end{qa}
+
+\begin{qa}[notebook Q171]{What is a regular Sturm-Liouville problem, and how is a general linear second-order equation $a_2(x)y''+a_1(x)y'+a_0(x)y+\lambda r(x)y=0$ converted into the self-adjoint Sturm-Liouville form $-(py')'+qy=\lambda wy$? Derive the integrating factor.}\label{ch39:cp-q171}
+\textbf{Regular problem.} On a finite interval $a\le x\le b$ find the numbers $\lambda$ (eigenvalues) for which
+\[ -\big(p(x)y'\big)'+q(x)y=\lambda w(x)y,\qquad \alpha_1y(a)+\alpha_2y'(a)=0,\quad \beta_1y(b)+\beta_2y'(b)=0, \]
+has a nonzero solution (eigenfunction), where $p>0$, $w>0$ (the weight), and $p,p',q,w$ are continuous on $[a,b]$. With $L[y]=\frac1w\big[-(py')'+qy\big]$ the problem is $Ly=\lambda y$, and $L$ is self-adjoint for the inner product $\langle f,g\rangle_w=\int_a^bfgw\,\dd x$ (see the next questions), so eigenfunctions of distinct eigenvalues are orthogonal.
+\textbf{Conversion.} Divide by $a_2\neq0$: $y''+Py'+Qy+\lambda Ry=0$ with $P=a_1/a_2$, $Q=a_0/a_2$, $R=r/a_2$. Multiply by an unknown $\mu(x)>0$ and demand that the first two terms form a derivative, $\mu y''+\mu Py'=(\mu y')'=\mu y''+\mu'y'$. This requires $\mu'=\mu P$, i.e. $(\ln\mu)'=P$, so
+\[ \mu(x)=\exp\Big(\int^x P(s)\,\dd s\Big)=\exp\Big(\int^x\frac{a_1(s)}{a_2(s)}\,\dd s\Big). \]
+The equation becomes $(\mu y')'+\mu Qy+\lambda\mu Ry=0$, i.e. $-(\mu y')'-\mu Qy=\lambda\mu Ry$, which is the Sturm-Liouville form with
+\[ p=\mu,\qquad q=-\mu Q,\qquad w=\mu R. \]
+\textbf{Example.} Hermite's $y''-2xy'+2ny=0$ has $P=-2x$, $\mu=\ee^{-x^2}$, giving $-(\ee^{-x^2}y')'=2n\,\ee^{-x^2}y$.
+\textbf{Meaning.} The form $(py')'$ is a conservative flux form: $py'$ is a generalised flux, $q$ a potential term and $w$ the density with respect to which modes are orthogonal.
+\end{qa}
+
+\begin{qa}[notebook Q172]{For the Sturm-Liouville operator $Ly=\frac1{r(x)}\big[-(p\,y')'+qy\big]$ on $a<x<b$ with real $p>0$, $q$ and weight $r>0$, derive the Lagrange identity, and show that $L$ is self-adjoint for the weighted inner product $\langle f,g\rangle_r=\int_a^bf\,g\,r\,\dd x$ under separated homogeneous boundary conditions. What are the consequences?}\label{ch39:cp-q172}
+For smooth real $u,v$, the $q$ terms in $\langle Lu,v\rangle_r-\langle u,Lv\rangle_r$ cancel and
+\[ \langle Lu,v\rangle_r-\langle u,Lv\rangle_r=\int_a^b\big[v(pu')'-u(pv')'\big]\dd x. \]
+Since $v(pu')'-u(pv')'=\frac{\dd}{\dd x}\big[p(vu'-uv')\big]$ (the cross terms $pu'v'$ cancel), the integral is exact. This gives the \textbf{Lagrange identity}, in integrated and pointwise form:
+\[ \langle Lu,v\rangle_r-\langle u,Lv\rangle_r=\Big[p\,(vu'-uv')\Big]_a^b,\qquad r\big[(Lu)v-u(Lv)\big]=\frac{\dd}{\dd x}\big[p(vu'-uv')\big]. \]
+The right side is the \emph{boundary form} (bilinear concomitant). If $u,v$ both satisfy $\alpha_1y(a)+\alpha_2y'(a)=0$ and the analogous condition at $b$, then at $x=a$ the vector $(u(a),u'(a))$ and $(v(a),v'(a))$ are both orthogonal to $(\alpha_1,\alpha_2)\neq0$, hence parallel, so $vu'-uv'=0$ there; the same holds at $b$. The boundary form vanishes and
+\[ \langle Lu,v\rangle_r=\langle u,Lv\rangle_r, \]
+i.e. $L$ is self-adjoint.
+\textbf{Consequences.} (i) Eigenvalues are real: for $Ly=\lambda y$, $\lambda\langle y,y\rangle_r=\langle Ly,y\rangle_r$ with real quantities (for complex $y$ use $\int\bar yy\,r$ and conjugates) and $\langle y,y\rangle_r>0$. (ii) Eigenfunctions of distinct eigenvalues are orthogonal: $\lambda_n\langle y_n,y_m\rangle=\langle Ly_n,y_m\rangle=\langle y_n,Ly_m\rangle=\lambda_m\langle y_n,y_m\rangle$, so $(\lambda_n-\lambda_m)\int y_ny_mr=0$. (iii) The operator behaves like a symmetric matrix, so fields can be expanded in modes weighted by $r$.
+\textbf{Remember.} All non-self-adjointness sits in the boundary term.
+\end{qa}
+
+\begin{qa}[notebook Q173]{Why is the self-adjoint (Sturm-Liouville) form $Ly=\frac1r\big[-(py')'+qy\big]$ with $p,r>0$ significant, and why does self-adjointness guarantee that all eigenvalues of $Ly=\lambda y$ are real, both from the abstract argument and from a direct integration by parts?}\label{ch39:cp-q173}
+\textbf{Significance.} Self-adjointness, $\langle Lu,v\rangle_r=\langle u,Lv\rangle_r$ for $\langle f,g\rangle_r=\int_a^b\bar fg\,r\,\dd x$ and admissible $u,v$, makes $L$ the infinite-dimensional analogue of a real symmetric matrix: real eigenvalues, orthogonal eigenvectors, a complete set of modes. This is the structure behind generalised Fourier series and modal decompositions. The conservative flux form $-(py')'$ means that the operator itself neither creates nor destroys energy; with boundary conditions that remove boundary flux the system is closed.
+\textbf{Abstract proof of reality.} Let $Ly=\lambda y$, $y\neq0$. Then $\langle y,Ly\rangle_r=\lambda\langle y,y\rangle_r$ and $\langle Ly,y\rangle_r=\bar\lambda\langle y,y\rangle_r$. Self-adjointness makes the two left sides equal, so $(\lambda-\bar\lambda)\langle y,y\rangle_r=0$; since $\langle y,y\rangle_r=\int|y|^2r>0$, $\lambda=\bar\lambda$.
+\textbf{Direct proof.} Multiply $-(py')'+qy=\lambda ry$ by $\bar y$ and integrate; integrating the first term by parts,
+\[ \int_a^bp|y'|^2\dd x+\int_a^bq|y|^2\dd x-\Big[p\,y'\bar y\Big]_a^b=\lambda\int_a^br|y|^2\dd x. \]
+The boundary term vanishes for self-adjoint boundary conditions (Dirichlet, Neumann, Robin with real coefficients, periodic), so
+\[ \lambda=\frac{\int_a^b\big(p|y'|^2+q|y|^2\big)\dd x}{\int_a^br|y|^2\dd x}, \]
+every quantity on the right is real, hence $\lambda\in\mathbb R$. This formula also shows $\lambda\ge0$ when $q\ge0$.
+\textbf{Physical reading.} Real eigenvalues mean normal modes oscillate with real frequencies or decay at real rates: no spurious complex growth arises from the operator. The weight $r$ is the mass or energy density, and orthogonality with respect to $r$ means different modes carry independent energy.
+\end{qa}
+
+\begin{qa}[notebook Q174]{For the regular Sturm-Liouville problem $-(py')'+qy=\lambda ry$ on $a<x<b$ with separated homogeneous boundary conditions ($p>0$, $r>0$, $p,p',q,r$ continuous), state and prove the fundamental properties of its eigenvalues: they are real, they form an increasing sequence $\lambda_1<\lambda_2<\dots$ tending to $+\infty$, and there are infinitely many of them.}\label{ch39:cp-q174}
+Let $Ly=\frac1r[-(py')'+qy]$ and $\langle f,g\rangle_r=\int_a^b\bar fg\,r\,\dd x$; with the boundary conditions $L$ is self-adjoint.
+\textbf{1. Real.} Multiply by $\bar y$, integrate by parts and drop the vanishing boundary term: $\lambda=\int(p|y'|^2+q|y|^2)\big/\int r|y|^2$, a ratio of real numbers.
+\textbf{2. Simple and ordered.} For a second-order equation, the boundary condition at $x=a$ fixes the ratio $y(a):y'(a)$, so the solution is unique up to a constant; each eigenvalue has only one independent eigenfunction (it is \emph{simple}), and the eigenvalues can be ordered, $\lambda_1<\lambda_2<\dots$. The variational (Rayleigh) characterisation $\lambda_1=\min_{y\ne0}R[y]$, $R[y]=\int(p|y'|^2+q|y|^2)/\int r|y|^2$, and the min-max principle $\lambda_n=\min_{\dim S=n}\max_{y\in S}R[y]$ express the same ordering: each further orthogonality constraint can only raise the minimum.
+\textbf{3. $\lambda_n\to\infty$.} Suppose $\lambda_n\le M$ along an infinite orthonormal sequence $\int r y_n^2=1$. The identity of part 1 with $q$ bounded gives $\int p\,y_n'^2=\lambda_n-\int qy_n^2\le M+\|q\|_\infty/r_{\min}$, a uniform bound, so $\{y_n\}$ is bounded in $H^1(a,b)$. By Rellich compactness of $H^1\hookrightarrow L^2$ a subsequence converges in $L^2_r$, so it is Cauchy; but orthonormal functions satisfy $\|y_m-y_n\|^2=2$ for $m\neq n$, a contradiction. Hence the spectrum is unbounded above.
+\textbf{4. Infinitely many.} The inverse $(L-\mu I)^{-1}$ (given by a Green's function) is a compact self-adjoint operator on the infinite-dimensional space $L^2_r(a,b)$; by the spectral theorem for such operators it has an orthonormal basis of eigenfunctions with infinitely many eigenvalues, which are the eigenvalues of $L$ shifted. Equivalently, the oscillation theorem says $y_n$ has exactly $n-1$ interior zeros, and functions with any number of zeros exist.
+\textbf{Example.} $-y''=\lambda y$, $y(0)=y(\pi)=0$: $\lambda_n=n^2$, $y_n=\sin nx$ with $n-1$ interior zeros; a finite-difference computation with $400$ points gives $9.8696,\,39.478,\,88.822$ against $\pi^2,4\pi^2,9\pi^2=9.8696,\,39.478,\,88.826$.
+\textbf{Remember.} Finer spatial structure costs more gradient energy $\int p|y'|^2$, so higher modes have larger $\lambda$.
+\end{qa}
+
+\begin{qa}[notebook Q175]{Derive the Rayleigh quotient $R[y]=\int_a^b(p\,y'^2+q\,y^2)\dd x\big/\int_a^br\,y^2\dd x$ for the Sturm-Liouville eigenvalue problem $-(py')'+qy=\lambda ry$ with homogeneous self-adjoint boundary conditions, show how it characterises the eigenvalues, and prove that the smallest eigenvalue is positive when $q\ge0$ and the boundary conditions are Dirichlet, $y(a)=y(b)=0$ (or otherwise exclude constant modes).}\label{ch39:cp-q175}
+\textbf{Derivation.} Multiply the equation by $y$ (real) and integrate over $[a,b]$; integrating $-(py')'y$ by parts,
+\[ \int_a^b\big(p\,y'^2+q\,y^2\big)\dd x-\Big[p\,y'y\Big]_a^b=\lambda\int_a^br\,y^2\dd x. \]
+For self-adjoint boundary conditions with vanishing boundary term (Dirichlet, Neumann, periodic; Robin gives an extra boundary energy added to the numerator) this gives, for an eigenfunction, $\lambda=R[y]$.
+\textbf{Characterisation.} $R$ is stationary exactly at eigenfunctions (its first variation vanishes when the Euler-Lagrange equation $-(py')'+qy=R\,ry$ holds), and
+\[ \lambda_1=\min_{y\neq0}R[y],\qquad \lambda_n=\min_{\dim S=n}\ \max_{0\neq y\in S}R[y]. \]
+Interpretation: $R$ is (gradient plus potential energy)/(weighted mass); the lowest mode needs the least energy per unit weighted amplitude.
+\textbf{Positivity of $\lambda_1$.} Let $p_{\min}=\min p>0$, $r_{\max}=\max r$. For Dirichlet conditions the Poincare inequality $\int y^2\le C_P\int y'^2$ holds (with $C_P=(b-a)^2/\pi^2$). With $q\ge0$,
+\[ R[y]\ \ge\ \frac{p_{\min}\int y'^2}{r_{\max}\int y^2}\ \ge\ \frac{p_{\min}}{r_{\max}C_P}>0, \]
+hence $\lambda_1=\min R>0$. For $p=r=1$, $q=0$ on $(0,\pi)$ the bound is $1$ and the true value is $\lambda_1=1$.
+\textbf{Why the condition matters.} For Neumann conditions $y'(a)=y'(b)=0$ with $q\equiv0$ the constant $y=1$ is admissible and $R=0$, so $\lambda_1=0$. Self-adjointness gives reality, but positivity requires coercivity of the quadratic form.
+\end{qa}
+
+\begin{qa}[notebook Q176]{Prove that eigenfunctions $y_m$ and $y_n$ of the regular Sturm-Liouville problem $-(py')'+qy=\lambda ry$ on $a<x<b$ ($p>0$, $r>0$, real $p,q,r$, separated homogeneous boundary conditions) belonging to distinct eigenvalues $\lambda_m\neq\lambda_n$ are orthogonal with respect to the weight $r(x)$, that is $\int_a^by_my_nr\,\dd x=0$.}\label{ch39:cp-q176}
+Write the two eigenvalue equations
+\[ -(py_m')'+qy_m=\lambda_mry_m,\qquad -(py_n')'+qy_n=\lambda_nry_n. \]
+Multiply the first by $y_n$, the second by $y_m$, and subtract. The $q$ terms cancel:
+\[ -y_n(py_m')'+y_m(py_n')'=(\lambda_m-\lambda_n)\,r\,y_my_n. \]
+The left side is an exact derivative (the products $py_m'y_n'$ cancel):
+\[ y_m(py_n')'-y_n(py_m')'=\frac{\dd}{\dd x}\Big[p\,(y_my_n'-y_ny_m')\Big]. \]
+Integrate over $[a,b]$:
+\[ (\lambda_m-\lambda_n)\int_a^by_my_nr\,\dd x=\Big[p\,(y_my_n'-y_ny_m')\Big]_a^b. \]
+For a separated condition $\alpha_1y(a)+\alpha_2y'(a)=0$ with $(\alpha_1,\alpha_2)\neq(0,0)$, both eigenfunctions have $(y,y')$ at $a$ perpendicular to $(\alpha_1,\alpha_2)$, hence parallel, so $y_my_n'-y_ny_m'=0$ at $a$; likewise at $b$. The boundary term vanishes, giving $(\lambda_m-\lambda_n)\int y_my_nr=0$. As $\lambda_m\neq\lambda_n$,
+\[ \int_a^by_m(x)\,y_n(x)\,r(x)\,\dd x=0. \]
+For complex eigenfunctions the same steps (with eigenvalues real) give $\int\bar y_my_nr=0$.
+\textbf{Meaning.} This is the analogue of orthogonality of eigenvectors of a symmetric matrix; $r$ is the mass or energy density and different modes exchange no weighted energy. Example: $-y''=\lambda y$ on $(0,L)$ with Dirichlet conditions has $r=1$ and $\int_0^L\sin\frac{m\pi x}L\sin\frac{n\pi x}L\dd x=0$ for $m\neq n$.
+\end{qa}
+
+\begin{qa}[notebook Q177]{For the Sturm-Liouville operator $Ly=\frac1r\big[-(py')'+qy\big]$ on $(a,b)$, which boundary conditions (separated, periodic, singular) make $L$ self-adjoint and guarantee orthogonality of eigenfunctions, and what goes wrong when the boundary conditions are not self-adjoint?}\label{ch39:cp-q177}
+\textbf{Criterion.} The Lagrange identity gives $\langle Lu,v\rangle_r-\langle u,Lv\rangle_r=\big[p(vu'-uv')\big]_a^b$. Hence $L$ is self-adjoint exactly when the boundary conditions force this \emph{boundary form} to vanish for all admissible $u,v$, and then eigenfunctions of distinct eigenvalues are orthogonal.
+\textbf{Separated conditions.} $\alpha_1y(a)+\alpha_2y'(a)=0$ and $\beta_1y(b)+\beta_2y'(b)=0$ (with real coefficients, $(\alpha_1,\alpha_2)\ne0\ne(\beta_1,\beta_2)$): Dirichlet $y=0$, Neumann $y'=0$, Robin $y'+hy=0$. If $\alpha_2\ne0$, $u'(a)=-\frac{\alpha_1}{\alpha_2}u(a)$ and the same for $v$, so $vu'-uv'=-\frac{\alpha_1}{\alpha_2}(vu-uv)=0$ at $a$; similarly at $b$. Each end is constrained independently (fixed displacement, zero flux, elastic support), no net energy crosses.
+\textbf{Periodic conditions.} $y(a)=y(b)$, $y'(a)=y'(b)$ (more generally $y(b)=\ee^{\ii\theta}y(a)$, $y'(b)=\ee^{\ii\theta}y'(a)$ with the conjugate-inner product). The two ends are coupled: $p(b)[v(b)u'(b)-u(b)v'(b)]-p(a)[v(a)u'(a)-u(a)v'(a)]$ vanishes when $p(a)=p(b)$, since the brackets are equal. This models rings and closed geometries ($-y''=\lambda y$ gives $\cos,\sin$ of $2\pi nx/(b-a)$; eigenvalues are then double, so orthogonality of the two partners must be checked directly).
+\textbf{Singular problems} ($p(a)=0$, or an infinite interval, or unbounded coefficients). The condition is that $\lim_{x\to b}p(vu'-uv')-\lim_{x\to a}p(vu'-uv')=0$. At a \emph{limit-point} end only one solution is square integrable with weight $r$, so no extra condition is needed; at a \emph{limit-circle} end all solutions are square integrable and a condition must be imposed. Examples: boundedness at $x=\pm1$ for Legendre ($p=1-x^2$ vanishes there), regularity at $x=0$ for Bessel, decay $y,py'\to0$ at infinity for Hermite.
+\textbf{Failure.} If the boundary form does not vanish (e.g. mixed conditions with a gain or loss), $\langle Lu,v\rangle\ne\langle u,Lv\rangle$: eigenvalues can be complex, eigenfunctions need not be orthogonal or complete. Physically this is energy entering or leaving at the boundary.
+\end{qa}
+
+\begin{qa}[notebook Q178]{For the regular Sturm-Liouville problem $-(py')'+qy=\lambda ry$ on $[a,b]$ with self-adjoint boundary conditions, discuss completeness of the eigenfunctions $\phi_n$: state the expansion theorem for $f\in L^2_r(a,b)$, with Parseval's identity, and the conditions on $f$ under which the expansion converges pointwise and uniformly.}\label{ch39:cp-q178}
+Let the orthonormal eigenfunctions be $\phi_1,\phi_2,\dots$ ($\int\phi_m\phi_nr=\delta_{mn}$) with eigenvalues $\lambda_1<\lambda_2<\dots\to\infty$.
+\textbf{Completeness.} If $\int_a^bf\phi_nr\,\dd x=0$ for all $n$, then $f=0$ in $L^2_r$; equivalently the span of the $\phi_n$ is dense in $L^2_r(a,b)$. Proof idea: the inverse operator (Green's function) is compact and self-adjoint, so by the spectral theorem its eigenfunctions, which are those of $L$, form an orthonormal basis.
+\textbf{Expansion theorem.} Every $f\in L^2_r$ has the generalised Fourier series
+\[ f=\sum_{n=1}^\infty c_n\phi_n,\qquad c_n=\int_a^bf\,\phi_n\,r\,\dd x=\frac{\int f\phi_nr}{\int\phi_n^2r}\ \text{(unnormalised)}, \]
+converging in the mean-square sense, $\lim_N\int\big|f-\sum_1^Nc_n\phi_n\big|^2r\,\dd x=0$. Parseval's identity $\int f^2r\,\dd x=\sum c_n^2$ is Pythagoras in infinitely many dimensions.
+\textbf{Pointwise and uniform convergence.} If $f$ is piecewise $C^1$ then the series converges at every interior point to $\tfrac12[f(x^+)+f(x^-)]$ (the value of $f$ where it is continuous), exactly as for classical Fourier series. If moreover $f$ is continuous, piecewise $C^1$ and satisfies the boundary conditions of the problem, the convergence is absolute and uniform on $[a,b]$. (A sufficient, stronger condition often quoted is $f\in C^1$ with piecewise continuous $f''$ plus the boundary conditions.) Without the boundary conditions convergence is non-uniform near the ends with a Gibbs-type overshoot, e.g. $f=1$ in a sine series on $(0,L)$.
+\textbf{Example.} For $-y''=\lambda y$, $y(0)=y(L)=0$, $\phi_n=\sin(n\pi x/L)$ and the expansion is the Fourier sine series. For $f=x(1-x)$ on $(0,1)$, $c_n=4(1-(-1)^n)/(n\pi)^3$ (so $c_1=8/\pi^3=0.2580$, $c_2=0$, $c_3=0.00956$, each equal to the numerically integrated value), decaying like $n^{-3}$, consistent with uniform convergence.
+\textbf{Meaning.} Completeness means any admissible state is a superposition of normal modes, each evolving independently. It rests on self-adjointness.
+\end{qa}
+
+\begin{qa}[notebook Q179]{Compare regular and singular Sturm-Liouville problems, using the Legendre, Bessel, Hermite and Laguerre equations as examples. How do self-adjointness, the eigenvalues, and orthogonality extend to the singular case?}\label{ch39:cp-q179}
+\textbf{Regular.} Finite interval $[a,b]$, $p>0$ and $p,p',q,r$ continuous, separated boundary conditions at both ends: $L$ is self-adjoint on $L^2_r$, the spectrum is purely discrete, $\lambda_1<\lambda_2<\dots\to\infty$, with orthogonal complete eigenfunctions.
+\textbf{Singular.} $p$ vanishes at an endpoint, or the interval is infinite, or $q,r$ blow up. The boundary form $\lim p(vu'-uv')$ must then be taken as a limit, and self-adjointness is obtained by choosing the domain (boundedness, square integrability, decay) so that this limit vanishes.
+\textbf{Examples} (each written as $-(py')'+qy=\lambda ry$):
+\begin{itemize}
+\item \emph{Legendre} $(1-x^2)y''-2xy'+\lambda y=0$ on $(-1,1)$: $p=1-x^2$, $q=0$, $r=1$. Bounded solutions give $\lambda_n=n(n+1)$, $y=P_n$, $\int_{-1}^1P_mP_n\dd x=0$. The vanishing of $p$ at $\pm1$ kills the boundary term.
+\item \emph{Bessel} $x^2y''+xy'+(\lambda x^2-\nu^2)y=0$ on $(0,a)$: $p=x$, $q=\nu^2/x$, $r=x$. Regularity at $0$ selects $J_\nu(\sqrt\lambda\,x)$; with $J_\nu(\alpha_n)=0$, $\lambda_n=\alpha_n^2/a^2$ and $\int_0^ax\,J_\nu(\alpha_mx/a)J_\nu(\alpha_nx/a)\dd x=0$. The weight $r=x$ reflects cylindrical geometry.
+\item \emph{Hermite} $y''-2xy'+2ny=0$ on $\mathbb R$: multiplying by $\ee^{-x^2}$ gives $-(\ee^{-x^2}y')'=2n\ee^{-x^2}y$, $p=r=\ee^{-x^2}$. Square integrability selects polynomials $H_n$ with eigenvalue $2n$; $\int H_mH_n\ee^{-x^2}\dd x=0$.
+\item \emph{Laguerre} $xy''+(1-x)y'+ny=0$ on $(0,\infty)$: $-(x\ee^{-x}y')'=n\ee^{-x}y$, $p=x\ee^{-x}$, $r=\ee^{-x}$; polynomials $L_n$, $\int_0^\infty L_mL_n\ee^{-x}\dd x=0$.
+\end{itemize}
+(Polynomial solutions for Legendre, Hermite and Laguerre were verified by substitution for $n=0,\dots,3$ of the stated equations.)
+\textbf{Differences in the spectral theory.} Regular problems have only discrete spectrum. Singular ones can have discrete (Legendre, Hermite, Laguerre: confining weights), continuous, or mixed spectrum; the free operator $-y''=\lambda y$ on $\mathbb R$ has purely continuous spectrum with non-normalisable $\ee^{\ii kx}$. Then orthogonality becomes $\int\phi_\lambda\phi_\mu r=\delta(\lambda-\mu)$ (generalised eigenfunctions) and the expansion is $f=\sum c_ny_n+\int c(\lambda)\phi_\lambda\,\dd\lambda$.
+\textbf{Physical origin.} Legendre: spherical geometry; Bessel: cylindrical; Hermite: harmonic oscillator; Laguerre: radial hydrogen-like problems.
+\end{qa}
+
+%%CH 40
+\begin{qa}[notebook Q180]{Explain the role of Sturm-Liouville theory in solving boundary-value problems by eigenfunction expansion, and illustrate it with the heat equation $u_t=\kappa u_{xx}$ and the wave equation $u_{tt}=c^2u_{xx}$ on $0<x<L$ with $u(0,t)=u(L,t)=0$ and given initial data.}\label{ch40:cp-q180}
+\textbf{Role of the theory.} Separation of variables turns a linear PDE with homogeneous boundary conditions into a spatial eigenvalue problem $-(p\phi')'+q\phi=\lambda r\phi$ plus ordinary differential equations for the time dependence. Self-adjointness guarantees real $\lambda_n$, orthogonal eigenfunctions $\phi_n$ and completeness, so any initial condition expands as $f=\sum c_n\phi_n$ with $c_n=\int f\phi_nr\big/\int\phi_n^2r$. The operator is diagonalised: infinitely many uncoupled ODEs for the modal amplitudes replace one PDE, exactly like diagonalising a symmetric matrix.
+\textbf{Heat equation} $u_t=\kappa u_{xx}$, $u(x,0)=f(x)$. Put $u=X(x)T(t)$: $T'/(\kappa T)=X''/X=-\lambda$ (the sign $-\lambda$ gives bounded solutions). Then $-X''=\lambda X$, $X(0)=X(L)=0$ is a Sturm-Liouville problem with $p=r=1$, $q=0$: $\lambda_n=(n\pi/L)^2$, $\phi_n=\sin(n\pi x/L)$, orthogonal on $(0,L)$. The time equation $T'=-\kappa\lambda T$ gives $T_n=\ee^{-\kappa\lambda_nt}$. Superposition and the initial condition give
+\[ u(x,t)=\sum_{n=1}^\infty c_n\,\ee^{-\kappa(n\pi/L)^2t}\sin\frac{n\pi x}L,\qquad c_n=\frac2L\int_0^Lf(x)\sin\frac{n\pi x}L\,\dd x. \]
+Large $n$ means strong gradients and fast decay $\ee^{-\kappa\lambda_nt}$: fine structure is smoothed first, and for large $t$ only the first mode survives. Example: $f=x(1-x)$, $L=1$, $c_n=4(1-(-1)^n)/(n\pi)^3$ ($c_1=0.2580$, checked by quadrature), so the sum converges extremely fast.
+\textbf{Wave equation} $u_{tt}=c^2u_{xx}$, fixed ends. Separation gives $X''+\lambda X=0$ (the same eigenpairs) and $T''+c^2\lambda T=0$, so $T_n=A_n\cos\omega_nt+B_n\sin\omega_nt$ with $\omega_n=c\sqrt{\lambda_n}=cn\pi/L$:
+\[ u(x,t)=\sum_{n=1}^\infty\Big(A_n\cos\frac{cn\pi t}L+B_n\sin\frac{cn\pi t}L\Big)\sin\frac{n\pi x}L, \]
+where $A_n$ is the sine coefficient of $u(x,0)$ and $B_n=\frac{L}{cn\pi}\times$ the sine coefficient of $u_t(x,0)$. Each eigenfunction is a normal mode oscillating independently at frequency $\omega_n$ (a string: fundamental and harmonics).
+\textbf{Remember.} The eigenfunctions are fixed by geometry and boundary conditions alone; the PDE only decides how each modal amplitude evolves in time (decay for diffusion, oscillation for waves).
+\end{qa}

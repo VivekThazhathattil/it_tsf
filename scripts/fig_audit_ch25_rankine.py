@@ -1,0 +1,20 @@
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt, numpy as np, datetime
+from scipy.optimize import brentq
+plt.rcParams.update({'font.size':10,'font.family':'serif','mathtext.fontset':'cm'})
+m,a,U=2.,1.,1.
+x=np.linspace(-3,3,401);y=np.linspace(-2,2,321);X,Y=np.meshgrid(x,y)
+th1=np.arctan2(Y,X+a);th2=np.arctan2(Y,X-a)
+psi=U*Y+m/(2*np.pi)*(th1-th2)
+fig,ax=plt.subplots(figsize=(6.4,4.0))
+ax.contour(X,Y,psi,levels=[l for l in np.arange(-2,2.01,0.25) if abs(l)>1e-9],colors='b',linewidths=0.7,linestyles='-')
+ax.contour(X,Y,psi,levels=[0],colors='k',linewidths=1.8)
+xs=a*np.sqrt(1+m/(np.pi*a*U));h=brentq(lambda h:h-a/np.tan(np.pi*U*h/m),1e-3,1.0)
+ax.plot([-a,a],[0,0],'ro',ms=5);ax.plot([-xs,xs],[0,0],'ks',ms=5,mfc='w');ax.plot([0,0],[-h,h],'g--',lw=1)
+bb=dict(fc='w',ec='none',pad=0.5);ax.text(-a,-0.32,'source',color='r',ha='center',fontsize=9,bbox=bb);ax.text(a,-0.32,'sink',color='r',ha='center',fontsize=9,bbox=bb)
+ax.annotate(r'stagnation points $x=\pm a\sqrt{1+m/\pi aU}$',(xs,0),xytext=(-2.9,-1.6),fontsize=9,arrowprops=dict(arrowstyle='->',lw=0.8))
+ax.text(0.08,h/2,r'$h$',color='g',fontsize=10)
+ax.set_aspect('equal');ax.set_xlabel(r'$x/a$');ax.set_ylabel(r'$y/a$');ax.set_xticks([-3,-2,-1,0,1,2,3]);ax.set_yticks([-2,-1,0,1,2])
+fig.tight_layout()
+fig.savefig('figures/ch25_audit_rankine.pdf',metadata={'Title':'ch25 Rankine oval','Subject':'script: scripts/fig_audit_ch25_rankine.py; created '+datetime.datetime.now().isoformat()+'; params: m=2, a=1, U=1','Creator':'matplotlib'})
+print(xs,h)

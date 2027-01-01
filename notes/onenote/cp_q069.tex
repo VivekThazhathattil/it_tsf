@@ -1,0 +1,165 @@
+%%CH 24
+\begin{qa}[notebook Q1381]{How are the constitutive properties of a fluid, such as the shear viscosity $\mu$ (stress per unit shear rate), a yield stress $\tau_y$ (the stress below which the material does not flow) and viscoelastic moduli, measured in the laboratory? Describe the main rheometer geometries, the cone-and-plate shear rate, the Bingham model and oscillatory (complex-modulus) testing.}\label{ch24:cp-q1381}
+Rheometry imposes a controlled deformation (or stress) on a sample and measures the response; the constitutive law is read off from the stress--rate curve.
+
+\textbf{Viscosity.} In steady simple shear, $\mu=\tau/\dot\gamma$ with $\tau$ the measured shear stress and $\dot\gamma$ the imposed shear rate; a flow curve $\tau(\dot\gamma)$ over several decades shows whether the fluid is Newtonian (straight line through the origin) or shear thinning/thickening.
+
+\textbf{Geometries.} (i) Concentric cylinders: torque on the inner cylinder gives $\tau$ and the rotation rate gives $\dot\gamma$ across a thin gap. (ii) Cone-and-plate: a cone of small angle $\alpha$ rotating at angular velocity $\Omega$ above a plate has local gap proportional to radius, so the shear rate is uniform, $\dot\gamma\simeq\Omega/\alpha$, and the torque is $M=2\pi R^3\tau/3$. (iii) Parallel plates: easy to use but $\dot\gamma$ varies with radius. (iv) Capillary: pressure drop versus flow rate in a tube, for high rates and extensional entrance effects.
+
+\textbf{Check of numbers.} For $\alpha=2^\circ=0.0349$ rad and $\Omega=1$ rad/s, $\dot\gamma=28.6\ \mathrm{s^{-1}}$; for plate radius $R=25$ mm and $\tau=100$ Pa, $M=2\pi R^3\tau/3=3.3\times10^{-3}$ N m.
+
+\textbf{Yield stress.} Stress is ramped slowly until flow starts. For a Bingham material $\tau=\tau_y+\mu_p\dot\gamma$ ($\tau\ge\tau_y$; $\mu_p$ the plastic viscosity), and the intercept of the flow curve at $\dot\gamma\to0$ gives $\tau_y$.
+
+\textbf{Oscillatory tests.} A small harmonic strain $\gamma(t)=\gamma_0\ee^{\mathrm i\omega t}$ produces a stress with complex modulus $G^*(\omega)=G'(\omega)+\mathrm iG''(\omega)$: $G'$ (storage) measures elastic energy stored, $G''$ (loss) viscous dissipation. Extensional rheometers measure the elongational viscosity, important for polymer solutions.
+
+\textbf{What to remember.} Different protocols (steady, creep, oscillation, extension) probe different relaxation, yielding and alignment time scales of the microstructure; use small amplitudes to stay in the linear regime.
+\end{qa}
+
+\begin{qa}[notebook Q1382]{Why is constitutive modelling (the relation between stress and deformation or microstructure) still an open problem for turbulence (Reynolds stresses), polymer solutions, blood and other biological fluids, suspensions and multiphase flows? List the specific difficulty in each case.}\label{ch24:cp-q1382}
+A constitutive law closes the momentum equation by expressing the stress through the flow. It is easy when the microscopic relaxation is fast and local (Newtonian fluid), and hard when the stress carries memory of unresolved degrees of freedom.
+
+\textbf{Turbulence.} Averaging leaves the Reynolds stress $-\rho\overline{u_i'u_j'}$, an unknown. The eddy-viscosity closure $-\overline{u_i'u_j'}\approx2\nu_tS_{ij}-\tfrac23k\delta_{ij}$ assumes local, instantaneous, isotropic response, but real stresses are anisotropic, intermittent, nonlocal and carry history (coherent structures, relaxation after distortion).
+
+\textbf{Polymeric flows.} Stress comes from molecular stretch and orientation; Oldroyd-B and FENE-P models become numerically unstable at large Weissenberg number $\mathrm{Wi}=\lambda U/L$ (relaxation time times strain rate; the ``high-Weissenberg-number problem''), and elasticity creates instabilities absent in Newtonian flow.
+
+\textbf{Biological fluids.} Blood has deformable cells, aggregation and active chemistry; the effective viscosity depends on haematocrit, shear rate and vessel size (Fahraeus--Lindqvist effect).
+
+\textbf{Suspensions.} Shear thickening, jamming, particle migration and normal-stress differences depend on concentration, shape, friction and hydrodynamic interaction; continuum laws fail near jamming.
+
+\textbf{Multiphase.} Moving interfaces, topological change, surface tension, phase change and interfacial rheology make stress transmission nonlocal and geometry dependent.
+
+\textbf{Why still active.} Most closures are empirical, valid in limited regimes, because the microstructure evolves with the flow and no universal law exists. Research combines kinetic theory, nonequilibrium thermodynamics, statistical mechanics and data-driven (machine-learned) closures.
+\end{qa}
+
+\begin{qa}[notebook Q1383]{In fluid mechanics, what are a system (material volume), a control volume and a control surface? How do the integral statements of mass conservation differ for a material volume and for a control volume, and how do these correspond to the Lagrangian and Eulerian viewpoints?}\label{ch24:cp-q1383}
+\textbf{Definitions.} A \emph{system} or material volume $V_m(t)$ is a fixed collection of fluid particles: the same particles occupy it at all times and no mass crosses its boundary. A \emph{control volume} $V(t)$ is a region chosen in space, through which fluid may flow; its boundary is the \emph{control surface} $S=\partial V$, the geometric surface across which fluxes are counted. The distinction is kinematic: the system follows matter, the control volume is a region (fixed or prescribed motion), the control surface is where transport is measured.
+
+\textbf{Mass conservation.} For the material volume the mass is constant by definition:
+\[ \frac{\mathrm d}{\mathrm dt}\int_{V_m(t)}\rho\,\mathrm dV=0. \]
+For a fixed control volume, with $\bm u$ the fluid velocity and $\bm n$ the outward unit normal, the mass inside changes only by the net flux through $S$:
+\[ \frac{\mathrm d}{\mathrm dt}\int_{V}\rho\,\mathrm dV+\oint_S\rho\,\bm u\cdot\bm n\,\mathrm dA=0. \]
+The second statement follows from the first by the Reynolds transport theorem, which rewrites the rate of change following the particles as local accumulation plus outward flux; at an instant the two volumes coincide.
+
+\textbf{Viewpoints.} The material description is Lagrangian (particles are tracked), the control-volume description is Eulerian (attention is on a spatial region and transport through its boundary). Control volumes are the practical choice for engineering devices (nozzles, pumps) where fluid continuously enters and leaves.
+\end{qa}
+
+\begin{qa}[notebook Q1384]{Compare fixed, moving (non-deforming) and deforming control volumes: how is the mass-conservation statement written in each case with the control-surface velocity $\bm v_{cs}$, and for which physical situations is each formulation the natural one?}\label{ch24:cp-q1384}
+Let $\bm u$ be the fluid velocity, $\bm v_{cs}$ the velocity of the control surface and $\bm u_r=\bm u-\bm v_{cs}$ the velocity of the fluid relative to the surface.
+
+\textbf{Fixed.} The boundary is stationary, $\bm v_{cs}=0$, so $\bm u_r=\bm u$ and the geometry is time independent:
+\[ \frac{\mathrm d}{\mathrm dt}\int_V\rho\,\mathrm dV+\oint_S\rho\,\bm u\cdot\bm n\,\mathrm dA=0. \]
+Use: nozzles, diffusers, wind tunnels, pipe junctions and any stationary laboratory measurement.
+
+\textbf{Moving, non-deforming.} The volume translates or rotates rigidly, so $\bm v_{cs}\ne0$ but shape is preserved ($\bm v_{cs}$ is the rigid-body velocity $\bm V+\bm\Omega\times\bm r$). Fluxes use the relative velocity:
+\[ \frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\,\mathrm dV+\oint_{S(t)}\rho\,\bm u_r\cdot\bm n\,\mathrm dA=0. \]
+Use: turbomachinery blades, moving vehicles, translating containers (a frame attached to the device makes the flow steady).
+
+\textbf{Deforming.} Both $V(t)$ and $S(t)$ change shape, $\bm v_{cs}(\bm x,t)$ varies over the surface; the same equation holds with $\bm u_r=\bm u-\bm v_{cs}(\bm x,t)$, and the volume integral also changes through the geometry change. Use: piston--cylinder devices, heart chambers and lungs, fluid--structure interaction, free-surface motion, elastic walls.
+
+\textbf{What to remember.} The only change from fixed to moving or deforming is replacing $\bm u$ by $\bm u_r$ in the flux; the integral of $\rho$ must then be differentiated including the motion of the region.
+\end{qa}
+
+\begin{qa}[notebook Q1386]{Derive the Reynolds transport theorem for a control volume $V(t)$ whose surface moves with velocity $\bm v_{cs}$ (moving or deforming). Why does the flux of an extensive property $B$ involve the relative velocity $\bm u_r=\bm u-\bm v_{cs}$, and when does it vanish?}\label{ch24:cp-q1386}
+Let $B$ be an extensive property with density $\rho\beta$ per unit volume ($\beta$ per unit mass), and $\bm u$ the fluid velocity, $\bm n$ the outward normal. At time $t$ let the material volume $V_m$ coincide with $V(t)$.
+
+\textbf{Step 1: material volume.} The Reynolds transport theorem for a material volume (surface velocity $\bm u$) is
+\[ \frac{\mathrm dB_{sys}}{\mathrm dt}=\frac{\mathrm d}{\mathrm dt}\int_{V_m}\rho\beta\,\mathrm dV=\int_{V_m}\partial_t(\rho\beta)\,\mathrm dV+\oint_{S}\rho\beta\,\bm u\cdot\bm n\,\mathrm dA. \]
+
+\textbf{Step 2: arbitrary moving region.} The Leibniz rule for a volume with boundary velocity $\bm v_{cs}$ says
+\[ \frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\beta\,\mathrm dV=\int_V\partial_t(\rho\beta)\,\mathrm dV+\oint_S\rho\beta\,\bm v_{cs}\cdot\bm n\,\mathrm dA. \]
+
+\textbf{Step 3: subtract.} Eliminating $\int\partial_t(\rho\beta)\,\mathrm dV$ gives the generalised theorem
+\[ \frac{\mathrm dB_{sys}}{\mathrm dt}=\frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\beta\,\mathrm dV+\oint_{S(t)}\rho\beta\,(\bm u-\bm v_{cs})\cdot\bm n\,\mathrm dA. \]
+For $\bm v_{cs}=0$ this is the fixed-volume form; for mass ($\beta=1$, $\mathrm dB_{sys}/\mathrm dt=0$) it gives $\frac{\mathrm d}{\mathrm dt}\int_V\rho\,\mathrm dV+\oint\rho\,\bm u_r\cdot\bm n\,\mathrm dA=0$.
+
+\textbf{Role of $\bm u_r$.} A flux is a rate of crossing the surface, and crossing depends only on the motion of matter relative to the surface, not on the observer. If $\bm u=\bm v_{cs}$ at a point then $\bm u_r=0$ and nothing crosses there (a material surface); the sign of $\bm u_r\cdot\bm n$ tells inflow or outflow.
+\end{qa}
+
+\begin{qa}[notebook Q1387]{In the conservation law $\frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\beta\,\mathrm dV+\oint_{S(t)}\rho\beta(\bm u-\bm v_{cs})\cdot\bm n\,\mathrm dA=\dot B_{sys}$ for a moving control volume, what is the physical meaning of the surface term? Show with two limiting cases (surface moving with the fluid, surface sweeping through still fluid) why the fluid velocity must be measured relative to the surface velocity $\bm v_{cs}$.}\label{ch24:cp-q1387}
+\textbf{Meaning.} The surface integral is the net rate at which the extensive property $B$ (mass, momentum, energy; $\beta$ is its amount per unit mass, $\rho$ the density) is carried \emph{out of} the volume through its boundary. The local rate per unit area is $\rho\beta\,u_{rn}$ with $u_{rn}=(\bm u-\bm v_{cs})\cdot\bm n$ the normal velocity of the fluid relative to the surface; $u_{rn}>0$ means outflow, $u_{rn}<0$ inflow.
+
+\textbf{Limit 1: surface moves with the fluid.} If $\bm v_{cs}=\bm u$, the relative velocity vanishes and the flux is zero, however fast both move through the laboratory: no particle crosses a surface that is attached to the particles (the material volume).
+
+\textbf{Limit 2: surface moves through still fluid.} If $\bm u=0$ but $\bm v_{cs}\ne0$, then $u_{rn}=-\bm v_{cs}\cdot\bm n\ne0$: the surface sweeps through the fluid, so the volume continually engulfs fluid. Example: a patch of area $A=0.5\ \mathrm{m^2}$ of a control surface advancing at $5$ m/s into still water of $\rho=1000$ kg/m$^3$ takes in fluid at the rate $\rho Au_{rn}=2500$ kg/s, though the water itself is at rest.
+
+\textbf{Conclusion.} Using the absolute velocity would predict a transfer of mass or momentum merely because of the coordinates the boundary moves in (in limit 1 a flux with no crossing, in limit 2 no flux despite crossing). The relative velocity isolates the true exchange between inside and outside. The motion of the boundary itself is then accounted for separately in the accumulation term $\frac{\mathrm d}{\mathrm dt}\int_{V(t)}$.
+\end{qa}
+
+\begin{qa}[notebook Q1388]{Show how moving or deforming control volumes are used in piston--cylinder systems, turbomachinery, moving vehicles, fluid--structure interaction and biological flows. For a piston of face area $A_p$ advancing at speed $v_p$ into a gas-filled cylinder of length $L$ with closed end, give the mass balance, the rate of density increase and the pressure work, with numbers for bore diameter $0.1$ m, $v_p=2$ m/s, $L=0.2$ m and cylinder pressure $p=10^5$ Pa.}\label{ch24:cp-q1388}
+\textbf{Piston--cylinder.} The control volume is the gas space, which deforms: $V=A_pL(t)$, $\mathrm dV/\mathrm dt=-A_pv_p$. The mass balance with $\bm u_r=\bm u-\bm v_{cs}$ is $\frac{\mathrm d}{\mathrm dt}\int_V\rho\,\mathrm dV+\oint\rho\,\bm u_r\cdot\bm n\,\mathrm dA=0$. With no inflow or outflow (gas at the piston moves with it, $\bm u_r=0$ there, and at the fixed wall $\bm u=\bm v_{cs}=0$), $\mathrm d(\rho V)/\mathrm dt=0$ gives, for uniform $\rho$,
+\[ \frac{1}{\rho}\frac{\mathrm d\rho}{\mathrm dt}=-\frac1V\frac{\mathrm dV}{\mathrm dt}=\frac{v_p}{L}. \]
+Numerically $v_p/L=10\ \mathrm s^{-1}$, so the density rises by $10\%$ in $0.01$ s initially. The moving boundary does pressure work $\dot W=\oint p\,\bm v_{cs}\cdot\bm n\,\mathrm dA$ on the gas, magnitude $p A_pv_p$, with $A_p=\pi(0.05)^2=7.85\times10^{-3}$ m$^2$: force $785$ N, power $\approx1.57$ kW. Geometry change therefore couples directly to energy transfer.
+
+\textbf{Turbomachinery.} A frame attached to the rotor makes the flow steady; the relative velocity is $\bm u_r=\bm u-\bm\Omega\times\bm r$ and the angular-momentum balance gives the torque and power (Euler turbine equation).
+
+\textbf{Vehicles.} A control volume translating with the body turns the problem into a steady inflow; drag and lift follow from momentum flux of the relative velocity.
+
+\textbf{Fluid--structure interaction.} Elastic walls deform under the fluid traction, $\bm\sigma\cdot\bm n=\bm f_{structure}$, so the fluid domain evolves with the structure (aeroelastic wings, membranes) and conservation must be written on $V(t)$.
+
+\textbf{Biological flows.} Heart ventricles, arteries, lungs and swimming animals are deforming volumes: pumping is produced by wall motion, even without external pressure forcing.
+\end{qa}
+
+\begin{qa}[notebook Q1389]{Write the conservation laws for mass, linear momentum, angular momentum and total energy for a deforming control volume $V(t)$ whose surface moves with velocity $\bm v_{cs}$. Explain what the accumulation and flux terms represent and how the boundary motion enters.}\label{ch24:cp-q1389}
+Let $\bm u$ be the fluid velocity, $\bm u_r=\bm u-\bm v_{cs}$ the velocity relative to the surface, $\bm n$ the outward normal, $\rho$ the density. All four laws come from the generalised Reynolds transport theorem with $\beta=1,\ \bm u,\ \bm r\times\bm u,\ e_t$.
+
+\textbf{Mass.}
+\[ \frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\,\mathrm dV+\oint_{S(t)}\rho\,\bm u_r\cdot\bm n\,\mathrm dA=0. \]
+\textbf{Linear momentum} ($\sum\bm F$ the sum of body and surface forces on the contents, pressure and viscous):
+\[ \sum\bm F=\frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\bm u\,\mathrm dV+\oint_{S(t)}\rho\bm u\,(\bm u_r\cdot\bm n)\,\mathrm dA. \]
+\textbf{Angular momentum} (moments about a point, $\bm r$ the position from it):
+\[ \sum\bm M=\frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\,(\bm r\times\bm u)\,\mathrm dV+\oint_{S(t)}\rho\,(\bm r\times\bm u)(\bm u_r\cdot\bm n)\,\mathrm dA. \]
+\textbf{Energy} ($e_t=e+\tfrac12u^2+gz$ the total specific energy, $\dot Q$ heat added, $\dot W$ work done by the fluid on the surroundings):
+\[ \frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho e_t\,\mathrm dV+\oint_{S(t)}\rho e_t(\bm u_r\cdot\bm n)\,\mathrm dA=\dot Q-\dot W. \]
+
+\textbf{Interpretation.} The accumulation term changes both because the fluid inside evolves and because the region itself grows or shrinks. The flux term counts only matter crossing the moving surface. The boundary motion also appears in the forces and work: a moving wall does pressure work $\int p\,\bm v_{cs}\cdot\bm n\,\mathrm dA$ and viscous work, and may exchange momentum with the fluid. The surface integral is in the relative velocity because the flux is a crossing rate; the absolute velocity $\bm u$ still appears in the transported quantity $\rho\bm u$, $\rho e_t$.
+\end{qa}
+
+\begin{qa}[notebook Q1390]{Compare the Lagrangian and Eulerian descriptions of fluid motion. Show that a control volume with surface velocity $\bm v_{cs}$ interpolates between them, recovering each as a special case, and name a numerical method built on this idea.}\label{ch24:cp-q1390}
+\textbf{Lagrangian.} Fluid particles are labelled by their initial position $\bm X$ and tracked, $\bm x=\bm x(\bm X,t)$. The rate of change following a particle is the material derivative
+\[ \frac{\mathrm D}{\mathrm Dt}=\frac{\partial}{\partial t}+\bm u\cdot\nabla. \]
+This is natural for deformation histories, trajectories and material interfaces.
+
+\textbf{Eulerian.} Fields are given at fixed points, $\bm u=\bm u(\bm x,t)$; one studies fluxes through fixed regions, as in a wind tunnel or a flow meter, and avoids tracking individual particles.
+
+\textbf{Connection through a control volume.} Consider the general theorem with relative velocity $\bm u_r=\bm u-\bm v_{cs}$ in the flux, $\frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\beta\,\mathrm dV+\oint\rho\beta\,\bm u_r\cdot\bm n\,\mathrm dA$.
+\begin{itemize}
+\item If $\bm v_{cs}=\bm u$ then $\bm u_r=0$: no flux, the volume is material (Lagrangian limit).
+\item If $\bm v_{cs}=0$ the volume is fixed (Eulerian limit).
+\item Any other prescribed $\bm v_{cs}$ is an intermediate description, chosen for geometry (a rotor frame, a moving piston, a moving interface).
+\end{itemize}
+\textbf{ALE.} Arbitrary Lagrangian--Eulerian methods exploit this freedom: the mesh velocity is chosen independently of the fluid velocity, following interfaces and boundaries as in a Lagrangian method while keeping the interior mesh smooth as in an Eulerian one.
+
+\textbf{What to remember.} Lagrangian follows matter, Eulerian observes transport through space, the control volume with $\bm v_{cs}$ is the continuous bridge.
+\end{qa}
+
+\begin{qa}[notebook Q1391]{What are the mathematical and numerical difficulties of deforming control volumes (moving meshes) in computational fluid dynamics, and why do Arbitrary Lagrangian--Eulerian (ALE) methods help? Write the mass equation with mesh velocity $\bm v_{mesh}$ and the geometric conservation law.}\label{ch24:cp-q1391}
+\textbf{Governing equations on a moving mesh.} Let $\bm v_{mesh}$ be the velocity of the mesh points. Mass conservation in each cell $V(t)$ becomes
+\[ \frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\,\mathrm dV+\oint_{S(t)}\rho(\bm u-\bm v_{mesh})\cdot\bm n\,\mathrm dA=0, \]
+(for a fixed mesh, $\bm v_{mesh}=0$, this is the Eulerian form). The relative velocity $\bm u-\bm v_{mesh}$, not $\bm u$, carries the flux through the moving cell faces.
+
+\textbf{Difficulties.}
+\begin{itemize}
+\item The domain, normals $\bm n(t)$ and face areas $\mathrm dA(t)$ all depend on time, and the discretisation (time integration, interpolation) must account for it.
+\item Geometric conservation law (GCL): a uniform flow must be preserved exactly on any moving mesh. This requires the discrete volume change to equal the volume swept by the faces, $\mathrm dV/\mathrm dt=\oint\bm v_{mesh}\cdot\bm n\,\mathrm dA$; violating it creates spurious sources of mass.
+\item Mesh quality: large deformation produces skewed, tangled or inverted cells, degrading accuracy and stability, and requiring remeshing or smoothing.
+\end{itemize}
+
+\textbf{Why ALE.} A pure Lagrangian mesh, $\bm v_{mesh}=\bm u$, tracks interfaces exactly (no flux through faces) but distorts severely in vortical or turbulent flow. A pure Eulerian mesh, $\bm v_{mesh}=0$, stays regular but represents moving boundaries poorly. ALE chooses $\bm v_{mesh}$ freely (not necessarily between $0$ and $\bm u$): on moving boundaries it equals the boundary velocity, in the interior it is smoothed for cell quality. This separates the physical transport (relative velocity $\bm u-\bm v_{mesh}$) from the coordinate motion, preserving conservation and robustness.
+\end{qa}
+
+\begin{qa}[notebook Q1392]{What assumptions underlie control-volume analysis, and in which situations do moving or deforming boundaries make the formulation of the conservation laws difficult?}\label{ch24:cp-q1392}
+\textbf{Assumptions.} (i) The continuum hypothesis: density $\rho$, velocity $\bm u$ and pressure $p$ are smooth, locally defined fields. (ii) The control surface is regular enough for the divergence theorem to hold and the normal $\bm n$ is defined, so fluxes across it are well defined. (iii) In the usual textbook use, properties are taken uniform over inlets and outlets, or averaged over them (with correction factors for non-uniform profiles). (iv) The integral law gives only the net or integrated effect on the contents; it says nothing about details inside.
+
+\textbf{Why moving or deforming boundaries complicate matters.} The surface velocity becomes a field $\bm v_{cs}(\bm x,t)$; fluxes must be evaluated relative to it, and the geometry is time dependent. The operations $\nabla\cdot(\cdot)$, $\partial/\partial t$ and $\int_{V(t)}(\cdot)\,\mathrm dV$ no longer commute, since differentiation and integration are over a changing domain (this is the content of the Leibniz--Reynolds theorem).
+
+\textbf{When it is severe.}
+\begin{itemize}
+\item Large rate of volume change $\mathrm dV/\mathrm dt$ (compression, explosions).
+\item Topological change of interfaces: free-surface breakup, droplet merger.
+\item Strong coupling of boundary motion with fluid stresses: fluid--structure interaction, soft tissue, flapping or swimming bodies.
+\item Turbulent or multiphase moving interfaces.
+\end{itemize}
+\textbf{Numerics.} One needs dynamic remeshing, interface tracking (volume-of-fluid, level set) or immersed boundaries, and the discrete geometric conservation law must hold or conservation errors appear.
+
+\textbf{Physical root.} The boundary motion itself transports mass, momentum and energy (pressure work, added mass), so geometry evolution cannot be separated from the conservation laws.
+\end{qa}

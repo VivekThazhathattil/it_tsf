@@ -1,0 +1,571 @@
+%%CH 32
+\begin{qa}[202602151506]{What does it mean for an operator, a function or an RBF method to be rotationally invariant, why does the Euclidean norm make a radial basis function rotationally invariant, and why do $\infty$- and 1-norm basis functions fail this?}\label{ch32:rbf-36}
+\textbf{Intuition.} A property is rotationally invariant if rotating the whole picture first and then applying the property gives the same as applying it first and then rotating. The Navier--Stokes equations are like this: a flow rotated by any angle is again a solution, there is no preferred direction in the physics. A good numerical method should not invent a preferred direction either.
+
+\textbf{Definitions.} Let $R$ be any rotation matrix ($R^\top R=I$). A function $\phi(\bm x)$ is rotationally invariant if $\phi(R\bm x)=\phi(\bm x)$ for all $R$, which forces $\phi$ to depend on $\bm x$ only through $r=\|\bm x\|_2$ (that is what ``radial'' means). A method (for instance an interpolant built from data) is rotationally invariant if rotating the nodes and the data and then interpolating gives exactly the rotated interpolant: if $s$ interpolates $f$ at the nodes $\bm x_j$ and $\tilde s$ interpolates $\tilde f=f\circ R^{-1}$ at the nodes $R\bm x_j$, then $\tilde s(R\bm x)=s(\bm x)$. In words: no direction is special.
+
+\textbf{Why the 2-norm works.} Rotation preserves lengths, $\|R\bm x\|_2^2=\bm x^\top R^\top R\bm x=\|\bm x\|_2^2$, hence $\phi(\|R(\bm x-\bm x_j)\|_2)=\phi(\|\bm x-\bm x_j\|_2)$. The interpolation matrix $A_{ij}=\phi(\|\bm x_i-\bm x_j\|)$ is unchanged when all nodes are rotated, so the coefficients are the same and the interpolant of rotated data is the rotated interpolant. Radial basis functions therefore treat all directions alike (they are also translation invariant), which is why they suit scattered data in fluid problems.
+
+\textbf{Why $\infty$- and 1-norm fail.} Take $\bm x=(1,0)$ and rotate it by $45^\circ$ to $(\tfrac1{\sqrt2},\tfrac1{\sqrt2})$. The 2-norm stays 1. The maximum norm drops from $1$ to $0.707$ and the 1-norm grows from $1$ to $1.414$, so the Gaussian $\ee^{-\|\bm x\|^2}$ takes the values $0.368$ (original), $0.607$ ($\infty$-norm, rotated) and $0.135$ (1-norm, rotated): different numbers for the same distance in the same geometry. The unit ball of the $\infty$-norm is a square: the basis function is ``fatter'' along the diagonals than along the axes by a factor $\sqrt2$ in length.
+
+\textbf{An example from grid methods (the same issue).} The five-point Laplacian on a square grid has truncation error $\tfrac{h^2}{12}(u_{xxxx}+u_{yyyy})$, which is \emph{not} rotationally invariant: unlike $\nabla^4u=u_{xxxx}+2u_{xxyy}+u_{yyyy}$ it prefers the grid axes, so a rotated vortex is simulated slightly differently. In turbulence this shows up as spurious anisotropy at the smallest resolved scales.
+
+\textbf{What to remember.} Rotational invariance of the basis function means: radial in the 2-norm. A weighted norm $\sqrt{\bm x^\top M\bm x}$ is rotationally invariant only if $M$ is a multiple of the identity; using it is a deliberate choice of a preferred direction.
+\end{qa}
+
+\begin{qa}[202602151507]{How is the spectral accuracy of an RBF approximation of a function measured in practice? Give a protocol, show with an example how to distinguish exponential (spectral) from algebraic convergence, and quote the fitted rates.}\label{ch32:rbf-37}
+\textbf{Intuition.} ``Spectral accuracy'' means that the error falls faster than any power of the number $N$ of nodes. The only honest way to establish it is to plot the error against $N$ on two kinds of axes and see which one is a straight line. On \emph{semi-log} axes ($\ln E$ against $N$) a straight line means $E\sim C\ee^{-\gamma N}$, exponential decay: spectral. On \emph{log-log} axes a straight line means $E\sim CN^{-p}$: algebraic with order $p$.
+
+\textbf{Protocol.}
+\begin{enumerate}
+\item Choose an analytic test function (e.g. $f=\ee^{\sin2x}\cos x$ on $[-1,1]$); the exact function is known so the error is exactly computable. A function with a kink would show only algebraic convergence whatever the method.
+\item Choose the node family and keep the \emph{shape parameter fixed} as $N$ increases (or state clearly how it scales; scaling it with $1/h$ gives something different, the stagnation error).
+\item Solve for the interpolant with enough digits: with a fixed $\varepsilon$ the matrix becomes extremely ill-conditioned as $N$ grows, and rounding eventually hides the true error. Use high-precision arithmetic or a stable algorithm for this experiment.
+\item Measure the maximum error on a fine set of test points (several times $N$) for a sequence of $N$.
+\item Plot $\ln E$ versus $N$ and $\ln E$ versus $\ln N$; fit the straight part by least squares to extract $\gamma$ or $p$.
+\end{enumerate}
+\textbf{Result.} For the Gaussian $\ee^{-(\varepsilon r)^2}$ with $\varepsilon=2$ and $N=5,7,\dots,29$ equispaced nodes (computed with 90 digits) the fit is $\ln E=-0.833\,N+1.46$: each additional node reduces the error by the factor $\ee^{-0.833}=0.43$; the error goes from $2\times10^{-2}$ at $N=5$ to $4.7\times10^{-11}$ at $N=29$ (\cref{ch32:fig-rbf2-rates}a). For polyharmonic splines $r^3,r^5,r^7$ (with appended polynomials) the log-log slopes are $2.0,\ 3.0$ and about $4$: algebraic, with a fixed order set by the exponent (\cref{ch32:fig-rbf2-rates}b).
+\begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{ch32_rbf2_rates}
+\caption{(a) Semi-log plot of the max error of Gaussian RBF interpolation of $\ee^{\sin2x}\cos x$ against the number of nodes $N$ with fixed $\varepsilon=2$: a straight line, i.e. exponential convergence; the dashed line is the least-squares fit. (b) Log-log plot: polyharmonic splines $r^3,r^5,r^7$ give straight lines of slopes $-2,-3,-4$; the two Gaussian curves with $\varepsilon h$ fixed (not fixed $\varepsilon$) do not converge but level off, the stagnation error.}\label{ch32:fig-rbf2-rates}\end{figure}
+\textbf{Theory.} For analytic $f$ and fixed $\varepsilon$, error bounds of the form $E\lesssim C\,\ee^{-c/h}$ with $h$ the fill distance were proved for multiquadrics and Gaussians (Madych and Nelson, 1992); $E\propto\ee^{-\gamma N}$ in one dimension is the same statement, because $h\sim1/N$.
+
+\textbf{What to remember / mistakes.} (a) Never claim spectral accuracy from two points. (b) If the error flattens at $10^{-12}$ it may be round-off from ill-conditioning, not the method. (c) The Gaussian rate $\gamma$ depends on $\varepsilon$ and on the singularities of $f$ in the complex plane: nothing universal.
+\end{qa}
+
+\begin{qa}[202602151508]{The multiquadric (MQ) basis function $\phi(r)=\sqrt{1+(\varepsilon r)^2}$ and the inverse multiquadric (IMQ) $\phi(r)=1/\sqrt{1+(\varepsilon r)^2}$ are among the standard RBFs, together with the Gaussian $\ee^{-(\varepsilon r)^2}$ (here $r$ is the distance to a node and $\varepsilon$ the shape parameter). Why are these two in the standard set and where did they come from?}\label{ch32:rbf-38}
+(The question writes ``multiquartic''; the standard names are multiquadric and inverse multiquadric.)
+
+\textbf{History.} The multiquadric comes from cartography and geodesy: R.~L.~Hardy (1971, \emph{Multiquadric equations of topography and other irregular surfaces}) wanted to draw smooth contour maps through irregularly scattered height measurements. Earlier attempts summed simple cones $|r|$ at each point; Hardy replaced the cone by a \emph{hyperboloid}, $z=\sqrt{r^2+c^2}$ (sum of ``quadric surfaces'', hence \emph{multi-quadric}), which has no sharp tip at the data point and gives a smooth map. The test study of Franke (1982, \emph{Math.\ Comp.}) compared interpolation methods for scattered data and found the multiquadric among the very best, which made it popular. The inverse multiquadric is simply the reciprocal, a bump instead of a cone that opens upward, and the next obvious smooth bump alongside the Gaussian.
+
+\textbf{Why they are mathematically legitimate.}
+\begin{enumerate}
+\item \emph{Smooth (analytic) in $r$ and global.} Both are $C^\infty$ for every $\varepsilon>0$, which gives spectral accuracy with a fixed $\varepsilon$ (the answer on how to measure it).
+\item \emph{Guaranteed to give a solvable system.} The IMQ is a mixture of Gaussians with positive weights: using $t^{-1/2}$ we have $(1+r^2)^{-1/2}=\pi^{-1/2}\int_0^\infty t^{-1/2}\ee^{-t}\,\ee^{-tr^2}\,\mathrm dt$ (verified numerically: maximum difference $1.2\times10^{-12}$ over $r\in[0,3]$). A positive mixture of positive definite functions is positive definite, so the IMQ matrix is positive definite in every dimension. The MQ is \emph{conditionally} positive definite of order 1: $-A$ is positive definite on the subspace of coefficient vectors with $\sum_j\lambda_j=0$, and in practice one appends a constant (Micchelli, 1986, \emph{Constr.\ Approx.}, proved non-singularity of the multiquadric matrix for distinct nodes).
+\item \emph{One free parameter.} $\varepsilon$ controls the width (flat for small $\varepsilon$, peaked for large).
+\end{enumerate}
+\textbf{Gaussian, MQ, IMQ side by side.} Gaussian: decays fastest, positive definite, strictly local-looking but still global in the matrix sense. IMQ: decays only algebraically ($\sim1/(\varepsilon r)$), positive definite, a standard choice in vortex methods. MQ: grows with $r$ (a cone-like function), conditionally positive definite, still very accurate; the growth is harmless because the interpolant is a combination with coefficients that cancel.
+
+\textbf{What to remember.} They are in the standard set because (i) they are infinitely smooth with a tunable width, (ii) they come with proofs of solvability, and (iii) in the 1970s--80s tests the multiquadric performed best. They are not special: any completely monotone function of $r^2$ would do.
+\end{qa}
+
+\begin{qa}[202602151509]{What is the stagnation (or saturation) error of an RBF interpolant, in which the shape parameter is scaled as $\varepsilon=c/h$ with the node spacing $h$ so that the number of overlapping basis functions stays constant as $h\to0$? Why does the error stop decreasing, and how is it avoided?}\label{ch32:rbf-39}
+\textbf{Intuition.} Imagine covering a line with Gaussian bumps. If you add more bumps but make each bump proportionally narrower, every bump overlaps the same number of neighbours as before. Each local patch of the approximation is then \emph{the same problem}, only smaller, and its error does not shrink: you have increased the number of nodes without increasing the smoothness or the overlap. The error ``stagnates'' (also called saturates) at a floor set by $c$.
+
+\textbf{Two ways to refine.}
+\begin{itemize}
+\item \emph{Non-stationary:} fixed $\varepsilon$, $h\to0$. The bumps overlap more and more; the error decreases exponentially (spectral) but the matrix becomes ill-conditioned.
+\item \emph{Stationary:} $\varepsilon h=c$ fixed. The matrix stays well conditioned (the number of significantly overlapping bumps is constant), but the error does not converge to zero for Gaussians (a known property of stationary interpolation by Gaussians, in contrast to finite-smoothness basis functions, which converge algebraically).
+\end{itemize}
+\textbf{Numerical example.} Interpolate $f=\ee^{\sin2x}\cos x$ on $[-1,1]$ with $\ee^{-(\varepsilon r)^2}$ and equispaced nodes. With $\varepsilon h=0.8$ the maximum error for $N=9,17,33,65,129$ nodes is $1.5\times10^{-2},\ 4.1\times10^{-2},\ 5.4\times10^{-2},\ 6.1\times10^{-2},\ 6.4\times10^{-2}$: it \emph{grows} and then levels off at about $6.5\times10^{-2}$. With $\varepsilon h=0.4$ it levels off near $3\times10^{-3}$ (values $3.8\times10^{-4},\ 5.2\times10^{-4},\ 1.9\times10^{-3},\ 2.7\times10^{-3},\ 3.0\times10^{-3}$), with condition numbers rising only from $2.7\times10^{4}$ to $2.4\times10^{6}$. The floor falls rapidly as $c$ decreases (about $20$ times lower when $c$ halves), but a smaller $c$ means more overlap and worse conditioning. The curves are shown in the figure of the answer on measuring spectral accuracy (panel b).
+
+\textbf{Vortex-method link.} In a Gaussian vortex-blob method with core size $\sigma$ and particle spacing $h$, taking $\sigma\propto h$ gives exactly this stagnation, which is why convergence theory for such methods requires $\sigma$ to shrink more slowly than $h$, i.e. increasing overlap $h/\sigma\to0$ (Beale and Majda, 1982).
+
+\textbf{How to avoid it.} Let $\varepsilon$ decrease more slowly than $1/h$ (e.g. $\varepsilon\propto h^{-q}$, $q<1$), accept the conditioning cost and use a stable algorithm (e.g. RBF-QR, Fornberg and Piret 2007), or use polyharmonic splines, which have no $\varepsilon$ at all and no stagnation.
+
+\textbf{What to remember.} The stagnation error is the price of keeping the matrix well conditioned by tying the bump width to the spacing. It is not a bug of the code.
+\end{qa}
+
+\begin{qa}[202602151510]{What does the shape parameter $\varepsilon$ of a radial basis function mean, for example in the Gaussian $\ee^{-(\varepsilon r)^2}$, the multiquadric $\sqrt{1+(\varepsilon r)^2}$ and the inverse multiquadric $1/\sqrt{1+(\varepsilon r)^2}$ (with $r$ the distance to a node), and how does the accuracy of an interpolant depend on it?}\label{ch32:rbf-40}
+\textbf{Intuition.} $\varepsilon$ is a reciprocal length: $1/\varepsilon$ is the width of the bump. A large $\varepsilon$ gives narrow spikes (each node only sees its own neighbourhood); a small $\varepsilon$ gives wide, nearly flat humps, and the interpolant becomes a smooth global curve. $\varepsilon$ is to RBFs what the grid spacing is to finite differences: the natural measure is the dimensionless product $\varepsilon h$ with $h$ the node spacing. Polyharmonic splines $r^3,r^5$ have no shape parameter because they are scale-free.
+
+\textbf{Examples.}
+\begin{itemize}
+\item Gaussian with $\varepsilon=1,3,6$: the bump falls to $\ee^{-1}=0.37$ at $r=1,\ 1/3,\ 1/6$ (\cref{ch32:fig-rbf2-shape}a).
+\item Multiquadric with $\varepsilon=1$: $\phi(0)=1$, $\phi(1)=1.41$, $\phi(2)=2.24$; as $\varepsilon\to0$ it tends to the constant $1$ (``flat''); as $\varepsilon\to\infty$ it tends to the cone $\varepsilon r$.
+\item The same $\varepsilon$ can mean very different things for different functions, so values must be quoted with the formula.
+\end{itemize}
+\textbf{Accuracy versus $\varepsilon$: an experiment.} Interpolate $f(x)=1/(1+x^2)$ on $[-1,1]$ using $N=15$ equispaced nodes ($h=0.143$) and Gaussians. With 90-digit arithmetic (exact in practice), the max error is
+\begin{center}\begin{tabular}{lcccc}\toprule
+$\varepsilon$ & 0.5 & 1.26 & 3.16 & 12.6\\\midrule
+max error & $6.6\times10^{-5}$ & $6.4\times10^{-6}$ & $1.8\times10^{-3}$ & $0.17$\\
+condition number & $4\times10^{25}$ & $2\times10^{14}$ & $2\times10^{4}$ & $1.2$\\\bottomrule\end{tabular}\end{center}
+The optimum is at $\varepsilon\approx1.3$, that is $\varepsilon h\approx0.18$: the bumps are about five spacings wide. Larger $\varepsilon$ gives spiky, poorly overlapping bumps (error $0.17$ at $\varepsilon=12.6$: the interpolant is nearly a set of isolated spikes). Smaller $\varepsilon$ approaches polynomial interpolation (error $1.06\times10^{-4}$, the $\varepsilon\to0$ limit) while the matrix becomes numerically singular.
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch32_rbf2_shape}
+\caption{(a) Gaussian basis functions for three shape parameters. (b) Maximum error of interpolation of $1/(1+x^2)$ on 15 equispaced nodes versus $\varepsilon$: computed with 90 digits (solid), in ordinary double precision (dashed), and the limit $\varepsilon\to0$, polynomial interpolation (dotted). In double precision the curve breaks away from the exact one below $\varepsilon\approx0.8$. (c) Condition number of the interpolation matrix versus $\varepsilon$ (90 digits); dashed line: reciprocal of the double-precision unit round-off.}\label{ch32:fig-rbf2-shape}\end{figure}
+\textbf{What to remember.} There is a sweet spot $\varepsilon_{\rm opt}$ at which the error is minimal (here $\varepsilon h\approx0.2$), and it lies where the system is already so ill-conditioned that double precision cannot reach it; this is the central practical problem of RBFs (next answer).
+\end{qa}
+
+\begin{qa}[202602151511]{How does ill-conditioning arise in RBF interpolation? In particular, what is the condition number of the interpolation matrix $A_{ij}=\ee^{-\varepsilon^2(x_i-x_j)^2}$ for $N$ nodes and small shape parameter $\varepsilon$, and what does it do to the computed solution?}\label{ch32:rbf-41}
+\textbf{Intuition.} The columns of $A$ are the values of the basis functions at the nodes. For small $\varepsilon$ the bumps are so wide that all columns look almost identical (every one is nearly the constant $1$), so the columns are almost linearly dependent and the matrix is nearly singular. Solving $A\bm\lambda=\bm f$ then requires huge coefficients with massive cancellations. In fluid language: you are asking a sum of $N$ nearly identical broad vortices to reproduce small differences between points.
+
+\textbf{Mathematics, step by step.}
+\begin{enumerate}
+\item Expand the Gaussian in powers of $\varepsilon^2$: $\ee^{-\varepsilon^2(x_i-x_j)^2}=\sum_{k\ge0}\frac{(-\varepsilon^2)^k}{k!}(x_i-x_j)^{2k}$.
+\item The $k$-th term is a matrix of rank at most $2k+1$ (expand $(x_i-x_j)^{2k}$ binomially into products of a function of $x_i$ and a function of $x_j$).
+\item Therefore $A=A_0+\varepsilon^2A_1+\varepsilon^4A_2+\cdots$, with $A_0$ of rank 1, and the singular values come in groups of order $\varepsilon^{0},\varepsilon^{2},\varepsilon^{4},\dots$: the $j$-th singular value ($j=0,\dots,N-1$) scales like $\varepsilon^{2j}$.
+\item The condition number is the ratio of the largest to the smallest singular value, $\kappa(A)\sim\varepsilon^{-2(N-1)}$.
+\end{enumerate}
+\textbf{Check.} With $N=15$ nodes on $[-1,1]$ the exponent should be $2(N-1)=28$. Computed with 90 digits, $\kappa=1.2\times10^{48}$ at $\varepsilon=0.079$ and $4.9\times10^{53}$ at $\varepsilon=0.050$; the slope of $\ln\kappa$ against $\ln(1/\varepsilon)$ between them is $28.1$. Thus halving $\varepsilon$ multiplies the condition number by $2^{28}\approx2.7\times10^{8}$.
+
+\textbf{Consequences.} Double precision carries about 16 digits, so with $\kappa\sim10^{16}$ the computed $\bm\lambda$ has no correct digit. For the same problem in double precision the interpolation error is $1.9\times10^{-4}$ at $\varepsilon=0.5$ but $0.12$ at $\varepsilon=0.05$, whereas the exact interpolant has error $1.1\times10^{-4}$ there. Note that ill-conditioning of $A$ does not always destroy the interpolant (a stable algorithm can still evaluate it), but a standard linear solve does.
+
+\textbf{Dependence on $N$.} For fixed $\varepsilon$ the condition number grows exponentially with $N$: more nodes in the same interval means more nearly dependent columns. For stationary scaling ($\varepsilon h$ fixed) the condition number stays moderate ($2.7\times10^{4}$ to $2.4\times10^{6}$ in the experiment for $N=9\dots129$ at $\varepsilon h=0.4$).
+
+\textbf{Cures.} (i) Use high precision. (ii) Use algorithms that avoid $A^{-1}$ in the flat regime (RBF-QR; Contour-Pad\'e; Fornberg and collaborators). (iii) Use local stencils (RBF-FD) so that $N$ is only 20--50. (iv) Use polyharmonic splines, whose condition number grows only algebraically. (v) Accept a larger $\varepsilon$ and lose accuracy. Schaback's ``uncertainty principle'' says that, for a given kernel, good conditioning and high accuracy cannot be had together.
+\end{qa}
+
+\begin{qa}[202602151512]{What is ``discrete differentiation amplification'': how much does a numerical differentiation matrix $D$ (e.g. finite-difference, Fourier or Chebyshev) amplify errors and noise in the nodal data, and how does that amplification grow with the number of grid points $N$?}\label{ch32:rbf-42}
+\textbf{Intuition.} Differentiation turns a wave $\ee^{\ii kx}$ into $\ii k\ee^{\ii kx}$: a wave of high wavenumber is amplified by $k$. Real data contain noise at all wavenumbers (an anemometer's electronic noise, round-off), and the finest grid resolves $k_{\max}\sim N/2$ (Fourier on $[0,2\pi)$); on Chebyshev grids the spacing near the walls is even $\sim N^{-2}$. So the finer the grid, the more the noise in the derivative: differentiation is an ill-posed operation, and the discrete version quantifies how badly.
+
+\textbf{Mathematics.} If the data $\bm f$ are perturbed by $\bm\delta$ the derivative is perturbed by $D\bm\delta$ and $\|D\bm\delta\|\le\|D\|\,\|\bm\delta\|$. The norm $\|D\|$ (the amplification factor) is therefore the quantity of interest.
+\begin{itemize}
+\item \emph{Fourier} derivative on a periodic grid: $D$ has eigenvalues $\ii k$ with $|k|\le N/2$, $\|D\|_2=N/2$.
+\item \emph{Second-order central difference} $(f_{j+1}-f_{j-1})/2h$ on $[0,2\pi)$: $\|D\|_2=1/h=N/2\pi$.
+\item \emph{Chebyshev} differentiation matrix on $[-1,1]$: the nodes crowd near the ends with spacing $\sim N^{-2}$, so $\|D\|\sim N^2$.
+\end{itemize}
+\textbf{Computed values.} $\|D\|_2$ for the second-order central scheme: $2.55$ ($N=16$), $10.2$ ($N=64$). For Fourier: $7.0$ ($N=16$), $31$ ($N=64$). For the Chebyshev matrix: $36.8,\ 142,\ 565,\ 2253$ for $N=8,16,32,64$, i.e. $\approx0.55N^2$; the largest row sum of $|D_{ij}|$ (the maximum-norm gain) is exactly $N^2=4096$ at $N=64$.
+
+\textbf{Noise experiment.} Add independent random noise of rms $\delta=10^{-6}$ to a field and differentiate. The rms of the derivative noise divided by $\delta$ is $1.8,\ 7.1,\ 28.8$ for the second-order difference with $N=16,64,256$ (quadrupling $N$ quadruples it, as $1/h$ says); $4.2,\ 18,\ 74$ for Fourier; and $408$ for a Chebyshev matrix with $N=64$. A data noise of $10^{-6}$ thus becomes a derivative noise of $4\times10^{-4}$ on a Chebyshev grid with 64 points: much larger than the data noise.
+
+\textbf{Consequence for RBFs.} The RBF differentiation matrix is $D=\Phi_x\Phi^{-1}$ with $\Phi_{ij}=\phi(|x_i-x_j|)$ and $(\Phi_x)_{ij}=\partial_x\phi(|x-x_j|)|_{x_i}$. Both the intrinsic amplification (above) and the ill-conditioning of $\Phi$ enter; for flat $\varepsilon$ the entries of $D$ can be huge with cancelling signs.
+
+\textbf{What to remember.} $\|D\|$ grows with $N$: $\sim N$ (uniform grids) and $\sim N^2$ (Chebyshev). First derivatives of noisy data on very fine grids need smoothing or filtering. The same $\|D\|$ sets the time-step limit of an explicit scheme: the eigenvalues of a derivative matrix grow like $N$ (first derivative, uniform grid), $N^2$ (first derivative, Chebyshev nodes) and $N^4$ (second derivative, Chebyshev nodes).
+\end{qa}
+
+\begin{qa}[202602151513]{For the polyharmonic spline (PHS) basis function $\phi(r)=r^3$ in one dimension, what does it mean to ``append polynomials'' to the interpolant? Write the augmented system and solve a three-node example.}\label{ch32:rbf-43}
+\textbf{Intuition.} The pure PHS sum $\sum_j\lambda_j|x-x_j|^3$ is not rich enough: for example it can never reproduce a straight line exactly, and its matrix is not positive definite. So we add a low-degree polynomial $p$ to the sum and take back as many degrees of freedom by imposing orthogonality-like constraints on the coefficients. This is the same device as adding constants and linear terms to a spline.
+
+\textbf{Definition.} With nodes $x_1,\dots,x_N$ and a polynomial space $\Pi_1$ (here degree $\le1$, basis $1,x$) the interpolant is
+\[
+s(x)=\sum_{j=1}^N\lambda_j|x-x_j|^3+c_0+c_1x,\qquad s(x_i)=f_i,\qquad \sum_j\lambda_j=0,\quad\sum_j\lambda_jx_j=0 .
+\]
+That is $N+2$ unknowns and $N+2$ equations: the block system
+\[
+\begin{pmatrix}A&P\\P^\top&0\end{pmatrix}\begin{pmatrix}\bm\lambda\\\bm c\end{pmatrix}=\begin{pmatrix}\bm f\\\bm 0\end{pmatrix},\quad A_{ij}=|x_i-x_j|^3,\quad P_{i\cdot}=(1,x_i).
+\]
+\textbf{Worked example.} Nodes $x=(0,1,3)$ with data $f=(1,3,2)$. Then $A=\begin{pmatrix}0&1&27\\1&0&8\\27&8&0\end{pmatrix}$. Solving the $5\times5$ system gives
+\[
+\lambda=\left(-\tfrac5{24},\ \tfrac5{16},\ -\tfrac5{48}\right),\qquad c_0=\tfrac72,\ c_1=\tfrac{13}{24}.
+\]
+Check the constraints: $\sum\lambda_j=-0.2083+0.3125-0.1042=0$ and $\sum\lambda_jx_j=0.3125-0.3125=0$. Check interpolation: $s(0)=\lambda_2\cdot1+\lambda_3\cdot27+3.5=0.3125-2.8125+3.5=1$. Also $s(1)=\lambda_1+\lambda_3\cdot8+3.5+0.5417=-0.2083-0.8333+4.0417=3$ and $s(3)=27\lambda_1+8\lambda_2+3.5+1.625=-5.625+2.5+5.125=2$. All three data are reproduced.
+
+\textbf{Why those constraints?} Without them $N$ equations for $N+2$ unknowns would leave a two-parameter family of interpolants; the side conditions pick the one in which the $|x|^3$ part has no component that a linear polynomial could absorb. They also make the sum bounded in the right way at infinity: $\sum\lambda_j|x-x_j|^3$ with $\sum\lambda_j=\sum\lambda_jx_j=0$ grows like $x^1$ rather than $x^3$, in line with the linear polynomial.
+
+\textbf{Remarkable fact.} In one dimension $r^3$ with linear polynomials \emph{is} the natural cubic spline, which is where the name ``splines'' comes from; in 2-D, $r^2\log r$ with linear polynomials is the thin-plate spline.
+\end{qa}
+
+\begin{qa}[202602151514]{What is a fractional-step (projection) method for the incompressible Navier--Stokes equations with explicit treatment of the convection term and of the diffusion term, how does one time step work, what are its accuracy and its stability limits, and how can it be checked?}\label{ch32:rbf-44}
+\textbf{Intuition.} Incompressible flow has three simultaneous requirements: convection moves momentum, viscosity diffuses it, and pressure instantly adjusts everywhere so that the flow stays divergence-free. Solving all at once is expensive. Fractional step means ``split the time step into stages'': first advance the velocity as if there were no pressure (taking the easy terms explicitly), then \emph{project} onto divergence-free fields by removing the gradient part using a Poisson equation for the pressure (Chorin, 1968).
+
+\textbf{Algorithm (explicit Euler version).} Given $\bm u^n$ (divergence-free):
+\begin{enumerate}
+\item Predictor: $\bm u^*=\bm u^n+\Delta t\big[-(\bm u^n\!\cdot\!\nabla)\bm u^n+\nu\nabla^2\bm u^n\big]$. Both convection and diffusion use the old velocity: this is what ``explicit-explicit'' means, and each is just a function evaluation, no linear solve.
+\item Poisson equation: $\nabla^2\phi=\nabla\!\cdot\!\bm u^*/\Delta t$ (with the boundary conditions that keep the normal velocity right).
+\item Correction: $\bm u^{n+1}=\bm u^*-\Delta t\,\nabla\phi$. Then $\nabla\!\cdot\!\bm u^{n+1}=0$ because $\nabla\!\cdot\!\bm u^*-\Delta t\nabla^2\phi=0$. The scalar $\phi$ approximates the pressure divided by density.
+\end{enumerate}
+Higher-order versions use Runge--Kutta or Adams--Bashforth for the explicit terms, keep $\phi$ as an incremental pressure correction, and often treat the wall-normal diffusion implicitly.
+
+\textbf{Accuracy.} The splitting error is first order in $\Delta t$ for the simplest scheme. In a spectral code for the Taylor--Green vortex $u=\cos x\sin y\,\ee^{-2\nu t}$, $v=-\sin x\cos y\,\ee^{-2\nu t}$ (exact solution on $[0,2\pi]^2$) with $32^2$ points, $\nu=0.1$, $t=0.5$: the max velocity error is $1.8\times10^{-4},\ 9.1\times10^{-5},\ 4.5\times10^{-5}$ for $\Delta t=0.02,0.01,0.005$: halving $\Delta t$ halves the error, i.e. order $1$. The divergence of the final field is $4\times10^{-15}$ (round-off), as required.
+
+\textbf{Stability.} Explicit diffusion needs $\Delta t\le h^2/(4\nu)$ in 2-D (here $h=2\pi/32=0.196$, so $\Delta t\le0.096$) and explicit convection needs a CFL restriction $\Delta t\lesssim h/|u|_{\max}$ (here $0.196$). Near walls with $h$ small the diffusion limit scales like $h^2$ and becomes the severe one, which is why wall-normal diffusion is usually made implicit.
+
+\textbf{What to remember.} Explicit-explicit fractional step is simple (one Poisson solve per step is the expensive part) but only conditionally stable; the projection step is what makes the velocity divergence-free, and the artificial pressure boundary condition introduces a boundary-layer splitting error of its own.
+\end{qa}
+
+\begin{qa}[202602151515]{In the classic lid-driven cavity flow (a square box of side $L$ whose top wall slides at speed $U$ while the other three walls are fixed, filled with a viscous fluid of kinematic viscosity $\nu$), why is the flow called ``lid driven'', what drives it, and what is the Reynolds number?}\label{ch32:rbf-45}
+\textbf{The set-up.} A closed square cavity is filled with fluid at rest. The top wall (the ``lid'') is moved tangentially at constant speed $U$; the side and bottom walls are at rest; no-slip holds on all walls. There is no inflow, no outflow, no body force and no imposed pressure difference.
+
+\textbf{What drives it.} The only motion source is the viscous shear stress exerted by the moving lid on the adjacent fluid: by the no-slip condition the fluid touching the lid moves at speed $U$, viscosity drags the layer below it, and the drag spreads downwards. The returning fluid goes down the fixed walls: a large primary vortex fills the cavity (centre displaced slightly towards the lid and the downstream side), with secondary eddies in the bottom corners at higher $\Re$. The name ``lid-driven'' therefore means \emph{driven by a moving boundary} instead of a pressure gradient (channel flow) or gravity (convection).
+
+\textbf{Reynolds number.} $\Re=UL/\nu$. Convective time $L/U$, viscous diffusion time $L^2/\nu$; their ratio is $\Re$. Numbers: benchmark with $L=1$, $U=1$, $\nu=10^{-3}$ gives $\Re=1000$ (steady). A real cavity $L=0.1$ m with a belt of $1$ m/s in water gives $\Re=10^5$: turbulent. Standard benchmark data for $\Re$ from 100 to 10\,000 are those of Ghia, Ghia and Shin (1982).
+
+\textbf{Why it is a favourite test problem.} (i) Simple geometry, so a code can be written in an afternoon and boundary conditions are the only difficulty. (ii) No inflow/outflow, hence no open-boundary condition problems. (iii) The corners are singular: the lid velocity $U$ jumps to $0$ at the top corners, so the vorticity $\sim U/r$ is unbounded there. This tests how a scheme deals with singularities. (iv) Very high-quality reference solutions exist. (v) At $\Re\to0$ (Stokes flow) the solution is symmetric about the vertical midline and shows an infinite sequence of ever smaller corner eddies (Moffatt eddies), testing the numerical resolution.
+
+\textbf{What to remember.} Lid-driven means driven by a moving wall. The pressure is a result of the motion (it adjusts to keep the flow divergence-free), never the cause. In the numerical problem the pressure level is arbitrary, since only $\nabla p$ occurs.
+\end{qa}
+
+\begin{qa}[202602151516]{How does a pseudospectral RBF method (RBF-PS, which interpolates the field by a sum of radial basis functions through the nodal values and differentiates the interpolant) differ from smoothed particle hydrodynamics (SPH, which estimates fields and gradients by kernel-weighted sums over neighbouring particles), and how big is the difference in accuracy?}\label{ch32:rbf-46}
+\textbf{Intuition.} Both methods use a sum of bumps centred on points, and both can work on scattered points without a mesh, so they look alike. The essential difference is what is asked of the sum. SPH says: take a weighted average of the neighbours; the data enter with weights that are prescribed (the kernel). RBF says: choose the weights $\lambda_j$ such that the sum \emph{reproduces the data exactly at all nodes}, which needs a matrix solve. The kernel $W$ of SPH is a smoothing filter; the function $\phi$ of RBF is a basis function.
+
+\textbf{Comparison.}
+\begin{center}\small\begin{tabular}{p{2.4cm}p{5.2cm}p{5.2cm}}\toprule
+ & SPH & RBF-PS\\\midrule
+Approximation & $f(\bm x)\approx\sum_jf_jW(\bm x-\bm x_j,h)V_j$ with $\int W=1$ (a convolution) & $s(\bm x)=\sum_j\lambda_j\phi(\|\bm x-\bm x_j\|)$ with $s(\bm x_i)=f_i$ (interpolation)\\
+Weights & prescribed by the kernel, volume $V_j=m_j/\rho_j$ & found by solving $A\bm\lambda=\bm f$ (dense, $N\times N$)\\
+Consistency & $O(h^2)$ at best and not even consistent for disordered particles (the sum of weights $\ne1$) & exact for the data; spectral accuracy for analytic fields\\
+Derivatives & differentiate $W$ (analytic) & differentiate $\phi$; $D=\Phi_x\Phi^{-1}$\\
+Particles & Lagrangian, move with the flow & usually fixed (Eulerian) nodes, but can move\\
+Cost / conditioning & cheap, compact support, $O(N)$ & matrix solve, ill-conditioned for flat $\varepsilon$\\\bottomrule\end{tabular}\end{center}
+\textbf{A numerical comparison.} Differentiate $f=\sin x$ on 40 periodic nodes, $x\in[0,2\pi)$, with a Gaussian in both methods: SPH uses $W=\ee^{-(r/h)^2}/(h\sqrt\pi)$ with $f'(x_i)\approx\sum_j(f_j-f_i)\,W'(x_i-x_j)V_j$, $V_j=1/\sum_kW(x_j-x_k)$; RBF-PS uses $\ee^{-(\varepsilon r)^2}$ and differentiates the interpolant.
+\begin{itemize}
+\item Regular nodes: SPH ($h=\Delta x$) gives a max error $8.2\times10^{-3}$ (and $1.4\times10^{-2},\ 2.4\times10^{-2}$ for $h=1.5\Delta x,\ 2\Delta x$: larger $h$ smooths more and the error grows). RBF-PS with $\varepsilon\Delta x=0.5$: $8\times10^{-15}$ (condition number $10^4$).
+\item Nodes jittered randomly by up to $\pm0.3\Delta x$: SPH errors $0.26,\ 0.22,\ 0.11$ for $h=1,1.5,2\Delta x$ (the particle-disorder error), RBF-PS $2.4\times10^{-4}$ at $\varepsilon\Delta x=0.5$ and $4\times10^{-12}$ at $\varepsilon\Delta x=0.3$ (condition number $6\times10^{11}$).
+\end{itemize}
+Thus on the same nodes, the interpolating method is $10^{3}$--$10^{12}$ times more accurate, at the price of a dense matrix and conditioning problems. SPH's advantages are locality, handling of free surfaces and natural Lagrangian mass conservation (Gingold and Monaghan, 1977; Lucy, 1977; reviewed by Monaghan, 1992).
+
+\textbf{What to remember.} SPH approximates by smoothing, RBF interpolates; SPH has an intrinsic $O(h^2)$ smoothing error and a particle-disorder error, RBF-PS can be spectrally accurate but ill-conditioned. RBF-FD (local stencils) lies between them.
+\end{qa}
+
+\begin{qa}[202602151517]{RBF basis functions are smooth, so a global RBF interpolant oscillates near a discontinuity. Will RBF methods therefore break down for shocks in compressible flow, and are there ways to circumvent this?}\label{ch32:rbf-47}
+\textbf{Intuition.} A shock is a near-jump. A sum of smooth bumps can represent a jump only by oscillating: this is the Gibbs phenomenon, the same ringing as Fourier series show for a square wave. In a flow computation the ringing feeds into nonlinear terms and can produce negative densities or pressures, and the solution blows up. Yes, plain RBF-PS (global, spectrally accurate) is unsuited for shocks.
+
+\textbf{Numbers.} Interpolate a unit step on $[-1,1]$ with Gaussians on $N$ equispaced nodes. With $\varepsilon h=1$ fixed and $N=41,81,161$ the overshoot is $11.8\%$ for \emph{all} of them: it does not decrease with resolution. With flat Gaussians ($\varepsilon=2$, $N=41$) the overshoot is $12.1\%$ and the undershoot $8.9\%$. For comparison the Fourier Gibbs overshoot is $\approx9\%$ of the jump. The error is not reduced by refining: it merely moves closer to the discontinuity (the error persists in the maximum norm, even though it vanishes in $L^2$).
+
+\textbf{Ways to circumvent.}
+\begin{enumerate}
+\item \emph{Artificial viscosity or hyperviscosity} that acts only near the shock: damps oscillations at the price of a smeared shock a few cells wide.
+\item \emph{Limiters / non-oscillatory reconstruction:} use RBF reconstruction inside a finite-volume framework with limiters or ENO/WENO weighting. The RBF is then a high-order interpolation on smooth stencils, and shock cells fall back to low-order monotone reconstruction.
+\item \emph{Shock detection and local fall-back:} a smoothness sensor (e.g. coefficients decay, or an edge detector) flags troubled regions; the global high-order method is used in the smooth regions and a robust shock-capturing method near the shock (domain decomposition).
+\item \emph{Local stencils (RBF-FD) with limiters:} localising the stencils confines the oscillations to a few points rather than the entire domain.
+\item \emph{Shock fitting:} treat the shock as a moving boundary and keep both sides smooth.
+\item \emph{Variable shape parameter:} large $\varepsilon$ near the discontinuity gives compact bumps and less global ringing, at the price of accuracy.
+\end{enumerate}
+\textbf{What to remember.} RBF-PS is best for smooth flows (incompressible, low-Mach, geophysical); with shocks it needs a shock-capturing layer, and in that case the formal spectral accuracy only survives away from the shock. Every high-order linear scheme has this limitation (Godunov's theorem: no linear monotone scheme is better than first order).
+\end{qa}
+
+\begin{qa}[202602151518]{Why is the standard finite-volume method (FVM, with cell averages as unknowns and fluxes through cell faces) usually only second-order accurate, and what does the ``inherent basis'' of FVM mean?}\label{ch32:rbf-48}
+\textbf{The standard statement is a statement about the usual implementation, not a theorem.} FVM \emph{can} be made higher order (next answer), but the common scheme is second order, and understanding why shows where the order is lost.
+
+\textbf{Intuition: what the unknown means.} In FVM the unknown in cell $i$ is the \emph{average} $\bar u_i=\frac1h\int_{x_{i-1/2}}^{x_{i+1/2}}u\,\mathrm dx$, not a point value. Mathematically the information stored is a piecewise-constant function (one number per cell): this is the ``inherent basis'' of FVM, the function space implied by the data. A piecewise constant approximates a smooth function with an $O(h)$ error. To get fluxes at faces one must \emph{reconstruct} the field from the averages.
+
+\textbf{Mathematics, 1-D, step by step.}
+\begin{enumerate}
+\item \emph{Averages versus point values.} Taylor expansion about the centre $x_i$ gives $\bar u_i=u(x_i)+\tfrac{h^2}{24}u''(x_i)+O(h^4)$. For $u=\sin x+0.3\cos2x$ on $n=16$ and $32$ cells the difference $\bar u_i-u(x_i)$ has max $1.3\times10^{-2}$ and $3.5\times10^{-3}$, matching $\tfrac{h^2}{24}|u''|_{\max}$ to within $5\times10^{-3}$ relative: a factor 4 per halving of $h$. Using cell averages as if they were point values is therefore a second-order error.
+\item \emph{Face value by interpolation.} Averaging the two neighbouring cells, $u_{i+1/2}\approx\tfrac12(\bar u_i+\bar u_{i+1})$, is second order, the error being $O(h^2)$. Upwind (piecewise-constant) face values are first order.
+\item \emph{Face integral in 2-D/3-D.} The flux through a face is $\int_{\text{face}}\bm F\cdot\bm n\,\mathrm dS$. Approximating the integral by (face area)$\times$(value at face centre) is the midpoint rule, which is second-order accurate. A single mid-point value cannot do better; higher order needs several Gauss points per face.
+\item \emph{Geometry.} On non-orthogonal or unstructured meshes, linear interpolation to the face centre and a gradient evaluated from the cell neighbours introduce second-order errors; first-order if the mesh is badly skewed.
+\end{enumerate}
+\textbf{Check.} 1-D linear convection of $u=\sin x+0.3\cos2x$ on $[0,2\pi)$, error of the semi-discrete flux difference against the exact cell average of $u'$ when the face value is chosen by: upwind $\bar u_i$: orders $0.96,\ 0.99,\ 1.00$ (error $0.42\to0.054$ for $n=16\to128$); average of two cells: $1.92,1.99,2.00$ (error $7.5\times10^{-2}\to1.3\times10^{-3}$).
+
+\textbf{What to remember.} Standard FVM is second order because (a) the face value is obtained from two neighbouring averages, and (b) the face integral uses one point. Neither is essential: wider stencils and more quadrature points give higher order (but conservation is retained since the same face flux is used by both neighbours).
+\end{qa}
+
+\begin{qa}[202602151519]{How can the spatial order of accuracy of a finite-volume method be increased beyond second order, and what does it cost? Give numbers for fourth- and sixth-order reconstructions from cell averages.}\label{ch32:rbf-49}
+\textbf{Intuition.} Accuracy comes from the polynomial that is fitted through the cell averages to estimate the face values. A polynomial of degree $k$ built from a wider stencil of $k+1$ cells is accurate to $O(h^{k+1})$. Conservation is untouched since each face still has one flux shared by its two neighbours.
+
+\textbf{Recipes.}
+\begin{enumerate}
+\item \emph{$k$-exact reconstruction on wider stencils:} fit a polynomial of degree $k$ whose cell averages match those of $k+1$ cells. For uniform 1-D cells the face value for cell averages $\bar u$ is
+\[
+u_{i+1/2}=\tfrac1{12}(-\bar u_{i-1}+7\bar u_i+7\bar u_{i+1}-\bar u_{i+2})\ \ (\text{4th order}),
+\]
+\[
+u_{i+1/2}=\tfrac1{60}(\bar u_{i-2}-8\bar u_{i-1}+37\bar u_i+37\bar u_{i+1}-8\bar u_{i+2}+\bar u_{i+3})\ \ (\text{6th order}).
+\]
+\item \emph{Higher-order face quadrature:} in 2-D/3-D use two or more Gauss points per face and transverse corrections (average of the flux over the face rather than at its centre).
+\item \emph{Non-oscillatory reconstructions:} ENO/WENO choose or blend stencils to retain high order in smooth regions and avoid oscillations at shocks.
+\item \emph{Different local bases:} discontinuous Galerkin, spectral volume or flux reconstruction put polynomials of degree $p$ inside each cell and are naturally high order (see the spectral-element answer).
+\item \emph{Richardson extrapolation} of results on two grids (answer on Richardson extrapolation), which is a post-processing way to raise the order.
+\end{enumerate}
+\textbf{Numbers (1-D, smooth data).} Maximum error of the discrete derivative of $u=\sin x+0.3\cos2x$ against the exact cell average, for $n=16,32,64,128$ cells:
+\begin{center}\begin{tabular}{lcccc}\toprule
+face rule & $n=16$ & 32 & 64 & 128\\\midrule
+2nd order (average) & $7.5\times10^{-2}$ & $2.0\times10^{-2}$ & $5.0\times10^{-3}$ & $1.3\times10^{-3}$\\
+4th order & $7.0\times10^{-3}$ & $4.9\times10^{-4}$ & $3.2\times10^{-5}$ & $2.0\times10^{-6}$\\
+6th order & $8.2\times10^{-4}$ & $1.5\times10^{-5}$ & $2.5\times10^{-7}$ & $3.9\times10^{-9}$\\\bottomrule\end{tabular}\end{center}
+The measured orders ($3.8$--$4.0$ and $5.8$--$6.0$) match. To reach an error of $10^{-5}$ on this problem a second-order scheme needs about $1500$ cells (extrapolating the $n^{-2}$ law) while a sixth-order scheme needs about $35$.
+
+\textbf{Costs.} Wider stencils (4 and 6 cells), more difficult boundary treatment (stencils must be shortened or one-sided near walls, which may reduce local accuracy), difficulty on unstructured grids (the polynomial fits require a least-squares problem per cell), more expensive fluxes and a lower stability limit. Mixed with shocks the order drops to one at the shock anyway.
+
+\textbf{What to remember.} Order of an FVM is a property of the reconstruction and the face quadrature; increase both consistently, as raising one while keeping the other at second order gives second order.
+\end{qa}
+
+\begin{qa}[202602151520]{What is the spectral element method: how are the domain and the unknowns divided into elements and polynomial nodes, how does it combine the geometric flexibility of finite elements with the accuracy of spectral methods, and how fast does it converge?}\label{ch32:rbf-50}
+\textbf{Intuition.} A spectral method uses one high-degree polynomial (or Fourier series) over the whole domain: super-accurate but only for simple geometries. A finite-element method uses many small elements with low-degree polynomials: flexible but only algebraically accurate. The spectral element method (Patera, 1984) uses \emph{both}: the domain is cut into $K$ elements, and inside each element the solution is a polynomial of degree $N$ (typically $N=4$--$12$) represented by its values at the $(N+1)$ Gauss--Lobatto--Legendre (GLL) points of the element (per direction). Neighbouring elements share the values at the common boundary, so the solution is continuous ($C^0$).
+
+\textbf{Mathematics, step by step.}
+\begin{enumerate}
+\item Map each element to the reference interval $[-1,1]$ (square, cube) and place the GLL nodes there: the endpoints $\pm1$ and the roots of $P_N'(x)$, the derivative of the Legendre polynomial. For $N=4$: $0,\ \pm\sqrt{3/7},\ \pm1$.
+\item Write the solution as a Lagrange polynomial interpolant on these nodes; derivatives are products with a small dense differentiation matrix of size $(N+1)^2$ per element and direction.
+\item Use the Galerkin weak form; integrals are computed with the GLL quadrature using the same nodes, which makes the mass matrix diagonal (``lumped'') and keeps the cost per element low. The elements are assembled by identifying the shared boundary nodes.
+\item Two refinements are available: $h$ (more elements) and $p$ (higher degree $N$).
+\end{enumerate}
+\textbf{Convergence (computed).} Take the smooth function $f=\ee^{\sin3x}$ on $[-1,1]$, interpolate element-wise at GLL points, and measure the max error. (This is the approximation part of the error; for a PDE solution the error has the same order.)
+\begin{itemize}
+\item \emph{$h$-refinement} with fixed $N$: error $\propto K^{-(N+1)}$. Measured slopes on the finer grids: $2.9$--$3.0$ for $N=2$, about $5.0$ for $N=4$ and about $9$ for $N=8$, i.e. $N+1$.
+\item \emph{$p$-refinement} with $K=4$ elements: the error falls exponentially, from $9\times10^{-2}$ at $N=2$ to $1.2\times10^{-9}$ at $N=12$ and $1.8\times10^{-15}$ at $N=20$ (panel c of the figure in the answer on Gauss--Lobatto points).
+\end{itemize}
+\textbf{Use in fluid dynamics.} Complex geometries (pipes, bypass flows, turbulent channels with ribs), DNS of turbulence in non-periodic geometries (for example Nek5000 and its successors), with low numerical dissipation and dispersion. Costs: the time step is limited by the clustering of GLL nodes ($\Delta x_{\min}\sim N^{-2}$ in the element), so $\Delta t\lesssim h/N^2$ for explicit schemes; meshing of high-order curved elements is a task of its own.
+
+\textbf{What to remember.} Spectral elements = finite elements whose basis functions are Lagrange polynomials at GLL nodes. They converge exponentially in $N$ and algebraically (order $N+1$) in the element size. RBF-FD is a meshless relative with similar aims.
+\end{qa}
+
+\begin{qa}[202602151521]{Why do spectral methods based on polynomials on a bounded interval require the grid points to be placed at predetermined (Chebyshev or Legendre) Gauss--Lobatto points, and what goes wrong with equispaced points?}\label{ch32:rbf-51}
+\textbf{Intuition.} Interpolating with a polynomial of high degree through equally spaced points is like pulling a stiff rod through equally spaced pins: it wiggles violently near the ends. This is the Runge phenomenon. Clustering the points near the boundaries by the right amount ($\sim N^{-2}$ spacing) tames the wiggles. The points of Gauss--Lobatto type (Chebyshev--Gauss--Lobatto $x_j=\cos(j\pi/N)$ or the Legendre--Gauss--Lobatto zeros of $(1-x^2)P_N'$) are the ones with this property and also include the two endpoints, so boundary conditions can be imposed directly.
+
+\textbf{Mathematics, step by step.}
+\begin{enumerate}
+\item The polynomial interpolation error at $x$ equals $\frac{f^{(N+1)}(\xi)}{(N+1)!}\prod_j(x-x_j)$. The nodal polynomial $\prod_j(x-x_j)$ is smallest in maximum norm if the nodes are the Chebyshev points; for equispaced nodes its maximum near the ends is huge compared to the middle.
+\item The amplification of data errors is measured by the Lebesgue constant $\Lambda_N=\max_x\sum_j|\ell_j(x)|$ ($\ell_j$ Lagrange polynomials). Computed values: equispaced $\Lambda=29.9,\ 1.1\times10^{4},\ 6.6\times10^{6}$ for $N=10,20,30$ (exponential growth); Chebyshev--Lobatto $\Lambda=2.42,\ 2.87,\ 3.31,\ 3.75$ for $N=10,20,40,80$ (logarithmic growth, about $\frac2\pi\ln N+$const).
+\item Example: interpolate the Runge function $1/(1+25x^2)$ on $[-1,1]$. The error with $N=16$ equispaced points is $14$, and at $N=32$ it is $5\times10^3$ (divergent), whereas with Chebyshev--Lobatto points it falls to $3.7\times10^{-2}$ at $N=16$ and $1.6\times10^{-3}$ at $N=32$ (\cref{ch32:fig-rbf2-lobatto}a).
+\item The Lobatto points are distributed with density $\propto1/\sqrt{1-x^2}$, i.e. the projection of equally spaced points on a semicircle: the smallest spacing is $1-\cos(\pi/N)\approx\pi^2/(2N^2)$: for $N=16$ it is $0.019$ compared with the uniform $0.125$.
+\end{enumerate}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch32_rbf2_lobatto}
+\caption{(a) Maximum error of polynomial interpolation of $1/(1+25x^2)$ of degree $N$ on equispaced points (dashed, diverging) and Chebyshev--Lobatto points (solid, converging). (b) Spectral-element interpolation error of $\ee^{\sin3x}$ with $K$ elements of degree $N=2,4,8$ (slopes $N+1$). (c) The same with $K=4$ elements and increasing degree $N$ (exponential convergence).}\label{ch32:fig-rbf2-lobatto}\end{figure}
+\textbf{Is the clustering ``mandatory''?} It is mandatory for \emph{global polynomial} methods. Fourier methods on periodic domains use equispaced points (the trigonometric analogue, with no end effect). RBF methods are not tied to special nodes: they work on scattered points, but for flat RBFs in 1-D the interpolant tends to the polynomial interpolant and inherits the Runge problem for equispaced nodes; at moderate $\varepsilon$ they avoid it. This freedom is a main attraction of RBFs.
+
+\textbf{Extra reasons for the Lobatto (endpoint-including) variant.} Boundary conditions are imposed at nodes, and the GLL quadrature (exact for polynomials up to degree $2N-1$) gives a diagonal mass matrix.
+
+\textbf{What to remember.} Chebyshev/Legendre--Lobatto points are the ``right'' points for algebraic polynomials on an interval; the price is the clustering, the stiff time-step limit $\Delta t\sim N^{-2}$ for explicit convection and $\sim N^{-4}$ for explicit diffusion.
+\end{qa}
+
+\begin{qa}[202602151522]{Why does an RBF interpolation matrix become ill-conditioned when the basis functions are made flat (shape parameter $\varepsilon\to0$), even though the accuracy of the interpolant improves?}\label{ch32:rbf-52}
+\textbf{Short answer.} Because the same limit that makes the basis functions overlap well and the interpolant smooth also makes the basis functions nearly linearly dependent: they all become almost constant. Accuracy is a property of the interpolant (the function space), conditioning is a property of the particular basis used to represent it. A good space can have a bad basis.
+
+\textbf{Mathematical picture.}
+\begin{enumerate}
+\item For $\varepsilon\to0$ the Gaussian $\ee^{-\varepsilon^2r^2}=1-\varepsilon^2r^2+\tfrac12\varepsilon^4r^4-\dots$ and each basis function $\phi_j(x)=\phi(|x-x_j|)$ is a polynomial in $x$ in the leading orders. Hence all $N$ functions $\phi_j$ become polynomials of the same low degree, plus higher-order corrections in $\varepsilon^2$.
+\item The space spanned by $\phi_1,\dots,\phi_N$ approaches the space of polynomials of degree $\le N-1$ (in 1-D; in higher dimensions the limit is a polynomial space determined by the node set, a result of Driscoll and Fornberg (2002), Larsson and Fornberg (2005) and Schaback (2005)). The space itself is perfectly good: it is the space of polynomial interpolation.
+\item But the \emph{basis} $\{\phi_j\}$ is not: the $j$-th singular value of $A$ is of size $\varepsilon^{2j}$, so $\kappa(A)\sim\varepsilon^{-2(N-1)}$.
+\end{enumerate}
+\textbf{Computation.} Interpolating $1/(1+x^2)$ on 15 equispaced nodes in $[-1,1]$ with 90-digit arithmetic, as $\varepsilon$ goes down from $1.3$ to $0.05$ the error moves from $6.4\times10^{-6}$ to $1.05\times10^{-4}$, the polynomial-interpolation limit $1.06\times10^{-4}$, while the condition number goes from $2\times10^{14}$ to $5\times10^{53}$. In double precision the same experiment gives an error of $0.12$ at $\varepsilon=0.05$: the numerical result is destroyed by rounding while the mathematical result is accurate.
+
+\textbf{Interpretation.} Accuracy is controlled by the quality of the approximation space (a larger polynomial-like space is better); conditioning is controlled by the near-dependence of the basis. A change of basis (RBF-QR, Contour-Pad\'e) cures the second without touching the first.
+
+\textbf{What to remember.} Do not read a huge condition number as an inaccurate interpolant; but do not expect a naive solve to find it. Flatness is also the regime in which RBF methods converge to the classical spectral methods (polynomial interpolation), see the next answer.
+\end{qa}
+
+\begin{qa}[202602151523]{Why does making the radial basis functions flatter (smaller shape parameter $\varepsilon$) increase the accuracy of the RBF interpolant, and is the flattest possible choice always the best?}\label{ch32:rbf-53}
+\textbf{Intuition.} Think of a smooth fluid field sampled at a few points. A narrow bump around each point sees only its own point and leaves the space in between to chance (spikes with gaps). A wide bump at each point reaches many neighbours, so the interpolant can use the information of many points to build up each value, like a high-order finite-difference stencil that uses many neighbours. As $\varepsilon\to0$ the effective stencil is the full set of $N$ nodes: the highest-order, ``spectral'' approximation.
+
+\textbf{Mathematics, step by step.}
+\begin{enumerate}
+\item The number of effective polynomial degrees of freedom in a Gaussian sum grows as $\varepsilon$ decreases: expanding $\ee^{-\varepsilon^2(x-x_j)^2}$ in powers of $\varepsilon^2$ gives terms $\varepsilon^{2k}(x-x_j)^{2k}$ of increasing polynomial degree. In the limit the interpolant becomes the polynomial of degree $N-1$ through the $N$ nodes (for equispaced $N$ in 1-D).
+\item The error of a degree-$(N-1)$ polynomial interpolant decays like $\|f^{(N)}\|/N!\cdot\prod|x-x_j|$: faster than any power of $h$ for analytic $f$. A local method of fixed stencil width $m$ has error $\propto h^{m}$ only.
+\item At fixed moderate $\varepsilon$ the error decays as $\ee^{-c/h}$ (Madych and Nelson).
+\end{enumerate}
+\textbf{Numbers.} Interpolating $1/(1+x^2)$ on 15 equispaced nodes (exact arithmetic): the max error is $1.5\times10^{-2}$ at $\varepsilon=5$ (narrow bumps), $1.8\times10^{-3}$ at $3.2$, $2.9\times10^{-5}$ at $2.0$, and $6.4\times10^{-6}$ at $1.26$: improving by a factor $2400$ when the bumps are made four times wider.
+
+\textbf{Flattest is not always best.} At the flat limit the Gaussian interpolant coincides with the polynomial interpolant and its error is $1.06\times10^{-4}$, which is $16$ times \emph{worse} than at the optimal $\varepsilon\approx1.26$ (the error is not monotone in $\varepsilon$). For functions with singularities near the interval, or with equispaced nodes (Runge phenomenon), the flat limit can be much worse: the polynomial limit of $1/(1+25x^2)$ on equispaced nodes diverges. For this reason the best $\varepsilon$ is often interior, with some conditioning loss. Also the smoothness of $f$ matters: for functions that are not analytic the benefit of flatness disappears.
+
+\textbf{What to remember.} Flatter means ``more overlapping, higher effective order'' and so more accurate for smooth fields, until the flat limit (the polynomial interpolant) is reached; the optimum is slightly less flat and typically unreachable in double precision without stable algorithms.
+\end{qa}
+
+\begin{qa}[202602151524]{What is Richardson extrapolation: how can results computed with two different step sizes be combined to cancel the leading error term, and how large is the gain in practice?}\label{ch32:rbf-54}
+\textbf{Intuition.} If you know how your error depends on the step size ($E\approx Ch^p$ with the \emph{same} $C$ for all steps), then two computations contain more information than either alone. The difference between them tells you the error, and the right linear combination of them removes the leading error term, as when you compare two thermometers and extrapolate their readings to a calibration point. It was introduced by L.~F.~Richardson (1911) for the approximate solution of differential equations.
+
+\textbf{Mathematics, step by step.}
+\begin{enumerate}
+\item Suppose a quantity $A(h)$ computed with step $h$ has the expansion $A(h)=A_0+c_ph^p+c_{p+1}h^{p+1}+\cdots$ where $A_0$ is the exact value.
+\item Compute also $A(h/2)=A_0+c_p(h/2)^p+\cdots$.
+\item Eliminate $c_p$: $2^pA(h/2)-A(h)=(2^p-1)A_0+O(h^{p+1})$, so
+\[
+A_0\approx\frac{2^pA(h/2)-A(h)}{2^p-1}.
+\]
+\item The new estimate is of higher order ($p+1$, or $p+2$ if only even powers occur). It can be repeated on the new estimates: this is Romberg's method for integrals.
+\end{enumerate}
+\textbf{Example 1: a derivative.} For $f=\sin x$ at $x=1$ the central difference $D(h)=[f(1+h)-f(1-h)]/2h$ has the expansion $f'+c_2h^2+\dots$. With $h=0.1$ the error is $-9.0\times10^{-4}$; with $h=0.05$ it is $-2.25\times10^{-4}$ (factor $4$). Extrapolating, $[4D(h/2)-D(h)]/3$ has error $-1.1\times10^{-7}$: eight thousand times smaller from the same two evaluations.
+
+\textbf{Example 2: Romberg integration.} Integrate $\ee^x$ over $[0,1]$ (exact $\ee-1$). The trapezoid rule with $2,4,8$ panels has errors $3.6\times10^{-2},\ 8.9\times10^{-3},\ 2.2\times10^{-3}$. One extrapolation $(4T_{2n}-T_n)/3$ gives errors $3.7\times10^{-5}$ and $2.3\times10^{-6}$; a second, $(16R_2-R_1)/15$, gives $1.4\times10^{-8}$.
+
+\textbf{Use in CFD.} Compute the same quantity on grids $h,2h,4h$ to estimate the observed order and the grid-converged value and uncertainty (grid convergence index). Also used to construct high-order time integrators.
+
+\textbf{Conditions and pitfalls.} The expansion must exist (smooth solution, no shocks, no first-order boundary closure polluting the error), the grids must be in the asymptotic range (check that the observed order is close to the theoretical order), and the exponent $p$ must be known or estimated from three grids; round-off limits the repeated application. A mistake: extrapolate in the presence of limiters, which switch the order locally.
+\end{qa}
+
+\begin{qa}[202602151525]{What is the most efficient, parallelisable way (on GPUs and with MPI) to deal with the inverse of the dense $N\times N$ matrix that arises in RBF methods, for example in the differentiation matrix $D=\Phi_x\Phi^{-1}$?}\label{ch32:rbf-55}
+\textbf{First point: do not form the inverse.} What is actually required is the action of $\Phi^{-1}$ on one or more vectors, i.e. solutions of linear systems. Forming the explicit inverse costs about $2N^3$ flops, a Cholesky or LU factorisation about $N^3/3$ (symmetric positive definite) or $2N^3/3$ (general), and is less accurate. A quick test: for a dense symmetric positive definite $2000\times2000$ matrix on a laptop (numpy/LAPACK), a solve took $0.15$ s, an explicit inverse $0.32$ s and a Cholesky solve $0.09$ s.
+
+\textbf{What matrix is it?}
+\begin{itemize}
+\item Gaussian, IMQ: symmetric positive definite $\Rightarrow$ Cholesky ($\Phi=LL^\top$).
+\item Multiquadric or PHS with polynomial block: symmetric \emph{indefinite} saddle-point system $\Rightarrow$ $LDL^\top$ with pivoting, or eliminate the polynomial block using the Schur complement.
+\end{itemize}
+\textbf{Dense direct, parallel.} Factorise once, reuse for every right-hand side or time step. State-of-the-art libraries: ScaLAPACK or SLATE (MPI, block-cyclic distribution), MAGMA, cuSOLVER or vendor libraries (GPUs), with multi-GPU and out-of-core variants. Cost: $N=10^4$: $3.3\times10^{11}$ flops for Cholesky: below a second on a GPU (peak ten teraflops/s in double precision); $N=10^5$: memory $8N^2=80$ GB and $3.3\times10^{14}$ flops: tens of seconds on several GPUs but it must be distributed; $N=10^6$: $8$ TB, out of reach. So global dense RBF stops at $N\sim10^4$--$10^5$.
+
+\textbf{Iterative.} For larger $N$ use a Krylov method (CG for SPD; GMRES for the saddle point) with (i) a fast matrix-vector product (fast multipole or tree codes, see the FMM answer) and (ii) a preconditioner (domain decomposition, approximate cardinal functions, a local-stencil approximation). Condition numbers $10^{10}$ and more make unpreconditioned iterations useless.
+
+\textbf{Make the matrix sparse instead.} RBF-FD: each node uses only $n\approx30$--$50$ neighbours; $N\times n$ nonzeros, solved by sparse direct solvers (SuperLU, MUMPS, PARDISO, cuDSS) or algebraic multigrid/ILU-preconditioned Krylov methods; the per-stencil small dense solves ($\sim40^3$ flops each) are embarrassingly parallel. This is by far the preferred route for 3-D CFD.
+
+\textbf{What to remember.} (1) Never invert; factorise. (2) Reuse the factorisation. (3) Past $10^5$ unknowns change the method (RBF-FD or FMM-accelerated iteration), not the linear algebra library.
+\end{qa}
+
+\begin{qa}[202602151526]{What are polyharmonic spline (PHS) radial basis functions $\phi(r)=r^{2m+1}$ (or $r^{2m}\ln r$), how does a PHS interpolant work, and what accuracy and conditioning properties does it have compared with Gaussian or multiquadric RBFs?}\label{ch32:rbf-56}
+\textbf{Definition.} A PHS is a power of the distance, $\phi(r)=r^{3},r^{5},r^{7},\dots$ (odd powers) or $r^2\ln r,\ r^4\ln r,\dots$ (even powers with a logarithm, e.g. the thin-plate spline in 2-D). They are the fundamental solutions of the iterated Laplacian $\nabla^{2k}$ in suitable dimension, so they minimise a smoothness (bending-energy) functional. They contain no free shape parameter.
+
+\textbf{How it works.} The interpolant is $s(\bm x)=\sum_{j=1}^N\lambda_j\phi(\|\bm x-\bm x_j\|)+p(\bm x)$ where $p$ is a polynomial of degree $\le\ell$ and the coefficients satisfy $\sum_j\lambda_jq(\bm x_j)=0$ for every polynomial $q$ of degree $\le\ell$ (see the following answer on why the polynomial is appended). For $r^3$ one needs $\ell\ge1$.
+
+\textbf{Properties.}
+\begin{itemize}
+\item \emph{Conditionally positive definite:} the matrix $A$ itself is not positive definite: for 9 equispaced nodes with $\phi=r^3$ it has $7$ positive and $2$ negative eigenvalues (two negatives = order 2), but on the subspace of vectors orthogonal to the linear polynomials all eigenvalues are positive (smallest $4.5\times10^{-3}$).
+\item \emph{Scale-free:} $\phi(cr)=c^3\phi(r)$, so there is nothing to tune.
+\item \emph{Algebraic convergence with a fixed rate:} computed 1-D interpolation errors of $f=\ee^{\sin2x}\cos x$ on $[-1,1]$ with $N=9,17,33,65,129$ nodes and the minimal polynomial: $r^3$: $6.3\times10^{-3},\ 1.4\times10^{-3},\ 3.5\times10^{-4},\ 8.7\times10^{-5},\ 2.2\times10^{-5}$ (rate $2$); $r^5$: $2.0\times10^{-2}\to4.3\times10^{-6}$ (rate $3$); $r^7$ with a degree-5 polynomial: rate $\approx4$. The rate observed is about $(\text{exponent}+1)/2$, limited by the boundary (the natural end conditions of the spline); in the interior the rate is higher.
+\item \emph{Mild conditioning:} the condition number grows algebraically with $N$, not exponentially.
+\item \emph{No stagnation} and no spectral accuracy.
+\end{itemize}
+\textbf{Why people use them in RBF-FD.} In local stencils (20--50 nodes) the missing spectral convergence does not matter; accuracy is controlled by the degree of the appended polynomial (order roughly equal to degree minus the derivative order), and the absence of a shape parameter makes the method robust: one does not have to tune $\varepsilon$ per problem or per stencil, and the weights are independent of the stencil scale.
+
+\textbf{What to remember.} PHS+polynomials trade the spectral accuracy of Gaussians and multiquadrics for robustness: no shape parameter, bounded conditioning, a clear route to higher order via polynomial degree (Flyer, Fornberg, Bayona and Barnett, 2016).
+\end{qa}
+
+\begin{qa}[202602151527]{Why are polynomials appended to polyharmonic-spline (PHS) interpolants, what do they do, and when must or should it be done?}\label{ch32:rbf-57}
+\textbf{Reasons.}
+\begin{enumerate}
+\item \emph{Mathematical necessity (well-posedness).} The PHS $r^{2m+1}$ is only \emph{conditionally} positive definite of order $m+1$: the matrix $A$ is invertible only on the coefficient vectors satisfying moment constraints $\sum_j\lambda_jq(\bm x_j)=0$ for polynomials $q$ of degree $\le m$. Adding the polynomial block makes the augmented saddle-point system uniquely solvable when the nodes are \emph{unisolvent} for the polynomial space (for degree 1 in 2-D: not all on one line).
+\item \emph{Polynomial reproduction.} If $f$ is a polynomial of degree $\le\ell$ then the interpolant equals $f$ exactly (the coefficients $\lambda$ are zero and $p=f$). So the constant is preserved, a differentiation weight vector kills constants, and (RBF-FD) a stencil of degree $\ell$ gives a method of corresponding order.
+\item \emph{Accuracy near boundaries.} Pure PHS sums behave badly near the edge of the node set, where the nodes lie on one side. 1-D test, $\phi=r^3$, $f=\ee^{\sin2x}\cos x$ on $[-1,1]$, $N=9,17,33,65,129$: without polynomials the errors are $2.7\times10^{-2},\ 6.1\times10^{-3},\ 1.4\times10^{-3},\ 3.5\times10^{-4},\ 8.6\times10^{-5}$; with a linear polynomial $6.3\times10^{-3},\ 1.4\times10^{-3},\ 3.5\times10^{-4},\ 8.7\times10^{-5},\ 2.2\times10^{-5}$: four times smaller at every resolution (same rate $2$).
+\end{enumerate}
+\textbf{When to do it.}
+\begin{itemize}
+\item PHS: always, with degree at least $m$ (linear for $r^3$, quadratic for $r^5$, cubic for $r^7$); higher degrees are used in RBF-FD to get a high order: measured Laplacian orders on scattered stencils were $\approx1$ (degree 2), $1.9$ (3), $2.8$ (4) and $4.3$ (5), i.e. degree minus one.
+\item Multiquadric: needed (constant) for the proof of solvability; optional in practice.
+\item Gaussian, IMQ: not needed (positive definite); added in RBF-FD to improve accuracy in the flat limit and near boundaries.
+\end{itemize}
+\textbf{Cost of the augmentation.} The system size grows by $\dim\Pi_\ell$ (for $\ell=3$ in 2-D, 10; in 3-D, 20) and the matrix is no longer positive definite (needs an $LDL^\top$ or a Schur complement); the polynomial degree grows quickly with dimension, $\binom{\ell+d}{d}$, so stencils must grow accordingly.
+
+\textbf{Pitfall.} The nodes of a stencil must be well-spread; collinear nodes make the polynomial block singular.
+\end{qa}
+
+\begin{qa}[202602151528]{How does a sparse LU factorisation work: what are fill-in, ordering, symbolic and numerical factorisation, and how much do the nonzeros of the factors depend on the node ordering? Give numbers for a two-dimensional Poisson matrix.}\label{ch32:rbf-58}
+\textbf{Intuition.} Solving $A\bm x=\bm b$ by Gaussian elimination factorises $A=LU$ ($L$ lower triangular, $U$ upper) and then does two cheap triangular solves. For a sparse matrix (few nonzeros per row, as from finite differences, finite volumes or RBF-FD) most entries are zero; but elimination creates new nonzeros (\emph{fill-in}): subtracting a multiple of row $k$ from row $i$ spreads the pattern of row $k$ into row $i$. If you eliminate unknowns in a bad order, a sparse matrix can fill up completely. Think of the elimination as removing nodes from a graph (the stencil graph of the mesh): removing a node connects all its neighbours to each other, and the best order removes nodes with few neighbours first.
+
+\textbf{Steps.}
+\begin{enumerate}
+\item \emph{Ordering:} choose a permutation $P$ (and $Q$) so that $PAQ=LU$ has little fill-in: minimum degree (AMD), nested dissection (METIS), column approximate minimum degree (COLAMD), reverse Cuthill--McKee (reduces bandwidth).
+\item \emph{Symbolic factorisation:} using only the sparsity pattern, find the nonzero pattern of $L,U$ and group columns with identical patterns into dense blocks (supernodes, multifrontal fronts) so that the numerical work can use dense matrix kernels (BLAS-3, GPU-friendly).
+\item \emph{Numerical factorisation:} compute the values, with pivoting for stability (threshold partial pivoting; the pivot order may deviate from the fill-minimising order, which can lead to more fill).
+\item \emph{Solve:} forward and backward substitution; the factors are reused for every right-hand side (time steps, Newton iterations).
+\end{enumerate}
+\textbf{Numbers (5-point Laplacian on an $n\times n$ grid, $N=n^2$ unknowns).}
+\begin{center}\small\begin{tabular}{rrrrrr}\toprule
+$n$ & $N$ & nnz$(A)$ & nnz$(L{+}U)$ natural & COLAMD & min.\ degree on $A{+}A^\top$\\\midrule
+30 & 900 & 4\,380 & 54\,058 & 30\,338 & 20\,196\\
+60 & 3\,600 & 17\,760 & 432\,118 & 179\,720 & 108\,430\\
+120 & 14\,400 & 71\,520 & 3\,456\,238 & 1\,007\,660 & 578\,358\\\bottomrule\end{tabular}\end{center}
+A dense $14400\times14400$ matrix would need $1.7$ GB, and the natural order's factors ($3.5\times10^6$ entries, 28 MB) are $2.7$, $4$ and $6$ times larger (for $n=30,60,120$) than those with the best fill-reducing ordering. The natural (row-by-row) ordering gives a banded matrix of bandwidth $n$, so fill $\sim N n=N^{3/2}$ (grows from $54\,058$ to $3.5\times10^{6}$ for $N$ 900 to 14\,400, a factor 64 for a factor 16 in $N$); with nested dissection in 2-D the fill is $O(N\log N)$ and work $O(N^{3/2})$, in 3-D $O(N^{4/3})$ and $O(N^2)$ (George, 1973; Davis, \emph{Direct methods for sparse linear systems}, 2006).
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch32_rbf2_lu}
+\caption{Non-zero pattern of the 5-point Laplacian on a $20\times20$ grid (left, 1\,920 nonzeros) and of $L+U$ with natural ordering (centre: 15\,638, a filled band) and with the COLAMD ordering (right: 9\,648). Each dot is one stored entry.}\label{ch32:fig-rbf2-lu}\end{figure}
+\textbf{For RBF-FD.} The matrix has $N\times n$ nonzeros ($n$ = stencil size), the graph is that of the stencils and is less regular than a grid, so fill reduction is essential. Because the stencils are non-symmetric, the matrix is not symmetric and LU with pivoting is used.
+
+\textbf{What to remember.} Sparse LU is cheap if and only if the ordering is good; for 3-D problems with $10^6$--$10^7$ unknowns the factors become too large and one switches to iterative solvers with multigrid or incomplete-LU preconditioners.
+\end{qa}
+
+\begin{qa}[202602151529\#1]{In RBF methods built on polyharmonic splines with local stencils (RBF-FD), how are solid walls (boundaries) represented: how are the Dirichlet (no-slip) and Neumann conditions imposed, and why does the wall need special care for accuracy?}\label{ch32:rbf-59}
+\textbf{Intuition.} A mesh-free method has no cells that touch the wall. Instead, the wall is a set of nodes lying on it. Every node, interior or on the wall, has a stencil of its nearest nodes and a differentiation rule built from them. At a wall node the stencil is one-sided automatically, because there are no nodes beyond the wall; the RBF construction needs no special one-sided formula to be derived by hand, in contrast to finite differences.
+
+\textbf{Dirichlet condition.} For no-slip, $\bm u=0$ at a wall node: the row of the discrete system belonging to that node is replaced by the identity row $u_i=u_{\rm wall}$ (that is, the PDE is \emph{not} imposed there; the constraint is). Velocity components are treated this way for each node on the wall.
+
+\textbf{Neumann and pressure conditions.} For $\partial_np=g$ (as for the Poisson equation for pressure) the row of the wall node is replaced by the stencil weights of the \emph{normal-derivative operator} $\bm n\cdot\nabla$ at that node, applied to the stencil values: $\sum_jw_j^{(n)}p_j=g$. This needs the outward normal $\bm n$ at each boundary node (computed from the geometry or from a normal estimated from the node cloud). For the pressure in projection methods the right-hand side follows from the momentum equation at the wall; it must be consistent with the divergence-free condition (compatibility), otherwise the Poisson problem is singular or inconsistent.
+
+\textbf{Node distribution.} Boundary nodes with spacing equal to the interior spacing (or smaller, for the boundary layer); interior nodes should lie at about the same distance from the wall as the boundary node spacing; a few layers of nodes are clustered towards the wall (wall-normal spacing $\Delta y^+\approx1$ for wall-resolved LES) with stretching ratio of about $1.05$--$1.1$ per layer.
+
+\textbf{Accuracy near walls.} Stencils there are lopsided, so (i) the polynomial augmentation is essential: without a polynomial a one-sided pure PHS stencil is inaccurate (in the 1-D interpolation test of the neighbouring answers the errors are four times larger without polynomials); (ii) higher polynomial degrees give higher order; (iii) hyperviscosity or filtering must be reduced near the wall (see the answer on reducing the filter order).
+
+\textbf{A check.} A 1-D wall-bounded model problem $u''=-\pi^2\sin\pi x$ with $u(0)=u(1)=0$, solved by global PHS $r^5$ plus cubic polynomial collocation (the Dirichlet rows replace the PDE rows at $x=0,1$): max errors $2.3\times10^{-3},\ 2.8\times10^{-4},\ 3.5\times10^{-5},\ 4.4\times10^{-6}$ for $N=11,21,41,81$: third order (a factor $8$ per halving of $h$), as the exponent $r^5$ predicts, with the wall conditions satisfied exactly.
+
+\textbf{What to remember.} Solid walls enter RBF discretisations through boundary nodes with replaced equations (Dirichlet) or boundary-operator stencils (Neumann); the one-sidedness is handled automatically by the stencil, but the polynomial degree and the node layout near the wall determine the accuracy.
+\end{qa}
+
+\begin{qa}[202602151529\#2]{How can moving boundaries (a piston, a flapping foil, a moving body) be represented in an RBF discretisation, and which strategies are used?}\label{ch32:rbf-60}
+\textbf{Intuition.} With a mesh, a moving boundary means a moving or deforming mesh, which can tangle. A node cloud has no connectivity; only the nodes and their neighbour relations matter. When a boundary moves one can either move the nodes with it, or keep the nodes fixed and treat the body as a constraint.
+
+\textbf{Strategies.}
+\begin{enumerate}
+\item \emph{Moving (Lagrangian/ALE) nodes.} Nodes on the body move with the body, interior nodes follow with a prescribed motion (a smoothed displacement field, or Lagrangian flow velocity, or point repulsion/relaxation to keep spacing uniform). At each step the neighbour lists are rebuilt (k-d tree) and the weights are recomputed (global matrix refactorised for a global method; local stencils for RBF-FD). The advective terms must include the mesh-velocity correction (ALE form).
+\item \emph{Fixed background nodes + immersed boundary.} The body is represented by surface points; the no-slip condition is enforced by a forcing or penalisation term or by interpolating values onto ``ghost'' nodes inside the body.
+\item \emph{Overset (Chimera) clouds:} a body-fitted cloud around the moving body overlapping a fixed background cloud, with interpolation between them (RBF interpolation is natural for this).
+\item \emph{Node insertion and deletion near the boundary:} nodes are removed when they are covered by the body and created when uncovered; fields at new nodes are filled by RBF interpolation from neighbours.
+\end{enumerate}
+\textbf{Costs.} For a global RBF (dense $N\times N$ matrix) every step with changing node positions requires a new factorisation: $2N^3/3$ flops, $6.7\times10^{11}$ for $N=10^4$ every step: prohibitive for global methods. For local stencils the cost per stencil is a small dense solve of size about $n+\dim\Pi$ (for example $30+10=40$): $\tfrac23\cdot40^3\approx4\times10^4$ flops, and only the stencils that changed need updating; for $10^5$ nodes this is $4\times10^9$ flops, about one second on one core, and parallelises perfectly. This is why moving-boundary RBF is practically always done with RBF-FD.
+
+\textbf{What to remember.} Moving geometry in a meshless method is a bookkeeping problem (neighbour search and weight recomputation) not a mesh-quality problem; the cost of recomputing weights decides which strategy is feasible.
+\end{qa}
+
+\begin{qa}[202602151530]{Where exactly do finite differences enter into polyharmonic-spline radial basis function methods? How is the RBF-FD formula built, and in what sense is a classical finite-difference formula a special case of it?}\label{ch32:rbf-61}
+\textbf{Intuition.} A finite-difference formula expresses a derivative at a node as a weighted sum of nearby values, $f''(x_0)\approx\sum_jw_jf(x_j)$. Classical FD chooses the weights so that the formula is exact for polynomials. RBF-FD chooses the weights so that the formula is exact for the interpolant that the radial basis functions (plus a polynomial) construct on the same stencil, which is a richer family. FD enters in the \emph{locality}: only the $n$ nearest nodes are used, and the weights are a differentiation matrix row.
+
+\textbf{Construction, step by step.}
+\begin{enumerate}
+\item Pick a node $\bm x_0$ and its stencil of $n$ nodes $\bm x_1,\dots,\bm x_n$.
+\item Build the local augmented RBF interpolant $s=\sum_j\lambda_j\phi(\|\bm x-\bm x_j\|)+\sum_kc_kp_k(\bm x)$ on the stencil and apply the operator $\mathcal L$ (say the Laplacian) to it at $\bm x_0$: $\mathcal Ls(\bm x_0)=\sum_j\lambda_j\mathcal L\phi(\bm x_0)+\sum_kc_k\mathcal Lp_k(\bm x_0)$.
+\item Because $\bm\lambda,\bm c$ depend linearly on the stencil values $\bm f$, $\mathcal Ls(\bm x_0)=\sum_jw_jf_j$, where the weights solve
+\[
+\begin{pmatrix}A&P\\P^\top&0\end{pmatrix}\begin{pmatrix}\bm w\\\bm\mu\end{pmatrix}=\begin{pmatrix}\mathcal L\phi(\|\bm x-\bm x_j\|)|_{\bm x_0}\\\mathcal Lp_k(\bm x_0)\end{pmatrix}.
+\]
+(Same matrix as for interpolation; the right-hand side contains the operator applied to the basis.)
+\item Place the weights as row $0$ of a sparse differentiation matrix.
+\end{enumerate}
+\textbf{Classical FD as a special case (checked numerically).} For three equispaced points $x=-h,0,h$ and $\phi=r^3$ with polynomial degree $2$ (the polynomial space already interpolates the three data, so the RBF part drops out), the weights for $f''$ are exactly $(1,-2,1)/h^2$. With five equispaced points, $\phi=r^3$ and polynomials up to degree $4$, the weights are $(-\tfrac1{12},\tfrac43,-\tfrac52,\tfrac43,-\tfrac1{12})/h^2$: the classical fourth-order formula. On scattered points the same recipe gives weights that classical FD cannot, since there is no tensor-product structure to exploit.
+
+\textbf{What to remember.} RBF-FD = local RBF interpolation $+$ differentiation $\Rightarrow$ weights. It contains FD when the polynomial space fills the stencil and generalises FD to scattered nodes with extra RBF terms.
+\end{qa}
+
+\begin{qa}[202602151531]{What are stencils in RBF-FD: how are they chosen, how large should they be, and how does the order of accuracy depend on the stencil size and the appended polynomial degree?}\label{ch32:rbf-62}
+\textbf{Definition.} The \emph{stencil} of node $i$ is the set of $n$ nodes (including $i$) whose values are used to approximate a derivative at $i$. It is usually the $n$ nearest neighbours found by a k-d tree, or all nodes within a radius. The weights of the stencil form the $i$-th row of a sparse differentiation matrix with $n$ nonzeros.
+
+\textbf{Choosing the size.} With a polynomial of degree $\ell$ in $d$ dimensions there are $\binom{\ell+d}{d}$ monomials ($\ell=3,d=2$: 10; $\ell=5,d=2$: 21; $\ell=3,d=3$: 20). The stencil must have at least that many nodes (unisolvence) and a common rule is $n\approx2\binom{\ell+d}{d}$: more nodes than monomials lets the RBF part contribute. Typical values: $n=20$ for $\ell=3$ and $n=40$ for $\ell=5$ in 2-D.
+
+\textbf{Order of accuracy (computed).} The Laplacian of $f=\sin2x\cos3y+\ee^{xy}$ was approximated with PHS stencils on a randomly perturbed Cartesian cloud (perturbation $\pm0.1h$ of the spacing; measured at 49 points in the middle of the unit square, $h=1/10,1/20,1/40$):
+\begin{center}\begin{tabular}{lccc}\toprule
+PHS, polynomial degree, stencil size $n$ & errors at $h=\tfrac1{10},\tfrac1{20},\tfrac1{40}$ & observed order & degree$-$1\\\midrule
+$r^3$, 2, 12 & $8.2\times10^{-1},\ 3.7\times10^{-1},\ 1.9\times10^{-1}$ & 1.1, 1.0 & 1\\
+$r^5$, 3, 20 & $1.1\times10^{-1},\ 3.0\times10^{-2},\ 8.1\times10^{-3}$ & 1.9, 1.9 & 2\\
+$r^5$, 4, 30 & $2.0\times10^{-2},\ 2.7\times10^{-3},\ 4.0\times10^{-4}$ & 2.9, 2.7 & 3\\
+$r^7$, 5, 40 & $3.4\times10^{-3},\ 1.6\times10^{-4},\ 9.1\times10^{-6}$ & 4.4, 4.2 & 4\\\bottomrule\end{tabular}\end{center}
+The order is the polynomial degree minus the order of the derivative, here $\ell-1$ for a second derivative (on regular symmetric stencils sometimes one order more).
+
+\textbf{Trade-offs.} Larger $n$: higher order but denser matrix ($n$ nonzeros per row), more cost to build ($\propto n^3$ per stencil: $2/3\,(n+\dim\Pi)^3$ flops) and to solve, more bandwidth for the parallel implementation. Too small $n$: poorly conditioned weights. Practical issues: nodes in a stencil must not be collinear; stencils that cover only one side near boundaries need the polynomial; directional bias if the nearest $n$ nodes cluster on one side (add nodes by quadrant selection); the differentiation matrix is non-symmetric and its spectrum can contain eigenvalues with positive real part (spurious instability) that must be damped by hyperviscosity (Fornberg and Lehto, 2011).
+
+\textbf{What to remember.} Stencil = neighbourhood of $n\approx2\times$(number of monomials); the polynomial degree sets the order ($\approx\ell-m$ for an $m$-th derivative), and the PHS exponent should be large enough for stability and smoothness ($r^3$ with degree 2 is the minimal setting, $r^5$--$r^7$ for high order).
+\end{qa}
+
+\begin{qa}[202602151532]{How can anisotropy along a certain direction be built into an RBF interpolant by changing the norm of the basis function, for example for a boundary layer whose field varies quickly in the wall-normal direction and slowly along the wall?}\label{ch32:rbf-63}
+\textbf{Intuition.} An isotropic RBF is a round bump. If the field changes ten times faster in $y$ than in $x$, round bumps are wrong: they are either too wide in $y$ (cannot follow the sharp variation) or too narrow in $x$ (poor overlap along the wall). An anisotropic bump, an ellipse narrow in $y$, matches the field. An ellipse is a round bump in stretched coordinates.
+
+\textbf{Mathematics.} Replace the Euclidean norm by a weighted (metric) norm
+\[
+\|\bm x\|_M=\sqrt{\bm x^\top M\bm x},\quad M=\mathrm{diag}(1,s_y^2)\ \text{(or } M=R^\top\mathrm{diag}(1,s^2)R\text{ for an oblique direction)}.
+\]
+and use $\phi(\|\bm x-\bm x_j\|_M)$ with $M$ symmetric positive definite. This equals stretching the coordinates, $y'=s_yy$, and then using isotropic RBFs in $(x,y')$. Positive definiteness and smoothness are retained (the 2-norm structure is kept), so spectral accuracy is retained. The unit ball is an ellipse with semi-axes $1$ and $1/s_y$ (the dotted ellipse in the figure of the answer on the maximum norm). The alternative of using the $\infty$- or the 1-norm changes the shape of the bump to a square or a diamond but gives no controllable directional scaling and spoils smoothness and positive definiteness (first answer of this batch), so it is \emph{not} a way to introduce anisotropy.
+
+\textbf{Numerical test.} Interpolate $f=\tanh((y-0.5)/0.05)\cos x$ (a boundary-layer-like step of width $0.05$ in $y$) on a cloud of $8\times24$ nodes with spacing $0.143$ in $x$ and $0.0066$--$0.068$ in $y$ (strongly clustered towards $y=0.5$). Gaussian basis functions with the best $\varepsilon$ (condition number kept below $10^{12}$) on 1500 test points near the layer:
+\begin{center}\begin{tabular}{lcccc}\toprule
+stretch $s_y$ (1 = isotropic) & 1 & 3 & 6 & 10\\\midrule
+max error & $1.8\times10^{-1}$ & $3.9\times10^{-2}$ & $6.0\times10^{-3}$ & $1.1\times10^{-3}$\\\bottomrule\end{tabular}\end{center}
+The error drops by a factor of $160$ when the basis is matched to the node anisotropy. The best stretch is comparable to the node anisotropy: $\Delta x/\Delta y$ varies between $2$ and $22$ here.
+
+\textbf{Variants.} Spatially varying $M(\bm x)$ (stretch following the local boundary layer thickness or the strain direction) is used in practice, but then the proofs of positive definiteness are lost; a rotation of the axes handles skewed layers (shock or front direction).
+
+\textbf{What to remember.} Anisotropy is introduced by a weighted 2-norm (an ellipsoidal unit ball); the other $p$-norms change the shape of the bumps but break smoothness and positive definiteness. A stretched coordinate system is equivalent.
+\end{qa}
+
+\begin{qa}[202602151533]{How does RBF-FD handle moving boundaries, and what must be recomputed at each time step when the nodes move?}\label{ch32:rbf-64}
+\textbf{Idea.} The RBF-FD weights at a node depend only on the \emph{positions} of its stencil nodes (and the operator), not on any mesh topology. If nodes move, the weights are stale and must be recomputed; if they are fixed the weights are computed once and reused, and the moving boundary is represented in another way (immersed or overset).
+
+\textbf{Case 1: nodes move with the boundary (ALE/Lagrangian).}
+\begin{enumerate}
+\item Move the body nodes with the prescribed boundary motion and move the interior nodes (smooth interpolation of the displacement, or point-repulsion dynamics) so that the node cloud stays quasi-uniform.
+\item Rebuild neighbour lists with a k-d tree ($O(N\log N)$).
+\item Recompute the weights for each stencil that changed: a dense solve of size $n+\dim\Pi$ per node. Example: $n=30$ and cubic polynomials in 2-D ($\dim\Pi=10$): $\tfrac23(40)^3=4.3\times10^4$ flops per stencil, $4.3\times10^9$ for $N=10^5$: about one second on a single core and perfectly parallel; (the straightforward python implementation used here takes $1.7$ ms per stencil, i.e. $170$ s for $10^5$; compiled or vectorised code is hundreds of times faster).
+\item Add the mesh-velocity term to convection, and assemble the new sparse matrix. If time stepping is implicit, a new factorisation is needed each step (sparse LU or preconditioned Krylov with a recomputed preconditioner), which is usually the dominant cost.
+\end{enumerate}
+\textbf{Case 2: fixed nodes, moving boundary.} Use ghost or image nodes inside the body, a penalisation term, or an overset cloud around the body that moves, interpolated to the fixed background with RBF-FD or RBF interpolation. Nodes that change status (fluid $\leftrightarrow$ solid) have their stencils rebuilt; the rest keep their weights.
+
+\textbf{Pitfalls.} Conservation: the RBF-FD operators are not conservative by construction, so moving nodes with ALE may violate the discrete geometric conservation law (a uniform flow must remain uniform) unless the mesh-motion terms are consistently discretised. Stencil quality: a stencil that ends up with nodes nearly collinear gives bad weights; repulsion or Poisson-disc re-sampling of the nodes avoids this. Order of accuracy in time must account for the changing operator.
+
+\textbf{What to remember.} A moving boundary only means that weights depend on time; the advantage of local weights is that the recomputation is local, small and parallel.
+\end{qa}
+
+\begin{qa}[202602151534]{In RBF-FD simulations a hyperviscosity or spectral-type filter of order $2p$ is used to stabilise the scheme, and its order is lowered near walls. If the filter order is reduced near the wall, is the solution there then only accurate to the reduced order?}\label{ch32:rbf-65}
+\textbf{Intuition.} A filter of order $2p$ removes only the highest-frequency content (near the grid scale) and acts weakly on smooth fields: the smoother the field relative to the grid, the smaller the effect, in proportion to $(kh)^{2p}$. A low-order filter ($2p=2$, like Laplacian viscosity) also touches the resolved scales and so is less innocuous. Near walls the stencils are one-sided and cannot support a high-order filter, which is why it is lowered. So the question is whether the filter error then dominates.
+
+\textbf{Mathematics, step by step.}
+\begin{enumerate}
+\item A filter step of order $2p$ multiplies a Fourier mode $\ee^{\ii kx}$ on a uniform grid by $G_p(kh)=1-\sin^{2p}(kh/2)$ (full strength $=1$ at the Nyquist wavenumber). For a smooth mode $kh=0.3$ the loss is $2.2\times10^{-2}$ for $2p=2$, $5.0\times10^{-4}$ for $2p=4$ and $2.5\times10^{-7}$ for $2p=8$; for a short wave $kh=2$ the losses are $0.71,\ 0.50,\ 0.25$. High-order filters touch only the shortest waves.
+\item A filter applied once per time step of size $\Delta t$ corresponds to a hyperviscous term of size $\sim h^{2p}/\Delta t\,\partial_x^{2p}$. With the usual $\Delta t\propto h$ the modification of the PDE is of order $h^{2p-1}$.
+\item The accuracy of the solution is therefore limited to order $\min(q,\,2p-1)$, with $q$ the order of the stencils. If $2p-1\ge q$ the reduced-order filter costs nothing; if $2p-1<q$ the local error at the wall is lower than $q$.
+\item But a local low order does not imply a global low order. Boundary closures one order lower than the interior preserve the global order for hyperbolic problems and two orders lower for parabolic problems (Gustafsson, 1975, \emph{Math.\ Comp.}); the reduced-order region is $O(h)$ thin so its error contribution is small in $L^2$.
+\item A wall layer is where the resolution is set by the physics: the effective error is governed by the grid resolution of the near-wall gradients $(kh$ small$)$ rather than by the formal order.
+\end{enumerate}
+\textbf{Practical measures.} Scale the filter strength by a coefficient that decreases near the wall; choose the reduced order to satisfy $2p-1\ge q-1$ (for the global order argument); verify with a grid-refinement test of a wall quantity (skin friction, wall-pressure spectrum) that the observed order is retained; compare the filtered and non-filtered solution for a smooth test case.
+
+\textbf{What to remember.} A reduced filter order lowers the \emph{local} order only if $2p-1$ drops below the stencil order, and even then the global order is typically reduced by at most one. The right check is a grid-convergence test.
+\end{qa}
+
+\begin{qa}[202602151535]{Can the fast multipole method (FMM) be applied to radial basis function approximations, and what does it accelerate?}\label{ch32:rbf-66}
+\textbf{Yes, for global RBFs.} The evaluation of an RBF sum $s(\bm x_i)=\sum_{j=1}^N\lambda_j\phi(\|\bm x_i-\bm x_j\|)$ at all $N$ nodes is a matrix-vector product with the dense matrix $A$; direct summation costs $N^2$ operations. The FMM (Greengard and Rokhlin, 1987) groups sources into a hierarchy of boxes, and replaces the interaction of a box with a distant box by a short series (low-rank approximation), reducing the cost to $O(N)$ or $O(N\log N)$.
+
+\textbf{Why it works: low-rank far-field blocks.} Take two clusters of 300 random points in unit cubes, one displaced by 4 units. The $300\times300$ interaction block $\phi(\|\bm x_i-\bm y_j\|)$ has numerical rank (singular values above $10^{-8}$ of the largest) $23$ for $1/r$ (Coulomb or the Biot--Savart type kernel), $20$ for the multiquadric $\sqrt{1+r^2}$, $20$ for $r^3$ and $59$ for the Gaussian $\ee^{-r^2}$. For tolerances $10^{-4}$ and $10^{-12}$ the ranks of the Gaussian are $15$ and $131$. For clusters at distance only 1.5 the ranks rise to $73$ ($1/r$), $46$ (MQ), $56$ ($r^3$) and $79$ (Gaussian): nearby boxes are not compressible, which is why the near field is done directly. A $300\times300$ block (90\,000 entries) is replaced by two thin matrices of $\approx20$--$60$ columns.
+
+\textbf{What exists.} The fast Gauss transform (Greengard and Strain, 1991) for Gaussians; Beatson and Newsam (1992) developed fast evaluation of RBF sums (multiquadric, thin-plate spline, $r^3$) with multipole expansions; kernel-independent FMMs, which only need kernel evaluations, work for any smooth RBF; treecodes (Barnes--Hut) are simpler and $O(N\log N)$.
+
+\textbf{What it does and does not do.}
+\begin{itemize}
+\item It accelerates the \emph{matvec}: one iteration of a Krylov solver for the interpolation weights, or the evaluation of the interpolant and its derivatives at many points. $N=10^6$: $10^{12}$ operations per dense matvec against about $10^{8}$--$10^{9}$ with FMM, and no need to store the $8$ TB matrix.
+\item It does not cure ill-conditioning: the Krylov iteration for $A\bm\lambda=\bm f$ needs a good preconditioner when $\kappa(A)$ is large (e.g. Beatson, Cherrie and Mouat's approximate cardinal functions).
+\item It is not needed for RBF-FD, whose matrices are already sparse.
+\end{itemize}
+\textbf{A fluid-dynamics instance.} The velocity of $N$ Gaussian vortex blobs (the RBF vortex method) is a sum over all blobs of a smoothed Biot--Savart kernel: exactly an FMM-type sum, and the reason for FMM's popularity in vortex methods.
+
+\textbf{What to remember.} FMM is applicable and useful to RBF sums with global kernels; it reduces the cost of products but leaves conditioning and the need for preconditioning untouched.
+\end{qa}

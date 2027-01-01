@@ -1,0 +1,15 @@
+import matplotlib; matplotlib.use('Agg')
+import numpy as np, matplotlib.pyplot as plt, datetime
+plt.rcParams.update({'font.size':10,'font.family':'serif','mathtext.fontset':'cm'})
+x=np.linspace(-np.pi,np.pi,4001)
+D=lambda K:np.sin((K+.5)*x)/np.sin(x/2+1e-300)
+fig,ax=plt.subplots(1,2,figsize=(7.6,3.0))
+for K,c,ls in [(8,'k','-'),(32,'r','--')]:
+    d=np.where(abs(x)<1e-9,2*K+1,D(K)); ax[0].plot(x,d,c+ls,lw=1,label=f'$K={K}$')
+ax[0].set_xlim(-np.pi,np.pi);ax[0].set_xticks([-np.pi,0,np.pi]);ax[0].set_xticklabels(['$-\\pi$','0','$\\pi$'])
+ax[0].set_yticks([-10,0,17,65]);ax[0].set_xlabel('$x$ (rad)');ax[0].set_ylabel('$\\sum_{|q|\\leq K}\\mathrm{e}^{\\mathrm{i}qx}$');ax[0].legend(frameon=False)
+q=np.arange(-12,13);ax[1].stem(q,(abs(q)<=8)*1.0,linefmt='k-',markerfmt='ko',basefmt='k-')
+ax[1].plot([-40,40],[1,1],'r--',lw=1);ax[1].set_xlim(-14,14);ax[1].set_ylim(0,1.3)
+ax[1].set_xlabel('wavenumber $q$');ax[1].set_ylabel('amplitude $|\\hat\\delta_q|$');ax[1].set_xticks([-12,-8,0,8,12]);ax[1].set_yticks([0,1])
+fig.tight_layout()
+fig.savefig('figures/ch14_dirichlet.pdf',metadata={'Title':'ch14 Dirichlet kernel and flat spectrum of an impulse','Subject':'script: scripts/fig_audit_ch14_dirichlet.py; created '+datetime.datetime.now().isoformat()+'; params: K=8,32 (kernel), cutoff 8 (spectrum)','Creator':'matplotlib'})

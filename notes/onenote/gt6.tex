@@ -1,0 +1,556 @@
+%%CH 36
+\begin{qa}[GT10\#1]{In a network with $N$ nodes and $M$ links let $p_k$ be the fraction of nodes of degree $k$ and $\langle k\rangle=\sum_kkp_k$ the mean degree. Pick a link at random and one of its two ends at random; define the joint degree distribution $e_{jk}$ (the probability that the two ends of a random link have degrees $j$ and $k$), the conditional probability $P(k'\mid k)$ that a neighbour of a degree-$k$ node has degree $k'$, and the average neighbour degree $k_{nn}(k)=\sum_{k'}k'P(k'\mid k)$. What do these say about degree--degree correlations, and what do they look like when there are none?}\label{ch36:gt-10-1}
+\textbf{Idea.} The degree sequence says how many nodes have $k$ links; it does not say who is linked to whom. The joint distribution $e_{jk}$ is the next level of description, the pair-correlation function of the network, just as the two-point velocity correlation goes beyond the one-point velocity histogram in a flow. A network has \emph{degree--degree correlations} when $e_{jk}$ is not the product of its marginals.
+
+\textbf{Definitions.} Count every link in both orientations, so that $e_{jk}=e_{kj}$ and $\sum_{jk}e_{jk}=1$. A random link end has degree $k$ with probability $q_k=\sum_je_{jk}=kp_k/\langle k\rangle$ (a node of degree $k$ owns $k$ of the $2M$ link ends). Then $P(k'\mid k)=e_{kk'}/q_k$ and
+\[
+k_{nn}(k)=\sum_{k'}k'\frac{e_{kk'}}{q_k}.
+\]
+\textbf{No correlations.} If the end nodes are chosen independently, $e_{jk}=q_jq_k$, so $P(k'\mid k)=q_{k'}$ does not depend on $k$ and $k_{nn}(k)=\sum_{k'}k'q_{k'}=\langle k^2\rangle/\langle k\rangle$ is a constant (the friendship-paradox value). A flat $k_{nn}(k)$ is the signature of an uncorrelated network; a rising curve means that high-degree nodes have high-degree neighbours (assortative), a falling one the opposite (disassortative).
+
+\textbf{Worked example.} Take $7$ nodes and $8$ links $0$--$1,0$--$2,0$--$3,0$--$4,1$--$2,3$--$5,4$--$5,5$--$6$, with degrees $(4,2,2,2,2,3,1)$ and $2M=16$. Counting ordered end pairs gives $16\,e_{jk}$: $(1,3)$ and $(3,1)$ once each, $(2,2)$ twice, $(2,3)$ and $(3,2)$ twice each, $(2,4)$ and $(4,2)$ four times each. The marginal is $q=(\tfrac1{16},\tfrac8{16},\tfrac3{16},\tfrac4{16})$ for $k=1,2,3,4$. For $k=2$: $P(2\mid2)=\tfrac14$, $P(3\mid2)=\tfrac14$, $P(4\mid2)=\tfrac12$, so $k_{nn}(2)=3.25$; similarly $k_{nn}(1)=3$, $k_{nn}(3)=\tfrac53$, $k_{nn}(4)=2$. The weighted mean $\sum_kq_kk_{nn}(k)=42/16=2.625=\langle k^2\rangle/\langle k\rangle$ as it must. Uncorrelated would give $e_{22}=q_2^2=0.25$, but the actual value is $2/16=0.125$: hubs (degree $4$) avoid each other and sit next to degree-$2$ nodes, so $k_{nn}$ decreases with $k$ (a disassortative graph).
+
+\textbf{Simple graphs cannot always be uncorrelated.} In a simple graph the expected number of links between two hubs in the stub-matching model is $k_ik_j/2M$; when this exceeds $1$ it cannot be realised (\qref{ch36:config}). Heavy-tailed networks whose largest degree exceeds $\sqrt{2M}$ tend to be (mildly) disassortative because of the simple-graph constraint alone.
+
+\textbf{What to remember.} $e_{jk}$ (pair statistics), $P(k'\mid k)$ (conditional) and $k_{nn}(k)$ (its first moment) are three views of the same correlation; the null hypothesis is $e_{jk}=q_jq_k$ with $k_{nn}=\langle k^2\rangle/\langle k\rangle$. Common mistake: using $p_k$ instead of $q_k=kp_k/\langle k\rangle$ as the reference marginal.
+\end{qa}
+
+\begin{qa}[interview; GT10\#2]{Interview: ``What is the degree assortativity coefficient of a network and how do you compute it?'' Define assortative and disassortative mixing, derive Newman's coefficient $r=\sum_{jk}jk\,(e_{jk}-q_jq_k)/\sigma_q^2$ from the joint distribution $e_{jk}$ and the end-degree distribution $q_k$ (with $\sigma_q^2$ the variance of $q$), identify it with the Pearson correlation of the degrees at the two ends of a link, compute it for the $7$-node example of the previous question, and say when it is undefined or equal to $-1$.}\label{ch36:gt-10-2}
+\textbf{Crisp answer.} Look at every link and write down the pair of degrees at its two ends (both orientations). The assortativity coefficient is the ordinary Pearson correlation coefficient of these pairs. It is positive when like attaches to like (assortative mixing: social networks), negative when hubs attach to low-degree nodes (disassortative: the Internet, food webs, protein networks), and lies in $[-1,1]$.
+
+\textbf{Derivation.} Let $J$ and $K$ be the degrees at the two ends of a random link; $\Pr(J=j,K=k)=e_{jk}$, and both have the marginal $q$. By symmetry $\E J=\E K=\mu_q=\sum_kkq_k$ and $\Var J=\Var K=\sigma_q^2=\sum_kk^2q_k-\mu_q^2$. The Pearson correlation is
+\[
+r=\frac{\E[JK]-\E J\,\E K}{\sqrt{\Var J\Var K}}=\frac{\sum_{jk}jk\,e_{jk}-\mu_q^2}{\sigma_q^2}=\frac{\sum_{jk}jk\,(e_{jk}-q_jq_k)}{\sigma_q^2},
+\]
+because $\sum_{jk}jk\,q_jq_k=\mu_q^2$. Newman used the remaining degrees $k-1$ in place of $k$; subtracting a constant from both variables leaves $r$ unchanged. If $e_{jk}=q_jq_k$ then $r=0$, but $r=0$ does not imply independence (only no linear correlation).
+
+\textbf{Example.} For the $7$-node graph, $\mu_q=\langle k^2\rangle/\langle k\rangle=2.625$ and $\sigma_q^2=0.859$. The sum $\sum jk\,e_{jk}=(2\cdot3+2\cdot4+4\cdot6+8\cdot8)/16=102/16=6.375$, so $r=(6.375-6.891)/0.859=-0.60$, which agrees with networkx (\texttt{degree\_assortativity\_coefficient}). The star $K_{1,6}$ has $r=-1$ and the path with $7$ nodes $r=-0.2$ (computed).
+
+\textbf{Edge cases (the interview traps).}
+(i) \emph{Regular graphs:} all end degrees are equal, $\sigma_q^2=0$ and $r=0/0$ is undefined (networkx returns \texttt{nan} for the cycle and for $K_{3,3}$). It is not zero.
+(ii) \emph{Complete bipartite graphs $K_{a,b}$ with $a\ne b$} have every link joining degrees $a$ and $b$: $r=-1$ exactly (checked for $K_{2,4}$ and the star).
+(iii) \emph{Heavy tails:} the denominator $\sigma_q^2$ involves $\langle k^3\rangle$, which diverges for exponents $\gamma\le4$. $r$ is then dominated by the few largest hubs and, for simple graphs, tends to $0$ as the network grows: Barab\'asi--Albert graphs with $m=3$ gave $r=-0.085,-0.060,-0.042,-0.027$ for $N=500,2000,8000,32000$ (mean of $3$ graphs each). A small $|r|$ in a large scale-free network is therefore not evidence of an uncorrelated network; check $k_{nn}(k)$ (Barab\'asi--Albert $N=2000$: $r_{\rm Pearson}=-0.06$ but Spearman rank correlation $-0.23$).
+(iv) Compare $r$ with a degree-preserving rewired null model, not with $0$ (\qref{ch36:assort}).
+
+\textbf{What to remember.} $r$ = Pearson correlation of the end degrees; undefined for regular graphs; $-1$ for complete bipartite graphs with unequal sides; unreliable as a single number for heavy tails.
+\end{qa}
+
+\begin{qa}[GT10\#3]{A mixing matrix $e_{ij}$ gives the fraction of links that join a node of category $i$ to a node of category $j$ (for example two groups of a social network, or species of different type). How are the row and column sums $a_i,b_j$ related to the groups, why is $r=(\sum_ie_{ii}-\sum_ia_ib_i)/(1-\sum_ia_ib_i)$ the right measure of attribute-based assortativity, which values does it take, and how do homophily and heterophily appear? Compute it for the two factions of the $34$-member karate-club network.}\label{ch36:gt-10-3}
+\textbf{Definitions.} Count every link in both orientations so that $\sum_{ij}e_{ij}=1$, $a_i=\sum_je_{ij}$ is the fraction of link ends at nodes of category $i$ and $b_j=\sum_ie_{ij}$ the same from the other end (for undirected networks $a=b$). The degree-based $e_{jk}$ of the previous questions is the special case ``category = degree''.
+
+\textbf{Why this formula.} If categories were assigned to link ends independently, the fraction of links joining category $i$ to itself would be $a_ib_i$. The observed value is $e_{ii}$, so $\mathrm{Tr}\,e-\sum_ia_ib_i$ measures the excess of within-category links over chance. Dividing by its maximum possible value, $1-\sum_ia_ib_i$ (reached when all links are within categories, $\mathrm{Tr}\,e=1$), scales the result to $r\le1$. It is the same construction as modularity (the categories being the communities), normalised by its maximum. $r=1$: perfect segregation; $r=0$: random mixing; negative: more cross-category links than chance, down to $r_{\min}=-\sum_ia_ib_i/(1-\sum_ia_ib_i)$ (equal to $-1$ for two equal groups with only cross links, as in a heterosexual contact network).
+
+\textbf{Karate club.} The $17$ members of each faction give $a=b=(0.481,0.519)$ (link ends: $75$ and $81$ out of $156$). The mixing matrix is $e=\begin{pmatrix}0.410&0.071\\0.071&0.449\end{pmatrix}$: $11$ of the $78$ links cross factions, i.e.\ $0.141$. Chance mixing gives $\sum a_ib_i=0.5007$, hence
+\[
+r=\frac{0.859-0.501}{1-0.501}=0.718 .
+\]
+\textbf{Homophily and heterophily.} \emph{Homophily} (``birds of a feather'') is $r>0$: friends share age, language, opinion. \emph{Heterophily} (opposites attract) is $r<0$: buyers and sellers, hosts and parasites. Group sizes matter: if $80\%$ of nodes belong to group A, random mixing already gives $0.8^2+0.2^2=0.68$ within-group links; an observed $0.80$ is a modest $r=(0.80-0.68)/0.32=0.375$, although $80\%$ of the links are within-group. Raw within-group fractions without this baseline are misleading, in particular for minorities.
+
+\textbf{Numerical attributes.} When the attribute is a number (age, income) the scalar version is the Pearson correlation of the attribute values at the two ends of a link, exactly like the degree case.
+
+\textbf{What to remember.} $r=(\mathrm{Tr}\,e-\sum a_ib_i)/(1-\sum a_ib_i)$; baseline = chance, maximum = full segregation. Common mistake: reporting the fraction of within-group links alone.
+\end{qa}
+
+\begin{qa}[GT10\#4]{Why must one distinguish structural correlations (such as the degree assortativity $r_{\rm deg}$, which is computed from the network itself) from attribute-based correlations (such as the faction assortativity $r_{\rm att}$, computed from labels attached to nodes from outside), which null model tests each, and why can homophily not be identified from a single snapshot with the cause (selection of similar friends versus influence of friends)? Use the karate-club network ($N=34$ nodes, $M=78$ links) with its two factions.}\label{ch36:gt-10-4}
+\textbf{Two different questions.} \emph{Structural:} given who is linked to whom, are the high-degree nodes linked to each other? The only inputs are the links, and the natural null model keeps the degree sequence and randomises the links (degree-preserving link swaps, \qref{ch36:assort}). \emph{Attribute-based:} given an external label on every node, do linked nodes share it more often than chance? The natural null model keeps the network fixed and randomly permutes the labels over the nodes (preserving the label counts).
+
+\textbf{Karate-club numbers.} Structural: $r_{\rm deg}=-0.476$. Over $300$ degree-preserving randomisations (each $300$ accepted swaps) the null value is $-0.304\pm0.050$, so the observed network is $z=-3.4$ standard deviations more disassortative than its degree sequence alone implies (the club has two hubs, the instructor and the administrator, each linked mostly to low-degree members). Attribute: $r_{\rm att}=0.718$ for the faction label; $2000$ label permutations give $-0.052\pm0.102$ and a maximum of $0.41$, so $z=7.6$ and the empirical $p$-value is $<1/2000$. The labels are almost unrelated to degree (mean degrees $4.76$ and $4.41$), so the two correlations carry independent information.
+
+\textbf{Confounding.} The labelled attribute can be correlated with structure. If the label ``hub'' is attached to the high-degree nodes, the attribute assortativity is a restatement of the degree assortativity, and permuting labels uniformly overstates its significance; the permutation must then be done within classes of equal degree. Conversely a degree-preserving swap null randomises who is linked to whom and destroys homophily as well, so each null isolates one effect.
+
+\textbf{Selection versus influence.} Seeing similar linked nodes can arise because similar people choose each other (selection, homophily proper), because linked people become similar (influence, contagion), or because both depend on a hidden common cause (the same neighbourhood). Shalizi and Thomas (2011) showed that latent homophily and contagion are generically confounded in observational network data from one time point; separating them needs time-resolved data or an experiment. Triadic closure and homophily similarly both produce clustering (see the clustering questions).
+
+\textbf{What to remember.} Structural correlations are tested against degree-preserving rewiring, attribute correlations against label permutation; each null answers one question. Common mistake: concluding from $r_{\rm att}>0$ that similarity \emph{causes} linking.
+\end{qa}
+
+\begin{qa}[GT10\#5]{In a directed network (links $i\to j$) the degree of a node splits into the in-degree $k^{\rm in}$ and the out-degree $k^{\rm out}$. How is assortativity generalised (Foster et al.), why are there four coefficients $r(\alpha,\beta)$ with $\alpha,\beta\in\{\mathrm{in},\mathrm{out}\}$, which process does each one describe, and what do they give for a directed scale-free network? What goes wrong if one simply ignores the direction?}\label{ch36:gt-10-5}
+\textbf{Definition.} For every directed link $i\to j$ take the pair $(x,y)$ with $x$ the $\alpha$-degree of the \emph{source} $i$ and $y$ the $\beta$-degree of the \emph{target} $j$, and define $r(\alpha,\beta)$ as the Pearson correlation of $(x,y)$ over all links. A directed link has a tail and a head with different roles, so the single undirected number splits into $2\times2=4$:
+\begin{itemize}\item $r(\mathrm{out},\mathrm{in})$: do big senders (many out-links) point at big receivers (many in-links)? This is the natural coefficient for flows: an authority that is much cited by prolific citers.
+\item $r(\mathrm{in},\mathrm{in})$ and $r(\mathrm{out},\mathrm{out})$: do popular nodes link to popular ones, prolific nodes to prolific ones?
+\item $r(\mathrm{in},\mathrm{out})$: do popular sources link to prolific targets?
+\end{itemize}
+\textbf{Example.} A directed scale-free graph of Bollob\'as et al.\ with $2000$ nodes ($3443$ distinct links after removing loops and repeated links; \texttt{networkx.scale\_free\_graph}, seed $3$) gave
+\[
+r(\mathrm{out},\mathrm{in})=-0.217,\quad r(\mathrm{out},\mathrm{out})=-0.162,\quad r(\mathrm{in},\mathrm{in})=-0.094,\quad r(\mathrm{in},\mathrm{out})=-0.066 .
+\]
+All four are negative: in a growing network a new node (few in-links, but out-links by construction) links to old hubs (many in-links), so senders and receivers are of opposite type. The four numbers differ by a factor $3$, so any single ``directed assortativity'' is arbitrary unless the coefficient is stated.
+
+\textbf{Ignoring direction.} Symmetrising the network and using total degree $k=k^{\rm in}+k^{\rm out}$ mixes the four effects and can even change sign: two coefficients of opposite sign may cancel. Use the pair that matches the dynamics: for a spreading process that goes along the arrows, $r(\mathrm{out},\mathrm{in})$ (spreaders reach hubs); for a process in which the in-degree measures exposure, $r(\mathrm{in},\mathrm{in})$.
+
+\textbf{Pitfalls.} (i) The correlation is over \emph{links}, so nodes with large degree appear many times. (ii) Software conventions differ (networkx uses the source value for \texttt{x} and the target value for \texttt{y}; reciprocal links count in both directions). (iii) With a finite number of links all of these have the heavy-tail problem discussed for $r$.
+
+\textbf{What to remember.} Four coefficients: source-$\alpha$ against target-$\beta$; name the pair you use. Common mistake: computing $r$ on an undirected copy of a directed network.
+\end{qa}
+
+\begin{qa}[GT10\#6]{In a weighted network each link has a weight $w_{ij}$ (traffic, contact time) and a node has the strength $s_i=\sum_jw_{ij}$ in addition to the degree $k_i$. How are the weighted average neighbour degree $k^{w}_{nn,i}=\frac1{s_i}\sum_jw_{ij}k_j$ and the assortativity of strengths defined, and why can the weighted and the unweighted analyses even disagree in sign? Give a small example and a real one (the co-appearance network of Les Mis\'erables).}\label{ch36:gt-10-6}
+\textbf{Why weights matter.} The topological coefficient treats a link used a thousand times like a link used once. Correlations ``as felt by a process'' (traffic, spreading) should weight neighbours by how much flows to them. Barrat et al.\ (2004) define $k^{w}_{nn,i}=\frac1{s_i}\sum_jw_{ij}k_j$: the neighbours' degrees averaged with weights proportional to the link weights. If weights are independent of the degrees of the end nodes, $\langle k^w_{nn}\rangle\simeq\langle k_{nn}\rangle$; if $k^{w}_{nn,i}>k_{nn,i}$ the strong links of $i$ go to high-degree nodes, and if $<$ to low-degree ones. Assortativity can be defined with strengths $s$ in place of $k$ in the Pearson formula (pairs $(s_i,s_j)$ over the links, unweighted), or, with each link weighted by $w_{ij}$ in the averaging.
+
+\textbf{Toy example.} Node $0$ is joined to node $1$ by a strong link $w=10$ and to the nodes $2,3$ by weak links $w=1$; nodes $2$ and $3$ are hubs with four additional leaves each (weight $1$); node $1$ is a leaf (degree $1$). Then node $0$ has $k=3$, $s=12$ and
+\[
+k_{nn,0}=\frac{1+5+5}{3}=3.67,\qquad k^{w}_{nn,0}=\frac{10\cdot1+1\cdot5+1\cdot5}{12}=1.67 .
+\]
+The topological analysis sees a neighbour of hubs, the weighted one a node whose traffic goes to a leaf. Over the whole toy network the degree assortativity is $r_k=-0.85$, the strength assortativity is $r_s=+0.23$, and weighting the pairs by $w_{ij}$ gives $+0.62$: the sign flips.
+
+\textbf{Les Mis\'erables} ($77$ characters, $254$ weighted links, weight = number of co-appearances): $r_k=-0.165$, $r_s=-0.113$, weight-weighted $r_s=+0.086$, i.e.\ the four numbers are small and do not agree in sign; $\langle k_{nn}\rangle=13.65$ and $\langle k^w_{nn}\rangle=14.20$; for $29\%$ of the characters $k^w_{nn}<k_{nn}$. Heavy weight is not systematically on links to hubs here (my own implementation of the formulas; note that the \texttt{weight} argument of networkx \texttt{degree\_assortativity\_coefficient} weights the \emph{pairs} while still using degrees, a different quantity).
+
+\textbf{Remedies and cautions.} State which weighted quantity you report; compare with the null model that shuffles the weights among the links (keeping topology) to separate topology from weight effects; weights spanning orders of magnitude make Pearson coefficients unstable (use ranks).
+
+\textbf{What to remember.} Three different questions (topology, strengths, weighted neighbours) can have three different answers. Common mistake: feeding weights to a routine that expects degrees and interpreting the output as weighted assortativity.
+\end{qa}
+
+\begin{qa}[GT10\#7]{How do degree correlations (assortative, disassortative or neutral, at fixed degree sequence) change the structure and the dynamics of a network, in particular the size of the giant component under random failure, the robustness against removal of hubs, the epidemic threshold $1/\lambda_1$ and the spectral radius $\lambda_1$? Demonstrate with three networks of $N=4000$ nodes and identical degree sequences (a Barab\'asi--Albert graph with $m=2$ and two degree-preserving rewirings).}\label{ch36:gt-10-7}
+\textbf{Why correlations matter.} The Molloy--Reed and mean-field results (\qref{ch36:percolation}) assume that the neighbours' degrees are independent. With correlations the branching of an exploration depends on the degree of the node one came from: the mean number of further links is replaced by the largest eigenvalue of the matrix $M_{kk'}=(k'-1)P(k'\mid k)$, and a giant component exists iff that eigenvalue exceeds $1$ (Newman 2002). For the SIS epidemic the relevant eigenvalue is that of the matrix $kP(k'\mid k)$ (Bogu\~n\'a et al.\ 2003), in practice $\lambda_1$ of the adjacency matrix $A$, with threshold $\beta/\delta=1/\lambda_1$ for infection rate $\beta$ and recovery rate $\delta$.
+
+\textbf{Experiment.} I took a Barab\'asi--Albert graph ($m=2$, $N=4000$, $r=-0.05$), and made two versions with the same degree of every node by $6\times10^5$ attempted link swaps that were accepted only if they increased (respectively decreased) $r$. This gave $r=+0.16$ and $r=-0.13$ (\cref{ch36:fig-gt-corr}).
+\begin{center}\begin{tabular}{lccc}\toprule
+&assortative&neutral&disassortative\\\midrule
+$r$&$+0.16$&$-0.05$&$-0.13$\\
+$\lambda_1$&$37.6$&$16.3$&$15.8$\\
+SIS threshold $1/\lambda_1$&$0.027$&$0.061$&$0.063$\\
+largest component, random removal $f=0.2$&$0.45$&$0.78$&$0.78$\\
+largest component, hubs removed $f=0.05$&$0.92$&$0.84$&$0.47$\\
+largest component, hubs removed $f=0.10$&$0.87$&$0.60$&$0.31$\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch36_gt_corr}
+\caption{Largest component divided by $N=4000$ for three networks with the same degree sequence ($r=+0.16$ red solid, $-0.05$ black dashed, $-0.13$ blue dash-dotted). Left: nodes removed at random (mean of $6$ runs). Right: nodes removed in order of degree (hubs first).}\label{ch36:fig-gt-corr}
+\end{figure}
+
+\textbf{Reading.} (i) \emph{Spreading:} assortative mixing packs the hubs into a dense core and doubles $\lambda_1$, so an epidemic can persist at less than half the infection rate. (ii) \emph{Attack:} a dense hub core is robust against removal of hubs (removing them also removes few connectors, because the hubs are mostly linked among themselves), whereas the disassortative network collapses at $f\approx0.05$--$0.1$: its hubs hold the periphery together. (iii) \emph{Random failure:} here the assortative network shrinks \emph{faster} (a plausible reason, not tested separately: the swaps leave many low-degree nodes weakly attached to the hub core; its largest component is already $0.97N$ before any removal), although the curves vanish at similar $f\approx0.8$; the threshold alone does not describe the size of the giant. So correlations have opposite effects on spreading and on random fragmentation, and no ranking is universal.
+
+\textbf{What to remember.} Correlations change thresholds through spectral radii ($\lambda_1$ for SIS), and trade robustness against attack against vulnerability of the periphery. Common mistake: applying the uncorrelated formulas $\langle k^2\rangle/\langle k\rangle$ to a network with strong correlations.
+\end{qa}
+
+\begin{qa}[interview; GT10\#8]{Interview: ``Prove that the average neighbour degree is never smaller than the average degree when averaged over nodes (not over links), find a network in which most nodes have more friends than their friends average, show how the friendship paradox generalises to any node attribute $x$ as $\langle kx\rangle/\langle k\rangle=\langle x\rangle+\mathrm{Cov}(k,x)/\langle k\rangle$, and explain why vaccinating random acquaintances of random people beats vaccinating random people.''}\label{ch36:gt-10-8}
+\textbf{Two averages.} The link-averaged neighbour degree $\langle k^2\rangle/\langle k\rangle\ge\langle k\rangle$ follows from $\langle k^2\rangle\ge\langle k\rangle^2$ (derived in the questions on size-biased sampling). Feld's original statement is about the node average $\bar k_{nn}=\frac1N\sum_i\frac1{k_i}\sum_{j\sim i}k_j$, a different number.
+
+\textbf{Proof for the node average.} Group the double sum by links: each link $\{i,j\}$ contributes $k_j/k_i+k_i/k_j$, so
+\[
+\bar k_{nn}=\frac1N\sum_{\{i,j\}\in E}\Big(\frac{k_j}{k_i}+\frac{k_i}{k_j}\Big)\ \ge\ \frac1N\sum_{\{i,j\}\in E}2=\frac{2M}{N}=\langle k\rangle,
+\]
+since $x+1/x\ge2$ for $x>0$, with equality iff $k_i=k_j$ on every link (each connected component regular). Numbers: karate club $\langle k\rangle=4.59$, link average $7.77$, node average $9.61$; Barab\'asi--Albert ($N=5000,m=2$): $4.0$, $13.5$, $15.8$.
+
+\textbf{Fraction of nodes.} The paradox is about means; it does not say that most nodes have fewer friends than their friends average. In the karate club $85\%$ of the nodes have $k_{nn}>k$, in Erd\H{o}s--R\'enyi ($c=4$) $65\%$. But there are counterexamples: the $7$-node graph with links $04,05,06,12,13,16,23,25,26,34,35,45,46$ has degrees $(3,3,4,4,4,4,4)$ and $k_{nn}=(4,4,3.75,3.75,3.75,3.75,3.5)$, so $5$ of the $7$ nodes ($71\%$) have \emph{more} friends than the average of their friends (found by exhaustive search of all connected graphs up to $7$ nodes; the mean degree is $3.71$, link average $3.77$).
+
+\textbf{Generalisation.} For any node attribute $x_i$ the mean over link ends is $\sum_ik_ix_i/\sum_ik_i=\langle kx\rangle/\langle k\rangle=\langle x\rangle+\mathrm{Cov}(k,x)/\langle k\rangle$. Friends have larger $x$ on average whenever $x$ is positively correlated with degree (income, number of publications: your co-authors are on average more prolific than you), and smaller $x$ if the correlation is negative.
+
+\textbf{Applications.} (i) \emph{Immunisation:} immunising a random neighbour of a random node samples nodes with probability $\propto k$ without knowing the degrees (Cohen, Havlin, ben-Avraham 2003). On a Barab\'asi--Albert graph ($N=5000$, $m=2$) immunising $10\%$ of the nodes left a largest component of $0.895$ for random nodes, $0.826$ for random acquaintances and $0.594$ for the true highest-degree nodes; at $5\%$: $0.949,0.929,0.841$. (ii) \emph{Early warning:} monitoring friends of random individuals sees a hub-biased sample, so an epidemic appears there earlier (Christakis and Fowler 2010 reported a lead of order two weeks in a university flu outbreak). (iii) \emph{Surveys:} estimates from reported friends' degrees are biased upward by the factor $\langle k^2\rangle/\langle k\rangle^2$.
+
+\textbf{What to remember.} Link average $\langle k^2\rangle/\langle k\rangle$, node average (Feld, via $x+1/x\ge2$) and the generalised $\langle kx\rangle/\langle k\rangle$ are all biased by sampling in proportion to $k$. Common mistake: reading the paradox as a statement about the typical individual. Related existing questions: the size-biased derivation in the degree-distribution section.
+\end{qa}
+%%CH 35
+\begin{qa}[GT11\#1]{What is a random graph and a random-graph ensemble: how is the probability space (the set $\mathcal G_n$ of all graphs on $n$ labelled nodes, a probability measure on it) set up, what does ``almost surely'' (a.a.s., with probability tending to $1$ as $n\to\infty$) mean, why is a typical member of the ensemble not the same as the ensemble average, and why is a uniform measure on labelled graphs not uniform on unlabelled shapes? Count the graphs on $4$ nodes.}\label{ch35:gt-11-1}
+\textbf{Idea.} A random graph is not one network but a rule that produces networks. The rule defines a probability space $(\mathcal G_n,\mathbb P)$; a network property is a random variable $X(G)$, and one asks for its distribution, exactly as one asks for the distribution of a turbulent quantity over the ensemble of flow realisations. Theorems of the type ``$G$ has property $\mathcal P$ a.a.s.'' say $\mathbb P(G\in\mathcal P)\to1$ as $n\to\infty$.
+
+\textbf{Sample space.} With nodes labelled $1,\dots,n$ there are $N=\binom n2$ possible links and $2^N$ labelled graphs: $2^6=64$ for $n=4$, $2^{10}=1024$ for $n=5$ and $2^{45}\approx3.5\times10^{13}$ for $n=10$. Up to relabelling (isomorphism) there are only $11$, $34$ and $12\,005\,168$ graphs. A measure is specified by weights on the $2^N$ labelled graphs; the three standard choices are the independent-link measure $G(n,p)$ (weight $p^m(1-p)^{N-m}$ for a graph with $m$ links), the fixed-size measure $G(n,m)$ (uniform over the $\binom Nm$ graphs with $m$ links) and measures that prescribe the degrees.
+
+\textbf{Labelled versus unlabelled.} Under $G(4,\tfrac12)$ every labelled graph has probability $1/64$, but a shape is as likely as the number of its labelled copies, $n!/|\mathrm{Aut}|$. I counted by computer the labelled copies of the $11$ shapes: empty $1$, one link $6$, two disjoint links $3$, two adjacent links $12$, triangle plus isolated node $4$, star $K_{1,3}$ $4$, path $P_4$ $12$, $4$-cycle $3$, triangle with a pendant link $12$, $K_4$ minus a link $6$, $K_4$ $1$ (total $64$). So $P_4$ is $12$ times as likely as the empty graph although both are single shapes: symmetric graphs are rare in a random ensemble, which is why almost all large random graphs have trivial automorphism group.
+
+\textbf{Typical versus mean.} $\E X$ is an average over the ensemble. A property can hold a.a.s. even if the mean is dominated by a rare event (take $X=2^n$ with probability $2^{-n}$ and $0$ otherwise), so one needs concentration (variance, or the first and second moment methods) rather than the mean. Conversely, for the mean degree of $G(n,p)$ the mean and the typical value coincide because the variance is small.
+
+\textbf{Monotone coupling and thresholds.} Draw independent uniform numbers $U_e$ on the links and put a link in $G_p$ iff $U_e\le p$. Then $G_p\subseteq G_{p'}$ for $p<p'$ for the \emph{same} sample, so for any monotone increasing property (preserved when links are added: connectedness, containing a triangle, having a giant component) $\mathbb P(G_p\in\mathcal P)$ is non-decreasing in $p$. Every such property has a threshold function $p^*(n)$ (Bollob\'as and Thomason); it is \emph{sharp} when the transition from $0$ to $1$ happens in a window much narrower than $p^*$ (connectivity) and \emph{coarse} otherwise (the appearance of a triangle, \qref{ch35:gt-1-13}).
+
+\textbf{What to remember.} Ensemble = probability space on labelled graphs; a.a.s. is a statement about the whole ensemble; the monotone coupling gives thresholds. Common mistake: believing that every isomorphism class is equally likely.
+\end{qa}
+
+\begin{qa}[interview; GT11\#2]{Interview: ``What is the difference between the random graphs $G(n,p)$ (every one of the $\binom n2$ node pairs is a link independently with probability $p$) and $G(n,m)$ (a graph with exactly $m$ links chosen uniformly among all graphs with $m$ links), when can one be used for the other, and where do the two give visibly different answers?''}\label{ch35:gt-11-2}
+\textbf{Relation.} $G(n,p)$ conditioned on having exactly $m$ links is exactly $G(n,m)$ (all graphs with $m$ links have the same weight $p^m(1-p)^{N-m}$, $N=\binom n2$). Conversely $G(n,p)$ is a mixture of the $G(n,m)$ with binomial weights: first draw $m\sim\mathrm{Bin}(N,p)$, then draw a uniform graph with $m$ links. So $G(n,p)$ has the extra randomness of the number of links: mean $Np$, variance $Np(1-p)$, relative fluctuation $\sqrt{(1-p)/(Np)}\to0$, which is why the two ensembles agree for most large-$n$ questions: for a monotone property the thresholds correspond under $m=pN$ (Bollob\'as: $G(n,m)$ with $m=pN$ and $G(n,p)$ have the same a.a.s.\ monotone properties unless a fine window is involved).
+
+\textbf{Same means, different fluctuations.} Take $n=60$ and $m=300$ ($p=m/N=0.1695$). The number of triangles has mean $\binom{60}{3}p^3=166.6$ in $G(n,p)$; simulated means are $166.3$ ($G(n,p)$) and $165.1$ ($G(n,m)$) (1500 graphs each), but the variances are $822$ and $144$: in $G(n,p)$ most of the variance comes from the fluctuation of the number of links, because the triangle count grows like $m^3$. A quantity that depends strongly on the total number of links therefore has a different variance. Likewise the degree of a node has variance $(n-1)p(1-p)$ in $G(n,p)$ but the degrees in $G(n,m)$ sum to exactly $2m$ and are slightly negatively correlated (next question).
+
+\textbf{Exact small case.} For $n=4$ the number of connected graphs with $m=0,\dots,6$ links is $0,0,0,16,15,6,1$ out of $1,6,15,20,15,6,1$. In $G(4,m)$: $\mathbb P(\text{connected})=0.8$ for $m=3$ and $1$ for $m\ge4$. In $G(4,\tfrac12)$ it is $38/64=0.594$, the binomial mixture of these.
+
+\textbf{Which to use.} $G(n,p)$ is easier to analyse (independent links, generating functions); $G(n,m)$ is the right null model when the observed number of links is fixed (a measured network); the degree-preserving ensembles of the configuration model go one step further. Sampling: $G(n,m)$ by choosing $m$ distinct pairs; $G(n,p)$ in $O(n+m)$ time by skipping geometrically distributed numbers of pairs (Batagelj and Brandes) instead of testing all $N$ pairs.
+
+\textbf{What to remember.} $G(n,p)=$ binomial mixture of $G(n,m)$; same first-order behaviour, different variances. Common mistake: using $G(n,p)$ when the number of links is a constraint of the data.
+\end{qa}
+
+\begin{qa}[GT11\#3]{In $G(n,p)$ the degree $d_i$ of node $i$ is binomial with variance $(n-1)p(1-p)$. Are the degrees of different nodes independent? Compute $\Cov(d_i,d_j)$ in $G(n,p)$ and in $G(n,m)$, the Fano factor $\Var d/\E d$, and explain how large the largest degree of a sparse random graph is (the extreme value of $n$ nearly independent Poisson variables), with numbers for mean degree $c=4$.}\label{ch35:gt-11-3}
+\textbf{Mean and variance.} $\E d_i=(n-1)p$, $\Var d_i=(n-1)p(1-p)$ (sum of $n-1$ independent Bernoulli variables), so the Fano factor is $1-p$ (it is $1$ for a Poisson variable): degrees of a dense random graph are slightly sub-Poissonian, those of a sparse one are Poisson with $\mathrm{variance}=\mathrm{mean}=c$.
+
+\textbf{Dependence.} Nodes $i$ and $j$ share exactly one potential link $e_{ij}$, which contributes to both degrees; all other terms are independent. Hence in $G(n,p)$
+\[
+\Cov(d_i,d_j)=\Var(X_{ij})=p(1-p),
+\]
+tiny compared to the variance $(n-1)p(1-p)$: the correlation coefficient is $1/(n-1)$. So the degrees are not exactly independent but asymptotically so (the dependence is the price of the shared link). In $G(n,m)$ the sum $\sum_id_i=2m$ is fixed, so $0=\Var(\sum_id_i)=n\Var d+n(n-1)\Cov$ and
+\[
+\Cov(d_i,d_j)=-\frac{\Var d_i}{n-1}<0 .
+\]
+For $n=200$, $m=995$ ($p=0.05$) the exact hypergeometric-type computation gives $\Var d=9.36$ and $\Cov=-0.047$; this agrees with the identity, while the simulated covariance of a single pair from 4000 graphs ($-0.27$) shows how hard small covariances are to measure (standard error $\approx0.15$). Positive covariance $p(1-p)=0.0475$ in $G(n,p)$ is below the same noise.
+
+\textbf{Largest degree.} For fixed $c$ the degrees are approximately independent Poisson($c$) variables, so the maximum $k^*$ solves $n\,\mathbb P(d\ge k)\approx1$. Using the exact Poisson tail with $c=4$: $k^*=12,14,16,18$ for $n=10^3,10^4,10^5,10^6$. The simulated maximum degree for $n=10^5$ ($10$ graphs) was $15$ to $17$ (mostly $15$). The asymptotic formula $k^*\sim\ln n/\ln\ln n$ gives $3.6,4.1,4.7,5.3$, a correct growth law but a useless number at these sizes (the leading term is only the beginning of a slowly converging series). Either way the largest degree is of order $\ln n$ or less, in sharp contrast to a power-law network where $k_{\max}\sim n^{1/(\gamma-1)}$.
+
+\textbf{What to remember.} $\Cov(d_i,d_j)=p(1-p)$ in $G(n,p)$ and $-\Var d/(n-1)$ in $G(n,m)$; Poisson degrees have no hubs. Common mistake: using degrees of $G(n,p)$ as independent in exact formulas for small $n$.
+\end{qa}
+
+\begin{qa}[GT11\#4]{In the Erd\H{o}s--R\'enyi graph $G(n,p)$ with $p=c/n$, what is the distribution of the size of the component containing a random node (the Borel law), why does it decay like $s^{-3/2}e^{-s/s^*}$ with a cut-off $s^*\simeq2/(c-1)^2$, what are the critical exponents of the transition ($\beta=1$ for the giant fraction, $\gamma=1$ for the mean size, $\tau=5/2$ for the number of components of size $s$), and how wide is the critical window $p=(1+\lambda n^{-1/3})/n$? Check against a simulation.}\label{ch35:gt-11-4}
+\textbf{Tree components.} For $c\ne1$ every component of size $s$ that is not the giant one is almost surely a tree. The expected number of trees of size $s$ in $G(n,c/n)$ is $\binom ns\,s^{s-2}p^{s-1}(1-p)^{s(n-s)+\binom s2-s+1}\to n\,\dfrac{s^{s-2}}{s!}c^{s-1}\ee^{-cs}$ (Cayley's formula supplies $s^{s-2}$ trees on $s$ labelled nodes). A random node belongs to such a component with probability
+\[
+P(s)=\frac{s\,n_s}{n}=\frac{(cs)^{s-1}\ee^{-cs}}{s!}\quad(\text{Borel law, summing to }1\text{ for }c\le1),
+\]
+which is the distribution of the total progeny of a Poisson($c$) branching process.
+
+\textbf{Shape.} Stirling's formula $s!\simeq\sqrt{2\pi s}(s/\ee)^s$ gives $P(s)\simeq\frac1{c\sqrt{2\pi}}s^{-3/2}\ee^{-s/s^*}$ with $s^*=1/(c-1-\ln c)\simeq2/(c-1)^2$ for $c$ near $1$. At $c=1$ the cut-off disappears and $P(s)=0.399\,s^{-3/2}$ (a power law: scale-free fluctuations of the cluster size at the critical point, as in percolation in a porous medium). The number of components of size $s$ per node is $n_s/n=P(s)/s\propto s^{-5/2}$, so $\tau=5/2$. The mean size of the component of a random node for $c<1$ is $\sum_ssP(s)=1/(1-c)$, which diverges with exponent $\gamma=1$; and the giant fraction is $S\simeq2(c-1)$ above $c=1$ (exponent $\beta=1$; see the giant-component question). These are the mean-field percolation exponents.
+
+\textbf{Check.} $n=3\times10^5$, one graph. $c=0.8$ (fraction of nodes in components of size $s$, simulation against Borel law): $s=1$: $0.4498$ against $0.4493$; $s=2$: $0.1608$ against $0.1615$; $s=5$: $0.0386$ against $0.0391$; $s=20$: $0.00347$ against $0.00349$; $s=30$: $0.0015$ against $0.00151$ ($s^*=43$). For $c=2$ the finite components follow the Borel law of the \emph{dual} mean degree $c'=c(1-S)=0.406$ (the dual satisfies $c'\ee^{-c'}=c\ee^{-c}$), multiplied by $1-S=0.2032$: $s=1$: $0.13535$ against $0.13534$ and $s=5$: $0.0037$ against $0.0038$; the largest component has $0.7977n$ nodes against $S=0.7968$. In the tail ($s\gtrsim10$ at $c=2$) a finite sample holds few components and unicyclic components, which carry a fraction of order $1/n$ of the nodes but are not trees, add noise (\cref{ch35:fig-gt-comp}a).
+
+\textbf{Critical window.} Put $p=(1+\lambda n^{-1/3})/n$. The largest component has size $\simeq A(\lambda)n^{2/3}$ with a function $A$ that grows with $\lambda$ (the scaling is the content of the Aldous limit); the mean of $L_1/n^{2/3}$ over $5$ graphs was $0.30,0.22,0.38,0.33$ for $\lambda=-2$, $0.83,0.66,0.88,1.03$ for $\lambda=0$ and $2.5,3.5,3.7,3.4$ for $\lambda=+2$ at $n=10^3,10^4,10^5,10^6$ (\cref{ch35:fig-gt-comp}b). The curves are flat in $n$, so $n^{2/3}$ is the right scale and the window has width $\Delta p\sim n^{-4/3}$, i.e.\ $|c-1|\sim n^{-1/3}$; outside it the sizes are $O(\ln n)$ below and $\propto n$ above. Duality and the branching-process proof of the giant component are in \qref{ch35:giant}.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch35_gt_comp}
+\caption{(a) Fraction of nodes in components of size $s$ in $G(n,c/n)$, $n=3\times10^5$ (symbols; for $c=2$ without the giant) against the Borel law (lines): $c=0.8$ blue squares, $c=1$ black circles (log bins beyond $s=12$; dotted line $0.4s^{-3/2}$), $c=2$ red triangles with the dual-graph law. (b) Largest component divided by $n^{2/3}$ in the critical window $p=(1+\lambda n^{-1/3})/n$ for $\lambda=-2$ (blue), $0$ (black), $2$ (red) against $n$.}\label{ch35:fig-gt-comp}
+\end{figure}
+
+\textbf{What to remember.} Component sizes follow the Borel law; at criticality $P(s)\sim s^{-3/2}$ with $\tau=5/2$, $\beta=\gamma=1$, window $n^{-1/3}$. Common mistake: expecting an infinite component below $c=1$ because a few components are large (they are of size $\ln n$ only).
+\end{qa}
+
+\begin{qa}[GT11\#5]{How long are the shortest paths in an Erd\H{o}s--R\'enyi graph with mean degree $c$: derive that the typical distance is $\ln n/\ln c$, why the diameter is larger than the average distance (and is concentrated on only two or three integer values in the dense regime), at which $p$ the diameter equals $2$, and how do these laws change for a prescribed degree distribution with $\kappa=\langle k^2\rangle/\langle k\rangle$ and for a power law?}\label{ch35:gt-11-5}
+\textbf{Typical distance.} Starting from a node, the number of nodes at distance $\ell$ grows like $c^\ell$ (each node has about $c$ new neighbours; this is the tree-like exploration of the giant-component argument). Reaching all $n$ nodes needs $c^\ell\approx n$, i.e.\ $\ell\approx\ln n/\ln c$: the small-world law, doubling the network size adds only $\ln2/\ln c$ steps. Refinements give $\ell\simeq(\ln n-\gamma_E)/\ln c+\tfrac12$ (with Euler's constant $\gamma_E=0.5772$; Fronczak et al.\ 2004). Measured mean distances in the giant component (averages from $60$ sources):
+\begin{center}\begin{tabular}{lcccc}\toprule
+$n$, $c$&$10^3,4$&$4\times10^3,4$&$1.6\times10^4,4$&$10^4,10$\\\midrule
+simulation&$5.20$&$6.10$&$7.13$&$4.27$\\
+$\ln n/\ln c$&$4.98$&$5.98$&$6.98$&$4.00$\\
+refined&$5.07$&$6.07$&$7.07$&$4.25$\\\bottomrule\end{tabular}\end{center}
+Each factor $4$ in $n$ adds one step ($\ln4/\ln4=1$; observed $0.9$ and $1.0$).
+
+\textbf{Diameter.} The diameter is the longest of the $\sim n^2/2$ distances. Rare nodes sit at the end of long dangling paths, so for sparse graphs the diameter exceeds the mean distance by a constant times $\ln n$ (for $c=4$, $n=10^3$ I found eccentricities $\ge11$ against the mean distance $5.2$). In the dense regime $np\gg\ln n$ the diameter takes, almost surely, one of two consecutive values (Bollob\'as, Chung--Lu). The diameter is $\le2$ iff every pair has a common neighbour: the expected number of non-adjacent pairs without common neighbour is $\sim\frac{n^2}2(1-p^2)^{n-2}\approx\frac{n^2}2\ee^{-np^2}$, which tends to $0$ when $np^2>2\ln n$: $p^*=\sqrt{2\ln n/n}$. For $n=2000$, $p^*=0.087$: all $30$ graphs with $p=0.1$ and $0.14$ had diameter $2$; all $30$ with $p=0.06$ had diameter $3$ (as did $p=0.02$).
+
+\textbf{Prescribed degrees.} In a configuration model the number of nodes at distance $\ell$ grows with the mean excess degree $\kappa-1=\langle k(k-1)\rangle/\langle k\rangle$, giving $\ell\approx\ln(n/\langle k\rangle)/\ln(\kappa-1)+1$ (Newman, Strogatz, Watts). For power laws $P(k)\sim k^{-\gamma}$: $\ell\sim\ln n$ for $\gamma>3$, $\ell\sim\ln n/\ln\ln n$ at $\gamma=3$ and $\ell\sim\ln\ln n$ for $2<\gamma<3$ (``ultra-small world'', Cohen and Havlin; Bollob\'as and Riordan), because $\kappa$ grows with $n$ and hubs shortcut everything.
+
+\textbf{Fluid analogy.} A tree-like network is an expander: the number of nodes within distance $\ell$ grows exponentially, not like $\ell^d$ as in a mesh in $d$ dimensions; a mesh with $n$ nodes has diameter $\sim n^{1/d}$.
+
+\textbf{What to remember.} $\ell\simeq\ln n/\ln c$; diameter $>$ mean distance; $p^*=\sqrt{2\ln n/n}$ for diameter $2$. Common mistake: using $\ln n/\ln c$ for $c\le1$ or on a graph with several components.
+\end{qa}
+
+\begin{qa}[GT11\#6]{How many cycles of length $k$ does an Erd\H{o}s--R\'enyi graph $G(n,c/n)$ contain on average (show $c^k/2k$) and why is the total number of cycles finite for $c<1$ but diverges as $c\to1$; what is the expected number of triangles in a configuration model with degrees $k_i$, namely $\frac16\big(\langle k(k-1)\rangle/\langle k\rangle\big)^3$; and how does one count other small subgraphs (motifs) in a random graph in general? Check by simulation.}\label{ch35:gt-11-6}
+\textbf{Cycles in $G(n,p)$.} A $k$-cycle is a closed path through $k$ distinct nodes. There are $n(n-1)\cdots(n-k+1)$ ordered node sequences, and each cycle is counted $2k$ times (start point and direction), so there are $(n)_k/2k$ possible cycles, each present with probability $p^k$:
+\[
+\E[\#C_k]=\frac{(n)_k}{2k}p^k\ \xrightarrow{p=c/n}\ \frac{c^k}{2k}\quad(k\ge3).
+\]
+\textbf{Check} ($c=1$, $n=1000$, $4000$ graphs): $k=3,4,5,6$ simulated $0.158,0.120,0.101,0.087$ (standard errors $0.005$--$0.006$) against $0.166,0.124,0.099,0.082$ from the finite-$n$ formula. The counts are Poisson variables in the limit, independent for different $k$ (Bollob\'as), so $\mathbb P(\text{no triangle})\to\ee^{-c^3/6}$.
+
+\textbf{All cycles.} The expected total number of cycles of length $\ge3$ is $\sum_{k\ge3}c^k/2k=-\tfrac12\ln(1-c)-\tfrac c2-\tfrac{c^2}4$ for $c<1$: finite ($0.245$ for $c=0.8$, simulation of cycles with $k\le6$ in $300$ graphs: $0.097,0.067,0.040,0.043$ against $0.085,0.051,0.033,0.022$, within the sampling error of $\sim0.02$). It diverges logarithmically as $c\to1$: near the critical point cycles of all lengths appear. Below $c=1$ the components are trees and unicyclic graphs; above it the giant component has $\Theta(n)$ independent cycles ($m-n+1$ for a connected graph).
+
+\textbf{Configuration model.} In a random graph with given degrees the expected number of triangles is $\frac16\kappa_e^3$, $\kappa_e=\langle k(k-1)\rangle/\langle k\rangle$, and, similarly, of $k$-cycles $\kappa_e^k/2k$. Reason: closing a cycle requires following $k$ links, each from a node with excess degree distribution $q_k$ (mean $\kappa_e$) back to the start. Poisson degrees give $\kappa_e=c$ and recover $c^3/6$; for random $3$-regular graphs $\kappa_e=2$ and the expected numbers of cycles of length $3,4,5$ are $8/6,16/8,32/10=1.33,2,3.2$. I checked this with an exact (rejection) sampler of simple graphs ($n=300$): $1.38\pm0.03$, $1.97\pm0.04$, $3.19\pm0.05$. (Surprise: \texttt{networkx.random\_regular\_graph} gave $1.65\pm0.03$ triangles at $n=200,1000,5000$, so that sampler is visibly not uniform for $d=3$ in the version I used; I did not investigate why.)
+
+\textbf{Motifs.} For a small connected subgraph $H$ with $v$ nodes and $e$ links and $a=|\mathrm{Aut}(H)|$ symmetries, $\E[\#H]=\frac{(n)_v}{a}p^e\sim\frac{n^vp^e}{a}$; with $p=c/n$ this is $\propto n^{v-e}c^e/a$. Trees ($e=v-1$) have counts $\propto n$, unicyclic subgraphs counts of order $1$, and every subgraph with more links than nodes ($e>v$, i.e.\ with more than one cycle) is absent. This is the quantitative form of ``sparse random graphs are locally tree-like''. For heavy-tailed degrees the formula $\kappa_e^3/6$ can be huge (the example $n=3000$ with degrees up to $60$ and $\kappa_e=13.5$ predicts $411$ triangles; an erased configuration model gave $359$), which is why motif counts in real networks with hubs must be compared with degree-preserving nulls.
+
+\textbf{What to remember.} $c^k/2k$ cycles of each length, finite total below $c=1$; $\kappa_e^k/2k$ for configuration models. Common mistake: expecting zero triangles above $c=1$ (there are $c^3/6$).
+\end{qa}
+
+\begin{qa}[GT11\#7]{What are random regular graphs (all $n$ nodes have the same degree $d$, uniformly chosen among such graphs), which properties hold almost surely (connectedness for $d\ge3$, the Poisson numbers $(d-1)^k/2k$ of short cycles, diameter $\approx\log_{d-1}n$, an adjacency spectral gap with $|\lambda_2|\le2\sqrt{d-1}+\varepsilon$), and why do they matter as the simplest expanders and as a test bed for fluid-network and consensus problems?}\label{ch35:gt-11-7}
+\textbf{Definition and sampling.} The random $d$-regular graph $G_{n,d}$ is uniform over the simple graphs in which every node has degree $d$ ($nd$ must be even). The pairing (configuration) model matches $nd$ half-links at random; conditioned on being simple the result is uniform, and the probability of being simple is $\to\ee^{-(d^2-1)/4}$ (for $d=3$: $\ee^{-2}=0.135$, for $d=4$: $0.0235$; simulation $0.130$ and $0.0233$).
+
+\textbf{Almost-sure properties.} (i) For $d\ge3$ the graph is connected, with high probability, and even $d$-connected; for $d=2$ it is a union of cycles (the number of components grows like $\ln n$). (ii) Local structure: the numbers of cycles of length $k$ converge to independent Poisson variables with mean $(d-1)^k/2k$ (the $\kappa_e=d-1$ rule of the previous question). (iii) The diameter is $\log_{d-1}n+O(\ln\ln n)$ and the mean distance $\approx\log_{d-1}n$: for $n=2000$ the diameters are $14,9,5$ for $d=3,4,10$ against $\log_{d-1}n=10.97,6.92,3.46$. (iv) Expansion: the adjacency eigenvalues satisfy $d=\lambda_1>\lambda_2\ge\cdots$ and, for every $\varepsilon>0$, $\max(|\lambda_2|,|\lambda_n|)\le2\sqrt{d-1}+\varepsilon$ a.a.s.\ (Friedman 2008); the value $2\sqrt{d-1}$ is optimal (Alon--Boppana), so random regular graphs are almost Ramanujan. For one graph with $n=2000$: $d=3$: $\lambda_2=2.827$, $\lambda_n=-2.825$ against $2\sqrt2=2.828$; $d=4$: $3.448,-3.463$ against $3.464$; $d=10$: $5.958,-5.947$ against $6.000$.
+
+\textbf{Why it matters.} A large spectral gap $d-\lambda_2$ means fast mixing: a random walk forgets its start in $O(\ln n)$ steps, diffusion or consensus (Laplacian gap $d-\lambda_2\gtrsim d-2\sqrt{d-1}$) is as fast as on any $d$-regular graph, and every subset of nodes has a boundary proportional to its size (Cheeger). In fluid language the network is an excellent mixer, the opposite of a mesh ($\lambda_2\sim n^{-2/d}$). Random regular graphs are also the reference for error-correcting codes and for sparse optimisation problems where every constraint touches the same number of variables. The Kesten--McKay law for their spectral density is treated in the spectral section.
+
+\textbf{What to remember.} $d$-regular random graphs: connected ($d\ge3$), locally tree-like with Poisson cycles of mean $(d-1)^k/2k$, spectral gap near-optimal $2\sqrt{d-1}$. Common mistake: relying on a library sampler without testing it against these exact local statistics.
+\end{qa}
+%%CH 36
+\begin{qa}[interview; GT11\#8]{Interview: ``How do you generate a random graph with a prescribed degree sequence $k_1,\dots,k_n$?'' Compare stub matching (the configuration model) with its simple-graph versions: why is the graph obtained by rejecting every sample with a self-loop or a multiple link exactly uniform, how likely is a simple graph ($\to\exp[-\nu/2-\nu^2/4]$ with $\nu=\langle k(k-1)\rangle/\langle k\rangle$), what do erasing and degree-preserving link swaps do instead, and which degree sequences are admissible? Verify by simulation.}\label{ch36:gt-11-8}
+\textbf{Stub matching.} Give node $i$ exactly $k_i$ half-links (stubs) and pair all $2M=\sum_ik_i$ stubs uniformly at random (this needs $2M$ even). Every perfect matching of the labelled stubs has probability $1/(2M-1)!!$. The result may contain self-loops and multiple links (the expected number of links between $i$ and $j$ is $k_ik_j/2M$, see \qref{ch36:config}).
+
+\textbf{Rejection gives a uniform simple graph.} A given simple graph with these degrees can be produced by exactly $\prod_ik_i!$ different matchings of the labelled stubs (permute the stubs of each node among its own links), the same number for every simple graph. Hence, conditioned on being simple, the graph is uniform over all simple graphs with the sequence. The price is the acceptance probability. The numbers of self-loops and double links are asymptotically independent Poisson variables with means $\nu/2$ and $\nu^2/4$, $\nu=\langle k(k-1)\rangle/\langle k\rangle$, so
+\[
+\mathbb P(\text{simple})\to\exp\!\Big(-\frac\nu2-\frac{\nu^2}4\Big)
+\]
+for bounded degrees (Bender and Canfield; Bollob\'as). Measured acceptance rates (stub matching, rejection):
+\begin{center}\begin{tabular}{lccc}\toprule
+degrees&$\nu$&simulated&formula\\\midrule
+$3$-regular, $n=200$&$2$&$0.130$&$0.135$\\
+$4$-regular, $n=200$&$3$&$0.0233$&$0.0235$\\
+mixture of $1,2,3$, $n=200$&$1.33$&$0.325$&$0.330$\\
+Poisson $c\approx4$, $n=300$&$3.74$&$0.006$&$0.005$\\\bottomrule\end{tabular}\end{center}
+The acceptance probability does not depend on $n$ but collapses quickly with $\nu$, so rejection is hopeless for heavy tails ($\nu\sim\langle k^2\rangle/\langle k\rangle$ grows with $n$ and $e^{-\nu^2/4}$ is astronomically small).
+
+\textbf{Uniformity test.} A uniform random $3$-regular graph has $(d-1)^3/6=1.333$ triangles on average. Rejection sampling ($3963$ accepted graphs, $n=300$) gave $1.341\pm0.018$, whereas the library routine \texttt{networkx.random\_regular\_graph} gave $1.65\pm0.03$ (at $n=200,1000,5000$), which shows that a sampler that ``looks'' random can be visibly non-uniform; I did not investigate the cause.
+
+\textbf{Alternatives.} (i) \emph{Erased} configuration model: delete loops and merge multiple links; fast and simple but the degrees of hubs are reduced, which shifts the statistics when $k_ik_j/2M\gtrsim1$. (ii) \emph{Link swaps}: start from any simple realisation (e.g.\ the Havel--Hakimi construction) and repeatedly replace links $\{a,b\},\{c,d\}$ by $\{a,d\},\{c,b\}$ when this creates no loop or double link; the swap chain connects all simple graphs with the same degrees (Taylor 1981) and its stationary distribution is uniform, but the number of swaps to mix is not known precisely (of order $M\ln M$ or more is used in practice). (iii) \emph{Sequential importance sampling} for hard heavy-tailed cases.
+
+\textbf{Admissible sequences.} A sequence must be \emph{graphical}: even sum and the Erd\H{o}s--Gallai inequalities (the Havel--Hakimi construction tests this); stub matching only needs an even sum. For heavy tails with $k_{\max}>\sqrt{2M}$ some pairs would need more than one link (impossible in a simple graph), a structural cut-off that forces degree correlations.
+
+\textbf{What to remember.} Stub matching $+$ rejection $=$ uniform simple graph with acceptance $\exp[-\nu/2-\nu^2/4]$; for heavy tails use swaps. Common mistake: using the erased model and then claiming that the degree sequence is exact.
+\end{qa}
+
+\begin{qa}[GT11\#9]{What is a generalised random graph with given expected degrees (the Chung--Lu or Norros--Reittu model): nodes $i$ and $j$ are linked with probability $p_{ij}=\min(1,w_iw_j/W)$, $W=\sum_iw_i$; why is $w_i$ the expected degree, what is the degree distribution (a mixture of Poisson laws), when are the links independent and the probability bounded by $1$ ($w_{\max}^2\le W$), and how does it differ from the configuration model with exactly the degrees $k_i$?}\label{ch36:gt-11-9}
+\textbf{Construction.} Give node $i$ a weight $w_i>0$ (a ``fitness'' or expected degree) and link each pair independently with probability $p_{ij}=w_iw_j/W$. The expected degree of $i$ is $\sum_{j\ne i}w_iw_j/W\simeq w_i$, so a power-law weight sequence gives a power-law expected degree. It generalises $G(n,p)$ ($w_i\equiv c$, $p_{ij}=c/n$). Because links are independent Bernoulli variables, analysis is easy: no matching constraint and no need for rejection.
+
+\textbf{Degree distribution.} The degree of $i$ is a sum of independent Bernoulli variables with small success probabilities, hence nearly Poisson with mean $w_i$; the degree of a random node is a \emph{mixed Poisson} variable, $\mathbb P(k)=\E_w[\ee^{-w}w^k/k!]$. Moments: $\langle k\rangle=\langle w\rangle$ and $\langle k^2\rangle=\langle w^2\rangle+\langle w\rangle$, so $\kappa=\langle k^2\rangle/\langle k\rangle=\langle w^2\rangle/\langle w\rangle+1$: the extra $+1$ is the Poisson noise. The model produces the same heterogeneity (a heavy tail in $w$ gives a heavy tail in $k$) with extra variance at fixed expected degree.
+
+\textbf{Numerical check.} $n=4000$ weights from a Pareto law (tail exponent $\approx2.5$), truncated at $\sqrt W=179$ so that $p_{ij}\le1$, $\langle w\rangle=7.98$, $\langle w^2\rangle=242.7$. Over $30$ graphs: $\langle k\rangle=7.95$, $\langle k^2\rangle=247.0$ against the prediction $\langle w^2\rangle+\langle w\rangle=250.7$ (the $1.5\%$ shortfall is the cap $p_{ij}\le1$ near the hubs); the correlation between the mean degree of a node and its weight is $0.9992$, and the node of largest weight ($183$) had mean degree $178$.
+
+\textbf{Conditions.} $p_{ij}\le1$ requires $w_iw_j\le W$, in particular $w_{\max}^2\le W$ (for a power law $k_{\max}\lesssim n^{1/2}$); beyond it one must cap or use a different form such as $p_{ij}=1-\ee^{-w_iw_j/W}$. In the Norros--Reittu version the number of links is Poisson with mean $w_iw_j/W$ (a multigraph), which makes the connection with the Poisson mixture exact and is the choice in many theorems on the giant component and distances.
+
+\textbf{Comparison with the configuration model.} Chung--Lu fixes the \emph{expected} degrees, the configuration model fixes the degrees exactly (an extra constraint that creates weak negative correlations among nodes). Both have expected link count $k_ik_j/2M$ and almost the same large-scale properties (giant component when $\langle w^2\rangle/\langle w\rangle>1$, typical distances $\ln n/\ln\kappa_e$); differences show for small $n$ and for degree-sensitive statistics (the variance of the degree of a node). A common use: the generalised random graph is the simplest null model for ``degree-corrected'' stochastic block models (the block model of the following questions with the weights $w_i$ as degree parameters).
+
+\textbf{What to remember.} Independent links with $p_{ij}=w_iw_j/W$: expected degree $w_i$, mixed Poisson degree law, $\langle k^2\rangle=\langle w^2\rangle+\langle w\rangle$, valid for $w_{\max}^2\le W$. Common mistake: believing the degree of node $i$ equals $w_i$.
+\end{qa}
+
+\begin{qa}[GT11\#10]{Follow a randomly chosen link to one of its ends. Why does the node reached have degree $k$ with probability $kp_k/\langle k\rangle$, and the number of \emph{further} links (the excess degree) $q_k=(k+1)p_{k+1}/\langle k\rangle$ differ from $p_k$, what are $q_k$ for Poisson, regular, geometric and power-law degree distributions, why is the Poisson distribution its own excess distribution, and what is the mean excess degree $\langle k(k-1)\rangle/\langle k\rangle$? Check by simulation.}\label{ch36:gt-11-10}
+\textbf{Derivation.} Choose uniformly one of the $2M$ link ends. A node of degree $k$ owns $k$ link ends and there are $Np_k$ such nodes, so the end belongs to a degree-$k$ node with probability $Np_kk/(N\langle k\rangle)=kp_k/\langle k\rangle$ (size-biased). One of the $k$ links of the reached node is the one we came along; the number of other links is $k-1$, so with $j=k-1$
+\[
+q_j=\frac{(j+1)p_{j+1}}{\langle k\rangle},\qquad\sum_jq_j=1,\qquad\sum_jjq_j=\frac{\langle k(k-1)\rangle}{\langle k\rangle}=\kappa-1,\ \kappa=\frac{\langle k^2\rangle}{\langle k\rangle}.
+\]
+The shift by one is not cosmetic: the branching process of a component exploration produces $q_j$ children per node, not $p_j$ (the root excepted). The generating function is $G_1(x)=\sum_jq_jx^j=G_0'(x)/G_0'(1)$ (see the generating-function question).
+
+\textbf{Examples.} \emph{Poisson} $p_k=\ee^{-c}c^k/k!$: $(k+1)p_{k+1}=c\,p_k$, so $q_k=p_k$: the excess distribution is again Poisson($c$). This is the memorylessness of independent links (a node reached by a link has the same number of other links as any node), and it is why the Erd\H{o}s--R\'enyi branching process is a Poisson one. \emph{Regular} ($p_d=1$): $q_{d-1}=1$, all excess degrees are $d-1$. \emph{Geometric} $p_k=(1-a)a^k$: $q_k=(k+1)(1-a)^2a^k$ (a negative binomial law), mean excess $2a/(1-a)$ twice the mean degree $a/(1-a)$. \emph{Power law} $p_k\propto k^{-\gamma}$: $q_k\propto(k+1)^{1-\gamma}$, i.e.\ exponent $\gamma-1$: its mean exists only if $\gamma>3$, the same condition as $\langle k^2\rangle<\infty$.
+
+\textbf{Numerical check.} Configuration model with $N=10^5$, $p_1=0.5$, $p_2=0.25$, $p_4=0.25$ ($\langle k\rangle=2$): the predicted $q_0=0.25$, $q_1=0.25$, $q_3=0.5$ and the measured fractions of $\{k_{\rm end}-1\}$ over all link ends are $0.2492,0.2506,0.5002$; the mean excess degree is $1.75=\langle k^2\rangle/\langle k\rangle-1=5.5/2-1$. For Poisson degrees with $c=4$ ($N=10^5$) the measured excess distribution $0.0185,0.0731,0.1458,0.1946,0.1966$ for $k=0,\dots,4$ matches $p_k=0.0188,0.0739,0.1462,0.1943,0.1945$.
+
+\textbf{Link to correlations.} In a network without degree correlations the degrees at the two ends of a link are independent draws from the size-biased law $kp_k/\langle k\rangle$, i.e.\ $e_{jk}=q_jq_k$ in the notation of the correlation questions (\qref{ch36:gt-10-1}); the friendship paradox is the statement that the size-biased mean exceeds the mean.
+
+\textbf{What to remember.} Following a link: degree $\propto kp_k$, excess $q_k=(k+1)p_{k+1}/\langle k\rangle$, mean $\kappa-1$; Poisson is invariant. Common mistake: using $p_k$ for the offspring law of the branching process.
+\end{qa}
+
+\begin{qa}[GT11\#11]{State the Molloy--Reed theorem precisely (for degree sequences with fractions $p_k$ and a bounded maximum degree: a giant component exists a.a.s.\ if $Q=\sum_kk(k-2)p_k>0$ and does not if $Q<0$) and give the proof idea by exploring a component stub by stub as a random walk with drift $Q/\langle k\rangle$. Work out the tricky cases: $\langle k\rangle>1$ is not enough; a $1\%$ admixture of hubs creates a giant component; the critical case $Q=0$. Check against simulation.}\label{ch36:gt-11-11}
+\textbf{Statement.} Let the degree fractions of a configuration model converge to $p_k$ with $\langle k\rangle=\sum_kkp_k<\infty$ and a mild bound on the largest degree (in the original proof $k_{\max}\le n^{1/4-\varepsilon}$). If $Q=\sum_kk(k-2)p_k=\langle k^2\rangle-2\langle k\rangle>0$ there is a.a.s.\ a unique component of size $\Theta(n)$ (all others have size $O(\ln n)$ up to degree factors); if $Q<0$ all components are small (Molloy and Reed 1995). The branching-process version is in the percolation question (\qref{ch36:percolation}) and in \qref{ch36:gt-28-18}; here is the other, more rigorous route.
+
+\textbf{Exploration as a random walk.} Reveal the component of a node stub by stub. Keep the number $Y_t$ of \emph{open} stubs (belonging to discovered nodes, still unmatched). At each step choose an open stub and match it with a uniformly random unused stub of the whole graph. That stub belongs to a node of degree $k$ with probability $kp_k/\langle k\rangle$ (size-biased, while few nodes have been used). The partner stub is consumed, the chosen one too, and the new node contributes its other $k-1$ stubs as new open stubs:
+\[
+Y_{t+1}-Y_t=-1+(k-1)=k-2,\qquad\E[Y_{t+1}-Y_t]=\sum_k(k-2)\frac{kp_k}{\langle k\rangle}=\frac{Q}{\langle k\rangle}.
+\]
+The component is exhausted when $Y_t$ hits $0$. A random walk with negative drift hits $0$ after $O(1)$ (then a few) steps with exponentially small tails: small components. With positive drift it escapes to $+\infty$ with positive probability (until the finite pool of stubs depletes, i.e.\ it explores a macroscopic fraction of the graph): a giant component. The drift is $Q/\langle k\rangle=\kappa-2$, the same condition as in the branching picture, but the walk makes it clear that degree-$1$ nodes are \emph{sinks} ($-1$), degree-$2$ nodes neutral ($0$), and degree-$k\ge3$ nodes sources ($k-2$). Isolated nodes ($k=0$) never enter the sum.
+
+\textbf{Tricky cases (all by simulation, configuration model, $N=2\times10^5$).}
+(i) \emph{$\langle k\rangle>1$ is not enough.} Mix degrees $1$ and $3$: $p_3=0.3$: $\langle k\rangle=1.6$, $Q=0.2>0$ and the generating-function equation $u=(0.7+0.9u^2)/1.6$ gives $u=7/9$ and $S=1-G_0(7/9)=0.314$; simulated largest component $0.320$. $p_3=0.2$: $\langle k\rangle=1.4>1$ but $Q=-0.2<0$: the largest component has only $272$ nodes ($0.0014N$). So the ER rule ``mean degree above $1$'' is wrong for general degree distributions.
+(ii) \emph{A few hubs.} $99\%$ of the nodes have degree $1$ and $1\%$ degree $12$: $\langle k\rangle=1.11$, $Q=-0.99+0.01\cdot120=+0.21>0$, so there is a giant component, of fraction $S=0.038$ by the generating-function solution ($u=0.9647$); simulated $0.043$. One hub per hundred leaves suffices because each hub contributes $k(k-2)=120$ to $Q$ against $-1$ per leaf: the threshold is $\varepsilon k^2\gtrsim1$.
+(iii) \emph{Critical case $Q=0$} ($p_3=0.25$, $p_1=0.75$): the largest component has $1762$ nodes ($0.9\%$ of $N$), of order $N^{2/3}$ ($N^{2/3}=3420$), the same critical scaling as in $G(n,p)$ for finite $\langle k^3\rangle$; with a heavy tail the critical behaviour changes. The all-degree-$2$ sequence is also critical ($Q=0$): the graph is a union of cycles, and in a simulation ($n=1000$, $100$ graphs) the largest cycle held about $0.75n$ nodes, so exact criticality with $Q=0$ can hide a macroscopic component (this case is excluded from the theorem).
+(iv) \emph{Limits of validity:} directed networks need $\langle k^{\rm in}k^{\rm out}\rangle>\langle k\rangle$; degree correlations replace $\kappa-2$ by the spectral radius of a matrix; loops and clustering (non-tree-like graphs) shift the threshold.
+
+\textbf{What to remember.} Drift $Q/\langle k\rangle=\kappa-2$ of the stub-exploration walk; giant iff $Q>0$; leaves are sinks and hubs are sources. Common mistake: using $\langle k\rangle>1$ or $\langle k\rangle>2$ as the condition.
+\end{qa}
+
+\begin{qa}[GT11\#12]{What is an exponential random graph model (ERGM), $\mathbb P(G)=\exp[\sum_a\theta_as_a(G)]/Z(\theta)$ with network statistics $s_a$ (number of links, triangles, \dots) and parameters $\theta_a$; why is the edge-only ERGM exactly $G(n,p)$ with $\theta=\ln[p/(1-p)]$; what goes wrong when a triangle term is added (degeneracy: a bimodal distribution of the number of links); and how are ERGMs fitted? Compute all $2^{21}$ graphs on $7$ nodes to see the effect.}\label{ch36:gt-11-12}
+\textbf{Definition.} Choose statistics $s_a(G)$ that matter (number of links $E$, triangles $T$, degree counts, reciprocity, \dots) and let the probability of a labelled graph depend on them only through a Boltzmann weight $\exp[\theta\cdot s(G)]$, normalised by the partition function $Z=\sum_G\exp[\theta\cdot s(G)]$. This is the maximum-entropy distribution with prescribed expectations $\E[s_a]$ (the Lagrange multipliers are the $\theta_a$), the same construction as the canonical ensemble in statistical mechanics: $\theta\cdot s$ plays the role of minus the energy in units of $k_BT$.
+
+\textbf{Edge-only case.} With $s=E$ the weight is $\ee^{\theta E}=\prod_{\text{pairs}}\ee^{\theta x_{ij}}$ ($x_{ij}\in\{0,1\}$): a product over pairs, so links are independent with $p=\ee^\theta/(1+\ee^\theta)$: $\theta=\ln[p/(1-p)]$ is the logit and the model is $G(n,p)$. For $n=7$ ($21$ pairs) with $p=0.3$ the exact enumeration gives $\E[E]=6.30=21p$ and $\E[T]=0.945=\binom73p^3$.
+
+\textbf{Triangle term and degeneracy.} Add $\theta_TT$ with $\theta_T>0$ (triangles favoured, a model for clustering): links are no longer independent, since a link is more probable if it closes triangles. For $n=7$, $\theta_E=-2.5$ and $\theta_T=1.5$ the exact distribution of the number of links is
+\begin{center}\begin{tabular}{lcccccccc}\toprule
+$E$&$0$&$1$&$2$&$3$&$4$&$5$--$14$&$15$--$18$&$19$--$21$\\\midrule
+$\mathbb P$&$0.147$&$0.254$&$0.209$&$0.118$&$0.055$&$0.041$&$0.003$&$0.172$\\\bottomrule\end{tabular}\end{center}
+The distribution is \emph{bimodal}: with probability $0.78$ the graph is nearly empty ($E\le4$), with probability $0.18$ nearly complete ($E\ge15$; the $21$ links of the complete graph alone have probability $0.147$), and the intermediate densities that real networks have are unlikely ($0.04$). The mean is $\E[E]=5.13$ but the standard deviation $7.3$ is $3.7$ times that of an Erd\H{o}s--R\'enyi graph with the same mean ($1.97$), and $\E[T]=6.05$ against $0.51$. A small change in $\theta_T$ moves the mean from $1.9$ ($\theta_T=1.4$) to $18.3$ ($\theta_T=1.6$): a first-order phase transition, as in a mean-field ferromagnet (triangles are the ``interaction'', all pairs interact). This degeneracy of the Strauss model (Strauss 1986) means that fitted models often jump between empty and full graphs and MCMC fitting does not converge; Chatterjee and Diaconis (2013) showed that, in the large-$n$ limit, ERGMs with such statistics are essentially mixtures of Erd\H{o}s--R\'enyi graphs. Remedies: curved (geometrically weighted) statistics such as GWESP, local-dependence and block structure, or models whose statistics have lower order than the number of pairs.
+
+\textbf{Fitting.} $\partial\ln Z/\partial\theta_a=\E_\theta[s_a]$, so maximum likelihood sets $\E_\theta[s_a]$ equal to the observed $s_a$; $Z$ is intractable for large $n$ so one uses Markov-chain Monte Carlo (add or delete one link with Metropolis weights, which depend only on the change statistics) or pseudo-likelihood (each pair given the rest, i.e.\ logistic regression on the change statistics; fast but biased).
+
+\textbf{What to remember.} ERGM $=$ canonical ensemble of graphs; edge-only is $G(n,p)$; positive triangle weights give degeneracy. Common mistake: interpreting a converged-looking fit of a triangle term as clustering when the sampled graphs are empty or complete.
+\end{qa}
+
+\begin{qa}[GT11\#13]{In a stochastic block model (SBM) the nodes carry hidden group labels $g_i$ and nodes $i,j$ are linked independently with probability $\omega_{g_ig_j}$. How is the expected adjacency matrix of rank at most the number of groups, how are the parameters estimated from a network with known labels (maximum likelihood, $\hat\omega_{rs}=m_{rs}/N_{rs}$), how large is the log-likelihood gain for the karate-club factions, and why does the degree-corrected SBM (DC-SBM) fix the failure of the plain SBM on heterogeneous degrees? (The detectability threshold is treated in earlier questions.)}\label{ch36:gt-11-13}
+\textbf{Model.} Labels $g_i\in\{1,\dots,q\}$ are drawn with probabilities $\pi_r$ (or fixed); given the labels, each pair is linked independently with probability $\omega_{g_ig_j}$, where $\omega$ is a symmetric $q\times q$ matrix. The expected adjacency matrix is $\E[A\mid g]=Z\omega Z^{\top}$ ($Z_{ir}=1$ if $g_i=r$), of rank $\le q$: nodes in the same group are \emph{stochastically equivalent}, and the matrix has $q$ large eigenvalues plus noise. The Erd\H{o}s--R\'enyi graph is $q=1$; $\omega_{rr}=p_{\rm in}>\omega_{rs}=p_{\rm out}$ is the planted-partition (assortative) case, $\omega_{rs}$ large for $r\ne s$ gives bipartite or core--periphery structure that modularity-based methods cannot see.
+
+\textbf{Likelihood.} Let $m_{rs}$ be the number of links between groups $r$ and $s$ and $N_{rs}=n_rn_s$ (for $r\ne s$) or $\binom{n_r}2$ (for $r=s$) the number of possible links. Then
+\[
+\ln\mathcal L=\sum_{r\le s}\big[m_{rs}\ln\omega_{rs}+(N_{rs}-m_{rs})\ln(1-\omega_{rs})\big],
+\]
+maximised at $\hat\omega_{rs}=m_{rs}/N_{rs}$ (the observed density between the groups). The labels are unknown in practice and are inferred together with $\omega$ by EM, variational methods or MCMC (Bayesian methods also choose $q$).
+
+\textbf{Karate club.} For the $34$ nodes with the two known factions: $\hat\omega=0.235$ within the $17$ officers ($32$ of $136$ pairs), $0.257$ within the other faction ($35$ of $136$) and $0.038$ between them ($11$ of $289$). The log-likelihood is $-198.5$, against $-226.2$ for the one-block Erd\H{o}s--R\'enyi model (density $78/561=0.139$): a gain of $27.7$ nats for two extra parameters. The Bayesian information criterion $-2\ln\mathcal L+k\ln(561)$ is $416.0$ (SBM, $k=3$) against $458.7$ ($k=1$): the block structure is strongly supported.
+
+\textbf{Heterogeneous degrees.} In an SBM all nodes of a group have the same expected degree with Poisson fluctuations, so hubs inside a group are explained by extra groups rather than by community structure. The degree-corrected SBM (Karrer and Newman 2011), with $\E[A_{ij}]=\theta_i\theta_j\omega_{g_ig_j}$ and a node parameter $\theta_i\propto$ degree, repairs this: it combines the block structure with the generalised random graph of the previous question (see the separate question on why degree-correction matters for real networks).
+
+\textbf{What to remember.} SBM $=$ independent links with block-dependent probability; MLE is the block density; model selection by BIC or Bayesian evidence; use the degree-corrected version for heterogeneous degrees. Common mistake: fitting a plain SBM to a heavy-tailed network and calling the resulting groups communities.
+\end{qa}
+
+\begin{qa}[interview; GT11\#14]{Interview: ``How do you decide whether a feature of a network (clustering, a motif count, a degree correlation) is statistically significant?'' Explain null models in the hierarchy Erd\H{o}s--R\'enyi $G(n,m)$, configuration model (degree-preserving swaps), and models that also keep other constraints; the empirical $p$-value and the $z$-score; why the verdict depends on the null model; and give the numbers for the transitivity and the average clustering of the $34$-node karate-club network.}\label{ch36:gt-11-14}
+\textbf{Principle.} A number measured on one network means nothing by itself. A \emph{null model} is a random-graph ensemble that keeps the features one regards as given (size, density, degrees, \dots) and randomises everything else. Generate many samples, compute the statistic $X$ on each, and compare the observed value $X_{\rm obs}$ with the null distribution: the empirical $p$-value is $(1+\#\{X_{\rm null}\ge X_{\rm obs}\})/(1+B)$ for $B$ samples (one-sided) and the $z$-score $z=(X_{\rm obs}-\bar X_{\rm null})/s_{\rm null}$ is meaningful only if the null distribution is roughly Gaussian.
+
+\textbf{Hierarchy (what is kept).} (0) $G(n,p)$: expected density. (1) $G(n,m)$: number of links. (2) Configuration model / degree-preserving swaps: all degrees (\qref{ch36:config}); sampling by repeated swaps $\{a,b\},\{c,d\}\to\{a,d\},\{c,b\}$ must run until the statistic is decorrelated from the start (of order $10M$ swaps are common; check by autocorrelation). (3) Joint degree or block-preserving swaps (keep degree correlations or group structure); (4) geometric nulls (keep space), (5) for time series, surrogate data (phase randomisation).
+
+\textbf{Karate club} ($34$ nodes, $78$ links; transitivity $T=0.2557$, average clustering $\bar C=0.5706$). Null samples ($1000$ each):
+\begin{center}\begin{tabular}{lccc}\toprule
+null&$T$ (mean $\pm$ s.d.)&$z$&empirical $p$\\\midrule
+$G(n,m)$&$0.135\pm0.031$&$3.9$&$0.001$\\
+degree-preserving swaps&$0.223\pm0.027$&$1.2$&$0.12$\\\bottomrule\end{tabular}\end{center}
+Against $G(n,m)$ the clustering is highly significant; against the degree-preserving null it is not (for the transitivity): the triangles are largely a consequence of the hubs, because two high-degree nodes are likely to share neighbours. The \emph{average} local clustering $\bar C=0.571$ behaves differently: swap null $0.356\pm0.050$, $z=4.3$, because it is dominated by low-degree nodes whose neighbours are linked, a feature that degree preservation does not create. The two measures answer different questions, and the same data are ``significant'' or ``not'' depending on the null and on the statistic.
+
+\textbf{Pitfalls.} (i) Choose the null before looking at the answer, and report the null used. (ii) Test many statistics or many motifs and the chance of a false positive grows: correct for multiple testing (Bonferroni or false-discovery rate). (iii) A tiny $p$-value with a null that ignores an obvious constraint (spatial embedding, bipartiteness) shows only that the null is wrong. (iv) With $B$ samples the smallest resolvable $p$ is $1/(B+1)$. (v) Degree-preserving swaps explore only simple graphs and mix slowly for dense networks.
+
+\textbf{What to remember.} Significance is relative to a null; $G(n,m)$ is too weak for networks with hubs; the degree-preserving null is the minimum standard. Common mistake: concluding ``non-random'' from a comparison with $G(n,p)$ alone.
+\end{qa}
+
+\begin{qa}[GT11\#15]{Which features of real networks do the classical random graphs (Erd\H{o}s--R\'enyi $G(n,p)$ and the configuration model) fail to reproduce: heavy-tailed degrees, clustering, community structure, degree correlations, spatial and temporal structure? Quantify with the karate-club network ($N=34$, $M=78$) against $G(34,78)$, and indicate which model repairs which failure.}\label{ch36:gt-11-15}
+\textbf{The scorecard} (karate club against $1000$ samples of $G(34,78)$; the ER samples have the same number of nodes and links):
+\begin{center}\begin{tabular}{lccc}\toprule
+feature&karate&$G(n,m)$ mean&verdict\\\midrule
+mean degree&$4.59$&$4.59$&by construction\\
+largest degree&$17$&$9.0$ (maximum $14$ in $1000$ samples)&fail (no hubs)\\
+average path length&$2.41$&$2.42$&\textbf{reproduced}\\
+average clustering&$0.571$&$0.132\pm0.036$&fail\\
+transitivity&$0.256$&$0.135\pm0.031$&fail ($z=3.9$)\\
+degree assortativity&$-0.476$&$-0.064\pm0.098$&fail ($z=-4.2$)\\\bottomrule\end{tabular}\end{center}
+So the ER graph gets the \emph{short paths} right (it is the ancestor of the small-world idea) and nothing else.
+
+\textbf{Failures and repairs.}
+(i) \emph{Degree distribution:} Poisson, narrow; real networks have heavy tails. Repair: configuration model, Chung--Lu, preferential attachment. (ii) \emph{Clustering:} $C=p=c/n\to0$ and the number of triangles stays finite (see the question on expected cycles and motifs); real networks have $C\sim0.1$--$0.6$ at any size. Repair: Watts--Strogatz ring, models with triadic closure or geometry, ERGMs with triangle terms (degeneracy!). (iii) \emph{Communities:} no mesoscale structure in $G(n,p)$. Repair: stochastic block models. (iv) \emph{Degree correlations:} the configuration model has none (and in simple graphs with hubs it has weak forced disassortativity). Repair: joint-degree models, assortative rewiring. (v) \emph{Space:} no notion of distance; real networks have link length distributions and planarity (random geometric graphs). (vi) \emph{Time:} static; real links appear and disappear (temporal networks). (vii) \emph{Dependence between links:} independence fails for social links (triadic closure) and interdependent infrastructures. (viii) \emph{Finite-size and sampling bias:} measured networks are samples; the random graph is a limit.
+
+\textbf{Why still use them?} They are exactly solvable (thresholds, giant component, distances) and indispensable as null models: ``is this feature surprising given the degrees?'' is a question only a random-graph ensemble can answer. In fluid terms they are the isotropic homogeneous reference state: everything that is interesting is the deviation from it.
+
+\textbf{What to remember.} ER reproduces the short distances only; each missing feature motivated a model class (configuration, small-world, preferential attachment, block, geometric, temporal). Common mistake: using ER as the model when the question concerns hubs, communities or clustering.
+\end{qa}
+%%CH 36
+\begin{qa}[interview; GT12\#1]{Interview: ``What is the small-world phenomenon and what are the ``six degrees of separation''? How can $7\times10^9$ people be connected by about six acquaintance links, what does the estimate $\ell\approx\ln N/\ln c$ say, why does a high clustering coefficient not contradict it, and what did Milgram's experiment actually show beyond short paths?''}\label{ch36:gt-12-1}
+\textbf{The phenomenon.} In 1967 Milgram asked people in the American Midwest to forward a letter to a stockbroker near Boston through acquaintances they knew on first-name terms; the chains that arrived (about $64$ of $296$ in the follow-up report by Travers and Milgram 1969) had a median length of about six steps, the origin of the phrase ``six degrees of separation''. A network is \emph{small-world} when the mean distance grows only like $\ln N$ (or slower) with the number $N$ of nodes. Much larger modern data are consistent: Backstrom et al.\ (2012) report a mean distance of about $4.7$ for the Facebook graph with $7\times10^8$ users.
+
+\textbf{Arithmetic.} If each person has $c$ \emph{new} acquaintances at every step, the number of people reached after $\ell$ steps is $c^\ell$ (tree-like growth, the exploration of the giant component), and all $N$ are reached when $c^\ell\approx N$, $\ell\approx\ln N/\ln c$. For $N=7\times10^9$ ($\ln N=22.67$): $c=44$ gives $\ell=6.0$ and $c=150$ gives $\ell=4.5$; to reach $\ell=4.74$ one needs $c\approx120$. The result is insensitive to $c$ because of the logarithm: squaring the number of acquaintances halves the number of steps, and a $1000$-fold larger population adds only $\ln1000/\ln c\approx1.8$ steps for $c=44$.
+
+\textbf{Why clustering does not matter much.} My friends are friends of each other, so my second-neighbour shell is smaller than $c^2$: the effective branching is $c_{\rm eff}<\langle k\rangle$. High clustering therefore lengthens paths a little; but a few acquaintances in other circles are enough to keep the growth exponential (the Watts--Strogatz mechanism of the following questions). The growth is further helped by hubs: in a heterogeneous network the branching ratio is $\kappa-1=\langle k(k-1)\rangle/\langle k\rangle\gg\langle k\rangle$.
+
+\textbf{What the experiment showed beyond the short paths.} Short paths exist in $G(n,p)$ too, but nobody can \emph{find} them without global knowledge: the senders did not see the network and forwarded the letter using only the target's name, occupation and place. Milgram's discovery is that people find short chains by decentralised search, which requires the links to be correlated with a hidden social geometry (next questions, Kleinberg's model). Two caveats: only a minority of Milgram's chains were completed (a later email experiment by Dodds, Muhamad and Watts 2003 found that few chains complete at all because participants drop out), so observed lengths are biased towards short chains; and ``six'' is an average over successful chains, not a diameter (the diameter of a network is larger than the mean distance).
+
+\textbf{Numbers for known networks.} Karate club ($N=34$): mean distance $2.41$ against $\ln34/\ln4.59=2.31$; Les Mis\'erables ($N=77$, mean degree $6.6$): $2.64$ against $2.30$.
+
+\textbf{What to remember.} Small-world $=$ mean distance $\sim\ln N$ ($\ell\approx\ln N/\ln c$); the ``six'' needs $N=10^{9\text{--}10}$ and $c\sim30$--$100$; Milgram also showed that short paths are \emph{navigable}. Common mistake: calling Milgram's ``six'' the diameter, or thinking that short paths imply that people can find them.
+\end{qa}
+
+\begin{qa}[GT12\#2]{How is the Watts--Strogatz network constructed in detail (a ring of $N$ nodes each joined to its $K/2$ nearest neighbours on each side, each link rewired with probability $p$), what is the degree distribution of the result, $P(k)=\sum_{n=0}^{\min(k-K/2,K/2)}\binom{K/2}{n}(1-p)^np^{K/2-n}\frac{(pK/2)^{k-K/2-n}}{(k-K/2-n)!}\ee^{-pK/2}$, why is the $p=1$ network not an Erd\H{o}s--R\'enyi graph, and how does the Newman--Watts variant (adding shortcuts instead of rewiring) differ? Check by simulation.}\label{ch36:gt-12-2}
+\textbf{Construction.} Start from the ring lattice: node $i$ is linked to $i\pm1,\dots,i\pm K/2$ ($K$ even), so there are $NK/2$ links. Visit every link $\{i,i+j\}$ ($j\le K/2$) once and, with probability $p$, replace its far end by a node chosen uniformly among the nodes that do not create a self-loop or a duplicate link. The number of links stays $NK/2$ and the mean degree stays $K$; $p=0$ is the lattice, $p=1$ is ``fully rewired''. (For the clustering and path-length laws see \qref{ch36:smallworld}.)
+
+\textbf{Degree distribution.} Rewiring moves only the \emph{far} end of a link, so node $i$ always remains an end of its own $K/2$ ``rightward'' links (to $i+1,\dots,i+K/2$). Its $K/2$ ``leftward'' links (those that start at $i-1,\dots,i-K/2$) stay with probability $1-p$ each, so $n\sim\mathrm{Bin}(K/2,1-p)$ of them remain; in addition it receives rewired links from anywhere, a number $m$ that is approximately Poisson with mean $pK/2$ (each of the $NK/2$ links is rewired with probability $p$ and lands on a given node with probability $1/N$). Therefore
+\[k=\frac K2+n+m,\qquad\E k=K,\qquad\Var k=\frac K2p(1-p)+\frac K2p,\]
+and convolving the binomial with the Poisson gives the formula in the question (Barrat and Weigt 2000).
+
+\textbf{Check} ($N=2000$, $K=10$, $p=0.3$, $10$ graphs): measured $P(k=8,\dots,12)=0.1173,0.224,0.2538,0.1942,0.102$ against the formula $0.1206,0.2206,0.2535,0.192,0.1039$; $k=5$: $0.0004$ against $0.0005$; variance $2.52$ against $2.55$. The distribution is a narrow bell around $K$: no hubs, as in a random graph, so the small-world property is not a property of the degree distribution.
+
+\textbf{$p=1$ is not $G(n,m)$.} Every node keeps its own $K/2$ ``rightward'' links (rewiring moves only the far end), so the minimum degree is $K/2=5$ and the degree variance is $pK/2=5$ against $K=10$ for the Erd\H{o}s--R\'enyi graph with the same mean degree (whose minimum degree is $0$ or $1$ at $N=2000$). I measured minimum degree $5$ and variance $5.01$ (WS) against minimum $1$ (ER). The clustering and path length of the fully rewired network are almost the same as for a random graph ($0.0085$ and $3.27$ against $0.0104$ and $3.26$ at $N=1000$), but the degree distribution is not.
+
+\textbf{Newman--Watts variant.} For each link of the ring add, with probability $p$, a shortcut between two random nodes and keep the lattice. Mean degree is $K(1+p)$, the graph is connected for every $p$, and the quantity $x=pNK/2$ is the exact mean number of shortcuts. It is easier to analyse (the lattice triangles are never destroyed, so $C$ decreases only because the shortcuts dilute the neighbourhoods) and is the model used for the analytic path-length theory. The Watts--Strogatz rewiring can in principle disconnect the graph; for $K=4$, $N=1000$ none of $100$ samples was disconnected at $p=0.1,0.5,1$ since the minimum degree is $K/2\ge2$.
+
+\textbf{What to remember.} WS: $NK/2$ links, degree $=K/2+\mathrm{Bin}+\mathrm{Poisson}$, narrow, minimum degree $K/2$; $p=1$ is not Erd\H{o}s--R\'enyi. Common mistake: calling the WS degree distribution Poisson.
+\end{qa}
+
+\begin{qa}[GT12\#3]{How does the transition from the regular ring to the random network in the Watts--Strogatz model depend on the system size $N$: why is the relevant variable the expected number of shortcuts $x=pNK/2$ rather than the probability $p$, why does the crossover $p^*\sim2/(NK)$ tend to zero for large $N$, and what does this mean for the width of the small-world regime and for the ``transition'' between regular and random networks? Test the scaling for $N=250,500,1000,2000$.}\label{ch36:gt-12-3}
+\textbf{Idea.} On the ring the distance between two nodes is of order $N/K$, so a single shortcut already saves a macroscopic fraction of $N/K$ for many pairs. The path length therefore reacts to the \emph{number} of shortcuts, not to their fraction. The clustering coefficient is local: a triangle is destroyed with probability $1-(1-p)^3$ irrespective of $N$, so $C$ reacts to the \emph{fraction} $p$.
+
+\textbf{Scaling form.} Hence $L(N,p)/L(N,0)=F(x)$ with $x=pNK/2$ (the mean number of rewired links), while $C(p)/C(0)\simeq(1-p)^3$ depends on $p$ alone. The function $F$ falls from $1$ at $x\ll1$ to a small value at $x\gg1$. For $x\ll1$ most realisations have no shortcut and $L\approx L(0)=N/2K$; $F$ changes at $x\sim1$, i.e.\ at the crossover probability $p^*\sim2/(NK)$, and for $x\gg1$ the ring is cut into segments of length $\sim2/(pK)$ joined by shortcuts, and $L$ keeps decreasing until it saturates at $L_\infty\approx\ln N/\ln K$ for $p\to1$.
+
+\textbf{Test.} $K=10$, $3$ graphs per point, $L$ from $25$ BFS sources.
+\begin{center}\begin{tabular}{lccccc}\toprule
+$x=pNK/2$&$1$&$5$&$20$&$100$&$1000$\\\midrule
+$N=500$, $L(0)=25.4$&$0.88$&$0.62$&$0.32$&$0.19$&$0.12$\\
+$N=2000$, $L(0)=100.4$&$0.94$&$0.54$&$0.22$&$0.10$&$0.05$\\\bottomrule\end{tabular}\end{center}
+For $x\lesssim20$ the curves of different $N$ lie close together (\cref{ch36:fig-gt-wscross}b) whereas as functions of $p$ (panel a) they are shifted by a factor of $\approx N$; at large $x$ they separate again because $L_\infty/L(0)\approx2K\ln N/(N\ln K)$ depends on $N$ ($0.108$ for $N=500$, $0.033$ for $N=2000$; the table values are approaching them from above).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch36_gt_wscross}
+\caption{Watts--Strogatz networks with $K=10$ and $N=250$ (black circles, solid), $500$ (blue squares, dashed), $1000$ (red diamonds, dash-dotted) and $2000$ (green triangles, dotted); mean of $3$ graphs. (a) $L(p)/L(0)$ against the rewiring probability $p$; the dotted black curve is the clustering $C(p)/C(0)$ for $N=1000$. (b) The same path-length data against the number of shortcuts $x=pNK/2$.}\label{ch36:fig-gt-wscross}
+\end{figure}
+
+\textbf{Consequence: no ``critical $p$''.} The window where paths are already short but clustering is still high is $2/(NK)\ll p\ll1$. As $N\to\infty$ its lower edge tends to $0$: for every fixed $p>0$ a large enough network is small-world, and $p=0$ is the critical point (a ``phase transition'' at $p_c=0$, in the language of statistical physics, with $x$ as the scaling variable and a correlation length $\xi\sim1/(pK)$, the typical distance between shortcuts along the ring). For $N=10^3$, $K=10$ the lower edge is $p^*\approx2\times10^{-4}$; for $N=10^7$ it is $2\times10^{-8}$, so real networks of $\sim10^{9}$ people need an almost vanishing fraction of ``long'' acquaintances.
+
+\textbf{Fluid analogy.} The ring is a one-dimensional diffusion channel with mixing time $\sim N^2$; shortcuts act like a few transverse mixing events. The number of such events, not their fraction, decides the mixing time.
+
+\textbf{What to remember.} $L$ scales with $x=pNK/2$, $C$ with $p$; $p^*\sim2/(NK)\to0$. Common mistake: quoting a universal ``small-world regime'' interval of $p$ independent of $N$.
+\end{qa}
+
+\begin{qa}[interview; GT12\#4]{Interview: ``How do you quantify how small-world a network is?'' Define the small-world coefficient $\sigma=(C/C_{\rm rand})/(L/L_{\rm rand})$ of Humphries and Gurney, and the alternative $\omega=L_{\rm rand}/L-C/C_{\rm latt}$ of Telesford et al.\ (with $C_{\rm latt}$ the clustering of a lattice with the same degree), compute both for a Watts--Strogatz network ($N=1000$, $K=10$) with $p=0,0.05,1$, for an Erd\H{o}s--R\'enyi graph and for the karate club, and explain why $\sigma$ grows with network size and depends on the null model.}\label{ch36:gt-12-4}
+\textbf{Definitions.} Let $C$ be the average clustering coefficient and $L$ the mean shortest-path length of the (largest component of the) network, and $C_{\rm rand}$, $L_{\rm rand}$ the same quantities for an Erd\H{o}s--R\'enyi graph with the same $N$ and number of links. $\sigma>1$ ($C\gg C_{\rm rand}$, $L\approx L_{\rm rand}$) is the criterion of small-world. $\omega$ compares $L$ with the random value and $C$ with the lattice value: $\omega\in[-1,1]$ with $\omega\approx-1$ lattice-like, $\omega\approx0$ small-world and $\omega\approx+1$ random-like.
+
+\textbf{Numbers} ($N=1000$, $K=10$, the random reference has $C_{\rm rand}=0.0104$ and $L_{\rm rand}=3.257$, $C_{\rm latt}=0.667$; $10$ random graphs):
+\begin{center}\begin{tabular}{lcccc}\toprule
+network&$C$&$L$&$\sigma$&$\omega$\\\midrule
+WS $p=0$ (ring)&$0.667$&$50.5$&$4.3$&$-0.94$\\
+WS $p=0.05$&$0.572$&$5.15$&$34.8$&$-0.23$\\
+WS $p=1$&$0.0085$&$3.27$&$0.82$&$+0.98$\\
+Erd\H{o}s--R\'enyi&$0.0114$&$3.257$&$1.10$&$+0.98$\\
+karate club ($N=34$)&$0.571$&$2.41$&$4.1$&$-0.14$\\\bottomrule\end{tabular}\end{center}
+The ring has $\sigma=4.3>1$ although it is not small-world ($L=50$): $\sigma$ rewards the large ratio $C/C_{\rm rand}=67$ and penalises $L/L_{\rm rand}=15.5$ only linearly. $\omega=-0.94$ correctly places it at the lattice end, and $\omega=-0.23$ puts WS at $p=0.05$ near the small-world value $0$ (a range $|\omega|<0.5$ is often used).
+
+\textbf{$\sigma$ grows with $N$.} Since $C_{\rm rand}\simeq\langle k\rangle/N$ while $L/L_{\rm rand}$ stays near $1$, $\sigma\propto C\,N/\langle k\rangle$ keeps growing even when the structure is unchanged. For WS with $p=0.05$ and $K=10$: $\sigma=10.1,36.3,130$ for $N=250,1000,4000$ (mean of $3$ random references each), while $\omega=-0.16,-0.23,-0.25$ stays bounded. Comparing $\sigma$ of networks of different size is meaningless.
+
+\textbf{Null model matters.} With degree-preserving randomisation instead of $G(n,m)$ as the reference: karate $\sigma=4.1\to1.5$, Les Mis\'erables $6.3\to2.5$ (the hubs alone give part of the clustering). WS networks, which have no hubs, are unaffected ($35.5\to43.6$). Other pitfalls: bipartite networks (the Davis southern-women network) have $C=0$ and $\sigma=0$, the formulas require a connected graph (use the largest component), and $\sigma$ is dominated by the ratio $C/C_{\rm rand}$ in sparse networks. Hilgetag and Goulas (2016) argue on these grounds that the small-world label for brain networks is often not demonstrated.
+
+\textbf{What to remember.} $\sigma=(C/C_r)/(L/L_r)$ is size-dependent and null-model-dependent; $\omega$ is bounded and distinguishes lattice, small-world, random. Common mistake: reporting $\sigma>1$ as proof of small-world structure.
+\end{qa}
+
+\begin{qa}[GT12\#5]{What are deterministic small-world models, and what do they teach? Construct the Dorogovtsev--Goltsev--Mendes pseudofractal graph (every link spawns a new node joined to both its ends, repeated $t$ times) and the Apollonian network, derive their sizes, degree exponents, diameters and clustering, check by computer, and contrast with the Sierpinski gasket (a deterministic network which is \emph{not} a small world).}\label{ch36:gt-12-5}
+\textbf{Why deterministic models.} They give exact $N$, $C$, $L$ and $P(k)$ without sampling noise and show that short paths and high clustering do not need randomness; they also illustrate the mechanism (a hierarchy of hubs).
+
+\textbf{Pseudofractal graph.} Start with a triangle. At each generation, for every existing link add a new node linked to both ends. Number of links: each link creates $2$ new ones, $M_t=3\cdot3^t$. Nodes: one new node per old link, $N_t=N_{t-1}+M_{t-1}$, i.e.\ $N_t=\tfrac32(3^t+1)$ ($6,15,42,123,366,\dots$; checked up to $t=8$, $N=9843$). A node's degree doubles each generation (it is an end of $k$ links and every one spawns a node attached to it), so a node born at generation $s$ has degree $2^{t-s+1}$ at time $t$; the number born at generation $s$ is $M_{s-1}=3^s$. The cumulative distribution is $P(k\ge2^j)\propto3^{-j}=(2^j)^{-\ln3/\ln2}$: a power law $P(k)\sim k^{-\gamma}$ with $\gamma=1+\ln3/\ln2=2.585$. Distances: the diameter is $t+1$ (computed for $t\le7$: $2,3,\dots,8$), and with $N\approx1.5\cdot3^t$ this is $\approx\ln N/\ln3$: logarithmic, a small world. The mean distance (computed) is $1.40,1.94,2.47,2.97,3.43,3.88,4.33$ for $t=1,\dots,7$: it increases by about $0.45$ per generation, i.e.\ a factor $3$ in $N$. Clustering: $C=0.750,0.750,0.777,0.791,0.797,0.799,0.800$ for $t=1,\dots,7$, tending to $0.8$ at every size. Maximum degree $2^{t+1}$ ($512$ at $t=8$): $k_{\max}\sim N^{\ln2/\ln3}$.
+
+\textbf{Apollonian network.} Start with a triangle (with its inner face); repeatedly place a new node in every triangular face and join it to the three corners (splitting the face into three). Then $N_t=(3^t+5)/2$ (with the outer face unrefined), the graph is a planar triangulation with $3N-6$ links, scale-free with the same exponent $1+\ln3/\ln2$, and clustering $0.77\text{--}0.83$ (computed $0.814,0.773,0.795,0.815,0.823,0.827$ for $t=2,\dots,7$). Diameter $2,3,3,4,5,5$ and mean distance $1.29,1.70,2.15,2.57,2.96,3.33$ for $t=2,\dots,7$ ($N=7,\dots,1096$): logarithmic growth in a \emph{planar} network, remarkable because mesh-like planar graphs have diameter $\sim\sqrt N$.
+
+\textbf{A deterministic network that is not small-world.} The Sierpinski gasket graph (triangles repeatedly subdivided) has $N_t=(3^{t+1}+3)/2$ and diameter exactly $2^t$ (computed for $t\le6$: $2,4,8,16,32,64$), so the diameter scales like $N^{\ln2/\ln3}=N^{0.63}$: a fractal of dimension $\ln3/\ln2$, clustering is high but there are no shortcuts. The wheel (a ring plus a hub joined to all nodes) has diameter $2$ and clustering $0.66$ ($N=101$) but a single point of failure.
+
+\textbf{What to remember.} Hierarchical hubs (pseudofractal, Apollonian) give $L\sim\ln N$ with $C\approx0.8$ and a power-law degree distribution; self-similarity without hubs (Sierpinski) gives $L\sim N^{0.63}$. Common mistake: assuming that high clustering and self-similarity imply a small world.
+\end{qa}
+
+\begin{qa}[GT12\#6]{In Kleinberg's navigable small-world model on an $L\times L$ lattice (lattice links plus one long-range contact per node at distance $d$ with probability $\propto d^{-r}$, greedy routing) the theorem says that only $r=2$ gives a delivery time of order $(\ln L)^2$, while all other $r$ give a power of $L$. How well does a simulation up to $L=512$ confirm the exponents (the local slopes of the delivery time for $r=0,1,2,3$), at which size can the asymptotic advantage of $r=2$ over $r=1$ be seen, and what is the lesson for testing asymptotic theorems numerically?}\label{ch36:gt-12-6}
+\textbf{The theorem and its proof} (scale-invariance of the contact distribution for $r=2$, normalisation $Z\approx4\ln L$, halving of the distance in $O(\ln L)$ steps, hence $O(\ln^2L)$; lower bounds $\Omega(L^{(2-r)/3})$ for $r<2$ and $\Omega(L^{(r-2)/(r-1)})$ for $r>2$, Kleinberg 2000) are given in the navigation section of the chapter on search in networks; here the question is what can be \emph{seen} numerically.
+
+\textbf{Simulation} (torus with periodic boundaries, greedy routing, mean over $150$--$300$ random source--target pairs per entry, one realisation of the contacts, contacts drawn on the fly since greedy never revisits a node):
+\begin{center}\begin{tabular}{lcccccc}\toprule
+$L$&$16$&$32$&$64$&$128$&$256$&$512$\\\midrule
+$r=0$&$5.6$&$9.3$&$15.6$&$24.7$&$41.1$&$64.5$\\
+$r=1$&$5.9$&$9.3$&$14.8$&$22.0$&$34.4$&$48.7$\\
+$r=2$&$6.4$&$11.2$&$16.9$&$25.5$&$37.5$&$51.6$\\
+$r=3$&$7.1$&$13.0$&$24.5$&$46.8$&$85.3$&$166.2$\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch36_gt_klein}
+\caption{Left: mean greedy delivery time against lattice side $L$ (log--log) for exponents $r=0$ (blue squares), $1$ (black circles), $2$ (red diamonds) and $3$ (green triangles). Right: the same data divided by $(\ln L)^2$; a horizontal curve would be a pure $\ln^2L$ law.}\label{ch36:fig-gt-klein}
+\end{figure}
+\textbf{Local slopes} $\mathrm d\ln T/\mathrm d\ln L$ between $L=256$ and $512$: $0.65$ ($r=0$; the lower-bound exponent is $2/3$, so the bound is nearly saturated), $0.50$ ($r=1$; bound $1/3$), $0.46$ ($r=2$) and $0.96$ ($r=3$; bound $1/2$). The data for $r=0$ and $r=3$ look like power laws, in accord with the theorem, but those for $r=1$ and $r=2$ are indistinguishable up to $L=512$: $T(r=2)/T(r=1)=1.08,1.20,1.14,1.16,1.09,1.06$.
+
+\textbf{When does $r=2$ win?} Compare the lower bound for $r=1$, $\sim L^{1/3}$, with the upper bound $\sim\ln^2L$ for $r=2$: they cross when $L^{1/3}=\ln^2L$, which happens at $L\approx2\times10^7$ (at $L=10^7$: $215$ against $260$; at $L=3\times10^7$: $310$ against $296$), up to unknown prefactors. So the asymptotic optimum $r=2$ cannot be demonstrated by simulation of any lattice that fits in memory, and measured optima in the range $r\approx1$--$1.5$ at moderate $L$ (as in the search question of the chapter) are consistent with the theorem. The ratio $T/\ln^2L$ for $r=2$ (right panel) rises slowly from $0.8$ to $1.3$, consistent with a polylogarithm times a slowly varying correction but not a proof of it.
+
+\textbf{Lesson.} Asymptotic theorems about exponents need either enormous sizes or a quantity that isolates the mechanism (for example the probability per step of halving the distance, $\gtrsim1/(18\ln L)$ for $r=2$, which can be measured at small $L$). A comparison of $r=0$ with $r=3$ is meaningful at $L\le512$, a comparison of $r=1$ with $r=2$ is not. Common mistake: ``refuting'' the optimality of $r=2$ from simulations at moderate $L$.
+\end{qa}
+
+\begin{qa}[GT12\#7]{What is decentralised search and greedy routing in a network when each node knows only its own neighbours and the position of the target; why does greedy routing on a ring with uniformly random shortcuts (the Watts--Strogatz network) find paths several times longer than the shortest ones, and sometimes fail; how long are the greedy paths compared with the shortest paths in Kleinberg's network; and what makes real social networks navigable (identity hierarchies, rank-based friendship, hidden metric spaces)?}\label{ch36:gt-12-7}
+\textbf{Decentralised search.} A message must reach a target $t$. At each step the current holder knows its own neighbours and some coordinate of $t$ (a location, an occupation) but not the network. The natural strategy is \emph{greedy}: pass it to the neighbour closest to $t$ in the coordinate space. Success (delivery) is not guaranteed in general (the message can get stuck in a local minimum with no neighbour closer to $t$), and even when it succeeds the path is longer than the shortest one.
+
+\textbf{Watts--Strogatz ring.} Take $N=1000$, $K=10$ and greedy routing by ring distance (each node forwards to its neighbour closest on the ring to $t$; $500$ source--target pairs per $p$):
+\begin{center}\begin{tabular}{lccccc}\toprule
+$p$&$0$&$0.01$&$0.05$&$0.2$&$1$\\\midrule
+greedy path&$50.4$&$30.6$&$17.1$&$10.0$&--\\
+shortest path&$50.4$&$8.8$&$5.3$&$3.9$&$1.7$\\
+fraction stuck&$0$&$0.004$&$0.02$&$0.06$&$0.97$\\\bottomrule\end{tabular}\end{center}
+(for $p=1$ the position on the ring carries no information about the links, so greedy forwarding is useless: the successes are neighbouring pairs). Even at $p=0.05$ (a ``small world'') greedy paths are $3.2$ times longer than the shortest ones, and greedy routing never reaches the logarithmic scale: the shortcuts are uniformly random, i.e.\ Kleinberg's $r=0$, and a random shortcut is almost never useful for the last stages of the approach.
+
+\textbf{Kleinberg lattice.} Greedy paths are a constant factor longer than the shortest paths. For $L=100$ (torus, one realisation, $150$ random pairs): shortest versus greedy $5.9$ versus $20.6$ ($r=0$), $5.9$ versus $19.9$ ($r=1$), $6.7$ versus $22.5$ ($r=2$), $12.6$ versus $40.9$ ($r=3$): a stretch of $3.2$--$3.5$, while the mean lattice distance is $50$. Short paths exist for $r\le2$ whatever the exponent; the exponent decides whether they can be found with local knowledge.
+
+\textbf{What makes social networks navigable.} (i) Hierarchical identity: people sit in nested groups (country, city, profession); the probability of a link falls with the group distance (Watts, Dodds and Newman 2002), which is the analogue of $d^{-D}$. (ii) \emph{Rank-based friendship}: the probability that $u$ links to $v$ is proportional to $1/\mathrm{rank}_u(v)$, the rank of $v$ in the list of people ordered by distance from $u$; this is the correct generalisation of $r=D$ to non-uniform populations, and a study of an online social network found $P\propto1/\mathrm{rank}$ for its geographic data (Liben-Nowell et al.\ 2005). (iii) Hidden metric spaces: scale-free networks embedded in hyperbolic space are navigable by greedy routing (Bogu\~n\'a, Krioukov and Claffy 2009).
+
+\textbf{Practical counterpart.} Greedy geographic routing in wireless networks and distributed hash tables in peer-to-peer systems rely on the same principle; the failure mode (local minimum) is the same: it is cured by perimeter or backtracking rules.
+
+\textbf{What to remember.} Greedy routing succeeds with short paths only if links are correlated with the metric at all scales; uniform random shortcuts give short paths that cannot be found. Common mistake: judging navigability from the shortest-path length.
+\end{qa}
+
+\begin{qa}[GT12\#8]{Which real networks are small-world and how is it tested? Give the numbers of $C$ and $L$ for some networks against random graphs with the same size (for the networks that I can compute here: the karate club, the co-appearance network of Les Mis\'erables, the Florentine families marriage network; and the three networks of the original Watts--Strogatz paper), explain the roles of the null model and of the sample size, and give an example of a network that is clustered but not small-world.}\label{ch36:gt-12-8}
+\textbf{Computed examples} (largest connected component; $C$ the average clustering, $L$ the mean distance; the random references use $30$ graphs with the same $N$ and number of links $M$, the degree-preserving ones $30$ rewired copies):
+\begin{center}\begin{tabular}{lccccccc}\toprule
+network&$N$&$M$&$C$&$L$&$C_{\rm ER}$&$L_{\rm ER}$&$\sigma$\\\midrule
+karate club&$34$&$78$&$0.571$&$2.41$&$0.139$&$2.43$&$4.1$\\
+Les Mis\'erables&$77$&$254$&$0.573$&$2.64$&$0.086$&$2.49$&$6.3$\\
+Florentine families&$15$&$20$&$0.160$&$2.49$&$0.136$&$2.59$&$1.2$\\
+WS ring $N=1000$, $p=0.05$&$1000$&$5000$&$0.576$&$5.27$&$0.010$&$3.26$&$35.5$\\\bottomrule\end{tabular}\end{center}
+Karate and Les Mis\'erables are small-world in the sense $C\gg C_{\rm ER}$, $L\approx L_{\rm ER}$. The Florentine marriage network ($C=0.16$ against $0.14$) is short but not clustered. With the degree-preserving null, $\sigma$ drops to $1.5$ (karate) and $2.5$ (Les Mis\'erables); so in these two social networks a large part of the clustering comes from hubs rather than from locality. The $34$-node and $77$-node samples are tiny: with $N<100$ everything is ``small'' because $\ln N$ is small, and $\sigma$ has large variance.
+
+\textbf{The original three networks} (Table 1 of Watts and Strogatz 1998, quoted from the paper; I cannot recompute these data sets here, so please check against the paper): the neural network of \emph{C.\ elegans} ($N=282$ neurons) $L=2.65$ against $2.25$ for a random graph, $C=0.28$ against $0.05$; the western US power grid ($N=4941$) $L=18.7$ against $12.4$, $C=0.080$ against $0.005$; the film-actor collaboration network ($N=225\,226$) $L=3.65$ against $2.99$, $C=0.79$ against $0.00027$. All three have $L$ within a factor of about $1.5$ of the random value while $C$ is larger by a factor $5.6$, $16$ and $\sim2900$. The power grid, a spatial infrastructure, has a much longer $L=18.7$ in absolute terms; the point is the comparison with the random reference.
+
+\textbf{Clustered but not small-world.} A two-dimensional lattice or the Sierpinski gasket have local structure but $L\sim\sqrt N$ or $N^{0.63}$; a road network has $L\sim\sqrt N$ with weak long-range links. Conversely a random graph has $L\sim\ln N$ but $C\to0$. Spatial networks with a cost per link length stay in between.
+
+\textbf{How to test properly.} (i) use the largest component and report its size; (ii) choose the null (random with the same degree sequence rather than only $N,M$); (iii) report $C$ and $L$ rather than only $\sigma$; (iv) examine how $L$ scales with $N$ (subsample or compare networks of the same type at several sizes) because a single network cannot show $\ln N$ growth; (v) beware that sampling or thresholding (functional networks) changes $C$ and $L$.
+
+\textbf{What to remember.} Small-world means $L\approx L_{\rm rand}$ and $C\gg C_{\rm rand}$ against an explicit null; social, neural and technological networks usually satisfy it, but small samples and the choice of null make the verdict soft. Common mistake: using the original Watts--Strogatz numbers as universal evidence.
+\end{qa}
+
+\begin{qa}[GT12\#9]{What are the consequences of the small-world structure for dynamics and what are the limitations of the Watts--Strogatz model? Quantify, for a ring with $N=1000$ nodes and $K=10$ neighbours, the Laplacian gap $\lambda_2$ (diffusion and consensus speed), the eigenvalue ratio $\lambda_N/\lambda_2$ that governs synchronisability and the time to the peak of a stochastic epidemic as functions of the rewiring probability $p$, and list what the model cannot describe.}\label{ch36:gt-12-9}
+\textbf{Diffusion and consensus.} The slowest relaxation of $\dot x=-Lx$ has rate $\lambda_2$, the smallest non-zero eigenvalue of the Laplacian $L=D-A$; the relaxation time is $1/\lambda_2$ (consensus section). On the ring $\lambda_2\propto1/N^2$, as for the diffusion equation on a segment. One graph per $p$ ($N=1000$, $K=10$):
+\begin{center}\begin{tabular}{lcccccc}\toprule
+$p$&$0$&$0.003$&$0.01$&$0.03$&$0.1$&$1$\\\midrule
+$\lambda_2$&$0.0022$&$0.0126$&$0.0497$&$0.156$&$0.520$&$3.55$\\
+$1/\lambda_2$&$461$&$79$&$20$&$6.4$&$1.9$&$0.28$\\
+$\lambda_N/\lambda_2$&$6200$&$1090$&$286$&$93$&$31$&$5.7$\\\bottomrule\end{tabular}\end{center}
+About $15$ shortcuts ($p=0.003$) already speed diffusion up by a factor $6$, the same few-shortcut effect as for $L$.
+
+\textbf{Synchronisation.} For identical oscillators coupled through $L$ the master stability function gives stable synchrony if the coupling window contains all $\sigma\lambda_i$, $i\ge2$; synchronisation is easier when $\lambda_N/\lambda_2$ is small (Barahona and Pecora 2002). The ratio falls from $6200$ to $5.7$ as shortcuts are added: small-world shortcuts make a ring of oscillators synchronisable.
+
+\textbf{Epidemics.} Discrete-time SIR on the same networks (infection probability $0.2$ per infected neighbour and step, recovery probability $0.2$ per step, one random seed node, $40$ networks per $p$, only outbreaks that reach $>20\%$ of the nodes counted; the final size is $\approx99$--$100\%$ for all $p$): the mean time to the peak of infection is $86\pm45$ for the ring, $46\pm16$ for $p=0.003$, $27\pm5$ for $p=0.01$, $12.8\pm1.2$ for $p=0.1$ and $8.9\pm0.9$ for $p=1$ steps. A ring has a travelling wave of constant speed with a large variability; shortcuts seed new foci far from the main front.
+
+\textbf{Limitations of the Watts--Strogatz model.} (i) The degree distribution is narrow with no hubs; real networks have heavy tails and a central role for hubs. (ii) One-dimensional geometry with a fixed number of neighbours; real clustering has different origins (triadic closure, communities, geometry). (iii) Shortcuts are uniform and cost-free; in spatial networks long links cost, and navigability needs a specific distance law (Kleinberg). (iv) No degree correlations, no communities, no hierarchy, no time dependence. (v) Clustering is almost uniform over the nodes in the model, whereas in many real networks the local clustering $C(k)$ decreases with the degree $k$. (vi) Rewiring can disconnect the network. (vii) The classification ``small-world'' is not enough to predict dynamics: the same $L$ and $C$ can have very different epidemic thresholds when the degree distribution is heavy-tailed.
+
+\textbf{Where it is still useful.} As the minimal model of ``local order plus a few long links'', as a null model in neuroscience and as a testbed for dynamics on networks (consensus, synchronisation, epidemics), and for explaining why information and disease travel fast in a clustered society.
+
+\textbf{What to remember.} A few shortcuts cut diffusion time, synchronisation ratio and epidemic time by large factors; the model lacks hubs, communities, space costs and time. Common mistake: using WS as the generic model of real networks.
+\end{qa}

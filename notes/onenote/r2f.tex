@@ -1,0 +1,356 @@
+%%CH 24
+\begin{qa}[interview; JQ24\#1]{A steady two-dimensional flow has velocity $\bm u=(u,v)=(x,-y)$ in units where the strain rate is $1\ \mathrm{s}^{-1}$ (a stagnation-point flow near a wall-free saddle at the origin). Is the acceleration of a fluid particle zero because the flow is steady? Compute the acceleration, the pathlines and the pressure field of this flow for constant density $\rho$ and no gravity.}\label{ch24:jq-1}
+\textbf{Intuition.} ``Steady'' means that the velocity at a fixed point does not change in time, $\partial_t\bm u=0$. A fluid particle, however, moves from point to point and meets different velocities, so it can accelerate even in a steady flow: think of water speeding up in a nozzle. The acceleration is the material derivative $\mathrm D\bm u/\mathrm Dt=\partial_t\bm u+(\bm u\cdot\nabla)\bm u$, and for a steady flow only the convective part $(\bm u\cdot\nabla)\bm u$ survives.
+
+\textbf{Acceleration.} With $u=x$, $v=-y$: $a_x=u\,\partial_xu+v\,\partial_yu=x\cdot1+(-y)\cdot0=x$ and $a_y=u\,\partial_xv+v\,\partial_yv=0+(-y)(-1)=y$. So $\bm a=(x,y)$, non-zero everywhere except at the origin; it points \emph{away} from the origin and equals $\bm r$ in magnitude (sympy confirms $\bm a=(x,y)$).
+
+\textbf{Pathlines.} Solving $\dot x=x$, $\dot y=-y$ gives $x=x_0\mathrm e^{t}$, $y=y_0\mathrm e^{-t}$, hence $xy=x_0y_0=$ const: hyperbolae. In this steady flow they coincide with the streamlines. A particle on the $x$-axis is pushed out exponentially fast, consistent with $\bm a=(x,0)$: its speed doubles whenever $x$ doubles.
+
+\textbf{Pressure.} The Euler equation $\rho\,\bm a=-\nabla p$ gives $\partial_xp=-\rho x$, $\partial_yp=-\rho y$, so $p=p_0-\tfrac12\rho(x^2+y^2)$: the pressure is maximal at the stagnation point $p_0$ and falls with distance. A check with Bernoulli's equation (valid here since $\omega=\partial_xv-\partial_yu=0$): $\tfrac12\rho(u^2+v^2)+p=\tfrac12\rho(x^2+y^2)+p_0-\tfrac12\rho(x^2+y^2)=p_0$, constant everywhere, as it must be.
+
+\textbf{Interview follow-up.} ``Is there a non-uniform flow with $\bm a=0$ everywhere?'' Yes: a steady parallel shear flow $\bm u=(U(y),0)$ has $(\bm u\cdot\nabla)\bm u=U\partial_xU\,\bm e_x=0$ because $U$ does not depend on $x$. Solid-body rotation does not: $\bm a=-\Omega^2\bm r\ne0$ (centripetal acceleration).
+
+\textbf{What to remember.} Steady $\ne$ unaccelerated. Common mistake: setting $\mathrm D\bm u/\mathrm Dt=0$ because $\partial_t\bm u=0$.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#2]{A tank of water (density $\rho$) sits on a car that accelerates horizontally with constant acceleration $a=3\ \mathrm{m/s^2}$ on level ground, gravitational acceleration $g=9.81\ \mathrm{m/s^2}$. Once the water has stopped sloshing, what is the angle of the free surface, and why does a helium balloon tied to the car roof lean \emph{forward} when the car accelerates?}\label{ch24:jq-2}
+\textbf{Intuition.} In the frame of the car there is an extra, fictitious, uniform body force $-\rho\bm a$ in addition to gravity $\rho\bm g$. At rest in this frame (rigid-body motion) the fluid is in hydrostatic balance with an \emph{effective gravity} $\bm g_{\rm eff}=\bm g-\bm a$.
+
+\textbf{Pressure field.} Newton's law for a fluid element in the lab frame is $\rho\bm a=-\nabla p+\rho\bm g$, so $\nabla p=\rho(\bm g-\bm a)=\rho\bm g_{\rm eff}$. With $\bm g=(0,-g)$ and $\bm a=(a,0)$ one gets $\nabla p=\rho(-a,-g)$: $p=p_0-\rho a x-\rho g z$. Isobars ($p=$ const) satisfy $\mathrm dz/\mathrm dx=-a/g$, and the free surface is an isobar (atmospheric pressure), so it is tilted with slope $\tan\theta=a/g$: it rises towards the back of the car. For $a=3$: $\theta=\arctan(3/9.81)=17.0^\circ$, and the depth at the rear wall is higher by $(a/g)L/2$ for tank length $L$ relative to the mid-level.
+
+\textbf{Balloon.} The air in the car is also in this pressure field, $\nabla p=\rho_{\rm air}\bm g_{\rm eff}$; the pressure is higher at the back. A balloon of density $\rho_b\ll\rho_{\rm air}$ feels a net pressure force $-V\nabla p=-V\rho_{\rm air}\bm g_{\rm eff}$ (towards the front and up) while its own weight/inertia is negligible; the balloon therefore moves ``up'' along $-\bm g_{\rm eff}$, i.e.\ it leans forward by the same angle $\theta=17^\circ$ from the vertical. The reason it contradicts intuition is that the air, being heavy, is pressed to the back and the light balloon is pushed against it the other way, exactly as a bubble is pushed ``up'' in a gravity field.
+
+\textbf{Check by limiting cases.} $a=0$: $\theta=0$. $a\to\infty$ with $g$ negligible: surface vertical. Free fall $\bm a=\bm g$: $\bm g_{\rm eff}=0$, the pressure is uniform and the free surface forms spheres (no hydrostatics, as in orbit).
+
+\textbf{What to remember.} Accelerating tank: $\tan\theta=a/g$ from $\nabla p=\rho(\bm g-\bm a)$. Common mistake: using the horizontal acceleration but keeping the pressure hydrostatic in $z$ only.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#3]{Derive the speed of sound $c=\sqrt{\mathrm dp/\mathrm d\rho}$ from the linearised compressible Euler equations, explain why Newton's original isothermal assumption underestimates it, and compute $c$ for air at $T=293$ K (gas constant $R=287$ J/(kg K), $\gamma=1.4$) and for water (bulk modulus $K\approx2.2$ GPa, density $998$ kg/m$^3$).}\label{ch24:jq-3}
+\textbf{Intuition.} A pressure disturbance is passed from layer to layer of fluid by compression; the stiffer the fluid (large pressure rise per density rise) and the lighter it is, the faster the signal travels.
+
+\textbf{Derivation.} Write $\rho=\rho_0+\rho'$, $p=p_0+p'$, $\bm u$ small, fluid initially at rest. Linearised mass and momentum balances in one dimension are $\partial_t\rho'+\rho_0\partial_xu=0$ and $\rho_0\partial_tu=-\partial_xp'$. Eliminating $u$ gives $\partial_t^2\rho'=\partial_x^2p'$. If the fluid is barotropic, $p'=(\mathrm dp/\mathrm d\rho)\rho'$, so $\partial_t^2\rho'=c^2\partial_x^2\rho'$ with $c^2=\mathrm dp/\mathrm d\rho$: the wave equation with speed $c$.
+
+\textbf{Isothermal vs adiabatic.} The pressure--density law depends on heat exchange. Oscillations at audible frequencies are so fast that heat conduction cannot equalise temperature over a wavelength (the thermal diffusion length $\sqrt{\alpha/f}$ is $\sim\mu$m at 1 kHz versus $\lambda\sim0.3$ m), so compression is \emph{adiabatic}, $p\propto\rho^\gamma$, $c=\sqrt{\gamma p/\rho}=\sqrt{\gamma RT}$. Newton took $p\propto\rho$ (isothermal), $c=\sqrt{RT}$, which is smaller by $\sqrt\gamma$.
+
+\textbf{Numbers (python).} Air: $c_{\rm iso}=\sqrt{287\cdot293}=290$ m/s, $c_{\rm ad}=\sqrt{1.4\cdot287\cdot293}=343$ m/s; the measured value is 343 m/s, confirming Laplace's adiabatic correction. Water: $c=\sqrt{K/\rho}=\sqrt{2.2\times10^9/998}=1485$ m/s, 4.3 times faster than air though water is 800 times denser, because it is far stiffer.
+
+\textbf{Consequences.} Incompressible approximation requires speeds $\ll c$ (Mach number $\mathrm{Ma}<0.3$) and time scales $\gg L/c$; the latter is why the pressure in incompressible flow appears to act instantly.
+
+\textbf{What to remember.} $c^2=(\partial p/\partial\rho)_s$, $c=\sqrt{\gamma RT}$ for an ideal gas, independent of pressure at fixed $T$. Common mistake: using the isothermal $\sqrt{RT}$, or thinking sound travels faster in denser media regardless of stiffness.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#4]{For a compressible flow of an ideal gas ($\gamma=1.4$) of Mach number $\mathrm{Ma}=U/c$ brought to rest isentropically at a stagnation point, how large is the density change, and by how much does the incompressible Bernoulli formula $p_0-p=\tfrac12\rho U^2$ over- or under-predict the stagnation pressure rise at $\mathrm{Ma}=0.1,0.3,0.5$? Why is $\mathrm{Ma}=0.3$ the traditional limit of incompressibility?}\label{ch24:jq-4}
+\textbf{Intuition.} Stopping a flow converts kinetic energy to pressure. If the gas is compressed in the process, its density rises and the pressure rise is slightly larger than the incompressible estimate. The size of the effect is of order $\mathrm{Ma}^2$.
+
+\textbf{Exact isentropic relations.} Energy conservation $c_pT_0=c_pT+\tfrac12U^2$ gives $T_0/T=1+\tfrac{\gamma-1}2\mathrm{Ma}^2$, and $p\propto\rho^\gamma$ gives $\rho_0/\rho=(1+0.2\,\mathrm{Ma}^2)^{5/2}$, $p_0/p=(1+0.2\,\mathrm{Ma}^2)^{7/2}$.
+
+\textbf{Expansion.} $\rho_0/\rho=1+\tfrac12\mathrm{Ma}^2+\dots$, and, with $\tfrac12\rho U^2=\tfrac\gamma2p\mathrm{Ma}^2$,
+$$\frac{p_0-p}{\tfrac12\rho U^2}=1+\frac{\mathrm{Ma}^2}4+\frac{(2-\gamma)\mathrm{Ma}^4}{24}+\dots=1+\frac{\mathrm{Ma}^2}4+\frac{\mathrm{Ma}^4}{40}\ (\gamma=1.4).$$
+
+\textbf{Numbers (python, exact formulas).} $\mathrm{Ma}=0.1$: $\rho_0/\rho=1.0050$, ratio $=1.0025$. $\mathrm{Ma}=0.3$: $1.0456$ and $1.0227$. $\mathrm{Ma}=0.5$: $1.130$ and $1.064$. So at $\mathrm{Ma}=0.3$ the density changes by $4.6\%$ and the true stagnation-pressure rise exceeds the incompressible estimate $\tfrac12\rho U^2$ by $2.3\%$ (a Pitot tube read with the incompressible formula would be about $1\%$ off in speed). Often $2\%$ in $p$ is tolerable, so $0.3$ is a convention, not a sharp threshold.
+
+\textbf{Why $0.3$.} The density change is $\tfrac12\mathrm{Ma}^2$; a $5\%$ criterion gives $\mathrm{Ma}\approx0.3$. Note also that unsteady flows need $T\gg L/c$.
+
+\textbf{What to remember.} $\Delta\rho/\rho\approx\tfrac12\mathrm{Ma}^2$, the Pitot correction is $\approx\tfrac14\mathrm{Ma}^2$. Common mistake: checking only $\mathrm{Ma}<0.3$ for a flow that varies quickly: the time scale of the pressure changes must also be long compared with the acoustic transit time $L/c$.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#5]{A fluid in a plane shear flow $\bm u=(\dot\gamma y,0,0)$ with shear rate $\dot\gamma$ has viscous stress $\tau_{xy}=\mu\dot\gamma$ and pressure $p$. Find the principal stresses and their directions, and explain what this says about ``shear'' versus ``tension/compression'' and about normal-stress differences in Newtonian fluids.}\label{ch24:jq-5}
+\textbf{Intuition.} Stress on a surface depends on its orientation. A pure shear stress on the $x$--$y$ planes looks, in a frame turned by $45^\circ$, like a pure tension in one direction and a pure compression in the perpendicular one (a Mohr-circle statement).
+
+\textbf{Calculation.} The full Cauchy stress tensor in the $(x,y)$ plane is $\sigma=\begin{pmatrix}-p&\mu\dot\gamma\\ \mu\dot\gamma&-p\end{pmatrix}$ (the Newtonian normal viscous stresses $2\mu\,\partial_xu$, $2\mu\,\partial_yv$ vanish here). Eigenvalues: $-p\pm\mu\dot\gamma$ with eigenvectors $(1,\pm1)/\sqrt2$. So the fluid is under \emph{lesser compression} $-p+\mu\dot\gamma$ (a tension relative to the pressure) along the direction $(1,1)$ (rotated $+45^\circ$) and under \emph{greater compression} $-p-\mu\dot\gamma$ along $(1,-1)$. For water, $\mu=10^{-3}$ Pa s, $\dot\gamma=100\ \mathrm s^{-1}$: $\mu\dot\gamma=0.1$ Pa, which is negligible against atmospheric pressure of order $10^5$ Pa, and that is why a fluid ``flows'' rather than carries stress.
+
+\textbf{Mohr circle.} The shear stress is the maximum on planes at $45^\circ$ to the principal axes and the difference of the two principal stresses is $2\mu\dot\gamma$, the diameter of the Mohr circle (whose radius is the maximum shear stress $\mu\dot\gamma$). The \emph{first} normal-stress difference $N_1=\sigma_{xx}-\sigma_{yy}$, measured in the flow frame, is $0$ for a Newtonian fluid. It does not vanish for polymeric fluids ($N_1>0$ and $\propto\dot\gamma^2$), which is the origin of rod climbing (Weissenberg effect), die swell and some elastic instabilities.
+
+\textbf{Meaning for the strain rate.} The strain-rate tensor $S$ of simple shear has eigenvalues $\pm\dot\gamma/2$ along the same $45^\circ$ axes: the fluid element is stretched along $(1,1)$ and compressed along $(1,-1)$ while also rotating with the vorticity $-\dot\gamma$. Hence the Newtonian principal stresses are aligned with the principal strain-rate axes, as required by isotropy.
+
+\textbf{What to remember.} Shear $\mu\dot\gamma$ in the lab frame $=$ principal stresses $-p\pm\mu\dot\gamma$ at $45^\circ$; $N_1=0$ for Newtonian fluids. Common mistake: saying a Newtonian fluid in shear is ``under tangential force only'' in every frame.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#6]{The first atomic explosion produced a nearly spherical fireball of radius $R$ at time $t$ after detonation in air of density $\rho_0$. Argue by dimensional analysis that $R=\xi\,(Et^2/\rho_0)^{1/5}$ for a point release of energy $E$, and use $R\approx140$ m at $t=0.025$ s with $\rho_0=1.2$ kg/m$^3$ to estimate $E$ in joules and in kilotons of TNT.}\label{ch24:jq-6}
+\textbf{Intuition.} For a strong explosion the pressure of the surrounding air and the sound speed are negligible compared with the pressure inside the blast, so the only physical parameters are the energy $E$ and the air density $\rho_0$; the radius can depend only on $E$, $\rho_0$ and $t$. This is G.\,I.\ Taylor's and Sedov's classic similarity argument.
+
+\textbf{Dimensional analysis.} Dimensions: $[E]=\mathrm{M\,L^2T^{-2}}$, $[\rho_0]=\mathrm{M\,L^{-3}}$. Seek $R=E^a\rho_0^bt^c$: mass: $a+b=0$; length: $2a-3b=1$; time: $-2a+c=0$. Hence $a=\tfrac15$, $b=-\tfrac15$, $c=\tfrac25$, so $R=\xi(Et^2/\rho_0)^{1/5}$, and $\xi$ is a dimensionless number which only the full solution (Sedov's) can fix; for $\gamma=1.4$ it is of order unity (about $1$).
+
+\textbf{Estimate.} Invert: $E=\rho_0R^5/(\xi^5t^2)$. With $\xi=1$, $R=140$ m, $t=0.025$ s: $E=1.2\times140^5/0.025^2=1.0\times10^{14}$ J, i.e.\ $1.0\times10^{14}/4.184\times10^{12}\approx25$ kt of TNT. The values $R\approx140$ m at $0.025$ s are quoted from memory as the standard order of magnitude; since $E\propto R^5$, a $10\%$ error in $R$ gives $60\%$ in $E$, and $\xi^5$ is also sensitive, so the answer is ``order $10^{14}$ J, a few tens of kilotons''.
+
+\textbf{Checks and limits.} The law predicts $\dot R=\tfrac25R/t$ (shock speed), which falls as $t^{-3/5}$; the strong-shock assumption fails once the shock speed is comparable with the ambient sound speed, i.e.\ when the blast pressure is comparable with the ambient pressure $p_0$ (a radius of order $(E/p_0)^{1/3}$). It also assumes a self-similar flow and an ideal gas with a constant $\gamma$.
+
+\textbf{What to remember.} List the parameters, make every dimension cancel, state what the missing constant is. Common mistake: including the ambient pressure $p_0$ from the start; it adds a second dimensionless group, $p_0t^{6/5}/(\rho_0^{3/5}E^{2/5})$, which is small at early times and so can be dropped there.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#7]{A blood vessel of radius $r$ and length $L$ carries a flow of a Newtonian fluid of viscosity $\mu$ under pressure difference $\Delta p$. A plaque narrows the radius uniformly by $20\%$ over the whole length. By what factor do the flow rate $Q$ at the same $\Delta p$, the $\Delta p$ needed for the same $Q$, and the wall shear stress change, and where does this simple model break down?}\label{ch24:jq-7}
+\textbf{Poiseuille law.} For fully developed laminar flow in a circular tube, $Q=\pi r^4\Delta p/(8\mu L)$ and the wall shear stress is $\tau_w=\Delta p\,r/(2L)=4\mu Q/(\pi r^3)$.
+
+\textbf{Numbers.} New radius $0.8r$. At fixed $\Delta p$: $Q'/Q=0.8^4=0.410$, so flow falls to $41\%$. At fixed $Q$: $\Delta p'/\Delta p=0.8^{-4}=2.44$, the pressure has to rise by a factor of about $2.4$. At fixed $Q$ the wall shear stress rises as $r^{-3}$: $\tau_w'/\tau_w=0.8^{-3}=1.95$; at fixed $\Delta p$, $\tau_w\propto r$ falls to $0.8$. The resistance $R_h=8\mu L/(\pi r^4)$ rises by $2.44$ either way.
+
+\textbf{Why $r^4$.} Doubling $r$ doubles the area and the typical velocity (since the shear stress available $\propto r\,\Delta p/L$ drives a shear $\sim u/r$, so $u\propto r^2$), so $Q\propto r^2\cdot r^2$.
+
+\textbf{Limits.} (i) A real stenosis is short, so the narrowing is local: Poiseuille's $L$ is that of the narrowed part only, and for a short throat the pressure drop is dominated by inertia (Bernoulli acceleration and the loss in the expansion beyond it): $\Delta p\approx\tfrac12\rho(U_s^2-U^2)+\text{loss}$, scaling as $r^{-4}$ again from $U\propto r^{-2}$. (ii) Blood is shear-thinning and, in capillaries, not a continuum (the Fahraeus effect). (iii) Flow is pulsatile; the Womersley number $\alpha=r\sqrt{\omega/\nu}$ decides whether Poiseuille quasi-steadiness applies. (iv) Arteries are compliant.
+
+\textbf{What to remember.} $Q\propto r^4$, $\tau_w\propto Q/r^3$. Common mistake: assuming flow falls linearly with radius or area.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#8]{Water of density $\rho=1000$ kg/m$^3$ is held back by a vertical rectangular dam wall of height $H=10$ m (reservoir full to the top) and width $w=50$ m. What is the total horizontal force of the water, where does it act, and what overturning moment about the base does it produce? Does the size of the reservoir behind the dam matter, and what changes for an inclined face?}\label{ch24:jq-8}
+\textbf{Hydrostatics.} At depth $z$ below the surface, $p=p_{\rm atm}+\rho gz$. The atmospheric pressure acts on both sides of the dam and cancels, so only the gauge pressure $\rho gz$ matters.
+
+\textbf{Force.} $F=\int_0^H\rho gz\,w\,\mathrm dz=\tfrac12\rho gH^2w=\tfrac12\cdot1000\cdot9.81\cdot100\cdot50=2.45\times10^7$ N $=24.5$ MN. This equals the pressure at the centroid $\rho gH/2$ times the area $Hw$.
+
+\textbf{Line of action.} The pressure rises linearly, a triangle, so the resultant acts at the centroid of the triangle: a depth $2H/3$ below the surface, i.e.\ $H/3=3.33$ m above the base. The moment about the base is $F\cdot H/3=\rho gH^3w/6=81.8$ MN\,m. The dam's own weight times the lever arm of its centre of mass about the downstream toe must exceed this (with a safety factor), and the uplift from water under the foundation reduces the stabilising effect.
+
+\textbf{Reservoir size.} It does not matter: hydrostatic pressure depends only on depth, so a small pond and a lake of the same depth exert the same force (the \emph{hydrostatic paradox}). A tilted tube wide at the top gives no more pressure at the bottom than a narrow one.
+
+\textbf{Inclined face.} The horizontal component is unchanged, $\tfrac12\rho gH^2w$ (equal to the force on the vertical projection of the face). The vertical component equals the weight of the water vertically above the face, so a face sloping backwards (water on top of it) has a vertical force that adds to the stability.
+
+\textbf{What to remember.} $F=\tfrac12\rho gH^2w$ acting at $H/3$ above the base. Common mistake: taking the pressure at the bottom times the full area, which gives twice the force, or placing the resultant at $H/2$.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#9]{A coding question: to track a fluid particle (a pathline) in a rotating flow $\bm u=\Omega(-y,x)$ you integrate $\mathrm d\bm x/\mathrm dt=\bm u$ with forward Euler and step $\Delta t$. Show that the particle spirals outwards although the exact radius is constant, find the amplification per revolution when $N$ steps are used per revolution, and say how the fourth-order Runge--Kutta method does.}\label{ch24:jq-9}
+\textbf{Intuition.} Forward Euler moves the particle along the tangent of the circle; a tangent always lies outside the circle, so every step pushes the particle outwards a little.
+
+\textbf{Derivation.} Use the complex coordinate $z=x+\mathrm iy$: the exact flow is $\dot z=\mathrm i\Omega z$, $z=z_0\mathrm e^{\mathrm i\Omega t}$ with $|z|$ constant. Euler gives $z_{n+1}=(1+\mathrm i\Omega\Delta t)z_n$, so $|z_{n+1}|=\sqrt{1+\Omega^2\Delta t^2}\,|z_n|$ and the phase advances by $\arctan(\Omega\Delta t)$ rather than $\Omega\Delta t$. For $N$ steps per revolution $\Omega\Delta t=2\pi/N$ and the radius after one revolution is
+$$\Big(1+\frac{4\pi^2}{N^2}\Big)^{N/2}\approx\exp\!\big(2\pi^2/N\big).$$
+For $N=100$: exact factor $1.2177$ (python, exact stepping), approximation $1.2182$: a $22\%$ gain of radius in only one revolution, a visibly wrong pathline. Halving $\Delta t$ only halves the error.
+
+\textbf{Fix.} The Runge--Kutta 4 amplification factor is the truncated exponential $1+\mathrm iz-z^2/2-\mathrm iz^3/6+z^4/24$ with $z=\Omega\Delta t$, which has modulus $1-z^6/144+\dots$ (slightly dissipative, not unstable). For $N=100$ the numerical radius after one revolution differs from $1$ by only $4\times10^{-8}$ and the phase error is $O(z^5)$. Symplectic/geometric or implicit midpoint rules conserve $|z|$ exactly for linear rotation.
+
+\textbf{Debugging hint.} A spiral-out of closed pathlines in a vortex, or of orbits of the same flow in a Lagrangian particle code, signals a first-order scheme; check by integrating over a known closed orbit and monitoring the radius, .
+
+\textbf{What to remember.} Euler amplifies a rotation by $\sqrt{1+(\Omega\Delta t)^2}$ per step; use RK4 or a higher-order or structure-preserving scheme. Common mistake: believing a smaller step ``fixes'' it at first order.
+\end{qa}
+
+\begin{qa}[interview; JQ24\#10]{Show from Euler's equation along the normal to a curved streamline that the pressure increases \emph{outward} from the centre of curvature, $\partial p/\partial n=\rho u^2/R$, where $R$ is the local radius of curvature. Estimate the pressure difference across a $0.1$ m diameter pipe bend with radius of curvature $0.5$ m at $u=2$ m/s, and the surface slope (superelevation) across a river $50$ m wide bending with radius $300$ m at $1.5$ m/s.}\label{ch24:jq-10}
+\textbf{Intuition.} To make a fluid parcel go around a curve there must be a net inward force, supplied by a pressure that is higher on the outside than on the inside: the same reason that the pressure is low in the core of a vortex.
+
+\textbf{Derivation.} Take a steady flow and use natural coordinates with $s$ along the streamline and $n$ pointing away from the centre of curvature (outward). A parcel moving with speed $u$ on a path of radius $R$ has centripetal acceleration $u^2/R$ directed inwards (towards $-n$). Euler's equation in the $n$ direction (neglecting gravity) is $\rho(-u^2/R)=-\partial p/\partial n$, i.e.
+$$\frac{\partial p}{\partial n}=\frac{\rho u^2}{R}.$$
+Combined with Bernoulli's equation along each streamline, this explains why speed is lower (and the pressure higher) on the outside of a bend in irrotational flow ($Ru=$ const).
+
+\textbf{Pipe bend.} For a uniform $u=2$ m/s across the section the pressure difference between outer and inner walls is about $\Delta p\approx\rho u^2D/R=1000\cdot4\cdot0.1/0.5=800$ Pa. Real velocity profiles are not uniform and the slow near-wall fluid is pushed inwards by the same pressure gradient, which drives the secondary (Dean) flow.
+
+\textbf{River.} With free surface $h$ and hydrostatic pressure $p=\rho gh$ (depth-uniform velocity), $\partial p/\partial n=\rho g\,\partial h/\partial n=\rho u^2/R$ so $\partial h/\partial n=u^2/(gR)$, a tilt of $u^2/(gR)=2.25/(9.81\cdot300)=7.6\times10^{-4}$, and over $50$ m the water level is $3.8$ cm higher on the outer bank. The near-bed water, slower, cannot balance the same pressure gradient and is swept inwards, which is why river bends form point bars on the inside.
+
+\textbf{What to remember.} $\partial p/\partial n=\rho u^2/R$ (pressure grows outward). Common mistake: believing the pressure is the same across a bend because ``Bernoulli says speed and pressure trade'' (Bernoulli compares along, not across, a streamline).
+\end{qa}
+
+\begin{qa}[interview; JQ24\#11]{Design question. A pump must raise water ($\rho=1000$ kg/m$^3$, $\nu=10^{-6}$ m$^2$/s) at $Q=10$ L/s through a steel pipe of diameter $D=0.1$ m (roughness $\epsilon=0.045$ mm), length $200$ m, up a static height of $30$ m, with fittings whose losses sum to $5$ velocity heads. Find the required pump head and the electrical power if the overall efficiency is $70\%$.}\label{ch24:jq-11}
+\textbf{Idea.} Apply the extended Bernoulli (energy) equation between the free surface of the source and the outlet. The pump adds the head $H_p$ that supplies the static lift and the losses: $H_p=\Delta z+h_f+h_m$ (exit velocity head included in $h_m$ if the outlet discharges into the air).
+
+\textbf{Pipe flow.} Mean speed $V=Q/(\pi D^2/4)=0.01/0.00785=1.273$ m/s, $\mathrm{Re}=VD/\nu=1.27\times10^5$ (turbulent). The Colebrook equation $1/\sqrt f=-2\log_{10}\!\big(\epsilon/(3.7D)+2.51/(\mathrm{Re}\sqrt f)\big)$, with relative roughness $4.5\times10^{-4}$, gives (numerically) $f=0.0195$. Friction head: $h_f=f\frac LD\frac{V^2}{2g}=0.0195\cdot2000\cdot0.0826=3.22$ m. Minor losses: $h_m=5V^2/2g=0.41$ m. Velocity head $V^2/2g=0.0826$ m.
+
+\textbf{Pump head and power.} $H_p=30+3.22+0.41=33.6$ m. Hydraulic power $\rho gQH_p=1000\cdot9.81\cdot0.01\cdot33.6=3.30$ kW; with $\eta=0.7$ the shaft/electric power is $4.7$ kW.
+
+\textbf{Sensitivity.} Doubling the flow raises the losses roughly $4\times$ (head $\propto Q^2$ roughly) from $3.6$ m to about $14.5$ m, so $H_p\approx44.5$ m, a head $1.32\times$ larger, and the power rises by about $2\times1.32=2.65$. The pump \emph{curve} $H_{\rm pump}(Q)$ intersecting the system curve $H(Q)=\Delta z+KQ^2$ fixes the real operating point; if the system losses are underestimated, the achieved flow is smaller than the design flow.
+
+\textbf{What to remember.} Head is energy per weight; pump head covers static lift and losses. Common mistake: forgetting minor losses and the exit velocity head, or using the laminar $64/\mathrm{Re}$ at $\mathrm{Re}>4000$.
+\end{qa}
+
+%%CH 25
+\begin{qa}[interview; JQ25\#1]{An air bubble of negligible mass is released from rest in a large body of inviscid water of density $\rho$. Using the added mass of a sphere ($\tfrac12\rho\mathcal V$, with $\mathcal V$ the bubble volume), show that its initial acceleration is $2g$, upward, and explain why, in practice, it very quickly stops accelerating.}\label{ch25:jq-1}
+\textbf{Intuition.} To accelerate a body through a fluid you must accelerate the fluid that it displaces too. For a sphere, the kinetic energy of the potential flow created by a sphere moving at speed $U$ equals that of an additional mass $\tfrac12\rho\mathcal V$ moving with the sphere: the \emph{added mass}.
+
+\textbf{Derivation.} The net force on a bubble of density $\rho_b$ is the buoyancy of the displaced water $\rho\mathcal Vg$ upward minus the weight $\rho_b\mathcal Vg$. The effective inertia is $(\rho_b+\tfrac12\rho)\mathcal V$. Newton's law: $(\rho_b+\tfrac12\rho)\mathcal V\,a=(\rho-\rho_b)\mathcal Vg$, so
+$$a=\frac{\rho-\rho_b}{\rho_b+\rho/2}\,g\ \xrightarrow{\ \rho_b\to0\ }\ 2g.$$
+That a bubble can accelerate faster than $g$ is not a paradox: it is driven by the pressure field of the surrounding water (the buoyancy force is $\rho\mathcal Vg$, the weight of the displaced water), while its inertia is only the added mass.
+
+\textbf{Checks.} For $\rho_b=\rho$, $a=0$ (neutral buoyancy). For a heavy sphere $\rho_s\gg\rho$ the same formula (now negative) gives $a\to-g$, free fall. For a sphere with $\rho_s=2\rho$, $a=-\frac{\rho_s-\rho}{\rho_s+\rho/2}g=-0.4g$ (it starts to fall at $0.4g$, not at the $0.5g$ that neglecting the added mass would give).
+
+\textbf{Reality.} A $1$ mm bubble in water rises at a terminal speed of order $0.2$ m/s, reached in $\sim U/2g\sim10$ ms (a few body lengths): viscous drag, vortex shedding and the history force remove the acceleration quickly; for a clean spherical bubble at high Reynolds number the drag is set by viscous dissipation in the almost irrotational flow, $F=12\pi\mu aU$ (Levich), much smaller than the drag of a rigid sphere at the same high Reynolds number.
+
+\textbf{What to remember.} Light body: $a\to2g$ from added mass. Common mistake: dividing the buoyancy by the bubble mass, giving $a=\infty$.
+\end{qa}
+
+\begin{qa}[interview; JQ25\#2]{Uniform stream $U$ flows past a circular cylinder of radius $a$ with circulation $\Gamma$ about it. Where are the stagnation points as $\Gamma$ increases from zero, at what value of $\Gamma$ do they merge and leave the surface, and what is the corresponding lift coefficient in this ideal-flow model?}\label{ch25:jq-2}
+\textbf{Set-up.} The complex potential is $W=U(z+a^2/z)+\tfrac{\mathrm i\Gamma}{2\pi}\ln z$ (circulation $\Gamma$ taken positive clockwise). On the surface $r=a$ the tangential speed is $u_\theta=-2U\sin\theta-\Gamma/(2\pi a)$, with $\theta$ measured from the downstream axis.
+
+\textbf{Stagnation points on the cylinder.} $u_\theta=0$ gives $\sin\theta_s=-\Gamma/(4\pi Ua)$. For $\Gamma=0$ they are at $\theta=0,\pi$ (front and rear). As $\Gamma$ grows, they move together along the lower surface: for $\Gamma=2\pi Ua$ one gets $\sin\theta_s=-\tfrac12$, $\theta_s=-30^\circ$ and $-150^\circ$. They merge at $\theta=-90^\circ$ when $\Gamma=4\pi Ua$.
+
+\textbf{Beyond.} For $\Gamma>4\pi Ua$ there is no stagnation point on the surface; from $z^2+\mathrm i\Gamma z/(2\pi U)-a^2=0$ the two roots are $z=\mathrm i\big[-g\pm\sqrt{g^2-a^2}\big]$ with $g=\Gamma/4\pi U>a$, both on the negative imaginary axis with product of moduli $a^2$. One root lies inside the cylinder (irrelevant), the other in the fluid below it, at the edge of a region of closed streamlines that encircles the cylinder and is carried along with it.
+
+\textbf{Lift.} Kutta--Joukowski gives $L'=\rho U\Gamma$, which for the limiting circulation is $L'=4\pi\rho U^2a$. With the lift coefficient based on the diameter $2a$, $C_L=L'/(\tfrac12\rho U^2\cdot2a)=4\pi\approx12.6$ at the merging point, and nothing in potential theory limits it further. Real spinning cylinders reach a much smaller $C_L$ (viscous effects, end effects and separation), so this is an upper estimate for the circulation at which the picture changes qualitatively, not a prediction.
+
+\textbf{What to remember.} Surface stagnation points exist for $|\Gamma|\le4\pi Ua$, with $\sin\theta_s=-\Gamma/(4\pi Ua)$. Common mistake: believing lift needs a Kutta condition for a cylinder; here $\Gamma$ is a free parameter (set by the spin), and without a sharp edge nothing fixes it.
+\end{qa}
+
+\begin{qa}[interview; JQ25\#3]{The dispersion relation of surface waves on deep water of density $\rho$ and surface tension $\sigma$ is $\omega^2=gk+\sigma k^3/\rho$. Find the minimum phase speed and the wavelength at which it occurs for clean water ($\sigma=0.0728$ N/m, $\rho=998$ kg/m$^3$), and explain why a stationary pattern in a stream flowing past a fishing line has capillary ripples \emph{upstream} and long gravity waves \emph{downstream}.}\label{ch25:jq-3}
+\textbf{Phase speed.} $c(k)=\omega/k=\sqrt{g/k+\sigma k/\rho}$. It has a minimum where $\mathrm dc/\mathrm dk=0$, i.e.\ at $k_m=\sqrt{\rho g/\sigma}=367\ \mathrm m^{-1}$, giving $\lambda_m=2\pi/k_m=1.71$ cm and $c_{\min}=(4g\sigma/\rho)^{1/4}=0.231$ m/s (python). Gravity dominates for $k<k_m$ (long waves are faster for longer $\lambda$), surface tension for $k>k_m$.
+
+\textbf{Group velocity.} $c_g=\mathrm d\omega/\mathrm dk=\tfrac12c\,\dfrac{1+3\sigma k^2/\rho g}{1+\sigma k^2/\rho g}$: it is smaller than $c$ for gravity waves ($c_g\to c/2$ at small $k$) and larger than $c$ for capillary waves ($c_g\to\tfrac32c$ at large $k$).
+
+\textbf{Fishing line.} In the frame of the line the pattern is stationary, so the waves must have phase speed equal to the stream speed, $c(k)=U$. For $U=0.5$ m/s (above $c_{\min}$) there are two roots (python): $k_g=39.7\ \mathrm m^{-1}$ ($\lambda_g=15.8$ cm, gravity) and $k_c=3390\ \mathrm m^{-1}$ ($\lambda_c=1.9$ mm, capillary). Energy moves at $c_g$ relative to the water, i.e.\ at $c_g-U$ relative to the line. For the gravity wave $c_g/U=0.51$, so energy is swept downstream of the line; for the capillary wave $c_g/U=1.49$, so energy propagates against the current: ripples ahead, long waves behind. For $U<0.231$ m/s there is no stationary pattern at all: the line leaves a smooth surface.
+
+\textbf{Practical meaning.} The minimum phase speed $0.23$ m/s means that an object moving more slowly than this through still, clean water raises no steady wave pattern at all; above it the pattern contains both gravity and capillary components.
+
+\textbf{What to remember.} $c_{\min}=(4g\sigma/\rho)^{1/4}\approx23$ cm/s at $\lambda\approx1.7$ cm; ripples go upstream. Common mistake: using $c_g=c/2$ for all deep-water waves; that holds only for pure gravity waves.
+\end{qa}
+
+\begin{qa}[interview; JQ25\#4]{Derive the energy per unit area $E=\tfrac12\rho ga^2$ of a deep-water surface wave of amplitude $a$, show that kinetic and potential energy are equal, and obtain the power per unit crest length $P=Ec_g$. Evaluate $P$ for wave height $H=2$ m and period $T=8$ s, and explain what ``equipartition'' says about the waves.}\label{ch25:jq-4}
+\textbf{Surface elevation and potential energy.} Take $\eta=a\cos(kx-\omega t)$, deep water $\omega^2=gk$. The potential energy per unit horizontal area (relative to still water) is $\rho g\eta^2/2$, whose average over a wavelength is $\tfrac14\rho ga^2$.
+
+\textbf{Kinetic energy.} The velocity potential is $\phi=(a\omega/k)\mathrm e^{kz}\sin(kx-\omega t)$ for $z<0$. Then $|\nabla\phi|^2=a^2\omega^2\mathrm e^{2kz}$ (the $\sin^2+\cos^2$ combine), independent of $x$, and the kinetic energy per area is $\tfrac12\rho\int_{-\infty}^0a^2\omega^2\mathrm e^{2kz}\mathrm dz=\tfrac14\rho a^2\omega^2/k=\tfrac14\rho ga^2$. So kinetic equals potential energy (\emph{equipartition}, as in a harmonic oscillator or a pendulum), and
+$$E=\tfrac12\rho ga^2=\tfrac18\rho gH^2\quad(H=2a).$$
+
+\textbf{Power.} Energy travels at the group velocity $c_g=\tfrac12\omega/k=gT/(4\pi)$. Hence $P=Ec_g=\dfrac{\rho g^2H^2T}{32\pi}$. For $H=2$ m, $T=8$ s, $\rho=1000$ kg/m$^3$: $c_g=gT/4\pi=6.25$ m/s (the phase speed is $12.5$ m/s), $E=\tfrac18\cdot1000\cdot9.81\cdot4=4.9$ kJ/m$^2$, so $P=4.9\times10^3\times6.25=30.6$ kW per metre of crest (python: $30.63$ kW/m). A 10 km coast at this level receives about 300 MW.
+
+\textbf{Points an interviewer likes.} (i) $P\propto H^2T$: doubling height quadruples the power; (ii) because the wave energy flux is conserved without breaking or dissipation, $Ec_g\,b=$ const along a ray tube of width $b$: in shallower water $c_g$ falls so $H$ grows (shoaling), $H\propto h^{-1/4}$ for shallow water, which is why waves steepen and break near a beach; (iii) the mean flux is half the energy density times the phase speed, because the energy lags the crests.
+
+\textbf{What to remember.} $E=\tfrac12\rho ga^2$, $P=Ec_g$, $\approx\rho g^2H^2T/32\pi$ in deep water. Common mistake: using the phase speed $c$ rather than $c_g$, which doubles the power.
+\end{qa}
+
+\begin{qa}[interview; JQ25\#5]{A Gaussian wave packet of deep-water gravity waves has central wavenumber $k_0=2\pi\ \mathrm m^{-1}$ (wavelength $1$ m) and an amplitude envelope $\exp(-x^2/2\sigma_0^2)$ of scale $\sigma_0=5$ m. How does the width grow with time because of dispersion, how long does it take to increase by $\sqrt2$, and how far has the packet travelled by then? Give the general formula in terms of $\omega''(k_0)$.}\label{ch25:jq-5}
+\textbf{Intuition.} Different wavenumbers in a packet travel at different group velocities: the packet spreads. The narrower the packet, the larger its spread of wavenumbers ($\Delta k\sim1/\sigma_0$), and the faster it disperses. In optics/quantum mechanics this is the spreading of a Gaussian wave packet under the Schr\"odinger equation, with the same maths.
+
+\textbf{Derivation.} Expand $\omega(k)\approx\omega_0+c_g(k-k_0)+\tfrac12\omega''(k-k_0)^2$. The first two terms translate the envelope at $c_g$. For a Gaussian $\hat A(k)\propto\mathrm e^{-\sigma_0^2(k-k_0)^2/2}$, doing the Gaussian integral gives an envelope with
+$$\sigma(t)=\sigma_0\sqrt{1+\Big(\frac{\omega''t}{\sigma_0^2}\Big)^2}.$$
+For deep water, $\omega=\sqrt{gk}$, $c_g=\tfrac12\sqrt{g/k}$ and $\omega''=-\tfrac14\sqrt g\,k^{-3/2}$.
+
+\textbf{Numbers.} $k_0=2\pi$: $c_g=\tfrac12\sqrt{9.81/6.283}=0.625$ m/s; $\omega''=-0.25\sqrt{9.81}/6.283^{1.5}=-0.0497\ \mathrm{m^2/s}$ (python). The width grows by $\sqrt2$ when $|\omega''|t=\sigma_0^2$: $t=25/0.0497=503$ s, and the packet has moved $c_gt=314$ m. I checked this by summing the Fourier modes numerically with the full $\omega=\sqrt{gk}$: the rms width of the intensity $|\psi|^2$ at $t=503$ s is $1.415$ times the initial one, against the predicted $\sqrt2=1.414$.
+
+\textbf{Interpretation.} The phase of the carrier moves at $c=\omega/k=1.25$ m/s, twice the group speed: waves seem to run through the packet from the back to the front. A storm far away generates a broad band of $k$; the long waves (fast $c_g$) arrive first at a distant coast, followed by shorter and shorter periods (dispersed swell), and the arrival times of different periods give the distance to the storm: $t=x/c_g=4\pi x/(gT)$.
+
+\textbf{What to remember.} $\sigma(t)^2=\sigma_0^2+(\omega''t/\sigma_0)^2$. Common mistake: believing a packet travels without change at the group velocity; this holds only if $\omega''=0$ (non-dispersive waves).
+\end{qa}
+
+\begin{qa}[interview; JQ25\#6]{Why is the motion of three identical point vortices in the plane integrable (regular) while four are generically chaotic? Name the conserved quantities and demonstrate numerically the difference in the sensitivity to initial conditions.}\label{ch25:jq-6}
+\textbf{Set-up.} Point vortices of circulations $\Gamma_j$ at $z_j=x_j+\mathrm iy_j$ move as $\overline{\dot z_j}=\dfrac1{2\pi\mathrm i}\sum_{k\ne j}\dfrac{\Gamma_k}{z_j-z_k}$. This is a Hamiltonian system (Kirchhoff) with canonical pairs $(\sqrt{|\Gamma_j|}x_j,\ \mathrm{sgn}\Gamma_j\sqrt{|\Gamma_j|}y_j)$, so $N$ vortices have $N$ degrees of freedom.
+
+\textbf{Conserved quantities.} (i) The Hamiltonian $H=-\tfrac1{4\pi}\sum_{j\ne k}\Gamma_j\Gamma_k\ln|z_j-z_k|$; (ii) the linear impulse $\sum\Gamma_jz_j$ (two real quantities); (iii) the angular impulse $\sum\Gamma_j|z_j|^2$ (from rotational symmetry). The two components of the linear impulse do not commute with each other (their bracket is $\sum\Gamma_j\ne0$), so they count only once: $H$, the angular impulse $\sum\Gamma_j|z_j|^2$ and the squared modulus $|\sum\Gamma_jz_j|^2$ of the linear impulse are three independent integrals \emph{in involution} (mutually vanishing Poisson brackets).
+
+\textbf{Integrability.} A system with $N$ degrees of freedom is integrable if it has $N$ independent integrals in involution (Liouville). For $N=3$ these three are enough: the motion is quasi-periodic (Gr\"obli, 1877; Aref's modern treatment, 1979, reduces it to a one-degree-of-freedom problem for the triangle shape). For $N=4$ there are still only three integrals for four degrees of freedom, and generically no further one, so the motion is chaotic for most initial conditions (Aref \& Pomphrey 1980); special families (symmetric configurations, or $\sum\Gamma_j=0$ types with extra structure) can be regular.
+
+\textbf{Numerical test (python, DOP853, $\mathrm{rtol}=10^{-12}$).} Identical vortices $\Gamma_j=1$, random initial positions, two copies separated by $10^{-9}$, integrated to $T=200$. The separation amplification factors for six random initial conditions were, for $N=3$, between $7$ and $80$ (algebraic growth, the signature of quasi-periodic motion); for $N=4$, they were $94$, $200$, $230$, $8\times10^3$, $4\times10^7$ and $9\times10^8$: widely scattered and in three cases far larger, i.e.\ exponential separation (a Lyapunov exponent of about $0.1$ in these units) for some initial conditions, while the first three look regular on this time span (so the result is statistical, not universal, and a single run of $T=200$ is only suggestive).
+
+\textbf{Consequences.} Chaotic advection of passive particles and mixing even in 2D inviscid flow of few vortices; also why long-term prediction of point-vortex models (and of turbulence modelled by them) is limited.
+
+\textbf{What to remember.} $N=3$: integrable; $N\ge4$: chaotic in general. Common mistake: listing five or six ``conserved quantities'' and concluding integrability; they are not in involution.
+\end{qa}
+
+\begin{qa}[interview; JQ25\#7]{In irrotational flow of water of density $\rho$ past a sphere of radius $a$ in a uniform stream $U$, find the maximum surface speed and the minimum pressure coefficient $C_p=(p-p_\infty)/(\tfrac12\rho U^2)$. Use it to estimate the speed at which cavitation starts on a sphere towed at a depth of $1$ m in water at $20^\circ$C (vapour pressure $p_v=2339$ Pa, $\rho=998$ kg/m$^3$, atmospheric pressure $101\,325$ Pa).}\label{ch25:jq-7}
+\textbf{Surface speed.} The potential flow past a sphere has surface speed $q=\tfrac32U\sin\theta$ ($\theta$ measured from the stagnation point), so the maximum is $q_{\max}=\tfrac32U$ on the equator. Bernoulli's equation gives $C_p=1-q^2/U^2=1-\tfrac94\sin^2\theta$, hence $C_{p,\min}=1-\tfrac94=-\tfrac54=-1.25$. (Note the $+1$: $q^2/U^2=2.25$ is not $-C_p$.)
+
+\textbf{Cavitation inception.} Water cavitates where the local pressure falls to $p_v$. Define the cavitation number $\mathcal K=(p_\infty-p_v)/(\tfrac12\rho U^2)$. Cavitation first appears when $\mathcal K=-C_{p,\min}=1.25$. At $1$ m depth $p_\infty=101\,325+998\cdot9.81\cdot1=111\,115$ Pa, so $p_\infty-p_v=108\,776$ Pa. Then
+$$U=\sqrt{\frac{2(p_\infty-p_v)}{1.25\,\rho}}=\sqrt{\frac{2\cdot108\,776}{1.25\cdot998}}=13.2\ \mathrm{m/s}.$$
+A deeper sphere cavitates later ($p_\infty$ larger); since $U\propto\sqrt{p_\infty-p_v}$ a factor $4$ in pressure difference is needed to double the speed.
+
+\textbf{Real-world corrections.} Dissolved-gas nuclei and the Reynolds number shift the measured inception number; the minimum pressure may lie in a separated wake or in vortex cores rather than on the body, and bodies with sharp edges or hydrofoils at incidence have a much more negative $C_{p,\min}$ and cavitate at a much lower speed. Inception at $\mathcal K=-C_{p,\min}$ is therefore a first estimate only.
+
+\textbf{What to remember.} Sphere: $q_{\max}=1.5U$, $C_{p,\min}=-1.25$; cavitation when $\mathcal K\le-C_{p,\min}$. Common mistake: forgetting the $+1$ in $C_p=1-q^2/U^2$ and so using $-2.25$, which gives $9.8$ m/s instead of $13.2$ m/s.
+\end{qa}
+
+\begin{qa}[interview; JQ25\#8]{Surface gravity waves on deep water lose energy by viscosity. Show that the dissipation in the irrotational interior leads to an amplitude decay rate $2\nu k^2$, where $\nu$ is the kinematic viscosity and $k$ the wavenumber, and evaluate the e-folding time for a swell of wavelength $100$ m and for a ripple of wavelength $1$ cm.}\label{ch25:jq-8}
+\textbf{Idea (Lamb).} Even a potential flow has a non-zero strain rate and so dissipates energy at the rate $\mu\int2e_{ij}e_{ij}\,\mathrm dV$ (with $e_{ij}$ the strain-rate tensor); one evaluates this with the \emph{inviscid} solution, justified when $\nu k^2/\omega\ll1$ (the thin vortical layer of thickness $\sqrt{\nu/\omega}$ at a clean free surface changes the result only by a small relative amount).
+
+\textbf{Calculation.} Take $\phi=\Phi\mathrm e^{kz}\sin(kx-\omega t)$ with $\Phi=a\omega/k$ ($z\le0$). Then $e_{xx}=-e_{zz}=-k^2\Phi\mathrm e^{kz}\sin\theta$, $e_{xz}=k^2\Phi\mathrm e^{kz}\cos\theta$ (with $\theta=kx-\omega t$), so $e_{ij}e_{ij}=2k^4\Phi^2\mathrm e^{2kz}$, independent of $\theta$. The dissipation per unit horizontal area is $D=2\mu\int_{-\infty}^02k^4\Phi^2\mathrm e^{2kz}\mathrm dz=2\mu k^3\Phi^2=2\mu\,k\,a^2\omega^2=2\mu g\,k^2a^2$ (using $\omega^2=gk$). The energy per area is $E=\tfrac12\rho ga^2$, so $\mathrm dE/\mathrm dt=-D$ gives $\mathrm dE/\mathrm dt=-4\nu k^2E$: energy decays at $4\nu k^2$, amplitude at $2\nu k^2$ (the integral and the kinetic-energy check $\tfrac14\rho ga^2$ were confirmed symbolically with sympy).
+
+\textbf{Numbers.} Swell $\lambda=100$ m: $k=0.0628\ \mathrm m^{-1}$, $2\nu k^2=2\cdot10^{-6}\cdot3.95\times10^{-3}=7.9\times10^{-9}\ \mathrm s^{-1}$, e-folding time $1.3\times10^8$ s $\approx4$ years, so molecular damping is negligible; swell crosses oceans (real swell is attenuated by turbulence, air friction and nonlinear interactions, not by viscosity). Ripple $\lambda=1$ cm: $k=628\ \mathrm m^{-1}$, $2\nu k^2=0.79\ \mathrm s^{-1}$, e-folding time $1.3$ s, so ripples die almost at once unless fed by the wind. (For capillary ripples the pure-gravity relation $\omega^2=gk$ is no longer accurate, so this is of order only.)
+
+\textbf{Reading.} The rate scales as $k^2$: short waves are damped fastest, so the sea surface is smoothed from the small scale up, like a diffusion process; this is the same $\nu k^2$ as the viscous decay of any mode.
+
+\textbf{What to remember.} Amplitude decay rate $2\nu k^2$ (energy $4\nu k^2$). Common mistake: using the rate $\nu k^2$ for energy; $E\propto a^2$ doubles the exponent.
+\end{qa}
+
+%%CH 26
+\begin{qa}[interview; JQ26\#1]{In a long straight pipe of diameter $D$, by what factor does the pressure drop $\Delta p$ rise if the flow rate $Q$ is doubled in laminar flow, in a smooth pipe at $\mathrm{Re}\sim10^5$ and in a very rough pipe? Derive each exponent and verify with the Colebrook equation.}\label{ch26:jq-1}
+\textbf{Principle.} $\Delta p=f\,\dfrac LD\,\dfrac12\rho V^2$ with Darcy friction factor $f(\mathrm{Re},\epsilon/D)$, $V=4Q/(\pi D^2)$, $\mathrm{Re}=VD/\nu$. The exponent of $Q$ is $n=2+\mathrm d\ln f/\mathrm d\ln Q=2+\mathrm d\ln f/\mathrm d\ln\mathrm{Re}$.
+
+\textbf{Laminar.} $f=64/\mathrm{Re}$, so $n=1$: $\Delta p\propto Q$, doubling $Q$ doubles $\Delta p$ (Hagen--Poiseuille, $\Delta p=128\mu LQ/\pi D^4$).
+
+\textbf{Smooth turbulent.} Blasius, $f=0.316\,\mathrm{Re}^{-1/4}$ for $3000<\mathrm{Re}<10^5$, gives $n=2-\tfrac14=1.75$: doubling $Q$ multiplies $\Delta p$ by $2^{1.75}=3.36$. The more accurate smooth-pipe Colebrook/Prandtl law gives local exponents $1.78$ (between $\mathrm{Re}=5\times10^4$ and $10^5$) and $1.80$ (between $10^5$ and $2\times10^5$) (python), so $1.75$--$1.8$ is a good rule.
+
+\textbf{Fully rough.} At large Re, $f$ depends only on $\epsilon/D$ (the viscous sublayer is smaller than the roughness), so $n=2$: $\Delta p\propto Q^2$, a factor $4$. For $\epsilon/D=0.002$ the Colebrook exponent is already $1.92$ at $\mathrm{Re}\approx10^5$ and $1.95$ at $2\times10^5$ (python), tending to $2$.
+
+\textbf{Pumping consequences.} The power $Q\Delta p$ goes as $Q^2$ (laminar), $Q^{2.75}$ (smooth turbulent) or $Q^3$ (rough). A pump driving water in a plumbing system at twice the flow needs $\approx6.7$--$8$ times the power. At fixed $\Delta p$ the flow only rises as $\Delta p^{4/7}=\Delta p^{0.57}$: a $50\%$ higher supply pressure gives $26\%$ more flow, not $50\%$.
+
+\textbf{What to remember.} $\Delta p\propto Q^{1}$, $Q^{1.75}$--$Q^{1.8}$, $Q^{2}$ for laminar, smooth turbulent, rough. Common mistake: using $\Delta p\propto Q$ (Poiseuille) for a turbulent hose or $\Delta p\propto Q^2$ for a laminar capillary.
+\end{qa}
+
+\begin{qa}[interview; JQ26\#2]{A network of pipes can be treated like an electrical circuit: for laminar flow in a pipe of radius $r$ and length $L$, define the hydraulic resistance $R_h=8\mu L/(\pi r^4)$. Show how flow splits between two parallel pipes of radii $r$ and $2r$ (same length), and solve a small bridge network of five water pipes. What replaces Kirchhoff's laws and where does the analogy fail?}\label{ch26:jq-2}
+\textbf{Analogy.} Poiseuille's law $Q=\Delta p/R_h$ is Ohm's law, with pressure $\leftrightarrow$ voltage and flow rate $\leftrightarrow$ current. Mass conservation at a junction is Kirchhoff's current law and the pressure being single valued around a loop is Kirchhoff's voltage law. Series: $R_h$ adds. Parallel: $1/R_h$ adds.
+
+\textbf{Parallel pipes.} Both pipes see the same $\Delta p$, so $Q_2/Q_1=R_{h1}/R_{h2}=(2r/r)^4=16$ for equal lengths: the pipe of twice the radius carries $16/17=94\%$ of the total. If the larger pipe is also twice as long, $Q_2/Q_1=16/2=8$.
+
+\textbf{Bridge network (numpy).} Water $\mu=10^{-3}$ Pa s, nodes $0$ (inlet, $1000$ Pa), $1$, $2$, $3$ (outlet, $0$ Pa) and pipes $0\!-\!1$ ($r=1$ mm), $0\!-\!2$ ($1$ mm), $1\!-\!2$ ($0.5$ mm, the bridge), $1\!-\!3$ ($0.7$ mm), $2\!-\!3$ ($1$ mm), all $1$ m long. $R_h(1\ \mathrm{mm})=8\mu L/\pi r^4=2.55\times10^9$ Pa s/m$^3$. Writing the flow conservation at nodes $1$ and $2$, $\sum_j(p_i-p_j)/R_{ij}=0$ (a weighted graph Laplacian system $L\bm p=\bm b$ with conductances $1/R_{ij}$), I get $p_1=792$ Pa, $p_2=509$ Pa. Flows: $0\!\to\!1$ $8.2\times10^{-8}$, $0\!\to\!2$ $1.93\times10^{-7}$, $1\!\to\!2$ (bridge) $7\times10^{-9}$, $1\!\to\!3$ $7.5\times10^{-8}$, $2\!\to\!3$ $2.0\times10^{-7}$ m$^3$/s; total $2.75\times10^{-7}$ m$^3$/s and effective resistance $3.64\times10^9$ Pa s/m$^3$. In a symmetric bridge the middle pipe would carry nothing, as in the balanced Wheatstone bridge.
+
+\textbf{Where the analogy fails.} (i) Turbulent flow has $\Delta p\propto Q^{n}$ with $n\approx1.75$--$2$, so nodal equations are nonlinear (solved iteratively, e.g.\ by the Hardy Cross or Newton method), and series/parallel addition no longer holds. (ii) Junction losses and inertia (large Reynolds numbers or short pipes) add $\rho V^2$ terms. (iii) Non-Newtonian fluids and two-phase flows (blood in capillaries with phase separation at bifurcations) are non-linear. (iv) Compliant walls give capacitance (windkessel).
+
+\textbf{What to remember.} $R_h\propto L/r^4$; parallel conductances add; solve the graph Laplacian. Common mistake: splitting flow equally, or in proportion to area, instead of $r^4$.
+\end{qa}
+
+\begin{qa}[interview; JQ26\#3]{A narrow tube of radius $r$ is dipped in a wetting liquid of surface tension $\sigma$, viscosity $\mu$ and contact angle $\theta$. Derive the Washburn law for the length $\ell(t)$ of liquid drawn into the tube, and evaluate it for water ($\sigma=0.072$ N/m, $\mu=10^{-3}$ Pa s, $\theta=0$) in tubes of radius $100\ \mu$m and $10\ \mu$m, including where gravity stops the rise.}\label{ch26:jq-3}
+\textbf{Idea.} The curved meniscus gives a suction pressure (Laplace) $\Delta p=2\sigma\cos\theta/r$ which pushes liquid in; viscous resistance in the column of length $\ell$ resists. If inertia and gravity are negligible these two balance quasi-steadily.
+
+\textbf{Derivation.} Poiseuille flow of mean speed $\dot\ell$ in the wetted length $\ell$ needs $\Delta p_{\rm visc}=8\mu\ell\dot\ell/r^2$. Equating to $2\sigma\cos\theta/r$ gives $\ell\dot\ell=\dfrac{\sigma r\cos\theta}{4\mu}$, i.e.
+$$\ell^2=\frac{\sigma r\cos\theta}{2\mu}\,t,\qquad\ell\propto\sqrt t,$$
+a diffusive law (like a Stefan problem): the longer the column, the greater its resistance, so the speed falls as $1/\ell$.
+
+\textbf{Numbers.} $K=\sigma r\cos\theta/2\mu$: for $r=100\ \mu$m, $K=3.6\times10^{-3}\ \mathrm m^2/\mathrm s$, so $\ell(1\ \mathrm s)=6.0$ cm. For $r=10\ \mu$m, $K=3.6\times10^{-4}\ \mathrm m^2/\mathrm s$, $\ell(1\ \mathrm s)=1.9$ cm, and $\ell(100\ \mathrm s)=19$ cm. Wider tubes fill faster, as $\ell\propto\sqrt r$ in contrast with the Jurin rise height which \emph{grows} as $1/r$: $h_J=2\sigma\cos\theta/(\rho gr)=14.7$ cm and $1.47$ m respectively. So the $100\ \mu$m tube stops at $14.7$ cm after $\ell^2=K t$, i.e.\ at a time of order $6$ s (the full law then changes to $\mathrm d\ell/\mathrm dt\propto(1/\ell-1/h_J)$), while the $10\ \mu$m tube is still far below $h_J$ after $100$ s.
+
+\textbf{Limits.} At very early times inertia dominates, $\ell\propto t$ (Bosanquet), valid for $t\lesssim r^2/\nu\sim10^{-2}$ s; contact-angle dynamics and slip matter for small $r$. Washburn also describes paper and soil wicking, with $r$ the effective pore radius.
+
+\textbf{What to remember.} $\ell^2=(\sigma r\cos\theta/2\mu)t$. Common mistake: believing narrower tubes fill faster because the rise height is larger; the \emph{rate} is $\propto\sqrt r$.
+\end{qa}
+
+\begin{qa}[interview; JQ26\#4]{Why is viscous flow in a thin gap of width $b$ (a Hele--Shaw cell) a potential flow, and why does the pushing of a viscous liquid (viscosity $\mu_2$) by a less viscous fluid (viscosity $\mu_1$) at speed $U$ produce ``viscous fingers''? Derive the Saffman--Taylor growth rate $s(k)$ of an interface perturbation of wavenumber $k$ with surface tension $T$, and give the most unstable wavelength for air pushing glycerol-like oil ($\mu_2=1$ Pa s, $T=0.064$ N/m, $b=0.5$ mm, $U=1$ mm/s).}\label{ch26:jq-4}
+\textbf{Hele--Shaw flow.} Between two plates a distance $b$ apart, at small Reynolds number the lubrication equations give a parabolic profile across the gap and, after averaging, Darcy's law $\bar{\bm u}=-\dfrac{b^2}{12\mu}\nabla p$. With $\nabla\cdot\bar{\bm u}=0$, $p$ is harmonic and $\bar{\bm u}=\nabla\phi$ with $\phi=-b^2p/12\mu$: the flow is potential (without the no-slip complications except near obstacles at distances $\lesssim b$), which is why Hele-Shaw cells (introduced by Hele-Shaw for flow visualisation) show potential-flow streamlines around obstacles.
+
+\textbf{Linear stability.} Fluid 1 (viscosity $\mu_1$) occupies $y<0$ and displaces fluid 2 ($\mu_2$) in $y>0$ at speed $U$. Base pressure gradients are $-12\mu_iU/b^2$. A perturbation $\eta=a\,\mathrm e^{ikx+st}$ leads to $p_1'=A_1\mathrm e^{ky}$, $p_2'=A_2\mathrm e^{-ky}$. Kinematic conditions: $sa=-\frac{b^2k}{12\mu_1}A_1=\frac{b^2k}{12\mu_2}A_2$. Pressure jump at the interface: $p_1-p_2=Tk^2\eta$. Solving (sympy):
+$$s(k)=\frac{k}{\mu_1+\mu_2}\Big[(\mu_2-\mu_1)U-\frac{Tb^2}{12}k^2\Big].$$
+
+\textbf{Reading.} The first term is destabilising when the displaced fluid is \emph{more} viscous, $\mu_2>\mu_1$ (a bump of the less viscous fluid that pokes forward sits in a region of smaller pressure gradient than the more viscous fluid ahead of it, so it advances faster); surface tension stabilises short waves. Maximum growth at $k_m=\sqrt{4(\mu_2-\mu_1)U/(Tb^2)}$, $\lambda_m=2\pi/k_m$.
+
+\textbf{Numbers.} With $\mu_1\approx0$: $k_m=\sqrt{4\cdot1\cdot10^{-3}/(0.064\cdot2.5\times10^{-7})}=500\ \mathrm m^{-1}$, $\lambda_m=12.6$ mm, growth rate $s_{\max}=0.33\ \mathrm s^{-1}$: perturbations grow by $e$ every $3$ s. The finger spacing is of order $\lambda_m$, here about $25$ gaps; since $\lambda_m\propto b/\sqrt U$, faster injection gives narrower fingers. If instead the less viscous fluid is displaced ($\mu_2<\mu_1$) the interface is stable.
+
+\textbf{Same mechanism in nature.} Oil recovery by water flooding, fingering in porous media, and, with Darcy's law, in the radial Hele-Shaw growth of branching patterns (a link to diffusion-limited growth, Laplacian growth).
+
+\textbf{What to remember.} $s=k[(\mu_2-\mu_1)U-Tb^2k^2/12]/(\mu_1+\mu_2)$. Common mistake: expecting the interface to be unstable whenever there is a viscosity contrast; the direction of the displacement decides.
+\end{qa}
+
+\begin{qa}[interview; JQ26\#5]{What is the Dean number, why does a fluid in a curved pipe of tube radius $a$ and curvature radius $R_c$ develop a secondary (double-vortex) flow, and how do $a/R_c$ and the Reynolds number decide its strength? Estimate the Dean number for water at $\mathrm{Re}=500$ in a coiled tube with $a=2$ mm, $R_c=20$ mm.}\label{ch26:jq-5}
+\textbf{Mechanism.} In a bend the fluid needs a pressure gradient pointing outward to supply the centripetal force $\rho w^2/R_c$ (here $w$ is the axial speed): $\partial p/\partial R\approx\rho\bar w^2/R_c$ at the centre of the pipe. Near the wall $w$ is small, so the same pressure gradient is \emph{more} than needed there, and slow fluid near the wall is pushed inward, while fast fluid at the centre moves outward: two counter-rotating vortices (Dean vortices) in the cross-section, superimposed on the axial flow, which shifts the maximum axial velocity towards the outer wall.
+
+\textbf{Scaling.} The unbalanced centripetal force per volume is $\sim\rho w^2/R_c$ (with $w$ the axial speed scale). It is balanced by viscous stress of the secondary flow, $\mu v_s/a^2$, so $v_s\sim w^2a^2/(\nu R_c)$ and the secondary Reynolds number $\mathrm{Re}_s=v_sa/\nu\sim(wa/\nu)^2(a/R_c)=\mathrm{Re}^2\,a/R_c$. Define
+$$\mathrm{De}=\mathrm{Re}\sqrt{a/R_c}\quad\Rightarrow\quad\mathrm{Re}_s\sim\mathrm{De}^2.$$
+(Authors differ by factors of $2$ in the definition of $\mathrm{Re}$ and $a$ or $D$.) For $\mathrm{De}\ll1$, the secondary flow is weak and Poiseuille flow is slightly perturbed; for $\mathrm{De}\gtrsim O(10)$ the secondary flow is strong and the friction factor and the heat/mass transfer exceed the straight-pipe values.
+
+\textbf{Estimate.} $\mathrm{Re}=500$, $a/R_c=0.1$: $\mathrm{De}=500\sqrt{0.1}=158$. The mean axial speed is $w=\mathrm{Re}\,\nu/(2a)=0.125$ m/s (with $\mathrm{Re}$ based on the diameter). The viscous scaling $v_s\sim w\,\mathrm{Re}\,a/R_c$ would give the absurd value $50w$: at large $\mathrm{De}$ the balance is no longer viscous but inertial, and the centrifugal head $w^2a/R_c$ is converted into secondary kinetic energy, $v_s^2\sim w^2a/R_c$, so $v_s\sim w\sqrt{a/R_c}\approx0.3\,w\approx4$ cm/s (a crude estimate), with the secondary motion concentrated in a thin boundary layer at the wall.
+
+\textbf{Use.} Coiled tubes, heat exchangers and microfluidic spirals take advantage of the secondary flow to enhance mixing and lateral focusing of particles; in blood vessels it flattens the profile at the arterial arch. A curved pipe also delays the laminar-turbulent transition to a higher $\mathrm{Re}$ than $2300$.
+
+\textbf{What to remember.} $\mathrm{De}=\mathrm{Re}\sqrt{a/R_c}$ measures centrifugal $\times$ inertia over viscosity squared. Common mistake: expecting the secondary flow only at high Reynolds number; it appears at any Re, weakly, since there is always an unbalanced centrifugal force.
+\end{qa}
+
+\begin{qa}[interview; JQ26\#6]{For fully developed laminar flow in a circular tube of radius $a$ with uniform wall heat flux, derive the Nusselt number $\mathrm{Nu}=hD/k=48/11\approx4.36$ ($D=2a$, $k$ the fluid thermal conductivity, $h$ the heat-transfer coefficient). Why is it independent of the Reynolds number, and what is the corresponding constant, $3.66$, for an isothermal wall?}\label{ch26:jq-6}
+\textbf{Set-up.} Poiseuille profile $w=w_{\max}(1-r^2/a^2)$. With uniform wall heat flux the fluid temperature rises linearly with $z$, $\partial T/\partial z=\mathrm{const}=\mathrm dT_b/\mathrm dz$, and after the thermal entrance region the radial profile no longer changes with $z$ in shape. The energy equation $w\,\partial_zT=\alpha\,r^{-1}\partial_r(r\partial_rT)$ becomes, with $r$ in units of $a$ and $C=w_{\max}a^2(\mathrm dT_b/\mathrm dz)/\alpha$ a constant temperature scale ($\alpha$ the thermal diffusivity), $\dfrac1r(rT')'=C(1-r^2)$.
+
+\textbf{Solution.} Integrating with the regularity condition at $r=0$: $T=C(r^2/4-r^4/16)+T_0$. The wall temperature is $T_w=T_0+3C/16$. The velocity-weighted bulk temperature $T_b=\int Tw\,r\,\mathrm dr/\int w\,r\,\mathrm dr$ gives $T_w-T_b=11C/96$ (sympy). The wall flux is $q=(k/a)\,T'(1)=(k/a)\,C/4$. Therefore (with the characteristic length $D=2a$)
+$$\mathrm{Nu}=\frac{hD}k=\frac{2a}{k}\frac{q}{T_w-T_b}=\frac{2\cdot C/4}{11C/96}=\frac{48}{11}=4.364.$$
+
+\textbf{Why independent of $\mathrm{Re}$.} The velocity profile of fully developed laminar flow has the same \emph{shape} for all Re; the temperature profile adjusts to it; the heat transfer coefficient is a purely conductive quantity $h\propto k/D$ determined by the shape of the profile. In a fluid with $\mathrm{Re}=500$ or $\mathrm{Re}=1500$, $h$ is the same, $h=4.36k/D$: for water ($k=0.6$ W/(m K)) in a $10$ mm tube $h=262$ W/(m$^2$K), small compared with turbulent values (thousands), which is why laminar heat exchangers are inefficient. Heat transfer does increase with $\mathrm{Re}$ in the entrance region, where the thermal boundary layer is thin (Graetz problem), or with turbulence ($\mathrm{Nu}\propto\mathrm{Re}^{0.8}\mathrm{Pr}^{0.4}$).
+
+\textbf{Isothermal wall.} The wall temperature is fixed while the bulk temperature varies; the temperature profile decays exponentially along $z$, and the fully developed state is the first eigenfunction of the Graetz problem, $\frac1r(r\theta')'+\lambda^2(1-r^2)\theta=0$, $\theta'(0)=0$, $\theta(1)=0$. Shooting gives $\lambda_0^2=7.3136$ and $\mathrm{Nu}=\lambda_0^2/2=3.657$ (python), in agreement with the textbook $3.66$.
+
+\textbf{What to remember.} $\mathrm{Nu}=4.36$ (uniform flux) and $3.66$ (uniform temperature), independent of Re and $\mathrm{Pr}$ in fully developed laminar flow. Common mistake: using $\mathrm{Nu}\propto\mathrm{Re}^{0.8}$ in laminar flow.
+\end{qa}
+
+\begin{qa}[interview; JQ26\#7]{Show that for laminar flow in a thin gap (two parallel plates spaced $h$ apart, width $w$, length $L$) the flow rate is $Q=wh^3\Delta p/(12\mu L)$, and use it to estimate the leakage past a hydraulic piston and the sensitivity of leakage to clearance. What does the ``cubic law'' say for flow through rock fractures?}\label{ch26:jq-7}
+\textbf{Derivation.} For fully developed plane Poiseuille flow, $\mu\,u''=\mathrm dp/\mathrm dx=-\Delta p/L$ with $u=0$ at $y=0,h$: $u=\dfrac{\Delta p}{2\mu L}\,y(h-y)$. Integrating, $\int_0^hu\,\mathrm dy=\dfrac{\Delta p}{2\mu L}\Big(\dfrac{h^3}2-\dfrac{h^3}3\Big)=\dfrac{\Delta ph^3}{12\mu L}$, so $Q=\dfrac{wh^3\Delta p}{12\mu L}$. The mean velocity is $h^2\Delta p/(12\mu L)$: the analogue of $r^2/8\mu$ for a pipe, and $h^2/12$ is the permeability of the slit.
+
+\textbf{Piston example.} Oil of viscosity $\mu=0.03$ Pa s leaks through the annular clearance $h=20\ \mu$m between a piston of diameter $50$ mm and its cylinder, over a sealing length $L=30$ mm, at $\Delta p=100$ bar $=10^7$ Pa. Because $h\ll$ diameter, the annulus is unrolled into a slit of width $w=\pi\cdot0.05=0.157$ m. Then $Q=0.157\cdot(2\times10^{-5})^3\cdot10^7/(12\cdot0.03\cdot0.03)=1.16\times10^{-6}$ m$^3$/s $=1.2$ mL/s (python).
+
+\textbf{Sensitivity.} Doubling the clearance to $40\ \mu$m multiplies the leak by $8$ ($9.3$ mL/s): wear is far more serious than it looks, and a precise fit is essential. Conversely, increasing the oil viscosity by 10 reduces the leakage 10-fold, but increases friction. Eccentricity of the piston raises the leakage to $(1+\tfrac32\varepsilon^2)\,Q$, with $\varepsilon=e/h$ (known result for a concentric annulus, not derived here), up to $2.5\times$ when the piston touches the wall.
+
+\textbf{Fractures.} The hydraulic aperture $h$ of a rock fracture gives a transmissivity $\propto h^3$, so a fracture with twice the aperture carries eight times as much flow, and flow is channelled in the widest parts. For a rough fracture the aperture varies along the flow path and the effective hydraulic aperture is smaller than the mean aperture (flow is throttled by the narrow sections); using the mean aperture in the cubic law can over-predict the flow by tens of percent.
+
+\textbf{What to remember.} $Q=wh^3\Delta p/(12\mu L)$; leakage scales as the cube of the clearance. Common mistake: using the pipe law with $r^4$ for a slit.
+\end{qa}
+
+\begin{qa}[interview; JQ26\#8]{In the energy equation for a pipe, the kinetic energy flux is written $\alpha\tfrac12\rho V^3A$ and the momentum flux $\beta\rho V^2A$ with mean velocity $V$. Compute the correction factors $\alpha$ and $\beta$ for laminar (parabolic) pipe flow and for the turbulent $1/7$ power-law profile, and explain when they matter.}\label{ch26:jq-8}
+\textbf{Definitions.} With $u(r)$ the local axial speed, $V=\frac1A\int u\,\mathrm dA$, define $\alpha=\dfrac1A\int(u/V)^3\mathrm dA$ and $\beta=\dfrac1A\int(u/V)^2\mathrm dA$. They compare the true fluxes with those computed from the uniform velocity $V$. By the Cauchy--Schwarz inequality, $\alpha\ge\beta\ge1$, with equality only for a uniform profile.
+
+\textbf{Laminar flow.} $u=2V(1-r^2/a^2)$, $\rho=r/a$: $u/V=2(1-\rho^2)$ and $\mathrm dA/A=2\rho\,\mathrm d\rho$, so $\alpha=\int_0^1 2\rho\,[2(1-\rho^2)]^3\mathrm d\rho=16\int_0^1\rho(1-\rho^2)^3\mathrm d\rho=2$ and $\beta=\int_0^12\rho\,[2(1-\rho^2)]^2\mathrm d\rho=8\int_0^1\rho(1-\rho^2)^2\mathrm d\rho=\tfrac43$. So the kinetic-energy flux of laminar flow is \emph{twice} the naive estimate and the momentum flux is $33\%$ higher.
+
+\textbf{Turbulent flow.} For a $1/n$ power law $u/u_{\max}=(1-\rho)^{1/n}$, $V/u_{\max}=\dfrac{2n^2}{(n+1)(2n+1)}$. For $n=7$, numerical integration gives $V/u_{\max}=0.817$, $\alpha=1.058$, $\beta=1.020$ (for $n=10$: $0.866$, $1.031$, $1.011$). The flat turbulent profile makes the corrections tiny, which is why $\alpha=\beta=1$ is used for turbulent pipe flow, and $\alpha=2$ for laminar flow in textbooks.
+
+\textbf{When they matter.} (i) Extended Bernoulli for a laminar flow, e.g.\ in a viscometer or microchannel: $p_1/\rho g+\alpha_1V_1^2/2g=p_2/\rho g+\alpha_2V_2^2/2g+h_L$; neglecting $\alpha=2$ misestimates the entrance pressure drop by a factor 2 in the kinetic term. (ii) Force on a pipe bend or momentum balance across a sudden expansion: $\beta=4/3$. (iii) Laminar inlet: the entrance pressure drop in the capillary viscometer includes a Hagenbach kinetic-energy correction $\alpha\rho V^2/2$ (with the profile development).
+
+\textbf{What to remember.} Laminar: $\alpha=2$, $\beta=4/3$; turbulent: $\alpha\approx1.06$, $\beta\approx1.02$. Common mistake: using $\tfrac12\rho V^3A$ for the laminar kinetic-energy flux; the true value is twice larger.
+\end{qa}

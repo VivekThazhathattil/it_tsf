@@ -1,0 +1,21 @@
+%%CH 03
+\begin{qa}[Answers\#30]{To decide between $H_0$ ($n$ i.i.d. samples from $P_0$) and $H_1$ ($P_1$) on a finite alphabet, the Chernoff information is $C(P_0,P_1)=\min_{P\in\mathcal E}\D{P}{P_0}$ with $\mathcal E=\{P:\D{P}{P_0}\ge\D{P}{P_1}\}$, the set of distributions at least as close to $P_1$ as to $P_0$. Is the quantity $\min_{P\in\mathcal E}\D{P_0}{P}$ (with $P_0$ in the first slot) or $\D{P_0}{P_1}$ the same thing? If not, what is each of them?}\label{ch03:ans-476}
+\textbf{Short answer: no.} The Chernoff information has the \emph{varying} distribution $P$ in the \emph{first} slot of the divergence and $P_0$ (the reference) in the second: $\min_{P\in\mathcal E}\D{P}{P_0}$. Swapping the slots, or removing $P$ altogether, gives different numbers with different meanings. (Equivalent closed form: $C=-\min_{0\le\lambda\le1}\log\sum_aP_0^{1-\lambda}P_1^{\lambda}$, derived in the Chernoff-information questions of this chapter; there the minimiser over $\mathcal E$ is the ``tilted'' distribution $P_{\lambda^*}\propto P_0^{1-\lambda^*}P_1^{\lambda^*}$, which lies on the boundary $\D{P}{P_0}=\D{P}{P_1}$.)
+
+\textbf{Three look-alike quantities.} Take $P_0=\mathrm{Bern}(0.3)$ and $P_1=\mathrm{Bern}(0.6)$ (success probabilities; logarithms in base 2, so the unit is bits per sample).
+\begin{center}\begin{tabular}{lll}
+\hline quantity & value & meaning\\\hline
+$\min_{P\in\mathcal E}\D{P}{P_0}$ & $0.0688$ & Chernoff information $C$: best common error exponent\\
+$\D{P_0}{P_1}$ & $0.2651$ & Stein exponent: miss probability $\beta_n\approx2^{-n\D{P_0}{P_1}}$ when the false-alarm probability only has to stay below a fixed constant\\
+$\min_{P\in\mathcal E}\D{P_0}{P}$ & $0.0652$ & a ``reverse'' (information-projection) distance from $P_0$ to $\mathcal E$; no error exponent\\\hline
+\end{tabular}\end{center}
+(The three numbers were computed on a fine grid of Bernoulli parameters; the set $\mathcal E$ is $\{q\ge0.4467\}$, and both minimisers sit at its boundary point $q=0.4467$, the tilted distribution $P_{\lambda^*}$ with $\lambda^*=0.506$.)
+
+\textbf{Why the slots matter.} Sanov's theorem says that the probability that the empirical distribution of $n$ i.i.d. samples from $P_0$ looks like $P$ is about $2^{-n\D{P}{P_0}}$: the divergence of the \emph{observed} distribution $P$ \emph{from the truth} $P_0$. The false alarm happens when the sample looks like a member of $\mathcal E$ although $H_0$ is true, so its probability is dominated by the least costly such $P$, giving $\alpha_n\approx2^{-n\min_{P\in\mathcal E}\D{P}{P_0}}$. The reverse divergence $\D{P_0}{P}$ does not appear in this calculation, and $\D{P}{P_0}\ne\D{P_0}{P}$ in general (the divergence is not symmetric).
+
+\textbf{Why not $\D{P_0}{P_1}$ alone.} It involves no optimisation and no third distribution. It is the exponent when only one error probability is constrained (Stein's lemma): letting the false-alarm probability be a fixed $\alpha=0.1$ lets the decision region shrink until $\beta_n\approx2^{-0.265\,n}$; demanding that \emph{both} errors decay forces a balanced threshold and the slower common rate $C=0.0688<\D{P_0}{P_1}$. In a fluid analogy, it is easier to say ``this signal is not laminar'' when you tolerate a fixed false-alarm rate than to keep both the missed-detection and false-alarm rates exponentially small at the same time.
+
+\textbf{Why minimum, and over $\mathcal E$.} $P\in\mathcal E$ are the empirical distributions at which the test would wrongly decide $H_1$; the most likely way to err is through the one closest to $P_0$ in the sense of $\D{\cdot}{P_0}$, hence a minimum. A maximum would pick the most improbable such sample and give the exponent of the rarest, not the typical, failure. Note also $\min_{P\in\mathcal E}\D{P}{P_1}=0$, because $P_1\in\mathcal E$: with $P_1$ as reference the same set describes the \emph{correct} decisions.
+
+\textbf{What to remember.} Chernoff information is $\min_{P:\ \D{P}{P_0}\ge\D{P}{P_1}}\D{P}{P_0}=-\min_\lambda\log\sum P_0^{1-\lambda}P_1^\lambda$; it is not $\D{P_0}{P_1}$ (Stein, one error constrained) and not the reverse-slot minimum $\min_{\mathcal E}\D{P_0}{P}$, and it always satisfies $C\le\min\{\D{P_0}{P_1},\D{P_1}{P_0}\}$.
+\end{qa}

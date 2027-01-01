@@ -1,0 +1,65 @@
+%%CH 01
+\begin{qa}[user Q2]{A source emits i.i.d.\ symbols with pmf $P_X$ on a finite alphabet $\mathcal A$, and a block code encodes each block of $n$ symbols into one of $2^r$ messages (rate $r/n$ bits per symbol) with small error probability. Shannon's source coding theorem says the entropy $H(X)=\sum_aP_X(a)\log\frac1{P_X(a)}$ is the smallest achievable rate. How do we know that $H(X)$ is a lower limit and not an upper limit?}\label{ch01:uqb-2}
+\textbf{Plain words.} ``Achievable'' rates form an upper set: if a rate $R$ works, every larger rate works too (just use some of the extra messages for nothing). So the set of achievable rates is $[R_{\min},\infty)$, and the theorem says $R_{\min}=H(X)$. An upper limit would mean that large rates fail, which is absurd: the rate $\log|\mathcal A|$ (give every possible block its own message) always works with zero error. What is non-trivial is the \emph{floor}: how few messages can we get away with? That floor is $H$.
+
+\textbf{Why nothing below $H$ works (the counting idea).} Think of the messages as $2^r$ labelled buckets. A bucket can be decoded correctly into only one block, so a code with $2^r$ messages can decode correctly at most $2^r$ different blocks. The best choice is the $2^r$ most probable blocks. By the AEP, almost all the probability sits on the typical blocks, each with probability about $2^{-nH}$. Hence
+\[
+\Pr(\text{correct})\ \lesssim\ 2^r\cdot2^{-nH}+\Pr(\text{atypical})=2^{n(R-H)}+\Pr(\text{atypical}),\qquad R=\tfrac rn .
+\]
+If $R<H$ the first term tends to $0$ exponentially and the second tends to $0$ by the AEP, so the success probability tends to $0$, i.e.\ the error probability tends to $1$. (Precise proof: \qref{ch01:t14}.) If $R>H$, a code that indexes the typical set succeeds with probability tending to $1$, so $H$ is exactly the threshold.
+
+\textbf{Numerical check} (computed exactly for a Bernoulli source with $\Pr(1)=0.1$, $H=0.469$ bit, $n=100$; the best code lists the $2^r$ most probable blocks): $R=0.3$ ($2^{30}$ messages) succeeds with probability $0.107$; $R=0.469$ gives $0.626$; $R=0.6$ gives $0.972$; $R=0.7$ gives $0.9993$. At finite $n$ the transition is smooth, of width $\sim1/\sqrt n$ in $R$; it sharpens to a step at $H$ as $n\to\infty$.
+
+\textbf{Fluid analogy.} It is like a pipe: any diameter above the minimum carries the flow, and the question is the smallest diameter that does not choke it. The entropy is that critical diameter.
+
+\textbf{What to remember.} The achievable rates form $[H,\infty)$; $H$ is the minimum, never a maximum. Common mistake: reading ``$H$ is the limit'' as ``rates above $H$ are impossible''.
+\end{qa}
+
+%%CH 02
+\begin{qa}[user Q5, Q6]{In a block source code for an i.i.d.\ source with entropy $H$, the encoder maps each block of $n$ symbols into one of $M_n=\lceil2^{nR}\rceil$ messages. What does the number $R$ represent, and why does $\frac1n\log M_n\to R$ as $n\to\infty$?}\label{ch02:uqb-5}
+\textbf{What $R$ is.} $R$ is the \emph{rate}: the number of bits spent per source symbol. A block of $n$ symbols is replaced by a label from a list of $M_n$ labels; naming one of $M_n$ things takes $\log_2M_n$ bits, hence $\log_2 M_n/n$ bits per source symbol. Choosing $M_n\approx2^{nR}$ means choosing the budget $R$ bits per symbol in advance. (Fluid analogy: $R$ is a bandwidth, bits per unit ``time'', and $n$ is the duration of the record.) Compare with the raw rate $\log|\mathcal A|$, which is what listing every block would cost; compression means $R<\log|\mathcal A|$, and the theorem says that $R>H$ is possible and $R<H$ is not.
+
+\textbf{Why the ceiling does not matter.} $2^{nR}$ is generally not an integer, so one rounds up. The rounding adds less than one message, so
+\[
+2^{nR}\le M_n<2^{nR}+1\ \Longrightarrow\ nR\le\log M_n<nR+\log\bigl(1+2^{-nR}\bigr).
+\]
+Dividing by $n$: $R\le\frac1n\log M_n<R+\frac1n\log(1+2^{-nR})$. The upper bracket is at most $R+\frac1n$ (for $R>0$ it is far smaller), and both sides tend to $R$, so $\frac1n\log M_n\to R$ by the squeeze theorem. The limit is not exactly an equality at finite $n$: for $n=10$, $R=0.45$ we have $2^{4.5}=22.6$, $M_{10}=23$ and $\frac1{10}\log_223=0.4524$, slightly above $0.45$; for $n=100$ and $n=1000$ the value is $0.45$ to the digits shown.
+
+\textbf{What to remember.} $R=\lim\frac1n\log M_n$ is bits per symbol; the ceiling only guarantees an integer number of messages and costs at most $1/n$ bits per symbol.
+\end{qa}
+
+\begin{qa}[user Q7]{In the random-binning proof of the source coding theorem the decoder is written $\phi:\{1,\dots,M_n\}\to\mathcal A^*$, where $\mathcal A$ is the finite source alphabet. What is $\mathcal A^*$, and why is it written instead of $\mathcal A^n$?}\label{ch02:uqb-7}
+\textbf{Meaning.} $\mathcal A^*=\bigcup_{k\ge0}\mathcal A^k$ is the set of \emph{all finite strings} over $\mathcal A$ of any length $k=0,1,2,\dots$ (the empty string included): the ``Kleene star''. For $\mathcal A=\{0,1\}$, $\mathcal A^*=\{\varnothing,0,1,00,01,10,11,000,\dots\}$.
+
+\textbf{Why not $\mathcal A^n$.} For the fixed-length block codes of this proof the decoder in fact only needs to output blocks of length exactly $n$, so $\phi:\{1,\dots,M_n\}\to\mathcal A^n$ is perfectly adequate, and I read the $\mathcal A^*$ in the notes as the more general notation (assumption: it is the notation of the lecture, not a necessity). $\mathcal A^*$ is the right codomain whenever the decoder may return strings of different lengths, as in variable-length codes (Huffman, Lempel--Ziv), where the output length depends on the message. Since $\mathcal A^n\subset\mathcal A^*$, a decoder into $\mathcal A^n$ is also a decoder into $\mathcal A^*$, so nothing is lost by the general notation, and the same definition then covers both cases. A small point: with $\mathcal A^*$ allowed, the decoder's ``default string'' for failed decodings (see the random-binning proof) can be any string, even the empty one; with $\mathcal A^n$ it has to be a block of length $n$.
+
+\textbf{What to remember.} $\mathcal A^*$ means strings of any finite length; for fixed-length block codes $\mathcal A^n$ suffices.
+\end{qa}
+
+\begin{qa}[user Q9]{In the random-binning proof of the source coding theorem the encoder is a random map $F:\mathcal A^n\to\{1,\dots,M_n\}$, while the source block $X^n$ is itself a random variable on a probability space $(\Omega,\mathcal F,\Pr)$ with $X^n(\omega)=x^n\in\mathcal A^n$. What is the sample space of the randomness in $F$, and how does it relate to $\Omega$ and $\mathcal A^n$?}\label{ch02:uqb-9}
+\textbf{Interpretation.} The question reads the encoder as a random variable $F$, so it needs its own sample space; I assume that is what is asked.
+
+\textbf{Two independent sources of randomness.} (i) The source: $\omega\in\Omega$ selects the data block $X^n(\omega)=x^n\in\mathcal A^n$. The relevant space is therefore $\mathcal A^n$ with the product pmf $P^n$ (one may take $\Omega=\mathcal A^n$ itself, $X^n$ the identity map). (ii) The code: $F$ is not a real number but a whole \emph{function table}. A realisation of $F$ is one assignment $f$ of a bin in $\{1,\dots,M_n\}$ to each of the $|\mathcal A|^n$ blocks, so $F$ takes values in the finite set $\Omega'=\{1,\dots,M_n\}^{\mathcal A^n}$ of all functions, of size $M_n^{|\mathcal A|^n}$. ``Each sequence gets an independent uniform bin'' says that $\Omega'$ carries the uniform measure, the product of $|\mathcal A|^n$ uniform laws. So $\Omega'$ is neither $\mathcal A^n$ nor $\Omega$; $F$ is a random element of a function space (a random hash function).
+
+\textbf{Joint space.} The error probability averages over both: $\mathbb E_F[e(F,\phi_F)]=\sum_f\Pr(F=f)\sum_{x^n}P^n(x^n)\mathbf 1[\phi_f(f(x^n))\ne x^n]$, a sum over the product space $\Omega'\times\mathcal A^n$, with $F$ independent of $X^n$. A tiny case: $|\mathcal A|=2$, $n=2$, $M=2$ gives $|\mathcal A^n|=4$ blocks and $\Omega'$ has $2^4=16$ functions. The key independence lets us fix $x^n$ first and average over $F$ alone, which is what produces the clean bound $1/M_n$ per collision. Derandomisation then picks one outcome $f\in\Omega'$ whose error is at most the average.
+
+\textbf{What to remember.} The sample space of $F$ is the set of all functions $\mathcal A^n\to\{1,\dots,M_n\}$, independent of the source space $\mathcal A^n$.
+\end{qa}
+
+\begin{qa}[user Q10, Q11]{In the random-binning proof, the encoder $F$ assigns each block $x^n\in\mathcal A^n$ an independent uniform bin in $\{1,\dots,M_n\}$ and the decoder, given a bin, returns the typical block in it. Two error events are defined: $E_1$, the source block is not in the typical set $A=A(n,\delta)$, and $E_2$, the block $x^n$ is typical but another typical block $y^n\ne x^n$ shares its bin, $F(y^n)=F(x^n)$. (a) Why is $\Pr(E_2)\le|A|/M_n$, given that $|A|/M_n$ looks like a probability of landing in the typical set? (b) Does a case where one bin receives two typical blocks count in $E_1$ or $E_2$?}\label{ch02:uqb-10}
+\textbf{(b) first.} Such a collision belongs to $E_2$, never to $E_1$: $E_1$ is about the data block being atypical; $E_2$ is about a typical block that shares its bin with another typical block (this is what ``map from a single message to two typical blocks'' means). The two events are disjoint by construction.
+
+\textbf{(a) What $|A|/M_n$ is.} It is not the probability that a block falls in $A$ (that is $\Pr(X^n\in A)\approx1$, a statement about the \emph{source}). The probability in $E_2$ is about the \emph{random bins}, with the data block held fixed. Fix a typical $x^n$ and a different block $y^n$. Since $F(x^n)$ and $F(y^n)$ are independent and uniform on $M_n$ values,
+\[
+\Pr_F\bigl[F(y^n)=F(x^n)\bigr]=\sum_{b=1}^{M_n}\Pr[F(x^n)=b]\Pr[F(y^n)=b]=M_n\cdot\frac1{M_n^2}=\frac1{M_n}.
+\]
+The decoder is confused only by other \emph{typical} blocks (it returns the typical block in the bin), so the union bound runs over the $|A|-1$ typical $y^n\ne x^n$:
+\[
+\Pr_F\bigl[\exists\,y^n\in A\setminus\{x^n\}:F(y^n)=F(x^n)\bigr]\le\sum_{y^n\in A\setminus\{x^n\}}\frac1{M_n}\le\frac{|A|}{M_n}.
+\]
+Averaging over typical $x^n$ with weights $P^n(x^n)$ (total weight at most $1$) keeps the same bound. So $|A|/M_n$ is a count of possible rivals times the collision probability of each pair, i.e.\ an expected number of colliding typical blocks, and it can be small only because $M_n=2^{nR}$ with $R>H$ outgrows $|A|\le2^{n(H+\delta)}$: $|A|/M_n\le2^{-n(R-H-\delta)}$.
+
+\textbf{Numerical check.} Bernoulli$(0.1)$ source, $n=100$, $R=0.6$: $|A|\lesssim2^{47}$ and $M_n=2^{60}$ give $|A|/M_n\approx2^{-13}=1.2\times10^{-4}$.
+
+\textbf{Common mistake.} Confusing a probability over the source with a probability over the random code. Here $x^n$ is fixed and only $F$ is random. The total error is $\le\Pr(E_1)+\Pr(E_2)$ by the union bound.
+\end{qa}

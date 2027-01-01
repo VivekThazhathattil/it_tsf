@@ -1,0 +1,305 @@
+%%CH 2
+\begin{qa}[RP-prac\#1]{A Markov chain $X_1,X_2,\dots$ takes values in the three states $\{1,2,3\}$ and moves according to the transition matrix $P=(p_{ij})$ with $p_{ij}=\Pr(X_{n+1}=j\mid X_n=i)$ and rows $(\tfrac12,\tfrac14,\tfrac14)$, $(\tfrac13,0,\tfrac23)$, $(\tfrac12,\tfrac12,0)$. The first state is random with $\Pr(X_1=1)=\Pr(X_1=2)=\tfrac14$. Draw the state transition diagram of this chain and compute the probability $\Pr(X_1=3,X_2=2,X_3=1)$ of the path $3\to2\to1$.}\label{ch02:rp-prac-1}
+\textbf{Intuition.} A Markov chain is a particle hopping between boxes. At each tick it forgets its history and chooses the next box using only the probabilities written on the arrows leaving its current box, like a passive tracer that jumps between three recirculation zones of a flow with fixed jump rates per tick. The matrix $P$ is the table of these arrows: row $i$ lists the probabilities of leaving box $i$, so each row must sum to $1$ (check: $\tfrac12+\tfrac14+\tfrac14=1$, $\tfrac13+0+\tfrac23=1$, $\tfrac12+\tfrac12+0=1$).
+
+\textbf{(a) The diagram.} Draw one circle per state and one arrow $i\to j$ for every entry $p_{ij}>0$, labelled with $p_{ij}$. A zero entry means no arrow: $p_{22}=0$ and $p_{33}=0$, so states $2$ and $3$ have no self-loop, whereas $p_{11}=\tfrac12$ gives a self-loop at $1$.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>={Stealth[length=2.4mm]},every node/.style={font=\small},st/.style={circle,draw,minimum size=8mm,inner sep=0pt}]
+\node[st] (1) at (0,2.2) {1};\node[st] (2) at (5,2.2) {2};\node[st] (3) at (2.5,0) {3};
+\draw[->] (1) to[out=150,in=210,looseness=7] node[left]{$\frac12$} (1);
+\draw[->] (1) to[bend left=18] node[above]{$\frac14$} (2);
+\draw[->] (2) to[bend left=18] node[below]{$\frac13$} (1);
+\draw[->] (1) to[bend left=18] node[left,pos=0.45]{$\frac14$} (3);
+\draw[->] (3) to[bend left=18] node[right,pos=0.55]{$\frac12$} (1);
+\draw[->] (2) to[bend left=18] node[right,pos=0.45]{$\frac23$} (3);
+\draw[->] (3) to[bend left=18] node[left,pos=0.55]{$\frac12$} (2);
+\end{tikzpicture}
+\caption{State transition diagram of the three-state chain. Each arrow $i\to j$ carries $p_{ij}$; the numbers on the arrows leaving any circle add to $1$. Reading a path probability means multiplying the labels along the arrows followed.}\label{ch02:fig-rp-prac1}
+\end{figure}
+
+\textbf{(b) The path probability.} The initial law gives only $\Pr(X_1=1)$ and $\Pr(X_1=2)$, but probabilities must add to $1$, so
+\[\Pr(X_1=3)=1-\Pr(X_1=1)-\Pr(X_1=2)=1-\tfrac14-\tfrac14=\tfrac12.\]
+Next, the chain rule of probability, $\Pr(A,B,C)=\Pr(A)\Pr(B\mid A)\Pr(C\mid A,B)$, together with the Markov property ($X_3$ depends on the past only through $X_2$) gives
+\[\Pr(X_1=3,X_2=2,X_3=1)=\Pr(X_1=3)\,p_{32}\,p_{21}=\tfrac12\cdot\tfrac12\cdot\tfrac13=\tfrac1{12}\approx0.0833.\]
+In words: start in $3$ (probability $\tfrac12$), take the arrow $3\to2$ (probability $\tfrac12$), then the arrow $2\to1$ (probability $\tfrac13$).
+
+\textbf{Check.} A Monte Carlo simulation of $10^5$ chains with the given initial law, counting the fraction that visit $3,2,1$ in successive steps, gave $0.250$ for the frequency of the two-step event $X_1=3,X_2=2$ (exact value $\tfrac12\cdot\tfrac12=\tfrac14$); the third factor $p_{21}=\tfrac13$ then multiplies it to $\tfrac1{12}$. Only one path realises the event, so no sum over paths is needed.
+
+\textbf{What to remember.} The probability of a specific path is $\Pr(X_1=i_1)\,p_{i_1i_2}p_{i_2i_3}\cdots$. \textbf{Common mistake:} using $p_{ij}$ with the indices reversed (the row index is the state you are leaving) or forgetting that the first factor is the \emph{initial} probability, not a transition probability.
+\end{qa}
+
+\begin{qa}[RP-prac\#2]{A Markov chain on the states $\{1,\dots,7\}$ has two closed communicating (recurrent) classes $R_1=\{1,2\}$ and $R_2=\{5,6,7\}$, and two transient states $3$ and $4$ whose transitions are $3\to1$ and $3\to4$ with probability $\tfrac12$ each, and $4\to3$ with probability $\tfrac14$, $4\to2$ with probability $\tfrac14$, $4\to5$ with probability $\tfrac12$. If the chain starts in state $3$, what is the probability that it is eventually absorbed in the class $R_1$, and how are absorption probabilities into recurrent classes found in general?}\label{ch02:rp-prac-2}
+\textbf{Intuition.} Think of a stirred-fluid parcel that wanders between two inner ``chambers'' $3,4$ and eventually escapes for good into one of two outer reservoirs $R_1$ or $R_2$ from which it never returns. Once the parcel is inside a recurrent class it stays there forever, so \emph{which} class captures it is the only thing left to decide, and that decision is made while it is in the transient states. For this question all that matters about a class is that it is a trap, so we can collapse each class into one absorbing state.
+
+\textbf{Method.} (i) Replace $R_1$ and $R_2$ by single absorbing states, still called $R_1$ and $R_2$; an arrow into any state of the class becomes an arrow into the merged state (Figure~\ref{ch02:fig-rp-prac2}). (ii) Define $a_i=\Pr(\text{absorbed in }R_1\mid X_0=i)$. Clearly $a_{R_1}=1$ and $a_{R_2}=0$. (iii) For a transient $i$ condition on the first step: one step leads to state $k$ with probability $p_{ik}$, and by the Markov property the chain then starts afresh from $k$, so
+\[a_i=\sum_kp_{ik}a_k .\]
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>={Stealth[length=2.4mm]},every node/.style={font=\small},st/.style={circle,draw,minimum size=8mm,inner sep=0pt},cl/.style={ellipse,draw,minimum width=13mm,minimum height=9mm,inner sep=1pt}]
+\node[st] (3) at (3,2) {3};\node[st] (4) at (3,0) {4};\node[cl] (R1) at (0,0) {$R_1$};\node[cl] (R2) at (6,0) {$R_2$};
+\draw[->] (3) -- node[above left]{$\frac12$} (R1);
+\draw[->] (3) to[bend left=15] node[right]{$\frac12$} (4);
+\draw[->] (4) to[bend left=15] node[left]{$\frac14$} (3);
+\draw[->] (4) -- node[below]{$\frac14$} (R1);
+\draw[->] (4) -- node[below]{$\frac12$} (R2);
+\end{tikzpicture}
+\caption{The chain after merging each recurrent class into one absorbing state. Only the transient states $3$ and $4$ remain; the label on each arrow is the one-step probability, and the arrows leaving each of $3$ and $4$ add to $1$.}\label{ch02:fig-rp-prac2}
+\end{figure}
+
+\textbf{Equations.} From state $3$: $a_3=\tfrac12a_{R_1}+\tfrac12a_4=\tfrac12+\tfrac12a_4$. From state $4$: $a_4=\tfrac14a_{R_1}+\tfrac14a_3+\tfrac12a_{R_2}=\tfrac14+\tfrac14a_3$.
+
+\textbf{Solving.} Substitute the second equation into the first: $a_3=\tfrac12+\tfrac12\bigl(\tfrac14+\tfrac14a_3\bigr)=\tfrac58+\tfrac18a_3$, so $\tfrac78a_3=\tfrac58$ and
+\[a_3=\frac57\approx0.714,\qquad a_4=\frac14+\frac14\cdot\frac57=\frac37\approx0.429 .\]
+\textbf{Check.} Simulating $10^5$ chains started at $3$ (using the merged diagram) gave $0.7155$ absorbed in $R_1$. Also the absorption probabilities into $R_1$ and $R_2$ must add to $1$: from $3$ the chance of $R_2$ is $\tfrac27$ (by the same method), and $\tfrac57+\tfrac27=1$.
+
+\textbf{Why merging is allowed.} The event ``ends up in $R_1$'' does not depend on what happens inside $R_1$ (the chain cannot leave), so every arrow into $R_1$ is simply a success, and every arrow into $R_2$ a failure. A recurrent class is closed, $\sum_{j\in R}p_{ij}=1$ for $i\in R$, which is exactly what makes the merged state absorbing.
+
+\textbf{What to remember.} Absorption probabilities solve a linear system $a=Pa$ with boundary values $1$ on the target class and $0$ on the other classes. \textbf{Common mistake:} forgetting that the system needs the boundary values; without them $a_i=\sum_kp_{ik}a_k$ is solved by the constant vector $a\equiv1$ and says nothing.
+\end{qa}
+
+\begin{qa}[RP-hit\#1]{A Markov chain on the states $\{1,2,3,4\}$ has transition matrix with rows $(\tfrac15,\tfrac15,\tfrac15,\tfrac25)$, $(0,1,0,0)$, $(0,\tfrac12,0,\tfrac12)$, $(0,0,0,1)$, so that states $2$ and $4$ are absorbing. Starting from state $1$, what is the probability that the chain is eventually absorbed at state $2$, and what is the general method for computing the hitting probability $h_{ij}$ of reaching a state $j$ from a state $i$?}\label{ch02:rp-hit-1}
+\textbf{Definition.} The hitting probability $h_{ij}=\Pr(\text{the chain ever visits }j\mid X_0=i)$. Here we want $h_{12}$ with $j=2$; because state $2$ is absorbing, ``hitting $2$'' and ``being absorbed at $2$'' are the same event.
+
+\textbf{Method (condition on the first step).} (1) Write one equation for each starting state $k$: after one step the chain is at $l$ with probability $p_{kl}$ and, by the Markov property, then starts again from $l$, so $h_{kj}=\sum_lp_{kl}h_{lj}$ for $k\ne j$, with $h_{jj}=1$. (2) Solve the resulting simultaneous linear equations. In fluid terms this is a ``backward'' calculation: instead of following a particle forward, one asks, for each possible starting box, what is the chance of ever reaching the target, and the answer for a box is the average of the answers for the boxes one step away.
+
+\textbf{Equations.} From state $1$,
+\[h_{12}=p_{11}h_{12}+p_{12}h_{22}+p_{13}h_{32}+p_{14}h_{42}=\tfrac15h_{12}+\tfrac15h_{22}+\tfrac15h_{32}+\tfrac25h_{42}.\]
+The right-hand side contains also $h_{22},h_{32},h_{42}$, so we need those. $h_{22}=1$ (already there). $h_{42}=0$ because $4$ is absorbing and never leaves. For state $3$ the same argument gives $h_{32}=p_{32}h_{22}+p_{34}h_{42}=\tfrac12\cdot1+\tfrac12\cdot0=\tfrac12$.
+
+\textbf{Solving.} Insert $h_{22}=1$, $h_{32}=\tfrac12$, $h_{42}=0$:
+\[h_{12}=\tfrac15h_{12}+\tfrac15+\tfrac15\cdot\tfrac12=\tfrac15h_{12}+\tfrac3{10}\;\Longrightarrow\;\tfrac45h_{12}=\tfrac3{10}\;\Longrightarrow\;h_{12}=\frac38=0.375 .\]
+\textbf{Check.} Another way: from $1$ the chain stays at $1$ for a geometric number of steps and then leaves; given that it leaves, it goes to $2$ with probability $\tfrac{1/5}{4/5}=\tfrac14$, to $3$ with probability $\tfrac14$ and to $4$ with probability $\tfrac12$, so $h_{12}=\tfrac14+\tfrac14\cdot\tfrac12=\tfrac38$. A simulation of $10^5$ runs gave $0.3751$.
+
+\textbf{What to remember.} Always (i) write the equation for every state, (ii) insert the known values $h_{jj}=1$ and $h_{kj}=0$ for states that cannot reach $j$, (iii) solve. \textbf{Common mistake:} writing $h_{12}$ equation only and then trying to solve it without the equations for $h_{32}$ and $h_{42}$.
+\end{qa}
+
+\begin{qa}[RP-hit\#2]{A no-claims discount scheme is modelled as a Markov chain on three discount levels $1,2,3$ (level $1$ no discount, level $3$ the maximum $50\%$ discount) with transition matrix with rows $(\tfrac14,\tfrac34,0)$, $(\tfrac14,0,\tfrac34)$, $(0,\tfrac14,\tfrac34)$, one step per policy year. Starting in level $1$, what is the expected number of years until level $3$ is first reached, and how is a mean hitting time computed in general?}\label{ch02:rp-hit-2}
+\textbf{Definition.} The mean hitting time of the target state $3$ from state $i$ is $\eta_{i3}=\E[\text{number of steps until the chain first is in }3\mid X_0=i]$. It is the discrete analogue of a mean residence time of a fluid parcel before it leaves a region: how long, on average, before the parcel reaches the exit.
+
+\textbf{Method.} Condition on the first step. The first step always costs one unit of time, after which the chain is in a new state $k$ (probability $p_{ik}$) and the problem restarts from $k$, by the Markov property:
+\[\eta_{i3}=1+\sum_{k\ne3}p_{ik}\,\eta_{k3},\qquad\eta_{33}=0 .\]
+\textbf{Equations.}
+\[\eta_{13}=1+\tfrac14\eta_{13}+\tfrac34\eta_{23}\;\Rightarrow\;\tfrac34\eta_{13}-\tfrac34\eta_{23}=1,\qquad \eta_{23}=1+\tfrac14\eta_{13}+\tfrac34\eta_{33}\;\Rightarrow\;-\tfrac14\eta_{13}+\eta_{23}=1 .\]
+\textbf{Solving.} Add $\tfrac34\times$(second equation) to the first: $(\tfrac34-\tfrac3{16})\eta_{13}=\tfrac9{16}\eta_{13}=1+\tfrac34=\tfrac74=\tfrac{28}{16}$, so
+\[\eta_{13}=\frac{28}{9}\approx3.11\text{ years},\qquad\eta_{23}=1+\tfrac14\cdot\tfrac{28}9=\tfrac{16}{9}\approx1.78\text{ years}.\]
+\textbf{Check.} Simulating $10^5$ policyholders from level $1$ gave a mean of $3.105$ years. Sanity: from level $1$ the best case is two years (up, up, probability $\tfrac9{16}$ for the first two steps), so a mean of $3.11$ is plausible.
+
+\textbf{What to remember.} Hitting \emph{probability}: no ``$+1$'' in the equation; hitting \emph{time}: the ``$+1$'' counts the step just taken. \textbf{Common mistake:} forgetting the ``$+1$'' or forgetting $\eta_{33}=0$.
+\end{qa}
+
+\begin{qa}[RP-hit\#3]{A symmetric random walk moves on the four sites $1,2,3,4$ along a line: from the interior sites $2$ and $3$ it moves to each neighbour with probability $\tfrac12$, and the end sites $1$ and $4$ are absorbing. Starting from site $2$, what is the probability of absorption at site $4$, and what is the mean time until the walk is absorbed at $1$ or $4$?}\label{ch02:rp-hit-3}
+\textbf{Intuition.} This is a particle diffusing in a short channel with absorbing walls at both ends: the answer to ``which wall?'' is a weighted distance, and ``how long?'' is a mean exit time. Two quantities are needed, and each satisfies a first-step equation.
+
+\textbf{Set-up.} Let $h_i=\Pr_i(\text{hit }4)$ and $k_i=\E_i(\text{time to hit }\{1,4\})$. The boundary values are $h_1=0$, $h_4=1$, $k_1=k_4=0$. Condition on the first step from $2$ (to $1$ or $3$ with probability $\tfrac12$ each) and from $3$ (to $2$ or $4$):
+\[h_2=\tfrac12h_1+\tfrac12h_3,\quad h_3=\tfrac12h_2+\tfrac12h_4,\qquad k_2=1+\tfrac12k_1+\tfrac12k_3,\quad k_3=1+\tfrac12k_2+\tfrac12k_4 .\]
+The ``$1$'' in the $k$ equations counts the time of the first step; the $h$ equations have no such term because we count probability, not time.
+
+\textbf{Solving.} With $h_1=0,h_4=1$: $h_2=\tfrac12h_3$ and $h_3=\tfrac12h_2+\tfrac12$, hence $h_2=\tfrac14h_2+\tfrac14$, so $h_2=\tfrac13$ and $h_3=\tfrac23$. With $k_1=k_4=0$: $k_2=1+\tfrac12k_3$ and $k_3=1+\tfrac12k_2$, hence $k_2=1+\tfrac12+\tfrac14k_2$, so $k_2=2$ and $k_3=2$.
+
+\textbf{Check.} A direct simulation of $10^5$ walks from $2$ gave $\Pr(\text{absorbed at }4)=0.335$ and mean time $2.002$. The result $h_i=(i-1)/3$ is linear in the position, the discrete harmonic function (solution of the discrete Laplace equation $h_i=\tfrac12(h_{i-1}+h_{i+1})$); the mean time $k_i=(i-1)(4-i)$ is the discrete solution of ``second difference $=-2$'', a parabola, exactly like the exit time of one-dimensional diffusion.
+
+\textbf{What to remember.} Boundary conditions plus first-step equations determine both the hitting probability (harmonic) and the mean hitting time (Poisson-type). Note also that the equations were written with the Markov property: after each jump the walk starts afresh from its new position.
+\end{qa}
+
+\begin{qa}[RP-hit\#4]{Why must a hitting probability be the \emph{minimal} non-negative solution of the first-step equations? Using the four-site walk with absorbing ends $1$ and $4$ and symmetric moves $\pm1$ on the interior sites $2,3$, show that the equations for $h_i=\Pr_i(\text{hit }4)$ with $h_4=1$ do not by themselves fix $h_1$, and say what extra condition selects the correct values.}\label{ch02:rp-hit-4}
+\textbf{The first-step equations alone.} With $h_4=1$ the equations for the interior sites are $h_2=\tfrac12h_1+\tfrac12h_3$ and $h_3=\tfrac12h_2+\tfrac12h_4=\tfrac12h_2+\tfrac12$. Eliminating $h_3$ gives $h_2=\tfrac12h_1+\tfrac12\bigl(\tfrac12h_2+\tfrac12\bigr)$, that is
+\[h_2=\tfrac13+\tfrac23h_1,\qquad h_3=\tfrac23+\tfrac13h_1 .\]
+So the system is solved by a whole one-parameter family indexed by the unknown $h_1$: for $h_1=0$ we get $(h_2,h_3)=(\tfrac13,\tfrac23)$, for $h_1=1$ we get $(1,1)$, and for $h_1=\tfrac12$ we get $(\tfrac23,\tfrac56)$. All of them satisfy every equation and all lie in $[0,1]$. Only one is the true probability.
+
+\textbf{What picks the truth.} Let $h^{(n)}_i=\Pr_i(\text{hit }4\text{ within }n\text{ steps})$. Then $h^{(0)}=(0,0,0,1)$ and $h^{(n+1)}_i=\sum_jp_{ij}h^{(n)}_j$ (conditioning on the first step, now with a finite horizon). These increase with $n$ and converge to the true hitting probability, which is therefore the \emph{smallest} non-negative solution: any non-negative solution $x$ of the equations satisfies $x\ge h^{(0)}$, and applying the equations repeatedly keeps $x\ge h^{(n)}$ for every $n$, so $x\ge\lim h^{(n)}=h$. Numerically, for the starting site $2$: $h_2^{(n)}=0,0.25,0.25,0.3125,0.3125,0.328,0.328,0.332,\dots\uparrow\tfrac13$, rising from below, never touching the other solutions $\tfrac23$ or $1$. The solution with $h_1=1$ describes a different problem: ``probability of ever hitting $\{1,4\}$''.
+
+\textbf{Why it was harmless here.} Site $1$ is absorbing, so we know directly $h_1=0$ (a walk sitting at $1$ never reaches $4$); building this boundary condition into the equations makes the solution unique. The minimality condition then comes for free.
+
+\textbf{When it is essential.} On an infinite state space one often cannot write the missing boundary condition down; for the random walk on $\{0,1,2,\dots\}$ with absorption at $0$ the equations have the solution $h_i\equiv1$ and also $h_i=(q/p)^i$, and only the minimal one is the ruin probability (next topic: the gambler's ruin with a favourable game).
+
+\textbf{What to remember.} True hitting probabilities are the minimal non-negative solution because they are limits from below of finite-horizon probabilities. \textbf{Common mistake:} picking the solution that ``looks nicest'' (often the constant $1$) when the system has several solutions.
+\end{qa}
+
+\begin{qa}[RP-hit\#5]{In a casino with unlimited resources a gambler with initial fortune of $i$ pounds bets one pound per round and wins that pound with probability $p$ and loses it with probability $q=1-p$, rounds being independent. Let $h_i$ be the probability that the fortune ever reaches $0$ (ruin). Find $h_i$ for $p>q$, $p=q$ and $p<q$, explain why the minimal non-negative solution of the first-step equations is the right one, and comment on the ``paradox'' of the fair game.}\label{ch02:rp-hit-5}
+\textbf{Model.} The fortune $X_n$ is a Markov chain with $p_{00}=1$ and $p_{i,i+1}=p$, $p_{i,i-1}=q$ for $i\ge1$. It is a random walk with a drift $p-q$ per round and one absorbing barrier at $0$: think of a Brownian particle with drift moving away from (or towards) a wall.
+
+\textbf{Equations.} Condition on the first round: $h_0=1$ and $h_i=p\,h_{i+1}+q\,h_{i-1}$ for $i\ge1$. This is a linear recurrence with constant coefficients; trying $h_i=\lambda^i$ gives $p\lambda^2-\lambda+q=0$ with roots $\lambda=1$ and $\lambda=q/p$ (since $p\lambda^2-\lambda+q=(\lambda-1)(p\lambda-q)$).
+
+\textbf{General solution.} For $p\ne q$: $h_i=A+B(q/p)^i$; for $p=q$ the root $1$ is double and $h_i=A+Bi$. Use $h_0=1$ to remove one constant.
+
+\textbf{Selecting the right solution.} The physical solution is the minimal non-negative one (the preceding question).
+\begin{itemize}
+\item $p>q$ (favourable game): $h_i=(q/p)^i+A\bigl(1-(q/p)^i\bigr)$. As $i\to\infty$, $h_i\to A$, so non-negativity needs $A\ge0$ and the smallest choice is $A=0$: $h_i=(q/p)^i<1$. A winning gambler can survive for ever.
+\item $p=q$ (fair game): $h_i=1-Bi$; non-negativity for all large $i$ forces $B\le0$, while $h_i$ is a probability so $h_i\le1$ forces $B\ge0$. Hence $B=0$, $h_i=1$.
+\item $p<q$ (unfavourable game): $h_i=A+(1-A)(q/p)^i$ with $q/p>1$ grows without bound unless $1-A=0$ (probabilities are $\le1$), so $h_i=1$.
+\end{itemize}
+\textbf{Why minimal is right: a truncation check.} Let the casino stop the game when the fortune reaches $N$. The standard result for this finite game is $h_i^{(N)}=\dfrac{(q/p)^i-(q/p)^N}{1-(q/p)^N}$ for $p\ne q$ (and $1-i/N$ for $p=q$). For $p>q$ and $N\to\infty$ this tends to $(q/p)^i$ (since $(q/p)^N\to0$), the minimal solution. For $p=q$ it tends to $1$.
+
+\textbf{Numbers.} Take $p=0.6$, $q=0.4$, $i=3$: $h_3=(2/3)^3=8/27=0.2963$; the truncated formula with $N=300$ gives $0.2963$, and a simulation of $4\times10^4$ games stopped at fortune $150$ gave $0.2923\pm0.002$. For $i=10$ the ruin chance is only $(2/3)^{10}=0.017$. With $p=0.45$ we have $q/p=11/9>1$ and ruin is certain: $h_i=1$. Figure~\ref{ch02:fig-rp-ruin} shows the picture.
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\textwidth]{ch02_rp_ruin}
+\caption{Ruin probability $h_i$ against initial fortune $i$ for the four win probabilities $p=0.60,0.55,0.50,0.45$ (black solid, red dashed, blue dash-dotted, green dotted); the last two coincide with the line $h_i=1$. Open magenta squares are simulations for $p=0.60$ and agree with $(2/3)^i$. Only a favourable game gives ruin probabilities below $1$, and they decay geometrically with $i$.}\label{ch02:fig-rp-ruin}
+\end{figure}
+
+\textbf{The paradox.} Even in a \emph{fair} casino ($p=q=\tfrac12$) the gambler is certain to be ruined eventually, yet the expected fortune stays constant at $i$ (the fortune is a martingale). The two facts are consistent: with small probability the fortune becomes huge before ruin, and these rare huge values balance the certain ruin in the average; the expected time to ruin is infinite. This is the same statement as the recurrence of the one-dimensional symmetric random walk: it returns to every level with probability $1$.
+
+\textbf{What to remember.} Ruin probability for the infinite casino is $\min\{1,(q/p)^i\}$. \textbf{Common mistake:} thinking the general solution with $A\ne0$ could be correct for $p>q$; it is a valid solution of the equations but not the hitting probability.
+\end{qa}
+
+\begin{qa}[RP-hit\#6]{A birth-and-death chain on $\{0,1,2,\dots\}$ moves from $i\ge1$ to $i+1$ with probability $p_i$ and to $i-1$ with probability $q_i=1-p_i$, where $0<p_i<1$, and $0$ is absorbing; it can model a population (``birth before death'') where $0$ means extinction. Derive the extinction probability $h_i=\Pr_i(\text{hit }0)$ in terms of the ratios $q_k/p_k$, and give a numerical example in which extinction is certain and one in which it is not.}\label{ch02:rp-hit-6}
+\textbf{Equations.} Condition on the first step: $h_0=1$ and $h_i=p_ih_{i+1}+q_ih_{i-1}$ for $i\ge1$. The coefficients now depend on $i$, so the trick $h_i=\lambda^i$ of the constant-coefficient gambler's ruin fails; we use differences instead.
+
+\textbf{Derivation.} Put $u_i=h_{i-1}-h_i$. Since $p_i+q_i=1$, the equation can be rewritten as $p_i(h_i-h_{i+1})=q_i(h_{i-1}-h_i)$, i.e. $p_iu_{i+1}=q_iu_i$, so
+\[u_{i+1}=\frac{q_i}{p_i}\,u_i=\Bigl(\frac{q_iq_{i-1}\cdots q_1}{p_ip_{i-1}\cdots p_1}\Bigr)u_1=\gamma_iu_1 ,\qquad\gamma_0=1.\]
+Adding the differences, $u_1+\dots+u_i=h_0-h_i$, gives $h_i=1-A(\gamma_0+\gamma_1+\dots+\gamma_{i-1})$ with $A=u_1=1-h_1$ still unknown. (The steps are allowed because every ratio $q_k/p_k$ is finite and positive.) Now apply minimality ($0\le h_i\le1$ and smallest):
+\begin{itemize}
+\item If $\sum_{j\ge0}\gamma_j=\infty$, then $h_i\ge0$ for all $i$ forces $A=0$ and $h_i=1$: extinction is certain.
+\item If $\sum_{j\ge0}\gamma_j<\infty$, the smallest non-negative solution takes $A$ as large as allowed, $A=\bigl(\sum_{j\ge0}\gamma_j\bigr)^{-1}$, giving
+\[h_i=\frac{\sum_{j\ge i}\gamma_j}{\sum_{j\ge0}\gamma_j}<1\quad(i\ge1):\]
+the population survives with positive probability.
+\end{itemize}
+\textbf{Example 1 (certain extinction).} Let $q_k/p_k=1+1/k$, so deaths always slightly dominate births. Then $\gamma_j=\prod_{k=1}^j\frac{k+1}k=j+1$ and $\sum\gamma_j=\infty$: $h_i=1$ for all $i$. A truncated chain (absorbing wall at population $10^5$, solved numerically) gives $h_1=0.9999999998$.
+
+\textbf{Example 2 (survival possible).} Let $q_k/p_k=\bigl(k/(k+1)\bigr)^{3/2}$, so births slightly dominate. Then $\gamma_j=(j+1)^{-3/2}$ and $\sum_{j\ge0}\gamma_j=\zeta(3/2)=2.6124$. The extinction probability from $i=1$ is
+\[h_1=1-\frac1{\zeta(3/2)}=1-0.3828=0.617,\]
+so a population of one individual survives for ever with probability $0.383$. The tail of the series converges slowly ($\sim N^{-1/2}$), so numerical checks with a truncated population converge slowly too: solving the tridiagonal system with an absorbing wall at $N=10^3,10^4,10^5$ gave $h_1=0.6077,0.6143,0.6163\to0.6172$.
+
+\textbf{What to remember.} The extinction probability is governed by whether $\sum_j\prod_{k\le j}q_k/p_k$ converges. \textbf{Common mistake:} judging survival from the sign of $p_i-q_i$ alone. In Example 1 and Example 2 the ratios $q_k/p_k$ both tend to $1$ (an almost fair walk); what decides is how fast the product $\gamma_j$ decays: like $j^{-3/2}$ (summable, survival possible) or like $j^{+1}$ (not summable, certain extinction).
+\end{qa}
+
+\begin{qa}[RP-hit\#7]{A gambler has $\pounds2$ and wants to reach $\pounds10$. He plays a fair coin game in which a bet of $s$ pounds wins $s$ pounds with probability $\tfrac12$ and loses it with probability $\tfrac12$. He uses the bold strategy: if his capital is $\pounds5$ or less he stakes everything, otherwise he stakes just enough to reach $\pounds10$ if he wins. Let $X_n$ be his capital after $n$ tosses. Prove that he reaches $\pounds10$ with probability $\tfrac15$, and find the expected number of tosses until he either reaches $\pounds10$ or is ruined.}\label{ch02:rp-hit-7}
+\textbf{Chain.} The capital after each toss is a Markov chain on $\{0,1,\dots,10\}$ with $0$ and $10$ absorbing. From $x\le5$ the stake is $x$, so $x\to2x$ or $x\to0$ with probability $\tfrac12$ each; from $x\in\{6,\dots,9\}$ the stake is $10-x$, so $x\to10$ or $x\to2x-10$ with probability $\tfrac12$ each. The reachable capitals from $2$ are $\{0,2,4,8,6,10\}$.
+
+\textbf{Probability.} Let $h_x=\Pr_x(\text{reach }10)$. First-step equations:
+\[h_2=\tfrac12h_4,\quad h_4=\tfrac12h_8,\quad h_8=\tfrac12\cdot1+\tfrac12h_6,\quad h_6=\tfrac12\cdot1+\tfrac12h_2 .\]
+Substituting from the end: $h_8=\tfrac12+\tfrac12(\tfrac12+\tfrac12h_2)=\tfrac34+\tfrac14h_2$ and $h_2=\tfrac14h_8$, so $h_2=\tfrac14(\tfrac34+\tfrac14h_2)=\tfrac3{16}+\tfrac1{16}h_2$, hence $\tfrac{15}{16}h_2=\tfrac3{16}$ and
+\[h_2=\tfrac15 .\]
+(The system is finite with absorbing barriers reachable from every state, so its solution is unique: no minimality issue.) The same computation gives $h_x=x/10$ for every $x$.
+
+\textbf{Why $x/10$: a martingale shortcut.} In a fair game the capital is a martingale: $\E[X_{n+1}\mid X_n]=X_n$, whatever the stake. By optional stopping at the time $T$ of absorption (bounded capital $0\le X_n\le10$ and $T<\infty$ almost surely), $x=\E X_T=10\,h_x$. This gives $h_x=x/10$ for \emph{every} strategy; the bold strategy cannot raise the chance in a fair game, it only changes how long the game lasts.
+
+\textbf{Expected number of tosses.} Let $k_x$ be the expected number of tosses from $x$: $k_2=1+\tfrac12k_4$, $k_4=1+\tfrac12k_8$, $k_8=1+\tfrac12k_6$, $k_6=1+\tfrac12k_2$ (ruin or the target ends the game with no further tosses). Starting at $2$, one cycle $2\to4\to8\to6\to2$ has four tosses, and each toss ends the game with probability $\tfrac12$: the expected number of tosses in a cycle is $1+\tfrac12+\tfrac14+\tfrac18=\tfrac{15}8$ and the chance to complete the cycle is $\tfrac1{16}$. Hence
+\[k_2=\frac{15/8}{1-1/16}=2 .\]
+\textbf{Check.} Solving the full $9\times9$ linear system $(I-Q)k=\mathbf 1$ numerically gives $k_2=2.000$ and $h_2=0.2000$; the systems for $h_x$ give $x/10$ for all $x$, and $k_5=1$ (one toss decides the game from $\pounds5$).
+
+\textbf{What to remember.} Fair game: success probability is the starting fortune over the target, independent of strategy; bold play is simply the strategy that finishes fastest here. \textbf{Common mistake:} thinking a clever staking pattern can improve the probability of a fair game.
+\end{qa}
+
+\begin{qa}[RP-hit\#8]{A game of snakes and ladders is played on a board of nine squares numbered $1$ to $9$ (square $1$ is the start and square $9$ the finish), with ladders from square $2$ up to square $7$ and from square $3$ up to square $5$, and snakes from square $6$ down to square $1$ and from square $8$ down to square $4$. At each turn the player tosses a fair coin and advances one square (heads) or two squares (tails); landing at the foot of a ladder takes the player to its top, and landing on the head of a snake takes the player to its tail. How many turns does the game take on average, and what is the probability that a player who has reached the middle square $5$ finishes the game without slipping back to square $1$?}\label{ch02:rp-hit-8}
+\textbf{Reading the board.} The positions where a player can actually \emph{stand} at the end of a turn are $1,4,5,7$ and $9$: squares $2,3,6,8$ are never stood on because the ladder or snake carries the player away at once. So the game is a Markov chain on $\{1,4,5,7\}$ with absorbing finish $9$.
+
+\textbf{Transitions.} From $1$: heads $\to2\to7$, tails $\to3\to5$. From $4$: heads $\to5$, tails $\to6\to1$. From $5$: heads $\to6\to1$, tails $\to7$. From $7$: heads $\to8\to4$, tails $\to9$. Each with probability $\tfrac12$.
+
+\textbf{Expected number of turns.} Let $k_i$ be the mean number of turns still needed from $i$; the ``$+1$'' counts the turn being played:
+\[k_1=1+\tfrac12k_7+\tfrac12k_5,\quad k_4=1+\tfrac12k_5+\tfrac12k_1,\quad k_5=1+\tfrac12k_1+\tfrac12k_7,\quad k_7=1+\tfrac12k_4+\tfrac12\cdot0 .\]
+Subtracting the first and third gives $k_1-k_5=\tfrac12(k_5-k_1)$, so $k_1=k_5$; then $k_4=1+k_1$, $k_7=1+\tfrac12(1+k_1)=\tfrac32+\tfrac12k_1$ and $k_1=1+\tfrac12(\tfrac32+\tfrac12k_1)+\tfrac12k_1=\tfrac74+\tfrac34k_1$, i.e. $\tfrac14k_1=\tfrac74$:
+\[k_1=7,\quad k_5=7,\quad k_4=8,\quad k_7=5 .\]
+So the game takes \textbf{$7$ turns on average}.
+
+\textbf{Probability of finishing without slipping back to $1$ from square $5$.} Let $s_i$ be the probability of reaching $9$ before ever returning to $1$. Only the snake $6\to1$ sends the player to square $1$ (the snake $8\to4$ does not). Then $s_5=\tfrac12s_7$ (heads leads to $1$, a failure), $s_7=\tfrac12+\tfrac12s_4$, $s_4=\tfrac12s_5$ (the other branch of $4$ also leads to $1$). Hence $s_5=\tfrac12(\tfrac12+\tfrac14s_5)=\tfrac14+\tfrac18s_5$, so $\tfrac78s_5=\tfrac14$ and
+\[s_5=\frac27\approx0.286 .\]
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\textwidth]{ch02_rp_snakes}
+\caption{Distribution of the number of turns $T$ to finish the game: grey bars are a simulation of $2\times10^5$ games, red dots the exact probabilities computed from the transition matrix, the dashed blue line marks the mean $7$. The distribution has a long tail because each trip round the snake cycle $5\to1\to\dots$ costs several turns.}\label{ch02:fig-rp-snakes}
+\end{figure}
+
+\textbf{Check.} Simulation of $2\times10^5$ games gave a mean of $7.01$ turns (exact solution of $(I-Q)k=\mathbf1$ over the eight non-final squares: $7.0$), and the first-passage system solved numerically gives $s_5=0.2857$. The shortest game takes $2$ turns ($1\to7\to9$, probability $\tfrac14$, the first bar of Figure~\ref{ch02:fig-rp-snakes}).
+
+\textbf{What to remember.} Reduce the board to the squares where one can stand, write first-step equations for the mean time ($+1$ per turn) and for the probability of success. \textbf{Common mistake:} treating the intermediate squares $2,3,6,8$ as states that cost a turn.
+\end{qa}
+
+\begin{qa}[RP-hit\#9]{Let $(X_n)_{n\ge0}$ be a Markov chain on $\{0,1,2,\dots\}$ with $p_{01}=1$ and, for $i\ge1$, $p_{i,i+1}+p_{i,i-1}=1$ and $p_{i,i+1}=\bigl(\tfrac{i+1}i\bigr)^2p_{i,i-1}$. Show that if $X_0=0$ then the probability that $X_n\ge1$ for all $n\ge1$ equals $6/\pi^2$.}\label{ch02:rp-hit-9}
+\textbf{Idea.} This is a birth-and-death chain whose upward pull is stronger at small $i$ (the ratio $(i+1)^2/i^2$ is largest for $i=1$) but tends to $1$ for large $i$: a nearly fair walk with a slight drift away from $0$, so there is a positive probability of never returning. The ``never returning to $0$'' probability is $1-h_1$, where $h_1$ is the probability of ever hitting $0$ from $1$.
+
+\textbf{Step 1: reduce to $h_1$.} From $0$ the chain moves to $1$ with probability $1$. So $\Pr(X_n\ge1\ \forall n\ge1\mid X_0=0)=\Pr_1(\text{never hit }0)=1-h_1$.
+
+\textbf{Step 2: the ratios.} Write $p_i=p_{i,i+1}$ and $q_i=p_{i,i-1}$. The condition gives $q_i/p_i=\bigl(i/(i+1)\bigr)^2$ (and indeed $q_i=i^2/(i^2+(i+1)^2)$, $p_i=(i+1)^2/(i^2+(i+1)^2)$ add up to $1$). By the birth-and-death formula of the previous questions,
+\[\gamma_j=\prod_{k=1}^{j}\frac{q_k}{p_k}=\prod_{k=1}^j\frac{k^2}{(k+1)^2}=\Bigl(\frac1{j+1}\Bigr)^2 ,\]
+because the product telescopes: $\prod_{k=1}^jk/(k+1)=1/(j+1)$.
+
+\textbf{Step 3: sum the series.} $\sum_{j\ge0}\gamma_j=\sum_{m\ge1}m^{-2}=\pi^2/6<\infty$ (the Basel sum), so the minimal solution is
+\[h_i=\frac{\sum_{j\ge i}\gamma_j}{\sum_{j\ge0}\gamma_j},\qquad 1-h_1=\frac{\gamma_0}{\sum_{j\ge0}\gamma_j}=\frac{1}{\pi^2/6}=\frac6{\pi^2}\approx0.6079 .\]
+\textbf{Check.} The linear system for $h_i$ on the truncated chain with an absorbing wall at $N$ (solved numerically as a tridiagonal system) gives $1-h_1=0.60830,\,0.60796,\,0.60793$ for $N=10^3,10^4,10^5$, converging to $6/\pi^2=0.607927$.
+
+\textbf{What to remember.} The same machinery as for the general birth-and-death chain: $h_i$ is a ratio of tail sum to total sum of $\gamma_j$, and the survival chance from $1$ is $1/\sum_j\gamma_j$ (the $j=0$ term over the total). \textbf{Common mistake:} computing $h_0$ instead of $h_1$: the chain starts at $0$, but its first step to $1$ is certain, so the relevant hitting problem starts at $1$.
+\end{qa}
+
+%%CH 20
+\begin{qa}[RP-rv\#1]{For a real random variable $X$ with cumulative distribution function (CDF) $F_X(x)=\Pr(X\le x)$ and numbers $a<b$, show that $\Pr(a<X\le b)=F_X(b)-F_X(a)$, $\Pr(X>a)=1-F_X(a)$, and $\Pr(X<b)=F_X(b^-)=\lim_{\varepsilon\downarrow0}F_X(b-\varepsilon)$, and explain why the last probability can differ from $F_X(b)$ and how this gives $\Pr(X=b)=F_X(b)-F_X(b^-)$.}\label{ch20:rp-rv-1}
+\textbf{Intuition.} The CDF $F_X(x)$ is the fraction of probability lying to the left of $x$ (including $x$): the ``cumulated mass'' of a line distribution, like the mass of a beam to the left of a cut. Differences of the cumulated mass give the mass of an interval, and the mass to the right is whatever is left over.
+
+\textbf{(a) Interval.} The events $\{X\le b\}$ and $\{X\le a\}\cup\{a<X\le b\}$ coincide (a point either is $\le a$ or lies in $(a,b]$), and $\{X\le a\}\cap\{a<X\le b\}=\varnothing$. By additivity, $F_X(b)=F_X(a)+\Pr(a<X\le b)$, hence $\Pr(a<X\le b)=F_X(b)-F_X(a)$.
+
+\textbf{(b) Tail.} $\{X\le a\}\cup\{X>a\}$ is the whole sample space with probability $1$ and the two events are disjoint, so $F_X(a)+\Pr(X>a)=1$.
+
+\textbf{(c) Strict inequality.} The events $\{X\le b-\varepsilon\}$ increase to $\{X<b\}$ as $\varepsilon\downarrow0$: any point $x<b$ is $\le b-\varepsilon$ for small enough $\varepsilon$. Probability is continuous along increasing sequences of events, so $\Pr(X<b)=\lim_{\varepsilon\downarrow0}\Pr(X\le b-\varepsilon)=\lim F_X(b-\varepsilon)=F_X(b^-)$, the limit of $F_X$ from the left at $b$.
+
+\textbf{(d) Atoms.} $\{X\le b\}=\{X<b\}\cup\{X=b\}$ (disjoint) gives $\Pr(X=b)=F_X(b)-F_X(b^-)$: the \emph{jump} of $F_X$ at $b$. If $F_X$ is continuous at $b$ then $\Pr(X=b)=0$, which is why for continuous variables $<$ and $\le$ give the same probability. A CDF is right-continuous by definition ($\le$, not $<$), so the value at a jump point is the upper value.
+
+\textbf{Worked example.} Let $X$ be the number on a fair die. $F(3)=\tfrac36$, $F(3^-)=F(2)=\tfrac26$. Then $\Pr(2<X\le5)=F(5)-F(2)=\tfrac56-\tfrac26=\tfrac12$ (outcomes $3,4,5$); $\Pr(X>4)=1-F(4)=1-\tfrac46=\tfrac13$; $\Pr(X<3)=F(3^-)=\tfrac26=\tfrac13$, different from $F(3)=\tfrac12$; $\Pr(X=3)=\tfrac36-\tfrac26=\tfrac16$. In the continuous case, e.g.\ an exponential variable with $F(x)=1-\ee^{-x}$, $\Pr(1<X\le2)=\ee^{-1}-\ee^{-2}=0.2325$ and $\Pr(X<2)=\Pr(X\le2)=0.8647$.
+
+\textbf{What to remember.} $\Pr(a<X\le b)=F(b)-F(a)$; strict versus non-strict inequalities matter exactly when there is an atom. \textbf{Common mistake:} using $F(b)-F(a)$ for $\Pr(a\le X\le b)$ with $X$ discrete: it misses the atom at $a$; the correct formula is $\Pr(a\le X\le b)=\Pr(X=a)+F(b)-F(a)$.
+\end{qa}
+
+\begin{qa}[RP-rv\#2]{A random variable $X$ takes the values $1$, $2$, $3$ with probabilities $\tfrac12$, $\tfrac14$, $\tfrac14$. Find its cumulative distribution function $F_X(x)=\Pr(X\le x)$, sketch it, say what type of random variable $X$ is, and compute $\Pr(X\le1)$, $\Pr(1<X\le2)$, $\Pr(X>1)$ and $\Pr(1\le X\le2)$.}\label{ch20:rp-rv-2}
+\textbf{Intuition.} A discrete variable puts all its mass in lumps at a few points (like point masses on a beam), so its CDF is a staircase: flat between the lumps and jumping, at each lump, by the lump's probability.
+
+\textbf{CDF.} Sum the lumps at or to the left of $x$:
+\[F_X(x)=\begin{cases}0,&x<1\\ \tfrac12,&1\le x<2\\ \tfrac34,&2\le x<3\\ 1,&x\ge3.\end{cases}\]
+The heights increase $0\to\tfrac12\to\tfrac34\to1$; jumps $\tfrac12,\tfrac14,\tfrac14$ are the probabilities. $X$ is a \emph{discrete} random variable (CDF a pure staircase; no density).
+\begin{figure}[htbp]\centering\includegraphics[width=0.75\textwidth]{ch20_rp_cdf_discrete}
+\caption{CDF of the three-point variable. Solid black: exact staircase; filled dots show the (included) value at each jump, open circles the left limit. Red dashed: empirical CDF of $2\times10^5$ simulated samples, which lies on top of the exact curve. The jump heights read off the probabilities $\tfrac12,\tfrac14,\tfrac14$.}\label{ch20:fig-rp-cdf-discrete}
+\end{figure}
+
+\textbf{Probabilities.} (i) $\Pr(X\le1)=F_X(1)=\tfrac12$. (ii) $\Pr(1<X\le2)=F_X(2)-F_X(1)=\tfrac34-\tfrac12=\tfrac14$ (the lump at $2$ only). (iii) $\Pr(X>1)=1-F_X(1)=\tfrac12$. (iv) $\Pr(1\le X\le2)=\Pr(X=1)+F_X(2)-F_X(1)=\tfrac12+\tfrac34-\tfrac12=\tfrac34$: the interval now includes the lump at $1$, which $F_X(2)-F_X(1)$ alone omits.
+
+\textbf{Check.} Counting in $2\times10^5$ simulated draws gave frequencies $0.499$, $0.251$, $0.501$ and $0.750$. Directly from the table: (iv) is $\tfrac12+\tfrac14=\tfrac34$.
+
+\textbf{What to remember.} For discrete variables the endpoints matter: $\Pr(1<X\le2)\neq\Pr(1\le X\le2)$ here ($\tfrac14$ versus $\tfrac34$). \textbf{Common mistake:} reading the value of $F_X$ at a jump from the lower step instead of the upper one (CDFs are right-continuous).
+\end{qa}
+
+\begin{qa}[RP-rv\#3]{Consider the function $F(x)=0$ for $x<0$, $F(x)=x+\tfrac12$ for $0\le x<\tfrac12$, and $F(x)=1$ for $x\ge\tfrac12$. Show that it has the properties of a cumulative distribution function. For a random variable $X$ with this CDF find $\Pr(X\le\tfrac14)$, $\Pr(0<X\le\tfrac14)$, $\Pr(X=0)$ and $\Pr(0\le X\le\tfrac14)$, and say what type of random variable $X$ is.}\label{ch20:rp-rv-3}
+\textbf{Properties of a CDF.} A function $F$ is the CDF of some random variable if (1) it is non-decreasing, (2) $F(-\infty)=0$ and $F(+\infty)=1$, (3) it is right-continuous, and these imply $0\le F\le1$. Check: $F$ is $0$, then jumps up to $\tfrac12$ at $x=0$ (since $F(0)=\tfrac12$ and $F(0^-)=0$), then rises linearly with slope $1$ to $F(\tfrac12^-)=1$ and stays at $1$: non-decreasing, limits $0$ and $1$, and $F(0)=\tfrac12=F(0^+)$, $F(\tfrac12)=1=F(\tfrac12^-)$, so right-continuous. (It is not continuous at $0$, which is allowed.)
+
+\textbf{Reading the shape.} The jump of $\tfrac12$ at $0$ is a point mass: $\Pr(X=0)=F(0)-F(0^-)=\tfrac12-0=\tfrac12$. The linear part has slope $1$ on $(0,\tfrac12)$, a uniform density $1$ carrying total mass $\tfrac12$. Total $\tfrac12+\tfrac12=1$. So $X$ is a \emph{mixed} variable: with probability $\tfrac12$ it is exactly $0$ and otherwise uniform on $(0,\tfrac12)$. Fluid analogue: the wall-normal distance of particles of which half sit exactly on the wall (stuck) and half are uniformly spread in a thin layer; a velocity signal clipped at zero has a similar atom plus continuous part.
+\begin{figure}[htbp]\centering\includegraphics[width=0.75\textwidth]{ch20_rp_cdf_mixed}
+\caption{The mixed CDF: a jump of height $\tfrac12$ at $x=0$ (filled dot at the upper value $F(0)=\tfrac12$, open circle at the lower limit $0$) followed by a linear rise to $1$ at $x=\tfrac12$. Red dashed: empirical CDF of $2\times10^5$ samples drawn as ``$0$ with probability $\tfrac12$, else uniform on $(0,\tfrac12)$''; it coincides with the exact curve.}\label{ch20:fig-rp-cdf-mixed}
+\end{figure}
+
+\textbf{Probabilities.} (i) $\Pr(X\le\tfrac14)=F(\tfrac14)=\tfrac14+\tfrac12=\tfrac34$. (ii) $\Pr(0<X\le\tfrac14)=F(\tfrac14)-F(0)=\tfrac34-\tfrac12=\tfrac14$. (iii) $\Pr(X=0)=\tfrac12$. (iv) $\Pr(0\le X\le\tfrac14)=\Pr(X=0)+F(\tfrac14)-F(0)=\tfrac12+\tfrac14=\tfrac34$ (equal to (i), since nothing lies below $0$).
+
+\textbf{Check.} A simulation of $2\times10^5$ draws gave empirical frequencies $0.750$, $0.250$, $0.500$ and $0.750$ for the four events (to three decimals).
+
+\textbf{What to remember.} Jumps of the CDF are point masses, slopes are density; a CDF with both is mixed. \textbf{Common mistake:} treating a mixed variable as having a density: $f=\mathrm dF/\mathrm dx$ misses the $\delta$-function at $0$, and integrating the density alone gives only $\tfrac12$.
+\end{qa}
+
+\begin{qa}[RP-psd\#1]{For a real wide-sense stationary random process $X(t)$ (constant mean, finite second moment, and autocorrelation depending only on the time lag) with autocorrelation function $R_X(\tau)=\E[X(t)X(t+\tau)]$, show that $R_X(\tau)=R_X(-\tau)$ and that $R_X(0)\ge|R_X(\tau)|$ for all $\tau$.}\label{ch20:rp-psd-1}
+\textbf{Intuition.} $R_X(\tau)$ measures how well the signal at time $t$ agrees with itself $\tau$ later: for a hot-wire velocity record, how long a measured velocity ``remembers'' itself. It is largest at zero delay, when the signal is compared with itself (that is the mean square $R_X(0)=\E[X^2]$), and the correlation of two values can never beat the self-correlation; and comparing $t$ with $t+\tau$ is the same as comparing $t+\tau$ with $t$, hence symmetry in $\tau$.
+
+\textbf{Symmetry.} By stationarity $R_X(\tau)=\E[X(t)X(t+\tau)]$ does not depend on $t$. Put $s=t+\tau$, i.e.\ $t=s-\tau$:
+\[R_X(\tau)=\E[X(s-\tau)X(s)]=\E[X(s)X(s-\tau)]=R_X(-\tau),\]
+where the last equality is the definition of $R_X$ at lag $-\tau$ and the product of two real numbers commutes. So $R_X$ is an even function.
+
+\textbf{Maximum at the origin.} For every real $X(t),X(t+\tau)$ the square of the sum or difference is non-negative, so its expectation is too:
+\[0\le\E\bigl[(X(t)\pm X(t+\tau))^2\bigr]=\E[X^2(t)]\pm2\E[X(t)X(t+\tau)]+\E[X^2(t+\tau)]=2R_X(0)\pm2R_X(\tau).\]
+Here $\E[X^2(t)]=\E[X^2(t+\tau)]=R_X(0)$ by stationarity. Hence $R_X(0)\ge\mp R_X(\tau)$ for both signs, i.e.\ $R_X(0)\ge|R_X(\tau)|$. (Equivalent: the Cauchy--Schwarz inequality for the pair $X(t),X(t+\tau)$.)
+
+\textbf{Worked example.} A statistically steady velocity fluctuation simulated as a first-order autoregressive (AR(1)) signal $x_k=0.9x_{k-1}+w_k$, normalised to unit variance, has $R_X(k)=0.9^{|k|}$: $R_X(0)=1$, $R_X(15)=0.206$ (the estimate from $4\times10^5$ samples gives $0.206$ at lag $15$; the sample estimator is symmetric in the lag by construction, mirroring the proof), and $|R_X(k)|\le1$ at all lags (Figure~\ref{ch20:fig-rp-acf}). A function such as $r(0)=1$, $r(\pm1)=1.2$ cannot be an autocorrelation: it violates $R(0)\ge|R(\tau)|$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{ch20_rp_acf}
+\caption{Estimated correlations of a simulated signal $x$ (unit variance, AR(1) with coefficient $0.9$) and of a second signal $y(t)=x(t-15)+0.7\,\xi(t)$ made of a delayed copy plus white noise $\xi$ of unit variance. Black solid: $R_X(\tau)$, even and maximal at $\tau=0$, where it touches the blue dash-dotted line $R_X(0)$. Red dashed: cross-correlation $R_{XY}(\tau)$, peaking near $1$ at $\tau=+15$ and staying below the cyan dotted and magenta dash-dot-dotted bounds $\sqrt{R_X(0)R_Y(0)}=1.22$ and $\tfrac12[R_X(0)+R_Y(0)]=1.25$ of the next question.}\label{ch20:fig-rp-acf}
+\end{figure}
+
+\textbf{Spectral view.} If $R_X$ has a power spectral density $S_X(f)\ge0$ then $R_X(\tau)=\int S_X(f)\ee^{2\pi\ii f\tau}\,\dd f$, so $|R_X(\tau)|\le\int S_X(f)\,\dd f=R_X(0)$: the statement is the triangle inequality for a non-negative integrand, and evenness of $R_X$ matches the real, even spectrum of a real signal.
+
+\textbf{What to remember.} Real WSS $\Rightarrow$ $R_X$ is even and peaks at lag $0$ with value $\E X^2$. \textbf{Common mistake:} applying it to the covariance of a process with non-zero mean without subtracting the mean (the bound still holds, but the interesting decay is that of the covariance).
+\end{qa}
+
+\begin{qa}[RP-psd\#2]{For two real jointly wide-sense stationary random processes $X(t)$ and $Y(t)$ (for example velocities at two probes) with cross-correlation $R_{XY}(\tau)=\E[X(t)Y(t+\tau)]$ and autocorrelations $R_X$, $R_Y$, show that $R_{XY}(-\tau)=R_{YX}(\tau)$, that $|R_{XY}(\tau)|\le\sqrt{R_X(0)R_Y(0)}$, and that $|R_{XY}(\tau)|\le\tfrac12[R_X(0)+R_Y(0)]$.}\label{ch20:rp-psd-2}
+\textbf{Intuition.} The cross-correlation says how strongly $X$ now agrees with $Y$ a time $\tau$ later, e.g.\ a structure convected past two probes: the peak lag is the convection delay. Swapping the roles of $X$ and $Y$ reverses the delay; and the agreement of two signals can never exceed what their energies allow.
+
+\textbf{(1) Exchange symmetry.} By definition $R_{XY}(-\tau)=\E[X(t)Y(t-\tau)]$. Joint stationarity lets us shift time: put $s=t-\tau$, then
+\[R_{XY}(-\tau)=\E[X(s+\tau)Y(s)]=\E[Y(s)X(s+\tau)]=R_{YX}(\tau),\]
+the cross-correlation with $Y$ first and $X$ after the delay $\tau$. Note that, unlike $R_X$, the function $R_{XY}$ is in general \emph{not} even.
+
+\textbf{(2) Cauchy--Schwarz bound.} For random variables $U,V$ with finite second moments, $(\E[UV])^2\le\E[U^2]\E[V^2]$ (it follows from $\E[(U-cV)^2]\ge0$ for all real $c$: a quadratic in $c$ that never goes negative has non-positive discriminant). Taking $U=X(t)$, $V=Y(t+\tau)$ and using stationarity,
+\[R_{XY}(\tau)^2\le\E[X^2(t)]\,\E[Y^2(t+\tau)]=R_X(0)R_Y(0),\]
+so $|R_{XY}(\tau)|\le\sqrt{R_X(0)R_Y(0)}$.
+
+\textbf{(3) Arithmetic-mean bound.} Expand $0\le\E[(X(t)\mp Y(t+\tau))^2]=R_X(0)\mp2R_{XY}(\tau)+R_Y(0)$. The two signs give $\pm R_{XY}(\tau)\le\tfrac12[R_X(0)+R_Y(0)]$, i.e.\ $|R_{XY}(\tau)|\le\tfrac12[R_X(0)+R_Y(0)]$. This is weaker than (2) because the geometric mean never exceeds the arithmetic mean, $\sqrt{ab}\le\tfrac12(a+b)$, with equality for $R_X(0)=R_Y(0)$.
+
+\textbf{Worked example (two probes).} Let $x$ be the unit-variance AR(1) signal of the previous question and $y(t)=x(t-15)+0.7\,\xi(t)$ with independent unit white noise $\xi$ (a delayed copy plus measurement noise). Then $R_X(0)=1$, $R_Y(0)=1+0.49=1.49$ (estimate from $4\times10^5$ samples: $1.4946$), $R_{XY}(\tau)=R_X(\tau-15)$ peaks at $\tau=15$ (estimated peak lag $15$, peak value $1.002$ against the exact value $1$). Bounds: $\sqrt{1\cdot1.49}=1.221$ and $\tfrac12(1+1.49)=1.245$. The cross-correlation at its peak ($1.00$) lies below both, as in Figure~\ref{ch20:fig-rp-acf}. The normalised value $R_{XY}/\sqrt{R_XR_Y}=0.82$ is the maximum correlation coefficient: noise lowers it from $1$.
+
+\textbf{What to remember.} $R_{XY}(\tau)=R_{YX}(-\tau)$, and $|R_{XY}|\le\sqrt{R_X(0)R_Y(0)}\le\tfrac12[R_X(0)+R_Y(0)]$. \textbf{Common mistake:} assuming $R_{XY}$ is even; it is even only when $X$ and $Y$ are symmetric partners.
+\end{qa}

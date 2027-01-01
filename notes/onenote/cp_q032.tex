@@ -1,0 +1,68 @@
+%%CH 20
+\begin{qa}[notebook Q566]{One of Shannon's requirements for a measure of uncertainty $H(p_1,\dots,p_n)$ of a discrete random variable with probabilities $p_1,\dots,p_n$ is that $H$ should be a continuous function of the probabilities. Why is this requirement natural, and does the entropy $H=-\sum_ip_i\log p_i$ satisfy it, including when some $p_i=0$?}\label{ch20:cp-q566}
+\textbf{Why the requirement.} Probabilities are never known exactly: in a wind-tunnel record they are estimated from a finite number $N$ of samples, with an error of order $1/\sqrt N$. If $H$ jumped when a probability changed by $10^{-6}$, then two experimenters with practically the same data would report completely different uncertainties, and the number would be useless. Continuity says: nearby probability vectors give nearby uncertainties, $\|p-p'\|\to0\Rightarrow|H(p)-H(p')|\to0$. Geometrically $H$ is a surface over the set of probability vectors (the simplex, see the next questions) with no cliffs. Continuity is one of the axioms that, together with the grouping rule (or additivity for independent experiments) and monotonic growth for equally likely outcomes, force $H=-c\sum_ip_i\log p_i$.
+
+\textbf{Check for entropy.} Take two outcomes with probabilities $p,1-p$: $H(p)=-p\log p-(1-p)\log(1-p)$. For $0<p<1$ it is a composition of continuous functions. At the end points we need $p\log p\to0$ as $p\to0^+$. Write $p\log p=\log p/(1/p)$; by l'H\^opital's rule the limit equals $\lim(1/p)/(-1/p^2)=\lim(-p)=0$. Hence, with the convention $0\log0=0$, the function $x\mapsto-x\log x$ is continuous on $[0,1]$, and $H=\sum_i(-p_i\log p_i)$ is a finite sum of continuous functions, so it is continuous on the whole closed simplex, including its boundary (outcomes of probability zero). For instance $H(0.5)=1$ bit and $H(0.500001)=1-O(10^{-12})$ bit, a negligible change.
+
+\textbf{Remember.} Continuity holds at the boundary only because of $0\log0=0$; the \emph{slope} of $-p\log p$ is infinite at $p=0$, so very rare outcomes change $H$ quickly in relative terms even though $H$ is still continuous.
+\end{qa}
+
+\begin{qa}[notebook Q567]{The set of all probability vectors $(p_1,\dots,p_N)$ with $p_i\ge0$, $\sum_ip_i=1$ is called the probability simplex. What is the corresponding object for a continuous random variable with a density, and what does it look like?}\label{ch20:cp-q567}
+\textbf{Discrete case.} For $N$ outcomes the allowed distributions form the set $\Delta_{N-1}=\{p\in\R^N:p_i\ge0,\ \sum_ip_i=1\}$. For $N=2$ it is the segment from $(1,0)$ to $(0,1)$; for $N=3$ it is the triangle with corners $(1,0,0),(0,1,0),(0,0,1)$ (a flat two-dimensional triangle inside $\R^3$); in general it has dimension $N-1$. Its corners are the deterministic distributions and its centre is the uniform one.
+
+\textbf{Continuous case.} A distribution on a domain $\Omega\subseteq\R^d$ is a density $f(x)\ge0$ with $\int_\Omega f\,\dd x=1$. The set $\mathcal P=\{f:\ f\ge0,\ \int f=1\}$ is the continuous analogue: every point of it is an \emph{entire function}, so it is infinite-dimensional (a subset of $L^1(\Omega)$). One cannot draw it, but it shares the key property of the simplex, convexity. If $f_1,f_2\in\mathcal P$ and $0\le\lambda\le1$, the mixture $f_\lambda=\lambda f_1+(1-\lambda)f_2$ satisfies $f_\lambda\ge0$ and $\int f_\lambda=\lambda+(1-\lambda)=1$, so $f_\lambda\in\mathcal P$: the straight segment between two densities, for example a Gaussian and a uniform one, stays inside the set. This is exactly the property used to show that entropy is concave and relative entropy convex in the distribution.
+
+\textbf{Link between the two.} Cut $\Omega$ into $N$ bins of width $\Delta x$ and set $p_i=\int_{\text{bin }i}f\,\dd x\approx f(x_i)\Delta x$. Each density becomes a point of $\Delta_{N-1}$; as $N\to\infty$ the dimension grows without bound and $\Delta_{N-1}$ approaches $\mathcal P$. The corners (point masses) are not densities: they are limits such as ever narrower Gaussians. The distance between points can be measured by the Fisher information metric, which is the starting point of information geometry.
+\end{qa}
+
+\begin{qa}[notebook Q568]{Prove that the only continuous function $f:(0,\infty)\to\R$ satisfying $f(ab)=f(a)+f(b)$ for all $a,b>0$ is $f(x)=c\log x$ for a constant $c$.}\label{ch20:cp-q568}
+\textbf{Step 1: turn products into sums.} Put $g(s)=f(\ee^{s})$ for $s\in\R$. Since $s\mapsto\ee^s$ maps $\R$ continuously onto $(0,\infty)$, $g$ is continuous, and
+\[ g(s+t)=f(\ee^s\ee^t)=f(\ee^s)+f(\ee^t)=g(s)+g(t). \]
+So $g$ is additive (Cauchy's equation).
+
+\textbf{Step 2: additive and continuous means linear.} Let $c=g(1)$.
+(i) $s=t=0$ gives $g(0)=2g(0)$, so $g(0)=0$. Induction gives $g(n)=ng(1)$ for $n\in\mathbb N$.
+(ii) $t=-s$ gives $0=g(s)+g(-s)$, so $g$ is odd and $g(n)=nc$ for all integers $n$.
+(iii) For $n\in\mathbb N$, $c=g(1)=g(\tfrac1n+\dots+\tfrac1n)=n\,g(\tfrac1n)$, so $g(\tfrac1n)=c/n$, and then $g(m/n)=mc/n$: $g(q)=cq$ for every rational $q$.
+(iv) Any real $x$ is the limit of rationals $q_k\to x$. By continuity $g(x)=\lim g(q_k)=\lim cq_k=cx$.
+
+\textbf{Step 3: return to $f$.} For $x>0$ write $x=\ee^{s}$ with $s=\ln x$: $f(x)=g(\ln x)=c\ln x$. Any other base only changes the constant, $c\ln x=c'\log_bx$ with $c'=c\ln b$. Conversely $c\log(ab)=c\log a+c\log b$, so these functions are indeed solutions. $\blacksquare$
+
+\textbf{Remark.} Continuity at a single point, or monotonicity, or boundedness on an interval is enough. Without any regularity there are wild solutions (built from a Hamel basis of $\R$ over $\mathbb Q$) which are discontinuous everywhere. This is why Shannon's axiom of continuity matters: it removes them and leaves only the logarithm.
+\end{qa}
+
+\begin{qa}[notebook Q569]{What is meant by saying that a function $f:(0,\infty)\to\R$ satisfies ``the Cauchy functional equation on the multiplicative group'', $f(ab)=f(a)+f(b)$, and why does this make it a logarithm?}\label{ch20:cp-q569}
+\textbf{Two ingredients.} (1) The \emph{additive Cauchy equation} is $g(x+y)=g(x)+g(y)$ for real $x,y$: the function turns a sum of inputs into a sum of outputs. If $g$ is continuous its only solutions are $g(x)=cx$. (2) A \emph{group} is a set with an operation that is closed, has an identity and has inverses. The positive reals $(0,\infty)$ with multiplication form a group: $a,b>0\Rightarrow ab>0$, the identity is $1$, and the inverse of $a$ is $1/a>0$. (Zero is excluded because it has no inverse; the whole of $\R$ is not a multiplicative group.)
+
+\textbf{Combination.} The equation $f(ab)=f(a)+f(b)$ asks for a function that carries the group operation of the input (multiplication) to the group operation of the output (addition). Such a map is called a homomorphism from $((0,\infty),\times)$ to $(\R,+)$. In words: \emph{products become sums}.
+
+\textbf{Why a logarithm.} This is exactly the defining property $\log(ab)=\log a+\log b$ (and consequently $f(1)=0$, $f(1/a)=-f(a)$, $f(a^n)=nf(a)$). The link with the additive equation is the change of variable $a=\ee^s,b=\ee^t$: writing $g(s)=f(\ee^s)$ gives $g(s+t)=g(s)+g(t)$, so $g(s)=cs$ and $f(x)=c\ln x$.
+
+\textbf{Why it matters for entropy.} For independent events the joint probability is the product $p(x)p(y)$. If the information content of an event is to be additive, it must be a function $f$ of the probability with $f(p_1p_2)=f(p_1)+f(p_2)$, and the probabilities live in the multiplicative world $(0,1]$. Hence $f=c\log$, and the choice $c=-1$ makes rare events carry large positive information.
+\end{qa}
+
+\begin{qa}[notebook Q570]{Suppose we ask for a function $f$ defined on the whole real line $\R$ (zero and negative numbers included) with $f(ab)=f(a)+f(b)$ for all real $a,b$. Show that no nontrivial function exists, and explain what happens if only the nonzero reals are allowed.}\label{ch20:cp-q570}
+\textbf{Whole line.} Take $a=0$ and any real $b$. Since $0\cdot b=0$,
+\[ f(0)=f(0\cdot b)=f(0)+f(b), \]
+and subtracting the (finite) number $f(0)$ gives $f(b)=0$ for every real $b$. So the only solution is $f\equiv0$; no logarithm-like function exists on $\R$. The reason is that $\R$ is not a group under multiplication: zero is an absorbing element (it has no inverse), and it forces everything to collapse. In addition, $\log x\to-\infty$ as $x\to0^+$, so a logarithm cannot even take a finite value at zero.
+
+\textbf{Nonzero reals.} On $\R\setminus\{0\}$ (a multiplicative group) take a continuous solution. First $f(1)=f(1)+f(1)$ gives $f(1)=0$, and $0=f(1)=f((-1)(-1))=2f(-1)$ gives $f(-1)=0$. Then $f(-x)=f(-1)+f(x)=f(x)$, so $f$ is even and is fixed by its values on $(0,\infty)$, where the previous result gives $f(x)=c\ln x$. Hence
+\[ f(x)=c\ln|x|,\qquad x\ne0, \]
+and indeed $c\ln|ab|=c\ln|a|+c\ln|b|$. The sign carries no information because it only takes the values $\pm1$ and $f(-1)$ must vanish.
+
+\textbf{Conclusion.} A nontrivial continuous solution needs to exclude $0$; the natural domain is the positive reals $(0,\infty)$, and this is why probabilities $p>0$ (with the convention $0\log0=0$ added by hand) are the right arguments for self-information.
+\end{qa}
+
+\begin{qa}[notebook Q573]{How can one decide whether a function $f$ is convex or concave? Give the definition, the second-derivative test for a function of one variable, the Hessian test for a function of several variables, and the tangent-line characterisation, with examples such as $x^2$, $\log x$ and $-x\log x$.}\label{ch20:cp-q573}
+\textbf{Definition (chord test).} $f$ is convex on an interval if, for all $x_1,x_2$ in it and $0\le\lambda\le1$,
+\[ f(\lambda x_1+(1-\lambda)x_2)\le\lambda f(x_1)+(1-\lambda)f(x_2), \]
+i.e.\ the graph lies below every chord (a bowl). It is concave if the inequality is reversed (the graph lies above every chord, a dome); $f$ is concave exactly when $-f$ is convex.
+
+\textbf{Smooth functions of one variable.} If $f''\ge0$ everywhere, $f$ is convex (and $f''>0$ gives strict convexity); if $f''\le0$ it is concave; $f''\equiv0$ means affine. Reason: $f''\ge0$ means the slope $f'$ is non-decreasing, so the graph bends upward.
+
+\textbf{Several variables.} $f:\R^n\to\R$ with Hessian $H_{ij}=\partial^2f/\partial x_i\partial x_j$ is convex if $H$ is positive semidefinite at every point ($v^{\mathsf T}Hv\ge0$ for all $v$, equivalently all eigenvalues $\ge0$), concave if $H$ is negative semidefinite. Equivalently, restrict $f$ to every straight line and apply the one-variable test.
+
+\textbf{Tangent-line test.} A differentiable $f$ is convex iff $f(y)\ge f(x)+f'(x)(y-x)$ for all $x,y$: the tangent lies below the graph. For concave $f$ the tangent lies above.
+
+\textbf{Examples.} $f=x^2$: $f''=2>0$, convex. $f=\log x$ ($x>0$): $f''=-1/x^2<0$, concave, so $-\log x$ is convex. $f=-x\log x$ ($x>0$): $f'=-\log x-1$, $f''=-1/x<0$, concave; hence the entropy $\sum_i-p_i\log p_i$, a sum of concave terms, is concave in $p$. Note that for a function such as $|x|$ with a corner the second derivative does not exist and the chord test must be used.
+\end{qa}

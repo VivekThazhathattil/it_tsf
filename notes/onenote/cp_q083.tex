@@ -1,0 +1,119 @@
+%%CH 26
+\begin{qa}[notebook Q1686]{In creeping flow past a body ($\Re=\rho UL/\mu\ll1$, $U$ and $L$ the speed and size, $\rho$ and $\mu$ the density and viscosity) the pressure scale is not $\rho U^2$. What is it, how do the pressure force and the viscous force on the body compare (give the split for a sphere), why is there no inertial form drag, and how is the drag related to the viscous dissipation?}\label{ch26:cp-q1686}
+\textbf{Pressure scale.} With inertia negligible the momentum balance is $\nabla p=\mu\nabla^2\bm u$, so $p$ must be of the order of the viscous stress, $p\sim\mu U/L$, not $\rho U^2$. The ratio of the inertial pressure $\rho U^2$ to $\mu U/L$ is $\Re$, so the inertial (Bernoulli-type) part of the pressure, which gives wakes, separation and the large fore--aft pressure difference of high-$\Re$ flow, is a correction of relative size $\Re$. The pressure is as large as the viscous stress itself and is not negligible.
+
+\textbf{Sphere of radius $a$.} The Stokes solution has $p-p_\infty=-\tfrac32\mu Ua\cos\theta/r^2$ ($\theta$ from the flow direction) and, on $r=a$, shear stress $\tau_{r\theta}=-\tfrac{3\mu U}{2a}\sin\theta$. Integrating the streamwise component over the surface:
+\begin{equation}F_p=\int\tfrac{3\mu U}{2a}\cos^2\theta\,a^2\,\mathrm d\Omega=2\pi\mu aU,\qquad F_v=\int\tfrac{3\mu U}{2a}\sin^2\theta\,a^2\,\mathrm d\Omega=4\pi\mu aU,\end{equation}
+total $6\pi\mu aU$: one third pressure, two thirds friction. Both are viscous in origin. The pressure is not an inertial effect: it is the reaction that balances the viscous stress. So ``drag is entirely viscous'' means ``no inertial momentum deficit'', not ``no pressure force''. Because the pressure field is antisymmetric in $\cos\theta$, it is high on the upstream and low on the downstream side, but this comes from viscous forcing and the flow remains fore--aft symmetric.
+
+\textbf{Dissipation.} Power balance for the Stokes flow gives $FU=\int_V2\mu e_{ij}e_{ij}\,\mathrm dV$ ($e_{ij}$ rate of strain): all the work done by the moving body is dissipated at once, none is stored as kinetic energy of a wake. Integrating the Stokes field numerically gives $18.850=6\pi$ for $a=U=\mu=1$, in agreement.
+
+\textbf{What to remember.} Creeping flow: $p\sim\mu U/L$; the drag is linear in $U$, one third pressure and two thirds friction for a sphere, and equals the viscous dissipation rate divided by $U$.
+\end{qa}
+
+\begin{qa}[notebook Q1691]{Because the Stokes equations $-\nabla p+\mu\nabla^2\bm u+\bm f=0$, $\nabla\cdot\bm u=0$ are linear, flows can be built from singular solutions. Write down the Stokeslet (point force), the source doublet (potential dipole) and the stresslet (force dipole), say how each decays with distance $r$, and explain how they are used in microhydrodynamics, for instance to obtain the drag on a sphere and the far field of a swimmer.}\label{ch26:cp-q1691}
+\textbf{Stokeslet.} The Green's function for a point force $\bm F\delta(\bm x)$ acting on the fluid is
+\begin{equation}u_i=\frac{1}{8\pi\mu}\Big(\frac{\delta_{ij}}{r}+\frac{x_ix_j}{r^3}\Big)F_j,\qquad p=\frac{\bm F\cdot\bm x}{4\pi r^3},\end{equation}
+decaying as $1/r$ (slowly: hydrodynamic interactions are long ranged).
+
+\textbf{Source doublet.} Differentiating the point source $\bm u=Q\bm x/(4\pi r^3)$ with respect to its position gives the potential dipole $u_i=\frac{1}{4\pi}\big(3x_ix_j/r^5-\delta_{ij}/r^3\big)D_j$, with $p=0$; it satisfies the Stokes equations trivially (it is harmonic and irrotational) and decays as $1/r^3$. It is the finite-size correction that lets a solution satisfy no slip on a particle.
+
+\textbf{Stresslet.} A pair of equal and opposite forces $\pm\bm F$ at $\pm\bm d/2$, pushing apart, has the dipole $S_{jk}=\tfrac12(d_jF_k+d_kF_j)$ (traceless part). Expanding the two Stokeslets gives
+\begin{equation}u_i=\frac{3}{8\pi\mu}\frac{x_ix_jx_kS_{jk}}{r^5},\end{equation}
+decaying as $1/r^2$. The antisymmetric part of the dipole is a rotlet (torque).
+
+\textbf{Use.} By superposition a body is replaced by singularities inside it. The sphere is exactly a Stokeslet plus a doublet: $\bm u=\bm U-\tfrac{3a}{4}\big(\bm U/r+(\bm U\cdot\bm x)\bm x/r^3\big)-\tfrac{a^3}{4}\big(\bm U/r^3-3(\bm U\cdot\bm x)\bm x/r^5\big)$, which vanishes at $r=a$ (checked symbolically, and it satisfies the Stokes equations). Comparing the $1/r$ term with the Stokeslet shows that its strength is $-6\pi\mu a\bm U$: the drag is the strength of the Stokeslet. A swimmer exerts no net force, so its far field starts at the stresslet, $1/r^2$ (pushers have $S>0$, pullers $S<0$). Distributions of singularities on a surface are the basis of boundary-integral and Stokesian-dynamics methods.
+\end{qa}
+
+\begin{qa}[notebook Q1692]{Creeping-flow (Stokes) theory is valid for $\Re=\rho UL/\mu\ll1$. Discuss what it gives, and where it is limited, in microfluidics, sedimentation, biological swimming, suspensions and porous media, and explain why inertia and nonlinearity still enter even when $\Re$ is small.}\label{ch26:cp-q1692}
+\textbf{Applications.}
+\begin{itemize}
+\item \emph{Microfluidics}: channels of $10$--$100\ \mu$m and speeds of $\sim$mm/s give $\Re\sim10^{-2}$--$10^{-1}$; flow is laminar, linear and reversible, and streams mix only by molecular diffusion.
+\item \emph{Sedimentation}: balancing Stokes drag with buoyant weight, $6\pi\mu aU=\tfrac43\pi a^3(\rho_p-\rho_f)g$, gives $U=2a^2(\rho_p-\rho_f)g/(9\mu)$. A silt grain of radius $10\ \mu$m ($\rho_p=2650$ kg/m$^3$) in water settles at $0.36$ mm/s, with $\Re=2aU/\nu=7\times10^{-3}$.
+\item \emph{Swimming}: micro-organisms have $\Re\sim10^{-5}$--$10^{-3}$; reversibility forbids reciprocal strokes (scallop theorem), so they use flagella or cilia with non-reciprocal motion that exploit anisotropic drag.
+\item \emph{Suspensions}: disturbances decay as $1/r$, so every particle feels all the others, giving the viscosity increase and collective motion; the Stokes equations are linear, so many-body mobilities are found by summing singular solutions.
+\item \emph{Porous media}: averaging creeping flow over the pores gives Darcy's law $\bm u=-(k/\mu)\nabla p$, with permeability $k$ set by pore geometry.
+\end{itemize}
+
+\textbf{Limits.} Stokes flow is a limit of the Navier--Stokes equations, not an exact flow. (i) The neglected inertia is small near the body, but at distance $r$ the local Reynolds number is $\sim\Re\,r/L$ and becomes $O(1)$ at the Oseen length $r\sim L/\Re$ (for the silt grain $\nu/U=2.8$ mm, $278$ radii): the far field is wrong, and for a cylinder the Stokes solution does not exist (Stokes paradox). (ii) Unsteady forcing at frequency $\omega$ needs $\omega L^2/\nu\ll1$ to be quasi-steady. (iii) Finite deformation, confinement and viscoelasticity make the problem nonlinear even when inertia is negligible. (iv) At $\Re\sim1$ the sphere drag is already $13\%$ above Stokes.
+\end{qa}
+
+\begin{qa}[notebook Q1693]{What is an unsteady parallel (unidirectional) flow, and why is it important? Starting from the incompressible Navier--Stokes equations for a viscous fluid (density $\rho$, kinematic viscosity $\nu$) above an infinite flat plate at $y=0$, show that for $\bm u=(u(y,t),0,0)$ the equations reduce to a linear diffusion equation, and state the form it takes with and without a pressure gradient.}\label{ch26:cp-q1693}
+\textbf{Definition.} The velocity has one fixed direction ($x$) and varies only normal to it and in time: $\bm u=(u(y,t),0,0)$, $v=w=0$. Because the plate is infinite, nothing depends on $x$ or $z$.
+
+\textbf{Reduction.} Continuity $\partial_xu+\partial_yv+\partial_zw=0$ holds identically since $u$ does not depend on $x$. The convective term vanishes: $\bm u\cdot\nabla\bm u=u\,\partial_xu+v\,\partial_yu+w\,\partial_zu=0$. The $y$- and $z$-momentum equations give $\partial_yp=\partial_zp=0$, so $p=p(x,t)$. The $x$-momentum equation is
+\begin{equation}\rho\frac{\partial u}{\partial t}=-\frac{\partial p}{\partial x}+\mu\frac{\partial^2u}{\partial y^2}\quad\Longleftrightarrow\quad\frac{\partial u}{\partial t}=-\frac1\rho\frac{\partial p}{\partial x}+\nu\frac{\partial^2u}{\partial y^2}.\end{equation}
+The left side depends on $(y,t)$ and the viscous term too, so $\partial_xp$ can depend only on $t$: $-\rho^{-1}\partial_xp=G(t)$ is a prescribed uniform forcing. Without a pressure gradient ($G=0$, wall-driven flows) one obtains the pure diffusion equation $u_t=\nu u_{yy}$, i.e. the heat equation with $\nu$ in place of the thermal diffusivity.
+
+\textbf{Importance.} The nonlinear term disappears exactly, so these are exact solutions of the full Navier--Stokes equations, at any Reynolds number, valid as long as the flow stays parallel. They isolate viscous diffusion of momentum (and of vorticity) with no convection, and give the canonical results: Stokes' first problem (impulsive plate), Stokes' second problem (oscillating plate), flow driven by an oscillating pressure gradient, start-up of Poiseuille flow. They are also the basis for the thickness estimate $\delta\sim\sqrt{\nu t}$ of growing viscous layers and for the quasi-parallel boundary-layer approximation.
+\end{qa}
+
+\begin{qa}[notebook Q1700]{Show that for unsteady parallel flow $\bm u=(u(y,t),0,0)$ the vorticity equation reduces to the one-dimensional diffusion equation $\partial_t\omega_z=\nu\,\partial_y^2\omega_z$, state the analogy with heat conduction, and compute the vorticity of Stokes' first problem (plate suddenly moved with speed $U_0$) and of Stokes' second problem (plate moving as $U\cos\omega t$). Explain why vorticity spreads without limit in the first and stays confined near the wall in the second.}\label{ch26:cp-q1700}
+\textbf{Reduction.} For constant $\nu$ the vorticity $\bm\omega=\nabla\times\bm u$ obeys $\partial_t\bm\omega+(\bm u\cdot\nabla)\bm\omega=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$. For $\bm u=(u(y,t),0,0)$ the only component is $\omega_z=-\partial_yu$ and it depends on $(y,t)$. Convection vanishes, $u\,\partial_x\omega_z+v\,\partial_y\omega_z=0$ since $v=0$ and $\partial_x=0$; stretching vanishes, $\omega_z\partial_zu=0$. Hence
+\begin{equation}\frac{\partial\omega_z}{\partial t}=\nu\frac{\partial^2\omega_z}{\partial y^2}.\end{equation}
+This is the heat equation $T_t=\alpha T_{yy}$ with $T\leftrightarrow\omega_z$, $\alpha\leftrightarrow\nu$: the wall is a source of vorticity, like a heated wall, and viscosity diffuses it into the fluid. (Differentiating $u_t=\nu u_{yy}$ with respect to $y$ gives the same result.)
+
+\textbf{First problem.} From $u=U_0\,\mathrm{erfc}\big(y/2\sqrt{\nu t}\big)$:
+\begin{equation}\omega_z=\frac{U_0}{\sqrt{\pi\nu t}}\,\mathrm{e}^{-y^2/4\nu t},\end{equation}
+a Gaussian of width $\sqrt{\nu t}$ whose integral $\int_0^\infty\omega_z\,\mathrm dy=U_0$ is conserved: the vortex sheet of strength $U_0$ created at $t=0$ spreads and weakens (peak $\propto t^{-1/2}$), with no limit.
+
+\textbf{Second problem.} From $u=U\mathrm{e}^{-y/\delta_s}\cos(\omega t-y/\delta_s)$, $\delta_s=\sqrt{2\nu/\omega}$:
+\begin{equation}\omega_z=\frac{\sqrt2\,U}{\delta_s}\mathrm{e}^{-y/\delta_s}\cos\Big(\omega t-\frac y{\delta_s}+\frac\pi4\Big).\end{equation}
+Both satisfy the diffusion equation (checked symbolically). Here the wall forcing changes sign every half period, so the vorticity put into the fluid has alternating sign and diffuses only for a time $\sim1/\omega$, that is over $\sqrt{\nu/\omega}$: the amplitude decays as $\mathrm{e}^{-y/\delta_s}$ and the sign alternates with $y$ (a damped diffusion wave). In the first problem the forcing is one-signed and there is no intrinsic time scale, so the only length is $\sqrt{\nu t}$, which grows without bound.
+\end{qa}
+
+\begin{qa}[notebook Q1702]{Compare Stokes' first problem (plate suddenly moved with speed $U_0$ in a fluid at rest) and Stokes' second problem (plate oscillating as $U\cos\omega t$) in terms of governing equation, solution, viscous layer thickness, vorticity, long-time behaviour and typical applications.}\label{ch26:cp-q1702}
+\textbf{Common ground.} Both are unsteady parallel flows $\bm u=(u(y,t),0,0)$ above an infinite plate with no pressure gradient. The Navier--Stokes equations reduce exactly to $u_t=\nu u_{yy}$ with $u\to0$ as $y\to\infty$. Only the wall condition differs, and the dynamics is pure viscous diffusion of momentum and vorticity.
+
+\begin{center}\begin{tabular}{lll}
+ & First problem & Second problem\\\hline
+wall condition & $u(0,t)=U_0$, $u(y,0)=0$ & $u(0,t)=U\cos\omega t$\\
+method & similarity variable $\eta=y/2\sqrt{\nu t}$ & complex amplitude $u=\mathrm{Re}\,\hat u\,\mathrm{e}^{\mathrm i\omega t}$\\
+solution & $U_0\,\mathrm{erfc}\,\eta$ & $U\mathrm{e}^{-y/\delta_s}\cos(\omega t-y/\delta_s)$\\
+length scale & $\delta\sim\sqrt{\nu t}$ (grows) & $\delta_s=\sqrt{2\nu/\omega}$ (fixed)\\
+wall shear stress & $-\mu U_0/\sqrt{\pi\nu t}$ & amplitude $\sqrt2\mu U/\delta_s$, phase lead $\pi/4$\\
+vorticity & Gaussian, peak $\propto t^{-1/2}$ & damped wave, $\propto\mathrm{e}^{-y/\delta_s}$\\
+long time & no steady state: $u\to U_0$ at every fixed $y$ & periodic state, transient decays
+\end{tabular}\end{center}
+\textbf{Interpretation.} The first problem has no time scale of its own: the layer thickens indefinitely, the wall stress decays like $t^{-1/2}$ and in the end the whole fluid moves with the plate. The second has the forcing time $1/\omega$, which fixes a finite penetration depth $\delta_s$, a phase lag $y/\delta_s$ growing linearly with $y$, and a shear wave of wavelength $2\pi\delta_s$ travelling with speed $\omega\delta_s$ that is damped by a factor $\mathrm{e}^{-2\pi}=0.002$ per wavelength. Numerically $\delta_s=0.56$ mm in water at $1$ Hz and $0.056$ mm at $100$ Hz, while the first-problem 1\% thickness is $3.64\sqrt{\nu t}=3.6$ mm in water after $1$ s.
+
+\textbf{Applications.} First problem: start-up flows, impulsively moved surfaces, early development of boundary layers (with $t=x/U$ it gives the Blasius scaling), diffusion of a vortex sheet. Second problem: oscillatory boundary layers (tides, blood flow in arteries, acoustic boundary layers, MEMS resonators, oscillating-wall drag reduction in turbulence).
+\end{qa}
+
+\begin{qa}[notebook Q1703]{Solve Stokes' first problem $u_t=\nu u_{yy}$ ($y>0$, $t>0$) with $u(y,0)=0$, $u(0,t)=U_0$ and $u\to0$ as $y\to\infty$ by the Laplace transform in time, and compare with the similarity solution.}\label{ch26:cp-q1703}
+\textbf{Transform.} Let $\bar u(y,s)=\int_0^\infty u\,\mathrm{e}^{-st}\,\mathrm dt$. Since $u(y,0)=0$, the equation becomes the ordinary differential equation
+\begin{equation}s\bar u=\nu\,\bar u_{yy}\quad\Rightarrow\quad\bar u=A(s)\mathrm{e}^{-y\sqrt{s/\nu}}+B(s)\mathrm{e}^{+y\sqrt{s/\nu}} .\end{equation}
+Boundedness for $y\to\infty$ requires $B=0$. The wall condition $\bar u(0,s)=\mathcal L\{U_0\}=U_0/s$ gives $A=U_0/s$, so
+\begin{equation}\bar u(y,s)=\frac{U_0}{s}\,\mathrm{e}^{-(y/\sqrt\nu)\sqrt s}.\end{equation}
+\textbf{Inversion.} The standard pair is $\mathcal L^{-1}\{\mathrm{e}^{-a\sqrt s}/s\}=\mathrm{erfc}\big(a/2\sqrt t\big)$ for $a>0$ (verified numerically by Talbot inversion at $a=0.8$, $t=0.5$: $0.42371$ both ways). With $a=y/\sqrt\nu$:
+\begin{equation}u(y,t)=U_0\,\mathrm{erfc}\Big(\frac{y}{2\sqrt{\nu t}}\Big).\end{equation}
+\textbf{Comparison.} The similarity method uses $u=U_0f(\eta)$, $\eta=y/2\sqrt{\nu t}$, which turns the partial differential equation into $f''+2\eta f'=0$ with $f(0)=1$, $f(\infty)=0$, solved by $f=\mathrm{erfc}\,\eta$. The result is identical. The two routes show different aspects of the same structure: similarity exposes the scaling $y\sim\sqrt{\nu t}$ directly, working with a single variable and needing no integral transforms; in the Laplace route the factor $\mathrm{e}^{-y\sqrt{s/\nu}}$ says that a frequency $s$ penetrates only $\sqrt{\nu/s}$, and the complementary error function is the inverse transform that superposes all those penetration depths. The Laplace method generalizes to time-dependent wall speeds $U_0(t)$ (by convolution) and to finite gaps, where similarity does not apply.
+\end{qa}
+
+\begin{qa}[notebook Q1704]{A fluid above a fixed infinite plate $y=0$ is driven by an oscillating pressure gradient $-\rho^{-1}\partial_xp=G\cos\omega t$ ($\rho$ density, $\nu$ kinematic viscosity, $G$ amplitude of the acceleration). Solve for the periodic velocity $u(y,t)$ (sometimes called Stokes' third problem), find the wall shear stress, and relate the solution to Stokes' first and second problems.}\label{ch26:cp-q1704}
+\textbf{Equation.} For $\bm u=(u(y,t),0,0)$: $u_t=G\cos\omega t+\nu u_{yy}$, with $u(0,t)=0$ and $u$ bounded as $y\to\infty$. Far from the wall viscosity is negligible, $\mathrm du_\infty/\mathrm dt=G\cos\omega t$, so $u_\infty=(G/\omega)\sin\omega t$.
+
+\textbf{Solution.} Write $G\cos\omega t=\mathrm{Re}\{G\mathrm{e}^{\mathrm i\omega t}\}$ and $u=\mathrm{Re}\{\hat u(y)\mathrm{e}^{\mathrm i\omega t}\}$. Then $\nu\hat u''-\mathrm i\omega\hat u=-G$. A particular solution is $G/(\mathrm i\omega)$; the homogeneous solution is $A\mathrm{e}^{-ky}$ with $k=(1+\mathrm i)/\delta_s$, $\delta_s=\sqrt{2\nu/\omega}$ (the growing root is rejected). No slip, $\hat u(0)=0$, gives $A=-G/\mathrm i\omega$:
+\begin{equation}\hat u=\frac{G}{\mathrm i\omega}\big(1-\mathrm{e}^{-ky}\big)\ \Rightarrow\ u(y,t)=\frac G\omega\Big[\sin\omega t-\mathrm{e}^{-y/\delta_s}\sin\Big(\omega t-\frac y{\delta_s}\Big)\Big].\end{equation}
+I checked symbolically that this satisfies the equation and $u(0,t)=0$.
+
+\textbf{Interpretation.} The first term is the inviscid response of the bulk, driven in phase quadrature ($\pi/2$ lag) with the pressure gradient. The second is exactly the Stokes-layer solution of the second problem, driven by a wall speed $-(G/\omega)\sin\omega t$ relative to the bulk, which cancels the inviscid slip velocity at the wall. The layer has thickness $\delta_s$ and exhibits the same attenuation $\mathrm{e}^{-y/\delta_s}$ and phase lag $y/\delta_s$. A uniform steady $G$ ($\omega\to0$) would instead start up as in the first problem and approach Poiseuille/Couette flow.
+
+\textbf{Wall shear.} $\tau_w=\mu\,\partial_yu|_0=\mu\,\mathrm{Re}\{G k/(\mathrm i\omega)\,\mathrm{e}^{\mathrm i\omega t}\}$, which gives
+\begin{equation}\frac{\tau_w}{\rho}=\frac{G\delta_s}{\sqrt2}\cos\Big(\omega t-\frac\pi4\Big),\end{equation}
+so the wall stress lags the pressure gradient by $\pi/4$ and its amplitude is $\rho G\delta_s/\sqrt2$ (checked symbolically). Mathematically all three problems use the diffusion operator $\partial_t-\nu\partial_y^2$: they differ by an impulsive wall condition, an oscillating wall condition, or an oscillating body force.
+\end{qa}
+
+\begin{qa}[notebook Q1705]{The exact Stokes solutions (impulsively started plate, oscillating plate, and similar unidirectional flows) rest on strong assumptions. State them, explain why the convective term vanishes exactly, and discuss when inertia, nonlinearity, instability or other physics make these solutions fail.}\label{ch26:cp-q1705}
+\textbf{Assumptions.} Incompressible Newtonian fluid with constant $\nu$; an infinite plate, so that nothing depends on $x$ or $z$; unidirectional flow $\bm u=(u(y,t),0,0)$; uniform pressure gradient in $x$ (zero in the first two problems). Then $\bm u\cdot\nabla\bm u=0$ identically, and the Navier--Stokes equations reduce to $u_t=-\rho^{-1}p_x+\nu u_{yy}$, which is linear. So the solutions are exact at every Reynolds number as long as the assumed form of the flow actually occurs.
+
+\textbf{A correction.} It is sometimes said that the oscillating Stokes layer is valid only if the Reynolds number $\mathrm{Re}_s=U\delta_s/\nu=U\sqrt{2/\nu\omega}$ is small. That is not so: for an infinite plate the nonlinear term is zero for any $\mathrm{Re}_s$. The Reynolds number matters through stability and through the geometry that violates the assumptions.
+
+\textbf{Where they fail.}
+\begin{itemize}
+\item \emph{Instability and transition}: the layer is a shear flow and can be unstable. For the growing layer of the first problem the local Reynolds number $\mathrm{Re}_\delta=U_0\delta/\nu\sim U_0\sqrt{t/\nu}$ increases without bound, so sooner or later disturbances grow. For the oscillating layer, experiments show that transition and turbulence occur when $\mathrm{Re}_s$ reaches the order of several hundred (the linear-stability thresholds are higher and depend on the definition); beyond them the flow is no longer parallel.
+\item \emph{Finite geometry}: real plates and oscillating bodies have edges and curvature. Then $\partial_xu\ne0$, the convective term $u\,\partial_xu$ appears, and effects such as steady streaming come from the nonlinear interaction: they scale with the amplitude of oscillation relative to the body size, not with $\mathrm{Re}_s$ alone.
+\item \emph{Other physics}: compressibility (the layer must be thin compared with the acoustic wavelength), temperature-dependent viscosity or non-Newtonian fluids (the viscous term becomes nonlinear even for parallel flow), rotation (Coriolis force gives Ekman layers instead of pure diffusion), stratification, and body forces.
+\end{itemize}
+In vorticity terms these solutions need $(\bm u\cdot\nabla)\bm\omega$ and $(\bm\omega\cdot\nabla)\bm u$ to vanish; once either becomes comparable to $\nu\nabla^2\bm\omega$ the pure diffusion description fails.
+\end{qa}

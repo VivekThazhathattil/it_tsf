@@ -1,0 +1,310 @@
+%%CH 20
+\begin{qa}[C2-Tp030-3]{For a random variable $X$ (a density $f$ or a mass function $p$) the $n$-th raw moment is $\mu'_n=\E[X^n]$ and the $n$-th central moment is $\mu_n=\E[(X-\mu)^n]$ with mean $\mu=\mu_1'=\E X$. Why is $\mu_1=0$, how are the two families converted into each other, what do $\mu_2,\mu_3,\mu_4$ measure, and what are the moments of an exponential variable?}\label{ch20:c2-p50}
+\textbf{Intuition.} Raw moments measure the distribution about the origin of $x$; central moments measure it about its own centre of mass. For a fluid dynamicist this is the Reynolds decomposition $u=U+u'$: the raw moments of $u$ mix the mean flow with the turbulence, the central moments of $u$ are the turbulence statistics $\overline{u'^n}$ (and $\overline{u'}=0$ is the statement $\mu_1=0$).
+
+\textbf{Definitions.} For a continuous variable $\mu'_n=\int x^nf(x)\,\dd x$ and $\mu_n=\int(x-\mu)^nf(x)\,\dd x$; for a discrete variable the integrals are sums $\sum_xx^nP(X=x)$ and $\sum_x(x-\mu)^nP(X=x)$. A moment exists only if the integral converges absolutely; heavy-tailed laws may have no variance, or even no mean.
+
+\textbf{Why $\mu_1=0$.} By linearity of the expectation, $\mu_1=\E[X-\mu]=\E X-\mu=0$: the mean is the balance point, positive and negative deviations cancel exactly. All information about the spread starts at $n=2$.
+
+\textbf{Conversion.} Expand $(X-\mu)^n$ with the binomial theorem and take the expectation term by term:
+\[\mu_n=\sum_{k=0}^n\binom nk(-\mu)^{n-k}\mu'_k,\]
+which gives $\mu_2=\mu_2'-\mu^2$, $\mu_3=\mu_3'-3\mu\mu_2'+2\mu^3$, $\mu_4=\mu_4'-4\mu\mu_3'+6\mu^2\mu_2'-3\mu^4$. The inverse formula is $\mu'_n=\sum_k\binom nk\mu^{n-k}\mu_k$.
+
+\textbf{Meaning.} $\mu_2=\sigma^2$ is the variance (spread; the turbulent kinetic energy per component is $\sigma^2/2$). $\mu_3$ has the units of $X^3$ and is odd in the deviation, so it measures asymmetry; the dimensionless skewness is $\mu_3/\sigma^3$. $\mu_4$ is dominated by the largest deviations (it weights them with the fourth power), so $\mu_4/\sigma^4$ measures tail heaviness, the kurtosis (the dedicated question below gives the numbers).
+\begin{example}[Exponential variable, rate $1$]
+With $f(x)=\ee^{-x}$ for $x\ge0$, repeated integration by parts gives $\mu'_n=\int_0^\infty x^n\ee^{-x}\dd x=n!$, so $\mu'_1,\dots,\mu'_4=1,2,6,24$ and the mean is $\mu=1$. Then $\mu_2=2-1=1$, $\mu_3=6-3\cdot1\cdot2+2=2$, $\mu_4=24-4\cdot6+6\cdot2-3=9$. Skewness $=\mu_3/\sigma^3=2$ and kurtosis $=\mu_4/\sigma^4=9$ (checked against the library values $2$ and excess kurtosis $6$). For comparison a Gaussian has all odd central moments $0$ and $\mu_{2k}=(2k-1)!!\,\sigma^{2k}$, i.e.\ $\mu_4=3\sigma^4$.
+\end{example}
+\textbf{What to remember.} Central moments describe shape, raw moments describe location plus shape. Common mistake: using raw moments for shape descriptors (the raw third moment of a velocity signal with a mean flow is large even if the turbulence is symmetric), or forgetting that high moments need very long records: the $n$-th moment is dominated by events of probability $\sim1/N$ and converges slowly.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp030-4]{The variance of a random variable $X$ with mean $\mu$ is $\Var X=\E[(X-\mu)^2]$. Prove the shortcut $\Var X=\E[X^2]-(\E X)^2$, the rules $\Var(c)=0$ and $\Var(aX+b)=a^2\Var X$, and the sum rule for two variables, and explain why the shortcut can give a wildly wrong number on a computer when the mean is large compared with the spread.}\label{ch20:c2-p51}
+\textbf{Intuition.} The variance is the mean-square distance from the centre of mass, exactly as a moment of inertia is the mass-weighted square distance from the axis. It is large when the variable is spread out and zero only when there is no spread at all.
+
+\textbf{Shortcut.} Expand the square and use linearity of $\E$ (with $\mu$ a constant): $\E[(X-\mu)^2]=\E[X^2]-2\mu\E X+\mu^2=\E[X^2]-2\mu^2+\mu^2=\E[X^2]-\mu^2$. In integral form $\Var X=\int(x-\mu)^2f(x)\,\dd x$, in discrete form $\sum_x(x-\mu)^2P(X=x)$.
+
+\textbf{Non-negativity and constants.} $(X-\mu)^2\ge0$ so $\Var X\ge0$; equality holds iff $X=\mu$ with probability one, so a constant has $\Var c=0$ and nothing else does. The standard deviation $\sigma=\sqrt{\Var X}$ has the units of $X$.
+
+\textbf{Affine maps.} If $Y=aX+b$ then $\E Y=a\mu+b$ and $Y-\E Y=a(X-\mu)$, hence $\Var Y=a^2\Var X$: shifting does nothing, scaling multiplies the variance by $a^2$. A hot-wire calibration $u=aE+b$ (voltage $E$, velocity $u$) therefore gives $\sigma_u=|a|\sigma_E$, whatever the offset $b$.
+
+\textbf{Sum rule.} $\Var(X+Y)=\Var X+\Var Y+2\Cov(X,Y)$; for independent (or merely uncorrelated) variables the variances simply add, which is why independent contributions to an error add in square.
+\begin{example}[A fair die]
+$X=1,\dots,6$ with probability $1/6$: $\E X=3.5$, $\E X^2=91/6=15.167$, $\Var X=15.167-12.25=35/12=2.917$, $\sigma=1.708$.
+\end{example}
+\textbf{Numerical trap.} In floating point the shortcut subtracts two nearly equal large numbers. Take $10^6$ samples with mean $5000$ and true standard deviation $1$ stored in single precision (about $7$ significant digits): $\overline{X^2}\approx2.5\times10^7$ is only resolved to about $2$ units, so the shortcut returned $4.0$ in a test, four times the true variance $0.999$. In double precision a mean of $10^8$ with unit spread gave $6.0$ instead of $0.997$. Subtract the mean first (or use a one-pass updating algorithm such as Welford's) and the problem disappears; the same applies to correlations, skewness and any moment computed from raw sums of a signal with a large mean flow.
+
+\textbf{What to remember.} $\Var X=\E X^2-(\E X)^2$ is exact in algebra, not in arithmetic. Common mistake: $\Var(aX)=a\Var X$ (it is $a^2$), and $\Var(X+Y)=\Var X+\Var Y$ without independence.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp031-2]{Kurtosis measures how much probability sits in the tails of a distribution. For a random variable $X$ with mean $\mu$ and standard deviation $\sigma$ the kurtosis is $\beta_2=\E[(X-\mu)^4]/\sigma^4$ and the excess kurtosis is $\gamma_2=\beta_2-3$. Why is the Gaussian the reference, what do $\gamma_2<0$, $=0$, $>0$ mean (platykurtic, mesokurtic, leptokurtic), and what values do the uniform, Laplace, exponential and log-normal laws take?}\label{ch20:c2-p53}
+\textbf{Intuition.} Normalise the deviation, $z=(X-\mu)/\sigma$. Then $\beta_2=\E z^4$ is the mean fourth power of a dimensionless deviation. Because of the fourth power, a rare deviation of $4\sigma$ counts $256$ times, a typical one of $\sigma$ counts once, so $\beta_2$ is a tail detector, not a peakedness detector. In turbulence it is the \emph{flatness factor}: a velocity-gradient signal made of long quiet stretches and rare violent bursts (intermittency) has a large $\beta_2$.
+
+\textbf{Why $3$.} For a Gaussian, integrating by parts, $\int z^4\phi\,\dd z=3\int z^2\phi\,\dd z=3$, so $\beta_2=3$ for every $\mu,\sigma$. Subtracting $3$ gives $\gamma_2=0$ for the Gaussian, positive for heavier tails and negative for lighter tails. The Gaussian tails already carry a lot of $\mu_4$: $55\%$ of $\E z^4$ comes from $|z|>2$, an event of probability only $4.6\%$, and $11\%$ from $|z|>3$ (probability $0.27\%$).
+
+\textbf{Classification.} $\gamma_2=0$ mesokurtic (Gaussian-like tails); $\gamma_2>0$ leptokurtic (more probability in far tails, extreme events more likely than Gaussian); $\gamma_2<0$ platykurtic (bounded or very light tails, extremes less likely).
+\begin{example}[Values for common laws]
+Uniform on $[a,b]$: $\mu_4=(b-a)^4/80$ and $\sigma^4=(b-a)^4/144$, so $\beta_2=1.8$, $\gamma_2=-1.2$. Gaussian: $3$, $0$. Laplace (density $\propto\ee^{-|x|/s}$): $\beta_2=6$, $\gamma_2=3$. Exponential: $\beta_2=9$, $\gamma_2=6$ (from the central moments $1,2,9$). Student $t$ with $5$ degrees of freedom: $\gamma_2=6/(\nu-4)=6$. Log-normal with $\ln X\sim\mathcal N(\mu,\sigma^2)$: $\beta_2=\ee^{4\sigma^2}+2\ee^{3\sigma^2}+3\ee^{2\sigma^2}-3$, which is $8.90$ for $\sigma=0.5$ and $113.9$ ($\gamma_2=110.9$) for $\sigma=1$.
+\end{example}
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch20_c2_kurtosis}\caption{Unit-variance probability densities against the standardised variable on a logarithmic vertical axis: uniform (black solid), Gaussian (blue dashed), Laplace (red dash-dotted) and Student $t_5$ (magenta dotted). On this axis tail weight is directly visible: the heavier the tail, the straighter and higher the curve at $|z|=4$ to $6$, and the larger $\gamma_2$.}\end{figure}
+\textbf{Estimation.} For $N$ independent Gaussian samples the sample kurtosis has standard deviation $\sqrt{24/N}$ (simulated: $0.0487$ at $N=10^4$ against $0.0490$). For heavy tails the error is far larger because a few samples dominate $\mu_4$, and for $\gamma_2$ of order $100$ one needs astronomically many samples; correlated records (see the integral time scale) have fewer independent samples than points.
+
+\textbf{What to remember.} $\gamma_2$ compares the tails with the Gaussian one; it does not measure how ``peaked'' the centre is (two laws with the same $\gamma_2$ can have very different centres). Common mistake: quoting $\beta_2$ and $\gamma_2$ interchangeably, which makes a Gaussian ``kurtosis $3$'' or ``kurtosis $0$'' depending on the convention; always state which.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp031-3]{What is standardisation of a random variable $X$ with mean $\mu$ and standard deviation $\sigma$, i.e.\ $Z=(X-\mu)/\sigma$? Prove that $\E Z=0$, $\Var Z=1$, that $Z$ is dimensionless, that $X\sim\mathcal N(\mu,\sigma^2)$ gives $Z\sim\mathcal N(0,1)$, and explain what standardisation does and does not do.}\label{ch20:c2-p54}
+\textbf{Intuition.} Standardisation changes the origin to the mean and the unit of length to one standard deviation: it measures every value in ``number of standard deviations from the mean''. In fluid mechanics it is the normalisation $u'/u_{\rm rms}$ that lets PDFs measured at different Reynolds numbers, positions or with different probe calibrations be put on one plot.
+
+\textbf{Moments.} $\E Z=(\E X-\mu)/\sigma=0$, and by the affine rule for variances $\Var Z=\sigma^{-2}\Var X=1$. $Z$ has the units of $X$ divided by the units of $\sigma$, i.e.\ none.
+
+\textbf{Gaussian case.} The density transforms as $f_Z(z)=\sigma f_X(\mu+\sigma z)$ (Jacobian $\sigma$). For $f_X=\frac1{\sigma\sqrt{2\pi}}\exp[-(x-\mu)^2/2\sigma^2]$ this is $f_Z(z)=\frac1{\sqrt{2\pi}}\ee^{-z^2/2}$: the standard normal. Standardisation turns every Gaussian into this single curve; so all Gaussian probabilities are tabulated once, $\Pr(a<X<b)=\Phi((b-\mu)/\sigma)-\Phi((a-\mu)/\sigma)$.
+
+\textbf{Shape descriptors.} Skewness is $\E Z^3$ and kurtosis $\E Z^4$: they are the standardised moments, and they are unchanged by $X\to aX+b$ for $a>0$ (for $a<0$ the skewness changes sign).
+\begin{example}[A hot-wire signal]
+Mean $\mu=10$ m/s, $\sigma=0.5$ m/s. A reading $u=11.5$ m/s is $z=3$: for a Gaussian the probability of reading at least that high is $1-\Phi(3)=0.00135$, so one reading in $740$. If a second probe with other calibration has $\mu=2$ V, $\sigma=0.05$ V, a reading $2.15$ V is also $z=3$: the two events are equally rare although the numbers differ.
+\end{example}
+\textbf{What to remember.} Standardisation fixes only the first two moments; it does \emph{not} make a non-Gaussian variable Gaussian (the skewness and flatness stay what they were). Common mistake: standardising with the sample mean and rms of a short record and then reading the leftover small deviations as physical: both estimates carry statistical error, and with strongly correlated data far fewer independent samples than points.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp031-4]{A random variable $X$ is uniformly distributed on the interval $[a,b]$ (density $1/(b-a)$ inside, $0$ outside). Derive its CDF, mean, variance and kurtosis, and use the result to find the rms error and signal-to-noise ratio of a $12$-bit analogue-to-digital converter whose input range is $10$ V.}\label{ch20:c2-p55}
+\textbf{Intuition.} Every value in the interval is equally likely, like a particle position in a box with no preferred place. The density is a rectangle of height $1/(b-a)$ so that the area is one; it can exceed $1$ if the interval is shorter than $1$ (a density is not a probability).
+
+\textbf{Derivation.} CDF: $F(x)=0$ for $x<a$, $(x-a)/(b-a)$ for $a\le x\le b$, $1$ for $x>b$. Mean: by symmetry $\E X=(a+b)/2$ (or $\int_a^bx\,\dd x/(b-a)=(b^2-a^2)/2(b-a)$). Variance: with $m=(a+b)/2$ and $s=x-m\in[-h,h]$, $h=(b-a)/2$,
+\[\Var X=\frac1{2h}\int_{-h}^hs^2\dd s=\frac{h^2}{3}=\frac{(b-a)^2}{12},\qquad\sigma=\frac{b-a}{\sqrt{12}}=0.2887(b-a).\]
+Fourth moment: $\frac1{2h}\int s^4\dd s=h^4/5$, so $\beta_2=(h^4/5)/(h^4/9)=1.8$, excess kurtosis $-1.2$ (no tails at all).
+
+\textbf{Sampling.} Because $F$ is linear, $X=a+(b-a)U$ turns a standard uniform number $U\in[0,1]$ into $X$; the same device, inverting the CDF, generates any other distribution from $U$.
+\begin{example}[Quantisation noise of an ADC]
+An ADC of $N=12$ bits with input range $10$ V has step $\Delta=10/2^{12}=2.441$ mV. If the signal is busy enough that the rounding error is equally likely anywhere in $[-\Delta/2,\Delta/2]$ (a standard assumption), the error is uniform with variance $\Delta^2/12$, so the rms error is $\Delta/\sqrt{12}=0.705$ mV. A full-scale sine of amplitude $A=2^{N-1}\Delta$ has power $A^2/2$, hence $\mathrm{SNR}=\frac{2^{2N-2}\Delta^2/2}{\Delta^2/12}=1.5\cdot2^{2N}$, i.e.\ $6.02N+1.76=74.0$ dB for $N=12$. Each extra bit halves $\Delta$ and gains $6.02$ dB.
+\end{example}
+\textbf{What to remember.} Spread $=(b-a)/\sqrt{12}$, not $(b-a)/2$. Common mistake: using the $\Delta^2/12$ law when the signal changes by less than one step, so the error is not uniform but deterministic (dither or a larger amplitude restores the assumption).
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp031-5]{A random waiting time $X$ has the exponential density $f(x)=\lambda\ee^{-\lambda x}$ for $x\ge0$ with rate $\lambda>0$ (for example the time between successive events of a Poisson process, such as bursts passing a probe). Derive its mean, variance, CDF and survival function, prove the memoryless property $\Pr(X>s+t\mid X>s)=\Pr(X>t)$, and prove that no other continuous law has it.}\label{ch20:c2-p56}
+\textbf{Intuition.} If events occur completely at random in time with constant rate $\lambda$ (no memory of when the last one happened), the chance of waiting longer than $x$ for the next one is the chance that $x$ passes with no event, and that decays exponentially. The distribution of the remaining wait does not depend on how long one has already waited: a bus that arrives at random is never ``due''.
+
+\textbf{Moments.} $\E X=\int_0^\infty x\lambda\ee^{-\lambda x}\dd x=1/\lambda$ (integrate by parts), $\E X^2=2/\lambda^2$, so $\Var X=1/\lambda^2$ and $\sigma=1/\lambda$: the standard deviation equals the mean (coefficient of variation $1$). The central moments are $\mu_3=2/\lambda^3$, $\mu_4=9/\lambda^4$: skewness $2$ and kurtosis $9$.
+
+\textbf{CDF and survival.} $F(x)=1-\ee^{-\lambda x}$, and the survival function (probability of lasting beyond $x$) is $G(x)=\Pr(X>x)=\ee^{-\lambda x}$. The median is $\ln2/\lambda=0.693\,\E X$.
+
+\textbf{Memoryless property.} $\Pr(X>s+t\mid X>s)=\dfrac{G(s+t)}{G(s)}=\dfrac{\ee^{-\lambda(s+t)}}{\ee^{-\lambda s}}=\ee^{-\lambda t}=G(t)$.
+
+\textbf{Uniqueness.} Suppose a continuous law on $[0,\infty)$ has this property: $G(s+t)=G(s)G(t)$ for all $s,t\ge0$ with $G$ non-increasing. Then $G(1/n)^n=G(1)$, so $G(m/n)=G(1)^{m/n}$ for all positive rationals; monotonicity extends this to all reals, $G(x)=G(1)^x=\ee^{-\lambda x}$ with $\lambda=-\ln G(1)$. (The discrete analogue is the geometric law.)
+\begin{example}[Bursts at a probe]
+Bursts pass a probe at $\lambda=50$ per second, so the mean waiting time is $20$ ms and the median $13.9$ ms. The probability that the next burst takes longer than $30$ ms is $\ee^{-1.5}=0.223$. If no burst has come for $50$ ms already, the probability that it still takes more than $30$ ms more is the same $0.223$. Real coherent structures are not perfectly Poisson (there is some regularity, which shows up as a coefficient of variation of the waiting times below $1$), so comparing the measured standard deviation with the mean is a quick test of ``randomness''.
+\end{example}
+\textbf{What to remember.} The exponential is the continuous law of pure randomness in time; mean $=$ standard deviation $=1/\lambda$. Common mistake: believing that after a long quiet period an event is ``overdue''; for the exponential law it is not.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp032-1]{The Gaussian (normal) density is $f(x)=\frac1{\sqrt{2\pi\sigma^2}}\exp\big[-\frac{(x-\mu)^2}{2\sigma^2}\big]$ with parameters $\mu$ and $\sigma>0$. Prove that it integrates to one, that its mean is $\mu$ and its variance $\sigma^2$, list its symmetry and shape properties, and compute the probabilities of lying within one, two and three standard deviations of the mean.}\label{ch20:c2-p57}
+\textbf{Intuition.} The Gaussian is the shape of a sum of many small independent contributions (central limit theorem): the velocity fluctuation at a point in nearly homogeneous turbulence is close to it. It is also the shape of a diffusing blob, $\sigma^2=2Dt$.
+
+\textbf{Normalisation.} Substitute $z=(x-\mu)/\sigma$: $\int f\,\dd x=\frac1{\sqrt{2\pi}}\int\ee^{-z^2/2}\dd z=\frac{I}{\sqrt{2\pi}}$. The square of $I$ is a double integral that becomes elementary in polar coordinates: $I^2=\iint\ee^{-(z_1^2+z_2^2)/2}\dd z_1\dd z_2=\int_0^{2\pi}\!\!\int_0^\infty\ee^{-r^2/2}r\,\dd r\,\dd\theta=2\pi$, so $I=\sqrt{2\pi}$ and the integral is $1$.
+
+\textbf{Mean and variance.} The density is even in $z$, hence $\E z=0$ and $\E X=\mu$. For the variance integrate by parts, $\int z^2\ee^{-z^2/2}\dd z=[-z\ee^{-z^2/2}]+\int\ee^{-z^2/2}\dd z=\sqrt{2\pi}$, so $\E z^2=1$ and $\Var X=\sigma^2$.
+
+\textbf{Properties.} Symmetric about $\mu$ (all odd central moments vanish), mean $=$ median $=$ mode $=\mu$; the maximum is $1/(\sigma\sqrt{2\pi})=0.399/\sigma$; the inflection points are at $\mu\pm\sigma$; the even central moments are $\mu_{2k}=(2k-1)!!\,\sigma^{2k}$, so the two parameters fix the whole law (skewness $0$, kurtosis $3$).
+
+\textbf{Probabilities within $k\sigma$.} $\Pr(|X-\mu|<k\sigma)=\mathrm{erf}(k/\sqrt2)=0.6827,\ 0.9545,\ 0.9973$ for $k=1,2,3$. (Rounding $0.9545$ to ``$95.4\%$'' truncates, ``$95.5\%$'' is the properly rounded value; the usual shorthand is $68$--$95$--$99.7$.)
+\begin{example}[A turbulence signal]
+$\mu=10$ m/s, $\sigma=0.5$ m/s: $68\%$ of readings lie in $9.5$--$10.5$ m/s. The probability of exceeding $11$ m/s ($2\sigma$ above) is $(1-0.9545)/2=0.0228$, so in a record of $10^5$ independent samples about $2275$ do.
+\end{example}
+\textbf{What to remember.} $f$ is the unique Gaussian with these two numbers; $\mu$ and $\sigma$ are exactly the mean and the standard deviation (which is not true for the log-normal law). Common mistake: assuming that a bell-shaped histogram is Gaussian; the tails (kurtosis) decide, and intermittent turbulence quantities have fatter tails.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp032-1b]{Derive the cumulative distribution function of a Gaussian random variable $X\sim\mathcal N(\mu,\sigma^2)$ in terms of the error function $\mathrm{erf}(y)=\frac2{\sqrt\pi}\int_0^y\ee^{-t^2}\dd t$. Why is there no elementary closed form, what is $\Phi(z)$ for the standard normal, and how do you evaluate the tail $1-\Phi(z)$ accurately for large $z$?}\label{ch20:c2-p57-b}
+\textbf{Intuition.} The CDF is the area under the bell curve to the left of $x$; the area under a bell curve cannot be written with finitely many elementary functions, so one gives it a name, the error function (it first arose from the theory of errors of measurement).
+
+\textbf{Derivation.} $F(x)=\int_{-\infty}^xf(t)\,\dd t=\frac1{\sigma\sqrt{2\pi}}\int_{-\infty}^x\ee^{-(t-\mu)^2/2\sigma^2}\dd t$. With $z=(t-\mu)/\sigma$ ($\dd t=\sigma\dd z$):
+\[F(x)=\frac1{\sqrt{2\pi}}\int_{-\infty}^{(x-\mu)/\sigma}\ee^{-z^2/2}\dd z=\Phi\!\Big(\frac{x-\mu}\sigma\Big).\]
+Split at $0$: $\int_{-\infty}^0=\sqrt{2\pi}/2$ by symmetry, and on $[0,y]$ substitute $u=z/\sqrt2$, $\dd z=\sqrt2\dd u$, so $\frac1{\sqrt{2\pi}}\int_0^y\ee^{-z^2/2}\dd z=\frac12\cdot\frac2{\sqrt\pi}\int_0^{y/\sqrt2}\ee^{-u^2}\dd u=\frac12\mathrm{erf}(y/\sqrt2)$. Hence
+\[\Phi(z)=\tfrac12\big[1+\mathrm{erf}(z/\sqrt2)\big],\qquad F(x)=\tfrac12\Big[1+\mathrm{erf}\Big(\frac{x-\mu}{\sigma\sqrt2}\Big)\Big],\]
+with $\Phi(-z)=1-\Phi(z)$.
+
+\textbf{Numbers.} $\Phi(1)=0.8413$, $\Phi(2)=0.9772$, $\Phi(3)=0.99865$. For $\mu=10$ m/s, $\sigma=0.5$ m/s: $\Pr(u>10.8)=1-\Phi(1.6)=0.0548$ and $\Pr(9.5<u<10.5)=\Phi(1)-\Phi(-1)=0.6827$.
+
+\textbf{Tails.} For large $z$ the integration-by-parts estimate is $1-\Phi(z)\approx\phi(z)/z$ with $\phi$ the standard normal density; at $z=3$ it gives $0.00148$ against the exact $0.00135$ (an overestimate of $9\%$, shrinking as $z$ grows). Numerically, never compute $1-\Phi(z)$ by subtracting from one: for $z=9$ the subtraction returns exactly $0$ in double precision, while the complementary error function gives $\Phi(-9)=1.13\times10^{-19}$.
+
+\textbf{What to remember.} All Gaussian probabilities reduce to one function of $z$; use $\mathrm{erfc}$ (or $\Phi(-z)$) for tails. Common mistake: using $\mathrm{erf}(z)$ where $\mathrm{erf}(z/\sqrt2)$ is needed, a factor $\sqrt2$ from the $\frac12$ in the exponent.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp032-2]{A positive random variable $X$ is log-normal if $\ln X$ is Gaussian, $\ln X\sim\mathcal N(\mu,\sigma^2)$. Derive its density and its cumulative distribution function from the change-of-variable rule, and show how to generate it from a standard normal number.}\label{ch20:c2-p58}
+\textbf{Intuition.} Taking logarithms turns products into sums. If a quantity is multiplied many times by independent positive random factors (a fragmenting droplet, a cascade step, a growth rate), its logarithm is a sum and tends to a Gaussian by the central limit theorem, so the quantity itself is log-normal. The parameters $\mu$ and $\sigma$ describe $\ln X$, not $X$.
+
+\textbf{Density.} Write $Y=\ln X\sim\mathcal N(\mu,\sigma^2)$, so $f_Y(y)=\frac1{\sigma\sqrt{2\pi}}\ee^{-(y-\mu)^2/2\sigma^2}$. The map $x\mapsto y=\ln x$ is monotone with $\dd y/\dd x=1/x$, and probability is conserved, $f_X(x)\dd x=f_Y(y)\dd y$ (as for a fluid density under a change of coordinates, with the Jacobian):
+\[f_X(x)=f_Y(\ln x)\,\Big|\frac{\dd y}{\dd x}\Big|=\frac1{x\sigma\sqrt{2\pi}}\exp\Big[-\frac{(\ln x-\mu)^2}{2\sigma^2}\Big],\qquad x>0.\]
+The factor $1/x$ is the Jacobian and is what skews the density to the right.
+
+\textbf{CDF.} Since $\ln$ is increasing, $\{X\le x\}=\{Y\le\ln x\}$, so $F_X(x)=\Phi\big(\frac{\ln x-\mu}\sigma\big)=\frac12\big[1+\mathrm{erf}\big(\frac{\ln x-\mu}{\sigma\sqrt2}\big)\big]$. Differentiating gives back $f_X$ (chain rule gives the $1/x$).
+
+\textbf{Sampling.} $X=\ee^{\mu+\sigma Z}$ with $Z\sim\mathcal N(0,1)$.
+\begin{example}[$\mu=0$, $\sigma=1$]
+$f(1)=0.3989$ (the standard normal peak), $F(1)=\Phi(0)=0.5$, $F(\ee)=\Phi(1)=0.8413$ and $\Pr(X>10)=1-\Phi(\ln10)=1-\Phi(2.303)=0.0107$: a value ten times the median occurs about once in a hundred, while a Gaussian with the same median and spread would almost never produce it.
+\end{example}
+\textbf{What to remember.} Density on the log axis is Gaussian; on the linear axis it is skewed with a $1/x$ factor. Common mistake: reading $\mu$ and $\sigma$ as the mean and standard deviation of $X$ (they are those of $\ln X$; see the next question).
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp032-2b]{For a log-normal variable $X$ with $\ln X\sim\mathcal N(\mu,\sigma^2)$ derive the moments $\E X^n$, the mean, variance, median and mode, the skewness, and the order mode $<$ median $<$ mean. Then use them to explain why a log-normal model is used for droplet or particle sizes and for the dissipation rate in intermittent turbulence, and what its dangers are.}\label{ch20:c2-p58-b}
+\textbf{Moments.} $\E X^n=\E\,\ee^{nY}$ with $Y$ Gaussian. For a Gaussian $\E\ee^{sY}=\ee^{s\mu+s^2\sigma^2/2}$ (complete the square in the exponent), so
+\[\E X^n=\ee^{n\mu+n^2\sigma^2/2},\quad \E X=\ee^{\mu+\sigma^2/2},\quad\Var X=\E X^2-(\E X)^2=(\ee^{\sigma^2}-1)\,\ee^{2\mu+\sigma^2}.\]
+\textbf{Median.} $F(x)=\frac12$ when $\ln x=\mu$: median $=\ee^\mu$ (the geometric mean).
+
+\textbf{Mode.} Maximise $\ln f=-\ln x-(\ln x-\mu)^2/2\sigma^2+\text{const}$: $-\frac1x-\frac{\ln x-\mu}{\sigma^2x}=0$ gives $\ln x=\mu-\sigma^2$, mode $=\ee^{\mu-\sigma^2}$. Hence mode $<$ median $<$ mean, ratios $\ee^{-\sigma^2}:1:\ee^{\sigma^2/2}$: the right tail pulls the mean up. The skewness is $(\ee^{\sigma^2}+2)\sqrt{\ee^{\sigma^2}-1}$, always positive and growing very quickly with $\sigma$.
+\begin{example}[$\mu=0$, $\sigma=1$ and $\sigma=0.5$]
+For $\sigma=1$: mode $\ee^{-1}=0.368$, median $1$, mean $\ee^{1/2}=1.649$, variance $(\ee-1)\ee=4.671$, standard deviation $2.16$ (larger than the mean), skewness $6.18$, excess kurtosis $110.9$. For $\sigma=0.5$ the numbers are $0.78$, $1$, $1.133$, $0.365$ (variance), skewness $1.75$, excess kurtosis $5.90$. A simulation of $2\times10^5$ samples of $\ee^{Z}$ reproduces the Gaussian shape of $\ln X$ (right panel of the figure).
+\end{example}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch20_c2_lognormal}\caption{Left: log-normal densities with $\mu=0$ for $\sigma=0.5$ (black solid) and $\sigma=1$ (red dashed), with the mode (blue dotted), median (cyan dash-dotted) and mean (magenta dotted) of the $\sigma=1$ curve: the three ``centres'' separate as the tail lengthens. Right: histogram (grey) of $\ln X$ for $2\times10^5$ simulated samples with $\sigma=1$, against the standard normal density (red dashed); the logarithm is Gaussian, as it must be.}\end{figure}
+\textbf{Why it appears.} (i) \emph{Particle and droplet sizes}: repeated fragmentation multiplies a size by random factors, giving a log-normal size distribution with geometric mean $\ee^\mu$ and geometric standard deviation $\ee^\sigma$. (ii) \emph{Intermittent dissipation}: in the Kolmogorov--Obukhov refined model of 1962 the logarithm of the locally averaged dissipation rate $\varepsilon_r$ is Gaussian with a variance that grows as $\sigma^2\simeq A+\mu_{\rm i}\ln(L/r)$ with an intermittency parameter $\mu_{\rm i}$ of order a few tenths (an empirical number, not derived here), $L$ the integral scale and $r$ the averaging scale. Then $\langle\varepsilon_r^2\rangle/\langle\varepsilon_r\rangle^2=\ee^{\sigma^2}$: for $\sigma^2=1$ the normalised second moment is $2.7$ (it would be $1$ for a uniform field), for $\sigma^2=2$ it is $7.4$. (iii) Multiplicative growth and the distribution of wealth.
+
+\textbf{Dangers.} The mean is carried by the rare large values: with $\sigma^2=2$ the mean is $\ee\approx2.7$ times the median, so a sample average is dominated by a few events and converges slowly. High moments of a log-normal grow like $\ee^{n^2\sigma^2/2}$, faster than any exponential in $n$; the log-normal is a known example of a law that is not uniquely determined by its moments, so moment matching alone cannot identify it. Real dissipation fields have power-law tails that a log-normal does not capture at the highest orders.
+
+\textbf{What to remember.} $\mu$ and $\sigma$ are log-parameters: median $\ee^\mu$, mean $\ee^{\mu+\sigma^2/2}$. Common mistake: ``averaging the logs and exponentiating'' to get the mean, which returns the median.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp032-3]{A power-law (Pareto-type) density is $f(x)=Cx^{-\alpha}$ for $x\ge x_{\min}>0$, with exponent $\alpha>1$. Determine the normalisation constant $C$, the CDF and the complementary CDF, prove the scale invariance $f(cx)=c^{-\alpha}f(x)$, find which moments exist, and compare its tail with the exponential and Gaussian tails.}\label{ch20:c2-p59}
+\textbf{Intuition.} A power law has no characteristic scale: zooming in by a factor $c$ gives a curve of the same shape. Its tail is so heavy that rare huge events dominate the statistics; Gaussian and exponential tails are ``light'' in comparison. Power-law tails are discussed for earthquake sizes, city sizes, network degrees and in some turbulent intermittency models.
+
+\textbf{Normalisation.} $1=C\int_{x_{\min}}^\infty x^{-\alpha}\dd x=C\,\frac{x_{\min}^{1-\alpha}}{\alpha-1}$ (the integral converges at infinity only if $\alpha>1$), so $C=(\alpha-1)x_{\min}^{\alpha-1}$ and $f(x)=\frac{\alpha-1}{x_{\min}}\big(\frac x{x_{\min}}\big)^{-\alpha}$.
+
+\textbf{CDF.} $F(x)=1-(x/x_{\min})^{1-\alpha}$, so $\Pr(X>x)=(x/x_{\min})^{-(\alpha-1)}$: a straight line of slope $-(\alpha-1)$ on log--log axes, the signature used to detect power laws. This is the Pareto law of type~I with shape parameter $\alpha-1$.
+
+\textbf{Scale invariance.} $f(cx)=C(cx)^{-\alpha}=c^{-\alpha}f(x)$; equivalently $\Pr(X>cx\mid X>x)=c^{-(\alpha-1)}$ for every $x$: given that an event exceeds $x$, the factor by which it exceeds it has the same law whatever $x$ is.
+
+\textbf{Moments.} $\E X^n=C\int x^{n-\alpha}\dd x$ converges iff $n<\alpha-1$, and then $\E X^n=\frac{\alpha-1}{\alpha-1-n}x_{\min}^n$. The mean exists for $\alpha>2$ and equals $\frac{\alpha-1}{\alpha-2}x_{\min}$; the variance exists only for $\alpha>3$.
+\begin{example}[$\alpha=2.5$, $x_{\min}=1$]
+Mean $=1.5/0.5=3$; the variance is infinite. $\Pr(X>10)=10^{-1.5}=0.0316$ and $\Pr(X>100)=10^{-3}$. A shifted exponential with the same mean (that is, $X-1$ exponential with mean $2$) gives $\Pr(X>100)=\ee^{-49.5}=3\times10^{-22}$: twenty orders of magnitude smaller. For $\alpha=2.5$ the sample mean of $N$ values converges, but its fluctuations do not follow the central limit theorem since $\sigma=\infty$. Fitting $\alpha$ by maximum likelihood, $\hat\alpha=1+n/\sum\ln(x_i/x_{\min})$ (from setting the derivative of the log-likelihood $n\ln(\alpha-1)-\alpha\sum\ln x_i+\dots$ to zero), recovered $\alpha=2.4999\pm0.015$ from $10^4$ samples in a test, matching the theoretical error $(\alpha-1)/\sqrt n=0.015$.
+\end{example}
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch20_c2_powerlaw}\caption{Complementary CDF $\Pr(X>x)$ on log--log axes for a power law with $\alpha=2.5$ (black line) and for light-tailed laws with the same mean (red dashed: exponential shifted to start at $x_{\min}$; blue dash-dotted: half-Gaussian from $x_{\min}$). The cyan circles are $10^6$ samples generated by inverting the CDF, $X=x_{\min}U^{-1/(\alpha-1)}$ with $U$ uniform. The power law is a straight line over the whole range while the others collapse.}\end{figure}
+\textbf{What to remember.} Moment $n$ exists only if $n<\alpha-1$; a straight line over less than about two decades on log--log axes is weak evidence (a log-normal can mimic it). Common mistake: confusing the density exponent $\alpha$ with the CCDF exponent $\alpha-1$.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp032-4]{Two continuous random variables $X$ and $Y$ (say two velocity components at one point) have the joint density $f_{XY}(x,y)=x+y$ on the unit square $0\le x,y\le1$ and zero elsewhere. Verify that it is a density, find the marginal densities, the probability of the region $x+y\le1$, the expectation of $g(X,Y)=XY$ and the conditional density of $X$ given $Y=y$.}\label{ch20:c2-p60}
+\textbf{Intuition.} The joint density is a mass per unit area on the $(x,y)$ plane. Marginals squeeze that mass onto one axis (integrate out what you do not look at); a conditional density is a renormalised slice at fixed $y$.
+
+\textbf{Normalisation.} $f\ge0$ and $\int_0^1\!\!\int_0^1(x+y)\,\dd x\dd y=\tfrac12+\tfrac12=1$.
+
+\textbf{Marginals.} $f_X(x)=\int_0^1(x+y)\dd y=x+\tfrac12$ for $0\le x\le1$, and by symmetry $f_Y(y)=y+\tfrac12$. Both integrate to $1$. Mean $\E X=\int x(x+\frac12)\dd x=\frac13+\frac14=\frac7{12}$, $\E X^2=\frac14+\frac16=\frac5{12}$, so $\Var X=\frac5{12}-\frac{49}{144}=\frac{11}{144}=0.0764$.
+
+\textbf{Probability of a region.} $\Pr(X+Y\le1)=\iint_{x+y\le1}(x+y)\dd x\dd y$; on the line $x+y=s$ the integrand is the constant $s$ and the strip of width $\dd s$ has area $s\,\dd s$, so the probability is $\int_0^1s^2\dd s=\frac13$. (Also $\Pr(X\le\frac12)=\int_0^{1/2}(x+\frac12)\dd x=\frac38$.)
+
+\textbf{Expectation of a function.} $\E[g(X,Y)]=\iint g f_{XY}\dd x\dd y$, so $\E[XY]=\iint xy(x+y)=2\iint x^2y\,\dd x\dd y=2\cdot\frac13\cdot\frac12=\frac13$. Then $\Cov(X,Y)=\frac13-\frac7{12}\cdot\frac7{12}=-\frac1{144}$ and $\rho=\Cov/\sigma_X\sigma_Y=-\frac1{11}=-0.091$: only weakly (negatively) correlated.
+
+\textbf{Conditional density.} For $f_Y(y)>0$, $f_{X|Y}(x|y)=\dfrac{x+y}{y+\frac12}$ on $0\le x\le1$. It integrates to $\frac{\frac12+y}{y+\frac12}=1$. At $y=0$ it is $2x$ (all weight toward large $x$), at $y=1$ it is $\frac23(x+1)$. Since it differs from $f_X(x)=x+\frac12$ the variables are dependent, although the correlation is small: the dependence is weak (small $|\rho|$) but not zero.
+
+\textbf{What to remember.} A marginal integrates the joint density over the other variable; a conditional divides a slice by the marginal of what is fixed. Common mistake: forgetting the normalisation denominator $f_Y(y)$, so that the slice does not integrate to one.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp032-5]{For two random variables $X$ and $Y$ with means $\mu_X,\mu_Y$ and standard deviations $\sigma_X,\sigma_Y$, the covariance is $\Cov(X,Y)=\E[(X-\mu_X)(Y-\mu_Y)]$ and the correlation coefficient is $\rho=\Cov(X,Y)/(\sigma_X\sigma_Y)$. Prove $\Cov(X,Y)=\E[XY]-\E X\,\E Y$, prove $-1\le\rho\le1$ with equality exactly for a linear relation, show that $\rho$ is dimensionless and unchanged by rescaling, and explain why $\rho=0$ does not mean independence.}\label{ch20:c2-p61}
+\textbf{Intuition.} Covariance asks: when $X$ is above its mean, is $Y$ usually above or below its mean? It is the average product of the two deviations. In a boundary layer the Reynolds shear stress $-\rho_{\rm fl}\overline{u'v'}$ is precisely a covariance of two velocity components. Dividing by the standard deviations makes the answer a pure number, the cosine of the ``angle'' between the two fluctuations.
+
+\textbf{Expansion.} $\E[(X-\mu_X)(Y-\mu_Y)]=\E XY-\mu_Y\E X-\mu_X\E Y+\mu_X\mu_Y=\E XY-\mu_X\mu_Y$. Special cases: $\Cov(X,X)=\Var X$; $\Cov$ is symmetric and bilinear; $\Var(X+Y)=\Var X+\Var Y+2\Cov(X,Y)$. The sign means: $\Cov>0$ tendency to move together, $<0$ opposite, $0$ no \emph{linear} tendency.
+
+\textbf{Bound.} For every real $t$, $0\le\Var(X-tY)=\Var X-2t\Cov(X,Y)+t^2\Var Y$. A quadratic in $t$ that is never negative has non-positive discriminant: $\Cov^2\le\Var X\Var Y$, that is $|\rho|\le1$ (the Cauchy--Schwarz inequality). Equality requires a double root $t_0$ with $\Var(X-t_0Y)=0$, i.e.\ $X-t_0Y$ is constant with probability one: $X$ is an exact linear function of $Y$, with positive slope for $\rho=1$ and negative for $\rho=-1$.
+
+\textbf{Invariance.} Under $X\to aX+b$, $Y\to cY+d$: $\Cov\to ac\Cov$, $\sigma_X\to|a|\sigma_X$, $\sigma_Y\to|c|\sigma_Y$, so $\rho\to\mathrm{sgn}(ac)\rho$. Units of $\Cov$ are those of $X$ times those of $Y$; $\rho$ has none. It measures the strength of the \emph{linear} alignment only (it is sensitive to second-order structure of the joint variability).
+
+\textbf{Zero is not independence.} Independence gives $\E XY=\E X\E Y$ and hence $\rho=0$ (see the earlier question on joint densities for the factorisation), but not conversely: for $X$ symmetric about zero and $Y=X^2$, $Y$ is completely determined by $X$ yet $\Cov(X,X^2)=\E X^3=0$. Only for a jointly Gaussian pair is $\rho=0$ equivalent to independence.
+\begin{example}[Reynolds stress]
+Take $u'$, $v'$ with $\sigma_u=1$ m/s, $\sigma_v=0.5$ m/s and $\rho=-0.45$ (a typical logarithmic-layer value): $\Cov=-0.225$ m$^2$/s$^2$. Estimated from $N=10^4$ independent samples, $\hat\rho$ has standard error about $(1-\rho^2)/\sqrt N=0.0080$ (simulation of $1000$ repetitions: $-0.4500\pm0.0080$), so $\rho$ is known to $\pm0.016$ at the $95\%$ level; for time series with integral scale $T$ the effective $N$ is smaller by $\sim2T/\Delta t$.
+\end{example}
+\textbf{What to remember.} $|\rho|=1$ means exactly linear, $0$ means no linear trend, nothing more. Common mistake: reading a small $\rho$ as ``no relation''.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp033-3]{For two continuous random variables $X$ and $Y$ with joint density $f_{XY}$ and marginals $f_X,f_Y$, the conditional density of $X$ given $Y=y$ is $f_{X|Y}(x|y)=f_{XY}(x,y)/f_Y(y)$. Show that it is a density, derive the product rule and Bayes' rule, and prove that $X$ and $Y$ are independent if and only if $f_{X|Y}(x|y)=f_X(x)$. Give the explicit conditional law for a correlated Gaussian pair.}\label{ch20:c2-p64}
+\textbf{Intuition.} Cut the joint density with a plane at fixed $y$; the slice has the shape of the conditional density but a total mass $f_Y(y)$ instead of one, so we divide by it. Conditioning is ``take only the instants when $Y=y$''; independence says the slice has the same shape for every $y$.
+
+\textbf{Density property.} $f_{X|Y}\ge0$ and $\int f_{X|Y}(x|y)\dd x=\frac1{f_Y(y)}\int f_{XY}(x,y)\dd x=\frac{f_Y(y)}{f_Y(y)}=1$. Meaning for a variable with zero probability of being exactly $y$: $\Pr(X\in A\mid y-\frac\epsilon2<Y<y+\frac\epsilon2)\to\int_Af_{X|Y}(x|y)\dd x$ as $\epsilon\to0$.
+
+\textbf{Product rule and Bayes.} $f_{XY}=f_{X|Y}f_Y=f_{Y|X}f_X$, hence $f_{X|Y}(x|y)=f_{Y|X}(y|x)f_X(x)/f_Y(y)$ with $f_Y(y)=\int f_{Y|X}(y|x)f_X(x)\dd x$.
+
+\textbf{Independence criterion.} ($\Rightarrow$) If $f_{XY}=f_Xf_Y$ then $f_{X|Y}=f_Xf_Y/f_Y=f_X$, and likewise $f_{Y|X}=f_Y$: knowing $Y$ tells nothing about $X$. ($\Leftarrow$) If $f_{X|Y}(x|y)=f_X(x)$ for all $y$ with $f_Y(y)>0$, the product rule gives $f_{XY}=f_{X|Y}f_Y=f_Xf_Y$. This is the density form of the definition of independence.
+
+\textbf{Gaussian pair.} For jointly Gaussian $(X,Y)$ with correlation $\rho$, $X$ given $Y=y$ is Gaussian with
+\[\E[X|Y=y]=\mu_X+\rho\frac{\sigma_X}{\sigma_Y}(y-\mu_Y),\qquad\Var(X|Y=y)=\sigma_X^2(1-\rho^2),\]
+the conditional mean linear in $y$ and the conditional variance independent of $y$.
+\begin{example}[Streamwise given wall-normal fluctuation]
+$\sigma_u=1$ m/s, $\sigma_v=0.5$ m/s, $\rho=-0.45$, zero means. Given $v'=-0.5$ m/s ($-1\sigma_v$): $\E[u'|v']=-0.45\cdot2\cdot(-0.5)=0.45$ m/s and variance $1-0.2025=0.7975$ (m/s)$^2$. A Monte Carlo test with $4\times10^6$ pairs, keeping the $3.9\times10^4$ pairs with $|v'+0.5|<0.01$, gave mean $0.445$ and variance $0.797$. For the density of the previous question $f=x+y$: $f_{X|Y}(x|y)=(x+y)/(y+\frac12)$, which differs from $f_X=x+\frac12$, so the variables are dependent.
+\end{example}
+\textbf{What to remember.} Conditional density $=$ joint density slice divided by the marginal of the conditioning variable; independence $\Leftrightarrow$ the slices all have the same shape. Common mistake: conditioning on an event of zero probability without saying how it is approached; the result can depend on the limiting procedure.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp033-4]{What is the conditional mean $\E[X|Y=y]=\int xf_{X|Y}(x|y)\dd x$ of a random variable $X$ given another one $Y$? Prove the law of total expectation $\E X=\E[\E[X|Y]]$, prove that $\E[X|Y]$ is the best mean-square predictor of $X$ from $Y$, and work out the example $f_{XY}(x,y)=x+y$ on the unit square.}\label{ch20:c2-p65}
+\textbf{Intuition.} $m(y)=\E[X|Y=y]$ is the average of $X$ over only those instants when $Y$ equals $y$: the conditional average of turbulence statistics (for example the mean streamwise fluctuation given a wall-normal ejection). It is a \emph{function of $y$}, hence a random variable $m(Y)$ if $Y$ is random. It is the best guess of $X$ when you know $Y$.
+
+\textbf{Formulas.} $m(y)=\int xf_{X|Y}(x|y)\dd x=\dfrac{\int xf_{XY}(x,y)\dd x}{f_Y(y)}$, and similarly for $\E[Y|X=x]$ (a sum in the discrete case).
+
+\textbf{Law of total expectation.} $\E[m(Y)]=\int m(y)f_Y(y)\dd y=\int\!\!\int xf_{X|Y}(x|y)f_Y(y)\dd x\dd y=\int\!\!\int xf_{XY}\dd x\dd y=\E X$. The unconditional mean is the average of the conditional means (a flow average is the average over all classes of the class averages weighted by their probability).
+
+\textbf{Best predictor.} Let $g(Y)$ be any predictor. $\E(X-g)^2=\E(X-m)^2+2\E[(X-m)(m-g)]+\E(m-g)^2$ and the cross term vanishes because, given $Y$, $m-g$ is fixed and $\E[X-m|Y]=0$. Hence $\E(X-g)^2\ge\E(X-m)^2$: no function of $Y$ beats $m(Y)$, and the minimum is $\E\Var(X|Y)$. Consequently $\Var X=\E[\Var(X|Y)]+\Var(\E[X|Y])$: the part of the variance that $Y$ can explain and the part it cannot. (Linear stochastic estimation of a velocity field from probe signals is the linear approximation to this conditional mean; it is exact for jointly Gaussian variables.)
+\begin{example}[$f_{XY}=x+y$ on the unit square]
+$f_Y=y+\frac12$ and $\int_0^1x(x+y)\dd x=\frac13+\frac y2$, so $m(y)=\dfrac{2+3y}{3(2y+1)}$: $m(0)=\frac23$, $m(1)=\frac59$, decreasing in $y$ (consistent with $\rho=-1/11$). Check: $\E m(Y)=\int_0^1\frac{2+3y}{6}\dd y=\frac7{12}=\E X$. The minimum mean-square error is $\E\Var(X|Y)=\frac1{12}-\frac{\ln3}{144}=0.07570$, against $\Var X=\frac{11}{144}=0.07639$ and $0.07576$ for the best \emph{linear} predictor $\Var X(1-\rho^2)$: knowing $Y$ barely helps here (it explains $0.9\%$ of the variance), and the nonlinear conditional mean is only slightly better than the straight line.
+\end{example}
+\textbf{What to remember.} $\E[X|Y]$ is the optimal predictor and the tower rule $\E\E[X|Y]=\E X$ lets you compute averages class by class. Common mistake: treating $\E[X|Y=y]$ as a constant; it varies with $y$.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp034-2]{What is a discrete random variable, its probability mass function (pmf) $p_X(x_i)=\Pr(X=x_i)$, its CDF, expectation $\E g(X)=\sum_ig(x_i)p_X(x_i)$ and variance? Extend to two discrete variables with joint, marginal and conditional pmfs, and illustrate with the sum of two dice and with a joint table for two two-state flow indicators.}\label{ch20:c2-p68}
+\textbf{Intuition.} A discrete variable takes values in a finite or countable list (a die face, the number of vortices crossing a probe in a second, an on/off intermittency indicator). The pmf puts a lump of probability on each value: it assigns probability \emph{at points}, whereas a density assigns probability per unit length.
+
+\textbf{Definitions.} The pmf satisfies $p_X(x_i)\ge0$ and $\sum_ip_X(x_i)=1$; for a set $A$, $\Pr(X\in A)=\sum_{x_i\in A}p_X(x_i)$. The CDF $F_X(x)=\sum_{x_i\le x}p_X(x_i)$ is a right-continuous staircase with a jump $p_X(x_i)$ at each $x_i$. Expectation $\E X=\sum x_ip_X(x_i)$ and, for any function, $\E g(X)=\sum g(x_i)p_X(x_i)$ (there is no need to find the pmf of $g(X)$ first); variance $\Var X=\E X^2-(\E X)^2$.
+
+\textbf{Two variables.} $p_{XY}(x_i,y_j)=\Pr(X=x_i,Y=y_j)$, marginal $p_X(x_i)=\sum_jp_{XY}(x_i,y_j)$, conditional $p_{X|Y}(x_i|y_j)=p_{XY}(x_i,y_j)/p_Y(y_j)$. Rule of thumb: continuous quantities use integrals of densities, discrete ones use sums of masses; the formulas are otherwise identical.
+\begin{example}[Sum of two dice]
+$X=D_1+D_2$ takes the values $2,\dots,12$ with $p(k)=(6-|k-7|)/36$. $\E X=7$, $\Var X=35/6=5.833$ (twice the single-die variance, since the dice are independent) and $\Pr(X\ge10)=(3+2+1)/36=1/6$.
+\end{example}
+\begin{example}[Two intermittency indicators]
+Let $X,Y\in\{0,1\}$ record whether the flow at two nearby points is turbulent ($1$) or not ($0$), with joint pmf $p(0,0)=0.5$, $p(0,1)=0.1$, $p(1,0)=0.1$, $p(1,1)=0.3$. The marginals are $p_X=p_Y=(0.6,0.4)$, so the intermittency factor $\E X=0.4$ and $\Var X=0.4\cdot0.6=0.24$. Given that the second point is turbulent, $p_{X|Y}(1|1)=0.3/0.4=0.75$ (against $0.4$ unconditionally). $\E XY=0.3$, $\Cov=0.3-0.16=0.14$, $\rho=0.14/0.24=7/12=0.583$.
+\end{example}
+\textbf{What to remember.} For discrete laws probabilities are sums of point masses and $\Pr(X=x)$ is meaningful; this is the one big difference from continuous laws. Common mistake: using the pmf value where a density is needed in a formula such as the change of variables.
+\end{qa}
+%%CH 20
+\begin{qa}[C2-Tp034-5]{A continuous random variable $X$ has density $f_X$, a discrete one has mass function $p_X$, and for the first $\Pr(X=x)=0$. How are the two related: why is $p(x_i)\approx f(x_i)\Delta x$ and $f(x)=\lim_{\Delta x\to0}p(x)/\Delta x$, why can a density exceed $1$, and how does one treat a variable that has both point masses and a density?}\label{ch20:c2-p71}
+\textbf{Intuition.} Think of a mass per unit volume: a mass density $\rho$ is not a mass, but multiplied by a small volume it gives one. A pmf is the discrete masses; a pdf is the density obtained in the limit of ever finer bins. The pdf has units $1/[x]$ and is not bounded by $1$; the pmf is dimensionless and lies in $[0,1]$.
+
+\textbf{Discretisation.} Cut the axis into bins of width $\Delta x$ and let $p_i=\Pr(x_i-\frac{\Delta x}2<X\le x_i+\frac{\Delta x}2)=\int f\dd x$ over the bin. For smooth $f$, $p_i=f(x_i)\Delta x+\frac1{24}f''(x_i)\Delta x^3+\dots$, so
+\[f(x_i)=\lim_{\Delta x\to0}\frac{p_i}{\Delta x},\qquad\sum_ip_i=1\ \longleftrightarrow\ \int f\,\dd x=1.\]
+This is the same limit that turns a histogram into a density estimate (see the question on binning).
+\begin{example}[A narrow Gaussian]
+$X\sim\mathcal N(0,0.1^2)$ has $f(0)=1/(0.1\sqrt{2\pi})=3.989>1$: no contradiction, since $\Pr(|X|<0.005)=\mathrm{erf}(0.005/(0.1\sqrt2))=0.0399$. The ratio $p/\Delta x$ for the bin around $0$ is $3.829$, $3.9878$, $3.9894$ for $\Delta x=0.1$, $0.01$, $0.001$, converging to $3.9894$ with an error that falls as $\Delta x^2$ (the $f''\Delta x^2/24$ term).
+\end{example}
+\textbf{Why there is no pointwise equivalence.} For a continuous variable $\Pr(X=x)=\int_x^xf=0$ for every $x$ (a single point has zero length), yet $\Pr(a\le X\le b)=\int_a^bf$: probabilities come from integrals over sets, not from values at points. So $f(x)\ne\Pr(X=x)$; it is the probability per unit $x$.
+
+\textbf{Unified view.} Both are probability measures: $\Pr(A)=\int_Af\,\dd x$ (continuous) and $\Pr(A)=\sum_{x\in A}p(x)$ (discrete); a discrete law has a density with respect to counting measure, a continuous one with respect to length (Lebesgue measure). A mixed law uses both: for example the rectified signal $\max(u,0)$ of a standard Gaussian $u$ equals $0$ with probability $\frac12$ (a point mass, from all $u<0$) and has density $\phi(x)$ for $x>0$ (mass $\frac12$ in total). Its mean is $\int_0^\infty x\phi\,\dd x=1/\sqrt{2\pi}=0.399$, computed from the density part alone since the point mass sits at zero. Writing the point mass as a Dirac delta gives the single formula $f(x)=\frac12\delta(x)+\phi(x)\mathbf 1_{x>0}$.
+
+\textbf{What to remember.} PMF $=$ probability at points; PDF $=$ probability per unit interval; they are related by $p\approx f\Delta x$ and by sum $\leftrightarrow$ integral. Common mistake: concluding that a density greater than one is an error, or discretising and forgetting to divide by $\Delta x$ when going back to a density; see also the discussion of the dependence of discrete entropy on the bin width in \qref{ch20:binning}.
+\end{qa}
+%%CH 22
+\begin{qa}[C2-Tp034-4]{A histogram with $K$ bins of equal width $\Delta x=(x_{\max}-x_{\min})/K$ estimates the density of $N$ samples by $\hat f_k=n_k/(N\Delta x)$, where $n_k$ is the number of samples in bin $k$. Show that this is a normalised density, explain the bias--variance trade-off in the choice of $K$, derive Sturges' rule $K=1+\log_2N$ and compare it with the Scott and Freedman--Diaconis rules for Gaussian and for heavy-tailed data.}\label{ch22:c2-p70}
+\textbf{Intuition.} Binning replaces a continuous measurement by counts in boxes. Too few bins smooth away the structure (oversmoothing, bias), too many bins give a ragged picture because each bin holds few samples (noise). The choice is like picking the filter width for a measured field.
+
+\textbf{Estimator.} The bin probability is $P_k=n_k/N$ with $\sum_kP_k=1$, and $\hat f(x_k)=n_k/(N\Delta x)$ so that $\sum_k\hat f(x_k)\Delta x=\sum_kn_k/N=1$: the dimension is $1/[x]$ and the area is one, as for a density. Dividing by $N$ without dividing by $\Delta x$ gives a probability per bin that changes when the bins are changed.
+
+\textbf{Sturges' rule.} Suppose the ideal histogram has counts equal to the binomial coefficients $\binom{K-1}{k}$, $k=0,\dots,K-1$, which look Gaussian for large $K$. They sum to $2^{K-1}=N$, hence $K=1+\log_2N$. It assumes roughly bell-shaped data and is the default of many programs.
+
+\textbf{Rules from the error trade-off.} Minimising the asymptotic mean integrated squared error gives $\Delta x\propto N^{-1/3}$: Scott $\Delta x=3.49\,\sigma N^{-1/3}$ (the question in this chapter on bin width derives it, \qref{ch22:more-bins}); Freedman--Diaconis $\Delta x=2\,\mathrm{IQR}\,N^{-1/3}$ with the interquartile range, more robust to outliers. The number of bins is range$/\Delta x$ and so grows like $N^{1/3}$, whereas Sturges grows only like $\log_2N$.
+\begin{example}[Numbers]
+Standard Gaussian samples (range found from the data): $N=10^3$, range $6.7\sigma$: Sturges $11$ bins, Scott $19$, Freedman--Diaconis $24$. $N=10^6$, range $10.6\sigma$: Sturges $21$, Scott $302$, Freedman--Diaconis $392$. For log-normal data ($\sigma_{\ln}=1$), whose range is set by a few extreme values (range $49$ at $N=10^3$): Scott $61$, Freedman--Diaconis $160$ at $N=10^3$, and Scott $1567$, FD $4069$ at $10^6$; there bins are most useful with variable width, since the formulas count empty bins in the long tail.
+\end{example}
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch22_c2_sturges}\caption{Number of bins $K$ against sample size $N$ for Gaussian data: Sturges' rule (black solid), Scott's rule (red dashed) and the Freedman--Diaconis rule (blue dash-dotted); symbols are single realisations. Sturges' logarithmic growth falls far behind the $N^{1/3}$ rules once $N\gtrsim10^3$.}\end{figure}
+\textbf{Consequence.} With Sturges' rule and $N=10^6$ the bins are $14$ times too wide (about $21$ against $300$): fine for a quick look, but the estimate is oversmoothed, so tail values and the flatness of a turbulence PDF are biased low. The data should always be plotted with several bin counts to check that the shape does not depend on the choice.
+
+\textbf{What to remember.} Use $\sum\hat f\Delta x=1$ as a check, bins $\propto N^{1/3}$ for large records, and independent samples: correlated probe records have far fewer effective samples than points. Common mistake: judging bin counts by how smooth the plot looks.
+\end{qa}
+%%CH 10
+\begin{qa}[C2-Tp036-1]{The temporal autocorrelation function of a stationary velocity fluctuation $u(t)$ (zero mean) is $R(\tau)=\langle u(t)u(t+\tau)\rangle/\langle u^2\rangle$. Prove its basic properties ($R(0)=1$, $|R|\le1$, $R(-\tau)=R(\tau)$, $R(\infty)=0$ for decorrelating signals), define the integral time scale $T=\int_0^\infty R\,\dd\tau$, relate $R$ to the one-sided frequency spectrum $E(\omega)$ and give the exponential and damped-cosine examples with their spectra.}\label{ch10:c2-p72}
+\textbf{Intuition.} $R(\tau)$ asks: if the signal is above its mean now, how likely is it to still be above its mean a time $\tau$ later? It is the memory of the flow at one point. $R=1$ means perfect memory, $R=0$ means the future is unrelated to the present; a negative lobe means the signal tends to have reversed sign (oscillation).
+
+\textbf{Properties.} $R(0)=\langle u^2\rangle/\langle u^2\rangle=1$. By Cauchy--Schwarz $|\langle u(t)u(t+\tau)\rangle|\le\langle u^2\rangle$, so $|R|\le1$. Stationarity means statistics depend only on time differences, so shifting $t\to t-\tau$ gives $\langle u(t)u(t+\tau)\rangle=\langle u(t-\tau)u(t)\rangle$, i.e.\ $R(-\tau)=R(\tau)$. $R(\tau)\to0$ for large $\tau$ holds when the signal forgets its past (mixing; true for turbulence, false for a pure sinusoid or a periodic flow, whose $R$ oscillates for ever).
+
+\textbf{Integral time scale.} $T=\int_0^\infty R\,\dd\tau$ is the area under $R$: the length of time over which a sample is correlated with its neighbours. A record of length $\mathcal T\gg T$ has about $\mathcal T/2T$ independent samples. With the frozen-turbulence (Taylor) approximation and a mean speed $U$ much larger than the fluctuations, $UT$ is an estimate of the integral length scale (of order only).
+
+\textbf{Spectrum (Wiener--Khinchin).} The spectrum is the Fourier transform of the correlation: with the dimensional correlation $\langle u^2\rangle R$,
+\[E(\omega)=\frac{\langle u^2\rangle}\pi\int_{-\infty}^\infty R(\tau)\,\ee^{-\ii\omega\tau}\dd\tau=\frac{2\langle u^2\rangle}\pi\int_0^\infty R(\tau)\cos\omega\tau\,\dd\tau,\qquad\int_0^\infty E\,\dd\omega=\langle u^2\rangle,\]
+the second form because $R$ is even; at $\omega=0$, $E(0)=2\langle u^2\rangle T/\pi$, i.e.\ $T=\pi E(0)/(2\langle u^2\rangle)$. If $R$ is the normalised correlation and the factor $\langle u^2\rangle$ is dropped, $E$ is a unit-area spectrum, which is how it is usually written on a lecture slide.
+
+\textbf{Exponential.} $R=\ee^{-\tau/T}$ has integral scale $T$ and $E(\omega)=\frac{2\langle u^2\rangle}\pi\frac T{1+\omega^2T^2}$: flat for $\omega\ll1/T$, falling as $\omega^{-2}$ above (the area is $\langle u^2\rangle$, checked by integration). It is the Ornstein--Uhlenbeck process. Its $R$ has a cusp at $\tau=0$ (not differentiable), so it cannot hold at the smallest scales: real signals have $R\approx1-\tau^2/\lambda_t^2$ with the Taylor microscale $\lambda_t^2=2\langle u^2\rangle/\langle\dot u^2\rangle$ and a steeper spectrum; the exponential describes the energy-containing scales only, and has no inertial range ($\omega^{-5/3}$).
+
+\textbf{Damped cosine.} $R=\ee^{-\tau/T}\cos\omega_0\tau$ describes oscillatory flows (vortex shedding with decay). Its spectrum is $\frac{\langle u^2\rangle}\pi\big[\frac{a}{a^2+(\omega-\omega_0)^2}+\frac a{a^2+(\omega+\omega_0)^2}\big]$ with $a=1/T$, a peak near $\omega_0$; its integral time scale is $T/(1+\omega_0^2T^2)$, much shorter than $T$ because the negative lobes cancel part of the area.
+\begin{example}[$T=10$ ms, $f_0=50$ Hz]
+Exponential: integral scale $10$ ms, $-3$ dB point at $\omega=1/T=100$ rad/s ($16$ Hz). Damped cosine with the same $T$ and $\omega_0=2\pi\cdot50=314$ rad/s: $\omega_0T=3.14$, integral scale $10/(1+9.87)=0.92$ ms (numerical integration of $R$ gives $0.920$ ms), a spectral peak at $\omega\approx\omega_0$. A hot-wire record at $U=10$ m/s with the exponential law has $UT\approx0.1$ m as a rough integral length.
+\end{example}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch10_c2_autocorr}\caption{Left: autocorrelation $R(\tau)$ with $T=10$ ms for the exponential (black solid) and the damped cosine with $f_0=50$ Hz (red dashed); the cosine has negative lobes. Right: the corresponding unit-area spectra $E(\omega)/\langle u^2\rangle$ on log--log axes: the exponential has a plateau up to $\omega\sim1/T$ and a $-2$ slope, the damped cosine a peak at $\omega_0$ and the same $-2$ slope at high frequency.}\end{figure}
+\textbf{What to remember.} $R$ and $E$ carry the same information; $T=\pi E(0)/2\langle u^2\rangle$. Common mistake: forgetting to subtract the mean before correlating (then $R(\infty)=\bar u^2/\langle u^2\rangle\neq0$ and the integral time scale diverges).
+\end{qa}

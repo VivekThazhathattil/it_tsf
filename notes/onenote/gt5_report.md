@@ -1,0 +1,46 @@
+# gt5 report (S8 centrality, S9 clustering/motifs/higher-order). All in ch36. File: notes/onenote/gt5.tex
+Figures: figures/ch36_gt_kite.pdf (GT8#14), ch36_gt_ccurve.pdf (GT9#4), ch36_gt_core3.pdf (GT9#11); scripts/fig_gt5_{kite,ccurve,core3}.py
+## S8
+- 8.1 degree/centrality concept | ch36:gt-8-1
+- 8.2 degree centrality | ch36:gt-8-1
+- 8.3 in/out-degree | ch36:gt-8-1
+- 8.4 closeness | ch36:gt-8-2 (also DUP-partial ch36:centrality)
+- 8.5 harmonic | ch36:gt-8-2
+- 8.6 betweenness | ch36:gt-8-3, ch36:gt-8-4 (basics DUP ch36:centrality)
+- 8.7 edge betweenness | ch36:gt-8-5
+- 8.8 eigenvector | DUP ch36:eigenvector; plus ch36:gt-8-6 (directed failure)
+- 8.9 Katz | DUP ch36:eigenvector; plus ch36:gt-8-6
+- 8.10 PageRank | DUP ch36:pagerank, ch35:pagerank; plus ch36:gt-8-7 (dangling, traps, convergence)
+- 8.11 HITS | DUP ch36:hits
+- 8.12 subgraph centrality | ch36:gt-8-8
+- 8.13 communicability | ch36:gt-8-8
+- 8.14 current-flow betweenness | ch36:gt-8-9
+- 8.15 information centrality | ch36:gt-8-9
+- 8.16 random-walk centrality | ch36:gt-8-10
+- 8.17 percolation centrality | ch36:gt-8-11
+- 8.18 k-core, coreness | ch36:gt-8-12
+- 8.19 k-shell | ch36:gt-8-12
+- 8.20 local vs global | ch36:gt-8-1, ch36:gt-8-14
+- 8.21 directed and weighted | ch36:gt-8-6, ch36:gt-8-13
+- 8.22 comparison, limitations | ch36:gt-8-14
+- 8.23 influential nodes, bottlenecks | ch36:gt-8-15
+- 8.24 ranking robustness | ch36:gt-8-16
+## S9
+- 9.1 local clustering | ch36:gt-9-1
+- 9.2 global clustering | ch36:gt-9-1
+- 9.3 transitivity, triangle density | ch36:gt-9-1
+- 9.4 directed clustering | ch36:gt-9-2
+- 9.5 weighted clustering | ch36:gt-9-3
+- 9.6 clustering-degree | ch36:gt-9-4
+- 9.7 triadic closure | ch36:gt-9-5
+- 9.8 motifs | ch36:gt-9-6
+- 9.9 motif identification/enumeration | ch36:gt-9-6
+- 9.10 motif significance profiles | ch36:gt-9-7
+- 9.11 graphlets, GDD | ch36:gt-9-8
+- 9.12 cliques, maximal cliques | ch36:gt-9-9
+- 9.13 k-cliques, clique percolation | ch36:gt-9-10
+- 9.14 cores, k-core decomposition | ch36:gt-9-11 (random-graph k-core; basics ch36:gt-8-12)
+- 9.15 rich club | ch36:gt-9-12
+- 9.16 hierarchy | ch36:gt-9-13 (and C(k) in gt-9-4)
+- 9.17 nestedness | ch36:gt-9-14
+- 9.18 higher-order/hypergraphs | ch36:gt-9-15 (basics DUP ch36:higher)

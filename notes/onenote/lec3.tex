@@ -1,0 +1,50 @@
+%%CH 20
+\begin{qa}[LEC-p8\#1]{Two random bits $(X_1,X_2)$ have a joint law $P$ and a reference joint law $Q$ (not necessarily a product). The chain rule of relative entropy says $D(P\|Q)=D(P_{X_1}\|Q_{X_1})+D(P_{X_2|X_1}\|Q_{X_2|X_1}\,|\,P_{X_1})$, where $D(P\|Q)=\sum P\log_2(P/Q)$. When is the joint divergence strictly smaller than the sum $D(P_{X_1}\|Q_{X_1})+D(P_{X_2}\|Q_{X_2})$ of the marginal divergences? Give an explicit numerical example in which $P$ is uniform on the four outcomes and $Q=(0.1,0.2,0.2,0.5)$ for $(0,0),(0,1),(1,0),(1,1)$.}\label{ch20:lec-p8-1}
+\textbf{Intuition.} Divergence measures how well the data (law $P$) can be told apart from a model (law $Q$). Looking at each probe alone ($X_1$, $X_2$) one sees only the marginals; looking at both together one sees also how they are related. If $Q$ is a product (independent probes) and $P$ is correlated, the correlation is an extra clue that distinguishes $P$ from $Q$, so the joint divergence is \emph{larger} than the sum of the marginal ones. The opposite order needs a model $Q$ that is itself dependent in a way that resembles the dependence in $P$: then the relation between the probes is already ``explained'' by $Q$ and adds less evidence than a marginal comparison suggests.
+
+\textbf{Mathematics, step by step.} Write $D_i=D(P_{X_i}\|Q_{X_i})$. The chain rule (it follows from $\log\frac{P(x_1,x_2)}{Q(x_1,x_2)}=\log\frac{P(x_1)}{Q(x_1)}+\log\frac{P(x_2|x_1)}{Q(x_2|x_1)}$ by taking the expectation under $P$) gives $D(P\|Q)=D_1+C$ with the conditional divergence $C=\sum_{x_1}P(x_1)\,D(P_{X_2|X_1=x_1}\|Q_{X_2|X_1=x_1})$. Therefore
+\[D(P\|Q)<D_1+D_2\iff C<D_2=D(P_{X_2}\|Q_{X_2}).\]
+In words: given $X_1$, the law of $X_2$ under $P$ must be closer (on average) to its law under $Q$ than the \emph{unconditional} law of $X_2$ is. A second, equivalent form comes from subtracting the marginal logarithms: since $\log\frac{P}{Q}-\log\frac{P_1}{Q_1}-\log\frac{P_2}{Q_2}=\log\frac{P}{P_1P_2}-\log\frac{Q}{Q_1Q_2}$,
+\[D(P\|Q)-D_1-D_2=I_P(X_1;X_2)-\E_P\!\Big[\log\frac{Q(X_1,X_2)}{Q_{X_1}(X_1)Q_{X_2}(X_2)}\Big].\]
+The first term is the mutual information of $P$ (its own dependence); the second is the $P$-average of the dependence ``ratio'' of $Q$. The joint divergence is smaller than the sum exactly when $Q$'s dependence, weighted by where $P$ puts its probability, exceeds $P$'s own. If $Q$ is a product the second term is $0$ and the difference is $I_P\ge0$.
+
+\textbf{Worked example.} $P=(\frac14,\frac14,\frac14,\frac14)$ (so $P_{X_1}=P_{X_2}=(\frac12,\frac12)$ and $X_2$ is a fair bit for each value of $X_1$), $Q(0,0)=0.1$, $Q(0,1)=0.2$, $Q(1,0)=0.2$, $Q(1,1)=0.5$. The marginals of $Q$ are $Q_{X_1}=Q_{X_2}=(0.3,0.7)$.
+\begin{itemize}
+\item Joint: $D(P\|Q)=\frac14\big[\log_2\frac{0.25}{0.1}+2\log_2\frac{0.25}{0.2}+\log_2\frac{0.25}{0.5}\big]=\frac14[1.3219+2(0.3219)-1]=0.2414$ bit.
+\item Marginals: $D_1=D_2=\frac12\log_2\frac{0.5}{0.3}+\frac12\log_2\frac{0.5}{0.7}=\frac12(0.7370)+\frac12(-0.4854)=0.1258$ bit, so $D_1+D_2=0.2515$ bit $>0.2414$ bit. The inequality holds, by $0.0101$ bit.
+\item Conditional check: given $X_1=0$, $Q_{X_2|X_1}=(\frac13,\frac23)$ and $D((\frac12,\frac12)\|(\frac13,\frac23))=0.0850$; given $X_1=1$, $Q_{X_2|X_1}=(\frac27,\frac57)$ and the divergence is $0.1463$. Their average is $C=0.1157<D_2=0.1258$, and $D_1+C=0.2415$ reproduces the joint value (the small difference from $0.2414$ is rounding).
+\item Second form: $I_P(X_1;X_2)=0$ and $\E_P\log_2\frac{Q}{Q_1Q_2}=\frac14[\log_2\frac{0.1}{0.09}+2\log_2\frac{0.2}{0.21}+\log_2\frac{0.5}{0.49}]=\frac14(0.1520-0.1408+0.0291)=0.0101$; so the difference is $0-0.0101=-0.0101$ bit, as found.
+\end{itemize}
+(The uniform $P$ is independent of its marginals, but $Q$ is slightly positively correlated: it has too much weight on $(1,1)$ and $(0,0)$ relative to a product, which $P$ does not show.)
+
+\textbf{What to remember.} The joint relative entropy equals the first marginal divergence plus the \emph{conditional} divergence, so joint $<$ sum of marginals iff the conditional divergence is below the marginal divergence of $X_2$, i.e.\ iff $\E_P\log\frac{Q}{Q_1Q_2}>I_P(X_1;X_2)$. \textbf{Common mistake:} thinking that a product model $Q$ with the right marginals gives ``joint $<$ sum'': then $\sum D_i=0$ and $D(P\|Q)=I_P\ge0$, so the joint is \emph{not} smaller; for a product $Q$ the joint is always at least the sum, with equality iff $P$ is a product too.
+\end{qa}
+
+\begin{qa}[LEC-p8\#3]{For discrete random variables $X$, $Y$, $Z$, is the mutual information between the pair $(X,Y)$ and $Z$ always at least the mutual information between $X$ and $Y$, that is, is $I(X,Y;Z)\ge I(X;Y)$? Prove it or give a counterexample, and say what the pair $(X,Y)$ can and cannot say about $Z$.}\label{ch20:lec-p8-3}
+\textbf{Intuition.} $I(X,Y;Z)$ asks how much two probe readings \emph{together} tell about a third quantity $Z$ (for example a sensor at another location). $I(X;Y)$ asks how much the two probes tell about \emph{each other}. These are unrelated questions: two probes may be perfectly correlated with each other while telling nothing about $Z$, and two probes may be independent of each other while jointly determining $Z$. So no inequality between the two can hold in general.
+
+\textbf{Mathematics.} Chain rule: $I(X,Y;Z)=I(X;Z)+I(Y;Z|X)$. The right-hand side involves $Z$ in every term, whereas $I(X;Y)=H(X)-H(X|Y)$ does not involve $Z$ at all, so $Z$ can make the left side as small as $0$ (independent $Z$) while $I(X;Y)$ is positive.
+\emph{Counterexample.} Let $X=Y\sim\mathrm{Bernoulli}(\frac12)$ and let $Z$ be independent of $(X,Y)$ (for instance an independent fair coin). Then $I(X,Y;Z)=H(Z)-H(Z|X,Y)=H(Z)-H(Z)=0$, while $I(X;Y)=H(X)-H(X|Y)=1-0=1$ bit. Hence $I(X,Y;Z)=0<1=I(X;Y)$ and the claim is false.
+\emph{The reverse inequality is false too.} Let $X,Y$ be independent fair bits and $Z=X\oplus Y$ (their sum modulo $2$). Then $I(X;Y)=0$ but $I(X,Y;Z)=H(Z)-H(Z|X,Y)=1-0=1$ bit, so $I(X,Y;Z)>I(X;Y)$. (This is the same ``explaining away'' example that makes the three-way interaction information negative.) Finally, choosing $Z=(X,Y)$ gives $I(X,Y;Z)=H(X,Y)$, which is at least $I(X;Y)$, and $Z=X=Y$ gives equality ($1$ bit each).
+\emph{What \emph{is} true:} $I(X,Y;Z)\ge\max\{I(X;Z),I(Y;Z)\}$ (adding an observation cannot reduce information about $Z$), and $I(X,Y;Z)\le H(Z)$. The statement $I(X;Y,Z)\ge I(X;Y)$ with $Z$ placed on the right is also true by the chain rule $I(X;Y,Z)=I(X;Y)+I(X;Z|Y)$.
+
+\textbf{Worked table.}
+\begin{center}\begin{tabular}{lccc}\hline Case&$I(X;Y)$&$I(X,Y;Z)$&ordering\\\hline $X=Y$ fair, $Z$ independent&$1$&$0$&$<$\\ $X,Y$ independent fair, $Z=X\oplus Y$&$0$&$1$&$>$\\ $X=Y=Z$ fair&$1$&$1$&$=$\\\hline\end{tabular}\end{center}
+All entries are in bits and follow from the definitions with one-line entropy evaluations of fair bits ($H=1$) and deterministic variables ($H=0$).
+
+\textbf{What to remember.} $I(X,Y;Z)$ and $I(X;Y)$ answer different questions and have no general ordering; one counterexample (two perfectly correlated probes and an unrelated third signal) disproves $\ge$, another (independent probes whose parity is $Z$) disproves $\le$. \textbf{Common mistake:} reading the semicolon as if $Z$ were just ``extra data'' about $X$ and $Y$; it is the quantity being predicted, and $I(X;Y,Z)\ge I(X;Y)$ (with $Z$ on the other side) is a different, true statement.
+\end{qa}
+
+\begin{qa}[LEC-p8\#8]{For two discrete random variables $X$ and $Y$ with joint entropy $H(X,Y)$ and marginal entropies $H(X)$, $H(Y)$ (not both zero), how does the ratio $H(X,Y)/(H(X)+H(Y))$ compare with $1$, between which values must it lie, and when are the two extremes attained? Evaluate it for the joint table $p(0,0)=p(0,1)=p(1,1)=\frac13$, $p(1,0)=0$.}\label{ch20:lec-p8-8}
+\textbf{Intuition.} $H(X)+H(Y)$ is the number of bits needed if the two probe readings are encoded separately; $H(X,Y)$ is the number needed if they are encoded jointly, exploiting whatever redundancy (correlation) they share. Joint coding can never be worse than separate coding, so the ratio is at most $1$. It cannot drop below $\frac12$: even if one reading is a perfect copy of the other, the pair still needs as many bits as one reading.
+
+\textbf{Mathematics.} The identity $H(X,Y)=H(X)+H(Y)-I(X;Y)$ gives
+\[\frac{H(X,Y)}{H(X)+H(Y)}=1-\frac{I(X;Y)}{H(X)+H(Y)}.\]
+\emph{Upper bound.} $I(X;Y)\ge0$ (non-negativity of relative entropy, Jensen), so the ratio is $\le1$, with equality iff $I(X;Y)=0$, i.e.\ $X$ and $Y$ are independent.
+\emph{Lower bound.} $I(X;Y)\le\min\{H(X),H(Y)\}\le\frac12[H(X)+H(Y)]$, so the ratio is $\ge1-\frac12=\frac12$. Equality needs $I(X;Y)=H(X)=H(Y)$, i.e.\ $H(X|Y)=H(Y|X)=0$: each variable is a function of the other (one-to-one relabelling).
+So $\frac12\le\frac{H(X,Y)}{H(X)+H(Y)}\le1$. If $X$ and $Y$ have the same entropy $H$, the ratio equals $1-\rho/2$ with $\rho=I(X;Y)/H$ the entropy-based correlation measure, which ties the ratio to $\rho\in[0,1]$.
+
+\textbf{Worked examples (bits).} Independent fair bits: $H(X,Y)=2$, $H(X)+H(Y)=2$, ratio $1$. Two copies of the same fair bit: $H(X,Y)=1$, sum $2$, ratio $\frac12$. The given table has marginals $P(X=0)=\frac23$, $P(Y=0)=\frac13$, hence $H(X)=H(Y)=\frac23\log_2\frac32+\frac13\log_23=0.9183$; $H(X,Y)=\log_23=1.5850$ (three equally likely cells). The ratio is $1.5850/1.8366=0.863$. Check with the formula: $I(X;Y)=1.8366-1.5850=0.2516$, $\rho=0.2516/0.9183=0.274$, and $1-\rho/2=0.863$.
+
+\textbf{What to remember.} $\frac12\le H(X,Y)/(H(X)+H(Y))\le1$, with $1$ iff independence and $\frac12$ iff each variable determines the other. \textbf{Common mistake:} inverting the ratio: $(H(X)+H(Y))/H(X,Y)$ is the reciprocal, lies between $1$ and $2$, and is $\ge1$ for the same reason; which direction a question asks for must be read off before choosing the inequality sign.
+\end{qa}

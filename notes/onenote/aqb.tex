@@ -1,0 +1,507 @@
+%%CH 34
+\begin{qa}[interview; AIQB\#1]{Interview question (prompt evaluation). You edit a prompt for a language-model classifier and accuracy on your $100$-example dev set goes from $80\%$ to $83\%$. Why is that not evidence of improvement, how many paired test items do you need to detect a true $3$-point gain, and why does picking the best of many prompt variants on one dev set overstate the result?}\label{ch34:ai-b1}
+\textbf{Idea.} Comparing two prompts is a measurement problem with noise, like comparing two probe readings in a turbulent flow: one short record cannot separate a small difference from scatter. Symbols: $n$ test items, $p_d$ the fraction of items on which the two prompts disagree (``discordant'' items), $\delta$ the true accuracy difference.
+
+\textbf{Noise floor.} With $n=100$ and true accuracy $0.8$ the standard error of one accuracy is $\sqrt{0.8\cdot0.2/100}=0.04$, larger than the $3$-point change. Because both prompts see the same items, use the paired (McNemar) test: only discordant items carry information. If $b$ items are fixed and $c$ are broken, the difference $(b-c)/n$ has variance about $p_d/n$.
+
+\textbf{Sample size.} For a two-sided test at level $0.05$ and power $0.8$ the standard normal approximation gives
+\[n\approx\frac{\big(1.96\sqrt{p_d}+0.8416\sqrt{p_d-\delta^2}\big)^2}{\delta^2}.\]
+Computed: $p_d=0.10,\delta=0.03\Rightarrow n=870$; $p_d=0.10,\delta=0.05\Rightarrow n=312$; $p_d=0.20,\delta=0.03\Rightarrow n=1742$. A simulation with $n=870$ gave power $0.77$ (the exact binomial test is slightly conservative).
+
+\textbf{Winner's curse.} I simulated $24$ prompt variants (for example the $24$ orderings of four examples) that all have true accuracy $0.80$ and evaluated each on $100$ items: the best one scored $0.875$ on average, a spurious $+7.5$ points. Choosing the maximum on the same data that you report is biased; re-evaluate the chosen prompt on a fresh held-out set, or use a Bonferroni-style correction.
+
+\textbf{Practice.} Fix decoding (temperature $0$ or several seeds), report an interval (bootstrap over items), separate the dev set (used to iterate) from a locked test set, and stratify by slice (rare classes, adversarial inputs, languages). This also answers ``our classifier is too sensitive to wording'': measure sensitivity as the spread of accuracy over paraphrases and orderings, and compare it with the binomial noise $0.04$; spread below that is not sensitivity. Not run: any language model; the numbers are simulations of the statistics only.
+
+\textbf{What to remember.} Paired test, discordant items drive the sample size, and never report the best of many tries on the data used to choose it.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#2]{Interview question (structured output). A pipeline needs a language model to return JSON that always parses. Why does asking politely in the prompt fail at scale, how does constrained (grammar-guided) decoding guarantee validity, and what can still go wrong?}\label{ch34:ai-b2}
+\textbf{Idea.} A language model emits one token at a time from a probability vector; validity is a property of the whole string. If each of $n$ tokens is syntactically safe with probability $p$ the string is valid with probability $p^n$: for $n=20$, $p=0.99$ gives $0.818$, $p=0.98$ gives $0.668$, $p=0.95$ gives $0.358$. Retrying costs on average $1/p_{\rm valid}$ calls ($1.22$ for $0.82$) and adds latency and tail risk.
+
+\textbf{Mechanism.} Compile the schema or grammar into a finite automaton over tokens. At each step, compute the set $A_s$ of tokens allowed in the automaton state $s$, set the logits of all other tokens to $-\infty$, then renormalise and sample:
+\[p'(t)=\frac{p(t)\,\mathbf 1[t\in A_s]}{\sum_{u\in A_s}p(u)}.\]
+Every sampled prefix is then extendable to a valid string, so a parse error cannot occur. I implemented this on a toy $12$-token vocabulary with random logits and the grammar \texttt{\{"a":<digits>\}}: unconstrained sampling produced a valid string in $0$ of $20000$ runs, constrained sampling never left the grammar.
+
+\textbf{What still goes wrong.} (1) \emph{Truncation}: in the toy only $69\%$ of constrained runs closed the brace within the $8$-token cap, because digits may loop; you need a length limit that forces the closing tokens. (2) \emph{Distortion}: renormalisation changes the distribution; if the model wanted a token the grammar forbids, mass is moved to unlikely tokens and quality drops (forcing a number into a field where the true answer is ``unknown''). Allow a null or an explicit ``unknown'' value. (3) \emph{Tokenisation}: allowed strings may span multiple sub-word tokens, so masks must be computed on token level. (4) Valid syntax is not correct semantics: validate values (ranges, enumerations), and keep an output parser that reports failures rather than silently coerces.
+
+\textbf{What to remember.} Mask-and-renormalise guarantees syntax, not truth. Not run: a real tokenizer or serving engine; I describe the documented approach of grammar-constrained decoding.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#3]{Interview question (security). A customer-facing assistant has a system prompt with business rules, reads retrieved web pages, and can call tools. Users extract the system prompt, and a retrieved page tells the model to ignore its instructions. What is direct versus indirect prompt injection, why can it not be fully prevented by wording, and what design limits the damage?}\label{ch34:ai-b3}
+\textbf{Idea.} The model receives instructions and data in one token stream; nothing at the architecture level marks which tokens are trusted. This is like a pipe in which clean and contaminated fluid share the same channel and a valve cannot tell them apart.
+
+\textbf{Two forms.} \emph{Direct}: the user types ``ignore previous instructions''. \emph{Indirect}: the malicious text is in a document, email or web page that the system fetches. Indirect injection is worse because the attacker never talks to your system and the victim is the legitimate user.
+
+\textbf{Why wording fails.} Attack success is a probability per attempt, and attempts are cheap. With per-attempt success $0.01$ and $100$ attempts the chance of at least one success is $1-0.99^{100}=0.63$; with $0.05$ and $50$ attempts it is $0.92$. For retrieval, if a fraction $f=0.01$ of the indexed chunks are poisoned, a query retrieving $k=10$ chunks sees at least one with probability $1-(1-f)^k=0.096$, and $k=50$ gives $0.395$. Instruction-hierarchy training and detectors reduce $p$ but not to zero.
+
+\textbf{Design for bounded damage.} (1) Assume the system prompt will leak: keep secrets (keys, customer data, rules whose secrecy is the only protection) out of it; enforce business rules in code. (2) Least privilege and separation: a model that reads untrusted content gets no tools with side effects, or a second privileged model sees only structured, validated summaries (the ``dual model'' pattern). (3) Authorise tool calls outside the model with the end user's permissions and require confirmation for irreversible actions. (4) Treat output as untrusted: no rendering of model-generated links or images that can exfiltrate data. (5) Log and red-team with an injection test set measured as an attack-success rate.
+
+\textbf{What to remember.} Treat the model as an untrusted component; defence is architecture, not phrasing. Not run: no model was attacked; the probabilities are arithmetic.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#4]{Interview question (reasoning prompts). Chain-of-thought prompting does not improve accuracy on your task. List the diagnoses, and compare majority voting, a verifier-based best-of-$n$, and tree search over reasoning steps by their cost and by how they depend on the quality of the verifier.}\label{ch34:ai-b4}
+\textbf{Idea.} Writing intermediate steps helps only when the task needs serial computation the model can express in tokens and the model can execute each step reliably.
+
+\textbf{Why chain-of-thought may not help.} (1) The task is retrieval or classification with no multi-step structure (a recalled fact is not improved by explaining it). (2) The model is too small or the steps are unreliable: errors compound, a $k$-step chain with step accuracy $q$ is right with probability about $q^k$. (3) The rationale is unfaithful: it is written after the answer is fixed. (4) The format is wrong: answer extraction fails, or the long output hits the token limit. (5) Evaluation noise (see the evaluation question \qref{ch34:ai-b1}).
+
+\textbf{Using several samples ($n=10$, per-sample accuracy $p=0.35$).} Oracle pass@10 $=1-0.65^{10}=0.987$ is an upper bound that needs a perfect checker. \emph{Majority vote} needs no verifier but needs the wrong answers to be spread out: with wrong answers uniform over $8$ alternatives it reached $0.81$ in simulation; if one wrong answer dominates it fails (this complements the independence discussion in \qref{ch34:ml-16-22}). \emph{Best-of-$n$ with a verifier} that accepts a correct sample with probability $\mathrm{TPR}$ and a wrong one with $\mathrm{FPR}$: simulated accuracy was $0.82$ for $(0.9,0.1)$, $0.59$ for $(0.8,0.3)$, $0.40$ for $(0.6,0.5)$ and $0.35$ (no gain) for $(0.5,0.5)$. A weak verifier throws away the benefit.
+
+\textbf{Tree of thoughts.} Branching $b$ proposals per step over depth $D$ costs $b^D$ calls without pruning; beam search with width $w$ costs about $wbD$ calls and needs a state evaluator that is itself the verifier. Worth it for puzzles with checkable partial states (planning, game of 24, code with tests), wasteful otherwise.
+
+\textbf{What to remember.} More samples only help if either the answers cluster on the right one or the checker is better than chance by a margin. Not run: a language model; the sample-based numbers are simulations.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#5]{Interview question (prompt chains). A task is split into $5$ prompts executed in sequence, each correct with probability $0.95$. What is the end-to-end reliability, how do validation gates and retries change it, and what belongs in a production prompt template, a role prompt or a meta-prompt?}\label{ch34:ai-b5}
+\textbf{Idea.} A chain behaves like pipes in series: a leak anywhere reaches the outlet. With independent steps the success probability is $q^k$: $0.95^5=0.774$, $0.95^{10}=0.599$, $0.90^5=0.590$.
+
+\textbf{Gates.} Add after each step a check (schema validation, a regex, a unit test, a second model) that detects a failure with probability $d$, and allow $r$ retries. A failure is repaired only if detected. Computed step success for $q=0.95$, $d=0.9$: with one retry $0.9928$, with two $0.9947$; the five-step chain becomes $0.964$ and $0.974$ (ten steps $0.930$, $0.948$); for $q=0.90$ the five-step chain goes from $0.590$ to $0.909$ and $0.943$. Cost: the expected number of calls per step rises by about $(1-q)d$. The assumption is independence between retries; if the failure is systematic (a wrong instruction), retrying does nothing, so vary the prompt or temperature between attempts.
+
+\textbf{Templates.} A production template separates (a) fixed instructions, (b) a typed slot for user data, delimited and escaped, (c) the output schema, and (d) a version identifier logged with every response, so that a regression can be traced and rolled back. Keep static parts first so that a provider's prefix cache can reuse them.
+
+\textbf{Role prompts and meta-prompts.} A role (``you are a tax auditor'') mainly shifts style and vocabulary; measured accuracy gains are task dependent and often small, so test them. A meta-prompt (a model writes or improves a prompt from failures) is an optimiser over text: it overfits the dev set it saw unless a held-out set judges the result.
+
+\textbf{What to remember.} Reliability multiplies along the chain; gates with retries are the main lever. Not run: a model; computation is arithmetic.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#6]{Interview question (cost and latency). A chat assistant has a $1500$-token system prompt and each turn adds $100$ user tokens and $300$ assistant tokens. Count the tokens processed over $20$ turns with and without prefix caching, and explain how you would cut prompt cost and latency otherwise.}\label{ch34:ai-b6}
+\textbf{Idea.} A stateless model must re-read the whole conversation each turn; cumulative work grows quadratically in the number of turns, like re-integrating an entire time record at each step.
+
+\textbf{Count.} Let $S=1500$, $u=100$, $a=300$, $T=20$. At turn $t$ (from $0$) the prompt has $S+t(u+a)+u$ tokens. Summing: $108000$ prefill tokens without reuse. If the provider or server keeps the key/value (KV) cache of the unchanged prefix, only the new tokens are processed: $S+T(u+a)=9500$, a factor $11.4$ less. The quadratic term is $(u+a)T^2/2$.
+
+\textbf{Levers.} (1) \emph{Prefix caching}: put static material (instructions, tools, documents) first and variable material last; any change early in the prompt invalidates the cache after that point. Cache lifetimes, price discounts and minimum sizes are provider specific (not checked here). (2) \emph{Shorter context}: summarise old turns, e.g. every $10$ turns replace the history by a $300$-token summary, which bounds the context to about $S+10(u+a)+300=5800$ tokens, at the cost of lost detail. (3) \emph{Retrieve} history instead of carrying it. (4) \emph{Output budget}: decode tokens are sequential and dominate latency at about one memory-bound pass per token, so cap output length and prefer terse formats (a label rather than a paragraph). (5) \emph{Model routing}: send easy requests to a small model. (6) \emph{Streaming} reduces perceived latency without changing cost. (7) \emph{Batching} raises throughput at some latency.
+
+\textbf{What to remember.} Prefill is cheap per token but repeated; cache the static prefix. Not run: no provider; token counts assume the stated sizes.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#7]{Interview question (multilingual). An assistant works well in English but fails or is more expensive in Hindi, Korean and Arabic. Give the technical reasons, show a byte-count proxy for tokenisation cost, and say how to fix zero-shot cross-lingual transfer failures.}\label{ch34:ai-b7}
+\textbf{Idea.} Three separate things differ across languages: tokenisation (cost), pre-training data volume (quality), and the training signal for alignment and safety.
+
+\textbf{Tokenisation.} Byte-pair tokenisers learn merges from their training text; languages with little data are split into more, shorter pieces (``fertility''). A cheap upper-bound proxy is UTF-8 bytes per character for the same sentence ``The pump is not working'': English $24$ bytes/$24$ characters ($1.00$), French $27/27$ ($1.00$), Hindi $59/23$ ($2.57$), Korean $36/14$ ($2.57$), Arabic $27/15$ ($1.80$). A tokeniser trained mostly on English may approach byte-level splitting for scripts it has not seen, so cost per sentence, latency and effective context length can be about $2$-$3$ times worse; real tokenisers differ and I did not run one.
+
+\textbf{Quality.} Weak languages have less pre-training data, so facts and reasoning are worse; evaluate per language, not an English average. Code-mixing (Hinglish), transliteration, formality and numerals are further failure points.
+
+\textbf{Fixes.} (1) Choose a model whose tokeniser and training cover your languages. (2) Prompt in the target language or let the user's language steer the answer; instructions in English with answers requested in the user's language usually work but must be tested. (3) Few-shot examples in the target language. (4) Translate-test (translate the query to English, answer, translate back) is a robust baseline when quality matters more than latency, but loses nuance and adds errors. (5) Fine-tune on in-language instruction data. (6) For retrieval use a multilingual embedding model and evaluate recall per language, including cross-language queries; hold a labelled set per language so that a regression in one is visible.
+
+\textbf{What to remember.} Measure each language separately: cost, quality and safety each degrade differently. Not run: tokenisers or multilingual models.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#8]{Interview question (context assembly). A retriever returns $50$ candidate passages but only about $10$ fit the useful context budget, and the answer is often in the middle of the prompt. How do you choose and order the passages, how does maximal marginal relevance (MMR) work, and what is the ``lost in the middle'' effect?}\label{ch34:ai-b8}
+\textbf{Idea.} Top-$k$ by similarity picks near-duplicates (chunks with overlap, several versions of a page), which waste budget and cover few facts. Selection should maximise \emph{coverage}, not just relevance.
+
+\textbf{MMR.} Choose greedily the passage $i$ maximising
+\[\lambda\,\mathrm{sim}(q,d_i)-(1-\lambda)\max_{j\in S}\mathrm{sim}(d_i,d_j),\]
+where $S$ is the set already chosen and $\lambda\in[0,1]$ trades relevance against redundancy. Toy test (run): $40$ candidate chunks forming $10$ facts of $4$ near-duplicate chunks each, $5$ of the facts relevant, select $8$. $\lambda=1$ (plain top-$k$) covered only $2$ distinct facts; $\lambda=0.7$ covered $5$ ($5$ relevant); $\lambda=0.5$ and $0.3$ covered $8$ distinct facts but still only the $5$ relevant ones among them, i.e.\ too small a $\lambda$ starts to include irrelevant facts. Choose $\lambda\approx0.5$-$0.7$ and tune on labelled queries. Also deduplicate by hash or near-duplicate signature and drop overlapping windows of the same document before MMR.
+
+\textbf{Lost in the middle.} Reported experiments (Liu et al., 2023, from memory) found that accuracy on multi-document question answering is highest when the relevant passage is at the start or the end of the context and lower in the middle, a U shape; it varies by model and context length. I did not reproduce it. Mitigations: put the best passages first and last (interleave by rank), keep the context short, rerank so that the few best items dominate, repeat the question at the end, and test on your own model by sweeping the position of the gold passage.
+
+\textbf{Budget logic.} Choose $k$ where recall@$k$ saturates (measure it); a stronger reranker permits a smaller $k$, saving cost linearly in tokens.
+
+\textbf{What to remember.} Select for diversity, order for position bias, measure by moving the gold passage.
+\end{qa}
+\begin{qa}[interview; AIQB\#9]{Interview question (chunking). For a large corpus of technical documentation, how do you choose the chunk size and overlap in retrieval-augmented generation? Model the chance that an answer span fits inside one chunk, the index-size cost of overlap, and the dilution of the chunk embedding.}\label{ch34:ai-b9}
+\textbf{Idea.} A chunk is one vector. Large chunks contain whole answers but blur the topic; small chunks are sharp but cut answers in two.
+
+\textbf{Fit probability.} Let the answer span have $a$ tokens, chunks $c$ tokens, overlap $o$, stride $s=c-o$. A span starting at a uniformly random position lies wholly in some chunk with probability $\min\{1,(c-a+1)/s\}$ (it is $1$ when $o\ge a-1$). For $a=150$ (computed): $c=128$: $0$; $c=256,o=0$: $0.418$; $c=256,o=64$: $0.557$; $c=512,o=0$: $0.709$; $c=512,o=128$: $0.945$; $c=1024,o=0$: $0.854$; $c=1024,o=256$: $1.0$.
+
+\textbf{Cost of overlap.} The index holds $c/s$ times the text: $1.33$ for $o=c/4$. It also creates near-duplicate hits (handled by deduplication and the maximal marginal relevance of \qref{ch34:ai-b8}).
+
+\textbf{Dilution.} Model a chunk vector as the mean of $c$ random unit token vectors, the query as the mean of the $a$ answer tokens it contains. Then $\cos\approx\sqrt{a/c}$: numerically $1.000,0.709,0.498,0.350$ against theory $1,0.707,0.5,0.354$ for $c=150,300,600,1200$. Real encoders are not bags of vectors, but the trend (similarity falls as irrelevant text is added) is the same.
+
+\textbf{Practical recipe.} Split on structure first (headings, paragraphs, code blocks, table boundaries), then by size with $c\approx200$-$500$ tokens and $10$-$20\%$ overlap; store heading paths and document titles with each chunk; use parent--child retrieval (match small child chunks, return the larger parent). For heterogeneous enterprise sources use source-specific units: a chat thread (time-windowed, with the participants), a ticket (title plus description plus the comments as separate chunks that repeat the title), a slide (one per chunk), a PDF section. Choose the final size by measuring recall@$k$ on a labelled query set, not by rule of thumb.
+
+\textbf{What to remember.} Chunk size trades hit probability against dilution; overlap buys hit probability for index size.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#10]{Interview question (coding: contextual legal chunker). Write a chunker for a contract that never splits a clause, and whose chunk is self-contained: it carries the document title, the section path and the text of any defined terms the clause uses (a clause on page 140 may depend on a definition on page 8). How does that relate to contextual retrieval?}\label{ch34:ai-b10}
+\textbf{Idea.} Retrieval sees a chunk alone. A clause such as ``an Event of Default occurs if a Change of Control occurs'' is unretrievable by a query about ``acquisition of more than $50\%$ of the shares'' unless the definition text is in the chunk.
+
+\textbf{Algorithm.} (1) Parse structure with regular expressions: section headers \texttt{\textasciicircum\textbackslash d+\textbackslash.} and clause numbers \texttt{\textasciicircum\textbackslash d+\textbackslash.\textbackslash d+}. A clause is the atomic unit; it is never split (if it exceeds the size cap, split at sub-clauses \texttt{(a)}, \texttt{(b)} and repeat the lead-in). (2) Build a dictionary of defined terms from the definitions section (quoted term followed by ``means''). (3) For each clause, prepend the breadcrumb \texttt{[title > section > clause]}, and append the definitions of every defined term appearing in the clause. (4) Embed the augmented text but store the clean clause for display and citation.
+
+I ran this on a small credit agreement: clause 7.1 became \texttt{[CREDIT AGREEMENT > 7. Events of Default > clause 7.1] An Event of Default occurs if a Change of Control occurs without the Lender's consent \dots{} DEFINITION: 1.1 "Change of Control" means any person acquires more than 50\% of the voting shares of the Borrower.} and clause 7.2 likewise received the ``Material Adverse Effect'' definition, while the definition clauses themselves were left unchanged. Cross-references (``subject to Section 9.2'') can be resolved the same way by appending the referenced text, with a depth limit of $1$-$2$ to avoid blow-up.
+
+\textbf{Relation to contextual retrieval.} The general technique (called contextual retrieval in public descriptions, from memory) has a language model write a short situating sentence for every chunk from the whole document and prepends it before embedding and before building the keyword index. The rule-based version above is deterministic, cheap and auditable; the model-written version generalises to documents without clean structure at the price of one model call per chunk (cost $\approx$ number of chunks $\times$ document length unless the document prefix is cached).
+
+\textbf{Costs and caveats.} Augmented chunks are longer, so the index grows by the average definition length per clause; measure the growth. Defined terms change meaning between agreements, so scope the dictionary per document. Test on queries that name the concept, not the clause wording.
+
+\textbf{What to remember.} Make every chunk self-contained at index time, not at query time.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#11]{Interview question (reranking). Compare a bi-encoder, a cross-encoder, a late-interaction model (ColBERT-style) and a large-language-model reranker by cost and accuracy, give back-of-envelope compute and storage numbers, and design the candidate cascade for $10^{8}$ documents. Why sell an embedding model and a reranker as two products?}\label{ch34:ai-b11}
+\textbf{Idea.} The more the model lets query and document tokens interact, the more accurate and the more expensive it is, and the less it can be precomputed.
+
+\textbf{Costs (assumptions stated).} Forward pass of a transformer with $P$ parameters over $T$ tokens costs about $2PT$ floating-point operations (FLOPs).
+\begin{itemize}\item \emph{Bi-encoder}: documents embedded offline; one query of $20$ tokens with $P=1.1\times10^{8}$ costs $4.4\times10^{9}$ FLOPs, then a nearest-neighbour search. Lowest accuracy (one vector per text).
+\item \emph{Cross-encoder}: query and document jointly, nothing precomputable. A $300$-token pair costs $6.6\times10^{10}$ FLOPs; $100$ candidates cost $6.6\times10^{12}$, about $132$ ms at an assumed $50$ TFLOP/s effective.
+\item \emph{Late interaction}: store one vector per document token; score by $\sum_{i\in q}\max_{j\in d}\langle q_i,d_j\rangle$ (MaxSim). A $32$-token query against a $150$-token document with $128$ dimensions costs $32\cdot150\cdot128=614400$ multiply-adds. Storage for $10^{8}$ documents $\times150$ tokens $\times128$ dimensions: $3.8$ TB in 16-bit, $1.9$ TB at one byte, $0.48$ TB at $2$ bits per value, versus $0.013$--$0.41$ TB for one 1024-dimensional vector per document (binary to float32).
+\item \emph{LLM reranker} (listwise, $7\times10^{9}$ parameters, $20$ passages of $150$ tokens): $4.2\times10^{13}$ FLOPs per query, and the quality depends on the position sensitivity discussed in \qref{ch34:ai-b8}.\end{itemize}
+
+\textbf{Cascade.} $10^{8}$ documents $\to$ (ANN plus BM25, hybrid) $1000$ candidates $\to$ cross-encoder $100$ $\to$ final $10$ (optionally an LLM judge on $20$). Each stage's recall bounds the next: measure recall@$1000$ of stage one first, since a reranker cannot recover a missing document. Latency of the cross-encoder stage is linear in the candidate count: halving candidates halves cost; find the knee on a labelled set.
+
+\textbf{Two products.} The embedding model fixes the corpus-wide cost (index once, search cheap); the reranker is a plug-in that raises precision on top-$k$ for any first stage, including keyword search, and costs per query. Customers can adopt the reranker without re-indexing.
+
+\textbf{What to remember.} Accuracy rises and precomputability falls from bi-encoder to cross-encoder; cascade to spend compute only on few candidates. Not run: models; FLOP and byte counts are arithmetic.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#12]{Interview question (query transformation). What is HyDE (hypothetical document embeddings), how do query decomposition and step-back prompting differ, and when does HyDE beat embedding the raw question? Illustrate the asymmetry between questions and answer passages.}\label{ch34:ai-b12}
+\textbf{Idea.} In embedding space a question and the passage answering it are not the nearest neighbours: questions look like other questions. HyDE asks a language model to write a hypothetical answer passage, embeds that, and searches with it. The passage may contain wrong facts, but its topic, vocabulary and style resemble real passages, and the encoder averages out the details.
+
+\textbf{Toy model (run, 128 dimensions, $10^{5}$ random documents).} Put the target passage at a topic direction plus noise. A question is $0.45\,\text{topic}+0.9\,\text{question-style}$; add $3000$ distractor ``FAQ-like'' chunks lying partly along the question-style direction. The raw question ranks the target at $793$; a hypothetical document built from the topic direction plus content noise of size $0$, $0.5$, $1.0$, $1.5$ ranked it at $2,2,2,1$. The point is that the style offset, not the facts, is removed. This is a toy; it does not model an encoder or a language model.
+
+\textbf{When it helps.} Short or underspecified queries, a corpus of long formal passages, a zero-shot domain where the encoder was never trained for question-to-passage matching. \textbf{When it hurts.} The language model hallucinates a wrong topic (the query is ambiguous, or about private entities the model does not know), the query already is a keyword or an identifier, or latency matters (one extra generation, hundreds of milliseconds).
+
+\textbf{Related transformations.} \emph{Decomposition}: split a multi-part question into sub-questions retrieved separately and merged (see the multi-hop question \qref{ch34:ai-b17}). \emph{Step-back}: generate a more general question (``what are the principles behind \dots'') to retrieve background material. \emph{Multi-query / rewrite}: several paraphrases and a fused ranking. Evaluate each on a labelled set by recall@$k$ and by added latency; query rewriting can also include conversational context (resolving ``it'').
+
+\textbf{What to remember.} HyDE trades one generation for removing the question-versus-passage style gap; it is hurt by wrong-topic hallucination.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#13]{Interview question (RAG evaluation). How do you evaluate a retrieval-augmented generation pipeline, retrieval and generation separately? Compute recall@$k$, precision@$k$, MRR, nDCG and average precision for a worked ranking, and say how many queries you need and how to compare two retrievers.}\label{ch34:ai-b13}
+\textbf{Idea.} Split the failure: either the right text did not arrive (retrieval) or it arrived and was misused (generation). Metrics for each stage localise the fault.
+
+\textbf{Retrieval metrics.} Let the ranking relevance be $0,1,0,0,1,0,0,0,1,0$ with $4$ relevant documents in the corpus (one never retrieved). Then recall@5 $=2/4=0.5$, precision@5 $=0.4$, MRR (reciprocal rank of the first relevant) $=1/2$, nDCG@10 $=\mathrm{DCG}/\mathrm{IDCG}=0.619$ with $\mathrm{DCG}=\sum_i r_i/\log_2(i+1)$, and average precision $=(1/2+2/5+3/9)/4=0.308$. Use recall@$k$ for the question ``did the generator get a chance?'', MRR or nDCG when order matters.
+
+\textbf{Generation metrics.} \emph{Faithfulness} (groundedness): the fraction of claims in the answer supported by the retrieved context; \emph{answer relevance}: does it address the question; \emph{context precision}: fraction of retrieved chunks actually needed; \emph{context recall}: fraction of the needed facts present in the context. These are usually judged by a language model with a rubric and must themselves be validated against human labels on a sample (see \qref{ch34:ai-b14}).
+
+\textbf{How many queries.} For a proportion near $0.5$ a $95\%$ interval of half-width $0.05$ needs $n=385$ queries, $0.03$ needs $1068$. Compare retrievers with a paired bootstrap on the per-query hits. Simulated example, $n=200$: recall $0.730$ versus $0.740$, difference $0.010$ with $95\%$ interval $[-0.030,0.050]$ and only $16$ discordant queries, so no conclusion. Stratify by query type and report the worst slice.
+
+\textbf{What to remember.} Evaluate the stages separately, quote intervals, and check the judge against humans.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#14]{Interview question (evaluation without labels). A customer wants to deploy your RAG system on private documents and you may not look at their data and have no labelled questions. How do you evaluate before and after launch?}\label{ch34:ai-b14}
+\textbf{Idea.} Replace human labels by synthetic labels you can check, run everything inside the customer's boundary, and calibrate any automatic judge on a small audited sample.
+
+\textbf{Before launch.} (1) \emph{Synthetic questions}: run a language model inside the customer environment over randomly sampled chunks to write questions whose answers lie in that chunk; the chunk is the gold label, giving recall@$k$ and MRR. Filter questions that are too easy (copying wording): paraphrase them or drop those whose lexical overlap with the chunk is high, since otherwise BM25 looks too good. (2) \emph{Multi-chunk and negative questions}: combine two chunks (multi-hop), and include questions with no answer to measure abstention. (3) \emph{Judge calibration}: have customer staff label $100$-$200$ answers; compute agreement of the automatic judge with them (Cohen's $\kappa$); a zero-failure bound shows the size of the audit needed: to show an unsupported-claim rate below $2\%$ at $95\%$ confidence with zero observed failures needs $n=\ln0.05/\ln0.98=149$ audited items ($299$ for $1\%$). With $12$ failures in $300$ the Wilson interval is $[2.3\%,6.9\%]$.
+
+\textbf{After launch.} Log (inside the boundary) retrieval scores, the number of chunks used, abstention rate, citation click-through, thumbs up/down, reformulation rate and escalations; track these as aggregate statistics which do not require reading customer data. Run a canary query set periodically to detect drift (a model or index update changed recall).
+
+\textbf{Caveats.} Synthetic questions are easier and more uniform than real ones; they rank configurations (chunk size, retriever) but over-predict absolute quality. Judge models are biased toward longer answers and toward their own style.
+
+\textbf{What to remember.} Synthetic gold plus a small audited sample plus aggregate online signals. Not run: a model; interval arithmetic computed.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#15]{Interview question (debugging RAG). The system answers wrongly even though the right document is in the knowledge base, hallucinates despite relevant context, or misses a clause in a contract it reviewed. Give a staged diagnosis, with the measurement that identifies each failure, and the fix.}\label{ch34:ai-b15}
+\textbf{Idea.} The pipeline is a chain; test each link with an oracle. Replace a stage with ground truth and see whether the answer becomes correct.
+
+\textbf{Stage tests.} (1) \emph{Ingestion}: is the text present and intact in the index (tables, scanned pages, headers dropped, the clause lost in parsing)? Search the stored text directly. (2) \emph{Chunking}: is the answer split across chunks or separated from the defined term (\qref{ch34:ai-b9}, \qref{ch34:ai-b10})? (3) \emph{Retrieval}: find the rank of the gold chunk. Outside the top $k$ means a retrieval fault: vocabulary mismatch and jargon (add BM25 or query expansion with a glossary, fine-tune the embedder), ambiguous query (rewrite), filters excluding it (permissions, dates), wrong index version. (4) \emph{Reranking and packing}: gold present at rank $30$ but cut by the budget, or lost in the middle (\qref{ch34:ai-b8}). (5) \emph{Generation}: with the gold chunk alone in the context, does the model answer correctly? If not, it is a prompting or model fault: instructions allow outside knowledge, conflicting chunks, numbers or dates mis-read, a long context ignoring part of it. Use a faithfulness check that matches each claim against the context, force quotes before the answer, and allow ``not found''.
+
+\textbf{The missed clause.} Log what was retrieved for that query. Typical causes: the clause is phrased differently from the question (``change of control'' versus ``acquisition of shares'', fixed by definition-augmented chunks), it sits in an amendment that was not indexed, or the checklist item was answered from the first matching chunk instead of all. For recall-critical review, enumerate every clause of a type with a classifier rather than relying on top-$k$.
+
+\textbf{Process.} Turn each incident into a regression test with the gold chunk; track recall@$k$ at each stage so that a fix can be seen to move the right metric.
+
+\textbf{What to remember.} Localise first (oracle each stage), then fix the stage that fails. Not run: a system; a procedure.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#16]{Interview question (scaling quality). After a customer indexes ten times more documents, users say answers ``got noticeably worse''. Why does retrieval quality fall as the corpus grows even if nothing else changed, and how do you investigate?}\label{ch34:ai-b16}
+\textbf{Idea.} The relevant chunk has a fixed score, but the number of distractors scoring above it grows in proportion to the corpus size $N$. This is an extreme-value effect, like the highest peak in a longer record.
+
+\textbf{Model.} Let the relevant chunk's similarity be $s\sim\mathcal N(0.55,0.08^2)$ and each distractor's $\mathcal N(0.10,0.14^2)$ (assumed, illustrative). The number of distractors above $s$ is Poisson with mean $N\,\Pr(Z>(s-0.10)/0.14)$. The relevant chunk is in the top $10$ iff that count is below $10$. Computed averages over $s$: recall@10 $=0.575$ at $N=10^{4}$, $0.185$ at $10^{5}$, $0.032$ at $10^{6}$, $0.004$ at $10^{7}$. So a $10\times$ growth can lower recall sharply when the score distributions overlap in the tail; the tail overlap, not the mean separation, matters.
+
+\textbf{Real effects added.} More near-duplicates and versions, more topics (so ambiguous terms), approximate-index recall dropping with size at fixed parameters (\qref{ch34:ai-b30}), a changed mix (old documents outnumbering new ones), and unfiltered scope.
+
+\textbf{Investigation.} (1) Re-run the labelled canary set at several corpus sizes (subsample the corpus) and plot recall@$k$ against $N$. (2) Separate exact-search recall from index recall by comparing with brute force on a sample. (3) Inspect failures by cause: duplicates, outdated versions, same-name entities. (4) Fixes: metadata filters (tenant, date, type), hybrid retrieval, a reranker over a larger candidate set, deduplication and version collapse, a better embedding model or domain fine-tuning (\qref{ch34:ai-b37}), a larger ANN search effort.
+
+\textbf{What to remember.} Distractor count scales with $N$; plan for filters and reranking from the start. Not run: customer data; the model is an assumption-driven calculation.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#17]{Interview question (multi-hop and agentic retrieval). Why does single-shot retrieval fail on questions that need several facts, how do iterative retrieval, agentic RAG and Self-RAG-style adaptive retrieval address it, and when is the extra complexity justified?}\label{ch34:ai-b17}
+\textbf{Idea.} A multi-hop question such as ``who manages the supplier of the part that failed?'' contains the words for the first hop only; the bridge entity is unknown until the first answer is read.
+
+\textbf{Probability.} If each hop is retrieved with probability $r$ independently, a chain of $h$ hops succeeds with $r^h$: for $r=0.9$: $0.90,0.81,0.73,0.66$ at $h=1,2,3,4$; for $r=0.8$: $0.80,0.64,0.51,0.41$; for $r=0.7$ and $h=3$: $0.34$.
+
+\textbf{Toy geometry (run).} Let the question $q$, the first passage $A$ and the second passage $B$ satisfy $\cos(q,A)\approx\cos(A,B)\approx0.7$, so $\cos(q,B)\approx0.49$, among $2\times10^{5}$ random passages of which $5000$ are topically near $q$. Single-shot retrieval ranks $B$ at $4826$. Searching again with $q+A$ moves $B$ to rank $18$: better by a factor of $270$ but still outside a top-$10$ cut, so the loop must also widen $k$ or rerank. This is a toy, not a measurement of any encoder.
+
+\textbf{Methods.} \emph{Iterative retrieval}: retrieve, read, form a new query, repeat up to $H$ rounds. \emph{Agentic RAG}: a model plans, chooses tools (vector search, keyword search, SQL, web), decides when it has enough, and may verify. \emph{Self-RAG} (reported design, from memory): the model emits special reflection tokens that decide whether to retrieve at all, and judge whether each passage is relevant and whether the generation is supported. \emph{Adaptive retrieval}: retrieve only if a cheap classifier or the model's own uncertainty says the question is outside its knowledge.
+
+\textbf{Cost.} Latency and cost multiply by the number of rounds ($2$--$5$ model calls); loops can fail by repeating the same query, so cap rounds and detect repeated queries. Justified when single-shot recall@$k$ for the question class is measurably low and the questions are common (analytic or investigative workloads); not for FAQ lookup.
+
+\textbf{What to remember.} Multi-hop recall decays as $r^h$; add rounds only where the measured gain pays for the latency.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#18]{Interview question (long context versus retrieval). Context windows keep getting longer and cheaper. When should you put a whole $200$-page contract in the prompt instead of retrieving, and when is retrieval or fine-tuning the better way to give a model company knowledge? Defend the answer with numbers.}\label{ch34:ai-b18}
+\textbf{Idea.} Long context spends compute and memory on every query for the whole document; retrieval spends it only on the part needed, at the price of possibly missing a piece.
+
+\textbf{Numbers (assumptions stated).} $200$ pages $\times500$ tokens $=10^{5}$ tokens; retrieval of $8$ chunks of $512$ tokens gives $4096$ tokens, a ratio $24$. Prefill matrix work for a $7\times10^{9}$ parameter model is $2Pn$: $5.6\times10^{13}$ FLOPs for $4000$ tokens, $1.4\times10^{15}$ for $10^{5}$; causal attention adds about $2Ld\,n^2$ ($2.6\times10^{15}$ at $n=10^{5}$ for $L=32,d=4096$). The KV cache per token is $2\times L\times n_{kv}\times d_{head}\times2$ bytes $=131072$ bytes for $32$ layers, $8$ KV heads (grouped-query attention), head size $128$, 16-bit: $15.6$ GiB at $128$k tokens and $122$ GiB at $10^{6}$ tokens; with $32$ KV heads $62.5$ GiB at $128$k. These limit concurrent users per GPU.
+
+\textbf{Rules.} Use the whole document when: it is a single bounded document, the question needs global reasoning (``are there inconsistencies anywhere''), the document is reused across many questions in a session (prefix caching amortises the prefill, typically a reduction of cost per later query, details provider specific), and quality testing shows retrieval misses. Use retrieval when: the corpus is far larger than any window, queries touch few passages, you need per-query citations and access control, and cost or latency per query is tight; accuracy at long context can also degrade (\qref{ch34:ai-b8}).
+
+\textbf{Fine-tuning versus retrieval.} Fine-tuning changes behaviour and style but stores facts unreliably, cannot be updated per document, cannot enforce permissions, and cannot cite. Retrieval updates immediately and attributes. Retrieval breaks when the question needs aggregation across many documents (counts, trends), when the vocabulary mismatches, or when the answer is spread over many chunks. Often combine: fine-tune the form, retrieve the facts.
+
+\textbf{What to remember.} Decide with measured accuracy and per-query cost, not with the window size. Not run: models; arithmetic with stated architecture assumptions.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#19]{Interview question (GraphRAG and non-vector retrieval). What is GraphRAG, why does it answer global questions (``what are the main themes across this corpus?'') better than top-$k$ vector retrieval, what does it cost, and what is ``vectorless'' (index-by-structure) retrieval?}\label{ch34:ai-b19}
+\textbf{Idea.} Top-$k$ retrieval returns the passages most similar to the query; a question about the whole corpus has no such passages. The answer is an aggregate, like a mean over the whole field rather than a probe reading.
+
+\textbf{GraphRAG (as publicly described, from memory).} (1) A language model extracts entities and relations from every chunk to build a knowledge graph. (2) A community detection method (Leiden or Louvain) partitions the graph into clusters of densely connected entities, hierarchically. (3) The model writes a summary for each community. (4) A global question is answered by map-reduce: ask each community summary for a partial answer, then combine. Local questions use the entity's neighbourhood.
+
+\textbf{Toy (run).} A planted-partition graph of $90$ entities in $6$ groups of $15$ ($p_{in}=0.5$, $p_{out}=0.02$, $367$ edges): Louvain found $6$ communities of sizes $14$ to $16$. The map-reduce answer costs $6$ summaries $+1$ reduce $=7$ model calls at query time (summaries are built at index time), against $1$ call for top-$k$ RAG.
+
+\textbf{Cost and failure modes.} Indexing needs a model call (often several) per chunk, so the indexing cost is of order $10^{2}$--$10^{3}$ times the embedding cost; extraction errors propagate; the graph must be rebuilt as documents change. Use it when questions concern relationships (multi-hop), themes or summaries; not for pinpoint lookup.
+
+\textbf{Vectorless retrieval.} Instead of embeddings, a language model reads a hierarchical table of contents or section summaries and navigates (descend into section 7, then 7.2), or issues structured queries. Strengths: preserves document structure, explainable path, no embedding drift; weaknesses: per-query model calls, latency, cost, and weak on corpora without structure. Evaluate each on your question mix; global questions favour graphs or hierarchies, lookups favour hybrid vector--keyword search.
+
+\textbf{What to remember.} Match retrieval to question type: local lookup versus global aggregation. Not run: an LLM extractor or Microsoft's implementation.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#20]{Interview question (documents, tables, figures). Your text RAG system must handle PDFs with multi-column layout, tables and images. How do you parse, represent and retrieve them, and how do you handle structured data in SQL?}\label{ch34:ai-b20}
+\textbf{Idea.} A PDF stores glyph positions, not structure; naive text extraction interleaves columns and flattens tables so that numbers lose their headers.
+
+\textbf{Parsing.} Use a layout-aware parser (text with coordinates, reading order by column detection; a layout-detection model for headers, tables, figures, captions); run OCR for scanned pages; keep the page number and bounding box for every chunk (needed for citation). Validate by checking that extracted text counts match a sample of pages read by a person.
+
+\textbf{Tables.} Chunk a table by row groups but repeat the header and the caption in each chunk. Serialisation matters for tokens: for a $5\times3$ table I counted word-and-punctuation tokens: key=value rows $75$ ($224$ characters), markdown $62$ ($138$), plain whitespace $38$ ($90$). Key=value costs most but gives each number its label, which helps small embedding models; markdown is a compromise; very large tables should be stored as a table, not as text. For numeric questions (``total revenue in Q3'') do not rely on the model to add numbers: index a description of the table for retrieval and then execute a query or code on the real table.
+
+\textbf{Structured data.} For SQL sources use text-to-SQL with the schema (and sample values) in the prompt, restricted to read-only, row-limited, allow-listed views, with permissions enforced by the database account; validate the generated SQL (parse, explain, limits) and show it for audit. Retrieval picks which tables and columns to include in the prompt when the schema is large.
+
+\textbf{Images and figures.} Options: caption each figure with a vision--language model and index the caption plus surrounding text; or use a multimodal embedding (CLIP-style, see \qref{ch34:ml-16-37} for similarity issues) over page images; or a vision retriever that embeds page screenshots. Captions are cheap and searchable but lose detail; pass the original image to a multimodal generator at answer time.
+
+\textbf{What to remember.} Preserve structure and provenance at parse time; compute numbers with code. Not run: parsers or OCR.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#21]{Interview question (permission-aware retrieval). Users must never see content they cannot access in the source system. Design the retrieval so that this holds, compute the over-fetch needed for post-filtering, and implement the merge of ranked shard results with a per-user filter.}\label{ch34:ai-b21}
+\textbf{Idea.} Security trimming must be enforced where data is returned, by the system, not by the language model: a prompt saying ``do not reveal secrets'' is not an access control.
+
+\textbf{Design.} (1) The connector copies each document's access control list (ACL: users, groups, domains) with the document into the index as metadata, and syncs permission changes on their own faster schedule than content changes. (2) At query time resolve the user's identity to a set of principals (user id, group ids). (3) Filter on ACL inside the search (pre-filter) or after (post-filter). (4) Re-check each result against the source system's permission API before display or before passing text to the model (the source of truth beats a stale index). (5) Cache nothing across users unless the key contains the principal set. (6) Tool calls made by an agent run with the user's own credentials.
+
+\textbf{Over-fetch for post-filtering.} If a fraction $f$ of candidates is visible, the number visible among $K$ retrieved is Binomial$(K,f)$. For $95\%$ confidence of at least $k=10$ visible results the required $K$ is $28$ for $f=0.5$, $76$ for $0.2$, $311$ for $0.05$, and $1568$ for $0.01$. So for selective filters post-filtering is wasteful and weakens recall; in-index filtering (filter while traversing the graph or restricting inverted lists) or a separate index per large group is better, although very selective filters can disconnect graph indexes and need fallback to exact scan of the allowed set.
+
+\textbf{Merging shards.} Each of $S$ shards returns a list sorted by score. A $k$-way merge keeps a heap of the heads, pops the best, emits it if allowed, and pushes the successor. I tested it with $8$ shards of $1000$ items and a $20\%$ visibility filter: the output equals the brute-force sort, with $81$ heap pops against the expected $k/f=50$ plus the initial heads. Cost $O((k/f+S)\log S)$.
+
+\textbf{What to remember.} Enforce ACLs in code, at the data layer, with fresh permissions; expect $k/f$ candidates per query.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#22]{Interview question (isolation). Many customers share one retrieval service. How do you index and query multi-tenant data, and how would you enforce an ethical wall between two teams of the same firm that are on opposite sides of a deal?}\label{ch34:ai-b22}
+\textbf{Idea.} Choose the isolation granularity by blast radius against cost: a leak between tenants is a security incident, a few percent more memory is not.
+
+\textbf{Options.} (1) \emph{Index per tenant}: strongest isolation (separate encryption keys, deletion by dropping the index, per-tenant embedding model versions), recall unaffected by other tenants, but fixed overhead per index and many small indexes; with $10^{5}$ tenants whose sizes follow a heavy tail, the overhead of a per-index structure of, say, $1$ MB (assumed) is $100$ GB, and cold tenants waste memory. (2) \emph{Shared index with a tenant filter}: efficient, but a bug in the filter leaks, and highly selective filters degrade graph search recall (a tenant with $10^{-5}$ of the data). (3) \emph{Hybrid}: shared pool for small tenants, dedicated indexes for large or regulated ones, tiered by size.
+
+\textbf{Metadata.} Every chunk stores tenant id, document id, version, ACL, timestamp and type; filters on them are applied inside the index. Use row-level partitioning keyed by tenant so that the tenant id cannot be omitted from a query (the API layer injects it from the authenticated session, never from the request body).
+
+\textbf{Ethical wall.} Within a tenant, matter or deal membership is an additional deny rule: documents tagged with a deal are visible only to listed principals, and explicit deny overrides group allow. The wall also covers derived artefacts: embeddings, summaries, caches, search logs and conversation memory are all tagged with the same matter, since a model fine-tuned or prompted on pooled data could leak across the wall. Test with canary documents: a unique string placed on one side must never appear in any answer on the other side; run this as an automated, continuous test and audit access logs.
+
+\textbf{What to remember.} Isolation is a property of identity, filters, caches and logs together, and it is tested with canaries. Not run: any vector database; design reasoning with an assumed overhead figure.
+\end{qa}
+\begin{qa}[interview; AIQB\#23]{Interview question (freshness and versions). A knowledge base changes continuously and contains outdated and contradictory documents. How do you keep the index fresh, version it, resolve conflicting sources, and answer a question about something that happened $20$ minutes ago?}\label{ch34:ai-b23}
+\textbf{Idea.} Freshness is a pipeline latency: time from change to searchable equals detection delay plus parse and embed time plus index refresh interval.
+
+\textbf{Index mechanics.} Graph and clustering indexes dislike in-place updates. The usual design (as in log-structured stores) writes new documents to a small \emph{delta} index searched in full, merges delta segments into larger immutable segments in the background, and marks deletions with tombstones filtered at query time. A query visits every segment, so the number of segments matters: with $10^{9}$ documents and an initial segment of $10^{6}$, a merge fan-out of $4$ gives about $5$ levels and at most $\sim20$ segments, fan-out $10$ gives $3$ levels and $\sim30$ segments; write amplification is about the number of levels ($5$ and $3$). Choose between query cost and write cost. Embedding-model changes require a full second index (see \qref{ch34:ai-b34}).
+
+\textbf{Versioning.} Store document id, version, valid-from and valid-to, and a content hash; skip re-embedding unchanged chunks; keep a snapshot id so that an answer can be reproduced (``as of version $v$''). Retrieve only the current version unless the question asks for history.
+
+\textbf{Conflicts.} Rank by authority (system of record over a chat message), recency, and explicit supersession links; if two current sources still disagree, show both with their dates and sources instead of picking silently, and flag the conflict to the content owner. In regulated domains also check legal status: a research agent that cites a case should pass every citation through a validity check (is it overruled?) from an authoritative citator, as a separate step after generation.
+
+\textbf{Breaking news.} A crawler cannot be the only source: use push feeds, a freshness-prioritised crawl queue, a short-lived real-time index with a recency boost such as a score multiplier $e^{-\mathrm{age}/\tau}$, and state the age of sources in the answer. Detect ``news-intent'' queries to widen the real-time share.
+
+\textbf{What to remember.} Delta plus merge for updates, versions plus supersession for truth, and surface conflicts to the user. Not run: a search engine.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#24]{Interview question (grounding and citations). How do you make every claim in a generated answer link to a specific supporting passage, verify the link, and measure the rate of unsupported claims?}\label{ch34:ai-b24}
+\textbf{Idea.} Citations are claims about the text; a model can cite confidently without support. Treat attribution as a separate, checkable step.
+
+\textbf{Design.} (1) Number the retrieved chunks in the prompt and ask for inline markers after each sentence; keep the character span of each chunk for display. (2) \emph{Post-hoc verification}: split the answer into atomic claims; for each cited chunk run an entailment check (a natural-language-inference model or a language-model judge: does this passage support the claim?); drop or flag claims without support, optionally regenerate. (3) Quote-first prompting: require the model to extract verbatim quotes, then answer only from the quotes; verify quotes by exact string match, which is cheap and reliable. (4) Align to the span: choose the best sentence inside the cited chunk by similarity so the UI highlights it.
+
+\textbf{Toy alignment (concept).} With a TF-IDF similarity between a claim and each sentence of the cited chunk, one picks the sentence with the largest cosine; this works for claims that reuse wording and fails for paraphrases and numeric reasoning, which is why a learned entailment judge is used. I did not run a language model.
+
+\textbf{Measuring.} Sample answers, have humans mark each claim supported or not, and report the unsupported-claim rate with a Wilson interval: $12$ of $300$ gives $4.0\%$ with $95\%$ interval $[2.3\%,6.9\%]$; to demonstrate below $2\%$ with zero failures needs $149$ audited items. Also track the citation \emph{precision} (cited passage supports the claim) and \emph{recall} (supported claims that were cited), the abstention rate, and calibrate the automatic judge against the human sample.
+
+\textbf{Pitfalls.} The cited chunk may be right yet the claim adds an inference; the model may cite a chunk that merely mentions the topic; numbers can be silently changed; correct citations to a wrong or outdated source (check validity, see \qref{ch34:ai-b23}).
+
+\textbf{What to remember.} Verify claim-to-span entailment separately from generation and report the audited rate with an interval.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#25]{Interview question (latency design). Design the latency budget for a question-answering system with query understanding, retrieval, reranking and a streamed model answer, with a $3$-second end-to-end target. Why is the sum of per-stage $95$th-percentile latencies not the $95$th percentile of the total, and how does fan-out over shards change the tail?}\label{ch34:ai-b25}
+\textbf{Idea.} Users judge by time to first token and by the slowest cases; the design problem is where to spend a fixed budget and how to protect the tail.
+
+\textbf{Budget.} Example (assumed medians in ms, lognormal with log-standard-deviation $0.4$): query rewrite $30$, retrieval $60$, reranking $80$, first-token generation $500$. Simulation: stage $95$th percentiles $58,116,155,969$ ms sum to $1297$; the $95$th percentile of the total is $1158$ and the median total $686$. Percentiles do not add: independent tails rarely coincide, so summing per-stage $p_{95}$ is conservative (positive correlation, such as shared load, reverses this). Stream the answer: the user sees text after time-to-first-token while later tokens (about one per $20$--$50$ ms for a mid-size model, assumed) arrive.
+
+\textbf{Where to spend.} Run independent stages in parallel (keyword and vector search together, several indexes), start retrieval before query rewriting finishes with the raw query, cache frequent queries and embeddings (\qref{ch34:ai-b36}), use a smaller model for rewrite and rerank, cap candidates for the cross-encoder (\qref{ch34:ai-b11}), and set per-stage timeouts with a fallback (skip the reranker rather than fail).
+
+\textbf{Fan-out tail.} A query sent to $S$ shards waits for the slowest. With each shard lognormal (median $20$ ms, log-standard-deviation $0.5$) the single-shard $p_{99}$ is $64$ ms; the maximum over $S$ shards had median/$p_{99}$: $S=10$: $42/94$ ms; $S=50$: $60/117$; $S=100$: $68/129$; $S=200$: $77/140$. If each shard is under its own $p_{99}$ with probability $0.99$, all $100$ are with probability $0.99^{100}=0.37$. Mitigations: hedged requests (send a duplicate after the $p_{95}$ delay to a replica), fewer larger shards, replicas, deadlines that return partial results.
+
+\textbf{What to remember.} Budget by medians and tails separately; fan-out multiplies the tail. Not run: a deployed system.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#26]{Interview question (cost at scale). An enterprise wants semantic search over $10^{8}$ documents (about $5\times10^{8}$ chunks) but balks at the vector-index cost. Compute the memory, then give the levers that cut it with their recall costs, and say how this changes for a web-scale index.}\label{ch34:ai-b26}
+\textbf{Idea.} The raw vectors dominate cost, and the graph adds a smaller overhead; most savings come from storing fewer bits per vector and keeping the full-precision copy on cheaper storage.
+
+\textbf{Memory for $5\times10^{8}$ chunks of $1024$ dimensions.} float32: $2.0$ TB; float16: $1.0$ TB; int8: $0.5$ TB; binary (one bit per dimension): $0.064$ TB (the table in my run printed $0.1$ TB after rounding); a Matryoshka-truncated $256$-dimension int8 vector: $0.13$ TB. An HNSW graph with $M=16$ (about $2M=32$ four-byte links per vector) adds $64$ GB.
+
+\textbf{Levers and measured effect (clustered synthetic data, $128$ dimensions, recall@10 against exact float search, my runs).} int8 scalar quantisation $0.98$; binary quantisation alone $0.39$ but binary shortlist of $100$ followed by float rescoring $0.975$ ($50$: $0.86$; $20$: $0.57$); product quantisation at $8$ bytes per $64$-dimension vector (compression $32$) with asymmetric distances $0.40$ alone and $0.98$ with exact re-ranking of $100$ candidates. Truncating Matryoshka-trained embeddings halves memory per halving of dimension at small loss (\qref{ch34:ai-b32}). Combine: compressed vectors in RAM for the shortlist, full vectors on SSD for rescoring a few hundred.
+
+\textbf{Further levers.} Disk-based graph indexes (DiskANN-style, from memory) keep compressed vectors in memory and the graph on SSD. Tier by access: hot recent documents in RAM, cold archive on a cheaper index, or exact scan with an inverted file for rarely searched partitions. Deduplicate near-identical chunks and collapse versions; chunk larger where possible (fewer vectors). Hybrid keyword retrieval handles identifiers cheaply.
+
+\textbf{Web scale.} For $10^{11}$ pages sharding becomes the main design (fan-out tail, \qref{ch34:ai-b25}), and a first stage on inverted lists plus a small dense second stage is typical; freshness requires incremental segments (\qref{ch34:ai-b23}).
+
+\textbf{What to remember.} Bits per vector times vector count, then recover recall with a rescoring stage.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#27]{Interview question (sparse versus dense). When do you choose a sparse retriever (BM25 or learned sparse) and when a dense one, why do you often need both, and how do you handle domain jargon and rare identifiers?}\label{ch34:ai-b27}
+\textbf{Idea.} Sparse retrieval matches exact tokens through an inverted index: $O(\text{postings})$ work, interpretable, strong on rare terms. Dense retrieval matches meaning in a learned space: handles paraphrase and cross-language, weak on rare strings the encoder never saw as a unit (part numbers, error codes, names).
+
+\textbf{Experiment (run).} Corpus of $2000$ synthetic documents, each $25$ topic words plus a unique identifier token (``err0017''). Query is the identifier. Top-1 accuracy: TF-IDF (sparse) $1.000$; a $40$-dimensional latent semantic analysis (truncated SVD of TF-IDF, a dense low-rank representation) $0.313$, because a $40$-dimensional space cannot reserve a direction for each of $2000$ identifiers. This is an analogy for what a small neural encoder does with out-of-vocabulary strings; I did not run a neural encoder. The opposite advantage of dense models (synonyms, paraphrase with no shared word) needs a trained model and was not demonstrated.
+
+\textbf{Practice.} Use sparse alone: small corpora of well-labelled technical text, exact-match requirements, tight resources. Dense alone: conversational natural-language queries over prose, multilingual. Both: most enterprise search; combine by reciprocal rank fusion (\qref{ch34:iq-4}) or a weighted sum of normalised scores, then rerank; tune the fusion weight on labelled queries.
+
+\textbf{Jargon.} (1) Add keyword matching so that domain terms are matched literally. (2) Expand queries with a glossary or acronym table. (3) Fine-tune the embedding model on in-domain pairs (\qref{ch34:ai-b37}). (4) Learned sparse models expand documents with related terms while keeping an inverted index. (5) Evaluate with jargon-heavy queries as a separate slice.
+
+\textbf{What to remember.} Sparse for exact strings, dense for meaning, fuse and rerank. Not run: neural retrievers.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#28]{Interview question (ranking with many signals). An enterprise search tenant is new and has no click data, while you have dozens of ranking signals (text match, embedding similarity, recency, author, popularity, graph proximity). How do you rank at day one and improve it, and how can a knowledge graph of people, content and activity help beyond embedding similarity?}\label{ch34:ai-b28}
+\textbf{Idea.} Combine priors learned elsewhere with evidence from this tenant, weighting the prior by how little evidence there is.
+
+\textbf{Day one.} (1) Use robust unsupervised fusion (reciprocal rank fusion or $z$-scored sums) of text and embedding scores. (2) Start from a learning-to-rank model trained on pooled, privacy-preserving data from other tenants (features, not text), including tenant-independent signals (recency decay, document type, personal history). (3) Add manual guardrails (verified sources first). (4) Gather judgments through explicit feedback and synthetic queries (\qref{ch34:ai-b14}).
+
+\textbf{Shrinkage.} A click-through rate from few impressions is noisy. With a Beta$(2,18)$ prior (mean $0.10$, strength $20$) the posterior mean is $(c+2)/(i+20)$: $c=2$ clicks in $i=5$ impressions gives $0.16$ rather than $0.40$; $200$ in $1000$ gives $0.198$ (almost the raw $0.20$); no data gives the prior $0.10$. The weight of the data grows from $5/25=0.2$ to $1000/1020=0.98$. Use the same idea for tenant-specific feature weights: shrink toward the pooled model.
+
+\textbf{Improving.} Log impressions and clicks with position (to correct position bias with inverse propensity weighting or randomisation on a small share of traffic), train a gradient-boosted ranker or a neural ranker pairwise, evaluate offline by nDCG against interleaved online tests.
+
+\textbf{Knowledge graph.} Nodes are people, documents, projects, tickets; edges are authorship, comments, views, reporting lines, co-attendance. Signals unavailable to text similarity: how close the document is to the asker in the graph (same team, recent collaborator), whether the document is central (many inbound edits or links, in the sense of PageRank) and who is the expert on a topic. It also helps with query understanding (``Priya's launch plan'') by resolving entities. Maintain it incrementally from connector events and enforce permissions on edges and nodes as on documents.
+
+\textbf{What to remember.} Prior from the pool, shrink to the tenant as data accrue, correct position bias.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#29]{Interview question (HNSW). How does a Hierarchical Navigable Small World graph index work, why does its search take about logarithmic steps, which parameters control recall, latency and memory, and what are its weaknesses (deletes, filters)?}\label{ch34:ai-b29}
+\textbf{Idea.} Make the data a graph in which every point is linked to near neighbours, and navigate greedily from an entry point toward the query. Alone a nearest-neighbour graph needs many hops (like flow around a long channel); long-range links, as in small-world networks, shortcut this; HNSW stacks sparser layers to supply them.
+
+\textbf{Construction.} Each new vector draws a maximum layer $\ell=\lfloor-\ln(U)\,m_L\rfloor$ with $m_L=1/\ln M$, so $\Pr(\text{layer}\ge l)=M^{-l}$ and the expected number of layers is about $\ln N/\ln M$ ($4.98$ for $N=10^{6},M=16$; $7.5$ for $N=10^{9}$). It is inserted in layers $\ell,\dots,0$; at each it finds neighbours by beam search of width $\mathrm{efConstruction}$ and links to up to $M$ of them (layer $0$ up to $2M$).
+
+\textbf{Search.} Start at the top layer entry; greedy descend to the nearest node; drop to the next layer from it; at layer $0$ run a beam search with a candidate list of size $\mathrm{ef}$ and return the best $k$. Roughly a few hops per layer, layers $\sim\log N$.
+
+\textbf{Experiment (run; single-layer simplification).} I built a graph of $30000$ clustered $64$-dimensional unit vectors, each linked to its $12$ nearest neighbours (symmetrised) plus two random links, and searched by beam search. Recall@10 against exact search versus $\mathrm{ef}$: $10\to0.26$ ($0.87\%$ of vectors compared), $20\to0.44$ ($1.3\%$), $40\to0.67$ ($2.0\%$), $80\to0.88$ ($2.9\%$), $160\to0.98$ ($4.4\%$). Recall rises smoothly with search effort. (A true multi-layer implementation reduces the number of comparisons further; I did not implement the layers.)
+
+\textbf{Memory and parameters.} Links cost $\approx2M\times4$ bytes per vector ($128$ B at $M=16$, $256$ B at $M=32$) in addition to the vectors. Larger $M$ raises recall and memory; larger $\mathrm{ef}$ raises recall and latency; $\mathrm{efConstruction}$ affects build time and graph quality.
+
+\textbf{Weaknesses.} Deletions leave holes (tombstones, periodic rebuild), updates are costly, memory is RAM-bound, and selective metadata filters disconnect the graph (recall drops; need filter-aware traversal or fallback to brute force on the allowed set, \qref{ch34:ai-b21}).
+
+\textbf{What to remember.} Greedy search on a proximity graph with hierarchical shortcuts; $\mathrm{ef}$ buys recall with latency.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#30]{Interview question (index choice). Compare flat, IVF and IVF-PQ (and HNSW) indexes. Show how recall@$k$ depends on the number of probed lists, what it costs in vectors scanned, and give a rule for choosing the index by corpus size and recall target.}\label{ch34:ai-b30}
+\textbf{Idea.} Flat search compares the query with all $N$ vectors: exact, $O(Nd)$. An inverted-file (IVF) index clusters the vectors into $n_{list}$ cells by $k$-means and, per query, scans only the $n_{probe}$ cells whose centroids are closest.
+
+\textbf{Experiment (run).} $30000$ unit vectors in $64$ dimensions drawn around $200$ centres with a large spread (so that clusters overlap, a hard case), $n_{list}=128$, queries are perturbed data points. Recall@10 versus fraction of the data scanned: $n_{probe}=1$: $0.19$ ($0.8\%$); $2$: $0.27$ ($1.6\%$); $4$: $0.38$ ($3.1\%$); $8$: $0.51$ ($6.3\%$); $16$: $0.68$ ($12.5\%$); $32$: $0.83$ ($25\%$); $64$: $0.96$ ($50\%$). On a well-separated clustered set (same code, smaller spread) $n_{probe}=1$ already gave $0.99$ with $1\%$ scanned. So the recall--cost curve is data dependent: measure it on your embeddings, never quote a general figure. The boundary problem (a true neighbour lies in a neighbouring cell) is what extra probes fix.
+
+\textbf{Costs.} IVF-Flat: $n_{list}d+(n_{probe}/n_{list})Nd$ multiply-adds per query; best $n_{list}\approx\sqrt N$ to $4\sqrt N$. IVF-PQ replaces stored vectors by compact codes (\qref{ch34:ai-b31}): memory falls $\sim30\times$, recall needs rescoring.
+
+\textbf{Rule of thumb (judgement, test it).} $N<10^{5}$ or high recall required: flat (GPU or SIMD brute force is often fast enough: $10^{5}\times768$ is $7.7\times10^{7}$ multiply-adds). $10^{5}$--$10^{8}$ with RAM: HNSW for the best recall--latency (\qref{ch34:ai-b29}). $10^{8}$ and up or RAM-limited: IVF-PQ or disk-based graph with rescoring. Frequent writes favour IVF (cheap append) over HNSW. Selective filters favour IVF (filter each list) or exact scan on the allowed set.
+
+\textbf{Reporting recall.} Ground truth is the exact top-$k$; report recall@$k$ at the latency target (queries per second at fixed recall), not recall alone.
+
+\textbf{What to remember.} Recall rises with probes and cost rises linearly; the curve depends on the data.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#31]{Interview question (product quantisation). How does product quantisation (PQ) compress vectors, how does asymmetric distance computation (ADC) score a query against the codes using a lookup table, and what are the compression ratio and the recall cost?}\label{ch34:ai-b31}
+\textbf{Idea.} Split each $d$-dimensional vector into $m$ sub-vectors of $d/m$ dimensions, run $k$-means with $256$ centres in each subspace, and store only the $m$ centre indices (one byte each). The implicit codebook has $256^{m}$ vectors; it is a product, hence the name, so a few small codebooks represent a huge set.
+
+\textbf{Compression.} $d=64$ in float32 is $256$ bytes; with $m=8$ it is $8$ bytes: $32\times$. Codebooks add only $m\cdot256\cdot(d/m)\cdot4$ bytes in total.
+
+\textbf{ADC.} For a query $q$ (kept uncompressed, hence ``asymmetric'') precompute a table $T[j][c]=\langle q_j,\mathrm{centre}_{j,c}\rangle$ for each subspace $j$ and code $c$: $256d$ multiply-adds. The inner product with a stored vector is $\sum_{j=1}^{m}T[j][\mathrm{code}_j]$, that is $m$ lookups and additions instead of $d$ multiply-adds. Per query: table $256\times64=16384$ MACs plus $Nm=2.4\times10^{5}$ lookups for $N=30000$, versus $Nd=1.92\times10^{6}$ MACs for flat. The table cost is amortised over large $N$.
+
+\textbf{Accuracy (run).} $30000$ vectors, $64$ dimensions, $m=8$ with $256$ centres each trained on $20000$ vectors (scikit-learn $k$-means). Recall@10 against exact: ADC alone $0.40$; ADC to find $100$ candidates then exact rerank on the original vectors $0.98$. The quantisation error randomly reorders close neighbours, so it is used as a filter, followed by rescoring from full vectors (stored on slower storage).
+
+\textbf{Design notes.} Larger $m$ gives lower error and more bytes; OPQ (a learned rotation before splitting) balances variance across subspaces; IVF-PQ quantises residuals to the cell centroid, which reduces error; PQ distances are approximations, so thresholds on similarity scores should be calibrated on exact scores.
+
+\textbf{What to remember.} Per-subspace centres, one byte each, lookup-table distances; use as a shortlist plus rescore.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#32]{Interview question (embedding dimension). What are Matryoshka embeddings, why can they be truncated, and how does embedding dimensionality affect recall, storage and speed? How many dimensions does the Johnson--Lindenstrauss lemma require, and how does it compare with practice?}\label{ch34:ai-b32}
+\textbf{Idea.} Matryoshka representation learning trains one model with the loss applied to several prefixes of the vector (say the first $64,128,256,\dots$ coordinates), so that information is ordered by importance like the leading principal components. The vector can then be cut to a prefix, renormalised, and used with a graceful loss.
+
+\textbf{Demonstration of why ordering matters (run, toy).} $20000$ vectors in $128$ dimensions whose coordinate scales decay as $e^{-i/25}$ (an ordered spectrum, like a Matryoshka-trained model), compared with the same data after a random rotation (no ordering). Recall@10 of the truncated vector against the full vector: ordered, first $16/32/64/128$ coordinates: $0.43/0.80/0.99/1.00$; rotated: $0.16/0.28/0.45/1.00$. A model not trained this way cannot be truncated safely. This is a synthetic spectrum; I did not train a model.
+
+\textbf{Cost.} Storage and brute-force cost are linear in $d$; HNSW compares vectors, so speed scales roughly as $d$ too. Common practice: search with a short prefix, rescore with the full vector.
+
+\textbf{Johnson--Lindenstrauss (JL).} A random projection to $k\ge4\ln n/(\varepsilon^2/2-\varepsilon^3/3)$ dimensions preserves all pairwise distances among $n$ points within $1\pm\varepsilon$. Numbers: $n=10^{6},\varepsilon=0.1$ gives $k=11842$; $\varepsilon=0.2$ gives $3189$; $n=10^{9},\varepsilon=0.1$ gives $17763$. That is more than the embedding size itself: JL is a worst-case guarantee for all pairs, whereas retrieval needs only the top neighbours' order. Measured on $500$ random unit vectors in $768$ dimensions, the distance ratio after projection to $64/128/256/512$ dimensions had mean $\approx1.00$ and standard deviation $0.087/0.061/0.043/0.031$, falling as $1/\sqrt k$.
+
+\textbf{Choosing $d$.} Evaluate recall@$k$ and end-task metrics on your data at several truncations; accept the smallest $d$ within the tolerance, since extra dimensions give diminishing gains while costing memory, bandwidth and index build time.
+
+\textbf{What to remember.} Matryoshka ordering makes prefixes usable; the JL bound is conservative for retrieval.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#33]{Interview question (embedding quantisation). How do int8 and binary quantisation of embeddings reduce storage, how is binary search done with Hamming distance, and why is a rescoring step needed? Give measured recall and storage numbers.}\label{ch34:ai-b33}
+\textbf{Idea.} Embeddings are redundant, so fewer bits per coordinate often suffices.
+
+\textbf{Scalar (int8).} Map each coordinate to $\mathrm{round}(127x/s)$ with a scale $s$ (global or per dimension) and store a byte: $4\times$ smaller than float32; inner products use integer arithmetic, which is faster on CPU and GPU. \textbf{Binary.} Keep only the sign of each coordinate: $d$ bits. Similarity is then $d-\mathrm{Hamming}(a,b)$, computed by XOR and popcount at memory-bandwidth speed. For $d=1024$ storage is $4096,2048,1024,128$ bytes for float32, float16, int8, binary: $32\times$ for binary.
+
+\textbf{Measured (clustered synthetic, $30000$ vectors, $128$ dimensions, recall@10 against exact float search).} int8: $0.98$. Binary only: $0.39$. Binary shortlist of $20/50/100$ then float rescoring: $0.57/0.86/0.975$. Binary loses information on small coordinates and cannot separate close neighbours, so use it to pick a shortlist and rescore with the stored higher-precision vector.
+
+\textbf{Practical points.} Zero-centre the embeddings before taking signs (a common nonzero mean makes many bits constant); binarisation works better for models trained or evaluated for it and for high $d$ (the sign pattern has more bits to share the information); quantise queries less aggressively than documents (asymmetric); verify on your corpus. Combine with Matryoshka truncation (\qref{ch34:ai-b32}) and PQ (\qref{ch34:ai-b31}), and keep full precision on SSD for rescoring.
+
+\textbf{What to remember.} Quantise to shortlist, rescore to recover; recall numbers are data dependent. Not run: commercial embeddings.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#34]{Interview question (model migration). You upgrade the embedding model: the new vectors have a different dimension and the old index is in production, and quality changed overnight. How do you migrate safely, can a learned linear map avoid re-embedding, and how do you detect embedding drift?}\label{ch34:ai-b34}
+\textbf{Idea.} Embeddings from different models live in different, incompatible coordinate systems; distances between old and new vectors are meaningless, even for equal dimension.
+
+\textbf{Safe migration.} Build a second index with the new model (shadow), backfill by re-embedding all chunks (cost: $N$ encoder passes; for $5\times10^{8}$ chunks of $300$ tokens and a $1.1\times10^{8}$-parameter encoder about $2\cdot1.1\times10^{8}\cdot300\cdot5\times10^{8}=3.3\times10^{19}$ FLOPs), dual-write new documents, replay logged queries to compare results, then switch traffic gradually and keep the old index for rollback. Never mix model versions in one index; store the model id and version with each vector.
+
+\textbf{Linear adapter.} If re-embedding is impossible, fit a map $W$ from new-space queries to old space on paired texts embedded by both. Toy (run): old model $128$ dimensions, new $256$ dimensions, a random linear transformation plus noise; map fitted by least squares. Recall@10 of mapped queries against the old index, measured against the new model's true neighbours: $0.57$ with $200$ pairs, $0.63$ with $1000$, $0.63$ with $5000$. The adapter plateaus below $1.0$ because the old model lacks information the new one has; it is a stopgap, not a migration.
+
+\textbf{Drift detection.} Keep a frozen canary set of queries with known good results; alert on a fall of recall@$k$ or a change in top-$1$ identity. Monitor the distribution of query embeddings with a two-sample test: Hotelling's $T^2$ comparing $500$ reference and $500$ current vectors in $64$ dimensions after adding a fixed vector of norm $s$ to the current ones: $s=0$: $p=0.09$; $s=0.02$: $0.06$ (undetected); $s=0.05$: $5\times10^{-4}$; $s=0.1$: $3\times10^{-16}$. Also track score distributions (mean top-1 similarity), the empty-result rate, and the share of queries with no click.
+
+\textbf{What to remember.} New model means new index; adapters are stopgaps; monitor with canaries and two-sample tests.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#35]{Interview question (retrieval diagnosis). Vector search returns results with high similarity scores that are irrelevant, and short queries retrieve poorly. Explain anisotropy and score calibration, hubness, and the effect of query length, and say what to try.}\label{ch34:ai-b35}
+\textbf{Idea.} A cosine similarity is a number with no absolute meaning: it depends on the model, the text lengths and the corpus. ``$0.85$'' can be the best match in one model and a typical background value in another.
+
+\textbf{Causes.} (1) \emph{Anisotropy}: embeddings occupy a narrow cone, so all pairs have high cosine; subtract the corpus mean and renormalise (centring) or use whitening to widen the spread. (2) \emph{Hubness}: in high dimensions some vectors appear among the nearest neighbours of very many queries (see \qref{ch34:ml-16-37}), and these hubs are returned regardless of the query; mitigate by centring, local scaling or normalising scores by each document's average neighbour similarity. (3) \emph{Short queries} carry little information (one word, ambiguous), so the embedding is generic and near many documents; the encoder was usually trained on longer texts. (4) \emph{Surface match}: embeddings favour topic similarity over the exact constraint (``not'', numbers, negation, ``after 2020''). (5) Chunks that are too large or too small (\qref{ch34:ai-b9}).
+
+\textbf{What to try.} Add keyword or hybrid retrieval (\qref{ch34:ai-b27}); expand or rewrite short queries (add conversation context, a language-model rewrite, query suggestions; \qref{ch34:ai-b12}); apply metadata filters; rerank with a cross-encoder, which judges the pair jointly; use a relative score threshold (within $x$ of the top score) or learn a threshold per model from labelled pairs, and abstain when the best score is low; fine-tune the encoder (\qref{ch34:ai-b37}); check that the query and documents use the right instruction prefixes some models require (from memory: query versus passage prefixes).
+
+\textbf{Measure.} Compare recall@$k$ for query-length bins (one word, three to five words, full questions) to see where it breaks, and inspect the score histogram of relevant versus irrelevant pairs on labelled data; choose a threshold from the ROC or precision--recall curve.
+
+\textbf{What to remember.} High cosine is not relevance; centre, filter, rerank and calibrate. Not run: a specific model.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#36]{Interview question (embedding cache). How does an embedding cache work, why does it help, and how large must it be? Simulate a least-recently-used cache for queries with a Zipf (power-law) popularity.}\label{ch34:ai-b36}
+\textbf{Idea.} Embedding a text costs one encoder pass (or an API call); identical texts (repeated queries, unchanged chunks on re-indexing) give identical vectors, so store the result under a key.
+
+\textbf{Key and invalidation.} Key $=$ hash of (model id and version, normalised text, any instruction prefix, truncation setting). Include the model version so a model upgrade (\qref{ch34:ai-b34}) cannot serve stale vectors. Normalise whitespace and case only when the encoder is insensitive to it. For documents use the content hash of the chunk: unchanged chunks are not re-embedded on re-ingestion, often the largest saving.
+
+\textbf{Hit rate.} Query popularity is heavy-tailed: the $r$-th most popular query has frequency proportional to $1/r$ (Zipf with exponent $1$). I simulated $10^{6}$ requests over $10^{6}$ distinct queries with a least-recently-used cache: capacity $10^{3}$ gives hit rate $0.403$; $10^{4}$: $0.584$; $10^{5}$: $0.756$. Each tenfold increase of capacity adds about $0.17$--$0.18$: a logarithmic return, because the tail of rare queries is long. Choose the size where the saved encoder cost equals the memory cost; with $1024$-dimensional float16 vectors, a $10^{5}$-entry cache is only $0.2$ GB.
+
+\textbf{Layers.} In-process cache for the hottest, a shared store (Redis-like) across servers, with time-to-live; also cache whole result lists for repeated queries (invalidate when the index changes), and the language-model prefix cache is a separate mechanism (\qref{ch34:ai-b6}).
+
+\textbf{Caveats.} Cache hits skip latency of the encoder but not search; personalised or permission-filtered results must be keyed by the principal set (\qref{ch34:ai-b21}); semantic caches (matching similar rather than identical queries) save more but risk returning an answer for a subtly different question, so use a strict similarity threshold and test it.
+
+\textbf{What to remember.} Exact-key cache, model version in the key; hit rate grows logarithmically with size.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#37]{Interview question (domain adaptation of embeddings). How do you fine-tune an embedding model for a specific domain, where do the training pairs come from, what goes wrong (false negatives, forgetting), and how large is the gain in a controlled toy?}\label{ch34:ai-b37}
+\textbf{Idea.} A general encoder may weight directions that are irrelevant in your domain (formatting, boilerplate, generic topics). Contrastive fine-tuning re-weights the space so that your matching pairs are close and others far, using the InfoNCE loss of \qref{ch34:ml-16-35}.
+
+\textbf{Data.} (1) Real (query, clicked or cited passage) pairs; (2) synthetic questions generated from passages by a language model (filter low-quality ones, drop those copying wording); (3) hard negatives mined from the current retriever's top ranks but not the positive, with a margin check because many of them are actually relevant (false negatives) and training on them damages the model; (4) a held-out evaluation set built the same way, separated by document to avoid leakage.
+
+\textbf{Toy experiment (run).} Pairs share a signal in $8$ of $64$ dimensions; the other $56$ dimensions carry large independent nuisance noise, so base cosine search is nearly random. I trained a bilinear score $q^\top W d/\tau$, $\tau=0.05$, with in-batch negatives (batch $256$, plain gradient descent, $400$ steps, gradient $\frac1{\tau B}Q^\top(P-I)D$ where $P$ is the softmax of the scores). Recall@10 of the true partner among $2000$ held-out candidates went from $0.005$ (chance) to $0.173$. The toy shows the mechanism (the matrix learned to suppress nuisance directions), not the size of gains for real encoders.
+
+\textbf{Risks.} Catastrophic forgetting: general queries worsen, so mix in general data or use low-rank adapters and measure on a general benchmark; overfitting to synthetic phrasing; changed embeddings require re-indexing (\qref{ch34:ai-b34}); a linear adapter on the query side alone avoids re-embedding documents but is weaker.
+
+\textbf{Evaluate.} Recall@$k$ and nDCG on a domain set before and after with a paired bootstrap (\qref{ch34:ai-b13}); check slices (jargon, short queries); compare with simply adding BM25 or a reranker, which are cheaper.
+
+\textbf{What to remember.} Good pairs and clean negatives matter more than the training recipe. Not run: a real encoder.
+\end{qa}
+
+\begin{qa}[interview; AIQB\#38]{Interview question (model selection). How do you choose and benchmark an embedding model for your use case? Which attributes matter besides leaderboard score, and how do you decide whether model A is really better than model B on your data?}\label{ch34:ai-b38}
+\textbf{Idea.} Public leaderboards average over many tasks; your task has one corpus, one query distribution and operating constraints.
+
+\textbf{Checklist.} (1) \emph{Task fit}: retrieval versus classification or clustering (an average hides this); languages; domain (code, legal, medical); query type (short keywords, questions). (2) \emph{Context length}: the maximum tokens the model accepts decides chunk size and whether it silently truncates. (3) \emph{Dimension and quantisation support}: memory $N\times d\times$bytes (\qref{ch34:ai-b26}), Matryoshka support (\qref{ch34:ai-b32}). (4) \emph{Cost and latency}: encoder size (query latency on the critical path), throughput for indexing, API price per token, rate limits. (5) \emph{Deployment}: data residency, ability to self-host, licence, version stability and deprecation policy (a retired model forces re-indexing, \qref{ch34:ai-b34}). (6) \emph{Prefix and normalisation conventions}.
+
+\textbf{Benchmark on your data.} Build $300$--$1000$ labelled queries (real if possible, else synthetic, \qref{ch34:ai-b14}); compute recall@$k$ and nDCG with exact search to isolate the model from the ANN index; test each query slice. Compare A and B with a paired bootstrap on per-query outcomes: with only $16$ discordant queries among $200$ (as in \qref{ch34:ai-b13}) a $1$-point recall difference has interval $[-3,+5]$ points: no decision. Make the decision with the downstream metric (answer correctness), at equal cost, and consider the full-system effect with a reranker: a cheaper encoder with a reranker often equals an expensive encoder alone.
+
+\textbf{Sample size reminder.} Detecting a $3$-point paired difference with $10\%$ discordant queries needs about $870$ queries (\qref{ch34:ai-b1}).
+
+\textbf{What to remember.} Test on your own data with paired statistics and constraints, not leaderboard rank. Not run: any specific embedding model.
+\end{qa}
+
+%%CH 37
+\begin{qa}[interview; AIQB\#39]{Interview question (coding: token-budget batching). An embedding service accepts a batch only if it has at most $B$ items and at most $T$ padded tokens ($\text{items}\times$ longest item). Write a function that groups millions of texts of varying length into batches under both limits with little padding waste, and measure the waste.}\label{ch37:ai-b39}
+\textbf{Idea.} Batches are padded to the longest member, so mixing a $5$-token and a $500$-token text wastes $495$ positions. Sorting by length groups similar lengths.
+
+\textbf{Algorithm.} Sort items by token length (keep original indices to restore order); scan in increasing length; add an item to the current batch unless doing so would give $n+1>B$ items or $(n+1)\cdot\max(\text{len})>T$ padded tokens, in which case close the batch and start another. Since the lengths are sorted, the new item is the longest, so the check is $(n+1)\cdot\mathrm{len}_{\rm new}\le T$. Complexity $O(N\log N)$ for the sort plus $O(N)$ for the scan; for streaming input, bucket by length range with a small timeout per bucket so that latency stays bounded.
+
+\textbf{Measurement (run).} $20000$ synthetic texts, lognormal lengths with median $120$ tokens, spread $0.8$, capped at $512$; $B=64$, $T=16384$. Sorted packing: $341$ batches, $3{,}202{,}489$ padded tokens for $3{,}188{,}881$ real tokens, a waste of $0.4\%$, no batch above the $16384$ limit. Arrival-order batches of $64$: $10{,}128{,}832$ padded tokens, waste $68.5\%$, and some batches of $32768$ padded tokens which would be rejected. So sorting gives a $3.2\times$ saving of compute here.
+
+\textbf{Edge cases.} A single item longer than $T$ must be truncated or rejected explicitly; token counts must come from the same tokeniser as the service; retry failed batches individually; keep batches near the hardware's efficient size, since too small a batch loses throughput; for rate-limited APIs also respect a tokens-per-minute budget with a token bucket.
+
+\textbf{What to remember.} Sort by length before batching; the limit is on padded tokens, not real tokens.
+\end{qa}

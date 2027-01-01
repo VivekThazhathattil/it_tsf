@@ -1,0 +1,118 @@
+%%CH 25
+\begin{qa}[notebook Q1544]{For an incompressible fluid the vorticity $\bm\omega=\nabla\times\bm u$ obeys $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u$ if the fluid is inviscid and $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$ if it has kinematic viscosity $\nu$ (here $\mathrm D/\mathrm Dt=\partial_t+\bm u\cdot\nabla$ is the rate of change following a fluid particle). What new physics does the viscous term bring: spreading of a vortex, vorticity supplied by a no-slip wall, reconnection of vortex lines, and the loss of conservation of circulation around a material loop?}\label{ch25:cp-q1544}
+\textbf{Inviscid case.} A small material line element $\delta\bm l$ joining two fluid particles obeys $\mathrm D(\delta\bm l)/\mathrm Dt=(\delta\bm l\cdot\nabla)\bm u$, the same linear equation as $\bm\omega$. A line element that starts parallel to $\bm\omega$ therefore stays parallel: vortex lines are frozen into the fluid and vorticity changes only by stretching and tilting.
+
+\textbf{Viscous term.} $\nu\nabla^2\bm\omega$ is a diffusion operator: vorticity moves from strong to weak regions, so the line-element argument fails and vortex lines are no longer material.
+\begin{itemize}
+\item \emph{Spreading.} A line vortex of circulation $\Gamma$ becomes the Lamb--Oseen vortex $\omega=\Gamma\,(4\pi\nu t)^{-1}\exp(-r^2/4\nu t)$ (substituting into $\partial_t\omega=\nu(\omega_{rr}+\omega_r/r)$ gives zero residual), a core growing like $\sqrt{4\nu t}$.
+\item \emph{Circulation leaks.} For a material loop, $\mathrm D\Gamma/\mathrm Dt=\nu\oint\nabla^2\bm u\cdot\mathrm d\bm l=-\nu\oint(\nabla\times\bm\omega)\cdot\mathrm d\bm l$. The circle $r=R$ is material in the Lamb--Oseen flow (no radial velocity), and $\Gamma(R,t)=\Gamma\,[1-\exp(-R^2/4\nu t)]$, which obeys $\mathrm D\Gamma/\mathrm Dt=2\pi R\,\nu\,\partial_r\omega\big|_R<0$ (checked symbolically). In water ($\nu=10^{-6}$ m$^2$/s) with $R=1$ cm the loop keeps $92\%$, $63\%$, $22\%$ and $6\%$ of $\Gamma$ at $t=10$, $25$, $100$ and $400$ s: Kelvin's theorem holds only for $t\ll R^2/4\nu=25$ s.
+\item \emph{Walls.} The no-slip condition cannot be met by an inviscid flow. At a flat wall $y=0$ the $x$-momentum equation reduces to $\nu\,\partial_y^2u=p_x/\rho$ and with $\omega_z=\partial_xv-\partial_yu$ one finds $\nu\,\partial_y\omega_z|_{\rm wall}=-p_x/\rho$: the tangential pressure gradient sets the vorticity injected into the fluid (check: Poiseuille flow $u=Gy(h-y)/2\mu$ has $p_x=-G$ and $\nu\omega_{z,y}=G/\rho$). This flux changes sign in an adverse gradient, which leads to separation.
+\item \emph{Reconnection and dissipation.} Where two tubes touch, diffusion can cut and rejoin vortex lines, changing the topology; the energy $\varepsilon=2\nu S_{ij}S_{ij}$ ($=\nu\langle\omega^2\rangle$ in homogeneous flow) is dissipated in the thinnest vortical structures.
+\end{itemize}
+\textbf{What to remember.} Inviscid: frozen-in vortex lines and conserved circulation. Viscous: diffusion, wall sources, reconnection, circulation leakage on the time scale $R^2/\nu$.
+\end{qa}
+
+\begin{qa}[notebook Q1547]{For an inviscid compressible fluid of density $\rho$ and pressure $p$ with a barotropic equation of state $p=p(\rho)$ and a conservative body force $\bm f=-\nabla\Phi$, show that the vorticity $\bm\omega=\nabla\times\bm u$ obeys $\mathrm D(\bm\omega/\rho)/\mathrm Dt=\big((\bm\omega/\rho)\cdot\nabla\big)\bm u$ (Helmholtz's form of the vorticity equation), and explain why this means that vortex lines are material lines.}\label{ch25:cp-q1547}
+\textbf{Step 1: curl of the momentum equation.} Euler's equation is $\mathrm D\bm u/\mathrm Dt=-\rho^{-1}\nabla p-\nabla\Phi$. The advection term is $(\bm u\cdot\nabla)\bm u=\nabla(\tfrac12u^2)-\bm u\times\bm\omega$, and $\nabla\times\nabla(\cdot)=0$, so
+\[\nabla\times\frac{\mathrm D\bm u}{\mathrm Dt}=\frac{\mathrm D\bm\omega}{\mathrm Dt}+\bm\omega(\nabla\cdot\bm u)-(\bm\omega\cdot\nabla)\bm u.\]
+The right side is the curl of $-\rho^{-1}\nabla p$, which is $\nabla\rho\times\nabla p/\rho^2$ (from $\nabla\times(f\nabla p)=\nabla f\times\nabla p$ with $f=1/\rho$; verified symbolically). The curl of $\nabla\Phi$ is zero.
+
+\textbf{Step 2: barotropy.} If $p=p(\rho)$ then $\nabla p=p'(\rho)\nabla\rho\parallel\nabla\rho$, so $\nabla\rho\times\nabla p=0$ and
+\[\frac{\mathrm D\bm\omega}{\mathrm Dt}=(\bm\omega\cdot\nabla)\bm u-\bm\omega(\nabla\cdot\bm u).\]
+
+\textbf{Step 3: continuity.} $\mathrm D\rho/\mathrm Dt=-\rho\nabla\cdot\bm u$ gives $-\bm\omega\nabla\cdot\bm u=\bm\omega\rho^{-1}\mathrm D\rho/\mathrm Dt$, hence
+\[\frac{\mathrm D}{\mathrm Dt}\Big(\frac{\bm\omega}{\rho}\Big)=\frac1\rho\frac{\mathrm D\bm\omega}{\mathrm Dt}-\frac{\bm\omega}{\rho^2}\frac{\mathrm D\rho}{\mathrm Dt}=\Big(\frac{\bm\omega}{\rho}\cdot\nabla\Big)\bm u .\]
+For constant $\rho$ this is $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u$.
+
+\textbf{Step 4: material lines.} Two neighbouring particles at separation $\delta\bm l$ satisfy $\mathrm D(\delta\bm l)/\mathrm Dt=(\delta\bm l\cdot\nabla)\bm u$, the identical linear equation. Along each particle path both $\bm\omega/\rho$ and $\delta\bm l$ are therefore advanced by the same matrix, so if $\delta\bm l\parallel\bm\omega$ at one instant it stays so (Cauchy's solution $\bm\omega/\rho=(\bm\omega_0/\rho_0\cdot\nabla_a)\bm x$). A line of particles on a vortex line remains a vortex line.
+
+\textbf{Example.} A gas vortex tube is shortened to half its length at fixed cross-section $A$ (mass $\rho AL$ fixed). Then $\rho$ doubles, the flux $\omega A$ is unchanged so $\omega$ is unchanged, and $\omega/\rho$ halves, exactly in proportion to $L$. For a stretched incompressible tube $\omega\propto L$ itself.
+
+\textbf{What to remember.} In a compressible fluid it is $\bm\omega/\rho$, not $\bm\omega$, that is stretched like a material line; baroclinic torque, viscosity and non-conservative forces are what break the statement.
+\end{qa}
+
+\begin{qa}[notebook Q1551]{In cylindrical coordinates $(r,\theta,z)$ an incompressible flow independent of the azimuth $\theta$ has velocity $(u_r,u_\theta,u_z)$ and vorticity $(\omega_r,\omega_\theta,\omega_z)$. Write the vorticity components and the three component equations of $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$, reduce them to the swirl-free case of a vortex ring, and use them to explain the translation of a thin ring and the intensification of a tornado-like columnar vortex.}\label{ch25:cp-q1551}
+\textbf{Components.} For axisymmetric flow, $\omega_r=-\partial_zu_\theta$, $\omega_\theta=\partial_zu_r-\partial_ru_z$, $\omega_z=r^{-1}\partial_r(ru_\theta)$, and $\mathrm D/\mathrm Dt=\partial_t+u_r\partial_r+u_z\partial_z$. Because the unit vectors $\bm e_r,\bm e_\theta$ turn with $\theta$, extra terms $\pm u_\theta\omega/r$ appear when the vector equation is projected. Writing $\nabla^2f=f_{rr}+f_r/r+f_{zz}$ I obtain (checked symbolically against the Cartesian vector equation)
+\begin{align*}
+\tfrac{\mathrm D\omega_r}{\mathrm Dt}&=\omega_r\partial_ru_r+\omega_z\partial_zu_r+\nu(\nabla^2\omega_r-\omega_r/r^2),\\
+\tfrac{\mathrm D\omega_\theta}{\mathrm Dt}&=\omega_r\big(\partial_ru_\theta-u_\theta/r\big)+\omega_z\partial_zu_\theta+\tfrac{u_r}{r}\omega_\theta+\nu(\nabla^2\omega_\theta-\omega_\theta/r^2),\\
+\tfrac{\mathrm D\omega_z}{\mathrm Dt}&=\omega_r\partial_ru_z+\omega_z\partial_zu_z+\nu\nabla^2\omega_z .
+\end{align*}
+(The $u_\theta\omega_r/r$ term has the sign opposite to what is sometimes quoted.) The spherical-coordinate equations are the same vector equation with more metric terms.
+
+\textbf{Vortex ring.} Without swirl $\omega_r=\omega_z=0$ and $\mathrm D\omega_\theta/\mathrm Dt=(u_r/r)\omega_\theta+\nu(\nabla^2\omega_\theta-\omega_\theta/r^2)$. Since $\mathrm Dr/\mathrm Dt=u_r$, this is $\mathrm D(\omega_\theta/r)/\mathrm Dt=\nu[\nabla^2(\omega_\theta/r)+\tfrac2r\partial_r(\omega_\theta/r)]$, so inviscidly $\omega_\theta/r$ is materially conserved: if the ring radius doubles, $\omega_\theta$ doubles while the core radius shrinks by $\sqrt2$ ($a^2R$ fixed), flux $\omega_\theta\pi a^2$ unchanged. For a thin core the ring self-propels at $U=\frac{\Gamma}{4\pi R}\big[\ln\frac{8R}{a}-\frac14\big]$ (uniform-vorticity core). With $\Gamma=0.01$ m$^2$/s, $R=3$ cm, $a=3$ mm this is $0.110$ m/s; viscosity spreads the core as $a\sim\sqrt{\nu t}$.
+
+\textbf{Tornado-like column.} With $\omega\approx\omega_z\bm e_z$, $\mathrm D\omega_z/\mathrm Dt\approx\omega_z\partial_zu_z+\nu\nabla^2\omega_z$: an updraught gradient $\partial_zu_z>0$ stretches the column and raises $\omega_z$. At fixed circulation $\Gamma=\omega_z\pi a^2$, $\omega_z\propto a^{-2}$: a core of radius $1$ km with $\omega_z=0.01$ s$^{-1}$ ($\Gamma=3.1\times10^4$ m$^2$/s, $u_\theta=5$ m/s) that contracts to $100$ m has $\omega_z=1$ s$^{-1}$ and $u_\theta=\Gamma/2\pi a=50$ m/s.
+
+\textbf{What to remember.} Axisymmetry turns the vorticity equation into scalar equations with curvature terms; $\omega_\theta/r$ plays the role of the 2D materially conserved vorticity.
+\end{qa}
+
+\begin{qa}[notebook Q1552]{Kelvin's theorem says that the circulation $\Gamma=\oint_{C(t)}\bm u\cdot\mathrm d\bm l$ around a closed material loop $C(t)$ is constant in time in an inviscid barotropic fluid with conservative body forces. Starting from the local vorticity equation $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u-\bm\omega(\nabla\cdot\bm u)$, show that the flux of vorticity through any material surface is conserved, and explain why Kelvin's theorem and the vorticity equation are equivalent statements, one integral and one local.}\label{ch25:cp-q1552}
+\textbf{Step 1: surface element.} Let $\mathrm d\bm S=\delta\bm l_1\times\delta\bm l_2$ be a material surface element spanned by two material line elements, each obeying $\mathrm D(\delta\bm l)/\mathrm Dt=(\delta\bm l\cdot\nabla)\bm u$. For any matrix $A=\nabla\bm u$ one has $(A\bm a)\times\bm b+\bm a\times(A\bm b)=(\mathrm{tr}A)\,\bm a\times\bm b-A^{T}(\bm a\times\bm b)$, hence
+\[\frac{\mathrm D(\mathrm d\bm S)}{\mathrm Dt}=(\nabla\cdot\bm u)\,\mathrm d\bm S-(\nabla\bm u)^T\mathrm d\bm S,\]
+i.e. $\mathrm D(\mathrm dS_i)/\mathrm Dt=(\nabla\cdot\bm u)\mathrm dS_i-\partial_iu_j\,\mathrm dS_j$.
+
+\textbf{Step 2: flux.} By Stokes' theorem $\Gamma=\int_{S(t)}\bm\omega\cdot\mathrm d\bm S$. Then
+\[\frac{\mathrm D\Gamma}{\mathrm Dt}=\int_{S}\Big[\frac{\mathrm D\bm\omega}{\mathrm Dt}+\bm\omega(\nabla\cdot\bm u)-(\bm\omega\cdot\nabla)\bm u\Big]\cdot\mathrm d\bm S .\]
+This is an identity for any flow. The bracket is the curl of the acceleration; for an inviscid barotropic fluid with conservative forces it vanishes by the vorticity equation, so $\mathrm D\Gamma/\mathrm Dt=0$. Conversely, if $\mathrm D\Gamma/\mathrm Dt=0$ for every material loop (every surface $S$), the integrand must vanish pointwise: Kelvin's theorem implies the vorticity equation. The two are equivalent. With viscosity and baroclinicity the bracket equals $\nu\nabla^2\bm\omega+\nabla\rho\times\nabla p/\rho^2$ and Kelvin fails.
+
+\textbf{Check.} Take the linear flow $\bm u=(-\alpha x/2,-\alpha y/2,\alpha z)$ with $\alpha=2$ s$^{-1}$. A tube along $z$ is stretched by $\mathrm e^{\alpha t}$, so its area shrinks as $\mathrm e^{-\alpha t}$ and $\omega_z=\omega_0\mathrm e^{\alpha t}$ (a factor $7.39$ at $t=1$ s); the product $\omega_zA$ remains constant, which I confirmed numerically for a flow with added rotation by evolving $\bm S=\det F\,F^{-T}\bm S_0$ and $\bm\omega=F\bm\omega_0$ ($F=\mathrm e^{At}$).
+
+\textbf{What to remember.} Kelvin is the integral form and the vorticity equation the local form of one conservation law, the conservation of vorticity flux through material surfaces; both break exactly when $\nu\nabla^2\bm\omega$ or the baroclinic term is nonzero.
+\end{qa}
+
+\begin{qa}[notebook Q1553]{In incompressible Euler flow the vorticity $\bm\omega=\nabla\times\bm u$ obeys $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u$. Show that the vorticity magnitude satisfies $\mathrm D|\bm\omega|/\mathrm Dt=\alpha|\bm\omega|$ with $\alpha=\hat{\bm\omega}\cdot S\hat{\bm\omega}$ ($S$ the strain-rate tensor, $\hat{\bm\omega}=\bm\omega/|\bm\omega|$), explain how this feedback could produce a blow-up in finite time, state the Beale--Kato--Majda criterion, and show why no such mechanism exists in two dimensions.}\label{ch25:cp-q1553}
+\textbf{Growth law.} Dot the vorticity equation with $\bm\omega$: $\tfrac12\mathrm D|\bm\omega|^2/\mathrm Dt=\omega_i(S_{ij}+\Omega_{ij})\omega_j=\omega_iS_{ij}\omega_j$, since the antisymmetric rotation part gives $\omega_i\Omega_{ij}\omega_j=0$. Hence $\mathrm D|\bm\omega|/\mathrm Dt=\alpha|\bm\omega|$ and along a particle path $|\bm\omega(t)|=|\bm\omega_0|\exp\int_0^t\alpha\,\mathrm ds$: vorticity grows if the strain stretches the fluid along the vortex line ($\alpha>0$).
+
+\textbf{Feedback.} The strain is not external: by Biot--Savart $\bm u=\frac1{4\pi}\int\bm\omega(\bm y)\times(\bm x-\bm y)|\bm x-\bm y|^{-3}\mathrm d\bm y$, so $S$ is a singular integral of $\bm\omega$ and $\|S\|$ is bounded by $\|\bm\omega\|_\infty$ up to a logarithm. Large $\bm\omega$ can induce large strain, which stretches $\bm\omega$ further. The simplest model of the worst case, a strain that stays aligned, is $\alpha=\kappa|\bm\omega|$:
+\[\frac{\mathrm d|\bm\omega|}{\mathrm dt}=\kappa|\bm\omega|^2\ \Rightarrow\ |\bm\omega|=\frac{\omega_0}{1-\kappa\omega_0t},\qquad T=\frac1{\kappa\omega_0}.\]
+For $\kappa=0.1$ and $\omega_0=10$ s$^{-1}$, $T=1$ s and $|\bm\omega|=20,\,100,\,10^3,\,10^4$ s$^{-1}$ at $t/T=0.5,\,0.9,\,0.99,\,0.999$ (checked by numerical integration).
+
+\textbf{Beale--Kato--Majda.} A smooth Euler solution on $[0,T)$ can be continued beyond $T$ unless $\int_0^T\|\bm\omega(\cdot,t)\|_{L^\infty}\mathrm dt=\infty$. In the model the integral is $\kappa^{-1}\ln[1/(1-t/T)]$, i.e. $23.0$, $46.1$, $69.1$ at $t/T=0.9,0.99,0.999$, and diverges: the model sits exactly at the borderline. Whether real solutions with smooth data reach it is, to my knowledge, still open for the unbounded 3D case (computer-assisted blow-up proofs are known for related settings with boundaries); geometric criteria such as Constantin--Fefferman show that rapid variation of the vorticity direction is needed.
+
+\textbf{Two dimensions.} With $\bm u=(u,v,0)$ and $\partial_z=0$, $(\bm\omega\cdot\nabla)\bm u=\omega\partial_z\bm u=0$, so $\mathrm D\omega/\mathrm Dt=0$, $\|\omega\|_\infty$ is conserved and the BKM integral is finite for all $t$.
+
+\textbf{What to remember.} Stretching can only amplify $|\bm\omega|$ exponentially at a rate set by the strain; blow-up needs the strain itself to grow with $|\bm\omega|$.
+\end{qa}
+
+\begin{qa}[notebook Q1563]{How are Helmholtz's vortex theorems, Kelvin's circulation theorem and conservation of angular momentum related? Show that for an axisymmetric ring of fluid particles conservation of circulation is conservation of angular momentum $ru_\theta$, that a stretched vortex tube spins up like a skater pulling in the arms, and which torques (pressure on non-uniform density, viscous stress) break the analogy.}\label{ch25:cp-q1563}
+\textbf{Vorticity is spin.} A fluid element rotates rigidly at the angular velocity $\bm\Omega=\tfrac12\bm\omega$ (half the vorticity); circulation is the line integral of velocity, so a material loop carries a measure of its enclosed spin.
+
+\textbf{Kelvin as angular momentum.} Take a ring of particles of radius $r$ about the axis of an axisymmetric flow. Its circulation is $\Gamma=2\pi ru_\theta$, so $\Gamma/2\pi$ is the angular momentum per unit mass. The $\theta$-momentum equation is $\mathrm D(ru_\theta)/\mathrm Dt=-\rho^{-1}\partial_\theta p+\nu(\cdots)=0$ for inviscid axisymmetric flow: the pressure force acts through the axis and exerts no torque, so $\mathrm D\Gamma/\mathrm Dt=0$. If the ring shrinks from $r$ to $r/2$, $u_\theta$ doubles and the swirl kinetic energy per unit mass is multiplied by $4$ (the work is done by whatever draws the ring inwards).
+
+\textbf{Helmholtz tube as a spinning filament.} Let a tube of length $L$ and core radius $a$ rotate rigidly with $\Omega=\omega/2$; its mass $m=\rho\pi a^2L$ is fixed and its moment of inertia is $\tfrac12ma^2$. The angular momentum about the axis is
+\[\tfrac12ma^2\cdot\tfrac{\omega}2=\tfrac14ma^2\omega=\frac{m\Gamma}{4\pi}\qquad(\Gamma=\omega\pi a^2).\]
+Conservation of angular momentum at fixed $m$ is therefore conservation of the flux $\omega A$ (Helmholtz's tube strength), while mass conservation gives $a^2\propto1/L$: stretching the tube raises $\omega\propto L$. For water with $a=1$ cm and $\Gamma=0.05$ m$^2$/s the angular momentum per metre of tube is $0.314\ \mathrm{kg/m}\times0.05/4\pi=1.25\times10^{-3}$ kg m$^2$/s, and halving $a$ (length $\times4$) raises $\omega$ from $159$ to $637$ s$^{-1}$.
+
+\textbf{Limits of the analogy.} Angular momentum is a vector and $\omega_j\partial_ju_i$ also contains \emph{tilting}, a torque-free reorientation of the axis. Pressure forces exert a net torque on a body of non-uniform density when $\nabla\rho\times\nabla p\ne0$ (baroclinic torque), and viscous shear stresses transmit angular momentum between neighbouring tubes; both create or destroy circulation and Kelvin's theorem fails.
+
+\textbf{What to remember.} Kelvin: torque-free material loop. Helmholtz: the same law for a thin tube, giving $\omega A=$ const.
+\end{qa}
+
+\begin{qa}[notebook Q1564]{Helmholtz's theorems (vortex lines are frozen into an inviscid barotropic fluid, a vortex tube has constant strength and cannot end in the fluid) strictly fail in real flows because of viscosity, wall-generated vorticity, reconnection and baroclinic torque. Why are they nevertheless still the conceptual basis of turbulence theory, aerodynamics, geophysical flow and superfluid vortex dynamics, and what time-scale criterion tells when they apply?}\label{ch25:cp-q1564}
+\textbf{When they apply.} Compare the diffusion time of a vortex of size $\ell$, $t_\nu\sim\ell^2/\nu$, with its turnover time $\ell/U$: the ratio is $Re_\ell=U\ell/\nu$. For $Re_\ell\gg1$ vortex lines are frozen-in over many turnovers, and viscosity matters only where gradients become steep. A laminar tornado core of radius $100$ m in air ($\nu=1.5\times10^{-5}$ m$^2$/s) has $t_\nu\approx6.7\times10^8$ s ($21$ years) against a turnover time of about $2$ s at $50$ m/s (turbulent mixing shortens this enormously, but the separation of scales remains); an aircraft tip vortex of core radius $5$ cm has $t_\nu\approx170$ s.
+
+\textbf{Uses.}
+\begin{itemize}
+\item \emph{Turbulence:} the picture of vortex filaments stretched by strain (average $\langle\omega_iS_{ij}\omega_j\rangle>0$) gives the forward cascade; viscosity and reconnection act only at the Kolmogorov scale.
+\item \emph{Aerodynamics:} Kelvin's theorem explains the starting vortex and trailing tip vortices, and Helmholtz's rule that tubes cannot end in the fluid explains why the bound circulation of a wing continues as trailing vortices.
+\item \emph{Geophysical flow:} Ertel's potential vorticity $q=\bm\omega_a\cdot\nabla\theta/\rho$ (absolute vorticity $\bm\omega_a$, potential temperature $\theta$) satisfies $\mathrm Dq/\mathrm Dt=0$ for inviscid adiabatic flow even though the flow is not barotropic: the baroclinic term contributes $\nabla\theta\cdot(\nabla\rho\times\nabla p)=0$ because $\theta=\theta(p,\rho)$. This extends the frozen-in idea to stratified, rotating fluid.
+\item \emph{Superfluids:} circulation is quantised in units of $\kappa=h/m$; for helium-4 $\kappa=9.97\times10^{-8}$ m$^2$/s. With almost no dissipation for the superfluid component, quantised filaments (core of atomic size) move like ideal vortex lines and also reconnect.
+\end{itemize}
+\textbf{Limits.} Viscous diffusion, boundary-layer vorticity creation, baroclinic sources, compressibility (use $\bm\omega/\rho$) and reconnection break strict conservation; the theorems remain the zeroth-order picture and the benchmark against which these departures are measured.
+\end{qa}
+
+%%CH 29
+\begin{qa}[notebook Q1550]{The vorticity transport equation $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$ is exact for incompressible Newtonian flow. Why is it nevertheless hard to use directly for turbulent flows: what are the difficulties of the vortex-stretching term, of closing it after Reynolds averaging or LES filtering, of vortex reconnection, and of the role of viscosity at the smallest scales?}\label{ch29:cp-q1550}
+\textbf{Stretching is nonlocal and nonlinear.} The velocity gradient in $(\bm\omega\cdot\nabla)\bm u$ comes from $\bm\omega$ through the Biot--Savart law, so the local change of $\bm\omega$ depends on the whole vorticity field. Then $\tfrac12\mathrm D|\bm\omega|^2/\mathrm Dt=\omega_iS_{ij}\omega_j+\nu\omega_i\nabla^2\omega_i$, a cubic term that produces thin, intense filaments and intermittency: high moments are dominated by rare events and converge slowly. Whether inviscid stretching can blow up in finite time (3D Euler) is a famous open problem.
+
+\textbf{Closure.} Averaging gives for the mean vorticity an extra source $\nabla\times\langle\bm u'\times\bm\omega'\rangle=\langle(\bm\omega'\cdot\nabla)\bm u'\rangle-\langle(\bm u'\cdot\nabla)\bm\omega'\rangle$, the curl of the Reynolds-stress divergence, so the closure problem is the same as for velocity. Filtering for LES produces the unresolved term $\overline{(\bm\omega\cdot\nabla)\bm u}-(\overline{\bm\omega}\cdot\nabla)\overline{\bm u}$, which controls inter-scale transfer, so small modelling errors alter the cascade.
+
+\textbf{Reconnection.} Helmholtz's theorems say vortex lines never cut or join. At high Reynolds number they do reconnect when tubes touch, and $\nu\nabla^2\bm\omega$ is the only term allowing it; reconnection happens at tiny scales with large gradients and requires fine resolution.
+
+\textbf{Viscosity at small scales.} Viscosity is negligible at the integral scale but balances stretching near the Kolmogorov scale $\eta=(\nu^3/\varepsilon)^{1/4}$, where $\langle\omega_iS_{ij}\omega_j\rangle=\nu\langle|\nabla\bm\omega|^2\rangle$ in homogeneous turbulence. Resolving this needs $L/\eta\sim Re^{3/4}$; for $Re=10^5$ that is about $5.6\times10^3$ points per direction and of order $1.8\times10^{11}$ points in 3D.
+
+\textbf{Further limits.} Pressure has disappeared but still acts through the strain; vortex-based numerical methods need boundary values of $\bm\omega$ at walls that are not known in advance (they follow from the solution, $\nu\partial_n\bm\omega\sim\nabla_tp$); compressible flow adds baroclinic and dilatation terms.
+
+\textbf{What to remember.} The equation shows the mechanisms clearly but remains nonlocal, nonlinear, unclosed and multiscale.
+\end{qa}

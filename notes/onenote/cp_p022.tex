@@ -1,0 +1,99 @@
+%%CH 04
+\begin{qa}[notebook P536]{Universal data compression for two sources. The alphabet is $\mathcal V=\{1,\ \mathrm e,\ 0\}$; $p_1$ puts mass $1-\alpha$ on $1$ and $\alpha$ on $\mathrm e$, and $p_2$ puts mass $1-\alpha$ on $0$ and $\alpha$ on $\mathrm e$. A code with lengths $l(v)=\log\frac1{p(v)}$ for a chosen pmf $p$ has worst-case excess length (regret) $\max_iD(p_i\|p)$. (a) Find $D^*=\min_p\max_iD(p_i\|p)$. (b) Find the minimising $p$. (c) Compare $D^*$ with the capacity of the binary erasure channel with transition matrix rows $[1-\alpha,\ \alpha,\ 0]$ and $[0,\ \alpha,\ 1-\alpha]$ (outputs $1,\mathrm e,0$) and comment.}\label{ch04:cp-p536}
+\textbf{Guess by symmetry.} The two sources are mirror images (swap $1\leftrightarrow0$), so the best $p$ is symmetric: $p=(\frac{1-\beta}2,\beta,\frac{1-\beta}2)$ on $(1,\mathrm e,0)$. Then
+\[
+D(p_1\|p)=(1-\alpha)\log\frac{1-\alpha}{(1-\beta)/2}+\alpha\log\frac\alpha\beta,
+\]
+and $D(p_2\|p)$ is the same. The expression is $\ge0$ and is minimised over $\beta$ by matching the mass on $\mathrm e$ (the derivative is $\frac{1-\alpha}{1-\beta}-\frac\alpha\beta$ times $\log\ee$, which vanishes at $\beta=\alpha$), giving $\beta=\alpha$ and $p=(\frac{1-\alpha}2,\alpha,\frac{1-\alpha}2)=\frac12p_1+\frac12p_2$, the equal mixture.
+
+\textbf{Value.} $D(p_1\|p)=(1-\alpha)\log\frac{1-\alpha}{(1-\alpha)/2}+\alpha\log1=(1-\alpha)\log2=1-\alpha$ bits, and the same for $p_2$.
+
+\textbf{Optimality (lower bound).} For any $p$, $\max_iD(p_i\|p)\ge\frac12D(p_1\|p)+\frac12D(p_2\|p)=\I{S}{V}+D(\bar p\|p)\ge\I SV$, where $S$ is a fair selector of the source, $\bar p=\frac12p_1+\frac12p_2$ the mixture and $\I SV$ the mutual information between source index and symbol. Here $\I SV=H(V)-H(V|S)=[h_b(\alpha)+(1-\alpha)]-h_b(\alpha)=1-\alpha$. So $D^*\ge1-\alpha$, and the mixture attains it.
+
+\textbf{(a)} $D^*=1-\alpha$ bit. \textbf{(b)} $p=\big(\frac{1-\alpha}2,\ \alpha,\ \frac{1-\alpha}2\big)$.
+
+\textbf{(c)} The channel with the two sources as its rows is the binary erasure channel with erasure probability $\alpha$, whose capacity is $1-\alpha$. So the minimax redundancy equals the channel capacity: the redundancy--capacity theorem, $\min_p\max_\theta D(p_\theta\|p)=\max_\pi\I\Theta V$ (the ``information radius'' of a family is the capacity of the channel $\theta\to V$), and the optimal $p$ is the capacity-achieving output distribution.
+\end{qa}
+
+\begin{qa}[notebook P537]{Three possible source distributions on a 3-letter alphabet are $P_a=(0.7,0.2,0.1)$, $P_b=(0.1,0.7,0.2)$, $P_c=(0.2,0.1,0.7)$. (a) Find the minimum incremental cost of universal compression $D^*=\min_P\max_\theta D(P_\theta\|P)$, the minimising pmf $P=(p_1,p_2,p_3)$ and the ideal codeword lengths $l_i=\log\frac1{p_i}$. (b) What is the capacity of a channel whose transition matrix has rows $P_a,P_b,P_c$?}\label{ch04:cp-p537}
+\textbf{Symmetry.} The three rows are cyclic shifts of one another, so the problem is invariant under cyclically permuting the letters and the sources. The optimal $P$ must then be invariant: $P=(\frac13,\frac13,\frac13)$ (uniform).
+
+\textbf{Value.} For uniform $P$, $D(P_\theta\|P)=\log3-H(P_\theta)$, and $H(P_a)=-0.7\log0.7-0.2\log0.2-0.1\log0.1=0.3602+0.4644+0.3322=1.1568$ bits is the same for all three rows. So $D(P_\theta\|P)=1.5850-1.1568=0.4282$ bit for $\theta=a,b,c$.
+
+\textbf{Optimality.} For any $P$, $\max_\theta D(P_\theta\|P)\ge\frac13\sum_\theta D(P_\theta\|P)=\I\Theta X+D(\bar P\|P)\ge\I\Theta X$, with $\bar P=\frac13\sum P_\theta$ the (uniform) mixture and $\I\Theta X$ the mutual information for a uniform prior on $\theta$: $\I\Theta X=H(\bar P)-H(X|\Theta)=\log3-1.1568=0.4282$. The uniform $P$ attains it, so
+\[
+\textbf{(a)}\quad D^*=0.428\ \text{bit},\qquad P=(\tfrac13,\tfrac13,\tfrac13),\qquad l_1=l_2=l_3=\log_23=1.585\ \text{bits}.
+\]
+\textbf{(b)} The channel with rows $P_a,P_b,P_c$ is symmetric (rows are permutations of each other, columns too), so its capacity is attained by the uniform input, giving the uniform output and $C=\log3-H(\text{row})=0.428$ bit (a Blahut--Arimoto run confirms it). Again $D^*=C$: minimax redundancy equals capacity.
+
+\textbf{Remember.} A universal code for a family costs, in the worst case, exactly the capacity of the ``channel'' parameter $\to$ symbol; the code to use is the capacity-achieving output law.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook P538]{Let $\{X_i\}$ be a stationary binary Markov chain with transition matrix $\begin{pmatrix}\frac34&\frac14\\\frac14&\frac34\end{pmatrix}$. Calculate the first $3$ bits of $F(X^\infty)=0.F_1F_2\dots$, the arithmetic-coding value $F(x^\infty)=\Pr\{.X_1X_2\dots<.x_1x_2\dots\}$, when $x^\infty=1010111\dots$ How many bits of $x^\infty$ does this specify?}\label{ch21:cp-p538}
+\textbf{Setup.} The stationary law is $(\frac12,\frac12)$. $F(x)$ is the probability that the random sequence is lexicographically smaller than $x$: summing over the positions where $x_i=1$, the sequences that agree with $x$ up to $i-1$ and have $0$ at $i$:
+\[
+F(x)=\sum_{i:x_i=1}\Pr(X^{i-1}=x^{i-1},X_i=0).
+\]
+\textbf{Terms for $x=1010111\dots$.} Transition probabilities: stay $\frac34$, flip $\frac14$.
+$i=1$: $\Pr(X_1=0)=0.5$. $i=3$: $\Pr(X_1X_2=10)\Pr(0|0)=\frac12\cdot\frac14\cdot\frac34=0.09375$. $i=5$: $\Pr(1010,X_5=0)=\frac12\cdot\frac14\cdot\frac14\cdot\frac14\cdot\frac34=0.005859$. $i=6$: $\Pr(10101)\cdot\frac14=\frac1{512}\cdot\frac14=0.000488$. $i=7$: $\Pr(101011)\cdot\frac14=\frac3{2048}\cdot\frac14=0.000366$. After seven symbols, $F\in[0.600464,\ 0.601562]$ (the lower end is the sum of these terms, the width is $\Pr(1010111)=\frac9{8192}=0.0011$).
+
+\textbf{Bits.} $0.6005\ldots=0.1001100\ldots_2$ and $0.6016=0.1001101\ldots_2$, so $F=0.100\,1\ldots$: the first three bits are $F_1F_2F_3=100$ (already settled after the prefix $10$, see below).
+
+\textbf{How many source bits are specified.} The three bits $100$ say $F\in[0.5,0.625)$. The sequences starting with $10$ have $F$ in $[F(10),F(10)+\Pr(10)]=[0.5,0.5+\frac18]=[0.5,0.625]$, exactly this dyadic interval; sequences starting with $0$ have $F<0.5$ and those starting with $11$ have $F\ge0.625$. So the three bits $100$ determine, and are determined by, the first \emph{two} source bits $X_1X_2=10$.
+
+\textbf{Remember.} An interval of probability $\Pr(x^k)$ fixes about $\log\frac1{\Pr(x^k)}$ bits of $F$ (here $\Pr(10)=\frac18$ gives $3$ bits for $2$ source symbols), the length of the arithmetic code.
+\end{qa}
+
+\begin{qa}[notebook P539]{Let $X_i$ be a binary stationary Markov chain with transition matrix $\begin{pmatrix}\frac13&\frac23\\\frac23&\frac13\end{pmatrix}$. (a) Find $F(01110)=\Pr\{.X_1X_2X_3X_4X_5<.01110\}$. (b) How many bits $F_1F_2\dots$ of the binary expansion of $F$ are known for sure if it is not known how the sequence $x=01110\dots$ continues?}\label{ch21:cp-p539}
+\textbf{Stationary law.} By symmetry $(\frac12,\frac12)$; the chain stays with probability $\frac13$ and flips with probability $\frac23$.
+
+\textbf{(a)} $F=\sum_{i:x_i=1}\Pr(x^{i-1},X_i=0)$ with $x=01110$:
+\begin{align*}
+i=2:&\ \Pr(X_1=0,X_2=0)=\tfrac12\cdot\tfrac13=\tfrac16,\\
+i=3:&\ \Pr(X_1X_2=01,X_3=0)=\tfrac12\cdot\tfrac23\cdot\tfrac23=\tfrac29,\\
+i=4:&\ \Pr(X_1X_2X_3=011,X_4=0)=\tfrac12\cdot\tfrac23\cdot\tfrac13\cdot\tfrac23=\tfrac2{27}.
+\end{align*}
+($x_1=0$ and $x_5=0$ contribute nothing.) Hence $F(01110)=\frac16+\frac29+\frac2{27}=\frac{9+12+4}{54}=\frac{25}{54}=0.4630$.
+
+\textbf{(b)} If the continuation is unknown the true value lies in $[F,F+\Pr(01110)]$, with $\Pr(01110)=\frac12\cdot\frac23\cdot\frac13\cdot\frac13\cdot\frac23=\frac2{81}=0.0247$: the interval is $[0.4630,\ 0.4877]$. In binary $0.4630=0.0111011\ldots_2$ and $0.4877=0.0111110\ldots_2$, whose common prefix is $0.0111$. The whole interval lies in $[0.4375,0.5)=[0.0111,0.1000)$, and a fifth bit would need it to lie within $[0.46875,0.5)$ or $[0.4375,0.46875)$, which it does not (it straddles $0.46875$). So $4$ bits $F_1F_2F_3F_4=0111$ are certain.
+
+\textbf{Remember.} The number of certain bits is $\lfloor\log\frac1{\Pr}\rfloor$ at best ($\log\frac{81}2=5.3$) but depends on where the interval falls relative to the dyadic grid.
+\end{qa}
+
+\begin{qa}[notebook P540]{Give the Lempel--Ziv (LZ78) parsing and encoding of the binary string 00000011010100000110101. (LZ78 splits the string into phrases, each being the longest earlier phrase plus one new bit, and encodes each phrase as the index of that earlier phrase together with the new bit.)}\label{ch21:cp-p540}
+\textbf{Parsing.} Scan left to right, starting a new phrase whenever the current string is not already in the dictionary:
+\[
+0\,|\,00\,|\,000\,|\,1\,|\,10\,|\,101\,|\,0000\,|\,01\,|\,1010\,|\,1
+\]
+Check: $1+2+3+1+2+3+4+2+4+1=23$ symbols. The last $1$ is a repeat of phrase 4 (the string ends in the middle of a phrase).
+
+\textbf{Dictionary and codewords (index of prefix phrase, new bit).}
+\begin{center}\begin{tabular}{rllc}
+\# & phrase & built as & codeword\\\hline
+1 & 0 & $\emptyset+0$ & $(0,0)$\\
+2 & 00 & $1+0$ & $(1,0)$\\
+3 & 000 & $2+0$ & $(2,0)$\\
+4 & 1 & $\emptyset+1$ & $(0,1)$\\
+5 & 10 & $4+0$ & $(4,0)$\\
+6 & 101 & $5+1$ & $(5,1)$\\
+7 & 0000 & $3+0$ & $(3,0)$\\
+8 & 01 & $1+1$ & $(1,1)$\\
+9 & 1010 & $6+0$ & $(6,0)$\\
+\end{tabular}\end{center}
+The final incomplete phrase $1$ is sent as the pointer $4$ alone.
+
+\textbf{Binary encoding.} Phrase number $j$ has a pointer in $\{0,\dots,j-1\}$, so $\lceil\log_2j\rceil$ bits suffice: $(0,0)\to0$; $(1,0)\to10$; $(2,0)\to100$; $(0,1)\to001$; $(4,0)\to1000$; $(5,1)\to1011$; $(3,0)\to0110$; $(1,1)\to0011$; $(6,0)\to01100$, and the tail pointer $4$ in $4$ bits $0100$. The total is $30$ bits for the nine phrases (plus $4$) for $23$ input bits: no compression yet, as LZ78 only pays off on long strings, where the dictionary has learned the source statistics.
+\end{qa}
+
+\begin{qa}[notebook P541]{Consider the constant sequence $x^n=111\cdots1$. (a) Give its LZ78 parsing. (b) Show that the number of encoding bits per symbol of LZ78 goes to zero as $n\to\infty$.}\label{ch21:cp-p541}
+\textbf{(a) Parsing.} The phrases are $1,\ 11,\ 111,\ 1111,\dots$: when the dictionary contains $1^{k}$, the next phrase is the longest known string plus one new symbol, $1^{k+1}$. Phrase $j$ has length $j$, so after $c$ phrases the total length is $\sum_{j=1}^cj=\frac{c(c+1)}2$. For a sequence of length $n$ the number of phrases is $c\approx\sqrt{2n}$ (plus at most one incomplete phrase at the end).
+
+\textbf{(b) Rate.} Each phrase $j$ is encoded by a pointer to phrase $j-1$ ($\lceil\log_2j\rceil$ bits) and the new bit ($1$ bit), so the code length is
+\[
+L_n=\sum_{j=1}^c(\lceil\log_2j\rceil+1)\le c(\log_2c+2)\approx\sqrt{2n}\Big(\tfrac12\log_2(2n)+2\Big).
+\]
+Hence $\frac{L_n}n=O\big(\frac{\log n}{\sqrt n}\big)\to0$, which is the entropy rate of a constant sequence ($0$). Numerically: $c=10$ ($n=55$) costs $35$ bits ($0.64$ bit/symbol); $c=100$ ($n=5050$) costs $673$ bits ($0.133$); $c=1000$ ($n=500500$) costs $9977$ bits ($0.020$).
+
+\textbf{Remember.} LZ78 is universal: it approaches the entropy rate on any stationary source, including the degenerate source with rate $0$, but only slowly (like $\log n/\sqrt n$ for a constant sequence, in general with a $\log\log n/\log n$ correction).
+\end{qa}

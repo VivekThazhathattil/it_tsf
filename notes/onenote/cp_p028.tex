@@ -1,0 +1,187 @@
+%%CH 24
+\begin{qa}[notebook P634]{Incompressible fluid of constant density $\rho$ and viscosity $\mu$ lies between two infinite parallel plates a distance $b$ apart; the lower plate ($y=0$) is at rest, the upper plate ($y=b$) moves in its own plane at speed $U$ in the $x$-direction, and all fields are independent of $x$ (plane Couette flow, gravity along $-y$). Show that the pressure is hydrostatic and that the velocity is $u=Uy/b$, write the stress and strain-rate tensors, show that the viscous dissipation per unit volume is $\Phi=\mu U^2/b^2$, and, for a rectangular control volume of length $L$ whose horizontal faces lie on the plates, evaluate every term of the integral energy balance to show that the work done by the moving plate balances the dissipation.}\label{ch24:cp-p634}
+\textbf{Velocity and pressure.} Since nothing depends on $x$, continuity $\partial_xu+\partial_yv=0$ gives $\partial_yv=0$; $v=0$ on the plates, hence $v=0$ everywhere (and $w=0$ for a two-dimensional flow). The $y$-momentum equation then reads $0=-\partial_yp-\rho g$, so $p=-\rho gy+f(x)$: the pressure is hydrostatic in $y$. In the $x$-momentum equation $0=-\partial_xp+\mu\,\partial_y^2u$ the first term is $-f'(x)$, a function of $x$ only, and the second a function of $y$ only, so both are constants; as every flow field is independent of $x$, $f'=0$ (no imposed pressure gradient), and $\partial_y^2u=0$. With $u(0)=0$, $u(b)=U$:
+\begin{equation}u(y)=\frac{Uy}{b}.\end{equation}
+\textbf{Strain rate and stress.} The only non-zero velocity gradient is $\partial_yu=U/b$, so the strain-rate tensor $e_{ij}=\frac12(\partial_ju_i+\partial_iu_j)$ has only $e_{xy}=e_{yx}=U/(2b)$. For a Newtonian fluid $\sigma_{ij}=-p\delta_{ij}+2\mu e_{ij}$, so $\sigma_{xx}=\sigma_{yy}=\sigma_{zz}=-p$ and $\sigma_{xy}=\sigma_{yx}=\tau=\mu U/b$ (uniform across the gap).
+
+\textbf{Dissipation.} $\Phi=\sigma_{ij}\,\partial_ju_i-(-p\,\partial_iu_i)=2\mu e_{ij}e_{ij}=2\mu(e_{xy}^2+e_{yx}^2)=2\mu\cdot2\cdot\frac{U^2}{4b^2}=\frac{\mu U^2}{b^2}$ (equal to $\tau\,\partial_yu$).
+
+\textbf{Energy balance for the control volume} ($0<x<L$, $0<y<b$, unit depth). The integral statement is: rate of change of $\int\rho(e+\frac12u^2)\,\mathrm dV$ $+$ net outflow of $\rho(e+\frac12u^2)$ through the surface $=$ work of surface forces $+$ work of gravity $-$ net outward heat flux. Term by term:
+\begin{itemize}
+\item storage: zero, the flow is steady;
+\item convective flux: on the plates $\bm u\cdot\bm n=v=0$; on the two vertical faces the integrand $\rho(e+\frac12u^2)u$ is the same (independent of $x$) but the normals are opposite, so they cancel;
+\item gravity: $\rho\bm g\cdot\bm u=-\rho gv=0$;
+\item pressure work $-p\bm u\cdot\bm n$: zero on the plates, and cancelling on the vertical faces because $p$ does not depend on $x$;
+\item viscous work $\bm u\cdot\boldsymbol\tau\cdot\bm n$: zero on the lower plate ($u=0$), on the vertical faces $u\,\tau_{xx}=0$, and on the upper plate $\bm n=\bm e_y$ so the work rate is $u\,\tau_{xy}\,L=U\cdot\frac{\mu U}{b}\,L=\mu U^2L/b$. This is the work done in moving the upper surface;
+\item heat flux: by the first law the internal energy would otherwise rise, so in steady state the heat conducted out through the plates must equal what the plate puts in.
+\end{itemize}
+The kinetic-energy form shows the same without heat: $\int_V\Phi\,\mathrm dV=\frac{\mu U^2}{b^2}\,bL=\frac{\mu U^2L}{b}$, exactly the work of the upper plate. The mechanical power supplied by the plate is entirely dissipated into heat (and then removed by conduction).
+
+\textbf{Remember:} per unit plate area the power is $\tau U=\mu U^2/b$, the force on the moving wall times its speed; with isothermal walls it is carried away as heat.
+\end{qa}
+\begin{qa}[notebook P635]{The components of a mass-flux vector are $\rho u=4x^2y$, $\rho v=xyz$, $\rho w=yz^2$. Compute the net outflow of mass through the closed surface of the unit cube bounded by the planes $x=0,1$, $y=0,1$, $z=0,1$, (a) by integrating over the closed surface and (b) by integrating over the enclosed volume.}\label{ch24:cp-p635}
+\textbf{(a) Surface integral.} The outflow is $\oint\rho\bm u\cdot\bm n\,\mathrm dA$ with $\bm n$ the outward normal. Face by face:
+\begin{itemize}
+\item $x=1$ ($\bm n=+\bm e_x$): $\rho u=4y$, so $\int_0^1\!\!\int_0^14y\,\mathrm dy\,\mathrm dz=2$; $x=0$: $\rho u=0$, contributes $0$;
+\item $y=1$ ($\bm n=+\bm e_y$): $\rho v=xz$, so $\int_0^1\!\!\int_0^1xz\,\mathrm dx\,\mathrm dz=\frac14$; $y=0$: $\rho v=0$, contributes $0$;
+\item $z=1$ ($\bm n=+\bm e_z$): $\rho w=y$, so $\int_0^1\!\!\int_0^1y\,\mathrm dx\,\mathrm dy=\frac12$; $z=0$: $\rho w=0$, contributes $0$.
+\end{itemize}
+Net outflow $=2+\frac14+\frac12=\frac{11}4$ (units of density times velocity times area).
+
+\textbf{(b) Volume integral (divergence theorem).} $\nabla\cdot(\rho\bm u)=\partial_x(4x^2y)+\partial_y(xyz)+\partial_z(yz^2)=8xy+xz+2yz$. Integrating over the unit cube, $\int8xy=8\cdot\frac12\cdot\frac12=2$, $\int xz=\frac14$, $\int2yz=2\cdot\frac14=\frac12$, so again $\frac{11}4$. The two agree, as Gauss' theorem requires; by the mass balance this net outflow equals the rate $-\int\partial_t\rho\,\mathrm dV$ at which mass inside the cube is decreasing (a symbolic check gives the same $11/4$).
+\end{qa}
+\begin{qa}[notebook P637]{A jet of water falls vertically out of a pipe under gravity. At the pipe exit ($z=0$, with $z$ measured downward from the exit) the velocity is uniform and equal to $v_0$ and the cross-sectional area of the water column is $A_0$. Neglecting viscosity and surface tension, use the conservation equations to find how the cross-sectional area $A(z)$ of the falling column varies with $z$.}\label{ch24:cp-p637}
+Two conservation laws determine the column, assuming that the velocity is uniform over each cross-section (a thin column).
+
+\textbf{Mass.} The density is constant and the sides of the column are free surfaces, so the volume flow rate through any cross-section is the same: $A(z)\,v(z)=A_0v_0$.
+
+\textbf{Energy (Bernoulli) or momentum.} Along the free surface of the column the pressure equals the (uniform) atmospheric pressure, with surface tension neglected, so the pressure does not change along the column. The steady Bernoulli equation along a streamline, with $z$ pointing down so that gravity does positive work, is $\frac12v^2-gz=\frac12v_0^2$, i.e.
+\begin{equation}v(z)=\sqrt{v_0^2+2gz}.\end{equation}
+(The same follows from the $z$-momentum equation $v\,\mathrm dv/\mathrm dz=g$ with no pressure force.)
+
+\textbf{Result.} Substituting into mass conservation,
+\begin{equation}A(z)=\frac{A_0v_0}{\sqrt{v_0^2+2gz}}=\frac{A_0}{\sqrt{1+2gz/v_0^2}},\end{equation}
+so the column contracts, and for $z\gg v_0^2/2g$ the area falls like $z^{-1/2}$ and the radius like $z^{-1/4}$. Numerically, with $v_0=1$ m/s, after falling $z=0.5$ m the speed is $\sqrt{1+9.81}=3.29$ m/s, so $A/A_0=0.30$ and the radius has dropped to $0.55$ of its initial value. This is the familiar thinning of a stream of water from a tap.
+
+\textbf{Common mistake:} do not forget that the speed increases while the volume flux stays fixed, and remember that the neglect of surface tension is what is idealised: in a real tap stream surface tension breaks the thin column into drops (Rayleigh--Plateau instability) some distance below.
+\end{qa}
+\begin{qa}[notebook P638]{A large open tank of constant cross-section area $A_T$ contains water to an initial depth $h_0$ and drains through a small orifice of area $A_o\ll A_T$ in its base. Using Bernoulli's equation in a quasi-steady form but allowing the water depth $h(t)$ to fall with time, find $h(t)$ and the time needed to empty the tank, and show how the result changes if the speed of the free surface is not neglected.}\label{ch24:cp-p638}
+\textbf{Set-up.} Let $v$ be the speed of the jet leaving the orifice, which is at atmospheric pressure like the free surface, and let $\dot h=\mathrm dh/\mathrm dt<0$.
+
+\textbf{Mass conservation} for the water in the tank (the volume is $A_Th$): $A_T\dot h=-A_ov$.
+
+\textbf{Bernoulli} between the free surface (speed $|\dot h|$, height $h$ above the orifice) and the jet, with the same pressure at both ends and the unsteady term neglected (the depth changes slowly): $\frac12\dot h^2+gh=\frac12v^2$. Combine with continuity, $|\dot h|=\beta v$, $\beta=A_o/A_T$:
+\begin{equation}v=\sqrt{\frac{2gh}{1-\beta^2}}\;\approx\;\sqrt{2gh}\quad(\beta\ll1)\ \text{(Torricelli)}.\end{equation}
+\textbf{Integration.} $\dot h=-\beta\sqrt{2g/(1-\beta^2)}\,\sqrt h$. Write $\mathrm dh/\sqrt h=2\,\mathrm d\sqrt h$, so $\sqrt h$ falls linearly:
+\begin{equation}\sqrt{h(t)}=\sqrt{h_0}-\frac{\beta}{2}\sqrt{\frac{2g}{1-\beta^2}}\;t,\qquad h(t)=h_0\Big(1-\frac tT\Big)^2,\end{equation}
+and the tank is empty at
+\begin{equation}T=\frac{A_T}{A_o}\sqrt{\frac{2h_0}{g}}\sqrt{1-\beta^2}\;\approx\;\frac{A_T}{A_o}\sqrt{\frac{2h_0}{g}}.\end{equation}
+\textbf{Numbers.} For $h_0=2$ m and $A_T/A_o=100$: $T=100\sqrt{0.408}=63.9$ s; the exact-continuity factor $\sqrt{1-\beta^2}=0.99995$ changes this by $0.003$ s, so neglecting the surface speed is excellent. (A real orifice has a discharge coefficient $C_d\approx0.6$ because of the contraction of the jet, which multiplies $T$ by $1/C_d$.) Because the efflux speed falls as the depth falls, the tank drains in time $T$ which is \emph{twice} the time $h_0A_T/(A_ov_0)$ it would take at the initial constant rate $v_0=\sqrt{2gh_0}$; the top half of the water leaves in $0.29T$ and the bottom half in $0.71T$.
+\end{qa}
+%%CH 25
+\begin{qa}[notebook P636]{A two-dimensional flow in polar coordinates $(r,\theta)$ has velocity components $u_r=0$ and $u_\theta=k/(2\pi r)$ with $k$ constant (the line vortex). Show that the circulation $\Gamma=\oint\bm u\cdot\mathrm d\bm l$ around a simple closed counter-clockwise path takes only two values: $\Gamma=0$ if the path does not enclose the origin and $\Gamma=k$ if it does.}\label{ch25:cp-p636}
+\textbf{Line element.} In polar coordinates a small displacement along a path is $\mathrm d\bm l=\mathrm dr\,\bm e_r+r\,\mathrm d\theta\,\bm e_\theta$. With $u_r=0$ only the $\theta$-component of the displacement contributes:
+\begin{equation}\bm u\cdot\mathrm d\bm l=u_\theta\,r\,\mathrm d\theta=\frac{k}{2\pi r}\,r\,\mathrm d\theta=\frac{k}{2\pi}\,\mathrm d\theta .\end{equation}
+All dependence on the radius cancels, so $\Gamma=\frac{k}{2\pi}\oint\mathrm d\theta=\frac{k}{2\pi}\,\Delta\theta$, where $\Delta\theta$ is the net change of the polar angle after one trip around the path.
+
+\textbf{(a) Path not enclosing the origin.} Moving round such a path the angle $\theta$ of the position vector first increases and then decreases again (as seen from the origin the path subtends a finite wedge and returns to its starting direction without ever winding around the point): $\Delta\theta=0$, so $\Gamma=0$. Equivalently, the vorticity is $\omega_z=\frac1r\partial_r(ru_\theta)=0$ for all $r>0$, so by Stokes' theorem the circulation vanishes for any path whose interior lies in the region where the flow is defined and irrotational.
+
+\textbf{(b) Path enclosing the origin.} The position vector turns once through a full $2\pi$ in the counter-clockwise sense, so $\Delta\theta=2\pi$ and $\Gamma=\frac{k}{2\pi}2\pi=k$. For example on the circle $r=a$: $\Gamma=u_\theta\cdot2\pi a=k$, independent of $a$. A clockwise path gives $-k$, and a path winding $n$ times gives $nk$.
+
+\textbf{Interpretation.} The vorticity is zero everywhere except at the origin, where all of the circulation is concentrated as a delta function, $\omega_z=k\,\delta^2(\bm x)$; the flow is irrotational yet has non-zero circulation because the region outside the origin is not simply connected (so the velocity potential $\phi=k\theta/2\pi$ is multivalued).
+\end{qa}
+\begin{qa}[notebook P640]{A tornado is idealised as a Rankine vortex (solid-body rotation inside a core, irrotational flow with $u_\theta=\Gamma/(2\pi r)$ outside) with a core of diameter $30$ m. The gauge pressure at the edge of the core ($r=15$ m) is $-2000$ N/m$^2$. (a) Show that the circulation around any circuit surrounding the core is about $5485$ m$^2$/s, using Bernoulli's equation between infinity and the edge of the core (air at $25^\circ$C, incompressible). (b) The tornado travels at $25$ m/s relative to the ground along a line through a given point; how long does the gauge pressure at that point take to drop from $-500$ to $-2000$ N/m$^2$?}\label{ch25:cp-p640}
+\textbf{(a) Circulation.} Outside the core the flow is irrotational, so Bernoulli's equation holds between any two points, in particular between infinity (where $u=0$ and gauge pressure $p=0$) and the edge of the core, $r=a=15$ m, where the speed is $v_a=\Gamma/(2\pi a)$:
+\begin{equation}p_a+\tfrac12\rho v_a^2=0\quad\Rightarrow\quad v_a=\sqrt{\frac{2|p_a|}{\rho}}.\end{equation}
+Air at $25^\circ$C and $101.3$ kPa has $\rho=p/(RT)=101325/(287\times298.15)=1.184$ kg/m$^3$, so $v_a=\sqrt{4000/1.184}=58.1$ m/s and
+\begin{equation}\Gamma=2\pi a\,v_a=2\pi(15)(58.1)\approx5.48\times10^3\ \mathrm{m^2/s}.\end{equation}
+This agrees with $5485$ m$^2$/s (the exact figure depends on the air density assumed: $\rho=1.18$ gives $5487$). By Stokes' theorem the circulation is the same around any circuit that encloses the whole core, since the vorticity is confined to the core.
+
+\textbf{(b) Time for the pressure drop.} Outside the core $p=-\frac12\rho u_\theta^2=-\rho\Gamma^2/(8\pi^2r^2)$, which at $r=a$ equals $-2000$ N/m$^2$, so $p(r)=-2000\,(15/r)^2$ N/m$^2$. The gauge pressure $-500$ N/m$^2$ corresponds to $(15/r)^2=1/4$, i.e. $r=30$ m, and $-2000$ N/m$^2$ to $r=15$ m (the edge of the core). Seen from a point on the track, the tornado centre approaches along the line at $25$ m/s and the distance falls from $30$ m to $15$ m, i.e. by $15$ m:
+\begin{equation}\Delta t=\frac{15\ \mathrm m}{25\ \mathrm{m/s}}=0.6\ \mathrm s .\end{equation}
+The pressure falls by $1500$ N/m$^2$ in $0.6$ s, about $2.5$ kPa/s. A house cannot equalise its internal pressure through cracks that quickly, so the outward net force on walls and roof is of order $2$ kN per m$^2$ (the quasi-steady flow assumption is justified because the translation speed of $25$ m/s is small compared with the $58$ m/s swirl).
+\end{qa}
+\begin{qa}[notebook P641]{In cylindrical coordinates $(R,\phi,x)$ a flow has velocity components $u_R=0$, $u_\phi=aRx$, $u_x=0$, with $a$ constant. (a) Show that the vorticity components are $\omega_R=-aR$, $\omega_\phi=0$, $\omega_x=2ax$. (b) Verify that $\nabla\cdot\bm\omega=0$. (c) Describe the streamlines and vortex lines in an $Rx$-plane and show that the vortex lines are given by $xR^2=$ constant.}\label{ch25:cp-p641}
+\textbf{(a) Vorticity.} In cylindrical coordinates $(R,\phi,x)$ the curl components are $\omega_R=\frac1R\partial_\phi u_x-\partial_xu_\phi$, $\omega_\phi=\partial_xu_R-\partial_Ru_x$, $\omega_x=\frac1R\partial_R(Ru_\phi)-\frac1R\partial_\phi u_R$. Inserting $u_\phi=aRx$:
+\begin{equation}\omega_R=0-\partial_x(aRx)=-aR,\qquad\omega_\phi=0-0=0,\qquad\omega_x=\frac1R\,\partial_R(aR^2x)=\frac{2aRx}{R}=2ax.\end{equation}
+\textbf{(b) Divergence.} $\nabla\cdot\bm\omega=\frac1R\partial_R(R\omega_R)+\frac1R\partial_\phi\omega_\phi+\partial_x\omega_x=\frac1R\,\partial_R(-aR^2)+0+\partial_x(2ax)=-2a+2a=0.$ This is not a coincidence: $\nabla\cdot(\nabla\times\bm u)=0$ for every velocity field, and it expresses that vortex lines cannot start or end in the fluid.
+
+\textbf{(c) Streamlines and vortex lines.} The velocity is purely azimuthal, so a fluid particle moves on a circle of radius $R$ about the $x$-axis in the plane $x=$ const; in an $Rx$-plane (a meridional plane) the streamlines are therefore not curves in the plane but points where the circles cross it, the flow being perpendicular to the page. The angular velocity $u_\phi/R=ax$ grows linearly with $x$ (rotation sense reversing at $x=0$), like the cross-section of a twisted shaft. The vorticity vector lies in the meridional plane, since $\omega_\phi=0$, and the vortex lines are the curves tangent to $\bm\omega$:
+\begin{equation}\frac{\mathrm dR}{\omega_R}=\frac{\mathrm dx}{\omega_x}\ \Rightarrow\ \frac{\mathrm dR}{-aR}=\frac{\mathrm dx}{2ax}\ \Rightarrow\ \frac{2\,\mathrm dR}{R}=-\frac{\mathrm dx}{x}\ \Rightarrow\ 2\ln R+\ln x=\text{const},\end{equation}
+that is $xR^2=$ constant. For $x>0$ these are curves like $x=c/R^2$ lying in the first quadrant of the $Rx$-plane: coming in at large $R$ near $x=0$ and bending inwards towards the axis, running out along the axis to $x\to\infty$ (the direction of $\bm\omega$ is $(-aR,2ax)$: inwards and in the $+x$ direction for $a>0$); the pattern for $x<0$ is its mirror image in $x\to-x$ with arrows reversed. The vortex lines are not closed or aligned with the streamlines: this is a flow whose vortex lines are straightened out along the axis where the twisting rotation concentrates.
+\end{qa}
+\begin{qa}[notebook P645]{A constant-density irrotational flow circulates around a torus of rectangular cross-section (inner radius $r_1$, outer radius $r_2$, height $h$) with circulation $\Gamma$ about the axis and volumetric flow rate $Q$ through a cross-section. Compute the total kinetic energy of the flow in terms of only $\rho$, $\Gamma$ and $Q$.}\label{ch25:cp-p645}
+\textbf{Flow field.} An irrotational flow circulating around the torus is a line vortex, $u_\theta=\Gamma/(2\pi r)$ (the only irrotational flow along circles that is compatible with the walls $r=r_1,r_2$ and the end faces); it has no radial or axial component.
+
+\textbf{Flow rate.} The volumetric flow through the rectangular cross-section $r_1<r<r_2$, height $h$, is
+\begin{equation}Q=\int_{r_1}^{r_2}u_\theta\,h\,\mathrm dr=\frac{\Gamma h}{2\pi}\ln\frac{r_2}{r_1}.\end{equation}
+\textbf{Kinetic energy.} The volume element is $\mathrm dV=2\pi r\,h\,\mathrm dr$, so
+\begin{equation}E=\frac12\rho\int u_\theta^2\,\mathrm dV=\frac12\rho\int_{r_1}^{r_2}\frac{\Gamma^2}{4\pi^2r^2}\,2\pi rh\,\mathrm dr=\frac12\rho\,\frac{\Gamma^2h}{2\pi}\ln\frac{r_2}{r_1}.\end{equation}
+Comparing with $Q$, the last factors are $\Gamma\cdot\frac{\Gamma h}{2\pi}\ln\frac{r_2}{r_1}=\Gamma Q$, so
+\begin{equation}\boxed{E=\tfrac12\rho\,\Gamma\,Q}.\end{equation}
+This is a special case of the general result that the kinetic energy of an irrotational flow in a multiply connected region equals $\frac12\rho\sum\Gamma_iQ_i$, the product of each circulation and the flux through the corresponding barrier. Numerically, for $\rho=1000$ kg/m$^3$, $\Gamma=1$ m$^2$/s and $Q=0.1$ m$^3$/s the energy is $50$ J.
+\end{qa}
+\begin{qa}[notebook P646]{A cylindrical tank of radius $R$ filled with a viscous fluid has been spinning steadily about its axis at constant angular velocity $\Omega$ for a long time, so the flow is steady. (a) Find the flux of vorticity $\int_A\bm\omega\cdot\mathrm d\bm A$ through a horizontal plane surface $A$ that spans the tank (normal to the axis, bounded by the wall). (b) The tank is then brought to rest. What is the value of the same integral afterwards?}\label{ch25:cp-p646}
+\textbf{(a) Steady spinning.} In a steady state viscous stresses vanish only if there is no shear, so the fluid rotates as a rigid body, $\bm u=\bm\Omega\times\bm r$, $u_\theta=\Omega r$, with uniform vorticity $\bm\omega=\nabla\times\bm u=2\bm\Omega$. Then
+\begin{equation}\int_A\bm\omega\cdot\mathrm d\bm A=2\Omega\,\pi R^2 .\end{equation}
+Equivalently, by Stokes' theorem this is the circulation around the wall, $\oint\bm u\cdot\mathrm d\bm l=(\Omega R)(2\pi R)=2\pi\Omega R^2$.
+
+\textbf{(b) After the tank stops.} By Stokes' theorem, $\int_A\bm\omega\cdot\mathrm d\bm A=\oint_{\partial A}\bm u\cdot\mathrm d\bm l$ taken round the circle where $A$ meets the wall. A viscous fluid satisfies the no-slip condition, so the fluid at the wall moves with the wall: once the wall is at rest $\bm u=0$ on that circle and the integral is
+\begin{equation}\int_A\bm\omega\cdot\mathrm d\bm A=0\quad\text{(from the instant the wall stops, for all later times).}\end{equation}
+The interior fluid keeps spinning for a long time (spin-down is governed by viscous diffusion), so the interior vorticity $2\Omega$ is still there, but a thin layer of vorticity of the opposite sign is generated at the wall at the very instant the wall stops, with total flux $-2\pi\Omega R^2$, so that the net is zero. Vorticity cannot be created or destroyed in the interior of a fluid; it enters or leaves only through the boundaries by viscous diffusion, and the final rest state has $\omega=0$ everywhere, consistent with the integral. (Kelvin's circulation theorem is not violated because it applies to inviscid flow, and the viscous torque at the wall is what changes the circulation.)
+\end{qa}
+\begin{qa}[notebook P648]{The doublet in two-dimensional potential flow has complex potential $w=\mu/z$, which can be derived as the limit of a source and a sink of equal strength approaching each other on the $x$-axis. Show that the same complex potential is obtained by superposing a vortex of circulation $-\Gamma$ (clockwise) at $z=\mathrm i\varepsilon$ on the $y$-axis and a vortex of circulation $+\Gamma$ (counter-clockwise) at $z=-\mathrm i\varepsilon$, and letting $\varepsilon\to0$ with $\Gamma\varepsilon$ fixed.}\label{ch25:cp-p648}
+\textbf{Complex potential of a point vortex.} A counter-clockwise vortex of circulation $\Gamma$ at $z_0$ has $w=-\dfrac{\mathrm i\Gamma}{2\pi}\ln(z-z_0)$ (its velocity is $u_\theta=\Gamma/2\pi r$, since $w=\phi+\mathrm i\psi$, $\phi=\frac{\Gamma}{2\pi}\theta$).
+
+\textbf{Superposition.} Put $+\Gamma$ at $z_0=-\mathrm i\varepsilon$ and $-\Gamma$ at $z_0=+\mathrm i\varepsilon$:
+\begin{equation}w=-\frac{\mathrm i\Gamma}{2\pi}\Big[\ln(z+\mathrm i\varepsilon)-\ln(z-\mathrm i\varepsilon)\Big]=-\frac{\mathrm i\Gamma}{2\pi}\ln\frac{z+\mathrm i\varepsilon}{z-\mathrm i\varepsilon}.\end{equation}
+\textbf{Limit.} For $|\varepsilon|\ll|z|$, $\dfrac{z+\mathrm i\varepsilon}{z-\mathrm i\varepsilon}=1+\dfrac{2\mathrm i\varepsilon}{z-\mathrm i\varepsilon}$ and $\ln(1+s)\simeq s$, so $\ln\dfrac{z+\mathrm i\varepsilon}{z-\mathrm i\varepsilon}\simeq\dfrac{2\mathrm i\varepsilon}{z}$ and
+\begin{equation}w\simeq-\frac{\mathrm i\Gamma}{2\pi}\cdot\frac{2\mathrm i\varepsilon}{z}=\frac{\Gamma\varepsilon}{\pi z}\ \xrightarrow{\ \varepsilon\to0,\ \Gamma\varepsilon=\pi\mu\ }\ \frac{\mu}{z}.\end{equation}
+The result is the doublet potential, with strength $\mu=\Gamma\varepsilon/\pi$ finite as the vortex strength $\Gamma\to\infty$. (A quick numerical check with $\Gamma=1$, $\varepsilon=10^{-4}$, $z=0.7+0.4\mathrm i$ gives $w=3.428\times10^{-5}-1.959\times10^{-5}\mathrm i$ from both the exact two-vortex expression and $\Gamma\varepsilon/\pi z$.)
+
+\textbf{Why the two limits agree.} The source--sink version gives $w=\frac{m}{2\pi}\ln\frac{z+\varepsilon}{z-\varepsilon}\simeq\frac{m\varepsilon}{\pi z}$, the same form with $m\varepsilon$ in place of $\Gamma\varepsilon$: The streamlines of both are the circles tangent to the $x$-axis at the origin, $\psi=-\mu y/(x^2+y^2)$.
+\end{qa}
+\begin{qa}[notebook P649]{A plane half-body is formed by a point source of strength $m$ (volume flux per unit depth) at the origin in a uniform stream $U$ along the $x$-axis. By integrating the pressure over the body surface (the streamline $\psi=m/2$, which has half-width $m/2U$ far downstream), show that the drag on the half-body is zero.}\label{ch25:cp-p649}
+\textbf{Flow.} $\psi=Ur\sin\theta+\dfrac{m\theta}{2\pi}$, with velocity components $u_r=U\cos\theta+\dfrac{m}{2\pi r}$, $u_\theta=-U\sin\theta$. The dividing streamline is $\psi=m/2$ (it contains the stagnation point at $x=-m/2\pi U$), i.e. for $0<\theta<\pi$
+\begin{equation}r\sin\theta=y=\frac{m}{2\pi U}\,(\pi-\theta).\end{equation}
+Let $\varphi=\pi-\theta$ ($0<\varphi<\pi$, $\varphi=0$ at the nose and $\varphi\to\pi$ far downstream), so $y=\dfrac{m\varphi}{2\pi U}$ on the upper surface and $m/(2\pi U)=r\sin\varphi/\varphi$ gives $m/(2\pi r)=U\sin\varphi/\varphi$.
+
+\textbf{Surface speed.} Substituting, with $\cos\theta=-\cos\varphi$, $\sin\theta=\sin\varphi$:
+\begin{equation}\frac{q^2}{U^2}=\Big(-\cos\varphi+\frac{\sin\varphi}{\varphi}\Big)^2+\sin^2\varphi=1-\frac{\sin2\varphi}{\varphi}+\frac{\sin^2\varphi}{\varphi^2}.\end{equation}
+\textbf{Surface pressure.} Bernoulli's equation (steady, irrotational) with undisturbed pressure $p_\infty$ gives
+\begin{equation}p-p_\infty=\tfrac12\rho(U^2-q^2)=\tfrac12\rho U^2\Big(\frac{\sin2\varphi}{\varphi}-\frac{\sin^2\varphi}{\varphi^2}\Big).\end{equation}
+\textbf{Drag.} The $x$-force of the pressure on the upper surface is $-\int(p-p_\infty)\,n_x\,\mathrm dS$; for a surface running downstream with outward normal pointing up, $n_x\,\mathrm dS=-\mathrm dy$, so the force is $+\int(p-p_\infty)\,\mathrm dy$ and the lower surface contributes the same by symmetry (the uniform $p_\infty$ is subtracted because it exerts no net force on the body, which is closed far downstream). With $\mathrm dy=\dfrac{m}{2\pi U}\mathrm d\varphi$,
+\begin{equation}D=2\int_0^\pi(p-p_\infty)\frac{m}{2\pi U}\,\mathrm d\varphi=\frac{\rho Um}{2\pi}\int_0^\pi\Big(\frac{\sin2\varphi}{\varphi}-\frac{\sin^2\varphi}{\varphi^2}\Big)\mathrm d\varphi .\end{equation}
+The integrand is an exact derivative: $\dfrac{\mathrm d}{\mathrm d\varphi}\Big(\dfrac{\sin^2\varphi}{\varphi}\Big)=\dfrac{2\sin\varphi\cos\varphi}{\varphi}-\dfrac{\sin^2\varphi}{\varphi^2}$. Hence
+\begin{equation}D=\frac{\rho Um}{2\pi}\Big[\frac{\sin^2\varphi}{\varphi}\Big]_0^\pi=0-0=0 .\end{equation}
+The nose is at high pressure and the rear at low pressure (the surface speed exceeds $U$ along the shoulders), and the two exactly cancel in the $x$-projection. (A numerical integration over the surface with $m=200$ m$^2$/s and $U=10$ m/s confirms it: the drag per unit depth is $3\times10^{-4}\rho$ against the scale $\frac12\rho U^2\cdot m/U=10^3\rho$, i.e. zero to the integration error.) This is d'Alembert's paradox for the half-body; the half-body of a real flow has drag because of friction and boundary-layer separation, not because of the inviscid pressure.
+\end{qa}
+\begin{qa}[notebook P650]{Construct graphically the streamline pattern of a plane half-body formed by a source of strength $m=200$ m$^2$/s in a uniform stream $U=10$ m/s: draw radial lines from the source at angular intervals $\Delta\theta=\pi/10$ (stream-function interval $\Delta\psi=m\Delta\theta/2\pi=10$ m$^2$/s), draw the uniform-stream lines $y=$ constant at spacing $\Delta y=1$ m ($U\Delta y=10$ m$^2$/s, plotted at $1$ cm $=1$ m), and connect points of equal $\psi=\psi_{\rm source}+\psi_{\rm stream}$.}\label{ch25:cp-p650}
+\textbf{Why the construction works.} The stream function of the combined flow is the sum $\psi=\psi_s+\psi_u$ with $\psi_s=m\theta/2\pi$ and $\psi_u=Uy$, because both are solutions of Laplace's equation and the equations are linear. Choosing $\Delta\theta=\pi/10$ gives $\Delta\psi_s=\dfrac{200}{2\pi}\cdot\dfrac{\pi}{10}=10$ m$^2$/s, and $U\Delta y=10$ m$^2$/s gives $\Delta y=1$ m, so the radial rays are $\psi_s=10j$ (angle $\theta_j=j\pi/10$, $j=0,1,\dots$) and the horizontal lines $\psi_u=10k$ ($y=k$ m, $k=0,1,2,\dots$).
+
+\textbf{Procedure.} A ray and a horizontal line cross at the point $x=k/\tan\theta_j$, $y=k$, where $\psi=10(j+k)$. Every crossing with the same sum $j+k=n$ lies on the same streamline $\psi=10n$, so draw the streamline by joining the crossings along the ``diagonals'' $j+k=n$ of the mesh and smoothing the curve through them. In the figure, the crossings are the red dots, the dotted lines are the rays and horizontal lines, and the curves are the connecting streamlines.
+
+\textbf{What the picture shows.}
+\begin{itemize}
+\item The streamline $\psi=m/2=100$ m$^2$/s (heavy curve) is the surface of the half-body: it starts at the stagnation point on the negative $x$-axis at $x_s=-m/(2\pi U)=-3.18$ m (3.2 cm on the sheet), wraps round the source and approaches the asymptote $y=m/2U=10$ m, so the far-downstream width of the full body is $m/U=20$ m (20 cm). Its shape is $r=\dfrac{m(\pi-\theta)}{2\pi U\sin\theta}$, e.g. a half-thickness of $m/4U=5$ m over the source ($\theta=\pi/2$).
+\item Lines with $\psi<100$ (solid) are source fluid contained inside the body; lines with $\psi>100$ (dashed) come from the free stream and flow around the body, with crowding of lines (high speed) above the shoulder.
+\end{itemize}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch25_cp_halfbody}
+\caption{Graphical construction of the half-body ($m=200$ m$^2$/s, $U=10$ m/s) in the upper half-plane; the lower half is the mirror image. Dotted: source rays at $\theta=j\pi/10$ and stream lines $y=k$ m. Red dots: their crossings, each labelled implicitly by $\psi=10(j+k)$. Curves: streamlines $\psi=10,20,\dots,140$ m$^2$/s (blue; solid inside the body, dashed outside) obtained by joining crossings with equal $j+k$; the heavy black curve is $\psi=100$ m$^2$/s, the body surface; the black dot is the stagnation point.}\label{ch25:fig-cp-halfbody}\end{figure}
+\textbf{Check.} The curves in the figure are contours of the exact stream function; the red dots lie on them, which shows that connecting equal $\psi$ at the mesh crossings reproduces the exact pattern, with accuracy limited only by the width of the mesh.
+\end{qa}
+%%CH 28
+\begin{qa}[notebook P639]{A closed cylindrical tank $4$ m high and $2$ m in diameter contains water to a depth of $3$ m. It is rotated about its vertical axis at a constant angular velocity of $40$ rad/s so that the free surface is a paraboloid $h=\omega_0^2r^2/2g$ measured from its vertex. Show that nearly $0.71$ m$^2$ of the bottom of the tank is left uncovered by water.}\label{ch28:cp-p639}
+\textbf{Free surface.} In rigid rotation the pressure balance gives the free surface as a paraboloid of revolution: height above its (virtual) vertex $h=ar^2$, with $a=\dfrac{\omega_0^2}{2g}=\dfrac{40^2}{2\times9.81}=81.5\ \mathrm m^{-1}$. This is so steep that the vertex is not inside the tank: the free surface meets the bottom at radius $r_b$ and the lid ($4$ m above the bottom) at radius $r_t$, inside the wall radius $R=1$ m.
+
+\textbf{Unknowns.} Let the virtual vertex be at height $z_v$ above the bottom ($z_v<0$). Then
+\begin{equation}0-z_v=a\,r_b^2,\qquad4-z_v=a\,r_t^2 .\end{equation}
+These are the two points where the paraboloid cuts the bottom and top, as in the hint.
+
+\textbf{Volume conservation.} The air occupies $4-3=1$ m of the tank, i.e. a volume $\pi R^2(1\ \mathrm m)=\pi$ m$^3$. The air is the part of the cylinder inside the paraboloid between $z=0$ and $z=4$: the volume of a paraboloid cap of height $H$ and top radius $r$ is $\frac12\pi r^2H$, so the air volume is the cap up to the lid minus the cap up to the bottom,
+\begin{equation}\tfrac12\pi\,r_t^2\,(4-z_v)-\tfrac12\pi\,r_b^2\,(-z_v)=\frac{\pi}{2a}\big[(4-z_v)^2-z_v^2\big]=\frac{\pi}{2a}\,(16-8z_v)=\pi .\end{equation}
+Solving, $16-8z_v=2a$, $z_v=2-a/4=2-20.39=-18.39$ m.
+
+\textbf{Uncovered bottom.} $r_b^2=-z_v/a=18.39/81.55=0.2255$ m$^2$, so $r_b=0.475$ m and the dry area is
+\begin{equation}A=\pi r_b^2=\pi(0.2255)=0.708\ \mathrm m^2\approx0.71\ \mathrm m^2 .\end{equation}
+Check: $r_t^2=22.39/81.55=0.2745<R^2$, so the surface indeed meets the lid inside the tank (water touches the lid beyond $r_t=0.52$ m), and the paraboloid volume formula above is the correct geometry. The water is a ring pressed against the wall (it occupies $r_b<r<R$ at the bottom), a consequence of the very high rotation rate: $\omega_0^2R^2/2g=81.5$ m is far greater than the tank height.
+\end{qa}
+\begin{qa}[notebook P643]{Starting from the equations of motion in a frame rotating at constant angular velocity $\bm\Omega$, prove Kelvin's circulation theorem for the absolute circulation, $\dfrac{\mathrm D}{\mathrm Dt}\Gamma_a=0$ with $\Gamma_a=\int_A(\bm\omega+2\bm\Omega)\cdot\mathrm d\bm A$, where $\bm\omega$ is the vorticity relative to the rotating frame and $A$ is any surface bounded by a material loop, for an inviscid barotropic flow with conservative body forces. Explain the result physically.}\label{ch28:cp-p643}
+\textbf{Equation of motion.} In a frame rotating with constant $\bm\Omega$, an inviscid fluid obeys $\dfrac{\mathrm D\bm u}{\mathrm Dt}+2\bm\Omega\times\bm u=-\dfrac{\nabla p}{\rho}-\nabla\Phi$, where $\Phi$ includes gravity and the centrifugal potential (both conservative). For a barotropic fluid, $\rho=\rho(p)$, $\nabla p/\rho=\nabla P$ with $P=\int\mathrm dp/\rho$.
+
+\textbf{Absolute circulation as a line integral.} Since $\nabla\times(\bm\Omega\times\bm x)=2\bm\Omega$, Stokes' theorem gives $\int_A2\bm\Omega\cdot\mathrm d\bm A=\oint(\bm\Omega\times\bm x)\cdot\mathrm d\bm l$, so
+\begin{equation}\Gamma_a=\oint_C(\bm u+\bm\Omega\times\bm x)\cdot\mathrm d\bm l,\end{equation}
+the circulation of the velocity seen from an inertial frame. Take $C$ a closed material loop.
+
+\textbf{Change of the relative part.} With $\mathrm D(\mathrm d\bm l)/\mathrm Dt=\mathrm d\bm u$,
+\begin{equation}\frac{\mathrm D}{\mathrm Dt}\oint\bm u\cdot\mathrm d\bm l=\oint\frac{\mathrm D\bm u}{\mathrm Dt}\cdot\mathrm d\bm l+\oint\bm u\cdot\mathrm d\bm u=-2\oint(\bm\Omega\times\bm u)\cdot\mathrm d\bm l-\oint\nabla(P+\Phi)\cdot\mathrm d\bm l+\oint\mathrm d\big(\tfrac12u^2\big)=-2\oint(\bm\Omega\times\bm u)\cdot\mathrm d\bm l,\end{equation}
+because the last two integrals are integrals of exact differentials around a closed loop. The Coriolis force alone changes the relative circulation.
+
+\textbf{Change of the planetary part.} Let $\bm a=\bm\Omega\times\bm x$, so $\mathrm D\bm a/\mathrm Dt=\bm\Omega\times\bm u$ and $\mathrm d\bm a=\bm\Omega\times\mathrm d\bm l$. Then
+\begin{equation}\frac{\mathrm D}{\mathrm Dt}\oint\bm a\cdot\mathrm d\bm l=\oint(\bm\Omega\times\bm u)\cdot\mathrm d\bm l+\oint\bm a\cdot\mathrm d\bm u=\oint(\bm\Omega\times\bm u)\cdot\mathrm d\bm l-\oint\bm u\cdot(\bm\Omega\times\mathrm d\bm l)=2\oint(\bm\Omega\times\bm u)\cdot\mathrm d\bm l,\end{equation}
+using integration by parts around the closed loop ($\oint\bm a\cdot\mathrm d\bm u=-\oint\bm u\cdot\mathrm d\bm a$) and $\bm u\cdot(\bm\Omega\times\mathrm d\bm l)=-\mathrm d\bm l\cdot(\bm\Omega\times\bm u)$.
+
+\textbf{Sum.} Adding the two results the Coriolis terms cancel: $\mathrm D\Gamma_a/\mathrm Dt=0$. $\square$
+
+\textbf{Physical meaning.} The circulation measured in the inertial frame is conserved. In the rotating frame this appears as an exchange between relative vorticity and the projected area of the loop: $\Gamma_{\rm rel}+2\Omega A_\perp=$ const. Example: a ring of fluid of radius $1$ m at rest in a frame rotating at $\Omega=1$ rad/s ($\Gamma_{\rm rel}=0$) that is squeezed to radius $0.5$ m (area down by a factor $4$) acquires $\Gamma_{\rm rel}=2\Omega\,(A_0-A)=2\pi(1-\tfrac14)=4.7$ m$^2$/s, i.e. a mean relative vorticity $\omega=\Gamma_{\rm rel}/A=6\Omega$, in the sense of the rotation: converging fluid spins up cyclonically, diverging fluid acquires anti-cyclonic relative circulation. This is the origin of the spin-up of a draining bathtub vortex, of cyclones, and of the conservation of potential vorticity $(\omega+f)/H$ in shallow-water flows (with $f=2\Omega$ the planetary vorticity).
+\end{qa}

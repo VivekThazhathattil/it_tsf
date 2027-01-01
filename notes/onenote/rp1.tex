@@ -1,0 +1,256 @@
+%%CH 20
+\begin{qa}[RP-conv\#1]{A sequence of random variables $X_1,X_2,\dots$ is said to converge in probability to a random variable $X$, written $X_n\xrightarrow{\,p\,}X$, if $\lim_{n\to\infty}\Pr(|X_n-X|>\epsilon)=0$ for every $\epsilon>0$. What does this mean in plain words, and why does a constant count as a (degenerate) random variable? Illustrate with $X_n$ exponentially distributed with rate $n$ (mean $1/n$), and check what happens if the mean is $n$ instead.}\label{ch20:rp-conv-1}
+\textbf{Intuition.} Think of $X_n$ as the reading of a probe after $n$ averaging steps and of $X$ as the true value. Fix a tolerance $\epsilon$ (say $0.1$ m/s). Convergence in probability says: the chance that the reading is farther than $\epsilon$ from the truth shrinks to zero as $n$ grows, \emph{however small} the tolerance is. It does not say that a given record stops wiggling; it says that large excursions become rarer and rarer, like a turbulence record in which strong bursts become ever less frequent. A constant $c$ is the random variable with $\Pr(X=c)=1$ (a Dirac law, a ``degenerate'' variable); this is why one can write $X_n\xrightarrow{p}0$ without any random limit.
+
+\textbf{Mathematics.} For each fixed $\epsilon>0$ the numbers $p_n(\epsilon)=\Pr(|X_n-X|>\epsilon)$ form an ordinary sequence of numbers in $[0,1]$, and the definition demands $p_n(\epsilon)\to0$ for each $\epsilon$. The tolerance $\epsilon$ is fixed first and $n\to\infty$ afterwards; the speed may depend on $\epsilon$ (smaller $\epsilon$ is slower).
+
+\textbf{Example.} Let $X_n$ have density $f_n(x)=n\,e^{-nx}$, $x\ge0$ (mean $1/n$). Then for $\epsilon>0$, $\Pr(X_n>\epsilon)=\int_\epsilon^\infty ne^{-nx}\mathrm dx=e^{-n\epsilon}\to0$, so $X_n\xrightarrow{p}0$ (the limit is the constant $0$). Numbers for $\epsilon=0.1$: $e^{-1}=0.368$ at $n=10$, $e^{-5}=0.0067$ at $n=50$, $e^{-10}=4.5\times10^{-5}$ at $n=100$ (a Monte-Carlo with $10^6$ samples gives $0.3680$ at $n=10$).
+
+\textbf{Caution (a frequent slip).} If instead the density is $\frac1ne^{-x/n}$ (mean $n$, i.e.\ the variable \emph{grows}), then $\Pr(X_n>\epsilon)=e^{-\epsilon/n}\to1$, not $0$: for $\epsilon=0.1$ the values are $0.990$ at $n=10$ and $0.999$ at $n=100$ (simulated: $0.9899$ and $0.9990$). That sequence does \emph{not} converge to $0$ in probability. The convergent example needs the mean $1/n$ (rate $n$), \cref{ch20:fig-rp-expconv}.
+\begin{figure}[htbp]\centering\includegraphics[width=0.5\textwidth]{ch20_rp_expconv}
+\caption{$\Pr(X_n>\epsilon)$ for $\epsilon=0.1$ against $n$ (logarithmic axis). Black solid: exponential law with mean $1/n$, the tail $e^{-n\epsilon}$ falls to $0$, so $X_n\to0$ in probability. Red dashed: exponential law with mean $n$, the tail $e^{-\epsilon/n}$ rises to $1$. Symbols: Monte-Carlo estimates with $10^6$ samples.}\label{ch20:fig-rp-expconv}
+\end{figure}
+
+\textbf{What to remember.} $X_n\xrightarrow{p}X$ means $\Pr(|X_n-X|>\epsilon)\to0$ for every fixed $\epsilon>0$; a constant is a degenerate random variable. \textbf{Common mistake:} confusing it with pointwise (almost sure) convergence of each record, or checking the tail with the wrong scaling (mean $n$ instead of $1/n$).
+\end{qa}
+
+\begin{qa}[RP-conv\#2]{Let $X$ be a random variable with $|X|\le M$ for a constant $M$, and let $Y_n$ be random variables with mean $\E Y_n=a$ and variance $\mathrm{Var}(Y_n)=\sigma^2/n$. Show with Chebyshev's inequality that $X_n=XY_n$ converges in probability to $aX$ (a bounded signal multiplied by a vanishing multiplicative noise).}\label{ch20:rp-conv-2}
+\textbf{Intuition.} $X_n=aX+X(Y_n-a)$: the target plus an error that is the bounded signal $X$ times the fluctuation of the gain $Y_n$ about its mean $a$. Since the gain fluctuation has variance $\sigma^2/n\to0$ and $X$ cannot amplify it by more than the factor $M$, the error vanishes. Think of a bounded flow signal measured through a sensor whose gain is averaged over $n$ independent calibrations.
+
+\textbf{Mathematics.} Chebyshev's inequality: $\Pr(|Z-\E Z|>t)\le\mathrm{Var}(Z)/t^2$. Step by step, for $\epsilon>0$:
+\begin{align*}
+\Pr(|X_n-aX|>\epsilon)&=\Pr(|X|\,|Y_n-a|>\epsilon)&&\text{(factor out }X)\\
+&\le\Pr(|Y_n-a|>\epsilon/M)&&(|X|\le M\text{, so }|X||Y_n-a|>\epsilon\Rightarrow M|Y_n-a|>\epsilon)\\
+&\le\frac{\sigma^2/n}{(\epsilon/M)^2}=\frac{\sigma^2M^2}{n\epsilon^2}\ \longrightarrow\ 0&&\text{(Chebyshev)}.
+\end{align*}
+No independence between $X$ and $Y_n$ is needed, because the bound $|X|\le M$ holds for every outcome. Boundedness of $X$ is essential: if $X$ is unbounded the step $|X|\le M$ fails.
+
+\textbf{Worked example.} $X$ uniform on $[-2,2]$ ($M=2$), $Y_n\sim\mathcal N(1,1/n)$ ($a=\sigma=1$), $\epsilon=0.1$. The bound is $\sigma^2M^2/(n\epsilon^2)=400/n$, useless until $n>400$ and equal to $0.1$ at $n=4000$. A Monte-Carlo estimate with $10^6$ samples of $\Pr(|X_n-X|>0.1)$ gives $0.293$ at $n=100$, $0.0216$ at $n=1000$, $1.0\times10^{-4}$ at $n=4000$: the bound is safe but conservative (Chebyshev uses only the variance).
+
+\textbf{What to remember.} Bounded random factor times a noise whose variance vanishes gives convergence in probability to the noise-free product. \textbf{Common mistake:} forgetting that $\epsilon$ must be divided by the bound $M$ when moving the factor $|X|$ out of the probability.
+\end{qa}
+
+\begin{qa}[RP-conv\#3]{Suppose $X_n\xrightarrow{p}a$ for a constant $a$ and $g$ is a function that is continuous at $a$. Prove that $g(X_n)\xrightarrow{p}g(a)$, and illustrate with $g(x)=x^2$, $a=3$.}\label{ch20:rp-conv-3}
+\textbf{Intuition.} If the reading $X_n$ sits close to $a$ with high probability, and $g$ is a smooth, well-behaved instrument response, then $g(X_n)$ sits close to $g(a)$ with high probability. Continuity is exactly the statement that a small input error gives a small output error; probability just says how often the input error is small.
+
+\textbf{Proof.} Fix $\epsilon>0$. Continuity of $g$ at $a$ gives a $\delta>0$ with $|x-a|<\delta\Rightarrow|g(x)-g(a)|<\epsilon$. Taking the contrapositive, $|g(x)-g(a)|\ge\epsilon\Rightarrow|x-a|\ge\delta$. Hence the event $\{|g(X_n)-g(a)|\ge\epsilon\}$ is contained in the event $\{|X_n-a|\ge\delta\}$, and an event contained in another has smaller probability:
+\[\Pr(|g(X_n)-g(a)|\ge\epsilon)\le\Pr(|X_n-a|\ge\delta)\longrightarrow0,\]
+the limit being the definition of $X_n\xrightarrow{p}a$ (with tolerance $\delta$; the difference between $\ge$ and $>$ is irrelevant, apply the definition with $\delta/2$). Because $\epsilon$ was arbitrary, $g(X_n)\xrightarrow{p}g(a)$.
+
+\textbf{Worked example.} $g(x)=x^2$, $a=3$, $\epsilon=0.5$. The condition $|x^2-9|<0.5$ means $x\in(\sqrt{8.5},\sqrt{9.5})=(2.9155,3.0822)$, so $\delta=\min(3-2.9155,\,3.0822-3)=0.0822$ works. Let $X_n\sim\mathcal N(3,1/n)$. Then $\Pr(|X_n^2-9|\ge0.5)\le\Pr(|X_n-3|\ge0.0822)=2\{1-\Phi(0.0822\sqrt n)\}$, which equals $0.411$ at $n=100$ and $0.0093$ at $n=1000$; simulation of the left side gives $0.404$ and $0.0084$ (always below the bound) and $0$ at $n=10^4$.
+
+\textbf{What to remember.} Continuous functions pass through convergence in probability to a constant: $X_n\xrightarrow{p}a\Rightarrow g(X_n)\xrightarrow{p}g(a)$. \textbf{Common mistake:} using it when $g$ is discontinuous at $a$ (for $g=\mathbf 1_{x>0}$, $X_n=1/n\to0$, $g(X_n)=1\not\to g(0)=0$); see the continuous mapping theorem for random limits.
+\end{qa}
+
+\begin{qa}[RP-conv\#6]{If $X_n\xrightarrow{p}X$ and $Y_n\xrightarrow{p}Y$, show that $X_n+Y_n\xrightarrow{p}X+Y$. Which inequality is used, and where must one be careful with $\epsilon$?}\label{ch20:rp-conv-6}
+\textbf{Intuition.} If two probes each converge to their true values, their sum converges to the sum of the true values: the errors can only add up, and if each error is small with high probability then so is their sum. Convergence in probability behaves like ordinary convergence of numbers under sums.
+
+\textbf{Proof.} Let $A_n=|X_n-X|$ and $B_n=|Y_n-Y|$. By the triangle inequality $|X_n+Y_n-X-Y|\le A_n+B_n$. If $A_n+B_n>\epsilon$ then at least one of them exceeds $\epsilon/2$ (if both were $\le\epsilon/2$ the sum would be $\le\epsilon$). Therefore
+\[\Pr(|X_n+Y_n-X-Y|>\epsilon)\le\Pr(A_n+B_n>\epsilon)\le\Pr(A_n>\tfrac\epsilon2)+\Pr(B_n>\tfrac\epsilon2)\longrightarrow0+0,\]
+the two limits being the hypotheses applied with tolerance $\epsilon/2$.
+
+\textbf{Careful with the factor $1/2$.} It is tempting to write $\Pr(A_n+B_n>\epsilon)\le\Pr(A_n>\epsilon)+\Pr(B_n>\epsilon)$; this inequality is false in general: with $A_n=B_n=0.6\epsilon$ the sum $1.2\epsilon$ exceeds $\epsilon$ although neither term does. The corrected version with $\epsilon/2$ (or any split $\epsilon_1+\epsilon_2=\epsilon$) is true, and costs nothing because the hypothesis holds for every tolerance.
+
+\textbf{Remarks.} The same argument gives differences, and with a little more work (boundedness in probability) products and quotients; all follow from the continuous mapping theorem applied to $g(x,y)=x+y$ (a continuous function of two variables). The statement is false for convergence in distribution: $X_n=X\sim\mathcal N(0,1)$ and $Y_n=-X$ both converge in distribution to $\mathcal N(0,1)$ but $X_n+Y_n=0$ for all $n$, whereas if the two limits were independent their sum would be $\mathcal N(0,2)$: the limit law of the sum is not fixed by the two limit laws.
+
+\textbf{What to remember.} Convergence in probability is preserved by sums (triangle inequality plus a union bound with $\epsilon/2$ each). \textbf{Common mistake:} using $\epsilon$ instead of $\epsilon/2$ in the union bound, or assuming the same holds for convergence in distribution.
+\end{qa}
+
+\begin{qa}[RP-conv\#5]{Let $X_n=X+Y_n$, where $X$ is a random variable and the noise $Y_n$ has mean $\E Y_n=1/n$ and variance $\mathrm{Var}(Y_n)=\sigma^2/n$ (a noise with a small bias that vanishes with $n$). Show with Chebyshev's inequality that $X_n\xrightarrow{p}X$, and say for which $n$ the bound is valid.}\label{ch20:rp-conv-5}
+\textbf{Intuition.} The error $X_n-X=Y_n$ has a small mean (bias) $1/n$ and a small spread $\sigma/\sqrt n$. Both vanish, so the error concentrates at $0$. The only subtlety is that Chebyshev bounds the distance from the \emph{mean} $1/n$, not from $0$, so we have to give up a margin $1/n$ of the tolerance.
+
+\textbf{Mathematics.} For $\epsilon>0$,
+\begin{align*}
+\Pr(|X_n-X|>\epsilon)&=\Pr(|Y_n|>\epsilon)\\
+&\le\Pr\Big(\Big|Y_n-\frac1n\Big|>\epsilon-\frac1n\Big)&&\text{(if }|Y_n|>\epsilon\text{ then }|Y_n-\tfrac1n|\ge|Y_n|-\tfrac1n>\epsilon-\tfrac1n)\\
+&\le\frac{\sigma^2/n}{(\epsilon-1/n)^2}\ \longrightarrow\ 0&&\text{(Chebyshev, valid for }n>1/\epsilon).
+\end{align*}
+The condition $n>1/\epsilon$ ensures that the margin $\epsilon-1/n$ is positive; since $n\to\infty$ it eventually holds for every fixed $\epsilon$. Equivalent view: $X_n-X=\frac1n+(Y_n-\frac1n)$, a deterministic term $\to0$ plus a zero-mean term with variance $\to0$.
+
+\textbf{Worked example.} $\sigma=1$, $\epsilon=0.1$ (so $n>10$ is needed). The bound $\frac{1/n}{(0.1-1/n)^2}$ is $1.23$ at $n=100$ (above $1$, useless), $0.102$ at $n=1000$ and $0.0100$ at $n=10^4$: the bound decays like $\sigma^2/(n\epsilon^2)$ for large $n$.
+
+\textbf{What to remember.} A vanishing bias plus a vanishing variance gives convergence in probability; split the tolerance $\epsilon$ into the bias part and the fluctuation part. \textbf{Common mistake:} applying Chebyshev around $0$ instead of around the mean $1/n$.
+\end{qa}
+
+\begin{qa}[RP-conv\#8]{State the continuous mapping theorem: if $g$ is a function whose set of discontinuity points $D_g$ satisfies $\Pr(X\in D_g)=0$, then $X_n\to X$ in distribution, in probability or almost surely implies the same mode of convergence for $g(X_n)\to g(X)$. Prove it for convergence in probability and for almost sure convergence, sketch the proof for convergence in distribution, and show why the condition on $D_g$ cannot be dropped.}\label{ch20:rp-conv-8}
+\textbf{Intuition.} If a measuring instrument $g$ responds continuously to its input, then a reading $X_n$ that approaches $X$ in a given sense makes the instrument output approach $g(X)$ in the same sense. The instrument may be jumpy at some inputs, provided the true value almost never sits exactly on such an input.
+
+\textbf{Almost sure convergence.} Convergence a.s.\ means $X_n(\omega)\to X(\omega)$ for all $\omega$ outside a null set $N_1$. Let $N_2=\{X\in D_g\}$, also a null set by assumption. For $\omega\notin N_1\cup N_2$ the number sequence $X_n(\omega)$ converges to a point $X(\omega)$ where $g$ is continuous, hence $g(X_n(\omega))\to g(X(\omega))$. So the event $\{g(X_n)\to g(X)\}$ contains the complement of $N_1\cup N_2$, which has probability $1$ (a union of two null sets is null).
+
+\textbf{Convergence in probability.} Fix $\epsilon>0$ and $\delta>0$ and let $B_\delta$ be the set of continuity points $x$ of $g$ for which some $y$ with $|x-y|<\delta$ has $|g(x)-g(y)|>\epsilon$ (points where $g$ is ``$\delta$-unstable'' at the level $\epsilon$). By continuity of $g$ at each such $x$ the sets $B_\delta$ shrink to the empty set as $\delta\downarrow0$, so $\Pr(X\in B_\delta)\to0$ as $\delta\to0$ (continuity of probability along a decreasing sequence of sets). If $|g(X_n)-g(X)|>\epsilon$ then at least one of three things happens: $|X_n-X|\ge\delta$, or $X\in D_g$, or $X\in B_\delta$ (otherwise $X$ is a continuity point not in $B_\delta$ and $|X_n-X|<\delta$ would force $|g(X_n)-g(X)|\le\epsilon$). Therefore
+\[\Pr(|g(X_n)-g(X)|>\epsilon)\le\Pr(|X_n-X|\ge\delta)+\Pr(X\in B_\delta)+\Pr(X\in D_g).\]
+Let $n\to\infty$: the first term $\to0$ for every fixed $\delta$, the last term is $0$. Hence $\limsup_n\Pr(|g(X_n)-g(X)|>\epsilon)\le\Pr(X\in B_\delta)$ for every $\delta$, and letting $\delta\to0$ gives $0$.
+
+\textbf{Convergence in distribution (sketch).} By the portmanteau theorem, $X_n\xrightarrow{d}X$ is equivalent to $\E F(X_n)\to\E F(X)$ for every bounded continuous $F$. For $g$ continuous and $f$ bounded continuous, $F=f\circ g$ is bounded and continuous, so $\E f(g(X_n))\to\E f(g(X))$, i.e.\ $g(X_n)\xrightarrow{d}g(X)$. For $g$ with a discontinuity set of probability zero one uses the stronger portmanteau form, in which $F$ may be any bounded function whose discontinuity set has probability $0$ under the law of $X$; $f\circ g$ is such a function.
+
+\textbf{Worked example (condition satisfied).} $X$ uniform on $(0,1)$, $X_n=X+1/n$, $g(x)=\mathbf 1_{\{x>1/2\}}$. The only discontinuity is $x=1/2$ and $\Pr(X=1/2)=0$. Here $g(X_n)\ne g(X)$ only when $X\in(\tfrac12-\tfrac1n,\tfrac12]$, with probability exactly $1/n$ (e.g.\ $0.01$ at $n=100$) $\to0$, as the theorem predicts.
+
+\textbf{Counterexample (condition violated).} $X_n=1/n\to X=0$ (surely), $g=\mathbf 1_{\{x>0\}}$ with $D_g=\{0\}$ and $\Pr(X\in D_g)=1$. Then $g(X_n)=1$ for all $n$, while $g(X)=0$: $\Pr(|g(X_n)-g(X)|>\tfrac12)=1\not\to0$.
+
+\textbf{What to remember.} Continuous (or almost surely continuous at the limit) functions preserve all three modes of convergence. \textbf{Common mistake:} applying it with a $g$ that jumps exactly where the limit places its mass.
+\end{qa}
+
+\begin{qa}[RP-20241010\#3]{Let $X_n\xrightarrow{d}X$ (convergence in distribution). Under which condition on the limit does it follow that $X_n\xrightarrow{p}X$ (convergence in probability)? Prove it, and show with a counterexample that without the condition convergence in distribution does not imply convergence in probability.}\label{ch20:rp-20241010-3}
+\textbf{Intuition.} Convergence in distribution only says that the \emph{histograms} of $X_n$ approach the histogram of $X$; it says nothing about how $X_n$ and $X$ are related outcome by outcome. Convergence in probability compares the two outcome by outcome ($|X_n-X|$ small). The two coincide when the limit is a constant $c$: then the histogram of $X$ is a single spike, and a histogram that concentrates at a spike means the variable itself is near $c$ with high probability. (For convergence in probability, $X_n$ and $X$ must live on the same probability space; for a constant limit this is automatic.)
+
+\textbf{Statement and proof.} If $X_n\xrightarrow{d}c$ for a constant $c$, then $X_n\xrightarrow{p}c$. The limit has distribution function $F(x)=\mathbf 1_{\{x\ge c\}}$, continuous everywhere except at $c$; so $F_n(x)\to F(x)$ at every $x\ne c$. For $\epsilon>0$ the points $c\pm\epsilon$ are continuity points, so
+\[\Pr(|X_n-c|>\epsilon)\le\Pr(X_n\le c-\epsilon)+\Pr(X_n>c+\epsilon)=F_n(c-\epsilon)+1-F_n(c+\epsilon)\to0+1-1=0.\]
+The converse direction holds always: $X_n\xrightarrow{p}X\Rightarrow X_n\xrightarrow{d}X$.
+
+\textbf{Counterexample without the condition.} Let $X\sim\mathcal N(0,1)$ and $X_n=-X$ for all $n$. Each $X_n$ has exactly the law $\mathcal N(0,1)$ (symmetry), so $X_n\xrightarrow{d}X$ trivially. But $|X_n-X|=2|X|$ and $\Pr(|X_n-X|>1)=\Pr(|X|>0.5)=0.617$ for every $n$: no convergence in probability. The distributions agree, the realisations are anti-correlated.
+
+\textbf{Related fact (Slutsky).} If $X_n\xrightarrow{d}X$ and $Y_n\xrightarrow{p}c$ (constant), then $X_n+Y_n\xrightarrow{d}X+c$ and $X_nY_n\xrightarrow{d}cX$; this is how a constant limit is used in practice (for example, replacing $\sigma$ by a consistent estimate in a central-limit statement).
+
+\textbf{What to remember.} In distribution $\Rightarrow$ in probability only when the limit is a constant (degenerate). \textbf{Common mistake:} assuming that equal distributions mean equal values.
+\end{qa}
+
+\begin{qa}[RP-20241010\#4]{Under what conditions does convergence in probability $X_n\xrightarrow{p}X$ imply convergence in the mean $\E|X_n-X|\to0$ ($L^1$ convergence)? Prove that convergence in probability together with uniform integrability is sufficient, and give the simple sufficient conditions (boundedness, domination, a uniform bound on a higher moment) that are used in practice.}\label{ch20:rp-20241010-4}
+\textbf{Intuition.} Convergence in probability allows rare, huge excursions: a signal that is zero except in a tiny set of outcomes where it is enormous goes to zero in probability but may keep a fixed mean (a burst that becomes rarer but stronger, with constant contribution to the mean). $L^1$ convergence forbids this because it controls the mean of the error. The condition that excludes escaping bursts is \emph{uniform integrability}: the contribution of large values to the mean is uniformly small.
+
+\textbf{Statement.} $L^1$ convergence implies convergence in probability always (Markov: $\Pr(|X_n-X|>\epsilon)\le\E|X_n-X|/\epsilon$). Conversely, if $X_n\xrightarrow{p}X$ and the family $(X_n)$ is uniformly integrable, i.e.\ $\sup_n\E[|X_n|\mathbf 1_{|X_n|>K}]\to0$ as $K\to\infty$, then $X\in L^1$ and $\E|X_n-X|\to0$ (Vitali's theorem).
+
+\textbf{Proof.} (i) A UI family is bounded in $L^1$ (take $K$ with sup tail $\le1$: $\E|X_n|\le K+1$); some subsequence converges a.s.\ to $X$ (a standard consequence of convergence in probability), and Fatou's lemma gives $\E|X|\le\liminf\E|X_{n_k}|\le K+1<\infty$, so $X\in L^1$ and $Z_n=|X_n|+|X|$ is UI as well. (ii) Fix $\epsilon>0$ and let $A_n=\{|X_n-X|>\epsilon\}$, so $\Pr(A_n)\to0$. Split the mean over $A_n^c$ and $A_n$:
+\[\E|X_n-X|\le\epsilon+\E[Z_n\mathbf 1_{A_n}]\le\epsilon+K\Pr(A_n)+\sup_m\E[Z_m\mathbf 1_{Z_m>K}].\]
+(The last step: on $A_n$, either $Z_n\le K$, contributing at most $K\Pr(A_n)$, or $Z_n>K$.) Let $n\to\infty$: $K\Pr(A_n)\to0$; then let $K\to\infty$ so the UI term vanishes; finally $\epsilon\to0$. Hence $\limsup\E|X_n-X|=0$.
+
+\textbf{Practical sufficient conditions.} (a) $|X_n|\le Y$ with $\E Y<\infty$ (domination; includes uniformly bounded $X_n$): then $\E[|X_n|\mathbf 1_{|X_n|>K}]\le\E[Y\mathbf 1_{Y>K}]\to0$. (b) $\sup_n\E|X_n|^{p}<\infty$ for some $p>1$: $\E[|X_n|\mathbf 1_{|X_n|>K}]\le\E|X_n|^p/K^{p-1}\to0$ uniformly in $n$. (c) Convergence of means alone is not enough.
+
+\textbf{Worked example.} On $[0,1]$ with uniform probability let $X_n=\sqrt n\,\mathbf 1_{[0,1/n]}$ (spikes of height $\sqrt n$ on a set of probability $1/n$). Then $X_n\xrightarrow{p}0$, $\E|X_n|=1/\sqrt n$ ($0.1$ at $n=100$, $0.01$ at $n=10^4$) and $\sup_n\E|X_n|^2=1$ is finite, so the family is UI and $X_n\to0$ in $L^1$. For $X_n=n\mathbf 1_{[0,1/n]}$ the mean stays $1$, $\sup_n\E X_n^2=\infty$, the family is not UI and the conclusion fails.
+
+\textbf{What to remember.} Convergence in probability $+$ uniform integrability $\Leftrightarrow$ $L^1$ convergence; domination or a uniform $L^p$ bound with $p>1$ implies UI. \textbf{Common mistake:} expecting limit and expectation to commute from convergence in probability alone.
+\end{qa}
+
+\begin{qa}[RP-20241010\#6]{A real-valued process $X_t$ ($t=0,1,2,\dots$) is wide-sense stationary with mean $\mu$ and autocovariance $C(k)=\E[(X_{t+k}-\mu)(X_t-\mu)]$. State the mean ergodic theorem for such a process (when does the time average $\bar X_N=\frac1N\sum_{t=0}^{N-1}X_t$ converge to $\mu$ in mean square?), prove the sufficient condition $C(k)\to0$, and show with an example where it fails.}\label{ch20:rp-20241010-6}
+\textbf{Intuition.} A turbulence experimentalist records one long time series and averages it, hoping to obtain the ensemble mean $\mu$. This works only if the process ``forgets'' its past fast enough that a long record contains many effectively independent pieces. If instead the process carries a random but \emph{constant} offset (a different mean in each realisation), no amount of averaging within one run reveals $\mu$. The mean ergodic theorem makes this precise using only the second-order statistics $C(k)$.
+
+\textbf{Statement.} For a WSS process, $\E(\bar X_N-\mu)^2\to0$ (convergence in mean square, hence in probability) if and only if $\frac1N\sum_{k=0}^{N-1}C(k)\to0$. In particular this holds when $C(k)\to0$ as $k\to\infty$ (the necessary and sufficient condition is that the spectral measure of the process has no atom at zero frequency; a Cesaro average of $C$ is the mass of that atom).
+
+\textbf{Proof of the sufficient condition.} Expand the variance of the average, $s,t$ running over $0,\dots,N-1$:
+\[\mathrm{Var}(\bar X_N)=\frac1{N^2}\sum_{s,t}C(s-t)=\frac1N\sum_{|k|<N}\Big(1-\frac{|k|}N\Big)C(k),\]
+because each lag $k$ occurs $N-|k|$ times. Given $\eta>0$ choose $K$ with $|C(k)|<\eta$ for $|k|>K$. Then
+\[\mathrm{Var}(\bar X_N)\le\frac1N\sum_{|k|<N}|C(k)|\le\frac{(2K+1)C(0)}N+2\eta\ \to\ 2\eta\quad(N\to\infty),\]
+and $\eta$ is arbitrary, so $\mathrm{Var}(\bar X_N)\to0$. Chebyshev's inequality then gives $\Pr(|\bar X_N-\mu|>\epsilon)\le\mathrm{Var}(\bar X_N)/\epsilon^2\to0$.
+
+\textbf{Worked example (works).} A first-order autoregressive process with $C(k)=0.9^{|k|}$ (unit variance, correlation time of about $10$ samples). The formula gives $\mathrm{Var}(\bar X_N)=0.172$ for $N=100$ and $0.0188$ for $N=1000$, close to the large-$N$ law $\frac1N\sum_k C(k)=\frac1N\frac{1+0.9}{1-0.9}=19/N$ ($0.19$ and $0.019$). Simulation with $4000$ realisations gives $0.173$ at $N=100$. The variance does fall as $1/N$, but with the effective number of independent samples $N/19$ rather than $N$: a record of $1000$ samples is worth about $53$ independent ones.
+
+\textbf{Worked example (fails).} $X_t=A$ for all $t$, with $A\sim\mathcal N(0,1)$ drawn once per realisation: mean $0$, $C(k)=1$ for all $k$, WSS. Then $\bar X_N=A$ and $\mathrm{Var}(\bar X_N)=1$ for every $N$ (\cref{ch20:fig-rp-ergodic}): the time average is a random number, not $\mu=0$. The Cesaro average of $C$ is $1\not\to0$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.5\textwidth]{ch20_rp_ergodic}
+\caption{Variance of the time average of $N$ samples of a zero-mean, unit-variance WSS process. Black line (circles): AR(1) process with $C(k)=0.9^{|k|}$, exact formula; blue crosses: simulation. It tends to $0$ like $19/N$. Red dashed: random constant $X_t=A$, whose variance stays $1$ forever.}\label{ch20:fig-rp-ergodic}
+\end{figure}
+
+\textbf{What to remember.} For a WSS process, time averages converge to the ensemble mean in mean square iff $\frac1N\sum_{k<N}C(k)\to0$ (always if $C(k)\to0$). \textbf{Common mistake:} assuming stationarity alone makes time averages equal ensemble averages; a random constant is stationary but not ergodic.
+\end{qa}
+
+\begin{qa}[RP-untitled\#1]{How is the expectation $\E X$ of a random variable defined from the measure-theoretic definition of a random variable $X:\Omega\to\mathbb R$ on a probability space $(\Omega,\mathcal F,\mathbb P)$? Explain the three stages: expectation of a simple random variable $X=\sum_kx_k\mathbf 1_{A_k}$, of a non-negative random variable as a supremum over simple variables below it, and why $\E X=+\infty$ is possible (example: $\Pr(X=k)=\frac1{k(k-1)}$, $k=2,3,\dots$).}\label{ch20:rp-untitled-1}
+\textbf{Intuition.} Probability theory models an experiment by the set $\Omega$ of all possible outcomes $\omega$ (a full turbulent realisation, say), the family $\mathcal F$ of events to which probabilities can be assigned (a $\sigma$-field), and the probability $\mathbb P$. A random variable $X$ is a measurement of the outcome (for instance a velocity at one point): it is required that every event $\{X\le x\}=\{\omega:X(\omega)\le x\}$ belongs to $\mathcal F$, so that $\Pr(X\le x)$ makes sense. The expectation is the average of the measurement over all outcomes, weighted by their probability. It is built from the easiest case upwards, in the same way as one builds the volume under a surface from boxes.
+
+\textbf{Stage 1: simple variables.} $X$ is \emph{simple} if it takes finitely many distinct values $x_1,\dots,x_n$; then $X=\sum_kx_k\mathbf 1_{A_k}$ with $A_k=\{X=x_k\}$ partitioning $\Omega$, and $\E X=\sum_kx_k\Pr(A_k)$, the familiar weighted average. Example: values $1,2,5$ with probabilities $0.5,0.3,0.2$: $\E X=0.5+0.6+1.0=2.1$.
+
+\textbf{Stage 2: non-negative variables.} For $X\ge0$ define $\E X=\sup\{\E Z: Z\text{ simple},\,0\le Z\le X\}$, the largest value one can reach by approximating $X$ from below with step functions (this is the Lebesgue integral: slicing the range, not the domain). Always $\E X\ge0$ (take $Z=0$) and the supremum may be $+\infty$. Example of the approximation: $X$ uniform on $[0,1]$, $Z_m=\lfloor2^mX\rfloor/2^m$; $\E Z_m=\frac12-2^{-m-1}$, that is $0.4375$ for $m=3$ and $0.4995$ for $m=10$, increasing to $\E X=\frac12$.
+
+\textbf{Infinite expectation.} Take $\Pr(X=k)=\frac1{k(k-1)}=\frac1{k-1}-\frac1k$, $k\ge2$. The probabilities telescope to $\sum_{k\ge2}(\frac1{k-1}-\frac1k)=1$, so this is a legitimate law, but $\E X=\sum_{k\ge2}k\cdot\frac1{k(k-1)}=\sum_{k\ge1}\frac1k=\infty$ (harmonic series). The partial sums grow like $\ln K$: about $14.4$ for $K=10^6$ terms, with no limit; this is a heavy tail, a sample mean of such data never stabilises.
+
+\textbf{What to remember.} Expectation = supremum of expectations of simple variables below $X$ (for $X\ge0$), it may be $+\infty$, and it reduces to a weighted average for simple variables. \textbf{Common mistake:} treating $\E X=\infty$ as ``undefined''; for non-negative variables it is well defined, it is just infinite.
+\end{qa}
+
+\begin{qa}[RP-untitled\#2]{For an arbitrary (signed) random variable $X$ the expectation is defined through the positive and negative parts $X^+=\max\{X,0\}$, $X^-=-\min\{X,0\}$, as $\E X=\E X^+-\E X^-$. When is this defined, what does it mean for $X$ to be integrable, and why is $\infty-\infty$ excluded? Illustrate with a numerical example and with the Cauchy distribution.}\label{ch20:rp-untitled-2}
+\textbf{Intuition.} A signed fluctuation such as $u'$ has positive and negative excursions. Split $X=X^+-X^-$ into the positive part (the part above zero, zero elsewhere) and the negative part (the size of the part below zero), both non-negative variables with $|X|=X^++X^-$. The mean is the net result: the total positive area minus the total negative area. This is only meaningful if the two areas are not both infinite.
+
+\textbf{Definition.} $X^+=X\mathbf 1_{\{X\ge0\}}$ and $X^-=-X\mathbf 1_{\{X\le0\}}$ are non-negative, so $\E X^\pm\in[0,\infty]$ are defined by stage 2. Then $\E X=\E X^+-\E X^-$ \emph{provided at least one of them is finite}. If both are infinite the expression $\infty-\infty$ has no value (rearranging the contributions could give any number), so $\E X$ is left undefined. $X$ is \emph{integrable} if $\E|X|<\infty$, which is equivalent to $\E X^+<\infty$ and $\E X^-<\infty$ since $|X|=X^++X^-$; only then is $\E X$ a finite real number. Linearity $\E(aX+bY)=a\E X+b\E Y$ is immediate for simple variables and is extended to integrable variables by approximation.
+
+\textbf{Worked example.} $X$ takes the values $-2,1,3$ with probabilities $0.2,0.5,0.3$. Then $X^+$ takes $0,1,3$ with the same probabilities and $\E X^+=0.5+0.9=1.4$; $X^-$ takes $2,0,0$ and $\E X^-=0.4$. Hence $\E X=1.4-0.4=1.0$; direct computation $-0.4+0.5+0.9=1.0$ agrees, and $\E|X|=1.8<\infty$.
+
+\textbf{The three cases.} (i) $\E|X|<\infty$: $\E X$ finite. (ii) $\E X^+=\infty$, $\E X^-<\infty$: $\E X=+\infty$ (allowed), e.g.\ $X=V-1$ with $V$ the heavy-tailed variable of the previous question (here $X^-\le1$). (iii) both infinite: undefined. The standard Cauchy variable (density $\frac1{\pi(1+x^2)}$) is the classical case (iii): $\E X^+=\int_0^\infty\frac{x}{\pi(1+x^2)}\mathrm dx=\infty$, same for $\E X^-$, so its mean does not exist; the sample mean of $n$ Cauchy values has the same Cauchy law as one value, whatever $n$.
+
+\textbf{What to remember.} $\E X=\E X^+-\E X^-$ is defined unless both are infinite; integrable means $\E|X|<\infty$. \textbf{Common mistake:} thinking that a symmetric density automatically has mean $0$; for the Cauchy law the symmetric cancellation is $\infty-\infty$.
+\end{qa}
+
+\begin{qa}[RP-cs\#1]{State the Cauchy--Schwarz inequality for random variables, $(\E[XY])^2\le\E[X^2]\,\E[Y^2]$ for $X,Y$ with finite second moments, and prove it by choosing $\alpha$ to minimise the mean-square error $\E(\alpha X-Y)^2$. Why does this show that $\E[XY]$ behaves like an inner product?}\label{ch20:rp-cs-1}
+\textbf{Intuition.} Try to predict $Y$ from $X$ by a multiple $\alpha X$ and look at the mean-square error $\E(\alpha X-Y)^2$ (like asking how well one velocity component predicts another). A squared error cannot be negative, so even the best $\alpha$ leaves a non-negative error. Computing that best error explicitly leaves exactly the Cauchy--Schwarz inequality. In geometry the same inequality says $|\bm a\cdot\bm b|\le|\bm a||\bm b|$: random variables are vectors, $\E[XY]$ is their dot product, $\sqrt{\E X^2}$ their length.
+
+\textbf{Proof, step by step.} Take $\E X^2>0$ (if $\E X^2=0$ then $X=0$ almost surely and both sides are $0$). For a real number $\alpha$ expand the square:
+\[f(\alpha)=\E(\alpha X-Y)^2=\alpha^2\E X^2-2\alpha\E[XY]+\E Y^2\ \ge0\quad\text{for every }\alpha,\]
+being the mean of a non-negative quantity. It is a parabola in $\alpha$; its minimum is where $f'(\alpha)=2\alpha\E X^2-2\E[XY]=0$, i.e.\ $\alpha^*=\E[XY]/\E X^2$ (the best coefficient for predicting $Y$ from $X$). Substituting,
+\[f(\alpha^*)=\frac{(\E XY)^2}{\E X^2}-2\frac{(\E XY)^2}{\E X^2}+\E Y^2=\E Y^2-\frac{(\E XY)^2}{\E X^2}\ \ge0.\]
+Multiplying by $\E X^2>0$ gives $\E X^2\,\E Y^2\ge(\E XY)^2$. (Equivalent: a quadratic that never goes below $0$ has non-positive discriminant, $4(\E XY)^2-4\E X^2\E Y^2\le0$.) Finite second moments make all expectations finite.
+
+\textbf{Inner product picture.} $\langle X,Y\rangle=\E[XY]$ is symmetric, bilinear and $\langle X,X\rangle=\E X^2\ge0$ (zero only for $X=0$ a.s.): an inner product on the vector space of square-integrable random variables. $\alpha^*X$ is the orthogonal projection of $Y$ on the direction $X$, and $f(\alpha^*)$ is the squared length of the part of $Y$ orthogonal to $X$. Equality holds iff that remainder vanishes, i.e.\ $Y=\alpha^*X$ almost surely.
+
+\textbf{Worked example.} Let $X=\sqrt2\,Z_1$, $Y=\sqrt2\,Z_1+Z_2$ with $Z_1,Z_2$ independent standard normal variables: $\E X^2=2$, $\E[XY]=2$, $\E Y^2=3$. Then $\alpha^*=1$, $f(\alpha^*)=3-4/2=1\ge0$ (\cref{ch20:fig-rp-cs}, left), and $(\E XY)^2=4\le\E X^2\E Y^2=6$. In a shear flow the same inequality bounds the Reynolds shear stress: $|\overline{u'v'}|\le\sqrt{\overline{u'^2}\;\overline{v'^2}}$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch20_rp_cs}
+\caption{Left: $f(\alpha)=\E(\alpha X-Y)^2=2\alpha^2-4\alpha+3$ for the worked example (black), with its minimum $1$ at $\alpha^*=1$ (red dot) above the zero line (blue dotted): since the minimum is non-negative the inequality follows. Right: scatter plots of $300$ samples of $(X,Y)$ with sample correlation $0.9$ (black circles), $-1$ (red squares, exactly linear) and $\approx0$ for the strongly dependent pair $Y=X^2$ (blue triangles).}\label{ch20:fig-rp-cs}
+\end{figure}
+
+\textbf{What to remember.} $(\E XY)^2\le\E X^2\E Y^2$; proof: minimise $\E(\alpha X-Y)^2\ge0$ over $\alpha$; equality iff $Y=\alpha X$ almost surely. \textbf{Common mistake:} forgetting the case $\E X^2=0$ (division by zero) or the finite second-moment assumption.
+\end{qa}
+
+\begin{qa}[RP-cs\#2]{Using the Cauchy--Schwarz inequality for the mean-removed variables $X-\E X$ and $Y-\E Y$, show that $\mathrm{Cov}(X,Y)^2\le\mathrm{Var}(X)\mathrm{Var}(Y)$ and hence that the correlation coefficient $\rho_{XY}=\mathrm{Cov}(X,Y)/(\sigma_X\sigma_Y)$ satisfies $|\rho_{XY}|\le1$. Why does a finite variance imply a finite mean, and what does $\rho=0$ tell about the relation between $X$ and $Y$?}\label{ch20:rp-cs-2}
+\textbf{Intuition.} Covariance mixes units (m$^2$/s$^2$ for two velocities), so it cannot be judged large or small. Dividing by the product of the standard deviations gives a pure number whose size is capped at $1$, and the cap is Cauchy--Schwarz applied to the fluctuations about the means.
+
+\textbf{Derivation.} Let $X_1=X-m_X$, $Y_1=Y-m_Y$, so $\E[X_1Y_1]=\mathrm{Cov}(X,Y)$, $\E X_1^2=\mathrm{Var}(X)=\sigma_X^2$, $\E Y_1^2=\sigma_Y^2$. Cauchy--Schwarz for $X_1,Y_1$ reads
+\[\mathrm{Cov}(X,Y)^2\le\mathrm{Var}(X)\mathrm{Var}(Y)=\sigma_X^2\sigma_Y^2\quad\Longrightarrow\quad|\rho_{XY}|=\frac{|\mathrm{Cov}(X,Y)|}{\sigma_X\sigma_Y}\le1.\]
+\emph{Existence of the mean.} A finite variance presupposes a finite mean: Cauchy--Schwarz with $Y\equiv1$ gives $(\E|X|)^2\le\E X^2\cdot1$, so $\E X^2<\infty$ implies $\E|X|<\infty$ (on a probability space square-integrable variables are integrable). The converse is false (the heavy-tailed variable with $\Pr(X=k)=1/(k(k-1))$ has infinite mean; a Pareto variable with index $1.5$ has finite mean but infinite variance).
+
+\textbf{Meaning of $\rho=0$.} It says only that there is no \emph{linear} association: $\rho$ is the slope of the best straight-line prediction of $Y$ from $X$ when both are measured in units of their standard deviations. If $X,Y$ are independent then $\rho=0$ (when the variances exist); the converse fails. If $X$ is symmetric about $0$ and $Y=X^2$, then $Y$ is a deterministic function of $X$ but $\mathrm{Cov}(X,X^2)=\E X^3=0$, so $\rho=0$ (simulated sample value: $-0.08$ for $300$ samples, blue triangles in \cref{ch20:fig-rp-cs}). So $\rho=0$ does not tell whether $X$ depends on $Y$ or not.
+
+\textbf{How much is predicted.} With the best linear predictor $\alpha^*X_1$ of $Y_1$ the mean-square error is $\E Y_1^2-(\E X_1Y_1)^2/\E X_1^2=\sigma_Y^2(1-\rho^2)$. So $\rho^2$ is the fraction of the variance of $Y$ explained linearly by $X$: for $\rho=\pm0.9$, $81\%$ is explained and $19\%$ remains.
+
+\textbf{Worked example.} Data $x=(1,2,3,4,5)$, $y=(2,1,4,3,5)$ (means $3,3$). Deviations $(-2,-1,0,1,2)$ and $(-1,-2,1,0,2)$, products $2,2,0,0,4$, sum $8$; $\sum(x-\bar x)^2=\sum(y-\bar y)^2=10$. Dividing by $5$: $\mathrm{Cov}=1.6$, $\sigma_X^2=\sigma_Y^2=2$, so $\rho=1.6/2=0.8$, and indeed $1.6^2=2.56\le2\cdot2=4$.
+
+\textbf{What to remember.} $|\mathrm{Cov}(X,Y)|\le\sigma_X\sigma_Y$ and $|\rho|\le1$; $\rho$ measures linear association only. \textbf{Common mistake:} reading $\rho=0$ as independence.
+\end{qa}
+
+\begin{qa}[RP-cs\#3]{When does equality $|\rho_{XY}|=1$ hold in the Cauchy--Schwarz bound for the correlation coefficient? Show that $\rho_{XY}=\pm1$ if and only if $Y=aX+b$ almost surely, with $a>0$ for $\rho=+1$ and $a<0$ for $\rho=-1$, and explain why $\rho$ is a good indicator of a linear relation but not of dependence in general.}\label{ch20:rp-cs-3}
+\textbf{Intuition.} The Cauchy--Schwarz proof measured how much of $Y$ cannot be predicted from $X$ by a straight line: the leftover mean-square error is $\sigma_Y^2(1-\rho^2)$. Equality $|\rho|=1$ means that leftover is zero: $Y$ is \emph{exactly} a straight-line function of $X$ (with probability one). A scatter plot of $(X,Y)$ then collapses onto a line, rising for $\rho=+1$, falling for $\rho=-1$ (red squares in \cref{ch20:fig-rp-cs}); the line need not pass through the origin, because only the mean-removed variables enter.
+
+\textbf{Proof.} Let $X_1=X-m_X$, $Y_1=Y-m_Y$ and $\alpha^*=\mathrm{Cov}(X,Y)/\sigma_X^2$, with $\sigma_X>0$. From the minimisation, $\E(\alpha^*X_1-Y_1)^2=\sigma_Y^2(1-\rho^2)$.
+\emph{($\Leftarrow$)} If $Y=aX+b$, then $Y_1=aX_1$, $\mathrm{Cov}=a\sigma_X^2$, $\sigma_Y=|a|\sigma_X$ and $\rho=a/|a|=\pm1$.
+\emph{($\Rightarrow$)} If $|\rho|=1$, the mean-square error is $\E Z^2=0$ with $Z=\alpha^*X_1-Y_1$. A non-negative variable with zero mean is zero almost surely: $\Pr(|Z|>1/m)\le m^2\E Z^2=0$ for every integer $m$, and the union over $m$ of null events is null, so $\Pr(Z=0)=1$. Hence $Y_1=\alpha^*X_1$ almost surely, i.e.\ $Y=\alpha^*X+(m_Y-\alpha^*m_X)$. The slope $\alpha^*=\rho\sigma_Y/\sigma_X$ is positive iff $\rho=+1$ and negative iff $\rho=-1$.
+
+\textbf{Worked example.} For $Y=3X+2$ one gets $\rho=+1$; for $Y=-1.5X+0.5$, $\rho=-1$ (a simulation with $300$ samples returns $-1.000$). For $\rho=0.9$ the scatter fills a band around the rising line; its width is $\sigma_Y\sqrt{1-\rho^2}=0.44\sigma_Y$.
+
+\textbf{Limits of $\rho$.} A large $|\rho|$ is a strong sign of a linear relationship. A small $|\rho|$ is not a sign of independence: $Y=X^2$ with symmetric $X$ gives $\rho=0$ (a perfect, but non-linear, dependence), and $\rho$ is also sensitive to outliers and meaningless if the variances are infinite. To detect arbitrary dependence one needs measures such as mutual information.
+
+\textbf{What to remember.} $|\rho|=1$ iff $Y=aX+b$ almost surely, the sign of $\rho$ is the sign of $a$; $1-\rho^2$ is the unexplained variance fraction. \textbf{Common mistake:} confusing ``$|\rho|$ small'' with ``no relationship'', or saying that equality needs the line to pass through the origin.
+\end{qa}
+
+%%CH 22
+\begin{qa}[RP-conv\#4]{Let $X_1,\dots,X_n$ be independent and identically distributed with mean $\mu$ and variance $\sigma^2$ (finite fourth moment). Show that the sample variance $S^{\star2}=\frac1n\sum_{i=1}^n(X_i-\bar X)^2$ and the unbiased version $S^2=\frac n{n-1}S^{\star2}$ both converge in probability to $\sigma^2$ (they are consistent estimators), using the shortcut formula, the weak law of large numbers, continuity and Markov's inequality.}\label{ch22:rp-conv-4}
+\textbf{Intuition.} With more and more independent samples, the sample variance should settle to the true variance (the spread of a probe signal estimated from a longer record). Two ingredients: the sample mean converges to $\mu$ (weak law of large numbers), and the squares $X_i^2$ also average to their mean; the variance is the difference of these two limits, and continuity lets one combine them.
+
+\textbf{Step 1: shortcut formula.} Expand $(X_i-\bar X)^2=X_i^2-2X_i\bar X+\bar X^2$ and average over $i$; since $\frac1n\sum X_i=\bar X$,
+\[S^{\star2}=\frac1n\sum_{i=1}^nX_i^2-\bar X^2.\]
+\textbf{Step 2: limits.} The $X_i^2$ are i.i.d.\ with mean $\E X^2=\sigma^2+\mu^2$, so the weak law gives $\frac1n\sum X_i^2\xrightarrow{p}\E X^2$ (the finite fourth moment makes the variance of $X_i^2$ finite and Chebyshev's inequality suffices; Khinchin's theorem only needs $\E X^2<\infty$). Also $\bar X\xrightarrow{p}\mu$, and by continuity of $x\mapsto x^2$, $\bar X^2\xrightarrow{p}\mu^2$. The difference of two sequences that converge in probability converges to the difference of the limits:
+\[S^{\star2}\xrightarrow{p}\E X^2-\mu^2=\sigma^2.\]
+\textbf{Step 3: the divisor $n-1$.} $S^2-S^{\star2}=S^{\star2}\big(\frac n{n-1}-1\big)=\frac{S^{\star2}}{n-1}\ge0$. By Markov's inequality, with $\E S^{\star2}=\frac{n-1}n\sigma^2$,
+\[\Pr\Big(\frac{S^{\star2}}{n-1}>\epsilon\Big)\le\frac{\E S^{\star2}}{(n-1)\epsilon}=\frac{\sigma^2}{n\epsilon}\longrightarrow0,\]
+so $S^2-S^{\star2}\xrightarrow{p}0$ and therefore $S^2\xrightarrow{p}\sigma^2$ as well (sum of two sequences converging in probability).
+
+\textbf{Worked example.} Gaussian data, $\sigma^2=1$, $\epsilon=0.2$, $4000$ simulated records per size. The probability $\Pr(|S^{\star2}-1|>0.2)$ is $0.68$ at $n=10$, $0.44$ at $n=30$, $0.155$ at $n=100$, $0.016$ at $n=300$, and $0$ in the simulation at $n\ge1000$; for $S^2$ the values are practically the same ($0.678$, $0.437$, $0.156$, $0.0165$, \cref{ch22:fig-rp-samplevar}); the $n$ versus $n-1$ divisor matters for the bias at small $n$ but not for consistency. The Markov bound $\sigma^2/(n\epsilon)$ on the difference is $0.1$ at $n=100$, $\epsilon=0.1$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.5\textwidth]{ch22_rp_samplevar}
+\caption{Probability that the sample variance of $n$ standard normal samples deviates from $\sigma^2=1$ by more than $0.2$ ($4000$ records per $n$; the axis is logarithmic down to $3\times10^{-4}$ and linear below). Black line (circles): divisor $n$. Red dashed line (squares): divisor $n-1$. Both fall to zero, the curves almost coincide.}\label{ch22:fig-rp-samplevar}
+\end{figure}
+
+\textbf{What to remember.} Both $S^{\star2}$ and $S^2$ converge in probability to $\sigma^2$: the weak law for $X_i^2$ and $\bar X$, continuity for $\bar X^2$, and Markov for the factor $\frac n{n-1}$. \textbf{Common mistake:} assuming the $n-1$ divisor is needed for consistency (it is needed for unbiasedness only).
+\end{qa}
+
+\begin{qa}[RP-conv\#7]{In fixed-design simple linear regression, $Y_i=a+bx_i+\varepsilon_i$ with non-random predictors $x_i$ and independent noise of mean $0$ and variance $\sigma^2$, the least-squares estimates are $\hat b=\sum w_iY_i$, $\hat a=\sum v_iY_i$ with $w_i=\frac{x_i-\bar x}{\sum(x_j-\bar x)^2}$ and $v_i=\frac1n-\bar xw_i$. Show that they are unbiased, compute their variances, and use Chebyshev's inequality to find when they converge in probability to $a$ and $b$ (consistency).}\label{ch22:rp-conv-7}
+\textbf{Intuition.} One measures a response $Y$ (for example a drag force) at prescribed values $x_i$ of a controlled variable (speed) and fits a straight line. Each estimate is a weighted sum of the noisy measurements. Unbiased means the weights are tuned so that the true line is reproduced on average; consistent means the estimate concentrates at the truth as data are added, which needs the variance to go to zero, and that requires the $x_i$ to be spread out enough.
+
+\textbf{Unbiasedness.} Write $S_{xx}=\sum(x_i-\bar x)^2$. The weights satisfy $\sum w_i=0$ (deviations from the mean add to zero), $\sum x_iw_i=\sum(x_i-\bar x)x_i/S_{xx}=1$, $\sum w_i^2=1/S_{xx}$, and then $\sum v_i=1-\bar x\sum w_i=1$, $\sum x_iv_i=\bar x-\bar x\cdot1=0$. Since $\E Y_i=a+bx_i$,
+\[\E\hat b=\sum w_i(a+bx_i)=a\sum w_i+b\sum x_iw_i=b,\qquad\E\hat a=a\sum v_i+b\sum x_iv_i=a.\]
+(The identities were verified numerically to machine precision for $x_i=i/20$.)
+
+\textbf{Variances.} The $Y_i$ are independent with variance $\sigma^2$, so $\mathrm{Var}(\sum c_iY_i)=\sigma^2\sum c_i^2$:
+\[\mathrm{Var}(\hat b)=\sigma^2\sum w_i^2=\frac{\sigma^2}{S_{xx}},\qquad\mathrm{Var}(\hat a)=\sigma^2\sum v_i^2=\sigma^2\Big(\frac1n+\frac{\bar x^2}{S_{xx}}\Big),\]
+using $\sum v_i^2=\sum\frac1{n^2}-\frac{2\bar x}n\sum w_i+\bar x^2\sum w_i^2$.
+
+\textbf{Consistency.} Chebyshev's inequality for an unbiased estimator gives $\Pr(|\hat b-b|>\epsilon)\le\mathrm{Var}(\hat b)/\epsilon^2=\sigma^2/(\epsilon^2S_{xx})$ and similarly for $\hat a$. Hence $\hat b\xrightarrow{p}b$ whenever $S_{xx}\to\infty$, and $\hat a\xrightarrow{p}a$ whenever additionally $\bar x^2/S_{xx}\to0$ (automatically if $\bar x$ is bounded).
+
+\textbf{Worked example.} $a=1$, $b=2$, $\sigma=1$. \emph{Design 1:} $x_i=i/n\in[0,1]$, for which $S_{xx}=(n^2-1)/(12n)\approx n/12\to\infty$. At $n=20$: $S_{xx}=1.6625$, $\mathrm{sd}(\hat b)=0.776$, $\mathrm{sd}(\hat a)=\sqrt{0.05+0.525^2/1.6625}=0.465$ (simulation with $2\times10^4$ records: $0.773$ and $0.462$, means $\hat b=1.996$, $\hat a=1.000$); the standard deviation of $\hat b$ is $1.10,0.55,0.27$ at $n=10,40,160$ (falls like $\sqrt{12/n}$). \emph{Design 2:} $x_i=2^{-i}$, for which the points crowd at $0$ and $S_{xx}\to\frac13$; $\mathrm{sd}(\hat b)\to\sqrt3=1.73$ whatever $n$ ($1.88$ at $n=20$, $1.74$ at $n=320$): $\hat b$ is \emph{not} consistent. More data at the same place teach nothing about the slope (\cref{ch22:fig-rp-regression}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.5\textwidth]{ch22_rp_regression}
+\caption{Standard deviation of the least-squares slope $\hat b$ against the number of data $n$ (logarithmic axes), $\sigma=1$. Black: $x_i=i/n$, spread over $[0,1]$, falling as $n^{-1/2}$. Red dashed: $x_i=2^{-i}$, levelling off at $\sqrt3$. Lines with open symbols: theory $\sigma/\sqrt{S_{xx}}$; dots: simulation with $2\times10^4$ records.}\label{ch22:fig-rp-regression}
+\end{figure}
+
+\textbf{What to remember.} Weighted-sum estimators are unbiased when $\sum w_i=0,\sum x_iw_i=1$ ($\sum v_i=1,\sum x_iv_i=0$); $\mathrm{Var}(\hat b)=\sigma^2/S_{xx}$ and consistency needs $S_{xx}\to\infty$. \textbf{Common mistake:} adding data with ever smaller spread in the predictor and expecting the slope uncertainty to vanish.
+\end{qa}

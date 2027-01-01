@@ -1,0 +1,133 @@
+%%CH 04
+\begin{qa}[notebook P421]{Photographic film is a plane sprinkled with silver iodide grains at Poisson density $\lambda$ per unit area. The transmitter chooses which cells (of tiny area $dA$, at most one grain per cell) to illuminate; the receiver, after development, sees a grain only where a grain was present and the cell was illuminated, and a blank otherwise. The transmitter does not know where the grains are. Treating each cell as a binary channel, find the capacity of the film in bits per unit area to first order in $dA$, and compare it with the value $\lambda$ bits per unit area obtained if the transmitter also knew the grain positions.}\label{ch04:cp-p421}
+\textbf{Intuition.} A grain is like a tracer particle that only shows up if you shine a light on it. Shining on every cell wastes nothing physically but carries no information (everything illuminated is seen the same way); shining on very few cells misses grains. The best fraction to illuminate is a compromise.
+
+\textbf{The cell channel.} Let $q=\lambda\,dA\ll1$ be the probability that a cell holds a grain. The input is $X=1$ (illuminate) or $X=0$ (do not). The output is $Y=1$ (grain seen) only if $X=1$ and a grain is present, which has probability $q$; otherwise $Y=0$. So $X=0\Rightarrow Y=0$ always, and $X=1\Rightarrow Y=1$ with probability $q$, $Y=0$ with probability $1-q$: a Z-channel (the problem's ``binary asymmetric channel with crossover $1-\lambda dA$'').
+
+\textbf{Mutual information.} Let $\Pr\{X=1\}=\alpha$ and $h(x)=-x\ln x-(1-x)\ln(1-x)$ (nats). Then $\Pr\{Y=1\}=\alpha q$, $H(Y)=h(\alpha q)$ and $H(Y|X)=\alpha\,h(q)$, so
+\[
+I(X;Y)=h(\alpha q)-\alpha\,h(q).
+\]
+\textbf{First order in $q$.} For small $x$, $h(x)=x\ln\frac1x+x+O(x^2)$. Hence
+\[
+I\approx\alpha q\ln\tfrac1{\alpha q}+\alpha q-\alpha\big(q\ln\tfrac1q+q\big)=q\,\alpha\ln\tfrac1\alpha ,
+\]
+the terms $\alpha q\ln\frac1q$ and $\alpha q$ cancel. Maximise $\alpha\ln(1/\alpha)$: its derivative $\ln(1/\alpha)-1$ vanishes at $\alpha=1/e$, giving the value $1/e$. So the capacity per cell is $q/e$ nats, i.e. $\frac{q}{e}\log_2e$ bits.
+
+\textbf{Per unit area.} Divide by $dA$ (and use $q=\lambda\,dA$):
+\[
+C=\frac{\lambda}{e}\ \text{nats}=\frac{\lambda\log_2 e}{e}\approx0.531\,\lambda\ \text{bits per unit area}.
+\]
+\textbf{Numerical check.} A direct maximisation of $h(\alpha q)-\alpha h(q)$ in bits gave an optimum $\alpha=0.368$ ($=1/e$) and $C/q=0.5324,\,0.5309,\,0.53075$ for $q=10^{-2},10^{-3},10^{-4}$, converging to $0.53074=\log_2 e/e$.
+
+\textbf{Meaning.} Without knowledge of the grains the transmitter can use only about $53\%$ of the $\lambda$ bits that would be available if it knew where the grains are; the optimum illuminates a fraction $1/e$ of the cells. \emph{Common mistake:} using $\alpha=1/2$ (equiprobable input) is not optimal for the Z-channel; with $\alpha=\frac12$ one gets only $\frac q2\ln2\approx0.347\,q$ nats, below $q/e=0.368\,q$.
+\end{qa}
+
+%%CH 05
+\begin{qa}[notebook P424]{Two uses of an additive Gaussian channel $Y_i=X_i+Z_i$, $i=1,2$, have correlated noise $(Z_1,Z_2)\sim\mathcal N(0,K_Z)$ with $K_Z=\begin{psmallmatrix}1&\rho\\\rho&1\end{psmallmatrix}$, and the input covariance must satisfy $\mathrm{tr}(K_X)\le2P$. The achievable quantity is $\frac12\log\frac{|K_{X+Z}|}{|K_Z|}$ (bits per block of two uses), where $|\cdot|$ is the determinant. Find its maximum without feedback and with feedback ($X_2$ may depend on $Y_1$), and say when feedback helps.}\label{ch05:cp-p424}
+\textbf{Without feedback.} $K_{X+Z}=K_X+K_Z$ and the maximisation is classical water-filling. $K_Z$ has eigenvalues $1\pm\rho$ (take $\rho\ge0$; the sign of $\rho$ does not matter by symmetry). In the eigenbasis of $K_Z$ the channel is two independent channels with noise $1+\rho$ and $1-\rho$, and total power $2P$. Fill with level $\nu$: both are used when $\nu=P+1\ge1+\rho$, i.e. $P\ge\rho$, with powers $P-\rho$ and $P+\rho$. Then $|K_X+K_Z|=\nu^2=(P+1)^2$ and
+\[
+C_{\rm no\,fb}=\tfrac12\log\frac{(P+1)^2}{1-\rho^2}\quad(P\ge\rho).
+\]
+If $P<\rho$, all power goes to the quieter mode (noise $1-\rho$): $C_{\rm no\,fb}=\frac12\log\big(1+\frac{2P}{1-\rho}\big)$.
+
+\textbf{With feedback.} Write $X_1=V_1$ and $X_2=\alpha X_1+\beta Z_1+W$, where $Z_1$ is known to the transmitter from $Y_1-X_1$ and $W$ is fresh Gaussian noise, independent of everything, of variance $w$ ($v_1=\mathrm{Var}V_1$). Then $|K_Y|=\mathrm{Var}(Y_1)\,\mathrm{Var}(Y_2|Y_1)$. With $\delta=\beta-\alpha$ one finds $\mathrm{Var}(Y_1)=v_1+1$ and $\mathrm{Var}(Y_2|Y_1)=w+\delta^2+2\rho\delta+1-\frac{(\delta+\rho)^2}{v_1+1}$, hence
+\[
+|K_Y|=(v_1+1)(w+\delta^2+2\rho\delta+1)-(\delta+\rho)^2 .
+\]
+The power is $v_1+\alpha^2v_1+\beta^2+w\le2P$; for given $\delta$ it is smallest at $\alpha=-\delta/(v_1+1)$, giving $v_1+w+\delta^2\frac{v_1}{v_1+1}=2P$. Eliminating $w$, the $\delta^2$ terms cancel and
+\[
+|K_Y|=(v_1+1)(2P-v_1)+2\rho\,v_1\delta+v_1+1-\rho^2 ,
+\]
+linear in $\delta$, so $\delta$ is pushed to the boundary $w=0$: $\delta=\mathrm{sgn}(\rho)\sqrt{(2P-v_1)(v_1+1)/v_1}$. Writing $t=v_1\in[0,2P]$,
+\[
+C_{\rm fb}=\tfrac12\log\frac{\max_t\ G(t)}{1-\rho^2},\qquad G(t)=(t+1)(2P-t+1)-\rho^2+2|\rho|\sqrt{t(t+1)(2P-t)} .
+\]
+\textbf{Numbers} (bits per block, from a one-dimensional maximisation checked against a random search over all covariances):
+\begin{center}\begin{tabular}{ccccc}
+$P$ & $\rho$ & without feedback & with feedback & optimal $t$\\
+$1$ & $0.5$ & $1.2075$ & $1.3943$ & $1.099$\\
+$0.2$ & $0.5$ & $0.4240$ & $0.4552$ & $0.212$\\
+$2$ & $0.5$ & $1.7925$ & $2.0160$ & $2.192$\\
+$1$ & $0$ & $1.0000$ & $1.0000$ & $1.000$
+\end{tabular}\end{center}
+\textbf{Conclusion.} For $\rho=0$ (white noise) feedback gives nothing; for $\rho\ne0$ it strictly helps, because $Y_1$ reveals part of $Z_1$ and hence of the correlated $Z_2$, which the transmitter can pre-cancel. The gain stays below $\frac12$ bit per use (here $0.19$, $0.03$, $0.22$ bit per block) and the feedback capacity is below twice the no-feedback one.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook P428]{A discrete-time additive white Gaussian noise channel $Y_i=X_i+Z_i$, $Z_i\sim\mathcal N(0,N)$ i.i.d., is used $n$ times with average power budget $P$ per use (total energy $nP$). (a) If all the energy is spent in the first use ($\mathbb E X_1^2=nP$, $\mathbb E X_i^2=0$ for $i\ge2$), what is the largest value of $I(X^n;Y^n)$? (b) What is the largest value of $\frac1nI(X^n;Y^n)$ under the usual constraint $\mathbb E\big(\frac1n\sum_iX_i^2\big)\le P$, and how does it compare with (a)?}\label{ch06:cp-p428}
+\textbf{(a) Impulse.} With $X_i=0$ for $i\ge2$ the outputs $Y_i=Z_i$, $i\ge2$, are pure noise independent of $X_1$, so $I(X^n;Y^n)=I(X_1;Y_1)$. This is a single Gaussian channel with signal power $nP$, so the maximum is attained by $X_1\sim\mathcal N(0,nP)$ (Gaussian maximises $h(Y_1)$ at fixed variance $nP+N$):
+\[
+\max I(X^n;Y^n)=\tfrac12\log\Big(1+\frac{nP}{N}\Big)\ \text{bits}.
+\]
+Per channel use this is $\frac1{2n}\log(1+nP/N)\to0$.
+
+\textbf{(b) Spread.} For the usual constraint, $I(X^n;Y^n)=h(Y^n)-h(Z^n)\le\sum_i\big[h(Y_i)-h(Z_i)\big]\le\sum_i\frac12\log(1+P_i/N)$ with $P_i=\mathbb EX_i^2$, $\frac1n\sum P_i\le P$. By concavity of the logarithm (Jensen), $\frac1n\sum_i\frac12\log(1+P_i/N)\le\frac12\log(1+P/N)$, with equality for $X_i$ i.i.d. $\mathcal N(0,P)$. So the maximum is $\frac12\log(1+P/N)$ per use, i.e. $\frac n2\log(1+P/N)$ in total.
+
+\textbf{Comparison.} Take $P/N=1$ and $n=100$: (a) gives $\frac12\log_2101=3.33$ bits in total; (b) gives $100\times\frac12=50$ bits. The impulse yields information growing only logarithmically in $n$ (energy concentrated in one sample is like one loud shout: few distinguishable levels), whereas spreading the same energy over $n$ uses gives a linear growth in $n$. Equal energy per use is optimal because $\log(1+x)$ is concave: the first bit of power in each channel is the most productive.
+\end{qa}
+
+\begin{qa}[notebook P429]{A Gaussian channel is used as $Y_i=X_i+Z_i$ with independent noises $Z_i\sim\mathcal N(\mu_i,N)$ of variance $N$ and possibly non-zero mean $\mu_i$, with codeword power constraint $\frac1n\sum_ix_i^2(w)\le P$. Find the capacity when (a) $\mu_i=0$ for all $i$, (b) $\mu_i=\mathrm e^{i}$ and both transmitter and receiver know the $\mu_i$, (c) the $\mu_i$ are unknown to both and are i.i.d. $\mathcal N(0,N_1)$.}\label{ch06:cp-p429}
+\textbf{(a)} This is the standard AWGN channel: $C=\frac12\log\big(1+\frac PN\big)$ bits per use (Gaussian input $\mathcal N(0,P)$).
+
+\textbf{(b) Known deterministic means.} The receiver forms $\tilde Y_i=Y_i-\mu_i=X_i+(Z_i-\mu_i)$, an invertible (information-preserving) operation, and $Z_i-\mu_i\sim\mathcal N(0,N)$ are i.i.d. The input power constraint concerns $x_i$ only, not $\mu_i$, so no power is spent on the offset. Hence the channel is equivalent to (a) and
+\[
+C=\tfrac12\log\Big(1+\frac PN\Big),
+\]
+however large $\mu_i=\mathrm e^i$ grows: a known offset, like a known mean flow subtracted from a velocity record, carries no uncertainty.
+
+\textbf{(c) Unknown random means.} The effective noise is $\mu_i+(Z_i-\mu_i)=Z_i$ with $\mu_i\sim\mathcal N(0,N_1)$ drawn independently of the fluctuation; so $Z_i$ is, marginally, Gaussian with mean $0$ and variance $N+N_1$, independent across $i$. Since neither side knows $\mu_i$, the channel is exactly an AWGN channel with noise variance $N+N_1$:
+\[
+C=\tfrac12\log\Big(1+\frac P{N+N_1}\Big).
+\]
+\textbf{Remember.} Uncertainty (unknown mean, treated as random) adds to the noise variance, whereas a known offset costs nothing. (The memoryless statement in (c) assumes the $\mu_i$ are independent across $i$; a slowly varying unknown mean could be estimated and removed.)
+\end{qa}
+
+%%CH 07
+\begin{qa}[notebook P430]{For $m$ independent parallel Gaussian channels $Y_i=X_i+Z_i$, $Z_i\sim\mathcal N(0,\lambda_i)$, with total power $P$, the capacity is $C=\sum_{i=1}^m\frac12\log\big(1+\frac{(\lambda-\lambda_i)^+}{\lambda_i}\big)$ where the water level $\lambda$ solves $\sum_i(\lambda-\lambda_i)^+=P$ and $(a)^+=\max(a,0)$. Show that this can be written parametrically as $P(\lambda)=\sum_{i:\lambda_i\le\lambda}(\lambda-\lambda_i)$ and $C(\lambda)=\sum_{i:\lambda_i\le\lambda}\frac12\log\frac{\lambda}{\lambda_i}$, and describe the shape of $P(\lambda)$ and $C(\lambda)$.}\label{ch07:cp-p430}
+\textbf{Step 1: power.} The term $(\lambda-\lambda_i)^+$ equals $\lambda-\lambda_i$ if $\lambda_i\le\lambda$ and $0$ otherwise. Channels with $\lambda_i>\lambda$ (noise above the water level) get no power, so
+$\sum_i(\lambda-\lambda_i)^+=\sum_{i:\lambda_i\le\lambda}(\lambda-\lambda_i)=P(\lambda)$, and the requirement is $P(\lambda)=P$.
+
+\textbf{Step 2: capacity.} For an active channel, $1+\frac{\lambda-\lambda_i}{\lambda_i}=\frac{\lambda}{\lambda_i}$, so its contribution is $\frac12\log\frac\lambda{\lambda_i}$. An inactive channel contributes $\frac12\log(1+0)=0$ (equivalently $\log(\lambda/\lambda_i)$ would be negative, which is why the sum is restricted to $\lambda_i\le\lambda$). Hence $C=C(\lambda)=\sum_{i:\lambda_i\le\lambda}\frac12\log\frac\lambda{\lambda_i}$ evaluated at the $\lambda$ with $P(\lambda)=P$.
+
+\textbf{Shape.} Order $\lambda_1\le\dots\le\lambda_m$. For $\lambda$ between $\lambda_k$ and $\lambda_{k+1}$ the set of active channels is fixed ($k$ of them), so
+\[
+P(\lambda)=k\lambda-\sum_{i\le k}\lambda_i,\qquad C(\lambda)=\tfrac k2\log\lambda-\tfrac12\sum_{i\le k}\log\lambda_i .
+\]
+$P$ is continuous, increasing, \emph{piecewise linear} (slope $k$, increasing by one at each $\lambda_i$); $C$ is continuous, increasing, \emph{piecewise logarithmic}. The slope of the capacity--power curve follows from $\frac{dC}{d\lambda}=\frac{k}{2\lambda}$ and $\frac{dP}{d\lambda}=k$: $\frac{dC}{dP}=\frac1{2\lambda}$ (in nats), the marginal value of power equals the inverse of the water level, so $C(P)$ is concave: each extra unit of power buys less as the water rises.
+
+\textbf{Numerical check.} For $(\lambda_1,\lambda_2,\lambda_3)=(1,2,4)$ and $\lambda=3$: the third channel is inactive; $P=(3-1)+(3-2)=3$, $C=\frac12\log_2 3+\frac12\log_2\frac32=\frac12\log_24.5=1.0850$ bits; the original formula $\sum\frac12\log_2(1+\frac{(3-\lambda_i)^+}{\lambda_i})$ gives the same $1.0850$.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook P431]{An additive noise channel $Y=X+Z$ has power-limited input $\mathbb EX^2\le P$ and i.i.d. noise $Z_k$ of power $\mathbb EZ^2=N$, with an arbitrary (not necessarily Gaussian) density. (a) Show that its capacity is at least $C_G=\frac12\log(1+P/N)$. (b) Show that $C_G$ is achievable even with nearest-neighbour (minimum Euclidean distance) decoding, using a random codebook drawn uniformly on the sphere of radius $\sqrt{nP}$ in $\mathbb R^n$. (c) Extend this to noise that is stationary and ergodic with power $N$.}\label{ch06:cp-p431}
+\textbf{(a) Capacity bound.} Take $X\sim\mathcal N(0,P)$. Then $I(X;Y)=h(X)-h(X|Y)$. For any constant $a$, $h(X|Y)=h(X-aY|Y)\le h(X-aY)\le\frac12\log2\pi e\,\mathrm{Var}(X-aY)$ (conditioning reduces entropy; Gaussian maximises $h$ for given variance). Choose $a=P/(P+N)$: $X-aY=(1-a)X-aZ$ has variance $\frac{N^2P+P^2N}{(P+N)^2}=\frac{PN}{P+N}$. Therefore
+\[
+C\ge I(X;Y)\ge\tfrac12\log2\pi eP-\tfrac12\log2\pi e\tfrac{PN}{P+N}=\tfrac12\log\Big(1+\frac PN\Big)=C_G .
+\]
+\textbf{(b) Nearest-neighbour decoding.} Draw $2^{nR}$ codewords independently, uniform on the sphere $\|x\|^2=nP$; send $x$, receive $y=x+z$; the decoder picks the codeword closest to $y$.
+
+\emph{Symmetry.} The codebook law is invariant under rotations $U$ and the decoder is rotation-covariant, so the ensemble-average error probability $P_e(z)$, given the noise vector $z$ (averaging over the transmitted $x$ and the other codewords), satisfies $P_e(Uz)=P_e(z)$: it depends on $z$ only through $r=\|z\|$.
+
+\emph{Monotonicity.} A competing codeword $x'$ beats $x$ if $\|x'-y\|<\|x-y\|$; since $\|x'\|=\|x\|$ this is $\langle x',y\rangle>\langle x,y\rangle$, i.e. $x'$ lies in a spherical cap around $y/\|y\|$ whose size is determined by $\cos\theta=\langle x,y\rangle/(\sqrt{nP}\|y\|)$: the larger $\cos\theta$, the smaller the cap, hence the smaller $\Pr\{x'\text{ wins}\}$. Let $a=\sqrt{nP}$ and $u=\langle x,z\rangle/(ar)$ (its law does not depend on $r$). Then $\cos\theta=\frac{a+ru}{\sqrt{a^2+r^2+2aru}}$ and $\frac{d\cos\theta}{dr}=\frac{ar(u^2-1)}{(\dots)^{3/2}}\le0$. So for each fixed $u$ the cap grows with $r$, and averaging over $u$, $P_e(r)$ is non-decreasing in $r$.
+
+\emph{Reduction to the Gaussian case.} Fix $R<C_G$ and choose $N<N'<N''$ with $R<\frac12\log(1+P/N'')$. For i.i.d. $\mathcal N(0,N'')$ noise, the sphere ensemble achieves rates below $\frac12\log(1+P/N'')$ (granted), so its average error $\bar P_G=\mathbb E\,P_e(\|Z_G\|)\to0$. Since $\|Z_G\|^2/n\to N''>N'$ in probability, $\Pr\{\|Z_G\|^2\ge nN'\}\to1$ and by monotonicity $P_e(\sqrt{nN'})\le\bar P_G/\Pr\{\|Z_G\|^2\ge nN'\}\to0$. For the actual i.i.d. noise of power $N$, the law of large numbers gives $\Pr\{\|Z\|^2>nN'\}\to0$, so
+\[
+\bar P_e=\mathbb E\,P_e(\|Z\|)\le P_e(\sqrt{nN'})+\Pr\{\|Z\|^2>nN'\}\to0 .
+\]
+Hence every $R<C_G$ is achievable with nearest-neighbour decoding, and some codebook of the ensemble is good.
+
+\textbf{(c) Stationary ergodic noise.} The only property of $Z$ used in the last display is $\frac1n\|Z^n\|^2\to N<N'$ in probability, which the ergodic theorem provides for a stationary ergodic process of power $N$; the sphere ensemble, its symmetry and monotonicity do not depend on the noise law. So the same rate $C_G$ is achievable.
+
+\textbf{Remember.} Minimum-distance decoding only ``sees'' the noise energy, and the Gaussian is the worst case at a given energy.
+\end{qa}
+
+\begin{qa}[notebook P433]{A Gaussian channel $Y^n=X^n+Z^n$ with $Z_i$ i.i.d. $\mathcal N(0,N)$ has the power constraint $\frac1n\sum_iX_i^2\le P$. The receiver wants to recover the noise $Z^n$ (not the signal). The transmitter may send any one of $2^{nR}$ different sequences $x^n$. For which $R$ can the receiver's estimate $\hat Z^n$ satisfy $\Pr\{\hat Z^n\ne Z^n\}\to0$ as $n\to\infty$?}\label{ch06:cp-p433}
+\textbf{Answer:} recovery is possible for every $R<\frac12\log\big(1+\frac PN\big)$ and for no $R$ above it.
+
+\textbf{Achievability.} Let the transmitter use a good Gaussian-channel code of rate $R<C=\frac12\log(1+P/N)$, with $2^{nR}$ codewords meeting the power constraint. By the channel coding theorem the receiver decodes the codeword $\hat x^n$ with error probability $\to0$. Then it sets $\hat Z^n=Y^n-\hat x^n$. Whenever $\hat x^n=x^n$ we get $\hat Z^n=Y^n-x^n=Z^n$ exactly, so $\Pr\{\hat Z^n\ne Z^n\}\le\Pr\{\hat x^n\ne x^n\}\to0$.
+
+\textbf{Converse.} Suppose a scheme with $2^{nR}$ sequences recovers $Z^n$ with vanishing error. The receiver can then compute $\hat x^n=Y^n-\hat Z^n$, which equals $x^n$ whenever $\hat Z^n=Z^n$; so it is a decoder for the code with vanishing error probability, and by the converse of the channel coding theorem (Fano) $R\le C$.
+
+\textbf{Interpretation.} The sequences $x^n$ are the ``signal'' that may be superimposed on the noise without making the noise unrecoverable; the number of distinguishable superpositions is limited by the same capacity $C$: each extra distinguishable signal is information the receiver must strip off before it can read the noise. With $R=0$ (a single sequence $x^n=0$) the noise is read directly, as in the statement.
+\end{qa}

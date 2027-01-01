@@ -1,0 +1,133 @@
+%%CH 20
+\begin{qa}[notebook Q1320]{A discrete random variable $X$ has probability mass function (PMF) $p_X(x)=P(X=x)$ and cumulative distribution function (CDF) $F_X(x)=P(X\le x)$. Express the PMF in terms of the CDF, and the CDF in terms of the PMF, and show how to read the PMF off a staircase graph of $F_X$.}\label{ch20:cp-q1320}
+\textbf{Idea.} The CDF is the running total of probability from $-\infty$ up to $x$. A discrete variable puts all its probability in lumps at isolated values, so the running total is flat between the lumps and jumps upward at each possible value; the height of the jump is the lump.
+
+\textbf{CDF from PMF.} Adding the probabilities of all values not exceeding $x$ gives $F_X(x)=\sum_{t\le x}p_X(t)$.
+
+\textbf{PMF from CDF.} Write $F_X(x^-)=\lim_{s\uparrow x}F_X(s)=P(X<x)$ for the value just to the left of $x$ (the limit from below). Then $\{X\le x\}$ is the disjoint union of $\{X<x\}$ and $\{X=x\}$, so
+\[p_X(x)=P(X=x)=F_X(x)-F_X(x^-).\]
+For integer-valued $X$ this is simply $p_X(k)=F_X(k)-F_X(k-1)$. The CDF of any random variable is right-continuous (the value at the jump is the upper one), so $F_X(x)$ is the top of the step and $F_X(x^-)$ the bottom; $p_X(x)$ is the step height, and it is zero wherever $F_X$ is continuous.
+
+\textbf{Worked example.} For a fair die, $F_X(x)=\lfloor x\rfloor/6$ for $1\le x<6$. At $x=3$: $F_X(3)=3/6$, $F_X(3^-)=2/6$, so $p_X(3)=1/6$. At $x=3.5$ the CDF is flat, $F_X(3.5)-F_X(3.5^-)=0$, correctly giving $P(X=3.5)=0$.
+
+\textbf{What to remember.} PMF $=$ size of the jump of the CDF. For a continuous variable no jumps exist and one differentiates instead: $f=F'$; a mixed variable has both a jump part and a density part. \textbf{Common mistake:} using $F(x)-F(x-1)$ for a non-integer-valued variable; the correct left limit is $F(x^-)$.
+\end{qa}
+
+\begin{qa}[notebook Q1321]{Given $N$ measured samples $x_1,\dots,x_N$ of a random variable, how does one estimate its probability distribution by binning, for a discrete variable (a PMF) and for a continuous variable (a density, i.e.\ a histogram), what normalisation is needed, and how should the bin width be chosen?}\label{ch20:cp-q1321}
+\textbf{Idea.} Probability is estimated by relative frequency: count how many samples fall in each cell and divide by the total. For a continuous variable the cell is an interval, and the count must also be divided by the interval length to obtain a density (probability per unit length, like mass per unit volume).
+
+\textbf{Discrete variable.} If $X$ takes values $a_1,a_2,\dots$ let $n_i$ be the number of samples equal to $a_i$, so $\sum_in_i=N$. The estimate is $\hat p(a_i)=n_i/N$, automatically normalised: $\sum_i\hat p(a_i)=1$.
+
+\textbf{Continuous variable.} Here $P(X=x)=0$, so use bins $[x_i,x_i+\Delta)$ of width $\Delta$ with counts $n_i$. The bin probability is estimated by $n_i/N$ and equals approximately $f(x_i)\Delta$ if $f$ varies little over the bin, hence
+\[\hat f(x_i)=\frac{n_i}{N\Delta},\qquad \sum_i\hat f(x_i)\Delta=\sum_i\frac{n_i}{N}=1.\]
+Forgetting the factor $1/\Delta$ gives a quantity that changes when the bin width changes and does not integrate to one. The empirical CDF $\hat F(x)=\#\{x_j\le x\}/N$ needs no bins and converges to $F$ as $N\to\infty$.
+
+\textbf{Bin width: the trade-off.} Small $\Delta$ gives few counts per bin, so $\hat f$ is noisy (the relative scatter of a count is about $1/\sqrt{n_i}$). Large $\Delta$ averages over structure and biases $\hat f$ (a smoothing error of order $\Delta^2f''$). Balancing the two for smooth $f$ gives $\Delta\propto N^{-1/3}$; for a Gaussian, Scott's rule is $\Delta=3.49\,\sigma N^{-1/3}$. For heavy tails spanning decades (power laws, log-normal) use logarithmic bins $x_i=x_0r^i$ and divide by the local width $x_{i+1}-x_i$.
+
+\textbf{Numerical check.} For $N(0,1)$ samples, the mean integrated squared error of the histogram (20 repetitions) is, for $N=10^5$: $2.3\times10^{-4}$ at $\Delta=0.05$, $1.9\times10^{-4}$ at Scott's $\Delta=0.075$, $5.2\times10^{-4}$ at $0.2$ and $2.9\times10^{-3}$ at $0.5$; for $N=10^3$ the best of the tried widths is Scott's $\Delta=0.35$ ($3.8\times10^{-3}$) while $\Delta=0.05$ gives $1.9\times10^{-2}$ (noise) and $\Delta=1.5$ gives $2.7\times10^{-2}$ (blur). The best width shrinks as $N$ grows.
+
+\textbf{What to remember.} Discrete: divide counts by $N$. Continuous: divide by $N\Delta$. Choose $\Delta\sim N^{-1/3}$. \textbf{Common mistake:} comparing histograms made with different $\Delta$ without normalising by $\Delta$.
+\end{qa}
+
+\begin{qa}[notebook Q1323]{A histogram gives a piecewise-constant estimate of a probability density. If a cubic spline is drawn through the bin heights to obtain a smooth, continuous density, what are the effects and dangers (normalisation, negative values, overshoot, loss of sharp features, dependence on binning)?}\label{ch20:cp-q1323}
+\textbf{Idea.} A cubic spline is the smoothest curve passing through given points, but it knows nothing about probability. It does not respect the two constraints a density must satisfy, $f\ge0$ and $\int f=1$, and it overshoots near abrupt changes (like a stiff elastic strip forced through points).
+
+\textbf{Consequences.}
+\begin{enumerate}
+\item \emph{Normalisation is lost.} The histogram has $\sum_ih_i\Delta=1$ by construction; the area under the interpolating spline is generally different, because the spline passes through the heights (placed at bin centres) and not through the bin areas.
+\item \emph{Negative densities and overshoot.} Near a steep step or at the edge of the support the spline oscillates, going below zero and above the true top.
+\item \emph{Sharp features are smeared} (a discontinuity cannot be represented by a $C^2$ curve) while \emph{spurious wiggles} appear that are artefacts, not physics.
+\item \emph{Sensitivity to binning.} The spline inherits all the noise and the bin-width dependence of the histogram, so the smooth look gives a false impression of accuracy.
+\end{enumerate}
+\textbf{Worked example (computed).} Take the uniform density on $[0,1]$ binned with $\Delta=0.1$ (true heights $1$ inside, $0$ outside, with empty bins outside). Interpolating the bin-centre heights with a cubic spline gives a curve with minimum $-0.31$ and maximum $1.09$, an area of $0.976$ instead of $1$, and negative values over about 15\% of the plotted range. Clipping the negatives would raise the area to $1.016$, so one would then have to renormalise.
+
+\textbf{Better alternatives.} A shape-preserving (monotone) interpolant, a kernel density estimate (non-negative and normalised by construction), or a spline fitted to the cumulative histogram, which is monotone and can then be differentiated. \textbf{What to remember:} smoothness is not the same as correctness; always check $f\ge0$ and $\int f=1$ after interpolating.
+\end{qa}
+
+%%CH 22
+\begin{qa}[notebook Q1322]{What is the difference between the frequentist and the Bayesian interpretation of probability, and how does it change the way a parameter such as the success probability $\theta$ of a coin is treated and estimated from data $D$?}\label{ch22:cp-q1322}
+\textbf{Frequentist.} Probability is the long-run relative frequency of an event in infinitely many identical repetitions: $P(A)=\lim_{N\to\infty}n(A)/N$ with $n(A)$ the number of occurrences in $N$ trials. A parameter $\theta$ is a fixed unknown number; only the data are random. One reports an estimate and a confidence interval, whose probability statement refers to the procedure under repetition of the experiment (not to $\theta$ itself).
+
+\textbf{Bayesian.} Probability is a degree of belief, a measure of uncertainty, and applies even to one-off events. The parameter is treated as a random variable with a prior $P(\theta)$ expressing knowledge before the data. Bayes' theorem updates it with the likelihood $P(D\mid\theta)$:
+\[P(\theta\mid D)=\frac{P(D\mid\theta)\,P(\theta)}{P(D)},\qquad P(D)=\int P(D\mid\theta)P(\theta)\,\mathrm d\theta,\]
+with the posterior $P(\theta\mid D)$ as the answer. One then reports a posterior mean and a credible interval, a direct probability statement about $\theta$ given the data.
+
+\textbf{Worked example.} Toss a coin $10$ times and see $7$ heads. Frequentist: $\hat\theta=7/10=0.70$, with the approximate 95\% confidence interval $0.70\pm1.96\sqrt{0.7\cdot0.3/10}=0.70\pm0.28$. Bayesian with a uniform prior $\mathrm{Beta}(1,1)$: the posterior is $\mathrm{Beta}(1+7,1+3)=\mathrm{Beta}(8,4)$, with mean $8/12=0.667$ and 95\% credible interval $[0.39,0.89]$ (computed). The prior pulls the estimate slightly toward $1/2$; with more data the two answers converge.
+
+\textbf{Fluid analogy.} Frequentist: repeat the wind-tunnel run many times and look at the scatter of results. Bayesian: given the single run you have and what you knew before, how plausible is each value of the unknown quantity?
+
+\textbf{What to remember.} Frequentist asks ``how often would this outcome occur in repeated experiments?'', Bayesian asks ``given what I know, how plausible is this parameter value?''. The Bayesian answer depends on the prior; the frequentist answer depends on the imagined repetition scheme.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1325]{The Reynolds transport theorem for a control volume $V_c(t)$ whose boundary moves with velocity $\bm w$ reads $\frac{\mathrm D}{\mathrm Dt}\int_{V_m}\rho\beta\,\mathrm dV=\frac{\mathrm d}{\mathrm dt}\int_{V_c(t)}\rho\beta\,\mathrm dV+\oint_{\partial V_c}\rho\beta(\bm u-\bm w)\cdot\hat{\bm n}\,\mathrm dS$, where $V_m$ is the material volume that coincides with $V_c$ at the instant considered, $\rho$ the density, $\beta$ the property per unit mass and $\bm u$ the fluid velocity. What does each term mean, what is the role of $(\bm u-\bm w)\cdot\hat{\bm n}$, and what does the theorem reduce to for a stationary surface and for a surface moving with the fluid?}\label{ch24:cp-q1325}
+\textbf{Meaning of the terms.} $\rho\beta$ is the amount of the extensive property $B$ per unit volume ($\beta=1$ mass, $\beta=\bm u$ momentum, $\beta=e$ energy per unit mass). The left side is the rate of change of $B$ of a fixed collection of fluid particles. The first term on the right is the storage: how fast $B$ changes inside the (moving) region. The surface integral is the net outflow of $B$ through the boundary.
+
+\textbf{Role of $(\bm u-\bm w)\cdot\hat{\bm n}$.} $\hat{\bm n}$ is the outward unit normal. Fluid crosses the surface only if it moves relative to the surface, and the rate at which volume crosses an area $\mathrm dS$ is $(\bm u-\bm w)\cdot\hat{\bm n}\,\mathrm dS$: positive means outflow, negative inflow, zero means no fluid crosses (even if the fluid itself is moving fast, like a swimmer drifting with the current). It is the same idea as measuring wind speed from a moving ship: only the relative velocity counts.
+
+\textbf{Stationary surface, $\bm w=0$.} The theorem becomes $\frac{\mathrm d}{\mathrm dt}\int\rho\beta\,\mathrm dV$ over the fixed volume $+\oint\rho\beta\,\bm u\cdot\hat{\bm n}\,\mathrm dS$: the usual Eulerian control volume for pipes, nozzles and fixed laboratory regions.
+
+\textbf{Surface moving with the fluid, $\bm w=\bm u$.} Then $(\bm u-\bm w)\cdot\hat{\bm n}=0$ everywhere, the flux term vanishes, and the control volume is a material volume: the left side equals the first term on the right. No fluid crosses a boundary made of the same particles (a balloon drifting with the flow).
+
+\textbf{Example.} Water flows at $u=2$ m/s through a pipe of area $0.01$ m$^2$ into a control volume whose entrance is a surface moving with $w=2$ m/s: the relative flux is zero, whereas for a fixed entrance the inflow is $\rho uA=1000\times2\times0.01=20$ kg/s.
+
+\textbf{What to remember.} The surface term measures transport relative to the boundary. \textbf{Common mistake:} using the fluid velocity $\bm u$ instead of $\bm u-\bm w$ when the boundary moves.
+\end{qa}
+
+\begin{qa}[notebook Q1326]{A student writes the Reynolds transport theorem as $\frac{\mathrm dB_{\rm sys}}{\mathrm dt}=\frac{\partial}{\partial t}\iiint_{CV}\beta\rho\,\mathrm dV+\iint_{CS}\beta\rho\,\bm u\cdot\hat{\bm n}\,\mathrm dA$ and applies it to a moving, deforming control volume. What is wrong, and what is the correct form?}\label{ch24:cp-q1326}
+\textbf{The error.} The formula is valid only for a fixed control volume, i.e.\ a control surface with velocity $\bm w=0$. Two things go wrong when the volume moves or deforms.
+
+\textbf{(i) The flux must use the relative velocity.} Fluid crosses the surface at the rate $(\bm u-\bm w)\cdot\hat{\bm n}$ per unit area, not $\bm u\cdot\hat{\bm n}$; the student's flux counts fluid that is simply carried along with the boundary as if it were leaving.
+
+\textbf{(ii) The time derivative cannot be moved inside.} For a time-dependent region, $\frac{\mathrm d}{\mathrm dt}\int_{V_c(t)}\rho\beta\,\mathrm dV=\int_{V_c}\partial_t(\rho\beta)\,\mathrm dV+\oint\rho\beta\,\bm w\cdot\hat{\bm n}\,\mathrm dS$ (Leibniz rule: the boundary sweeps up extra material at rate $\bm w\cdot\hat{\bm n}$). Combining this with the material-volume form $\int\partial_t(\rho\beta)\,\mathrm dV+\oint\rho\beta\,\bm u\cdot\hat{\bm n}\,\mathrm dS$ gives the correct theorem
+\[\frac{\mathrm dB_{\rm sys}}{\mathrm dt}=\frac{\mathrm d}{\mathrm dt}\iiint_{CV(t)}\beta\rho\,\mathrm dV+\iint_{CS(t)}\beta\rho\,(\bm u-\bm w)\cdot\hat{\bm n}\,\mathrm dA,\]
+with an ordinary derivative outside the integral over the moving region.
+
+\textbf{Example.} Water ($\rho=1000$ kg/m$^3$) fills a cylinder of area $A=0.01$ m$^2$ and a piston pushes in at $w=0.5$ m/s, moving the water with it. Mass of the system is constant, so $0=\mathrm dm_{CV}/\mathrm dt+\text{flux}$. The mass in the cylinder decreases at $\rho Aw=5$ kg/s if water escapes through an outlet; with no outlet, $\bm u=\bm w$ at the piston face and the correct flux there is $0$, whereas the student's flux would wrongly give $\rho Aw=5$ kg/s through the piston.
+
+\textbf{What to remember.} The fixed-volume form is the special case $\bm w=0$. For any moving boundary replace $\bm u$ by $\bm u-\bm w$.
+\end{qa}
+
+\begin{qa}[notebook Q1327]{Use the Reynolds transport theorem to derive the integral form of conservation of mass for an arbitrary, possibly moving and deforming, control volume $V_c(t)$ whose boundary moves with velocity $\bm w$, in a fluid of density $\rho$ and velocity $\bm u$, and give its special cases for a stationary and for a material control volume.}\label{ch24:cp-q1327}
+\textbf{Setup.} Take the extensive property to be the mass, $B=m$, so $\beta=1$ and $\rho\beta=\rho$. A material system always contains the same particles, so $\mathrm dm_{\rm sys}/\mathrm dt=0$.
+
+\textbf{Apply the theorem.} The general form is $\frac{\mathrm dB_{\rm sys}}{\mathrm dt}=\frac{\mathrm d}{\mathrm dt}\int_{V_c(t)}\rho\beta\,\mathrm dV+\oint_{\partial V_c}\rho\beta(\bm u-\bm w)\cdot\hat{\bm n}\,\mathrm dS$. With $\beta=1$ and the left side zero,
+\[\frac{\mathrm d}{\mathrm dt}\int_{V_c(t)}\rho\,\mathrm dV+\oint_{\partial V_c(t)}\rho(\bm u-\bm w)\cdot\hat{\bm n}\,\mathrm dS=0.\]
+In words: the mass inside changes only by net inflow of mass through the surface, measured relative to the surface.
+
+\textbf{Special cases.} Fixed volume ($\bm w=0$): $\frac{\partial}{\partial t}\int_V\rho\,\mathrm dV+\oint_{\partial V}\rho\bm u\cdot\hat{\bm n}\,\mathrm dS=0$. Material volume ($\bm w=\bm u$): the flux vanishes and $\frac{\mathrm d}{\mathrm dt}\int_{V_m}\rho\,\mathrm dV=0$. For a fixed volume the divergence theorem turns the first into $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$ (the volume is arbitrary).
+
+\textbf{Worked example (moving surface).} A tank of cross-section $A=0.5$ m$^2$ is filled at $Q_{in}=2$ L/s and drained at $Q_{out}=1.2$ L/s. Let the control volume extend up to the free surface, which moves at $w=\mathrm dh/\mathrm dt$. At the free surface $(\bm u-\bm w)\cdot\hat{\bm n}=0$ (no water crosses it). So $\rho A\,\mathrm dh/\mathrm dt=\rho(Q_{in}-Q_{out})$ and $\mathrm dh/\mathrm dt=0.8\times10^{-3}/0.5=1.6$ mm/s. Using a fixed volume that is larger than the tank, one would obtain the same result but would have to track the air-water interface.
+
+\textbf{What to remember.} Moving or fixed, the statement is the same: storage $+$ relative net outflow $=0$. For incompressible flow in a deforming but fully enclosed region the volume change equals the net volume flux.
+\end{qa}
+
+\begin{qa}[notebook Q1328]{Starting from the Reynolds transport theorem, derive the linear momentum equation for a fixed control volume with one inlet and one outlet in steady flow, and identify every force term (pressure, viscous, body and the support (reaction) force). Apply it to a $90^\circ$ pipe bend.}\label{ch24:cp-q1328}
+\textbf{Starting point.} For a material system, Newton's second law gives $\sum\bm F=\mathrm d\bm P_{\rm sys}/\mathrm dt$. Apply the theorem with $B=\bm P$, $\beta=\bm u$ to a fixed control volume:
+\[\sum\bm F=\frac{\partial}{\partial t}\int_{CV}\rho\bm u\,\mathrm dV+\oint_{CS}\rho\bm u(\bm u\cdot\hat{\bm n})\,\mathrm dA.\]
+\textbf{Steady, one inlet and one outlet.} The first term vanishes. With roughly uniform velocity at each port, the surface integral is $\dot m_{out}\bm u_{out}-\dot m_{in}\bm u_{in}$, and steady mass conservation gives $\dot m_{in}=\dot m_{out}=\dot m$, so
+\[\sum\bm F=\dot m(\bm u_{out}-\bm u_{in}).\]
+\textbf{The forces on the fluid in the control volume.} (a) Pressure on the surface, $\bm F_p=-\oint p\,\hat{\bm n}\,\mathrm dA$; for uniform pressures at the ports this is $p_{in}A_{in}\hat{\bm e}_{in}-p_{out}A_{out}\hat{\bm e}_{out}$ (pressure pushes inward at both ports; $\hat{\bm e}$ is the flow direction) plus the pressure on the walls; (b) viscous stress on the surface, $\bm F_\tau=\oint\bm\tau\cdot\hat{\bm n}\,\mathrm dA$, usually negligible at ports (normal to the flow) and part of the wall force; (c) body force $\bm F_b=\int_{CV}\rho\bm g\,\mathrm dV$; (d) the reaction $\bm F_R$ of walls, supports, vanes on the fluid. So
+\[\bm F_p+\bm F_\tau+\bm F_b+\bm F_R=\dot m(\bm u_{out}-\bm u_{in}).\]
+Forces are needed whenever the flow changes the speed or direction of its momentum flux.
+
+\textbf{Worked example.} Water ($\rho=1000$ kg/m$^3$) flows through a $90^\circ$ bend of constant area $A=0.01$ m$^2$ at $u=5$ m/s: $\dot m=1000\times0.01\times5=50$ kg/s; the inlet velocity is $(5,0)$, the outlet velocity is $(0,5)$, so $\dot m(\bm u_{out}-\bm u_{in})=(-250,\,250)$ N. Take the gauge pressure $100$ kPa at both ports (so $pA=1000$ N) and neglect weight and viscous effects. The port pressure forces on the fluid are $(+1000,0)$ at the inlet and $(0,-1000)$ at the outlet. Hence $F_{R,x}=-250-1000=-1250$ N and $F_{R,y}=250+1000=1250$ N. The fluid pushes on the bend with the opposite force $(1250,-1250)$ N, magnitude $1768$ N: only $250\sqrt2=354$ N comes from the change of direction, the rest from pressure, which is why bends need anchoring.
+
+\textbf{What to remember.} $\sum\bm F=\dot m\,\Delta\bm u$; use gauge pressure consistently (the atmosphere cancels), and mind the sign: $\bm F_R$ acts on the fluid, the force on the pipe is its negative.
+\end{qa}
+
+\begin{qa}[notebook Q1330]{A rocket of instantaneous mass $m(t)$ moves with velocity $V(t)$ along a line and expels propellant at speed $V_e$ relative to the rocket, at mass flow rate $\dot m_e=-\mathrm dm/\mathrm dt$. Choose a control volume and a reference frame, use the Reynolds transport theorem to derive the rocket equation $m\,\mathrm dV/\mathrm dt=F_{ext}+\dot m_eV_e$, and integrate it to get the Tsiolkovsky equation.}\label{ch24:cp-q1330}
+\textbf{Choice.} Use an inertial frame (fixed to the ground or to a non-accelerating observer). Take the control volume to be the rocket body, moving and deforming with the rocket; its boundary cuts the nozzle exit plane $A_e$ and moves with the rocket velocity $\bm w=V\hat{\bm e}$ ($\hat{\bm e}$ is the direction of flight). The control volume is non-inertial in itself, but the equation is written for the inertial frame, which is why the boundary velocity $\bm w$ appears.
+
+\textbf{Momentum equation.} The theorem for a moving control volume gives $\sum\bm F=\frac{\mathrm d}{\mathrm dt}\int_{CV}\rho\bm u\,\mathrm dV+\oint\rho\bm u(\bm u-\bm w)\cdot\hat{\bm n}\,\mathrm dS$. Inside the body the momentum is $mV$, whose derivative is $m\dot V+V\dot m$. At the exit plane the relative velocity of the gas is $-V_e\hat{\bm e}$, so the outflow is $\dot m_e=-\dot m>0$ and the absolute exhaust velocity is $V-V_e$, carrying momentum flux $\dot m_e(V-V_e)$. Hence
+\[F_{ext}=m\dot V+V\dot m+\dot m_e(V-V_e)=m\dot V-\dot m_eV_e,\]
+since $V\dot m=-V\dot m_e$ cancels $\dot m_eV$. Therefore
+\[m\frac{\mathrm dV}{\mathrm dt}=F_{ext}+\dot m_eV_e.\]
+The thrust is $T=\dot m_eV_e$ (for an ideally expanded jet); if the exit pressure $p_e$ differs from ambient pressure, $T=\dot m_eV_e+(p_e-p_\infty)A_e$.
+
+\textbf{Tsiolkovsky equation.} With $F_{ext}=0$ and constant $V_e$: $m\,\mathrm dV=-V_e\,\mathrm dm$, so $V-V_0=V_e\ln(m_0/m)$.
+
+\textbf{Check.} For $V_e=3000$ m/s and $m_0/m=5$: $\Delta V=3000\ln5=4828$ m/s. Numerical integration of $m\dot V=\dot m_eV_e$ with $\dot m_e=10$ kg/s from $m_0=5000$ kg to $1000$ kg gives $4828.3$ m/s, the same. With gravity ($F_{ext}=-mg$) the result is reduced by $g\,t_b$ for a vertical burn of duration $t_b$.
+
+\textbf{What to remember.} Thrust comes from momentum carried away relative to the rocket; the flux must use $(\bm u-\bm w)$. The speed gain depends logarithmically on the mass ratio, so a high exhaust speed matters more than a huge propellant mass.
+\end{qa}

@@ -1,0 +1,101 @@
+%%CH 03
+\begin{qa}[notebook Q627]{Explain the role of the relative entropy (Kullback--Leibler divergence) $D(p\|q)=\sum_xp(x)\log\frac{p(x)}{q(x)}$ in the maximum-entropy principle and in large-deviation theory. How does Sanov's theorem use it? Here $p,q$ are probability mass functions on a finite alphabet.}\label{ch03:cp-q627}
+\textbf{Maximum entropy.} Among all pmfs $p$ satisfying moment constraints $\E_p f_k(X)=c_k$, the maximum-entropy principle picks the one maximising $H(p)=-\sum_xp(x)\log p(x)$. Since $H(p)=\log|\mathcal A|-D(p\|u)$ with $u$ uniform, this is the same as minimising $D(p\|u)$. More generally, minimising $D(p\|q)$ over the constraint set selects the distribution closest to a prior $q$. A Lagrange-multiplier calculation gives the exponential-family form
+\begin{equation}p^*(x)=\frac{q(x)\exp[-\sum_k\lambda_kf_k(x)]}{Z(\lambda)},\end{equation}
+with $\lambda_k$ fixed by the constraints and $Z$ the normaliser; $q=u$ gives ordinary maximum entropy.
+
+\textbf{Large deviations.} Let $X_1,\dots,X_n$ be i.i.d. with pmf $q$ and let $\hat p_n$ be their empirical distribution (histogram). The probability of seeing a given empirical distribution of type $p$ is about $\ee^{-nD(p\|q)}$ (the number of sequences of that type is $\approx\ee^{nH(p)}$, each with probability $\ee^{-n[H(p)+D(p\|q)]}$). Summing over a set $\Gamma$ of distributions, dominated by its element closest to $q$, gives Sanov's theorem
+\begin{equation}\Pr(\hat p_n\in\Gamma)\doteq\exp\Bigl(-n\inf_{p\in\Gamma}D(p\|q)\Bigr).\end{equation}
+So $D$ is the rate function of empirical measures: histograms far from $q$ are exponentially rare, with the exponent set by the relative entropy to the nearest admissible histogram.
+
+\textbf{Link.} If $\Gamma=\{p:\E_pf=c\}$ is a moment-constraint set, the minimiser of $D(p\|q)$ over $\Gamma$ is exactly the maximum-entropy (information-projection) distribution above. Hence, conditioned on a rare event such as a prescribed sample mean, the empirical distribution of the sample collapses onto that exponential-family member.
+
+\textbf{What to remember.} Maximum entropy chooses the least biased law under constraints; Sanov says how unlikely it is for a sample to look like it.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook Q643]{Explain how mutual information $\I XY=H(Y)-H(Y|X)$ is used in machine learning for feature selection and dimensionality reduction, and why it is preferred over the correlation coefficient. Then say what role it plays in Shannon's channel-capacity theorem, in rate-distortion theory and in Slepian--Wolf distributed source coding.}\label{ch20:cp-q643}
+\textbf{Feature selection.} A feature $X_j$ is relevant to a target $Y$ when $\I{X_j}{Y}$ is large, i.e.\ when knowing $X_j$ removes much uncertainty about $Y$. Redundancy is handled with the conditional version $\I{X_j}{Y|S}$, the information $X_j$ adds beyond an already chosen set $S$; greedy schemes add the feature maximising it. The correlation $\rho=\mathrm{Cov}(X,Y)/(\sigma_X\sigma_Y)$ only sees linear dependence: for $Y=X^2$ with symmetric $X$ it vanishes although $Y$ is a function of $X$, while $\I XY=H(Y)>0$. Mutual information detects any dependence, at the price of being harder to estimate from samples.
+
+\textbf{Dimensionality reduction.} One looks for a compressed representation $Z$ of $X$ that keeps information on $Y$: large $\I ZY$, small $\I ZX$ (the information bottleneck).
+
+\textbf{Channel capacity.} For a channel $p(y|x)$, the maximum reliable rate is $C=\max_{p(x)}\I XY$.
+
+\textbf{Rate-distortion.} The minimum rate to describe $X$ with mean distortion at most $D$ is $R(D)=\min_{p(\hat x|x):\,\E d(X,\hat X)\le D}\I X{\hat X}$.
+
+\textbf{Slepian--Wolf.} Two correlated sources encoded separately but decoded jointly need $R_X\ge H(X|Y)$, $R_Y\ge H(Y|X)$, $R_X+R_Y\ge H(X,Y)$. The total saving relative to independent coding, $H(X)+H(Y)-H(X,Y)$, is exactly $\I XY$.
+
+\textbf{What to remember.} Mutual information is the common currency: relevance in learning, rate in coding.
+\end{qa}
+
+\begin{qa}[notebook Q646]{Define the conditional mutual information $\I{X}{Y|Z}$ of discrete random variables, prove that it is non-negative with equality if and only if $X$ and $Y$ are conditionally independent given $Z$, and explain its use for detecting conditional independence in causal inference and Bayesian networks.}\label{ch20:cp-q646}
+\textbf{Definition.} With joint pmf $p(x,y,z)$,
+\begin{equation}\I{X}{Y|Z}=\sum_zp(z)\sum_{x,y}p(x,y|z)\log\frac{p(x,y|z)}{p(x|z)p(y|z)}=H(X|Z)-H(X|Y,Z).\end{equation}
+The equality of the two forms follows by writing the logarithm as $\log p(x|y,z)-\log p(x|z)$ and averaging.
+
+\textbf{Non-negativity.} For each fixed $z$ the inner sum is the relative entropy $D\bigl(p_{XY|Z=z}\,\|\,p_{X|Z=z}p_{Y|Z=z}\bigr)\ge0$ by Gibbs' inequality. Therefore
+\begin{equation}\I{X}{Y|Z}=\sum_zp(z)\,D\bigl(p_{XY|Z=z}\|p_{X|Z=z}p_{Y|Z=z}\bigr)\ge0.\end{equation}
+A sum of non-negative terms with weights $p(z)>0$ vanishes only if every term does, i.e.\ $p(x,y|z)=p(x|z)p(y|z)$ for all $z$ of positive probability: $X\perp Y\mid Z$.
+
+\textbf{Use.} Graphical models and causal graphs encode statements $X\perp Y\mid Z$ (d-separation). Structure-learning and causal-discovery algorithms (for example the PC algorithm) test whether an estimated $\I{X}{Y|Z}$ is zero within sampling noise to remove edges, and the same test identifies Markov blankets. Conditioning can create dependence: for independent fair bits $X,Y$ and $Z=X\oplus Y$ one has $\I XY=0$ but $\I{X}{Y|Z}=1$ bit, so conditional mutual information can be larger than the unconditional one.
+
+\textbf{What to remember.} Non-negativity needs no extra argument: it is an average of KL divergences.
+\end{qa}
+
+\begin{qa}[notebook Q647]{Compare mutual information with other measures of statistical dependence between two random variables $X,Y$: the correlation coefficient, distance correlation, and the Hilbert--Schmidt independence criterion (HSIC). What does each detect, and what are their practical strengths and weaknesses?}\label{ch20:cp-q647}
+\textbf{Correlation.} $\rho=\mathrm{Cov}(X,Y)/(\sigma_X\sigma_Y)$ measures linear alignment. It is simple and interpretable, but $\rho=0$ does not imply independence.
+
+\textbf{Mutual information.} $\I XY=D(p_{XY}\|p_Xp_Y)$ satisfies $\I XY=0\iff X,Y$ independent, so it detects any dependence and has units (bits) tied to coding rates. It is invariant under invertible re-parametrisation of either variable, but is hard to estimate from finite samples, especially in high dimension.
+
+\textbf{Distance correlation.} Built from pairwise distances $|X_i-X_j|$, $|Y_i-Y_j|$ (double-centred), $\mathrm{dCor}(X,Y)=0\iff X,Y$ independent for variables with finite first moments, and it is defined for vectors of different dimensions. It is easy to compute (an $n\times n$ matrix problem) and works as a non-parametric independence test.
+
+\textbf{HSIC.} It embeds the joint law and the product of marginals in a reproducing-kernel Hilbert space and takes the squared distance of the embeddings; with characteristic kernels (for example Gaussian) $\mathrm{HSIC}=0\iff X\perp Y$. It needs a kernel and bandwidth choice but gives a well-behaved permutation test.
+
+\textbf{Check.} For $X\sim N(0,1)$ and $Y=X^2$, a sample of $n=2000$ gave $\rho=0.01$ but $\mathrm{dCor}=0.54$, against $0.04$ for an independent sample (a small positive bias of the finite-sample estimate).
+
+\textbf{What to remember.} Correlation measures second-order alignment; the other three detect all dependence, differing in interpretability (mutual information) versus ease of estimation (dCor, HSIC).
+\end{qa}
+
+\begin{qa}[notebook Q649]{For random variables $X_1,\dots,X_n$ define the multi-information (total correlation) $\mathrm{TC}(X_1,\dots,X_n)=\sum_iH(X_i)-H(X_1,\dots,X_n)$. Show that it equals a relative entropy, is non-negative and vanishes exactly for independent variables, decomposes as $\sum_{i=2}^n\I{X_i}{X_1,\dots,X_{i-1}}$, and reduces to $\I XY$ for $n=2$.}\label{ch20:cp-q649}
+\textbf{Relative entropy form.} Write $p_i$ for the marginals. Then
+\begin{equation}D\Bigl(p(x_1,\dots,x_n)\Big\|\prod_ip_i(x_i)\Bigr)=\sum p\log p-\sum_i\sum p\log p_i=-H(X_1,\dots,X_n)+\sum_iH(X_i)=\mathrm{TC},\end{equation}
+since averaging $\log p_i(x_i)$ over the joint gives $-H(X_i)$.
+
+\textbf{Positivity.} A relative entropy is non-negative (Gibbs), and zero iff the two laws coincide, i.e.\ $p(x_1,\dots,x_n)=\prod_ip_i(x_i)$: the variables are mutually independent.
+
+\textbf{Decomposition.} The chain rule gives $H(X_1,\dots,X_n)=\sum_iH(X_i|X_1,\dots,X_{i-1})$. Hence
+\begin{equation}\mathrm{TC}=\sum_{i=1}^n\bigl[H(X_i)-H(X_i|X_1,\dots,X_{i-1})\bigr]=\sum_{i=2}^n\I{X_i}{X_1,\dots,X_{i-1}},\end{equation}
+the $i=1$ term being zero. For $n=2$ this is $\I{X_2}{X_1}$.
+
+\textbf{Example.} For independent fair bits $X,Y$ and $Z=X\oplus Y$: $\sum H=3$ bits, $H(X,Y,Z)=2$ bits, so $\mathrm{TC}=1$ bit although every pair is independent.
+
+\textbf{What to remember.} $\mathrm{TC}$ measures the total dependence relative to full independence but does not separate redundancy from synergy; the XOR example shows pairwise tests can miss it.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook Q645]{Let $X\in\R^{d_X}$ and $Y\in\R^{d_Y}$ be jointly Gaussian with covariance blocks $\Sigma_X,\Sigma_Y,\Sigma_{XY}$ and total covariance $\Sigma$. Derive the exact mutual information $\I XY$, and show that it is unchanged when $X$ and $Y$ are replaced by $AX+a$ and $BY+b$ with invertible matrices $A,B$.}\label{ch06:cp-q645}
+\textbf{Entropy of a Gaussian vector.} For $Z\sim N(\mu,\Sigma_Z)$ in $\R^d$, $h(Z)=\frac12\log\bigl[(2\pi\ee)^d\det\Sigma_Z\bigr]$.
+
+\textbf{Mutual information.} Using $\I XY=h(X)+h(Y)-h(X,Y)$, with $d=d_X+d_Y$, the factors $(2\pi\ee)^{d_X}(2\pi\ee)^{d_Y}/(2\pi\ee)^d$ cancel and
+\begin{equation}\I XY=\frac12\log\frac{\det\Sigma_X\,\det\Sigma_Y}{\det\Sigma}.\end{equation}
+By the block-determinant identity $\det\Sigma=\det\Sigma_Y\det\Sigma_{X|Y}$ with the Schur complement $\Sigma_{X|Y}=\Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}$ (the covariance of $X$ given $Y$), this equals $\frac12\log\frac{\det\Sigma_X}{\det\Sigma_{X|Y}}=h(X)-h(X|Y)$.
+
+\textbf{Invariance.} For $\tilde X=AX+a$, $\tilde Y=BY+b$: $\det\Sigma_{\tilde X}=|\det A|^2\det\Sigma_X$, $\det\Sigma_{\tilde Y}=|\det B|^2\det\Sigma_Y$, and the joint covariance is $\mathrm{diag}(A,B)\,\Sigma\,\mathrm{diag}(A,B)^{\!\top}$, with determinant $|\det A|^2|\det B|^2\det\Sigma$. The Jacobian factors cancel in the ratio, so $\I{\tilde X}{\tilde Y}=\I XY$. Shifts do nothing, and the individual entropies change by $\log|\det A|$ but their combination does not.
+
+\textbf{Scalar case.} With correlation $\rho$: $\det\Sigma_X\det\Sigma_Y/\det\Sigma=1/(1-\rho^2)$, so $\I XY=-\frac12\log(1-\rho^2)$.
+
+\textbf{Check (numerical).} For a $3\times3$ covariance with $X\in\R^2$, $Y\in\R$, $\Sigma=\begin{pmatrix}2&.5&.3\\.5&1&.4\\.3&.4&1.5\end{pmatrix}$, both formulas give $0.0585$ nats, and after applying $A=\begin{pmatrix}3&1\\0&2\end{pmatrix}$, $B=5$ the value is unchanged.
+\end{qa}
+
+%%CH 33
+\begin{qa}[notebook Q635]{How is the Kullback--Leibler divergence used in reinforcement learning, in trust-region policy optimisation (TRPO) and in maximum-entropy reinforcement learning? Write the objectives, with $\pi_\theta(a|s)$ the policy, $A$ the advantage function and $r$ the reward.}\label{ch33:cp-q635}
+\textbf{Trust region.} A policy-gradient step that is too large can destroy performance, so the update is constrained in distribution space rather than in parameter space. TRPO maximises the surrogate gain over the previous policy $\pi_{\rm old}=\pi_{\theta_{\rm old}}$,
+\begin{equation}\max_\theta\ \E_{s,a\sim\pi_{\rm old}}\Bigl[\frac{\pi_\theta(a|s)}{\pi_{\rm old}(a|s)}A^{\pi_{\rm old}}(s,a)\Bigr]\quad\text{subject to}\quad\E_s\,D\bigl(\pi_{\rm old}(\cdot|s)\|\pi_\theta(\cdot|s)\bigr)\le\delta.\end{equation}
+The importance ratio re-weights samples from the old policy to evaluate the new one; the KL bound keeps the two policies close so that this approximation is valid, and gives (under suitable assumptions) a monotonic improvement guarantee. Proximal variants replace the constraint with a penalty $-\beta\,\E_sD(\pi_{\rm old}\|\pi_\theta)$ or clip the ratio.
+
+\textbf{Maximum-entropy RL.} The objective adds the policy entropy to the reward,
+\begin{equation}J(\pi)=\E_\pi\sum_t\bigl[r(s_t,a_t)+\alpha H(\pi(\cdot|s_t))\bigr].\end{equation}
+With a reference policy $\pi_0$ one uses the KL-regularised reward $r(s,a)-\alpha\log\frac{\pi(a|s)}{\pi_0(a|s)}$, whose expectation over $a\sim\pi$ is $\E_\pi r-\alpha D(\pi\|\pi_0)$; a uniform $\pi_0$ recovers the entropy bonus up to a constant. The optimal policy is then a Boltzmann (softmax) policy $\pi(a|s)\propto\pi_0(a|s)\exp(Q_{\rm soft}(s,a)/\alpha)$ and the Bellman equation involves a log-sum-exp ("soft") maximum. The effect is to promote exploration and to avoid premature collapse onto one action.
+
+\textbf{What to remember.} In both cases the KL divergence limits how far the action distribution moves: per update in TRPO, or from a prior policy in the regularised objective.
+\end{qa}

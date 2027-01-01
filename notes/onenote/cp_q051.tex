@@ -1,0 +1,102 @@
+%%CH 01
+\begin{qa}[notebook Q1012]{A source emits symbols $X_1,X_2,\dots$ on a finite alphabet. Define lossless and lossy compression, and explain information-theoretically why the best lossless rate is the entropy (entropy rate) $H$ of the source while the best lossy rate at average distortion $D$ is the rate--distortion function $R(D)=\min_{p(\hat x|x):\,\E d(X,\hat X)\le D}\I{X}{\hat X}$, where $d(x,\hat x)\ge0$ is a distortion measure. Illustrate with a uniform binary source and Hamming distortion.}\label{ch01:cp-q1012}
+\textbf{Definitions.} A \emph{lossless} scheme maps a block $X^n$ to a binary description from which the decoder recovers $\hat X^n=X^n$ exactly (with probability one for variable-length codes, with error probability $\to0$ for fixed-length block codes). A \emph{lossy} scheme only requires the average per-symbol distortion $d(X^n,\hat X^n)=\frac1n\sum_id(X_i,\hat X_i)$ to be at most $D$, so different source blocks may share a reconstruction.
+
+\textbf{Why entropy bounds lossless coding.} By the asymptotic equipartition property, a block of an i.i.d.\ source lies with probability close to one in a typical set of about $2^{nH}$ sequences of nearly equal probability. Exact recovery requires a distinct description for each of them, hence $\log_2 2^{nH}=nH$ bits; fewer bits leave too few codewords and the error probability tends to one. Conversely $nH+o(n)$ bits suffice (index the typical set). For a stationary source $H$ is replaced by the entropy rate $\bar H=\lim\frac1nH(X^n)$.
+
+\textbf{Why $R(D)$ bounds lossy coding.} Now one reconstruction codeword covers every source block within distortion $D$ of it (a ``distortion ball''). A random codebook needs about $2^{nR}$ codewords so that every typical source block has a codeword in its ball; the probability that a given independent codeword falls in the ball of a given block is about $2^{-n\I{X}{\hat X}}$ for the best test channel $p(\hat x|x)$, so one needs $2^{n\I{X}{\hat X}}$ codewords, minimised subject to $\E d\le D$. This gives $R(D)$. The converse follows from the data-processing inequality: the index $J$ of $nR$ bits satisfies $nR\ge H(J)\ge\I{X^n}{\hat X^n}\ge n R(D)$ by convexity of $R(D)$. Since $\hat X=X$ is allowed, $R(D)\le H$, and with $d(x,\hat x)=0$ only for $\hat x=x$ one gets $R(0)=H(X)$: lossless coding is the zero-distortion end of the lossy curve. Also $R(D)$ is non-increasing in $D$.
+
+\textbf{Example.} $X$ uniform on $\{0,1\}$, Hamming distortion (probability of a wrong bit). Then $H=1$ bit, and $R(D)=1-h_b(D)$ with $h_b$ the binary entropy. For $D=0.11$, $h_b(0.11)=0.4999$, so $R=0.50$ bit per symbol: allowing $11\%$ of the bits to be wrong halves the rate.
+
+\textbf{What to remember.} Lossless: count the typical sequences ($2^{nH}$). Lossy: count the distortion-balls needed to cover them ($2^{nR(D)}$).
+\end{qa}
+
+%%CH 02
+\begin{qa}[notebook Q1008]{The method of types counts sequences by their empirical single-symbol frequencies, which suits i.i.d.\ sources. How is it extended (a) to a Markov source of order $k$ on a finite alphabet $\mathcal X$, giving a universal lossless code whose redundancy you should identify, and (b) to universal lossy compression with distortion measure $d$, where the relevant empirical object is the joint type of the source sequence and a reproduction sequence?}\label{ch02:cp-q1008}
+\textbf{(a) Markov types.} For $x^n$ and a context $s\in\mathcal X^k$ (the previous $k$ symbols) let $N(sa|x^n)$ count how often $a$ follows $s$ and $N(s|x^n)=\sum_aN(sa|x^n)$. The \emph{Markov type} is the empirical conditional law $\hat P(a|s)=N(sa|x^n)/N(s|x^n)$, and the type class is the set of sequences (with the same initial context) having the same $\hat P$. Within one context the successor symbols are an arbitrary rearrangement, so up to a polynomial factor
+\[|T(\hat P)|\doteq\prod_s\binom{N(s)}{N(sa),\,a\in\mathcal X}\doteq2^{n\hat H(X_t|X_{t-k}^{t-1})},\quad \hat H=-\sum_s\hat P(s)\sum_a\hat P(a|s)\log\hat P(a|s),\]
+the \emph{empirical conditional entropy}. Check for a binary first-order chain with $n=2000$ simulated from transition probabilities $0.1$ and $0.3$: $\log_2$ of the product of binomials is $1063.97$ bits against $n\hat H=1073.40$, a gap of $9.4$ bits, equal to the expected $\frac12\log_2(2\pi N p(1-p))$ terms summed over the two contexts.
+\emph{Code:} send the transition counts (type), then the index within the class. There are $d=|\mathcal X|^k(|\mathcal X|-1)$ free parameters and each count costs about $\frac12\log n$ bits, so the code length is $n\hat H+\frac d2\log n+O(1)$ and the per-symbol redundancy is $\frac d{2n}\log n\to0$ (parametric order, minimax). For one binary context ($k=0$) $d=1$; for the binary first-order chain $d=2$. Ordinary types see only composition; Markov types also see predictability from the past.
+
+\textbf{(b) Lossy.} For $x^n$ and a reproduction $\hat x^n$ the joint type is $P_{x^n,\hat x^n}(a,\hat a)=\frac1n\#\{i:x_i=a,\hat x_i=\hat a\}$ and the empirical distortion is $\sum P(a,\hat a)d(a,\hat a)$. Given the source type $P=P_{x^n}$, the finite-block rate--distortion function is $R(P,D)=\min_{P_{\hat X|X}:\sum P\,P_{\hat X|X}d\le D}\I{X}{\hat X}$. A codebook adapted to type $P$ needs about $2^{nR(P,D)}$ reproduction sequences (the joint-type counting argument), plus $O(\log n)$ bits to tell the decoder which type $P$ is used (polynomially many types). The length is $nR(P_{x^n},D)+O(\log n)$. If the source is i.i.d.\ with law $Q$ then $P_{X^n}\to Q$ a.s.\ and $R(\cdot,D)$ is continuous, so $\frac1nL\to R(Q,D)$ without knowing $Q$. Example: $P=(0.7,0.3)$ binary, Hamming, $D=0.1$: $R=h_b(0.3)-h_b(0.1)=0.881-0.469=0.412$ bit.
+
+\textbf{Common structure.} empirical law $\to$ class size $\to$ code length: conditional entropy for Markov types, mutual information under a distortion constraint for joint types.
+\end{qa}
+
+%%CH 03
+\begin{qa}[notebook Q1010]{A source emits i.i.d.\ symbols on a finite alphabet with unknown law, and we want to test the null hypothesis $H_0$: the law is a given $Q$ without specifying an alternative. Explain how the method of types and Sanov's large-deviation theorem lead to a universal test that rejects $H_0$ when the relative entropy $D(\hat P_{X^n}\|Q)$ of the empirical distribution $\hat P_{X^n}$ (the type of the sample) exceeds a threshold $\eta$. Find its false-alarm and miss exponents, and illustrate with a fair coin tested against $\Pr(1)=0.7$.}\label{ch03:cp-q1010}
+\textbf{Type probabilities.} For a type $P$ of length-$n$ sequences, every sequence of the class $T(P)$ has probability $Q^n(x^n)=2^{-n[H(P)+D(P\|Q)]}$ and $|T(P)|\doteq2^{nH(P)}$, so $Q^n(T(P))\doteq2^{-nD(P\|Q)}$. There are at most $(n+1)^{|\mathcal X|}$ types, so for any set $\Gamma$ of distributions (Sanov)
+\[Q^n(\hat P_{X^n}\in\Gamma)\le(n+1)^{|\mathcal X|}2^{-n\min_{P\in\Gamma}D(P\|Q)}.\]
+Hence relative entropy is the large-deviation rate function of the empirical distribution.
+
+\textbf{Link to Neyman--Pearson.} For a simple alternative $R$ the log-likelihood ratio is $\frac1n\log\frac{R^n}{Q^n}(x^n)=\sum_aP_{x^n}(a)\log\frac{R(a)}{Q(a)}$, a function of the type only: the type is a sufficient statistic. If $R$ is unknown, use the type itself.
+
+\textbf{Universal (Hoeffding) test.} Reject $H_0$ if $D(\hat P_{X^n}\|Q)>\eta$.
+\emph{False alarm:} $\Gamma=\{P:D(P\|Q)>\eta\}$ gives $\Pr_Q(\text{reject})\le(n+1)^{|\mathcal X|}2^{-n\eta}$, an exponent $\eta$ for every $Q$-sample.
+\emph{Miss:} if the true law is $R$ with $D(R\|Q)>\eta$, then $\hat P\to R$ and the test rejects eventually; the miss probability is $\Pr_R(D(\hat P\|Q)\le\eta)\doteq2^{-nE}$ with $E=\min_{P:D(P\|Q)\le\eta}D(P\|R)>0$. If instead $D(R\|Q)<\eta$ the test does not detect $R$ (rejection needs $\eta<D(R\|Q)$). Sweeping $\eta$ traces Hoeffding's trade-off curve between the two exponents, which is optimal against every alternative simultaneously (for the alternatives with $D(R\|Q)>\eta$).
+
+\textbf{Example.} $Q$ fair coin, $R=(0.3,0.7)$, $D(R\|Q)=0.1187$ bit, $\eta=0.05$. Exact binomial computation: false-alarm exponent $-\frac1n\log_2\Pr$ equals $0.0629,\,0.0531,\,0.0509$ for $n=200,1000,5000$ (approaching $\eta=0.05$ from above because of the polynomial prefactors; at $n=200$ the probability is $1.6\times10^{-4}$ against the bound $2^{-10}=9.8\times10^{-4}$ without the prefactor). Miss exponent: $0.0282,\,0.0196,\,0.0167$, tending to $E=0.0158$ bit.
+
+\textbf{Meaning.} Relative entropy is simultaneously the coding penalty for the wrong model, the large-deviation rate function of types, and the test error exponent.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook Q1014]{Compare Huffman coding, arithmetic coding and Lempel--Ziv coding as lossless compressors: what each assumes about the source, how close each gets to the entropy, and what each costs. Use a memoryless binary source with $\Pr(1)=0.2$ (entropy $0.722$ bit per symbol) as a numerical example.}\label{ch21:cp-q1014}
+\textbf{Huffman.} Needs the symbol probabilities; builds an optimal prefix code with an integer length per symbol, so $H\le L<H+1$ bits per symbol. It is fast and simple, but wasteful for skewed sources: for the binary source every symbol costs $1$ bit ($38\%$ above entropy). Coding pairs of symbols (probabilities $0.64,0.16,0.16,0.04$, lengths $1,2,3,3$) gives $0.78$ bit per symbol, blocks of $n$ give $H+\frac1n$ at the price of $2^n$ codewords.
+
+\textbf{Arithmetic coding.} Also needs a model (it can be adaptive and may use context), but codes the whole message as one subinterval of $[0,1)$ of width $\prod p(x_i)$, so the total length is $\lceil-\log_2\prod p(x_i)\rceil+1<-\log_2\prod p(x_i)+2$ bits: the overhead is at most $2$ bits for the entire message, not per symbol. For $n=1000$ symbols that is at most about $724$ bits ($0.724$ bit per symbol). The cost is finite-precision bookkeeping, slower encoding, and sensitivity to model quality.
+
+\textbf{Lempel--Ziv.} Needs no model: LZ78 parses the data into phrases (longest earlier phrase plus one new symbol) and sends (index, symbol); LZ77 uses back-pointers into a sliding window. It is universal, approaching the entropy rate of any stationary ergodic source, but slowly: with $c$ phrases the length is about $c(\log_2c+1)$. Simulated LZ78 on this source gives $0.995$, $0.924$, $0.880$ bit per symbol for $n=10^4,10^5,10^6$, still above $0.722$ (the convergence is logarithmic in $n$).
+
+\textbf{Summary.} Huffman: optimal symbol-by-symbol, known model, integer-length loss. Arithmetic: near-entropy for a good model, cheap adaptivity. LZ: no model, good on text-like repeats, slow convergence. Practice combines them: DEFLATE (zip, PNG) is LZ77 followed by Huffman coding of the output symbols.
+\end{qa}
+
+\begin{qa}[notebook Q1015]{Compare three families of lossy compression: transform coding (orthogonal transform, quantise the coefficients), predictive coding (quantise the prediction error) and vector quantisation (map a block of samples to the nearest codeword of a codebook). What source structure does each exploit and what are the gains? Give numbers for a stationary Gaussian AR(1) source with correlation coefficient $\rho=0.95$ between neighbouring samples.}\label{ch21:cp-q1015}
+\textbf{Common aim.} At a given rate, reduce the mean-square distortion; at high rate a scalar quantiser with entropy coding gives $D\propto\sigma^22^{-2R}$ where $\sigma^2$ is the variance of the quantised variable (each extra bit gains $6.02$ dB). So the lever is to quantise variables of \emph{smaller variance}, or to quantise jointly.
+
+\textbf{Transform coding.} An orthogonal transform (DCT, wavelet, or the optimal Karhunen--Lo\`eve transform, the same as POD in fluid mechanics) concentrates energy in a few coefficients; the coding gain is the ratio of the arithmetic to the geometric mean of the coefficient variances. For AR(1) with $\rho=0.95$ the KLT gain is $3.20$ ($5.05$ dB) for blocks of $N=2$, $7.67$ ($8.85$ dB) for $N=8$ and $9.89$ ($9.95$ dB) for $N=64$, approaching the limit $10.26$ ($10.11$ dB).
+
+\textbf{Predictive coding (DPCM).} Predict $X_t$ from the past and quantise the error $e_t=X_t-\hat X_t$, with the prediction made from already-reconstructed samples so that encoder and decoder agree. For AR(1) the best predictor is $\rho X_{t-1}$, the error variance is $(1-\rho^2)\sigma^2$, and the prediction gain is $1/(1-\rho^2)=10.26$ ($10.11$ dB): equal to the infinite-block transform gain. It is simple, low-delay and sample-by-sample, and is the idea behind motion-compensated video prediction; at low rates the feedback of quantisation error degrades it.
+
+\textbf{Vector quantisation.} A codebook of $2^{kR}$ vectors of dimension $k$ exploits dependence between components and gives the best \emph{space-filling} (cell-shape) gain, at most $\frac12\log_2\frac{\pi e}{6}=0.254$ bit ($1.53$ dB) over the scalar quantiser; with a good codebook it approaches the rate--distortion bound as $k\to\infty$. Its drawback is exponential codebook size and search cost, so practical systems use structured (lattice, trellis, tree-structured) quantisers.
+
+\textbf{Comparison.} Transform and prediction remove \emph{correlation}, VQ additionally gains in cell shape and non-Gaussian density; the three are combined in practice (video codecs: prediction, transform of the residual, scalar quantisation, entropy coding).
+\end{qa}
+
+\begin{qa}[notebook Q1019]{Explain mean-squared error (MSE), peak signal-to-noise ratio (PSNR) and perceptual quality metrics as distortion measures in lossy compression of images. Define PSNR for $8$-bit images, compute it for a uniform quantiser with step $8$ grey levels, and say why a low MSE does not guarantee good visual quality.}\label{ch21:cp-q1019}
+\textbf{MSE} is the objective measure $\mathrm{MSE}=\frac1n\sum_i(x_i-\hat x_i)^2$. It is the squared-error distortion of rate--distortion theory, mathematically convenient (orthogonal transforms preserve it, Gaussian sources give closed-form $R(D)$), and penalises large errors strongly.
+
+\textbf{PSNR} rescales MSE to the signal range: for a maximum pixel value $X_{\max}$ (255 for $8$ bits),
+\[\mathrm{PSNR}=10\log_{10}\frac{X_{\max}^2}{\mathrm{MSE}}\ \text{dB}.\]
+Rounding to a grid of step $\Delta$ gives error uniform on $[-\Delta/2,\Delta/2]$, so $\mathrm{MSE}=\Delta^2/12$. For $\Delta=8$: $\mathrm{MSE}=5.33$ and $\mathrm{PSNR}=10\log_{10}(255^2/5.33)=40.9$ dB. Halving the step lowers the MSE by a factor four, adding $6.02$ dB ($46.9$ dB for $\Delta=4$, $34.8$ dB for $\Delta=16$); this is the same $6.02$ dB per bit of the Gaussian rate--distortion function $D=\sigma^22^{-2R}$.
+
+\textbf{Why MSE is not perceptual.} It treats every pixel and frequency alike, whereas the eye is much less sensitive to errors in busy textures and high spatial frequencies than in smooth areas and edges; a slight shift or brightness offset of an entire image has a large MSE yet is hardly seen, and blocking artefacts can have a small MSE and be obvious. Two images with the same PSNR can look very different, so PSNR is reliable mainly for comparing variants of the \emph{same} codec.
+
+\textbf{Subjective and perceptual measures.} Panels of viewers give a mean opinion score (the reference, but expensive and condition-dependent). Perceptual metrics approximate it automatically: SSIM and MS-SSIM compare local luminance, contrast and structure; VMAF fuses several features for video; audio uses masking models. Codecs often optimise a convenient measure (MSE) with perceptual weights, for example coarser quantisation of high-frequency coefficients.
+\end{qa}
+
+\begin{qa}[notebook Q1020]{Compare lossless and lossy compression in four practical settings: text, medical images, streaming media and scientific simulation data. Which kind is appropriate, what is gained, and what is the risk? Give a measured example for text and for floating-point field data.}\label{ch21:cp-q1020}
+\textbf{Rule.} Use lossless compression when the exact bits matter or errors cannot be bounded; use lossy compression when the data are a sampled signal whose use tolerates a controlled error.
+
+\textbf{Text and programs.} Lossless only: one changed character can change meaning or break a program. LZ77 plus Huffman (zip) reduces LaTeX source to $34\%$ of its size in a test of $456$ kB of text; the entropy rate sets the limit.
+
+\textbf{Medical imaging.} Exact pixels may be needed for quantitative analysis and legal records, so lossless modes (for example in JPEG 2000) are the default for diagnostic use; mild lossy compression is accepted for some modalities when studies show diagnostic quality is unaffected. The risk of lossy coding is discarding subtle but clinically relevant detail.
+
+\textbf{Streaming audio and video.} Lossy (AAC, MP3, H.264, H.265, AV1): raw $1080$p video at $30$ frames per s with $24$ bits per pixel is $1.49$ Gbit/s, far above any link, and exact reproduction is unnecessary because of perceptual limits. The cost is artefacts and quality that varies with the bitrate.
+
+\textbf{Scientific data.} The choice depends on use. Lossless compression of floating-point fields is weak: a smooth float32 signal with $1\%$ noise (262144 samples) compresses with zip to $84\%$ of its size, because the low mantissa bits are noise-like. Quantising to a bounded absolute error $0.005$ (integers $\mathrm{round}(f/0.01)$) gives $13.9\%$, and quantising the differences of neighbouring samples gives $10.2\%$. So error-bounded lossy compression gives a factor of about $6$--$8$ here and is acceptable when the derived quantities (gradients, spectra, statistics) tolerate that error and the raw data are not the only archive; bit-for-bit reproducibility or restart files need lossless storage.
+
+\textbf{Summary.} Lossless: exact, modest ratios (typically below $3$--$4$ for text, near $1$ for noisy data). Lossy: approximate, ratios of $10$ to $100$ and more. Ask first whether exact reconstruction is necessary and, if not, what error can be tolerated.
+\end{qa}
+
+\begin{qa}[notebook Q1021]{Many practical codecs, such as JPEG, JPEG 2000, MP3 and the video standards H.264, H.265 and AV1, are hybrids of lossy and lossless parts. Describe the common pipeline, which stage is lossy and which is lossless, and why the order is prediction or transform first, then quantisation, then entropy coding.}\label{ch21:cp-q1021}
+\textbf{General structure.} prediction or transform $\to$ quantisation $\to$ lossless entropy coding.
+
+\textbf{Role of the stages.} (1) Prediction or an orthogonal transform removes correlation and concentrates the information in a few large values; it is reversible and so loses nothing by itself. (2) Quantisation maps many values to few levels; it is the only \emph{lossy} step and sets the rate--distortion trade-off (the step size or quantisation parameter). (3) Entropy coding (Huffman, arithmetic or context-adaptive coding) is lossless and removes the statistical redundancy left in the quantised symbols, approaching their entropy. Quantising first then coding is the practical form of rate--distortion theory: entropy-coded uniform scalar quantisation lies only $0.254$ bit ($1.53$ dB) from the Shannon bound at high rate.
+
+\textbf{Small example.} The $8$ samples $52,55,61,66,70,61,64,73$, transformed by the orthonormal DCT, have coefficients $177.5,-14.4,-5.7,-6.7,7.1,-3.1,-0.7,2.4$; quantising with step $10$ gives $18,-1,-1,-1,1,0,0,0$. Only integers of small magnitude remain, with a run of zeros that the entropy coder describes cheaply; the decoder multiplies back by $10$ and inverts the DCT, with error of at most half a step in each coefficient.
+
+\textbf{Systems.} JPEG: $8\times8$ DCT, quantisation matrix, zig-zag scan, run-length and Huffman coding. JPEG 2000: wavelet transform instead of block DCT, bit-plane arithmetic coding, and a reversible integer wavelet with no quantisation in the lossless mode, so one design gives both lossy and lossless output. MP3: filter-bank and MDCT, quantisation controlled by a psychoacoustic masking model, Huffman coding. Video codecs: motion-compensated prediction from earlier frames, transform of the residual, quantisation, context-adaptive arithmetic coding, plus in-loop deblocking filters.
+
+\textbf{Why hybrid.} The lossy stage gives the large reductions, and the lossless stage makes sure the quantised data are stored in as few bits as possible. Applying zip to a finished MP3 or H.264 stream gains almost nothing because the entropy coder has already removed the redundancy.
+\end{qa}

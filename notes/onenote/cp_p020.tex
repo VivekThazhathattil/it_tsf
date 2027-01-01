@@ -1,0 +1,353 @@
+%%CH 03
+\begin{qa}[notebook P456]{By the Chernoff--Stein lemma, when i.i.d.\ data are used to test $H_1$: $f=f_1$ against $H_2$: $f=f_2$ and one error probability is held below a fixed level, the other decays like $\ee^{-nD(f_1\|f_2)}$ with the relative entropy $D(f_1\|f_2)=\int f_1\ln(f_1/f_2)\,\dd x$ (in nats). Compute $D(f_1\|f_2)$ when (a) $f_i=N(0,\sigma_i^2)$, (b) $f_i(x)=\lambda_i\ee^{-\lambda_ix}$ for $x\ge0$, (c) $f_1$ is uniform on $[0,1]$ and $f_2$ is uniform on $[a,a+1]$ with $0<a<1$, (d) $f_1$ is a fair coin and $f_2$ a two-headed coin.}\label{ch03:cp-p456}
+\textbf{Approach.} The relative entropy is the average, under $f_1$, of the log-likelihood ratio $\ln(f_1/f_2)$; it measures how many nats of evidence per sample favour $f_1$ over $f_2$. Divide by $\ln2$ for bits.
+
+\textbf{(a) Gaussians.} $\ln\frac{f_1}{f_2}=\ln\frac{\sigma_2}{\sigma_1}-\frac{x^2}{2\sigma_1^2}+\frac{x^2}{2\sigma_2^2}$. Under $f_1$, $\E x^2=\sigma_1^2$, so
+\[D(f_1\|f_2)=\ln\frac{\sigma_2}{\sigma_1}-\frac12+\frac{\sigma_1^2}{2\sigma_2^2}=\frac12\Big[\frac{\sigma_1^2}{\sigma_2^2}-1-\ln\frac{\sigma_1^2}{\sigma_2^2}\Big]\ge0,\]
+zero only when $\sigma_1=\sigma_2$. Check: $\sigma_1=1.3$, $\sigma_2=0.7$ gives $0.6055$ nats, equal to numerical integration.
+
+\textbf{(b) Exponentials.} $\ln\frac{f_1}{f_2}=\ln\frac{\lambda_1}{\lambda_2}-(\lambda_1-\lambda_2)x$ and $\E_{f_1}x=1/\lambda_1$, so
+\[D(f_1\|f_2)=\ln\frac{\lambda_1}{\lambda_2}+\frac{\lambda_2}{\lambda_1}-1\ge0.\]
+Check: $\lambda_1=2$, $\lambda_2=0.5$ gives $0.6363$ nats (numerical integration agrees).
+
+\textbf{(c) Shifted uniforms.} On $[0,a)$ we have $f_1=1$ but $f_2=0$, so $\ln(f_1/f_2)=+\infty$ on a set of $f_1$-probability $a>0$: $D(f_1\|f_2)=\infty$.
+
+\textbf{(d) Fair coin against two-headed coin.} $D=\frac12\ln\frac{1/2}{1}+\frac12\ln\frac{1/2}{0}=\infty$.
+
+\textbf{Meaning of $\infty$.} Whenever $f_2$ vanishes where $f_1$ does not, a single observation in that region proves $H_2$ false with certainty. In (d) the test ``decide $H_1$ if any tail appears, else $H_2$'' has zero error under $H_2$ and error $2^{-n}$ under $H_1$, so one error can be made to vanish identically while the other still goes to zero: the Stein exponent is infinite. (Note $D$ is not symmetric: $D(f_2\|f_1)$ in (d) is $\ln 2$ nats.)
+
+\textbf{What to remember.} $D(f_1\|f_2)$ needs $f_1\ll f_2$ (support of $f_1$ inside that of $f_2$), otherwise it is infinite.
+\end{qa}
+
+\begin{qa}[notebook P457]{For two probability mass functions $P$ and $Q$ on a finite alphabet, the chi-square statistic is $\chi^2=\sum_x\frac{(P(x)-Q(x))^2}{Q(x)}$. Show that $D(P\|Q)=\frac12\chi^2+\cdots$ (in nats), i.e.\ that $\chi^2$ is twice the leading term of the expansion of the relative entropy about $P=Q$.}\label{ch03:cp-p457}
+\textbf{Idea.} Near $P=Q$ the relative entropy is smooth and has a double zero, so its leading term is quadratic; we compute it by expanding the logarithm.
+
+\textbf{Step 1.} Write $\frac{P}{Q}=1+\delta(x)$ with $\delta=\frac{P-Q}{Q}$, small when $P$ is close to $Q$. Then $D(P\|Q)=\sum_xP\ln\frac PQ=\sum_xQ(1+\delta)\ln(1+\delta)$.
+
+\textbf{Step 2.} Use $\ln(1+\delta)=\delta-\frac{\delta^2}2+\frac{\delta^3}3-\cdots$. Multiplying by $1+\delta$,
+\[(1+\delta)\ln(1+\delta)=\delta+\frac{\delta^2}{2}-\frac{\delta^3}{6}+\cdots\]
+(the $\delta^2$ coefficient is $-\frac12+1$).
+
+\textbf{Step 3.} Sum with weights $Q(x)$. The linear term vanishes: $\sum_xQ\delta=\sum_x(P-Q)=1-1=0$. The quadratic term is $\frac12\sum_xQ\delta^2=\frac12\sum_x\frac{(P-Q)^2}{Q}=\frac12\chi^2$. Hence
+\[D(P\|Q)=\tfrac12\chi^2+O(\delta^3)\ \text{nats}\quad(=\chi^2/(2\ln2)\ \text{bits}).\]
+
+\textbf{Numerical check.} $Q=(0.2,0.3,0.5)$ and $P=Q(1+\delta)$ with $\delta=(0.01,-0.015,0.005)$: $D=5.0126\times10^{-5}$, $\frac12\chi^2=5.0000\times10^{-5}$, agreeing to the expected relative error of order $\delta$.
+
+\textbf{Meaning.} Pearson's chi-square goodness-of-fit test is therefore the small-deviation (Gaussian) approximation of the likelihood-ratio statistic $2nD(\hat P\|Q)$; for large deviations (rare events, Sanov) only $D$ is correct.
+
+\textbf{What to remember.} $D\approx\frac12\chi^2$ in nats, valid only for $P$ close to $Q$.
+\end{qa}
+
+\begin{qa}[notebook P459]{Let $P_1$ be the set of probability mass functions $p$ on a finite alphabet $\mathcal X$ with $\sum_xp(x)h_i(x)\ge\alpha_i$ for $i=1,\dots,r$, and $P_2$ the set with $\sum_xp(x)g_j(x)\ge\beta_j$ for $j=1,\dots,s$. Let $P^*$ minimise $D(P\|Q)$ over $P\in P_1$ and $R^*$ minimise $D(R\|Q)$ over $R\in P_1\cap P_2$. Argue that $R^*$ also minimises $D(R\|P^*)$ over $P_1\cap P_2$, i.e.\ that projecting $Q$ onto $P_1$ and then the result onto $P_1\cap P_2$ equals projecting $Q$ directly onto $P_1\cap P_2$.}\label{ch03:cp-p459}
+\textbf{Step 1: shape of the first projection.} Minimising $D(P\|Q)$ under linear constraints by Lagrange multipliers (KKT) gives $P^*(x)=Q(x)\exp\big(\lambda_0+\sum_i\lambda_ih_i(x)\big)$ with $\lambda_i\ge0$ and complementary slackness: $\lambda_i>0$ only if $\sum_xP^*h_i=\alpha_i$ (constraint active).
+
+\textbf{Step 2: Pythagorean identity.} For any $R\in P_1$ write $D(R\|Q)=D(R\|P^*)+\sum_xR\ln\frac{P^*}{Q}$ and $\sum_xR\ln\frac{P^*}Q=\lambda_0+\sum_i\lambda_i\E_Rh_i$. For $R=P^*$ the same formula gives $D(P^*\|Q)=\lambda_0+\sum_i\lambda_i\alpha_i$ (slackness). Subtracting,
+\[D(R\|Q)=D(R\|P^*)+D(P^*\|Q)+\sum_i\lambda_i\big(\E_Rh_i-\alpha_i\big).\]
+
+\textbf{Step 3: conclusion.} If every constraint with $\lambda_i>0$ is satisfied with equality by all $R$ under consideration (this is automatic when $P_1$ is defined by equalities $\sum_xp\,h_i=\alpha_i$, the linear-family case), the last term is $0$ for every $R\in P_1\cap P_2$ and $D(R\|Q)=D(R\|P^*)+\text{const}$. The two minimisation problems over $P_1\cap P_2$ then have the same minimiser: $R^*=\argmin D(R\|P^*)$, which is the claim.
+
+\textbf{Caveat (correction to the statement with $\ge$).} With genuine inequalities the extra term $\sum_i\lambda_i(\E_Rh_i-\alpha_i)\ge0$ can differ between competitors, and the claim can fail when a $P_1$-constraint active at $P^*$ becomes inactive at $R^*$. A grid search over random three-letter examples finds such cases (e.g.\ $Q=(0.186,0.699,0.116)$, $h=(-2.83,1.02,-0.96)$, $\alpha=0.212$, $g=(-1.67,0.28,0.70)$, $\beta=0.287$: $R^*=(0.035,0.778,0.188)$ but $\argmin D(R\|P^*)\approx(0.03,0.805,0.165)$), while in 69 random equality-constraint examples the two projections always agreed. So the sequential-projection identity is a theorem for linear (equality) families, and for inequality sets under the condition that the active constraints stay active.
+
+\textbf{What to remember.} Projection onto a linear family obeys the Pythagorean identity $D(R\|Q)=D(R\|P^*)+D(P^*\|Q)$, which is why projections can be composed.
+\end{qa}
+
+\begin{qa}[notebook P460]{Let $\mathcal X=\{1,\dots,m\}$ and $g:\mathcal X\to\R$. Show that the number of sequences $x^n\in\mathcal X^n$ with $\frac1n\sum_{i=1}^ng(x_i)\ge\alpha$ equals $2^{nH^*}$ to first order in the exponent for large $n$, where $H^*=\max_{P:\sum_iP(i)g(i)\ge\alpha}H(P)$.}\label{ch03:cp-p460}
+\textbf{Idea.} Group the sequences by their type (histogram) $P$; every sequence of type $P$ has the same average $\sum_iP(i)g(i)$, so the condition is a condition on the type. The method of types gives the size of each group.
+
+\textbf{Step 1: count by types.} The number of sequences of type $P$ satisfies $\frac{1}{(n+1)^m}2^{nH(P)}\le|T(P)|\le2^{nH(P)}$ (the type class is a multinomial coefficient). The number of types is at most $(n+1)^m$, a polynomial in $n$.
+
+\textbf{Step 2: upper bound.} With $\mathcal E=\{P:\sum_iP(i)g(i)\ge\alpha\}$,
+\[N=\sum_{P\in\mathcal E\,\text{type}}|T(P)|\le(n+1)^m\max_{P\in\mathcal E}2^{nH(P)}=(n+1)^m2^{nH^*}.\]
+
+\textbf{Step 3: lower bound.} Let $P^*$ attain $H^*$. If $\mathcal E$ is the closure of its interior (e.g.\ $\alpha<\max g$), there are types $P_n\in\mathcal E$ with $P_n\to P^*$, and $H$ is continuous, so $N\ge|T(P_n)|\ge(n+1)^{-m}2^{nH(P_n)}$, i.e.\ $N\ge2^{n(H^*-\epsilon_n)}$ with $\epsilon_n\to0$.
+
+\textbf{Step 4.} Taking $\frac1n\log_2$ of both bounds, $\frac1n\log_2N\to H^*$, i.e.\ $N\doteq2^{nH^*}$.
+
+\textbf{Meaning.} Counting microstates with a constraint on an average is exactly Boltzmann's counting: the maximum-entropy distribution dominates the count, and it has the Gibbs form $P^*(i)\propto\ee^{\mu g(i)}$ with $\mu\ge0$ chosen to meet the constraint.
+
+\textbf{What to remember.} Polynomially many types $\Rightarrow$ the largest type class decides the exponent.
+\end{qa}
+
+\begin{qa}[notebook P465]{Let $Q(x,y)$ be a joint distribution with marginals $Q(x)$, $Q(y)$ and let $\mathcal E$ be the set of joint distributions $P(x,y)$ with $-\sum P\log Q(x)=H(X)$, $-\sum P\log Q(y)=H(Y)$ and $-\sum P\log Q(x,y)=H(X,Y)$ (``jointly typical'' types). (a) For another distribution $Q_0(x,y)$, argue that the element of $\mathcal E$ closest to $Q_0$ in relative entropy has the form $P^*=Q_0\exp(\lambda_0+\lambda_1\log Q(x)+\lambda_2\log Q(y)+\lambda_3\log Q(x,y))$ and is unique. (b) For $Q_0=Q(x)Q(y)$ verify that $Q(x,y)$ has this form and satisfies the constraints, so that the closest element of $\mathcal E$ to the product distribution is $Q(x,y)$ itself.}\label{ch03:cp-p465}
+\textbf{(a) Form and uniqueness.} Minimising $D(P\|Q_0)=\sum P\ln\frac{P}{Q_0}$ subject to the normalisation and the three linear constraints $\sum P\,\phi_k=\text{const}$ (with $\phi_1=\log Q(x)$, $\phi_2=\log Q(y)$, $\phi_3=\log Q(x,y)$) by Lagrange multipliers gives $\ln\frac{P}{Q_0}+1-\mu_0-\sum_k\mu_k\phi_k=0$, i.e.\ $P^*=Q_0\exp(\lambda_0+\sum_k\lambda_k\phi_k)$; the $\lambda$'s are fixed by the constraints. Uniqueness: $\mathcal E$ is an affine (hence convex) set and $P\mapsto D(P\|Q_0)$ is strictly convex, so the minimiser is unique (it exists since $\mathcal E$ is compact and contains $Q$). Alternatively, any $P$ of this form satisfies the Pythagorean identity: for every $P\in\mathcal E$, $\sum_xP\ln\frac{P^*}{Q_0}=\lambda_0+\sum_k\lambda_k\E_P\phi_k$ is the same number (the $\E_P\phi_k$ are fixed by the constraints), hence $D(P\|Q_0)=D(P\|P^*)+D(P^*\|Q_0)>D(P^*\|Q_0)$ unless $P=P^*$.
+
+\textbf{(b) The product case.} Take $Q_0=Q(x)Q(y)$ and choose $\lambda_0=0$, $\lambda_1=\lambda_2=-1$, $\lambda_3=1$. Then
+\[Q_0\exp(\lambda_0+\textstyle\sum\lambda_k\phi_k)=Q(x)Q(y)\cdot\frac{1}{Q(x)}\cdot\frac1{Q(y)}\cdot Q(x,y)=Q(x,y),\]
+so $Q(x,y)$ has the required form. It satisfies the constraints because $-\sum Q(x,y)\log Q(x)=H(X)$, $-\sum Q(x,y)\log Q(y)=H(Y)$ and $-\sum Q(x,y)\log Q(x,y)=H(X,Y)$. By the uniqueness in (a) (any member of $\mathcal E$ with the exponential form is the minimiser), $P^*=Q(x,y)$.
+
+\textbf{Meaning.} Among all types that ``look jointly typical'', the one nearest to independence is the true joint law. Since the probability that independent sequences look jointly typical is $\doteq2^{-nD(P^*\|Q_0)}=2^{-nI(X;Y)}$ (here $D(Q(x,y)\|Q(x)Q(y))=I(X;Y)$), this is the origin of the exponent $I(X;Y)$ in the channel-coding and covering arguments.
+
+\textbf{What to remember.} Minimum relative entropy under linear constraints gives an exponential-family form, unique by convexity.
+\end{qa}
+
+\begin{qa}[notebook P467]{Samples $X_1,\dots,X_n$ are i.i.d.\ on $\{-1,0,1\}$ and we test $H_1$: $p=p_1$ against $H_2$: $p=p_2$, where $p_1$ gives the probabilities $(\frac12,\frac14,\frac14)$ of the values $(-1,0,1)$ and $p_2$ gives $(\frac14,\frac14,\frac12)$. Among all tests with $\Pr\{\text{decide }H_1\mid H_2\text{ true}\}\le\frac12$, find the best exponent of $\Pr\{\text{decide }H_2\mid H_1\text{ true}\}$.}\label{ch03:cp-p467}
+\textbf{Approach (Stein's lemma).} If the probability of one kind of error (here deciding $H_1$ when $H_2$ is true) is only required to stay below a fixed constant $\epsilon\in(0,1)$, the best achievable probability of the other error (deciding $H_2$ when $H_1$ is true) decays as $2^{-nD}$, where $D=D(p_2\|p_1)$ is the relative entropy taken under the law for which the \emph{constrained} error is measured. The particular level $\epsilon=\frac12$ only changes subexponential factors.
+
+\textbf{Computation (bits).}
+\[D(p_2\|p_1)=\tfrac14\log_2\frac{1/4}{1/2}+\tfrac14\log_2\frac{1/4}{1/4}+\tfrac12\log_2\frac{1/2}{1/4}=-\tfrac14+0+\tfrac12=\tfrac14\ \text{bit}.\]
+So $\Pr\{\text{decide }H_2\mid H_1\}\doteq2^{-n/4}$.
+
+\textbf{Check on the other direction.} $D(p_1\|p_2)=\frac12\log_2 2+0+\frac14\log_2\frac12=\frac12-\frac14=\frac14$ bit as well: the two distributions are mirror images, so here the exponent is $\frac14$ whichever error is constrained (numerically verified). In general the two relative entropies differ and the direction matters.
+
+\textbf{What to remember.} Stein: exponent of the free error $=D(\text{true law of the constrained error}\,\|\,\text{other law})$; a constrained level such as $\frac12$ only affects subexponential factors.
+\end{qa}
+
+\begin{qa}[notebook P468]{Prove a simple version of Sanov's theorem for Bernoulli$(q)$ variables. Let $X_i$ be i.i.d.\ Bernoulli$(q)$, $\bar X_n=\frac1n\sum_{i=1}^nX_i$ and $p>q>\frac12$. Show that $-\frac1n\log\Pr\{\bar X_n\ge p\}\to D((p,1-p)\|(q,1-q))=p\log\frac pq+(1-p)\log\frac{1-p}{1-q}$, by (i) bounding the probability by a sum of binomial terms, (ii) showing the term $i=\lfloor np\rfloor$ is the largest, (iii) showing it is about $2^{-nD}$, and (iv) proving an upper and a lower bound.}\label{ch03:cp-p468}
+\textbf{(i) The sum.} $\bar X_n\ge p$ means at least $np$ ones, so $\Pr\{\bar X_n\ge p\}=\sum_{i\ge\lceil np\rceil}\binom ni q^i(1-q)^{n-i}\le\sum_{i=\lfloor np\rfloor}^n\binom ni q^i(1-q)^{n-i}$ (we only add the possibly missing term $i=\lfloor np\rfloor$).
+
+\textbf{(ii) The largest term.} Let $t_i=\binom niq^i(1-q)^{n-i}$. Then $\frac{t_{i+1}}{t_i}=\frac{n-i}{i+1}\cdot\frac q{1-q}<1\iff i+1>q(n+1)$. Because $p>q$, for large $n$ every $i\ge\lfloor np\rfloor$ satisfies this, so the terms decrease with $i$ and the largest one is $t_k$ with $k=\lfloor np\rfloor$.
+
+\textbf{(iii) Size of $t_k$.} With $\hat p=k/n$ and the type-class bounds $\frac1{n+1}2^{nH(\hat p)}\le\binom nk\le2^{nH(\hat p)}$,
+\[t_k\le2^{n[H(\hat p)+\hat p\log q+(1-\hat p)\log(1-q)]}=2^{-nD(\hat p\|q)},\qquad t_k\ge\frac{1}{n+1}2^{-nD(\hat p\|q)}.\]
+Since $\hat p\to p$ and $D$ is continuous, $t_k\approx2^{-nD(p\|q)}$.
+
+\textbf{(iv) Upper bound.} The sum has at most $n+1$ terms, each $\le t_k$: $\Pr\{\bar X_n\ge p\}\le(n+1)2^{-nD(\hat p\|q)}$, so $-\frac1n\log\Pr\ge D(\hat p\|q)-\frac{\log(n+1)}n\to D(p\|q)$.
+
+\textbf{Lower bound.} The probability exceeds the single term $i=\lceil np\rceil$, itself $\ge\frac1{n+1}2^{-nD(\lceil np\rceil/n\,\|\,q)}$. So $-\frac1n\log\Pr\le D(\lceil np\rceil/n\|q)+\frac{\log(n+1)}n\to D(p\|q)$. The two bounds coincide, proving the claim.
+
+\textbf{Numerical check.} $q=0.3$, $p=0.6$, natural logarithms: $-\frac1n\ln\Pr=0.2139,\,0.1992,\,0.1943$ for $n=100,400,1600$, approaching $D=0.1920$ nats (the gap is the $\frac{\ln n}{n}$ prefactor).
+
+\textbf{What to remember.} Rare event $=$ single dominant type; its probability is $2^{-nD(\text{type}\|\text{truth})}$ up to a polynomial factor.
+\end{qa}
+
+\begin{qa}[notebook P469]{Let $X_1,\dots,X_n$ be i.i.d.\ $N(0,\sigma^2)$ and let $\alpha^2>\sigma^2$. (a) Find the exponent of $\Pr\{\frac1n\sum_{i=1}^nX_i^2\ge\alpha^2\}$, either from first principles or from Sanov's theorem. (b) What do the data look like when this rare event occurs, i.e.\ which distribution $P^*$ minimises $D(P\|Q)$ with $Q=N(0,\sigma^2)$ among the laws with $\E_PX^2\ge\alpha^2$?}\label{ch03:cp-p469}
+\textbf{(a) From first principles (Cram\'er--Chernoff).} For $t<\frac1{2\sigma^2}$, $\E\ee^{tX^2}=(1-2t\sigma^2)^{-1/2}$. The exponent is $I=\sup_t[t\alpha^2+\frac12\ln(1-2t\sigma^2)]$. Setting the derivative to zero, $\alpha^2=\frac{\sigma^2}{1-2t\sigma^2}$, so $1-2t\sigma^2=\sigma^2/\alpha^2$ and $t\alpha^2=\frac12(\frac{\alpha^2}{\sigma^2}-1)$. Therefore
+\[\Pr\Big\{\frac1n\sum X_i^2\ge\alpha^2\Big\}\doteq\ee^{-nI},\qquad I=\frac12\Big[\frac{\alpha^2}{\sigma^2}-1-\ln\frac{\alpha^2}{\sigma^2}\Big]\ \text{nats}.\]
+
+\textbf{By Sanov.} The exponent is $\min D(P\|Q)$ over $\E_PX^2\ge\alpha^2$. The minimiser has the Gibbs form $P^*(x)\propto Q(x)\ee^{tx^2}\propto\ee^{-x^2(\frac1{2\sigma^2}-t)}$: a Gaussian, whose variance must equal $\alpha^2$ for the constraint to be active. Thus $P^*=N(0,\alpha^2)$ and $D(N(0,\alpha^2)\|N(0,\sigma^2))=\frac12[\frac{\alpha^2}{\sigma^2}-1-\ln\frac{\alpha^2}{\sigma^2}]$, the same number.
+
+\textbf{(b) Typical data in the rare event.} By the conditional limit theorem, given the rare event the samples look i.i.d.\ $N(0,\alpha^2)$: the whole distribution is rescaled so that its variance becomes $\alpha^2$, not a few huge outliers carrying the excess.
+
+\textbf{Numerical check.} $\sigma=1$, $\alpha=2$: formula $0.8069$ nats; exact $\chi^2_n$ tails give $-\frac1n\ln\Pr=0.880,\,0.828,\,0.813$ for $n=50,200,800$.
+
+\textbf{What to remember.} For Gaussian data the cheapest way to raise the mean square is to widen the whole distribution.
+\end{qa}
+
+\begin{qa}[notebook P470]{An atom is equally likely to be in each of six states $s_1,\dots,s_6$, and $n$ atoms are observed independently. It is found that the frequency of state $s_1$ is twice the frequency of state $s_2$. (a) To first order in the exponent, what is the probability of this event? (b) For large $n$, what is the conditional distribution of the state of the first atom given the observation?}\label{ch03:cp-p470}
+\textbf{(a) Sanov.} The event is that the empirical distribution $P$ lies in $\mathcal E=\{P:P(s_1)=2P(s_2)\}$. Its probability is $\doteq2^{-nD^*}$ with $D^*=\min_{P\in\mathcal E}D(P\|U)$, $U$ the uniform law. Since $D(P\|U)=\log6-H(P)$, we maximise entropy under one linear constraint.
+
+\textbf{Solution.} The minimiser has the Gibbs form $P^*(s)\propto\ee^{\lambda c(s)}$ with $c=(1,-2,0,0,0,0)$ (the constraint is $P_1-2P_2=0$). So $P^*\propto(\ee^\lambda,\ee^{-2\lambda},1,1,1,1)$ and $P_1=2P_2$ forces $\ee^{3\lambda}=2$, $\ee^\lambda=2^{1/3}$. The normaliser is $Z=4+2^{1/3}+2^{-2/3}=5.8899$, so
+\[P^*=\Big(\frac{2^{1/3}}Z,\frac{2^{-2/3}}Z,\frac1Z,\frac1Z,\frac1Z,\frac1Z\Big)=(0.2139,\,0.1070,\,0.1698,\,0.1698,\,0.1698,\,0.1698).\]
+Because $\E_{P^*}c=0$, $D^*=\ln\frac6Z$: $D^*=\ln1.0187=0.01852$ nats $=0.02672$ bits. Hence $\Pr\doteq2^{-0.0267\,n}$ (confirmed by a direct numerical minimisation).
+
+\textbf{(b) Conditional distribution.} By the conditional limit theorem, given the event the atoms are asymptotically i.i.d.\ with law $P^*$, so $X_1$ has distribution $P^*$: $\Pr(s_1)=0.214$, $\Pr(s_2)=0.107$, and each of $s_3,\dots,s_6$ has $0.170$ (compared with $0.1667$ for the uniform law).
+
+\textbf{What to remember.} The conditioning moves probability only as little as needed (minimum relative entropy), keeping the unconstrained states equal to each other.
+\end{qa}
+
+\begin{qa}[notebook P471]{Samples $X_1,\dots,X_n$ are i.i.d.\ on $\{1,2,3,\dots\}$ and two hypotheses are $H_0$: $p_0(x)=(\frac12)^x$ and $H_1$: $p_1(x)=q\,p^{x-1}$ with $q=1-p$ (geometric laws). (a) Compute $D(p_0\|p_1)$ in bits. (b) If $\Pr\{H_0\}=\frac12$, find the test with minimal probability of error based on $X_1,\dots,X_n$.}\label{ch03:cp-p471}
+\textbf{(a) Relative entropy.} In bits $\log_2p_0(x)=-x$ and $\log_2p_1(x)=\log q+(x-1)\log p$ (all logs base 2). Under $p_0$ the mean is $\E_0x=2$. Then
+\[D(p_0\|p_1)=\E_0[-x-\log q-(x-1)\log p]=-2-\log q-\log p=-2-\log_2(pq)\ \text{bits}.\]
+It vanishes at $p=\frac12$ (where $p_1=p_0$), since then $-\log_2\frac14=2$. For $p=0.75$ it is $0.4150$ bits (checked numerically).
+
+\textbf{(b) Minimum-error test.} With equal priors the minimum-error (MAP) test decides $H_0$ iff $p_0^n(x^n)\ge p_1^n(x^n)$, i.e.\ iff $\sum_i[\log p_0-\log p_1]\ge0$. With $S=\sum_ix_i$:
+\[-S-n\log q-(S-n)\log p\ge0\iff S\,(1+\log_2p)\le n\log_2\frac pq.\]
+Since $1+\log_2p=\log_2(2p)$: for $p>\frac12$ decide $H_0$ iff the sample mean satisfies $\bar x\le\tau=\frac{\log_2(p/q)}{\log_2(2p)}$; for $p<\frac12$ the inequality flips (division by a negative number): decide $H_0$ iff $\bar x\ge\tau$. For example $p=0.75$ gives $\tau=2.71$ (between the means $2$ and $4$), and $p=0.3$ gives $\tau=1.66$.
+
+\textbf{Interpretation.} The sufficient statistic is the sample mean (the sum $S$): a geometric law with larger mean $1/q$ than $2$ ($p>\frac12$) is favoured by large averages. The test is a threshold on $\bar x$ and its error probability decays exponentially at the Chernoff-information rate.
+
+\textbf{What to remember.} Likelihood-ratio tests reduce to thresholds on the sufficient statistic; watch the sign of the coefficient when dividing.
+\end{qa}
+
+\begin{qa}[notebook P473]{Let $X_1,X_2,\dots$ be i.i.d.\ with the geometric law $\Pr\{X=k\}=p^{k-1}(1-p)$, $k=1,2,\dots$ (mean $1/(1-p)$). To first order in the exponent, find (a) $\Pr\{\frac1n\sum_{i=1}^nX_i\ge\alpha\}$ for $\alpha>\frac1{1-p}$, (b) $\Pr\{X_1=k\mid\frac1n\sum_iX_i\ge\alpha\}$ for large $n$, and (c) evaluate (a) and (b) for $p=\frac12$, $\alpha=4$.}\label{ch03:cp-p473}
+\textbf{(a) Sanov.} The probability is $\doteq\ee^{-nD(P^*\|Q)}$ with $P^*$ minimising $D(P\|Q)$ subject to $\E_PX\ge\alpha$, $Q$ the geometric law. The minimiser is the tilted law $P^*(k)\propto Q(k)\ee^{\mu k}\propto(p\ee^\mu)^{k}$: again geometric, $P^*(k)=r^{k-1}(1-r)$ with $r=p\ee^\mu$. The constraint is active, so its mean is $\frac1{1-r}=\alpha$ and $r=1-\frac1\alpha=\frac{\alpha-1}\alpha$, $1-r=\frac1\alpha$. Then
+\[D(P^*\|Q)=\ln\frac{1-r}{1-p}+(\alpha-1)\ln\frac rp=-\ln\big(\alpha(1-p)\big)+(\alpha-1)\ln\frac{\alpha-1}{\alpha p}\ \text{nats}.\]
+(We used $\E_{P^*}[k-1]=\alpha-1$.)
+
+\textbf{(b) Conditional law of one sample.} Given the rare event the samples are asymptotically i.i.d.\ $P^*$:
+\[\Pr\{X_1=k\mid\bar X_n\ge\alpha\}\to\Big(\frac{\alpha-1}\alpha\Big)^{k-1}\frac1\alpha.\]
+
+\textbf{(c) $p=\frac12$, $\alpha=4$.} (The unconditioned mean is $2<4$, so the event is rare.) $r=\frac34$, $D=-\ln2+3\ln\frac32=0.5232$ nats $=0.7549$ bits, so $\Pr\doteq\ee^{-0.523n}=2^{-0.755n}$, and $P^*(k)=\frac14(\frac34)^{k-1}$. Exact negative-binomial tails give $-\frac1n\ln\Pr=0.584,\,0.542,\,0.529$ for $n=50,200,800$, converging to $0.523$.
+
+\textbf{What to remember.} The large-deviation tilt of a geometric law is another geometric law with the required mean; here the mean is raised from $2$ to $4$.
+\end{qa}
+
+\begin{qa}[notebook P477]{Let $X_1,\dots,X_n$ be i.i.d.\ with law $Q_1$ and $Y_1,\dots,Y_n$ i.i.d.\ with law $Q_2$, the two sequences independent. Find, to first order in the exponent (a parametric answer is allowed), $\Pr\{\sum_{i=1}^nX_i-\sum_{i=1}^nY_i\ge nt\}$ for $t>\E X-\E Y$.}\label{ch03:cp-p477}
+\textbf{Approach.} The differences $Z_i=X_i-Y_i$ are i.i.d., so this is a one-variable large-deviation problem (Cram\'er). The moment generating function is $\E\ee^{\lambda Z}=M_X(\lambda)M_Y(-\lambda)$, with $M_X(\lambda)=\E_{Q_1}\ee^{\lambda X}$, $M_Y(\mu)=\E_{Q_2}\ee^{\mu Y}$.
+
+\textbf{Result (Chernoff--Cram\'er).}
+\[\Pr\Big\{\sum_iX_i-\sum_iY_i\ge nt\Big\}\doteq\ee^{-nI(t)},\qquad I(t)=\sup_{\lambda\ge0}\big[\lambda t-\ln M_X(\lambda)-\ln M_Y(-\lambda)\big].\]
+The supremum is attained at the $\lambda^*$ solving $\E_{P_1}X-\E_{P_2}Y=t$ with tilted laws $P_1(x)\propto Q_1(x)\ee^{\lambda x}$ and $P_2(y)\propto Q_2(y)\ee^{-\lambda y}$.
+
+\textbf{Sanov form.} Equivalently $I(t)=\min\{D(P_1\|Q_1)+D(P_2\|Q_2):\E_{P_1}X-\E_{P_2}Y\ge t\}$, because the two sequences are independent so their divergences add; inserting the tilted laws, $D(P_1\|Q_1)=\lambda\E_{P_1}X-\ln M_X(\lambda)$ and $D(P_2\|Q_2)=-\lambda\E_{P_2}Y-\ln M_Y(-\lambda)$, whose sum is the bracket above at $\lambda^*$. Both descriptions agree.
+
+\textbf{Example.} $X,Y$ i.i.d.\ Bernoulli$(\frac12)$ ($Z\in\{-1,0,1\}$ with probabilities $\frac14,\frac12,\frac14$). Then $M_X(\lambda)M_Y(-\lambda)=\cosh^2(\lambda/2)$, the stationarity condition is $\tanh(\lambda/2)=t$, and $I(t)=2t\,\mathrm{artanh}\,t+\ln(1-t^2)$. For $t=0.5$: $I=0.2616$ nats; the exact $-\frac1n\ln\Pr$ is $0.2850,\,0.2692,\,0.2639$ at $n=100,400,1600$.
+
+\textbf{What to remember.} The exponent of a difference of independent sums is the Legendre transform of the product of the two moment generating functions (one evaluated at $-\lambda$).
+\end{qa}
+
+\begin{qa}[notebook P478]{Let $X_1,X_2,\dots$ be i.i.d.\ with law $Q$ on $\{1,\dots,m\}$ and let $P$ be another probability mass function. For the log-likelihood ratio $\frac1n\log\frac{P^n(X_1,\dots,X_n)}{Q^n(X_1,\dots,X_n)}=\frac1n\sum_{i=1}^n\log\frac{P(X_i)}{Q(X_i)}$, find to first order in the exponent the probability, under $Q^n$, that it exceeds $0$ (an undetermined parameter may remain in the answer).}\label{ch03:cp-p478}
+\textbf{Approach.} Let $L=\ln\frac{P(X)}{Q(X)}$. We need $\Pr\{\frac1n\sum L_i>0\}$ when the mean of $L$ is negative ($\E_QL=-D(Q\|P)<0$), a large-deviation event. Cram\'er's theorem gives the exponent via the moment generating function $\E_Q\ee^{\lambda L}=\sum_xQ(x)^{1-\lambda}P(x)^\lambda$.
+
+\textbf{Result.} The exponent is $\sup_{\lambda\ge0}[-\ln\E_Q\ee^{\lambda L}]$, i.e.
+\[Q^n\Big(\frac1n\log\frac{P^n}{Q^n}>0\Big)\doteq\ee^{-nC},\qquad C=-\min_{0\le\lambda\le1}\ln\sum_xP(x)^\lambda Q(x)^{1-\lambda}.\]
+(The function $\lambda\mapsto\ln\E\ee^{\lambda L}$ is convex and equals $0$ at $\lambda=0$ and $\lambda=1$, so its minimum lies in $[0,1]$.) The undetermined $\lambda^*$ is the minimiser.
+
+\textbf{Sanov reading.} The event is $\{T:\E_TL>0\}=\{T:D(T\|P)<D(T\|Q)\}$ (since $\E_TL=D(T\|Q)-D(T\|P)$). The closest such type to $Q$ is $P_{\lambda^*}\propto P^{\lambda^*}Q^{1-\lambda^*}$, equidistant from $P$ and $Q$: $D(P_{\lambda^*}\|P)=D(P_{\lambda^*}\|Q)=C$. So $C$ is the \emph{Chernoff information} of $P$ and $Q$, the best common error exponent of the Bayesian test.
+
+\textbf{Example.} $Q=(0.5,0.5)$, $P=(0.9,0.1)$: minimiser $\lambda^*=0.458$, $C=0.1124$ nats. Exact binomial values of $-\frac1n\ln\Pr$ are $0.140,\,0.119,\,0.114$ at $n=100,400,1600$.
+
+\textbf{What to remember.} The probability that the wrong hypothesis looks more likely than the true one decays at the Chernoff-information exponent.
+\end{qa}
+
+\begin{qa}[notebook P480]{Let $X_1,X_2,\dots$ be i.i.d.\ Binomial$(m,q)$ (``bent coins'': the number of heads in $m$ tosses with heads probability $q$). Show that as $n\to\infty$, $\Pr\{X_1=k\mid\frac1n\sum_{i=1}^nX_i\ge\alpha\}\to P^*(k)$ where $P^*$ is Binomial$(m,\lambda)$, and find $\lambda$.}\label{ch03:cp-p480}
+\textbf{Idea.} Conditioned on a large deviation, the samples behave like i.i.d.\ draws from the law nearest to $Q$ (in relative entropy) that satisfies the constraint $\E_PX\ge\alpha$ (conditional limit theorem). Assume $mq<\alpha\le m$; otherwise the event is typical and $P^*=Q$ ($\lambda=q$).
+
+\textbf{Step 1: form of the minimiser.} The minimiser of $D(P\|Q)$ under a mean constraint is the exponential tilt $P^*(k)\propto Q(k)\ee^{\mu k}$ with $\mu\ge0$.
+
+\textbf{Step 2: it is again binomial.} $Q(k)\ee^{\mu k}=\binom mk(q\ee^\mu)^k(1-q)^{m-k}$. Normalising, with $\lambda=\frac{q\ee^\mu}{1-q+q\ee^\mu}$,
+\[P^*(k)=\binom mk\lambda^k(1-\lambda)^{m-k}.\]
+
+\textbf{Step 3: fix $\lambda$.} The mean of Binomial$(m,\lambda)$ is $m\lambda$ and the constraint is active, so $m\lambda=\alpha$:
+\[\lambda=\alpha/m\qquad(\text{more generally }\lambda=\max(q,\alpha/m)).\]
+Equivalently $\ee^\mu=\frac{\alpha(1-q)}{(m-\alpha)q}$.
+
+\textbf{Numerical check.} $m=2$, $q=0.3$, $\alpha=1$, $n=300$: the exact conditional probabilities $\Pr\{X_1=k\mid S_n\ge n\alpha\}$ (using $\sum_{i\ge2}X_i\sim$ Binomial$((n-1)m,q)$) are $0.2484,\,0.5008,\,0.2508$ for $k=0,1,2$, against Binomial$(2,\frac12)$: $0.25,\,0.5,\,0.25$.
+
+\textbf{What to remember.} The exponential tilt keeps the family (binomial with larger success probability), and $\lambda=\alpha/m$ simply matches the required mean.
+\end{qa}
+
+\begin{qa}[notebook P481]{(a) Let $X_1,X_2,\dots$ be i.i.d.\ Bernoulli$(\theta)$ and let $n$ be a multiple of $4$. Find exactly $\Pr\{X_1=1\mid\frac1n\sum_{i=1}^nX_i=\frac14\}$. (b) Let now $X_i\in\{-1,0,1\}$ be i.i.d.\ uniform. Find the limit of $\Pr\{X_1=+1\mid\frac1n\sum_{i=1}^nX_i^2=\frac12\}$ for $n=2k$, $k\to\infty$.}\label{ch03:cp-p481}
+\textbf{(a) Exchangeability.} Given that the sum equals $n/4$, all arrangements of $n/4$ ones among $n$ positions are equally likely whatever $\theta$ is (each has probability $\theta^{n/4}(1-\theta)^{3n/4}$). By symmetry each position holds a $1$ with the same probability, and the expected number of ones is $n/4$, so
+\[\Pr\{X_1=1\mid\textstyle\sum X_i=n/4\}=\frac{n/4}{n}=\frac14\quad\text{exactly, independent of }\theta\text{ and }n.\]
+(This is why the sum is a sufficient statistic.)
+
+\textbf{(b) Two-stage argument.} $\sum X_i^2=n/2=k$ says that exactly $k$ of the $2k$ entries are non-zero. All positions of those $k$ non-zeros are equally likely, so $\Pr\{X_1\ne0\}=\frac k{2k}=\frac12$. Given $X_1\ne0$, its sign is $\pm1$ with probability $\frac12$ each, independently of which positions are non-zero (the original law is symmetric). Hence
+\[\Pr\{X_1=+1\mid\textstyle\sum X_i^2=k\}=\frac12\cdot\frac12=\frac14\quad\text{for every }k,\]
+so the limit is $\frac14$.
+
+\textbf{Check with the conditional limit theorem.} Minimising $D(P\|U)$ with $U$ uniform on $\{-1,0,1\}$ subject to $P(0)=\frac12$ gives $P^*=(\frac14,\frac12,\frac14)$, and $P^*(+1)=\frac14$, in agreement.
+
+\textbf{What to remember.} Conditioning on a symmetric statistic spreads the observed counts uniformly over positions; the answer is a ratio of counts.
+\end{qa}
+
+\begin{qa}[notebook P483]{For a sample $x_1,\dots,x_n$ of real numbers with empirical distribution (type) $P_{x^n}$, let $\overline{X^2}=\frac1n\sum_ix_i^2$ and $\bar X=\frac1n\sum_ix_i$. (a) Express the condition that the sample variance $\overline{X^2}-(\bar X)^2$ is at most $\alpha$ as a constraint on the type. (b) For i.i.d.\ samples from $Q$, find the exponent of $Q^n\{\overline{X^2}-(\bar X)^2\le\alpha\}$; a parametric answer is allowed.}\label{ch03:cp-p483}
+\textbf{(a) Constraint on the type.} Both $\overline{X^2}$ and $\bar X$ are moments of the type: $\sum_aP(a)a^2-\big(\sum_aP(a)a\big)^2\le\alpha$, i.e.\ $\mathrm{Var}_P(X)\le\alpha$. (The set is not convex in general: it is the union over $c$ of the convex sets $\{\E_P(X-c)^2\le\alpha\}$.)
+
+\textbf{(b) Sanov.} The exponent is $E=\min_{P:\mathrm{Var}_P\le\alpha}D(P\|Q)$. If $\mathrm{Var}_Q\le\alpha$ the event is typical and $E=0$. Otherwise use $\mathrm{Var}_P\le\alpha\iff\exists c:\E_P(X-c)^2\le\alpha$, so $E=\min_c\min_{P:\E_P(X-c)^2\le\alpha}D(P\|Q)$. For fixed $c$ the inner minimiser is the tilt $P_c(x)\propto Q(x)\ee^{-s(x-c)^2}$ with $s\ge0$ chosen so that $\E_{P_c}(X-c)^2=\alpha$. Optimising over $c$ requires $\partial_c=0$, i.e.\ $\E_{P_c}X=c$. Hence
+\[P^*(x)\propto Q(x)\,\ee^{-s(x-m)^2},\qquad m=\E_{P^*}X,\ \ \mathrm{Var}_{P^*}X=\alpha,\ \ E=D(P^*\|Q),\]
+with the two parameters $s\ge0$ and $m$ determined by these two conditions. 
+
+\textbf{Example (continuous $Q$).} For $Q=N(0,1)$ and $\alpha<1$: $P^*=N(0,\alpha)$ (the mean stays at $0$) and $E=\frac12[\alpha-1-\ln\alpha]$ nats: the sample variance rarely falls below $1$, (for the opposite event, variance $\ge\alpha>1$, the same formula gives the exponent). For $\alpha=0.5$, $E=0.0966$ nats.
+
+\textbf{What to remember.} A variance constraint is quadratic-exponential tilting around the unknown mean, giving a Gaussian-like tilt $\ee^{-s(x-m)^2}$.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook P475]{Derive a weak form of Stirling's approximation, $(n/e)^n\le n!\le n\,(n/e)^n$, by comparing $\ln n!=\sum_{i=1}^n\ln i$ with integrals of $\ln x$.}\label{ch20:cp-p475}
+\textbf{Idea.} $\ln x$ is increasing, so a sum of its values at integers is squeezed between two integrals (rectangle rule).
+
+\textbf{Lower bound.} For $i\ge1$, $\ln i\ge\int_{i-1}^i\ln x\,\dd x$ (the integrand is at most $\ln i$ on $[i-1,i]$). Summing from $i=1$ to $n$,
+\[\ln n!\ge\int_0^n\ln x\,\dd x=\big[x\ln x-x\big]_0^n=n\ln n-n,\]
+so $n!\ge(n/e)^n$ for all $n\ge1$.
+
+\textbf{Upper bound.} For $i\ge1$, $\ln i\le\int_i^{i+1}\ln x\,\dd x$. Separating the last term, $\ln n!=\ln n+\sum_{i=1}^{n-1}\ln i\le\ln n+\int_1^n\ln x\,\dd x=\ln n+n\ln n-n+1$, hence
+\[n!\le\ee\,n\Big(\frac ne\Big)^n\qquad\text{for all }n.\]
+
+\textbf{Correction to the form as usually stated.} The sharper bound without the constant, $n!\le n(n/e)^n$, is false for small $n$ (for $n=2$: $2!=2>2(2/\ee)^2=1.08$) and numerically holds only for $n\ge7$; e.g.\ $n=7$: $5040\le5254$. It follows for $n\ge7$ from Stirling's formula $n!\approx\sqrt{2\pi n}(n/\ee)^n$, since $\sqrt{2\pi n}\le n$ once $n\ge2\pi$ (with a small margin for the correction factor). Either way the constant is irrelevant to the exponent:
+\[\Big|\ln n!-n\ln n+n\Big|\le\ln n+1,\quad\text{so}\quad\frac1n\ln n!=\ln n-1+O\!\Big(\frac{\ln n}n\Big).\]
+
+\textbf{What to remember.} $\ln n!\approx n\ln n-n$; the rectangle-rule argument gives it to within $\ln n+1$, enough for type-class counting.
+\end{qa}
+
+\begin{qa}[notebook P484]{Which of the following methods generates a sample from the uniform distribution on the simplex $\{x\in\R^n:x_i\ge0,\sum_ix_i=1\}$? (a) $Y_i$ i.i.d.\ uniform on $[0,1]$ and $X_i=Y_i/\sum_jY_j$. (b) $Y_i$ i.i.d.\ exponential with density $\lambda\ee^{-\lambda y}$, $y\ge0$, and $X_i=Y_i/\sum_jY_j$. (c) (Break a stick) $Y_1,\dots,Y_{n-1}$ i.i.d.\ uniform on $[0,1]$ and $X_i$ the length of the $i$-th of the $n$ pieces into which they cut $[0,1]$.}\label{ch20:cp-p484}
+\textbf{Answer: (b) and (c) work, (a) does not.}
+
+\textbf{(a) Fails.} Already for $n=2$ uniform on the simplex means $X_1$ uniform on $[0,1]$. But $\Pr\{X_1\le x\}=\Pr\{Y_1\le\frac x{1-x}Y_2\}=\frac{x}{2(1-x)}$ for $x\le\frac12$ (area under the line $y_1=ry_2$ in the unit square), which is $\frac16$ at $x=\frac14$ instead of $\frac14$. For $n=3$ a simulation gives $\mathrm{Var}X_1=0.0322$ instead of the uniform value $\frac1{18}=0.0556$: the normalised cube is concentrated near the centre of the simplex.
+
+\textbf{(b) Works.} The joint density of the $Y_i$ is $\lambda^n\ee^{-\lambda\sum y_i}$. Change variables to $S=\sum Y_i$ and $x_i=y_i/S$ ($i=1,\dots,n-1$, the last one fixed by $\sum x_i=1$); the Jacobian is $S^{n-1}$. The joint density of $(S,x)$ is $\lambda^n\ee^{-\lambda S}S^{n-1}\cdot1$ on $S>0$, $x\in$ simplex. It factorises into a function of $S$ (Gamma$(n,\lambda)$) times a \emph{constant} in $x$: so $x$ is uniform on the simplex and independent of $S$.
+
+\textbf{(c) Works.} The ordered points $Y_{(1)}<\dots<Y_{(n-1)}$ have the constant density $(n-1)!$ on the region $0<y_{(1)}<\dots<y_{(n-1)}<1$. The map to the spacings $x_i=y_{(i)}-y_{(i-1)}$ ($y_{(0)}=0$, $y_{(n)}=1$) is linear with unit determinant, mapping this region onto the simplex, so the density stays constant: uniform.
+
+\textbf{Check.} $n=3$, $4\times10^5$ draws: for (b) and (c), $\E X_1=0.334$, $\mathrm{Var}X_1=0.0557,\,0.0555$ (target $\frac13$, $\frac1{18}$), $\E X_1X_2=0.0833$ (target $\frac1{12}$); for (a), $\E X_1X_2=0.095$ and variance $0.032$ disagree.
+
+\textbf{What to remember.} Normalised exponentials (equivalently Gamma variables) give the uniform Dirichlet law; normalising other i.i.d.\ variables does not.
+\end{qa}
+
+%%CH 22
+\begin{qa}[notebook P463]{The Fisher information of a family of densities $f_\theta(x)$ is $J(\theta)=\E_\theta\big[\big(\frac{\partial_\theta f_\theta(X)}{f_\theta(X)}\big)^2\big]=\int\frac{(\partial_\theta f_\theta)^2}{f_\theta}\,\dd x$. Compute it for (a) $f_\theta=N(0,\theta)$, the zero-mean Gaussian with variance $\theta$, and (b) $f_\theta(x)=\theta\ee^{-\theta x}$, $x\ge0$; and (c) state the Cram\'er--Rao lower bound on $\E_\theta(\hat\theta(X)-\theta)^2$ for an unbiased estimator $\hat\theta$ in each case.}\label{ch22:cp-p463}
+\textbf{(a) Gaussian variance.} $\ln f_\theta=-\frac12\ln(2\pi\theta)-\frac{x^2}{2\theta}$, so the score is $\partial_\theta\ln f_\theta=-\frac1{2\theta}+\frac{x^2}{2\theta^2}=\frac{x^2-\theta}{2\theta^2}$. Since $\E x^2=\theta$ and $\E(x^2-\theta)^2=\mathrm{Var}(x^2)=2\theta^2$,
+\[J(\theta)=\frac{2\theta^2}{4\theta^4}=\frac1{2\theta^2}.\]
+
+\textbf{(b) Exponential rate.} $\ln f_\theta=\ln\theta-\theta x$, the score is $\frac1\theta-x$, and $\E(\frac1\theta-x)^2=\mathrm{Var}(x)=\frac1{\theta^2}$, so $J(\theta)=\frac1{\theta^2}$.
+
+\textbf{(c) Cram\'er--Rao.} For an unbiased estimator from one observation, $\E(\hat\theta-\theta)^2\ge1/J(\theta)$: (a) $\ge2\theta^2$, (b) $\ge\theta^2$.
+
+\textbf{Remarks.} In (a) the bound is attained: $\hat\theta=X^2$ is unbiased and $\mathrm{Var}(X^2)=2\theta^2$. In (b) the bound is not attained, and in fact \emph{no} unbiased estimator of $\theta$ exists from a single exponential observation: $\int T(x)\theta\ee^{-\theta x}\dd x=\theta$ for all $\theta>0$ would require the Laplace transform of $T$ to equal $1$, which only a delta function at $x=0$ does. With $n\ge3$ samples $\hat\theta=(n-1)/\sum X_i$ is unbiased with variance $\theta^2/(n-2)$, above the bound $\theta^2/n$. Numerically ($\theta=1.7$) integration gives $J=0.1730=\frac1{2\theta^2}$ and $0.3460=\frac1{\theta^2}$.
+
+\textbf{What to remember.} Fisher information of a scale parameter scales as $1/\theta^2$ (Fisher information is about relative error); the bound exists even where unbiased estimators do not.
+\end{qa}
+
+\begin{qa}[notebook P464]{Let $g_\theta(x_1,x_2)=f_\theta(x_1)f_\theta(x_2)$ be the joint density of two independent observations from the same parametric family. Show that the Fisher information of the pair is twice that of one observation, $J_g(\theta)=2J_f(\theta)$.}\label{ch22:cp-p464}
+\textbf{Step 1: score of the pair.} $\ln g_\theta=\ln f_\theta(x_1)+\ln f_\theta(x_2)$, so the score is the sum of the individual scores, $s=s_1+s_2$ with $s_i=\partial_\theta\ln f_\theta(x_i)$.
+
+\textbf{Step 2: each score has zero mean.} $\E s_i=\int\partial_\theta f_\theta\,\dd x=\partial_\theta\int f_\theta\,\dd x=\partial_\theta1=0$ (differentiation under the integral sign, under the usual regularity conditions).
+
+\textbf{Step 3: square.} $J_g=\E(s_1+s_2)^2=\E s_1^2+\E s_2^2+2\E s_1\,\E s_2$, where the cross term factorises because $X_1,X_2$ are independent. The cross term is $0$ by Step 2, so
+\[J_g(\theta)=J_f(\theta)+J_f(\theta)=2J_f(\theta).\]
+
+\textbf{Consequence.} For $n$ independent samples the information is $nJ_f$, so the Cram\'er--Rao bound is $\frac1{nJ_f}$: the standard error of an efficient estimator falls like $1/\sqrt n$. Information adds for independent observations, like entropies of independent variables.
+
+\textbf{What to remember.} Zero-mean scores and independence make the information additive.
+\end{qa}
+
+\begin{qa}[notebook P466]{Let $X\sim f(x;\theta)$ with Fisher information $J(\theta)$, let $T(X)$ be an estimator of $\theta$ and $b_T(\theta)=\E_\theta T-\theta$ its bias. Show the Cram\'er--Rao inequality with a bias term, $\E(T-\theta)^2\ge\frac{[1+b_T'(\theta)]^2}{J(\theta)}+b_T^2(\theta)$.}\label{ch22:cp-p466}
+\textbf{Step 1: derivative of the mean.} $\E_\theta T=\theta+b_T(\theta)$, i.e.\ $\int T(x)f(x;\theta)\,\dd x=\theta+b_T(\theta)$. Differentiate under the integral: $\int T\,\partial_\theta f\,\dd x=1+b_T'(\theta)$, i.e.\ $\E[T\,s]=1+b_T'$ with the score $s=\partial_\theta\ln f$.
+
+\textbf{Step 2: covariance with the score.} The score has zero mean ($\E s=\partial_\theta\int f=0$), so $\mathrm{Cov}(T,s)=\E[Ts]=1+b_T'$.
+
+\textbf{Step 3: Cauchy--Schwarz.} $\mathrm{Cov}(T,s)^2\le\mathrm{Var}(T)\,\mathrm{Var}(s)=\mathrm{Var}(T)\,J(\theta)$. Hence $\mathrm{Var}(T)\ge\frac{(1+b_T')^2}{J}$.
+
+\textbf{Step 4: add the bias.} The mean-squared error splits into variance plus squared bias: $\E(T-\theta)^2=\mathrm{Var}(T)+b_T^2$, because $\E(T-\theta)=b_T$. Therefore
+\[\E(T-\theta)^2\ge\frac{[1+b_T'(\theta)]^2}{J(\theta)}+b_T^2(\theta).\]
+
+\textbf{Meaning.} If $b_T'<0$ (shrinkage), the numerator $(1+b_T')^2$ drops below $1$, so the bound can lie below $1/J$: a biased estimator can have a smaller mean-squared error than the unbiased bound, at the price of bias squared. For $b_T=0$ one recovers the standard bound $1/J$. For $n$ i.i.d. samples replace $J$ by $nJ$.
+
+\textbf{What to remember.} Differentiating $\E T=\theta+b$ gives the numerator; the bias penalty $b^2$ is additive.
+\end{qa}
+
+\begin{qa}[notebook P472]{Let $X_1,\dots,X_n$ be i.i.d.\ with density $f_\theta$ and let $\theta_0$ be the true parameter. The log-likelihood is $l_\theta(x^n)=\ln\prod_{i=1}^nf_\theta(x_i)$. (a) Show that its expectation under $\theta_0$ is $\E_{\theta_0}l_\theta(X^n)=-n\big(h(f_{\theta_0})+D(f_{\theta_0}\|f_\theta)\big)$, with $h$ the differential entropy. (b) Show that this expected log-likelihood is maximised at $\theta=\theta_0$.}\label{ch22:cp-p472}
+\textbf{(a) Expectation.} Because the sample is i.i.d.\ and $l_\theta=\sum_i\ln f_\theta(x_i)$, linearity gives $\E_{\theta_0}l_\theta=n\int f_{\theta_0}(x)\ln f_\theta(x)\,\dd x$. Add and subtract $\ln f_{\theta_0}$ inside:
+\[\int f_{\theta_0}\ln f_\theta=\int f_{\theta_0}\ln f_{\theta_0}-\int f_{\theta_0}\ln\frac{f_{\theta_0}}{f_\theta}=-h(f_{\theta_0})-D(f_{\theta_0}\|f_\theta).\]
+So $\E_{\theta_0}l_\theta(X^n)=n\big(-h(f_{\theta_0})-D(f_{\theta_0}\|f_\theta)\big)$.
+
+\textbf{(b) Maximum.} The first term $-nh(f_{\theta_0})$ does not depend on $\theta$. The second, $-nD(f_{\theta_0}\|f_\theta)\le0$, because relative entropy is non-negative, with equality iff $f_\theta=f_{\theta_0}$ (almost everywhere). So the expected log-likelihood is largest, equal to $-nh(f_{\theta_0})$, exactly at $\theta=\theta_0$ (uniquely, if different parameters give different densities, i.e.\ the model is identifiable).
+
+\textbf{Meaning.} Maximum-likelihood estimation is minimisation of the divergence from the true law to the model; by the law of large numbers the sample log-likelihood $\frac1nl_\theta$ converges to the expected one, which is why the MLE is consistent. If the model does not contain the truth, the MLE converges to the model member with the smallest $D(f_{\rm true}\|f_\theta)$.
+
+\textbf{What to remember.} $\E[\text{log-likelihood}]=-n\,[\,h+D\,]$: maximum likelihood $=$ minimum relative entropy.
+\end{qa}
+
+\begin{qa}[notebook P474]{Show that the Fisher information $J(\theta)=\E_\theta\big[(\partial_\theta\ln f_\theta(X))^2\big]$ of a regular family of densities also equals $-\E_\theta\big[\partial_\theta^2\ln f_\theta(X)\big]$.}\label{ch22:cp-p474}
+\textbf{Step 1: second derivative of the log.} $\partial_\theta\ln f=\frac{f'}{f}$ (prime $=\partial_\theta$), hence
+\[\partial_\theta^2\ln f=\frac{f''}{f}-\Big(\frac{f'}{f}\Big)^2.\]
+
+\textbf{Step 2: expectation.} Multiply by $f$ and integrate:
+\[\E\big[\partial_\theta^2\ln f\big]=\int f''\,\dd x-\int\frac{(f')^2}{f}\,\dd x.\]
+
+\textbf{Step 3: the first integral vanishes.} Interchanging derivative and integral (regularity: the support does not depend on $\theta$), $\int f''\,\dd x=\partial_\theta^2\int f\,\dd x=\partial_\theta^2(1)=0$. (Equivalently, by integration by parts $\int\partial_\theta f'\,\dd x$ is a boundary term in $x$ that is zero because $f'$ vanishes at the ends of the support.)
+
+\textbf{Step 4.} The second integral is $\int\frac{(f')^2}{f}=\E[(\partial_\theta\ln f)^2]=J(\theta)$. Therefore $\E[\partial_\theta^2\ln f]=-J(\theta)$, i.e.\ $J=-\E[\partial_\theta^2\ln f]$.
+
+\textbf{Meaning.} Fisher information is the average curvature (second derivative) of the log-likelihood at the true parameter: a sharply peaked likelihood means large information. Check: Gaussian variance family $N(0,\theta)$: $-\partial_\theta^2\ln f=-\frac1{2\theta^2}+\frac{x^2}{\theta^3}$, whose mean is $-\frac1{2\theta^2}+\frac1{\theta^2}=\frac1{2\theta^2}=J$.
+
+\textbf{What to remember.} Both forms agree because $\int f''=0$; the second form is often easier to compute.
+\end{qa}
+
+\begin{qa}[notebook P479]{Let $f_1(x)$ and $f_0(x)$ be two known probability densities and let $Z\sim$ Bernoulli$(\theta)$ with unknown $\theta$; the observation $X$ has density $f_1$ if $Z=1$ and $f_0$ if $Z=0$ (the value of $Z$ is not seen). (a) Find the density $f_\theta(x)$ of $X$. (b) Find the Fisher information $J(\theta)$. (c) What is the Cram\'er--Rao lower bound on the mean-squared error of an unbiased estimate of $\theta$? (d) Can you exhibit an unbiased estimator of $\theta$?}\label{ch22:cp-p479}
+\textbf{(a) Mixture density.} By the law of total probability $f_\theta(x)=\theta f_1(x)+(1-\theta)f_0(x)$.
+
+\textbf{(b) Fisher information.} $\partial_\theta f_\theta=f_1-f_0$, so
+\[J(\theta)=\int\frac{(f_1(x)-f_0(x))^2}{\theta f_1(x)+(1-\theta)f_0(x)}\,\dd x.\]
+Note the denominator is the mixture; $J$ is large when $f_1$ and $f_0$ are well separated. If $f_1,f_0$ have disjoint supports then $J=\frac1{\theta(1-\theta)}$ (the Bernoulli value, since $Z$ is then observed).
+
+\textbf{(c) Bound.} For an unbiased estimator from one observation, $\E(\hat\theta-\theta)^2\ge1/J(\theta)$. For $n$ observations $\ge1/(nJ)$.
+
+\textbf{(d) An unbiased estimator.} We need $T(X)$ with $\E_\theta T=\theta\E_1T+(1-\theta)\E_0T=\theta$ for all $\theta$, i.e.\ $\E_1T=1$ and $\E_0T=0$. Since $f_1\ne f_0$ there is an event $A$ with $a_1=\Pr_1(A)\ne a_0=\Pr_0(A)$. Put
+\[T(X)=\frac{\mathbf 1_A(X)-a_0}{a_1-a_0}.\]
+Then $\E_0T=0$, $\E_1T=1$, so $T$ is unbiased. Its variance is $\frac{m(1-m)}{(a_1-a_0)^2}$ with $m=\theta a_1+(1-\theta)a_0$; it attains the bound only if $A$ separates the two densities completely (disjoint supports).
+
+\textbf{Numerical example.} $f_1=N(1,1)$, $f_0=N(0,1)$, $\theta=\frac12$: $J=0.816$ (bound $1/J=1.225$ per observation). Using $A=[0.5,\infty)$: $\mathrm{Var}\,T=1.705>1.225$, consistent with the bound; a more informative $T$ (a function of the likelihood ratio) does better.
+
+\textbf{What to remember.} Observing only a mixture (hidden label) lowers the information; the information is the chi-square-like integral of $(f_1-f_0)^2$ over the mixture density.
+\end{qa}

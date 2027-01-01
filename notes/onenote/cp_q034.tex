@@ -1,0 +1,153 @@
+%%CH 01
+\begin{qa}[notebook Q603]{Joint and conditional Kolmogorov complexity. For finite binary strings $x,y$ let $K(x)$ be the length of the shortest program that prints $x$ on a fixed universal computer, $K(x,y)$ the length of the shortest program printing the pair, and $K(y|x)$ the shortest program printing $y$ when $x$ is supplied as input. How do these relate to the Shannon joint entropy $H(X,Y)$, the conditional entropy $H(Y|X)$ and the mutual information, and what is the essential difference between the two theories?}\label{ch01:cp-q603}
+\textbf{Intuition.} Shannon entropy describes an \emph{ensemble} (the statistics of a turbulent flow); Kolmogorov complexity describes \emph{one realised record} (one DNS field): how short a recipe regenerates it exactly. A field from a short code plus parameters has tiny $K$ although its statistics look random.
+
+\textbf{Parallel structure.} Up to additive terms of order $\log$ of the string lengths,
+\[K(x,y)=K(x)+K(y|x^*)\quad(\text{chain rule}),\qquad I_K(x{:}y)=K(x)+K(y)-K(x,y)=K(y)-K(y|x),\]
+mirroring $H(X,Y)=H(X)+H(Y|X)$ and $I(X;Y)=H(X)+H(Y)-H(X,Y)=H(Y)-H(Y|X)$ ($x^*$ is a shortest program for $x$). Algorithmic mutual information is the length saved when describing $y$ once $x$ is known.
+
+\textbf{Link.} If $(X^n,Y^n)$ is drawn from a computable law $P$, then for typical pairs $K(x^n,y^n)\approx-\log P(x^n,y^n)$ plus the (constant) length of a program for $P$, so $\E K(X^n,Y^n)=H(X^n,Y^n)+O(\log n)$ and $\E K(Y^n|X^n)=H(Y^n|X^n)+O(\log n)$. Per symbol, $\frac1nK(x^n,y^n)\to H(X,Y)$ for stationary ergodic sources.
+
+\textbf{Difference.} $H$ is an average over repeated draws and is computable from the law; $K$ is the intrinsic compressibility of one object, is not computable, and depends on the machine only through an additive constant. What to remember: the identities hold only up to logarithmic corrections, and $K$ can be much smaller than $-\log P$ for non-typical, highly structured strings.
+\end{qa}
+
+\begin{qa}[notebook Q611]{For discrete random variables $X_1,\dots,X_n$ define the conditional entropy $H(X_i|X_1,\dots,X_{i-1})$ and derive the chain rule $H(X_1,\dots,X_n)=\sum_{i=1}^nH(X_i|X_1,\dots,X_{i-1})$. Illustrate it with a three-step binary Markov chain and say what it means for decomposing joint entropy.}\label{ch01:cp-q611}
+\textbf{Definition.} $H(X_i|X^{i-1})=-\sum_{x_1,\dots,x_i}p(x_1,\dots,x_i)\log p(x_i|x_1,\dots,x_{i-1})$: the mean uncertainty left in $X_i$ once the earlier variables have been seen (for $i=1$ it is just $H(X_1)$).
+
+\textbf{Derivation.} The probability chain rule, from repeated use of $p(a,b)=p(a)p(b|a)$, is
+\[p(x_1,\dots,x_n)=\prod_{i=1}^np(x_i|x_1,\dots,x_{i-1}).\]
+Taking $-\log$ turns the product into a sum, $-\log p(x^n)=\sum_i-\log p(x_i|x^{i-1})$. Average over the joint law $p(x^n)$. Because the term $i$ depends only on $x_1,\dots,x_i$, the other variables sum out (marginalisation), so its average equals $-\sum p(x^i)\log p(x_i|x^{i-1})=H(X_i|X^{i-1})$. Hence
+\[H(X_1,\dots,X_n)=\sum_{i=1}^nH(X_i|X_1,\dots,X_{i-1}).\]
+
+\textbf{Example.} Take a stationary symmetric binary Markov chain that flips with probability $0.1$ at each step. Then $H(X_1)=1$ bit and, by the Markov property, $H(X_i|X^{i-1})=H(X_i|X_{i-1})=h(0.1)=0.469$ bit. So $H(X_1,X_2,X_3)=1+2(0.469)=1.938$ bits, against $3$ bits for independent fair bits.
+
+\textbf{Meaning.} The joint uncertainty is a sum of successive ``innovations'': each term is the new information $X_i$ adds beyond what is already observed. This is the basis of sequential coding and prediction and of entropy rates. Common mistake: the order of the variables is arbitrary for the total, but the individual terms depend on it.
+\end{qa}
+
+\begin{qa}[notebook Q617]{Compare Shannon's conditional entropy $H(Y|X)$ with conditional R\'enyi entropies. Define the R\'enyi entropy $H_\alpha(Y)=\frac1{1-\alpha}\log\sum_yp(y)^\alpha$ ($\alpha\neq1$), one common conditional version, its limits $\alpha\to1$ and $\alpha\to\infty$, and say which properties of Shannon's quantity are lost.}\label{ch01:cp-q617}
+\textbf{Shannon.} $H(Y|X)=-\sum_{x,y}p(x,y)\log p(y|x)$ is the mean residual uncertainty. It obeys the chain rule $H(X,Y)=H(X)+H(Y|X)$ and gives the lossless coding rate with side information at the decoder.
+
+\textbf{R\'enyi.} $H_\alpha(Y)$ tunes the weight given to probable outcomes: small $\alpha$ emphasises the support size ($H_0=\log|\mathrm{supp}|$), large $\alpha$ the dominant outcome ($H_\infty=-\log\max_yp(y)$), and $\alpha\to1$ gives $H(Y)$. There is no unique conditional version. One averaged form (Hayashi's) is
+\[H_\alpha(Y|X)=\frac1{1-\alpha}\log\sum_xp(x)\sum_yp(y|x)^\alpha,\]
+which tends to $H(Y|X)$ as $\alpha\to1$ (differentiate the log at $\alpha=1$, where the argument equals $1$). Arimoto's and Sibson's versions are built to keep operational properties.
+
+\textbf{Limit $\alpha\to\infty$.} The relevant conditional min-entropy is $-\log P_{\rm guess}(Y|X)$ with $P_{\rm guess}=\sum_x\max_yp(x,y)$, the best probability of guessing $Y$ from $X$; it is the quantity that matters in cryptography.
+
+\textbf{Numerical check.} Let $X$ be a fair bit and $Y=X\oplus Z$, $\Pr(Z=1)=0.11$. Then $H(Y|X)=0.4999$ bit, the form above at $\alpha=2$ gives $-\log_2(0.89^2+0.11^2)=0.314$ bit, and $-\log_2P_{\rm guess}=-\log_2 0.89=0.168$ bit: it decreases with $\alpha$ as it should.
+
+\textbf{Lost properties.} In general the Shannon chain rule fails, and different definitions disagree on whether conditioning reduces entropy. What to remember: Shannon measures average surprise; R\'enyi measures sensitivity to rare ($\alpha<1$) or dominant ($\alpha>1$) events.
+\end{qa}
+
+%%CH 02
+\begin{qa}[notebook Q615]{How is conditional entropy used to define the Markov property and the entropy rate of a stochastic process? Give the entropy rate of a stationary first-order Markov chain with transition probabilities $P_{ij}$ and stationary distribution $\pi_i$.}\label{ch02:cp-q615}
+\textbf{Markov property.} A process $X_1,X_2,\dots$ is first-order Markov if $p(x_{t+1}|x_t,\dots,x_1)=p(x_{t+1}|x_t)$. In entropy language this says $H(X_{t+1}|X_t,\dots,X_1)=H(X_{t+1}|X_t)$: the more distant past adds no information about the next state once the present is known (like a flow whose future depends only on its current state).
+
+\textbf{Entropy rate.} It is the entropy per symbol, $h=\lim_{n\to\infty}\frac1nH(X_1,\dots,X_n)$. By the chain rule, $H(X_1,\dots,X_n)=\sum_iH(X_i|X^{i-1})$. For a stationary process $H(X_n|X^{n-1})$ does not increase with $n$ (conditioning reduces entropy, and stationarity lets us shift the window), so it converges to a limit, and the Ces\`aro mean of a convergent sequence has the same limit:
+\[h=\lim_{n\to\infty}H(X_n|X_1,\dots,X_{n-1}).\]
+
+\textbf{Markov case.} The conditional entropy is already constant, equal to $H(X_{t+1}|X_t)$, so
+\[h=\sum_i\pi_iH(X_{t+1}|X_t=i)=-\sum_i\pi_i\sum_jP_{ij}\log P_{ij}.\]
+Example: a symmetric two-state chain that flips with probability $0.1$ has $\pi=(\tfrac12,\tfrac12)$ and $h=h_b(0.1)=0.469$ bit per step, whereas the single-symbol entropy is $1$ bit: memory makes the process more predictable.
+
+\textbf{Meaning.} The entropy rate is the average new information per step after accounting for the past; for Markov chains it depends only on the current state.
+\end{qa}
+
+%%CH 04
+\begin{qa}[notebook Q613]{Explain the role of conditional entropy in three fundamental theorems: Shannon's channel coding theorem, rate-distortion theory and the Slepian--Wolf theorem. Give a numerical example for a binary channel.}\label{ch04:cp-q613}
+\textbf{Channel coding.} For a channel $p(y|x)$ the mutual information is $I(X;Y)=H(Y)-H(Y|X)$ and the capacity is $C=\max_{p(x)}I(X;Y)$. The term $H(Y|X)$ is the \emph{channel noise}: the uncertainty in the output that remains even when the input is known. Capacity is the output entropy minus this unavoidable noise, maximised over inputs.
+
+\textbf{Rate-distortion.} For a source $X$ and reconstruction $\hat X$, $R(D)=\min_{p(\hat x|x):\,\E d(X,\hat X)\le D}I(X;\hat X)$ with $I(X;\hat X)=H(X)-H(X|\hat X)$. The rate is the source uncertainty minus the uncertainty $H(X|\hat X)$ that we are allowed to leave unresolved at distortion $D$.
+
+\textbf{Slepian--Wolf.} Correlated sources $X,Y$ encoded separately but decoded jointly can be sent at any rates with
+\[R_X\ge H(X|Y),\qquad R_Y\ge H(Y|X),\qquad R_X+R_Y\ge H(X,Y).\]
+$H(X|Y)$ is the rate needed to describe $X$ when $Y$ is available as side information at the decoder.
+
+\textbf{Example.} Let $X$ be a fair bit and $Y=X\oplus Z$ with $\Pr(Z=1)=0.11$. As a channel (input $X$, output $Y$) it is a binary symmetric channel with $H(Y|X)=h_b(0.11)=0.4999$ bit and $C=1-0.4999=0.5001$ bit per use. As a source pair, the Slepian--Wolf corner is $R_X=H(X|Y)=0.4999$ bit and $R_Y=H(Y)=1$ bit, so the sum rate equals $H(X,Y)=1.4999$ bits instead of $2$.
+
+\textbf{Common thread.} In all three, conditional entropy is the irreducible uncertainty left after the channel input, the reconstruction or the side information is known.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook Q620]{Let $(X,Y)$ be jointly Gaussian with $Y|X$ having covariance $\Sigma_{Y|X}=\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$. How does the conditional differential entropy $h(Y|X)$ change if $Y$ is replaced by $\tilde Y=AY+b$ with $A$ invertible, and if the conditioning variable is replaced by $\tilde X=BX+c$ with $B$ invertible?}\label{ch06:cp-q620}
+\textbf{Gaussian conditional entropy.} Given $X=x$, $Y$ is Gaussian with the covariance $\Sigma_{Y|X}$ above (independent of $x$) and with a mean linear in $x$. The entropy of a Gaussian does not depend on its mean, so for $Y\in\mathbb R^{d}$
+\[h(Y|X)=\tfrac12\log\bigl[(2\pi\ee)^{d}\det\Sigma_{Y|X}\bigr].\]
+
+\textbf{Transforming $Y$.} Conditionally, $\tilde Y=AY+b$ has covariance $A\Sigma_{Y|X}A^{\top}$, and $\det(A\Sigma A^{\top})=(\det A)^2\det\Sigma$. Taking logs,
+\[h(\tilde Y|X)=h(Y|X)+\log|\det A|.\]
+Volume-preserving maps ($|\det A|=1$, e.g.\ rotations) leave it unchanged; stretching the predicted variable adds $\log$ of the volume factor (for a scalar scale $a$ in $d$ dimensions, $d\log|a|$).
+
+\textbf{Transforming $X$.} Since $B$ is invertible, knowing $\tilde X$ is equivalent to knowing $X$, so the conditional law of $Y$ is the same and $h(Y|\tilde X)=h(Y|X)$. Reparametrising what is observed does not change what is known.
+
+\textbf{Example.} Take $X\sim\mathcal N(0,1)$ and $Y=0.8X+0.6N$, $N\sim\mathcal N(0,1)$ independent, so $\Sigma_{Y|X}=0.36$ and $h(Y|X)=\frac12\log_2(2\pi\ee\cdot0.36)=1.310$ bits. Doubling $Y$ ($A=2$) gives $1.310+\log_22=2.310$ bits, while replacing $X$ by $5X-3$ leaves $1.310$ bits. Note that $I(X;Y)=h(Y)-h(Y|X)$ is unaffected by either map, since the Jacobian terms cancel.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook Q606]{Prove that the conditional entropy of discrete random variables satisfies $H(Y|X)\ge0$, with equality if and only if $Y$ is a deterministic function of $X$ (with probability one). What does this mean intuitively?}\label{ch20:cp-q606}
+\textbf{Proof of non-negativity.} By definition $H(Y|X)=-\sum_{x,y}p(x,y)\log p(y|x)$, the sum running over pairs with $p(x,y)>0$. For such pairs $0<p(y|x)\le1$, hence $\log p(y|x)\le0$ and every term $-p(x,y)\log p(y|x)$ is $\ge0$. A sum of non-negative terms is $\ge0$.
+
+\textbf{Equality.} The sum vanishes iff every term vanishes. A term is zero iff $\log p(y|x)=0$, i.e.\ $p(y|x)=1$. So for each $x$ with $p(x)>0$ exactly one value $y=g(x)$ has conditional probability $1$ (all others $0$), which means $\Pr(Y=g(X))=1$. Conversely, if $Y=g(X)$ then $p(y|x)\in\{0,1\}$, every term with $p(x,y)>0$ has $\log1=0$, and $H(Y|X)=0$.
+
+\textbf{Intuition.} Uncertainty cannot be negative: the least that can remain after observing $X$ is nothing, and that happens exactly when $X$ determines $Y$ without ambiguity (like a laminar flow whose later state is fixed by its initial state). Contrast: for continuous variables differential conditional entropy can be negative.
+
+\textbf{Example.} If $X$ is a fair bit and $Y=X\oplus Z$ with $\Pr(Z=1)=0.11$, then $H(Y|X)=h_b(0.11)=0.4999$ bit $>0$ (noise), but $Y=1-X$ gives $H(Y|X)=0$.
+\end{qa}
+
+\begin{qa}[notebook Q610]{State and prove three properties of the conditional entropy $H(Y|X)$ of discrete variables: (a) concavity in each conditional law $p_{Y|X=x}$ for a fixed $p(x)$, (b) its value under functional dependence $Y=g(X)$ or $X=g(Y)$, and (c) the data-processing inequality $H(Y|Z)\ge H(Y|X)$ for a Markov chain $Y\to X\to Z$.}\label{ch20:cp-q610}
+\textbf{(a) Concavity.} $H(Y|X)=\sum_xp(x)H(p_{Y|X=x})$ is a weighted sum with fixed non-negative weights of the functions $H(q)=-\sum_yq(y)\log q(y)$, and $H$ is concave in $q$ (since $-t\log t$ is concave). A non-negative combination of concave functions is concave in $(p_{Y|X=x})_x$. Randomising the conditional laws (mixing them) cannot reduce the residual uncertainty.
+
+\textbf{(b) Functional dependence.} If $Y=g(X)$ then $H(Y|X)=0$ (see non-negativity: $p(y|x)\in\{0,1\}$). If $X=g(Y)$ then $H(X|Y)=0$ and, by the chain rule, $H(X,Y)=H(Y)+H(X|Y)=H(Y)$: the pair carries no more information than $Y$ alone.
+
+\textbf{(c) Data processing.} For $Y\to X\to Z$, $I(Y;Z)\le I(Y;X)$. Since $I(Y;X)=H(Y)-H(Y|X)$ and $I(Y;Z)=H(Y)-H(Y|Z)$, subtracting from $H(Y)$ reverses the inequality: $H(Y|Z)\ge H(Y|X)$. Processing the observation can only leave us more uncertain about $Y$.
+
+\textbf{Example.} Let $Y$ be a fair bit, $X=Y\oplus\mathrm{Bern}(0.1)$ and $Z=X\oplus\mathrm{Bern}(0.1)$. Then $H(Y|X)=h_b(0.1)=0.469$ bit while $Z$ is a copy of $Y$ flipped with probability $2(0.1)(0.9)=0.18$, so $H(Y|Z)=h_b(0.18)=0.680$ bit $\ge0.469$. Each noisy stage of the chain loses information, never regains it.
+\end{qa}
+
+\begin{qa}[notebook Q616]{Prove that the conditional mutual information $I(X;Y|Z)=\sum_zp(z)\sum_{x,y}p(x,y|z)\log\frac{p(x,y|z)}{p(x|z)p(y|z)}$ of discrete random variables is non-negative, find when it is zero, and show with an example that conditioning can increase mutual information.}\label{ch20:cp-q616}
+\textbf{Proof.} For each $z$ with $p(z)>0$, the inner sum is the relative entropy (KL divergence) between the conditional joint law and the product of its conditional marginals:
+\[\sum_{x,y}p(x,y|z)\log\frac{p(x,y|z)}{p(x|z)p(y|z)}=D\bigl(p_{XY|Z=z}\,\|\,p_{X|Z=z}\,p_{Y|Z=z}\bigr)\ge0.\]
+Therefore $I(X;Y|Z)=\sum_zp(z)\,D(\cdots)$ is a weighted average of non-negative numbers, so $I(X;Y|Z)\ge0$.
+
+\textbf{Equality.} It is zero iff each divergence vanishes, i.e.\ $p(x,y|z)=p(x|z)p(y|z)$ for every $z$ with $p(z)>0$: $X$ and $Y$ are conditionally independent given $Z$ (the Markov condition $X\to Z\to Y$).
+
+\textbf{Equivalent form.} $I(X;Y|Z)=H(X|Z)-H(X|Y,Z)$: non-negativity says that, once $Z$ is known, observing $Y$ cannot increase the average uncertainty about $X$.
+
+\textbf{Example (conditioning can increase information).} Let $X,Y$ be independent fair bits and $Z=X\oplus Y$. Then $I(X;Y)=0$, but given $Z$ the value of $Y$ fixes $X$, so $I(X;Y|Z)=H(X|Z)-H(X|Y,Z)=1-0=1$ bit. Conditional mutual information is never negative, yet it can be larger than the unconditional one; the chain-rule quantity $I(X;Y;Z)$ can have either sign.
+\end{qa}
+
+%%CH 22
+\begin{qa}[notebook Q602]{How can the joint entropy $H(X,Y)$ be estimated from $N$ finite samples of a discrete pair or of a continuous pair? State the plug-in estimator, its bias and the Miller--Madow correction, name common estimators for continuous variables (including the Kozachenko--Leonenko nearest-neighbour estimator), and list the main difficulties.}\label{ch22:cp-q602}
+\textbf{Plug-in (discrete).} With counts $N_{xy}$ and $\hat p(x,y)=N_{xy}/N$, $\hat H_{\rm plug}=-\sum_{x,y}\hat p\log\hat p$. Because $-t\log t$ is concave, $\E\hat H_{\rm plug}\le H$, and for $K$ occupied joint states with $N\gg K$ a second-order Taylor expansion gives $\E\hat H_{\rm plug}-H\approx-\frac{K-1}{2N}$ (nats). The Miller--Madow estimator adds $\frac{K-1}{2N}$.
+
+\textbf{Continuous variables.} Common choices: histograms, kernel-density plug-in, $k$-nearest-neighbour estimators, and a Gaussian fit ($\frac12\log[(2\pi\ee)^d\det\hat\Sigma]$). The Kozachenko--Leonenko estimator in dimension $d$ is
+\[\hat h=\psi(N)-\psi(k)+\log c_d+\frac dN\sum_{i=1}^N\log\epsilon_i,\]
+with $\epsilon_i$ the distance from sample $i$ to its $k$-th neighbour, $c_d$ the volume of the unit ball and $\psi$ the digamma function.
+
+\textbf{Difficulties.} The joint alphabet has $|\mathcal X||\mathcal Y|$ cells, so the effective state space grows multiplicatively and most cells are empty or sparsely filled; further: boundary bias, choice of bin width or bandwidth, dependence between successive samples (a time series is not i.i.d.), and sensitivity to rare events.
+
+\textbf{Check.} Two independent uniform variables on $8$ levels each ($K=64$, true $H=6$ bits): over $2000$ simulated records, $N=500$ gives mean plug-in $5.908$ bits (theory: bias $-0.091$ bit) and Miller--Madow $5.998$; $N=200$ gives $5.750$ and $5.968$. Correction helps but cannot fix $N\lesssim K$. What to remember: the plug-in estimate is always too low, and joint entropy needs far more data than the marginals.
+\end{qa}
+
+\begin{qa}[notebook Q618]{How can the conditional entropy $H(Y|X)$ be estimated from data $(X_i,Y_i)_{i=1}^N$? Give the plug-in estimators, explain their biases, the Miller--Madow-type correction, and mitigation techniques for discrete and continuous data.}\label{ch22:cp-q618}
+\textbf{Discrete plug-in.} With $\hat p(x,y)=N_{xy}/N$, $\hat p(x)=N_x/N$, use either
+\[\hat H(Y|X)=-\sum_{x,y}\hat p(x,y)\log\frac{\hat p(x,y)}{\hat p(x)}\quad\text{or}\quad\hat H(X,Y)-\hat H(X);\]
+the two are identical. Each entropy estimate is biased downwards, with biases $-\frac{K_{XY}-1}{2N}$ and $-\frac{K_X-1}{2N}$ (nats, $K$ = number of occupied states). Their difference leaves a net bias $-\frac{K_{XY}-K_X}{2N}$, always negative, because the joint alphabet is larger. Miller--Madow adds it back:
+\[\hat H_{\rm MM}(Y|X)=\hat H(X,Y)-\hat H(X)+\frac{K_{XY}-K_X}{2N}.\]
+
+\textbf{Check.} For independent uniform $X,Y$ on $8$ levels ($H(Y|X)=3$ bits), $2000$ simulations give: $N=500$, plug-in $2.917$, Miller--Madow $2.998$; $N=200$, plug-in $2.776$, Miller--Madow $2.968$ (predicted bias $-0.081$ and $-0.202$ bit).
+
+\textbf{Continuous data.} Estimate $h(X,Y)-h(X)$ with binning, kernel or $k$-nearest-neighbour entropy estimators, or fit a conditional density model $q_\theta(y|x)$ and use the cross-entropy, $-\frac1N\sum\log q_\theta(Y_i|X_i)$, which is an upper bound on $h(Y|X)$ in expectation and introduces model bias.
+
+\textbf{Difficulties and mitigation.} Sparse joint samples, rare events, high dimension, bin-width dependence, boundary bias, and sample dependence. Mitigate with bias correction, Bayesian smoothing or shrinkage, cross-validated bandwidths, dimension reduction, and bootstrap or subsampling error bars.
+\end{qa}
+
+\begin{qa}[notebook Q614]{Give practical uses of conditional entropy and mutual information in machine learning (decision trees, feature selection, cross-entropy training), neuroscience, statistical physics and causal inference, and comment on how they are estimated.}\label{ch22:cp-q614}
+\textbf{Machine learning.} A decision tree picks the split that maximises the information gain $\mathrm{IG}(Y;X)=H(Y)-H(Y|X)=I(X;Y)$, the expected drop in label uncertainty. Example: a fair binary label $Y$ and a feature $X$ equal to $Y$ flipped with probability $0.1$ give $\mathrm{IG}=1-h_b(0.1)=0.531$ bit. Feature selection ranks features by $I(Y;X_j)$. Training with cross-entropy minimises $-\E\log q_\theta(Y|X)=H(Y|X)+D(p\|q_\theta)$, so the best a model can do is the conditional entropy of the data.
+
+\textbf{Neuroscience.} For a stimulus $S$ and neural response $R$, $H(S|R)$ is the stimulus uncertainty left after seeing the response, and $I(S;R)=H(S)-H(S|R)$ quantifies how many bits the code carries; low $H(S|R)$ means a precise code.
+
+\textbf{Statistical physics.} For a microstate $X$ and macrostate $M$, $H(X|M)$ is the unresolved microscopic multiplicity, the entropy hidden by coarse-graining; conditional entropies also measure uncertainty under partial observation.
+
+\textbf{Causal inference.} $I(X;Y|Z)=0$ is the information-theoretic form of conditional independence $X\perp Y\,|\,Z$, used in constraint-based causal discovery (under suitable faithfulness assumptions); transfer entropy is a conditional mutual information between the past of one signal and the future of another.
+
+\textbf{Estimation.} All require joint and conditional distributions: plug-in frequencies, $k$-nearest-neighbour estimators, kernel density estimates, or model-based conditional likelihood. The bias grows quickly with dimension because the joint space is sparsely sampled (see the estimation questions above).
+\end{qa}

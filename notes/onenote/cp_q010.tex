@@ -1,0 +1,301 @@
+%%CH 39
+\begin{qa}[notebook Q144]{A Sturm--Liouville problem is $(p\,y')'+(\lambda w-q)\,y=0$ on $a<x<b$ with $p>0$, $w>0$ and self-adjoint boundary conditions (for example $y=0$ at both ends). Using the Wronskian-type combination $W(y_m,y_n)=p\,(y_m y_n'-y_n y_m')$, show that eigenfunctions belonging to different eigenvalues are orthogonal with weight $w$, and that each eigenvalue has only one independent eigenfunction.}\label{ch39:cp-q144}
+\textbf{Setting.} Think of $y_m,y_n$ as two normal modes of a string or of a duct with eigenvalues $\lambda_m\ne\lambda_n$: $(p y_m')'+(\lambda_m w-q)y_m=0$ and $(p y_n')'+(\lambda_n w-q)y_n=0$.
+
+\textbf{Step 1: a conservation-type identity.} Multiply the first equation by $y_n$, the second by $y_m$, and subtract; the $q$ terms cancel:
+\[ y_n(py_m')'-y_m(py_n')'+(\lambda_m-\lambda_n)\,w\,y_my_n=0 . \]
+By the product rule the first two terms are an exact derivative, $\dfrac{d}{dx}\big[p(y_ny_m'-y_my_n')\big]=-\dfrac{d}{dx}W(y_m,y_n)$. Hence
+\[ \frac{d}{dx}W(y_m,y_n)=(\lambda_m-\lambda_n)\,w\,y_my_n . \]
+This is the Sturm--Liouville analogue of Abel's identity: the interior product $w\,y_my_n$ is a pure derivative of a boundary-type quantity $W$.
+
+\textbf{Step 2: integrate.} $W(b)-W(a)=(\lambda_m-\lambda_n)\int_a^b w\,y_my_n\,dx$. For self-adjoint boundary conditions (Dirichlet, Neumann, Robin, or periodic) $W(a)=W(b)=0$, so $(\lambda_m-\lambda_n)\int_a^b w\,y_my_n\,dx=0$. Since $\lambda_m\ne\lambda_n$,
+\[ \int_a^b w(x)\,y_m(x)\,y_n(x)\,dx=0 , \]
+orthogonality in the weighted inner product $\langle f,g\rangle=\int_a^b w f g\,dx$. This is what makes modal (generalised Fourier) expansions possible.
+
+\textbf{Step 3: one eigenfunction per eigenvalue.} If $y_1,y_2$ both solve the equation with the same $\lambda$, the same computation gives $d(pW)/dx=0$ with $W=y_1y_2'-y_2y_1'$, i.e. $p\,W(y_1,y_2)=C$ (this is Abel's theorem: $W=C\exp(-\int p'/p)=C/p$). A boundary condition such as $y(a)=0$ for both functions forces $pW(a)=0$, so $C=0$ and $W\equiv0$: $y_1,y_2$ are linearly dependent. Hence every eigenvalue of a regular problem is simple.
+
+\textbf{Remember:} orthogonality comes from self-adjointness; the Wronskian is the boundary flux term, and the boundary conditions are what make it vanish. (The source sign convention for $W$ was reversed; with $W=p(y_my_n'-y_ny_m')$ the identity above is correct.)
+\end{qa}
+
+\begin{qa}[notebook Q145]{For the linear second-order ODE $a_2(x)y''+a_1(x)y'+a_0(x)y=0$, give the precise definitions of an ordinary point, a regular singular point and an irregular singular point at $x=x_0$, and explain why the type of point decides which series method to use.}\label{ch39:cp-q145}
+\textbf{Standard form.} Divide by $a_2$: $y''+P(x)y'+Q(x)y=0$ with $P=a_1/a_2$, $Q=a_0/a_2$.
+
+\textbf{Ordinary point.} $x_0$ is ordinary if $P$ and $Q$ are both analytic at $x_0$ (have convergent Taylor series). For polynomial coefficients this simply means $a_2(x_0)\ne0$.
+
+\textbf{Regular singular point.} $x_0$ is singular if $P$ or $Q$ fails to be analytic there, typically $a_2(x_0)=0$. It is \emph{regular} singular if the singularity is mild enough that
+\[ p(x)=(x-x_0)P(x)\quad\text{and}\quad q(x)=(x-x_0)^2Q(x) \]
+are both analytic at $x_0$; i.e. $P$ has at most a simple pole and $Q$ at most a double pole. Otherwise (a stronger pole) the point is \emph{irregular} singular.
+
+\textbf{Why this decides the method.}
+\begin{itemize}
+\item At an ordinary point every solution is analytic, so $y=\sum c_n(x-x_0)^n$ works; two free constants $c_0,c_1$ give two independent solutions.
+\item At a regular singular point the equation behaves like the Euler equation $x^2y''+p(0)xy'+q(0)y=0$, whose solutions are powers $x^r$. So solutions look like $(x-x_0)^r\times$(analytic function), possibly with a logarithm: the Frobenius ansatz $y=(x-x_0)^r\sum c_n(x-x_0)^n$ with $r$ fixed by the indicial equation $r(r-1)+p(x_0)r+q(x_0)=0$.
+\item At an irregular singular point the solutions can have essential singularities or exponential/oscillatory behaviour, e.g. $y''+y/x^3=0$ at $x=0$, whose solutions oscillate like $x^{3/4}\cos(2/\sqrt x+\text{phase})$ with infinitely many zeros; no Frobenius series exists and one needs asymptotic (WKB-type) methods.
+\end{itemize}
+\textbf{Example.} Bessel's equation $x^2y''+xy'+(x^2-\nu^2)y=0$ has $P=1/x$, $Q=1-\nu^2/x^2$: $x=0$ is regular singular, every finite $x\neq0$ is ordinary. \emph{Remember:} test $(x-x_0)P$ and $(x-x_0)^2Q$.
+\end{qa}
+
+\begin{qa}[notebook Q146]{State the theorem on power-series solutions of $y''+P(x)y'+Q(x)y=0$ at an ordinary point $x_0$, and say what radius of convergence it guarantees.}\label{ch39:cp-q146}
+\textbf{Theorem (Fuchs/Cauchy).} Let $P$ and $Q$ be analytic at $x_0$ (an ordinary point), with Taylor series converging for $|x-x_0|<\rho$. Then for any initial data $y(x_0)=A$, $y'(x_0)=B$ there is a unique solution analytic at $x_0$,
+\[ y(x)=\sum_{n=0}^\infty c_n(x-x_0)^n,\qquad c_0=A,\ c_1=B, \]
+and all $c_n$ ($n\ge2$) are determined recursively by substituting the series in the equation. The same holds for $y''+Py'+Qy=R(x)$ when $R$ is analytic too. The recursion never divides by zero because the leading coefficient of $y''$ is $1$ (equivalently $a_2(x_0)\ne0$).
+
+\textbf{Radius of convergence.} The series converges at least in the largest disk about $x_0$ in the \emph{complex} plane free of singularities of $P$ and $Q$:
+\[ R\ \ge\ \min\big(R_P,R_Q\big)=\text{distance from }x_0\text{ to the nearest singular point of the ODE in }\mathbb C . \]
+For $a_2(x)y''+\dots$ the singular points include the zeros of $a_2$, possibly complex. \emph{Example:} $(1+x^2)y''+2xy'+y=0$ has singular points $x=\pm i$, so about $x_0=0$ the guaranteed radius is $R=1$, even though the coefficients look harmless on the real axis; about $x_0=2$ it is $\sqrt5$. The true radius can exceed the guarantee (e.g. for $y''+xy'+y=0$, with no singular points at all, $R=\infty$).
+
+\textbf{Remember:} the complex singularities, not just the real ones, set the convergence radius.
+\end{qa}
+
+\begin{qa}[notebook Q147]{Solve $y''+xy'+y=0$ by a power series about the ordinary point $x=0$. Derive the recurrence relation for the coefficients and write the first four non-zero terms of the two independent solutions.}\label{ch39:cp-q147}
+Since $P=x$ and $Q=1$ are polynomials, $x=0$ is ordinary. Try $y=\sum_{n\ge0}a_nx^n$, so $y'=\sum n a_nx^{n-1}$, $y''=\sum n(n-1)a_nx^{n-2}$.
+
+\textbf{Shift indices} so every sum carries $x^n$: $y''=\sum_{n\ge0}(n+2)(n+1)a_{n+2}x^n$, $xy'=\sum_{n\ge0}na_nx^n$, $y=\sum_{n\ge0}a_nx^n$. Insert and collect the coefficient of $x^n$:
+\[ (n+2)(n+1)a_{n+2}+(n+1)a_n=0\ \Longrightarrow\ a_{n+2}=-\frac{a_n}{n+2},\quad n\ge0 . \]
+Each coefficient links to the one two steps below, so even and odd coefficients decouple (the equation is invariant under $x\to-x$). $a_0$ and $a_1$ are free.
+
+\textbf{Even solution} ($a_0=1,a_1=0$): $a_2=-\tfrac12$, $a_4=-\tfrac{a_2}{4}=\tfrac18$, $a_6=-\tfrac{a_4}{6}=-\tfrac1{48}$:
+\[ y_1=1-\frac{x^2}{2}+\frac{x^4}{8}-\frac{x^6}{48}+\cdots=\sum_k\frac{(-1)^k x^{2k}}{2^kk!}=\ee^{-x^2/2}. \]
+\textbf{Odd solution} ($a_0=0,a_1=1$): $a_3=-\tfrac13$, $a_5=\tfrac1{15}$, $a_7=-\tfrac1{105}$:
+\[ y_2=x-\frac{x^3}{3}+\frac{x^5}{15}-\frac{x^7}{105}+\cdots=\ee^{-x^2/2}\int_0^x\ee^{t^2/2}\,dt . \]
+The general solution is $y=C_1y_1+C_2y_2$. The closed forms were confirmed by expanding them symbolically and substituting in the ODE. The ratio $a_{n+2}/a_n\to0$ shows $R=\infty$, as the theorem predicts for coefficients without singularities.
+\end{qa}
+
+\begin{qa}[notebook Q148]{For $y''+P(x)y'+Q(x)y=0$ with $P,Q$ analytic at an ordinary point $x_0$, derive the general recurrence for the power-series coefficients, construct two linearly independent series solutions, and explain how the radius of convergence is determined.}\label{ch39:cp-q148}
+Write $P=\sum p_j(x-x_0)^j$, $Q=\sum q_j(x-x_0)^j$ and try $y=\sum a_k(x-x_0)^k$. Then $y'=\sum(k+1)a_{k+1}(x-x_0)^k$ and $y''=\sum(n+2)(n+1)a_{n+2}(x-x_0)^n$.
+
+\textbf{Coefficient of $(x-x_0)^n$.} The products $Py'$ and $Qy$ are Cauchy products of two series, so the coefficient of $(x-x_0)^n$ gets the contributions with $j+k=n$:
+\[ (n+2)(n+1)a_{n+2}+\sum_{j=0}^{n}p_j\,(n-j+1)\,a_{n-j+1}+\sum_{j=0}^{n}q_j\,a_{n-j}=0 . \]
+Therefore
+\[ a_{n+2}=-\frac{1}{(n+2)(n+1)}\Big[\sum_{j=0}^{n}(n-j+1)p_ja_{n-j+1}+\sum_{j=0}^{n}q_ja_{n-j}\Big]. \]
+The right-hand side involves only $a_0,\dots,a_{n+1}$, so $a_0,a_1$ are free and everything else follows.
+
+\textbf{Two independent solutions.} Choose $(a_0,a_1)=(1,0)$ to get $y_1$ and $(0,1)$ to get $y_2$. Then $y_1(x_0)=1,\ y_1'(x_0)=0,\ y_2(x_0)=0,\ y_2'(x_0)=1$, so the Wronskian at $x_0$ is $\begin{vmatrix}1&0\\0&1\end{vmatrix}=1\ne0$. Hence they are independent and $y=C_1y_1+C_2y_2$ is the general local solution.
+
+\textbf{Radius of convergence.} It is at least the distance, in the complex plane, from $x_0$ to the nearest point where $P$ or $Q$ is not analytic (for $a_2y''+a_1y'+a_0y=0$, the nearest zero of $a_2$ or nearest non-analytic coefficient), i.e. $R\ge\min(R_P,R_Q)$. In practice, one finds it from this geometric rule or from the ratio test on the recurrence.
+\end{qa}
+
+\begin{qa}[notebook Q149]{Explain the Frobenius method step by step for $x^2y''+x\,p(x)y'+q(x)y=0$ with $p,q$ analytic at $x=0$. Why is the ansatz $y=x^r\sum_{n\ge0}a_nx^n$ ($a_0\ne0$) used, and how does it yield the indicial equation and the recurrence?}\label{ch39:cp-q149}
+\textbf{Why this ansatz.} Near a regular singular point the equation behaves like the Euler equation $x^2y''+p_0xy'+q_0y=0$, whose solutions are pure powers $x^r$ with $r$ not necessarily an integer. So we multiply an ordinary power series by an unknown power $x^r$; the exponent $r$ is found, not prescribed.
+
+\textbf{Steps.}
+\begin{enumerate}
+\item Put the ODE in the form above and expand $p=\sum p_jx^j$, $q=\sum q_jx^j$.
+\item Insert $y=\sum a_nx^{n+r}$, $y'=\sum(n+r)a_nx^{n+r-1}$, $y''=\sum(n+r)(n+r-1)a_nx^{n+r-2}$. Every term then carries $x^{n+r}$:
+\[ \sum_n(n+r)(n+r-1)a_nx^{n+r}+\Big(\sum_jp_jx^j\Big)\Big(\sum_n(n+r)a_nx^{n+r}\Big)+\Big(\sum_jq_jx^j\Big)\Big(\sum_na_nx^{n+r}\Big)=0 . \]
+\item \emph{Lowest power} $x^r$ ($n=0$): $a_0\,[\,r(r-1)+p_0r+q_0\,]=0$. Since $a_0\ne0$ this is the \textbf{indicial equation} $I(r)=r(r-1)+p_0r+q_0=0$, with roots $r_1,r_2$.
+\item \emph{Higher powers} $x^{n+r}$, $n\ge1$: define $I(s)=s(s-1)+p_0s+q_0$; then
+\[ I(n+r)\,a_n+\sum_{j=1}^{n}\big[p_j(n-j+r)+q_j\big]a_{n-j}=0\ \Longrightarrow\ a_n=-\frac{\sum_{j=1}^{n}[p_j(n-j+r)+q_j]a_{n-j}}{I(n+r)} , \]
+valid as long as $I(n+r)\ne0$.
+\item Use $r=r_1$ (the larger real root) to get the first solution. The second solution depends on the roots (see the questions on the three cases).
+\end{enumerate}
+\textbf{Remember:} the lowest power fixes $r$, the higher powers fix the coefficients; trouble occurs only if $I(n+r)=0$ for some $n\ge1$.
+\end{qa}
+
+\begin{qa}[notebook Q150]{Derive the indicial equation of $x^2y''+x\,p(x)y'+q(x)y=0$ at $x=0$, where $p$ and $q$ are analytic at $0$ with $p(0)=p_0$ and $q(0)=q_0$, and explain its significance.}\label{ch39:cp-q150}
+\textbf{Derivation.} Insert $y=x^r\sum a_nx^n$ with $a_0\ne0$. Using $y'=\sum(n+r)a_nx^{n+r-1}$ and $y''=\sum(n+r)(n+r-1)a_nx^{n+r-2}$, every term of the equation has the form $x^{n+r}\times$(series). The smallest power is $x^r$, coming only from $n=0$ and from the constant terms $p_0,q_0$ of $p,q$:
+\[ a_0\big[r(r-1)+p_0r+q_0\big]x^r+O(x^{r+1})=0 . \]
+Because $a_0\ne0$, the bracket must vanish:
+\[ r(r-1)+p_0r+q_0=0\quad\Longleftrightarrow\quad r^2+(p_0-1)r+q_0=0 . \]
+\textbf{Significance.}
+\begin{itemize}
+\item Its roots $r_1,r_2$ are the allowed local power laws $y\sim x^{r_1},x^{r_2}$ near the singular point; it is the regular-singular analogue of the characteristic equation of a constant-coefficient ODE (it \emph{is} the characteristic equation of the Euler equation obtained by freezing $p,q$ at $x=0$).
+\item The roots sum to $1-p_0$ and multiply to $q_0$, so one can read off the local behaviour without solving anything.
+\item The polynomial $I(s)=s(s-1)+p_0s+q_0$ appears in the denominator of the recurrence, $a_n\propto1/I(n+r)$. Therefore the pattern of roots (equal, differing by an integer, or not) decides whether two Frobenius series exist or a logarithm is needed.
+\end{itemize}
+\emph{Example:} Bessel's equation has $p_0=1$, $q_0=-\nu^2$, giving $r^2=\nu^2$, $r=\pm\nu$.
+\end{qa}
+
+\begin{qa}[notebook Q151]{Let $r_1\ge r_2$ be the roots of the indicial equation at a regular singular point $x=0$. Discuss the three cases (a) $r_1-r_2$ not an integer, (b) $r_1=r_2$, (c) $r_1-r_2=N$ a positive integer, and give the form of the second solution in each.}\label{ch39:cp-q151}
+In every case the larger root gives a Frobenius solution $y_1=x^{r_1}\sum_{n\ge0}a_nx^n$ ($a_0\ne0$). The recurrence has denominator $I(n+r)$, where $I$ is the indicial polynomial with zeros $r_1,r_2$; the second solution depends on whether $I(n+r_2)$ can vanish.
+
+\textbf{(a) $r_1-r_2\notin\mathbb Z$.} $I(n+r_2)=0$ would require $n=r_1-r_2\in\mathbb N$, impossible. So a second Frobenius series exists:
+\[ y_2=x^{r_2}\sum_{n\ge0}b_nx^n,\qquad b_0\ne0 . \]
+\textbf{(b) $r_1=r_2=r$.} Both roots give the same series, so one solution is lost; a logarithm is unavoidable:
+\[ y_2=y_1(x)\ln x+x^{r}\sum_{n\ge1}b_nx^n . \]
+(The coefficients follow by substituting into the ODE, or from $\partial y/\partial r$ evaluated at $r$.)
+
+\textbf{(c) $r_1-r_2=N\in\mathbb N$.} For the smaller root the recurrence reaches $I(r_2+N)=I(r_1)=0$ at $n=N$, so the equation for $b_N$ reads $0\cdot b_N=(\text{known number})$. If that number is zero (compatibility), $b_N$ is free and the pure series $y_2=x^{r_2}\sum b_nx^n$ exists; otherwise
+\[ y_2=C\,y_1(x)\ln x+x^{r_2}\sum_{n\ge0}b_nx^n,\qquad C\ne0 . \]
+In all cases $C=0$ is possible only in case (c).
+
+\textbf{Remember:} non-integer gap, two pure series; equal roots, always a log; integer gap, a log unless a miracle cancellation. Analogy: repeated or resonant exponents behave like a repeated eigenvalue of a defective matrix, which also produces a $t\,\ee^{\lambda t}$ term.
+\end{qa}
+
+\begin{qa}[notebook Q152]{Apply the Frobenius method to Bessel's equation $x^2y''+xy'+(x^2-\nu^2)y=0$ at $x=0$. Find the indicial roots and the recurrence relation, and obtain $J_\nu$.}\label{ch39:cp-q152}
+Here $p=1$, $q=x^2-\nu^2$, so $x=0$ is regular singular. Insert $y=\sum a_nx^{n+r}$. The terms $x^2y''+xy'$ give $\sum[(n+r)(n+r-1)+(n+r)]a_nx^{n+r}=\sum(n+r)^2a_nx^{n+r}$, so
+\[ \sum_{n\ge0}\big[(n+r)^2-\nu^2\big]a_nx^{n+r}+\sum_{n\ge0}a_nx^{n+r+2}=0 . \]
+\textbf{Indicial equation} (power $x^r$): $(r^2-\nu^2)a_0=0\Rightarrow r=\pm\nu$.
+
+\textbf{Recurrence} (power $x^{n+r}$, $n\ge1$, after shifting the second sum): $[(n+r)^2-\nu^2]a_n=-a_{n-2}$, and for $n=1$: $[(1+r)^2-\nu^2]a_1=0$.
+
+For $r=\nu$: $(n+\nu)^2-\nu^2=n(n+2\nu)$, so $a_n=-\dfrac{a_{n-2}}{n(n+2\nu)}$. The $n=1$ equation gives $(1+2\nu)a_1=0$, so $a_1=0$ (for $\nu\ne-\tfrac12$); all odd coefficients vanish. For even $n=2k$:
+\[ a_{2k}=\frac{(-1)^ka_0}{2^{2k}\,k!\,(\nu+1)_k}=\frac{(-1)^k\,\Gamma(\nu+1)\,a_0}{2^{2k}\,k!\,\Gamma(k+\nu+1)} . \]
+Choosing $a_0=1/(2^\nu\Gamma(\nu+1))$ gives the Bessel function
+\[ J_\nu(x)=\sum_{k\ge0}\frac{(-1)^k}{k!\,\Gamma(k+\nu+1)}\Big(\frac x2\Big)^{2k+\nu}. \]
+For $r=-\nu$ the same steps give $a_n=-a_{n-2}/[n(n-2\nu)]$ and $J_{-\nu}$ (replace $\nu\to-\nu$). The roots differ by $2\nu$. If $2\nu$ is not an integer, $J_\nu$ and $J_{-\nu}$ are independent and $y=C_1J_\nu+C_2J_{-\nu}$. If $\nu$ is an integer, $J_{-\nu}=(-1)^\nu J_\nu$ is dependent and the second solution is the logarithmic Neumann function $Y_\nu$. (For half-odd-integer $\nu$ the roots differ by an integer but no logarithm appears; $J_{\pm\nu}$ are still independent.) Physically $J_\nu$ is regular at the axis, $\sim x^\nu$, and is chosen for problems in a cylinder; $J_{-\nu}\sim x^{-\nu}$ is singular. The series was checked by substituting it in the ODE symbolically (the residual is of the order of the first omitted term).
+\end{qa}
+
+\begin{qa}[notebook Q153]{Solve $xy''+(1-x)y'+\lambda y=0$ by the Frobenius method about $x=0$. Find the indicial roots and the recurrence, and show when the series terminates to a polynomial.}\label{ch39:cp-q153}
+\textbf{Type of point.} Multiplying by $x$ gives $x^2y''+x(1-x)y'+\lambda xy=0$, so $p=1-x$, $q=\lambda x$ are analytic and $x=0$ is regular singular, with $p_0=1$, $q_0=0$.
+
+\textbf{Indicial equation.} $r(r-1)+r=r^2=0$: a double root $r=0$.
+
+\textbf{Recurrence.} With $y=\sum a_nx^{n}$ (taking $r=0$), the terms are $xy''=\sum n(n-1)a_nx^{n-1}$, $y'=\sum na_nx^{n-1}$, $-xy'=-\sum na_nx^n$, $\lambda y=\sum\lambda a_nx^n$. Combining the first two, $\sum n^2a_nx^{n-1}$. Shift it ($n\to n+1$) and collect $x^n$:
+\[ (n+1)^2a_{n+1}+(\lambda-n)a_n=0\ \Longrightarrow\ a_{n+1}=\frac{n-\lambda}{(n+1)^2}\,a_n . \]
+Hence $a_n=a_0\prod_{k=0}^{n-1}\dfrac{k-\lambda}{(k+1)^2}$ and $y_1=\sum_n a_nx^n$ is an infinite series for generic $\lambda$ (it grows like $\ee^x$ for large $x$, the equation being the confluent hypergeometric one). Because the root $r=0$ is double, the second solution contains a logarithm: $y_2=y_1\ln x+\sum b_nx^n$.
+
+\textbf{Termination.} The series stops if $a_{N+1}=0$ with $a_N\ne0$. From $a_{N+1}=\frac{N-\lambda}{(N+1)^2}a_N$ this happens exactly when
+\[ \lambda=N\in\{0,1,2,\dots\}. \]
+Then all later coefficients vanish and the solution is a polynomial of degree $N$. With $a_0=1$ and $\lambda=N$, $a_n=\dfrac{(-1)^nN!}{(N-n)!\,(n!)^2}=(-1)^n\binom Nn\dfrac1{n!}$, i.e. the Laguerre polynomial
+\[ L_N(x)=\sum_{n=0}^{N}(-1)^n\binom Nn\frac{x^n}{n!} . \]
+For example $L_3=1-3x+\tfrac32x^2-\tfrac16x^3$ (checked: it satisfies the ODE with $\lambda=3$). The requirement of polynomial (non-growing) behaviour at large $x$ quantises $\lambda$ into integers, as in the radial hydrogen-atom problem.
+\end{qa}
+
+\begin{qa}[notebook Q154]{Compare the ordinary power-series method (at an ordinary point) with the Frobenius method (at a regular singular point) for linear second-order ODEs. When does Frobenius reduce to the ordinary power series, and what are the limitations of each?}\label{ch39:cp-q154}
+\textbf{Ordinary power series.} Valid at $x_0$ where $P=a_1/a_2$ and $Q=a_0/a_2$ are analytic. Ansatz $y=\sum a_n(x-x_0)^n$; two free constants $a_0,a_1$ give two independent analytic solutions, with convergence radius at least the distance to the nearest (complex) singularity.
+
+\textbf{Frobenius.} Valid at a regular singular point (where $(x-x_0)P$ and $(x-x_0)^2Q$ are analytic). Ansatz $y=(x-x_0)^r\sum a_n(x-x_0)^n$, $a_0\ne0$; the exponent $r$ solves the indicial equation $r(r-1)+p_0r+q_0=0$, and a logarithm may be needed in the second solution.
+
+\textbf{Relation.} Both substitute a series and solve a recursion; Frobenius is the generalisation that allows a non-integer or negative leading power and logarithms. At an ordinary point $p=(x-x_0)P$ vanishes at $x_0$ and $q=(x-x_0)^2Q$ has a double zero, so $p_0=q_0=0$ and the indicial equation becomes $r(r-1)=0$ with roots $r=0,1$: nonnegative integers, whose Frobenius series are exactly the two Taylor solutions ($y_1\sim1$, $y_2\sim x$). More generally, a Frobenius branch with $r\in\mathbb N_0$ and no logarithm is an ordinary analytic series.
+
+\textbf{Limitations.}
+\begin{itemize}
+\item Ordinary series: fail at singular points; cannot represent $x^r$ with non-integer $r$ or logarithms; the series only converges up to the nearest complex singularity.
+\item Frobenius: fails at irregular singular points, e.g. $y''+y/x^3=0$ at $x=0$ (solutions oscillate like $x^{3/4}\cos(2/\sqrt x+\text{phase})$, with no convergent Frobenius series); log terms are tedious; closed-form sums of the recurrence are rare; convergence radius is again set by the next singularity.
+\end{itemize}
+\emph{Remember:} ordinary point $\Rightarrow$ Taylor, regular singular $\Rightarrow$ Frobenius, irregular $\Rightarrow$ asymptotics.
+\end{qa}
+
+\begin{qa}[notebook Q155]{Consider $x^2y''+x\,p(x)y'+q(x)y=0$ with $p,q$ analytic at $0$ and indicial roots $r_1,r_2$ (taken real, $r_1>r_2$) whose difference $r_1-r_2$ is not an integer. Prove that two linearly independent Frobenius series solutions $x^{r_1}\sum a_nx^n$ and $x^{r_2}\sum b_nx^n$ exist.}\label{ch39:cp-q155}
+\textbf{Existence of the coefficients.} Let $I(s)=s(s-1)+p_0s+q_0=(s-r_1)(s-r_2)$. Substituting $y=x^r\sum a_nx^n$ gives for $n\ge1$
+\[ I(n+r)\,a_n=-\sum_{j=1}^{n}\big[p_j(n-j+r)+q_j\big]a_{n-j},\qquad a_0\ \text{free}. \]
+The coefficient $a_n$ is determined uniquely provided $I(n+r)\ne0$. Take $r=r_1$: $I(n+r_1)=0$ would mean $n+r_1=r_2$ (since $n+r_1>r_1$ and $r_1$ is the larger root), i.e. $n=r_2-r_1<0$, impossible. Take $r=r_2$: $I(n+r_2)=0$ requires $n+r_2=r_1$, i.e. $n=r_1-r_2\in\mathbb N$, which is excluded by hypothesis. So both recursions never break and produce formal series $y_1,y_2$ with $a_0,b_0\ne0$.
+
+\textbf{Convergence.} By the standard Frobenius convergence theorem (majorant argument), each series converges for $0<|x|<R$ where $R$ is at least the distance from $0$ to the nearest singularity of $p$ or $q$, so the formal series are genuine solutions.
+
+\textbf{Independence.} Suppose $C_1y_1+C_2y_2=0$ on $0<x<R$. Divide by $x^{r_2}$: $C_1x^{r_1-r_2}A(x)+C_2B(x)=0$ with $A(0)=a_0\ne0$, $B(0)=b_0\ne0$ and $r_1-r_2>0$. Letting $x\to0^+$ gives $C_2b_0=0$, so $C_2=0$; then $C_1y_1=0$ forces $C_1=0$. Hence the two solutions are independent (their leading powers differ, so neither is a multiple of the other). For complex conjugate roots the same conclusion follows from the different monodromy factors $\ee^{2\pi ir_k}$ around $x=0$.
+
+\textbf{Remember:} non-integer gap means the denominator $I(n+r)$ is never zero, so no resonance and no logarithm.
+\end{qa}
+
+\begin{qa}[notebook Q156]{For $x^2y''+x\,p(x)y'+q(x)y=0$ with indicial roots $r_1\ge r_2$, explain how to obtain a second independent solution when $r_1=r_2$ or $r_1-r_2$ is a positive integer, and why a logarithm can appear.}\label{ch39:cp-q156}
+\textbf{Why trouble arises.} The Frobenius recurrence for the smaller root divides by $I(n+r_2)$ with $I(s)=(s-r_1)(s-r_2)$. If $r_1=r_2$ the second series coincides with the first; if $r_1-r_2=N\in\mathbb N$ then $I(r_2+N)=0$ and the equation at $n=N$ may be unsolvable.
+
+\textbf{Method 1: log ansatz.} Given $y_1=x^{r_1}\sum a_nx^n$, try
+\[ y_2=C\,y_1\ln x+x^{r_2}\sum_{n\ge0}b_nx^n . \]
+Insert in the ODE: the $\ln x$ terms cancel because $y_1$ is a solution, and the remaining terms give a recurrence for $b_n$ with a source proportional to $C$ and $a_n$. For $r_1=r_2$ one takes $C=1$ (normalisation). For integer gap $N$, the recurrence for $b_N$ is $0\cdot b_N=\text{(stuff)}+C(\ldots)a_0$: $C$ is chosen to make it solvable. $C=0$ if the stuff already vanishes.
+
+\textbf{Method 2: reduction of order.} Put $y_2=v\,y_1$; then $v''y_1+(2y_1'+Py_1)v'=0$, so $v'=\ee^{-\int P}/y_1^2$ and
+\[ y_2=y_1(x)\int^x\frac{\ee^{-\int^sP}}{y_1(s)^2}\,ds . \]
+Near $0$, $P=p_0/x+\dots$ so $\ee^{-\int P}=x^{-p_0}\phi(x)$ with $\phi(0)\ne0$ analytic; with $y_1=x^{r_1}A$ and $r_1+r_2=1-p_0$ the integrand is $x^{r_2-r_1-1}\Psi(x)$, $\Psi$ analytic with $\Psi(0)\ne0$. For $r_1=r_2$ it is $x^{-1}\Psi$, whose integral contains $\Psi(0)\ln x$. For gap $N$ it is $x^{-N-1}\Psi(x)$: its integral contains a logarithm if and only if the Laurent expansion has an $x^{-1}$ term (the $x^N$ coefficient of $\Psi$ is nonzero).
+
+\textbf{Interpretation.} Equal or resonant exponents are like a defective eigenvalue, where $t\,\ee^{\lambda t}$ must be added; the logarithm, $x^r\ln x$, is the generalised eigenfunction of the Euler-type local operator.
+\end{qa}
+
+\begin{qa}[notebook Q157]{Discuss the convergence of Frobenius series solutions at a regular singular point, and compare the Frobenius method with Laplace-transform methods and other approaches (asymptotics, numerics) for linear ODEs.}\label{ch39:cp-q157}
+\textbf{Convergence.} For $x^2y''+xp(x)y'+q(x)y=0$ with $p,q$ analytic at $0$ in $|x|<\rho$, every Frobenius series (including the logarithmic ones) converges for $0<|x|<R$ with $R\ge\rho$, i.e. at least up to the nearest singularity of $p$ or $q$ in the complex plane. Frobenius series are therefore convergent representations, not merely asymptotic ones. At an \emph{irregular} singular point this fails: formal series solutions typically diverge and are only asymptotic (e.g. $y''+y/x^3=0$ has $y\sim x^{3/4}\cos(2/\sqrt x+\dots)$ as $x\to0$).
+
+\textbf{Versus the Laplace transform.} The Laplace transform replaces $y'$ by $sY-y(0)$ and $y''$ by $s^2Y-sy(0)-y'(0)$, which turns constant-coefficient initial-value problems into algebra, handles discontinuous or impulsive forcing ($H(t-a)$, $\delta(t-a)$) and builds in the initial conditions. For variable coefficients, $x^ky$ becomes $(-1)^kY^{(k)}$, so the transformed problem is not simpler (for Bessel or Legendre it is as hard as the original). Frobenius is \emph{local} (exact behaviour near the singular point, e.g. $J_\nu\sim x^\nu$ near the axis), Laplace is \emph{global in time} (whole initial-value problem, causal).
+
+\textbf{Versus other methods.} Asymptotics (WKB) apply when Frobenius fails or for large argument and need not converge; numerical integration handles everything but is troublesome at singular points unless started from a Frobenius expansion to leave the singularity.
+
+\textbf{Limitations.} Frobenius: regular singular points only, logarithms, rarely summable in closed form, finite radius. Laplace: constant (or polynomial) coefficients, need for transformable functions, and inversion integrals.
+\end{qa}
+
+\begin{qa}[notebook Q158]{State and prove at least five basic Laplace-transform pairs, where $\mathcal L\{f\}(s)=\int_0^\infty \ee^{-st}f(t)\,dt$: for $1$, $t^n$, $\ee^{at}$, $\sin bt$ and $\cos bt$.}\label{ch39:cp-q158}
+All use $F(s)=\int_0^\infty\ee^{-st}f(t)\,dt$, valid when the integral converges.
+
+\textbf{1.} $f=1$: $\int_0^\infty\ee^{-st}dt=\big[-\ee^{-st}/s\big]_0^\infty=\dfrac1s$ for $\mathrm{Re}\,s>0$.
+
+\textbf{2.} $f=t^n$ ($n=0,1,2,\dots$): substitute $u=st$, $dt=du/s$:
+\[ \int_0^\infty\ee^{-st}t^n\,dt=\frac1{s^{n+1}}\int_0^\infty\ee^{-u}u^n\,du=\frac{\Gamma(n+1)}{s^{n+1}}=\frac{n!}{s^{n+1}},\quad \mathrm{Re}\,s>0 . \]
+\textbf{3.} $f=\ee^{at}$: $\int_0^\infty\ee^{-(s-a)t}dt=\dfrac1{s-a}$ for $\mathrm{Re}\,s>\mathrm{Re}\,a$.
+
+\textbf{4. and 5.} Use item 3 with $a=\pm ib$ and Euler's formula $\sin bt=(\ee^{ibt}-\ee^{-ibt})/2i$, $\cos bt=(\ee^{ibt}+\ee^{-ibt})/2$ (valid for $\mathrm{Re}\,s>0$):
+\[ \mathcal L\{\sin bt\}=\frac1{2i}\Big(\frac1{s-ib}-\frac1{s+ib}\Big)=\frac{b}{s^2+b^2},\qquad \mathcal L\{\cos bt\}=\frac12\Big(\frac1{s-ib}+\frac1{s+ib}\Big)=\frac{s}{s^2+b^2}. \]
+\textbf{Summary:}
+\[ \mathcal L\{1\}=\frac1s,\ \ \mathcal L\{t^n\}=\frac{n!}{s^{n+1}},\ \ \mathcal L\{\ee^{at}\}=\frac1{s-a},\ \ \mathcal L\{\sin bt\}=\frac b{s^2+b^2},\ \ \mathcal L\{\cos bt\}=\frac s{s^2+b^2}. \]
+\emph{Remember:} the transform exists only for $\mathrm{Re}\,s$ larger than the growth rate of $f$; the poles of $F$ sit at the exponents ($a$, $\pm ib$) of the signal.
+\end{qa}
+
+\begin{qa}[notebook Q159]{Derive the Laplace transforms of the Dirac delta $\delta(t-a)$ and the Heaviside step $H(t-a)$ for $a>0$, and explain why they are important in engineering.}\label{ch39:cp-q159}
+\textbf{Delta.} $\delta(t-a)$ is defined by its sampling property $\int f(t)\delta(t-a)\,dt=f(a)$: an instantaneous impulse of unit strength at time $a$. Taking $f(t)=\ee^{-st}$ (the point $t=a>0$ lies inside the integration range $[0,\infty)$):
+\[ \mathcal L\{\delta(t-a)\}=\int_0^\infty\ee^{-st}\delta(t-a)\,dt=\ee^{-as}. \]
+\textbf{Step.} $H(t-a)=0$ for $t<a$ and $1$ for $t>a$, so the integral starts at $a$:
+\[ \mathcal L\{H(t-a)\}=\int_a^\infty\ee^{-st}dt=\Big[-\frac{\ee^{-st}}s\Big]_a^\infty=\frac{\ee^{-as}}{s},\quad \mathrm{Re}\,s>0 . \]
+Note $H'=\delta$, consistent with $\mathcal L\{H'\}=s\cdot\ee^{-as}/s-0=\ee^{-as}$. More generally $\mathcal L\{H(t-a)f(t-a)\}=\ee^{-as}F(s)$: a delay by $a$ is multiplication by $\ee^{-as}$.
+
+\textbf{Why important.} Real systems are switched on (valves, voltages, loads) or struck (impacts, shocks). For example, $m\ddot x+c\dot x+kx=F_0\delta(t-a)$ is an impulsive blow and $m\ddot x+c\dot x+kx=F_0H(t-a)$ a force switched on at $t=a$; $L\,di/dt+Ri=V_0H(t-a)$ is an RL circuit connected at $t=a$. The delta response $h(t)$ (impulse response) characterises any linear time-invariant system completely, via $y=h*x$; the step response is its integral. These two functions underpin transient analysis, control (transfer functions $H(s)$), Green's functions and signal processing. In fluid language, $\delta$ is a point source and $H$ the sudden start of a flow.
+\end{qa}
+
+\begin{qa}[notebook Q160]{State and prove the first shifting theorem of Laplace transforms, $\mathcal L\{\ee^{at}f(t)\}=F(s-a)$ where $F=\mathcal L\{f\}$, and give two applications.}\label{ch39:cp-q160}
+\textbf{Statement.} If $F(s)=\int_0^\infty\ee^{-st}f(t)\,dt$ exists for $\mathrm{Re}\,s>\sigma_0$, then $\mathcal L\{\ee^{at}f(t)\}=F(s-a)$ for $\mathrm{Re}\,s>\sigma_0+\mathrm{Re}\,a$.
+
+\textbf{Proof.} By definition $\mathcal L\{\ee^{at}f\}=\int_0^\infty\ee^{-st}\ee^{at}f(t)\,dt=\int_0^\infty\ee^{-(s-a)t}f(t)\,dt$. This is exactly the defining integral of $F$ with $s$ replaced by $s-a$, so it equals $F(s-a)$.
+
+\textbf{Meaning.} Multiplying a signal by $\ee^{at}$ shifts its transform (and all its poles) horizontally by $a$ in the $s$-plane, i.e. changes the growth or decay rate by $a$.
+
+\textbf{Applications.}
+\begin{itemize}
+\item From $\mathcal L\{\cos bt\}=s/(s^2+b^2)$: $\mathcal L\{\ee^{at}\cos bt\}=\dfrac{s-a}{(s-a)^2+b^2}$ (growing or damped oscillation, with $a<0$ for damping).
+\item From $\mathcal L\{t^n\}=n!/s^{n+1}$: $\mathcal L\{t^n\ee^{at}\}=\dfrac{n!}{(s-a)^{n+1}}$ (repeated-root terms in solutions of constant-coefficient ODEs).
+\end{itemize}
+It is the standard tool for inverting transforms with completed squares such as $1/((s+2)^2+1)\to\ee^{-2t}\sin t$.
+\end{qa}
+
+\begin{qa}[notebook Q161]{State and prove the second shifting theorem of Laplace transforms, $\mathcal L\{f(t-a)H(t-a)\}=\ee^{-as}F(s)$ for $a>0$, and explain its physical meaning with an example.}\label{ch39:cp-q161}
+\textbf{Proof.} Let $F=\mathcal L\{f\}$. Since $H(t-a)=0$ for $t<a$ and $1$ for $t>a$,
+\[ \mathcal L\{f(t-a)H(t-a)\}=\int_a^\infty\ee^{-st}f(t-a)\,dt . \]
+Substitute $\tau=t-a$ ($dt=d\tau$; $t=a\to\tau=0$, $t\to\infty\Rightarrow\tau\to\infty$):
+\[ =\int_0^\infty\ee^{-s(\tau+a)}f(\tau)\,d\tau=\ee^{-as}\int_0^\infty\ee^{-s\tau}f(\tau)\,d\tau=\ee^{-as}F(s). \qquad\blacksquare \]
+\textbf{Meaning.} The function $f(t-a)H(t-a)$ is $f$ with its whole shape delayed by $a$ and zero before $t=a$ (causality). In the $s$-domain a time delay is just the factor $\ee^{-as}$.
+
+\textbf{Example.} A force $F_0H(t-a)$ is the constant $F_0$ (transform $F_0/s$) switched on at time $a$, so $\mathcal L\{F_0H(t-a)\}=F_0\ee^{-as}/s$. For a mass--spring--damper $m\ddot x+c\dot x+kx=F_0H(t-a)$ with zero initial conditions,
+\[ (ms^2+cs+k)X=\frac{F_0\ee^{-as}}s\ \Rightarrow\ X(s)=\ee^{-as}\,\frac{F_0}{s(ms^2+cs+k)} . \]
+The factor $\ee^{-as}$ says that the response is the ordinary step response delayed by $a$: $x\equiv0$ for $t<a$, then $x(t)=x_{\rm step}(t-a)$. \emph{Remember:} always write the delayed function as $f(t-a)$ (shift every $t$) before using the theorem.
+\end{qa}
+
+\begin{qa}[notebook Q162]{State and prove the convolution theorem for Laplace transforms: if $(f*g)(t)=\int_0^tf(\tau)g(t-\tau)\,d\tau$, show that $\mathcal L\{f*g\}=F(s)G(s)$ with $F=\mathcal L\{f\}$, $G=\mathcal L\{g\}$.}\label{ch39:cp-q162}
+\textbf{Proof.} By definition
+\[ \mathcal L\{f*g\}=\int_0^\infty\ee^{-st}\Big[\int_0^tf(\tau)g(t-\tau)\,d\tau\Big]dt . \]
+The region of integration in the $(t,\tau)$ plane is the triangle $0\le\tau\le t<\infty$. Swap the order of integration (allowed when both integrals converge absolutely, Fubini): for fixed $\tau\in[0,\infty)$, $t$ runs from $\tau$ to $\infty$:
+\[ =\int_0^\infty f(\tau)\Big[\int_\tau^\infty\ee^{-st}g(t-\tau)\,dt\Big]d\tau . \]
+In the inner integral put $u=t-\tau$, $dt=du$; the limits become $0$ to $\infty$ and $\ee^{-st}=\ee^{-s\tau}\ee^{-su}$:
+\[ =\int_0^\infty f(\tau)\ee^{-s\tau}\Big[\int_0^\infty\ee^{-su}g(u)\,du\Big]d\tau=F(s)\,G(s).\qquad\blacksquare \]
+The triangle $0\le\tau\le t$ becomes the quarter-plane $(\tau,u)\in[0,\infty)^2$ and the double integral factorises.
+
+\textbf{Meaning.} Convolution (a causal ``memory'' integral: input $f(\tau)$ at an earlier time, weighted by the response $g$ after the elapsed time $t-\tau$) becomes multiplication. For a linear time-invariant system with impulse response $h$, $y=h*x$ becomes $Y(s)=H(s)X(s)$, the transfer-function relation used in control, circuits, structural dynamics and linearised fluid problems. The inverse use: the inverse transform of a product is the convolution of the inverse transforms.
+\end{qa}
+
+\begin{qa}[notebook Q163]{Use the convolution theorem, not partial fractions, to find the inverse Laplace transform of $F(s)=\dfrac{1}{s^2(s+1)}$.}\label{ch39:cp-q163}
+\textbf{Split into a product.} $F(s)=\dfrac1{s^2}\cdot\dfrac1{s+1}$. Known inverses: $\mathcal L^{-1}\{1/s^2\}=t$ and $\mathcal L^{-1}\{1/(s+1)\}=\ee^{-t}$.
+
+\textbf{Convolution theorem.} The inverse of a product is the convolution of the inverses:
+\[ f(t)=(t*\ee^{-t})(t)=\int_0^t\tau\,\ee^{-(t-\tau)}\,d\tau=\ee^{-t}\int_0^t\tau\,\ee^{\tau}d\tau . \]
+Integrate by parts: $\int\tau\ee^\tau d\tau=\ee^\tau(\tau-1)$, so $\int_0^t\tau\ee^\tau d\tau=\ee^t(t-1)+1$. Therefore
+\[ f(t)=\ee^{-t}\big[\ee^t(t-1)+1\big]=t-1+\ee^{-t}. \]
+\textbf{Check.} At $t=0$, $f=0$ and $f'=1-\ee^{-t}=0$, as required since $F(s)\sim s^{-3}$ at large $s$ (so $f\sim t^2/2$ near $0$). Transforming back: $\mathcal L\{t-1+\ee^{-t}\}=\frac1{s^2}-\frac1s+\frac1{s+1}=\frac{1}{s^2(s+1)}$, as required. Interpretation: the ramp response ($1/s^2$) filtered by a first-order decaying memory kernel $\ee^{-t}$.
+\end{qa}
+
+\begin{qa}[notebook Q164]{Solve the initial value problem $y''+4y'+5y=0$, $y(0)=1$, $y'(0)=0$ using Laplace transforms.}\label{ch39:cp-q164}
+Let $Y=\mathcal L\{y\}$. With $\mathcal L\{y'\}=sY-y(0)$ and $\mathcal L\{y''\}=s^2Y-sy(0)-y'(0)$:
+\[ \big[s^2Y-s\big]+4\big[sY-1\big]+5Y=0\ \Rightarrow\ (s^2+4s+5)Y=s+4\ \Rightarrow\ Y(s)=\frac{s+4}{s^2+4s+5}. \]
+Complete the square: $s^2+4s+5=(s+2)^2+1$. Split the numerator, $s+4=(s+2)+2$:
+\[ Y(s)=\frac{s+2}{(s+2)^2+1}+\frac{2}{(s+2)^2+1}. \]
+By the first shifting theorem ($s\to s+2$ multiplies by $\ee^{-2t}$) and $\mathcal L\{\cos t\}=s/(s^2+1)$, $\mathcal L\{\sin t\}=1/(s^2+1)$:
+\[ y(t)=\ee^{-2t}\cos t+2\ee^{-2t}\sin t=\ee^{-2t}(\cos t+2\sin t). \]
+\textbf{Check.} $y(0)=1$ and $y'(t)=\ee^{-2t}(-2\cos t-4\sin t-\sin t+2\cos t)=-5\ee^{-2t}\sin t$, so $y'(0)=0$; the ODE was also verified symbolically. The poles $s=-2\pm i$ mean a damped oscillation: the real part $-2$ is the decay rate and the imaginary part $1$ the angular frequency (underdamped oscillator).
+\end{qa}
+
+\begin{qa}[notebook Q165]{Solve $y''+y=H(t-\pi)$, $y(0)=0$, $y'(0)=0$, where $H$ is the Heaviside step function, using Laplace transforms.}\label{ch39:cp-q165}
+Let $Y=\mathcal L\{y\}$. Zero initial data give $\mathcal L\{y''\}=s^2Y$, and $\mathcal L\{H(t-\pi)\}=\ee^{-\pi s}/s$, so
+\[ (s^2+1)Y=\frac{\ee^{-\pi s}}{s}\ \Rightarrow\ Y(s)=\ee^{-\pi s}\,\frac{1}{s(s^2+1)} . \]
+\textbf{Invert the undelayed factor.} $\dfrac{1}{s(s^2+1)}=\dfrac1s-\dfrac{s}{s^2+1}$ (since $\frac{s^2+1-s^2}{s(s^2+1)}$), which is $\mathcal L\{1-\cos t\}$.
+
+\textbf{Second shifting theorem.} $\mathcal L^{-1}\{\ee^{-\pi s}F(s)\}=H(t-\pi)f(t-\pi)$ with $f=1-\cos t$:
+\[ y(t)=H(t-\pi)\,[1-\cos(t-\pi)]=\begin{cases}0,&0\le t<\pi,\\ 1+\cos t,&t\ge\pi,\end{cases} \]
+because $\cos(t-\pi)=-\cos t$.
+
+\textbf{Physical meaning and check.} The oscillator sits at rest until $t=\pi$, when a unit constant force is switched on; it then oscillates about the new equilibrium $y=1$ with amplitude $1$ (range $0$ to $2$). At $t=\pi$, $y=0$ and $y'=-\sin\pi=0$, so $y$ and $y'$ are continuous and only $y''$ jumps (from $0$ to $1$), as the equation demands; direct substitution (done symbolically) confirms $y''+y=1$ for $t>\pi$.
+\end{qa}

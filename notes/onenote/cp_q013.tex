@@ -1,0 +1,247 @@
+%%CH 40
+\begin{qa}[notebook Q197]{A second-order linear partial differential equation for an unknown $u(x,y)$ has the form $Au_{xx}+Bu_{xy}+Cu_{yy}+Du_x+Eu_y+Fu=G$, where $A,\dots,G$ are given functions of $x,y$ and $A,B,C$ are not all zero. State the criterion that classifies it as elliptic, parabolic or hyperbolic, say which terms matter, and explain where the criterion comes from.}\label{ch40:cp-q197}
+\textbf{Which terms matter.} Only the \emph{principal part} $Au_{xx}+Bu_{xy}+Cu_{yy}$ decides the type. The terms $Du_x+Eu_y+Fu+G$ are lower order: at high wavenumber $k$ a second derivative scales as $k^2$ and a first derivative as $k$, so the principal part dominates the local structure and the characteristic directions.
+
+\textbf{Criterion.} With the discriminant $\Delta=B^2-4AC$ (evaluated at the point considered):
+\[ \Delta<0:\ \text{elliptic},\qquad \Delta=0:\ \text{parabolic},\qquad \Delta>0:\ \text{hyperbolic}. \]
+(If the principal part is written $Au_{xx}+2Bu_{xy}+Cu_{yy}$ the same test reads $B^2-AC$.)
+
+\textbf{Origin: characteristics.} Characteristic curves are curves $y(x)$ along which the equation fails to determine the second derivatives. Writing $\xi(x,y)=\text{const}$ for such a curve, the requirement $A\xi_x^2+B\xi_x\xi_y+C\xi_y^2=0$ together with $dy/dx=-\xi_x/\xi_y$ gives
+\[ A\Big(\frac{dy}{dx}\Big)^2-B\frac{dy}{dx}+C=0,\qquad \frac{dy}{dx}=\frac{B\pm\sqrt{B^2-4AC}}{2A}. \]
+So $\Delta>0$ gives two real families of characteristics, $\Delta=0$ one repeated family, $\Delta<0$ none (complex conjugate pair).
+
+\textbf{Origin: quadratic form.} The same number classifies the quadratic form $Q(p,q)=Ap^2+Bpq+Cq^2$ of the principal symbol (replace $\partial_x\to p$, $\partial_y\to q$): $\Delta<0$ means $Q$ is definite (ellipse $Q=1$), $\Delta=0$ degenerate (parabola, a perfect square), $\Delta>0$ indefinite (hyperbola). This is the classification of conic sections.
+
+\textbf{Prototypes} (find $A,B,C$ and check $\Delta$): Laplace $u_{xx}+u_{yy}=0$ has $\Delta=-4$, elliptic; heat $u_t=\nu u_{xx}$ (variables $x,t$) has $A=\nu$, $B=C=0$, $\Delta=0$, parabolic; wave $u_{tt}=c^2u_{xx}$ has $A=c^2$, $C=-1$, $\Delta=4c^2>0$, hyperbolic. After a suitable change of variables the principal part becomes $u_{\xi\xi}+u_{\eta\eta}$, $u_{\xi\xi}$, or $u_{\xi\eta}$ respectively.
+
+\textbf{What to remember.} The type is a property of the principal part at a point; with variable $A,B,C$ it can change from region to region.
+\end{qa}
+
+\begin{qa}[notebook Q198]{Consider the principal part $Au_{xx}+Bu_{xy}+Cu_{yy}$ of a second-order PDE with constant coefficients and discriminant $\Delta=B^2-4AC$. Prove that its sign (elliptic $\Delta<0$, parabolic $\Delta=0$, hyperbolic $\Delta>0$) is unchanged by any invertible linear change of the independent variables.}\label{ch40:cp-q198}
+\textbf{Setup.} Write the principal part as $\nabla^{\top}P\nabla u$ with $\nabla=(\partial_x,\partial_y)^{\top}$ and the symmetric matrix $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$. Then $\det P=AC-B^2/4=-\Delta/4$, so the sign of $\Delta$ is minus the sign of $\det P$.
+
+\textbf{Transform.} Let $(x,y)^{\top}=J(\xi,\eta)^{\top}$ with $J$ a constant matrix, $\det J\ne0$. By the chain rule $\nabla_{\xi\eta}=J^{\top}\nabla_{xy}$, i.e. $\nabla_{xy}=J^{-\top}\nabla_{\xi\eta}$. Substituting,
+\[ \nabla_{xy}^{\top}P\nabla_{xy}=\nabla_{\xi\eta}^{\top}\,\tilde P\,\nabla_{\xi\eta},\qquad \tilde P=J^{-1}PJ^{-\top}. \]
+$\tilde P$ is again symmetric, with entries $\tilde A,\tilde B/2,\tilde C$ that define the new discriminant $\tilde\Delta=\tilde B^2-4\tilde A\tilde C=-4\det\tilde P$.
+
+\textbf{Determinant.} $\det\tilde P=\det(J^{-1})\det P\det(J^{-\top})=\det P/(\det J)^2$. Hence
+\[ \tilde\Delta=\frac{\Delta}{(\det J)^2}. \]
+Since $(\det J)^2>0$, $\tilde\Delta$ and $\Delta$ have the same sign, and $\tilde\Delta=0$ exactly when $\Delta=0$. The three types are therefore preserved.
+
+\textbf{Why (geometric reading).} $\tilde P$ is congruent to $P$ ($\tilde P=KPK^{\top}$ with $K=J^{-1}$), and by Sylvester's law of inertia congruence preserves the numbers of positive, negative and zero eigenvalues (the signature). A definite form stays definite, an indefinite one indefinite, a degenerate one degenerate.
+
+\textbf{Variable change.} For a non-linear invertible map $(\xi,\eta)=(\xi(x,y),\eta(x,y))$ the same argument holds pointwise with $J$ the local Jacobian; the second derivatives of the map only produce first-order terms, which do not affect the type.
+
+\textbf{What to remember.} $\tilde\Delta=\Delta/(\det J)^2$: the magnitude changes, never the sign. Type is intrinsic, not an artefact of the axes.
+\end{qa}
+
+\begin{qa}[notebook Q199]{Using the discriminant $\Delta=B^2-4AC$ of $Au_{xx}+Bu_{xy}+Cu_{yy}+\dots=0$, classify the Laplace equation $u_{xx}+u_{yy}=0$, the heat equation $u_t=ku_{xx}$ ($k>0$), the wave equation $u_{tt}=c^2u_{xx}$ ($c>0$) and the Tricomi equation $yu_{xx}+u_{yy}=0$, and justify each classification.}\label{ch40:cp-q199}
+\textbf{Method.} Rewrite each equation with all second-derivative terms on one side, read off $A,B,C$ (coefficients of $u_{xx},u_{xy},u_{yy}$ in the two independent variables) and compute $\Delta$.
+
+\textbf{Laplace.} $A=1,\ B=0,\ C=1$: $\Delta=0-4=-4<0$, \emph{elliptic}. No real characteristics; equilibrium behaviour determined by boundary data.
+
+\textbf{Heat} (independent variables $x,t$). $ku_{xx}-u_t=0$: the second-order part is $ku_{xx}$ only, so $A=k$, $B=C=0$ and $\Delta=0$: \emph{parabolic}. The time derivative is first order, which gives one distinguished direction (time) and diffusive smoothing.
+
+\textbf{Wave} (variables $x,t$). $c^2u_{xx}-u_{tt}=0$: $A=c^2$, $B=0$, $C=-1$, so $\Delta=0-4c^2(-1)=4c^2>0$: \emph{hyperbolic}. Two real characteristic families $x\pm ct=\text{const}$ exist.
+
+\textbf{Tricomi.} $A=y$, $B=0$, $C=1$ gives $\Delta=-4y$. Hence
+\[ y>0:\ \Delta<0\ \text{elliptic};\qquad y=0:\ \Delta=0\ \text{parabolic (degenerate line)};\qquad y<0:\ \Delta>0\ \text{hyperbolic}. \]
+The equation is of \emph{mixed type}: the type is a local property and changes across the line $y=0$. It is the simplest model of transonic flow, where the potential equation is elliptic in the subsonic region and hyperbolic in the supersonic region, with the sonic line between them.
+
+\textbf{What to remember.} Constant-coefficient equations have a global type; if a coefficient depends on position, check the sign of $\Delta$ region by region. In the heat equation the missing $u_{tt}$ term is what makes $\Delta=0$.
+\end{qa}
+
+\begin{qa}[notebook Q200]{Explain how a second-order linear PDE $Au_{xx}+Bu_{xy}+Cu_{yy}+\dots=0$ in two variables is reduced to canonical form by a change of variables $\xi(x,y),\eta(x,y)$: state the transformed coefficients, the choice of $\xi,\eta$ in the hyperbolic, parabolic and elliptic cases, and carry out the hyperbolic case for $u_{xx}-x^2u_{yy}=0$ ($x>0$).}\label{ch40:cp-q200}
+\textbf{Transformed coefficients.} With $u(x,y)=w(\xi,\eta)$ the chain rule gives $Au_{xx}+Bu_{xy}+Cu_{yy}=\tilde Aw_{\xi\xi}+\tilde Bw_{\xi\eta}+\tilde Cw_{\eta\eta}+(\text{first order})$, where
+\[ \tilde A=A\xi_x^2+B\xi_x\xi_y+C\xi_y^2,\quad \tilde C=A\eta_x^2+B\eta_x\eta_y+C\eta_y^2,\quad \tilde B=2A\xi_x\eta_x+B(\xi_x\eta_y+\xi_y\eta_x)+2C\xi_y\eta_y. \]
+The goal is to make as many of $\tilde A,\tilde B,\tilde C$ vanish as possible. $\tilde A=0$ means $\xi$ solves $A\xi_x^2+B\xi_x\xi_y+C\xi_y^2=0$, i.e. the level curves $\xi=\text{const}$ are characteristics, $A\,dy^2-B\,dx\,dy+C\,dx^2=0$ (and likewise for $\eta$).
+
+\textbf{Hyperbolic ($\Delta>0$).} Two real families; take $\xi,\eta$ as their constants. Then $\tilde A=\tilde C=0$, $\tilde B\ne0$, giving $w_{\xi\eta}+\dots=0$ (equivalently $w_{\alpha\alpha}-w_{\beta\beta}$ with $\alpha=\xi+\eta$, $\beta=\xi-\eta$).
+
+\textbf{Parabolic ($\Delta=0$).} One real family $\xi=\text{const}$ makes $\tilde A=0$, and then $\tilde B=0$ automatically; take any independent $\eta$. Result: $w_{\eta\eta}+\dots=0$.
+
+\textbf{Elliptic ($\Delta<0$).} The characteristic roots are complex conjugate, $\varphi\pm i\psi=\text{const}$. Take $\xi=\varphi$, $\eta=\psi$ (real and imaginary parts): then $\tilde B=0$ and $\tilde A=\tilde C$, so $w_{\xi\xi}+w_{\eta\eta}+\dots=0$.
+
+\textbf{Worked example.} $A=1$, $B=0$, $C=-x^2$: $\Delta=4x^2>0$. Characteristics: $dy/dx=\pm x$, so $y\mp x^2/2=\text{const}$. Take $\xi=y+x^2/2$, $\eta=y-x^2/2$. Then $u_x=x(w_\xi-w_\eta)$, $u_{xx}=(w_\xi-w_\eta)+x^2(w_{\xi\xi}-2w_{\xi\eta}+w_{\eta\eta})$, $u_{yy}=w_{\xi\xi}+2w_{\xi\eta}+w_{\eta\eta}$, so $u_{xx}-x^2u_{yy}=-4x^2w_{\xi\eta}+w_\xi-w_\eta$. With $x^2=(\xi-\eta)/2$ the equation becomes
+\[ w_{\xi\eta}=\frac{w_\xi-w_\eta}{2(\xi-\eta)}, \]
+canonical hyperbolic form (symbolic check agrees). For a parabolic example, $u_{xx}+2u_{xy}+u_{yy}=0$ with $\xi=x-y$, $\eta=y$ becomes $w_{\eta\eta}=0$.
+
+\textbf{What to remember.} Reduction means: solve the characteristic equation, integrate it to get $\xi,\eta$, and substitute. Lower-order terms are carried along but never change the type.
+\end{qa}
+
+\begin{qa}[notebook Q203]{How does the type of a second-order PDE (elliptic, parabolic, hyperbolic) determine which initial or boundary value problems are well-posed in the sense of Hadamard (existence, uniqueness, continuous dependence on the data)? Illustrate with Laplace's equation, the heat equation (forward and backward) and the wave equation, including an energy argument for each.}\label{ch40:cp-q203}
+\textbf{Principle.} Well-posed data follow the direction in which information travels: no real characteristics (elliptic) means equilibrium, boundary data on a closed boundary; one repeated characteristic (parabolic) means one time direction, initial plus boundary data; two real families (hyperbolic) means causal propagation, Cauchy data.
+
+\textbf{Elliptic: boundary value problems.} For $u_{xx}+u_{yy}=0$ take the Cauchy data $u(x,0)=0$, $u_y(x,0)=\sin(nx)/n$. The solution is $u=\sin(nx)\sinh(ny)/n^2$ (checked symbolically). As $n\to\infty$ the data tend to zero uniformly, yet at $y=1$ the solution has amplitude $\sinh(n)/n^2\to\infty$: modes grow like $e^{|k|y}$. Continuous dependence fails, so the Cauchy problem is ill-posed. The right problems are Dirichlet $u|_{\partial\Omega}=g$, Neumann $\partial_nu=h$, or mixed. For Dirichlet, uniqueness follows from the energy identity $\int_\Omega|\nabla u|^2\,d\Omega=\oint u\,\partial_nu\,dS=0$ for zero data, so $u$ is constant and hence $0$.
+
+\textbf{Parabolic: forward initial-boundary value problem.} For $u_t=ku_{xx}$, a Fourier mode $e^{ikx}$ evolves as $e^{-k_w^2kt}$ (wavenumber $k_w$): high wavenumbers decay. The energy obeys $\frac{d}{dt}\int u^2dx=-2k\int u_x^2dx\le0$ (periodic or homogeneous boundary data), which gives uniqueness and stability. The backward heat equation $u_t=-ku_{xx}$ has factor $e^{+k_w^2kt}$, arbitrarily fast amplification of arbitrarily small high-wavenumber noise: ill-posed. This is the mathematical form of irreversibility.
+
+\textbf{Hyperbolic: Cauchy problem.} For $u_{tt}=c^2u_{xx}$ give $u(x,0)$ and $u_t(x,0)$. The energy $E=\frac12\int(u_t^2+c^2u_x^2)\,dx$ is conserved ($dE/dt=0$), so the solution depends continuously on the data; there is no smoothing and discontinuities are carried along characteristics $x\pm ct=\text{const}$, so the solution at $(x,t)$ depends only on data in $[x-ct,x+ct]$ (finite domain of dependence).
+
+\textbf{Mixed type.} For the Tricomi equation $yu_{xx}+u_{yy}=0$ (elliptic for $y>0$, hyperbolic for $y<0$) the admissible data change across $y=0$; this is what makes transonic problems delicate.
+
+\textbf{What to remember.} Do not impose initial data on an elliptic problem, and do not run a parabolic problem backwards.
+\end{qa}
+
+\begin{qa}[notebook Q204]{What is the physical meaning of elliptic, parabolic and hyperbolic second-order PDEs (how information travels, whether there is a time direction, what is smoothed or preserved)? Give one real-world example of each.}\label{ch40:cp-q204}
+\textbf{Elliptic ($B^2-4AC<0$): equilibrium and global coupling.} No real characteristics, hence no preferred direction of signal travel and no time direction. The value at a point depends on the data on the whole boundary, and a change anywhere is felt everywhere at once. Solutions are as smooth as the coefficients allow. Prototype $\nabla^2\phi=0$. \emph{Example:} low-speed incompressible irrotational flow past an airfoil, $\bm u=\nabla\phi$ with $\nabla\!\cdot\bm u=0$ so $\nabla^2\phi=0$: the velocity and pressure everywhere adjust simultaneously to the body shape and the far field (incompressibility acts as an infinite sound speed).
+
+\textbf{Parabolic ($=0$): diffusion with one time arrow.} One repeated characteristic family: there is a distinguished evolution direction (time), but disturbances are smoothed. Gradients decay, high wavenumbers fastest (factor $e^{-\alpha k^2t}$), and the process is irreversible. Mathematically the influence is instantaneous everywhere but exponentially small far away. Prototype $u_t=\alpha\nabla^2u$. \emph{Example:} heating one end of a rod, $T_t=\alpha T_{xx}$: the temperature profile spreads and flattens with width $\sim\sqrt{\alpha t}$.
+
+\textbf{Hyperbolic ($>0$): waves, finite-speed causality.} Two real characteristic families carry information at finite speed; the solution at a point depends only on data in its domain of dependence, and discontinuities and shapes persist (no intrinsic smoothing). Prototype $u_{tt}=c^2\nabla^2u$. \emph{Example:} sound, $p_{tt}=c^2\nabla^2p$ for the pressure fluctuation $p$ with sound speed $c$: a localised disturbance travels outward at speed $c$ on characteristic cones $|\bm x|=ct$, and a listener hears nothing before the front arrives.
+
+\textbf{Mixed types.} Transonic flow is elliptic where the flow is subsonic and hyperbolic where it is supersonic (see the Tricomi question), and the sonic line separates them.
+
+\textbf{What to remember.} Elliptic = steady, global, boundary-driven; parabolic = diffusion, forward in time only; hyperbolic = waves, finite speed, causal.
+\end{qa}
+
+\begin{qa}[notebook Q205]{Explain the method of characteristics for a hyperbolic PDE (the wave equation $u_{tt}=c^2u_{xx}$ and the first-order equation $u_t+a(u)u_x=0$) and for a parabolic PDE (the heat equation $u_t=ku_{xx}$). How does the elliptic case differ?}\label{ch40:cp-q205}
+\textbf{Idea.} Characteristics are curves in the $(x,t)$ plane along which the PDE reduces to ordinary differential equations: they are the paths of information. For $Au_{xx}+Bu_{xy}+Cu_{yy}+\dots=0$ they satisfy $A\,dy^2-B\,dx\,dy+C\,dx^2=0$.
+
+\textbf{Hyperbolic, wave equation.} With variables $(x,t)$: $dx^2-c^2dt^2=0$, so $dx/dt=\pm c$ and $\xi=x-ct$, $\eta=x+ct$ are constant along the two families. In these variables $u_{\xi\eta}=0$; integrating twice gives d'Alembert's solution $u=F(x-ct)+G(x+ct)$, a right-going plus a left-going wave. $F,G$ are fixed by $u(x,0),u_t(x,0)$: $F(s)=\frac12u_0(s)-\frac1{2c}\int^sv_0$, $G(s)=\frac12u_0(s)+\frac1{2c}\int^sv_0$.
+
+\textbf{Hyperbolic, first order.} For $u_t+a(u)u_x=0$ the characteristic ODEs are $dx/dt=a(u)$ and $du/dt=0$: $u$ is constant along each characteristic, which is a straight line $x=x_0+a(u_0(x_0))t$. A solution exists until neighbouring characteristics cross (shock formation).
+
+\textbf{Parabolic.} For $u_t=ku_{xx}$ ($A=k$, $B=C=0$ in $(x,t)$) the characteristic equation is $dt^2=0$: a single repeated family $t=\text{const}$. There is no second family to turn the equation into ODEs along curves; the $u_{xx}$ term couples neighbouring points along each $t=\text{const}$ line. Characteristics only identify the time direction; the solution needs other tools (Fourier, similarity, Green's function), and signals have no finite speed.
+
+\textbf{Elliptic.} For $u_{xx}+u_{yy}=0$ the characteristic slopes are $dy/dx=\pm i$, complex: no real characteristics and nothing is transported along curves. The solution is global and determined by boundary data; complex characteristics $x\pm iy$ show up only as the analytic structure ($u=\mathrm{Re}\,f(x+iy)$).
+
+\textbf{What to remember.} Real characteristics exist (two, one, none) exactly for hyperbolic, parabolic, elliptic; the method of characteristics solves hyperbolic problems completely, parabolic ones only partly, elliptic ones not at all.
+\end{qa}
+
+\begin{qa}[notebook Q206]{For $A(x,y)u_{xx}+B(x,y)u_{xy}+C(x,y)u_{yy}+\dots=0$ with variable coefficients, when and where does the equation change type? Give a mixed-type example, find its characteristics, explain why transonic flow is of this kind, and say what the discriminant criterion can and cannot tell.}\label{ch40:cp-q206}
+\textbf{Local type.} The classification is applied point by point with $\Delta(x,y)=B^2-4AC$. An equation is \emph{mixed type} when $\Delta$ changes sign inside the domain; it changes type across curves where $\Delta=0$ (the parabolic or transition line, called the sonic line in gas dynamics). Near such a curve the principal matrix is singular and the usual canonical reductions degenerate.
+
+\textbf{Tricomi equation.} $yu_{xx}+u_{yy}=0$ has $A=y$, $B=0$, $C=1$, $\Delta=-4y$: elliptic for $y>0$, parabolic at $y=0$, hyperbolic for $y<0$. For $y<0$ the characteristics satisfy $y\,dy^2+dx^2=0$, i.e. $dx/dy=\pm\sqrt{-y}$, so
+\[ x\pm\tfrac23(-y)^{3/2}=\text{const}, \]
+two real families of cusped curves that meet the line $y=0$ at right angles (verified symbolically); for $y>0$ none exist.
+
+\textbf{Transonic flow.} For small disturbances of a uniform stream the perturbation potential $\varphi$ obeys, to leading order, $(1-M^2)\varphi_{xx}+\varphi_{yy}=0$, where $M$ is the local Mach number. Then $\Delta=-4(1-M^2)$: elliptic for $M<1$ (disturbances felt up- and downstream, pressure field globally coupled), hyperbolic for $M>1$ (disturbances confined to Mach cones, shocks possible), degenerate at $M=1$. Since $M$ depends on the solution itself in the nonlinear transonic equation, the type regions are not known in advance and the sonic line is part of the unknown.
+
+\textbf{Limitations of the criterion.} It is a pointwise statement about the principal part. It does not by itself guarantee global well-posedness, regularity, or the existence of global characteristics; at $\Delta=0$ elliptic and hyperbolic theories both fail and lower-order terms can matter; elliptic regions want boundary data while hyperbolic regions want Cauchy or characteristic data, so one problem needs different formulations in different regions.
+
+\textbf{What to remember.} Mixed-type equations (Tricomi, transonic potential flow) join an elliptic and a hyperbolic region across a degenerate sonic line.
+\end{qa}
+
+\begin{qa}[notebook Q207]{For a second-order linear PDE $\sum_{i,j=1}^na_{ij}u_{x_ix_j}+\dots=0$ in $n$ variables with symmetric coefficient matrix $(a_{ij})$, explain the difference between a normal hyperbolic, an ultrahyperbolic and a degenerate equation, with an example of each and the consequence for the Cauchy problem.}\label{ch40:cp-q207}
+\textbf{Classification by eigenvalues.} Diagonalise the matrix $\mathsf A=(a_{ij})$ (principal symbol $Q(\bm\xi)=\bm\xi^{\top}\mathsf A\bm\xi$). The numbers of positive, negative and zero eigenvalues (the signature) decide the type and are invariant under invertible linear changes of variables (Sylvester's law of inertia).
+
+\textbf{Normal hyperbolic.} No zero eigenvalue, and exactly one eigenvalue of one sign, $n-1$ of the other: signature $(+,-,\dots,-)$ or its negative. Canonical form $u_{tt}-c_1^2u_{x_1x_1}-\dots-c_{n-1}^2u_{x_{n-1}x_{n-1}}=0$, e.g. the 3-D wave equation $u_{tt}=c^2\nabla^2u$, symbol $\tau^2-c^2|\bm k|^2$. There is one time-like direction, characteristics form cones $c|\bm x|=t$, and the Cauchy problem (data on a non-characteristic surface) is well-posed, with an energy estimate.
+
+\textbf{Ultrahyperbolic.} No zero eigenvalue, at least two positive and at least two negative: e.g. $u_{xx}+u_{yy}-u_{zz}-u_{ww}=0$ with signature $(+,+,-,-)$. There is no single time-like direction (the characteristic set $\xi^2+\eta^2=\zeta^2+\omega^2$ contains too many time-like directions), no positive-definite conserved energy, and the standard Cauchy problem is not well-posed. It appears in some geometric and mathematical-physics settings, not in ordinary causal evolution.
+
+\textbf{Degenerate.} $\det\mathsf A=0$: at least one zero eigenvalue, so second derivatives are missing in some direction. If the nonzero eigenvalues all have one sign and the first-order term in the null direction is present, the equation is parabolic: the heat equation $u_t=ku_{xx}$ has $\mathsf A=\mathrm{diag}(k,0)$ in $(x,t)$ and $\det\mathsf A=0$ (time first order, diffusion, irreversible smoothing). Mixed-type equations degenerate along their transition line: Tricomi $yu_{xx}+u_{yy}=0$ has $\det\mathsf A=y=0$ on the sonic line. Standard elliptic or hyperbolic theory breaks down there.
+
+\textbf{What to remember.} Normal hyperbolic = one time-like direction (causal waves); ultrahyperbolic = several; degenerate = rank deficiency, giving parabolic behaviour or a type-change line.
+\end{qa}
+
+\begin{qa}[notebook Q208]{How does the classification of second-order linear PDEs into elliptic, parabolic and hyperbolic generalise from two to $n>2$ independent variables? Describe the role of the signature of the coefficient matrix, give prototypes, and say what is lost compared with two variables.}\label{ch40:cp-q208}
+\textbf{Setup.} For $\sum_{i,j=1}^na_{ij}(\bm x)u_{x_ix_j}+\dots=0$, $a_{ij}=a_{ji}$, the principal symbol is the quadratic form $Q(\bm\xi)=\bm\xi^{\top}\mathsf A\bm\xi$ ($\bm\xi$ = Fourier variable, $\partial_{x_j}\to i\xi_j$). For $n=2$ the discriminant $B^2-4AC=-4\det\mathsf A$ reduces to the sign of the eigenvalue product; for $n>2$ one needs the eigenvalues themselves.
+
+\textbf{Invariance.} A linear change of variables $\bm x=T\tilde{\bm x}$ maps $\mathsf A\to\tilde{\mathsf A}=T^{-1}\mathsf A\,T^{-\top}$, a congruence. By Sylvester's law of inertia the numbers of positive, negative and zero eigenvalues do not change, so the type is coordinate independent.
+
+\textbf{Types at a point.}
+\begin{itemize}
+\item \emph{Elliptic:} all eigenvalues nonzero with the same sign ($Q$ definite). Canonical form $u_{x_1x_1}+\dots+u_{x_nx_n}$, prototype $\nabla^2u=0$. $Q(\bm\xi)=0$ only for $\bm\xi=0$, so there are no real characteristic surfaces; boundary value problems.
+\item \emph{Hyperbolic:} no zero eigenvalue, exactly one of one sign and $n-1$ of the other. Prototype $u_{tt}-c^2\nabla^2u=0$; characteristic surfaces are the cones $\tau^2=c^2|\bm k|^2$; well-posed Cauchy problem, finite propagation speed.
+\item \emph{Parabolic:} at least one zero eigenvalue (and the first-order term in that direction present), the others of one sign. Prototype $u_t=\kappa\nabla^2u$; one distinguished time direction.
+\item \emph{Ultrahyperbolic:} no zero eigenvalue, at least two of each sign, e.g. $u_{xx}+u_{yy}-u_{zz}-u_{ww}=0$; several time-like directions, Cauchy problem ill-posed.
+\end{itemize}
+
+\textbf{What is lost.} In two variables one change of variables $\xi(x,y),\eta(x,y)$ reduces the principal part to canonical form over a whole neighbourhood, and every equation falls into one of three classes. For $n>2$ and variable coefficients $\mathsf A$ can be brought to diagonal form with $\pm1,0$ only at a point (not over a neighbourhood), and the additional types (ultrahyperbolic, mixed degenerate cases) exist. Characteristics become surfaces $Q(\nabla\varphi)=0$ and signals follow bicharacteristic rays.
+
+\textbf{What to remember.} Replace ``sign of the discriminant'' by ``signature of the coefficient matrix'': definite is elliptic, one odd sign is hyperbolic, a zero eigenvalue is parabolic.
+\end{qa}
+
+\begin{qa}[notebook Q209]{Explain how the classification of $Au_{xx}+Bu_{xy}+Cu_{yy}+\dots=0$ is the classification of the quadratic form $Q(p,q)=Ap^2+Bpq+Cq^2$ and of the eigenvalues of the matrix $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$. Show that the sign of $B^2-4AC$ is the sign of minus the product of the eigenvalues, relate the three types to the signature, to conics, and to the characteristic directions.}\label{ch40:cp-q209}
+\textbf{Link.} Replacing $\partial_x\to p$, $\partial_y\to q$ in the principal part gives the symbol $Q(p,q)=\bm p^{\top}P\bm p$ with $\bm p=(p,q)^{\top}$. Characteristic directions are the real null directions of $Q$ (the real solutions of $Q=0$); Fourier modes $e^{i(px+qy)}$ see the operator through $Q$.
+
+\textbf{Eigenvalues.} $P$ is symmetric, so it has real eigenvalues $\lambda_{1,2}$ with $\lambda_1\lambda_2=\det P=AC-B^2/4=-\Delta/4$, $\Delta=B^2-4AC$, and $\lambda_1+\lambda_2=A+C$. Therefore:
+\begin{center}
+\begin{tabular}{lll}
+\hline
+$\Delta$ & eigenvalue signs & type\\
+\hline
+$\Delta<0$ & $\lambda_1\lambda_2>0$ (same sign) & elliptic\\
+$\Delta=0$ & one eigenvalue $0$ & parabolic\\
+$\Delta>0$ & $\lambda_1\lambda_2<0$ (opposite) & hyperbolic\\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Diagonalisation.} Rotating to the principal axes (orthogonal $R$ with $P=R\,\mathrm{diag}(\lambda_1,\lambda_2)R^{\top}$) removes the mixed term: the principal part becomes $\lambda_1w_{\xi\xi}+\lambda_2w_{\eta\eta}$. Rescaling then gives $w_{\xi\xi}+w_{\eta\eta}$ (elliptic), $w_{\xi\xi}-w_{\eta\eta}$ or $w_{\xi\eta}$ (hyperbolic), $w_{\xi\xi}$ (parabolic).
+
+\textbf{Geometry.} The level set $Q(p,q)=1$ is an ellipse when $Q$ is definite, a hyperbola when it is indefinite, and a pair of parallel lines or empty (degenerate conic, one repeated null direction) when it is singular, as for conic sections. $Q=0$ has only the trivial solution (elliptic), two real lines (hyperbolic), or one double line (parabolic): the number of real characteristic directions $2,1,0$ for hyperbolic, parabolic, elliptic.
+
+\textbf{Invariance.} Under an invertible change of variables $P\to KPK^{\top}$ (congruence), so by Sylvester's law of inertia the signature, and thus the type, is unchanged. More generally, with $p$ positive and $q$ negative eigenvalues in $n$ variables the type is read off from $(p,q)$.
+
+\textbf{What to remember.} Type = signature of the principal quadratic form; $\Delta=-4\det P$ is just its determinant.
+\end{qa}
+
+\begin{qa}[notebook Q210]{Derive the discriminant criterion for the equation $Au_{xx}+Bu_{xy}+Cu_{yy}+\dots=0$: starting from the requirement that a curve be a characteristic, show that the number of real characteristic directions is governed by $\Delta=B^2-4AC$ and explain why its sign gives the elliptic, parabolic or hyperbolic type.}\label{ch40:cp-q210}
+\textbf{Characteristic condition.} Seek new coordinates $\xi(x,y),\eta(x,y)$ in which the coefficient of $w_{\xi\xi}$ vanishes. By the chain rule that coefficient is $A\xi_x^2+B\xi_x\xi_y+C\xi_y^2$, so $\xi$ must solve $A\xi_x^2+B\xi_x\xi_y+C\xi_y^2=0$. Along a curve $\xi=\text{const}$, $d\xi=\xi_x\,dx+\xi_y\,dy=0$, so its slope is $m=dy/dx=-\xi_x/\xi_y$. Dividing by $\xi_y^2$,
+\[ Am^2-Bm+C=0\ \ \Longleftrightarrow\ \ A\,dy^2-B\,dx\,dy+C\,dx^2=0,\qquad m=\frac{B\pm\sqrt{B^2-4AC}}{2A}. \]
+
+\textbf{Counting real roots.} The roots of this quadratic in $m$ are real and distinct if $\Delta=B^2-4AC>0$, real and equal if $\Delta=0$, complex conjugate if $\Delta<0$ (if $A=0$ use the roles of $x$ and $y$ swapped). Real characteristics are real curves along which signals travel.
+
+\textbf{Consequences.}
+\begin{itemize}
+\item $\Delta>0$: two real families, take them as $\xi,\eta$: $\tilde A=\tilde C=0$, $w_{\xi\eta}+\dots=0$. Hyperbolic.
+\item $\Delta=0$: one repeated family: only $\tilde A=0$ can be arranged, leaving $w_{\eta\eta}+\dots=0$. Parabolic.
+\item $\Delta<0$: no real characteristics; use the real and imaginary parts of the complex ones, giving $w_{\xi\xi}+w_{\eta\eta}+\dots=0$. Elliptic.
+\end{itemize}
+
+\textbf{Equivalent algebraic reading.} $\Delta=-4\det P$ with $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$, so the sign of $\Delta$ is the signature of the quadratic form $Ap^2+Bpq+Cq^2$: indefinite ($\Delta>0$), degenerate ($\Delta=0$), definite ($\Delta<0$). The two null directions of an indefinite form are exactly the characteristic slopes.
+
+\textbf{What to remember.} $\Delta$ is the discriminant of the characteristic quadratic; its sign counts real characteristics.
+\end{qa}
+
+\begin{qa}[notebook Q213]{Classify, using the discriminant $B^2-4AC$, the equations $u_{xx}+u_{yy}=0$, $u_t=u_{xx}$, $u_{tt}=c^2u_{xx}$, $u_{xx}+yu_{yy}=0$ and $xu_{xx}+2u_{xy}+yu_{yy}=0$, and find in each case where in the plane the type changes.}\label{ch40:cp-q213}
+\textbf{Rule.} Read $A,B,C$ as the coefficients of $u_{xx},u_{xy},u_{yy}$ (in the variables $(x,t)$ for the evolution equations), $\Delta=B^2-4AC$: negative elliptic, zero parabolic, positive hyperbolic.
+
+\textbf{1. Laplace.} $A=1,B=0,C=1$: $\Delta=-4$, elliptic everywhere.
+
+\textbf{2. Heat $u_t=u_{xx}$.} $u_{xx}-u_t=0$: $A=1$, $B=C=0$: $\Delta=0$, parabolic everywhere.
+
+\textbf{3. Wave $u_{tt}=c^2u_{xx}$} ($c\ne0$). $c^2u_{xx}-u_{tt}=0$: $A=c^2$, $B=0$, $C=-1$: $\Delta=4c^2>0$, hyperbolic everywhere.
+
+\textbf{4. $u_{xx}+yu_{yy}=0$.} $A=1,\ B=0,\ C=y$: $\Delta=-4y$. Elliptic for $y>0$, parabolic on $y=0$, hyperbolic for $y<0$: mixed type (a Tricomi-type equation with the roles of $x,y$ in the coefficient exchanged), with the transition on the line $y=0$.
+
+\textbf{5. $xu_{xx}+2u_{xy}+yu_{yy}=0$.} $A=x,\ B=2,\ C=y$: $\Delta=4-4xy=4(1-xy)$. Therefore
+\[ xy<1:\ \text{hyperbolic};\qquad xy=1:\ \text{parabolic};\qquad xy>1:\ \text{elliptic}. \]
+The transition curve is the hyperbola $xy=1$ (two branches, in the first and third quadrants). The region $xy<1$ (the second and fourth quadrants, both axes, the origin where $\Delta=4$, and the part of the first and third quadrants between the branches) is hyperbolic; the two regions beyond the branches, $xy>1$, are elliptic. In matrix form $P=\begin{pmatrix}x&1\\1&y\end{pmatrix}$ has $\det P=xy-1=-\Delta/4$, the signature changes from indefinite to definite across $xy=1$.
+
+\textbf{What to remember.} With variable coefficients plot the curve $\Delta=0$: it splits the plane into regions of definite type.
+\end{qa}
+
+\begin{qa}[notebook Q214]{For $Au_{xx}+Bu_{xy}+Cu_{yy}+\dots=0$, what happens in the parabolic case $\Delta=B^2-4AC=0$: how many characteristics are there, what do the quadratic form and its eigenvalues look like, what is the canonical form, what does the equation describe physically, and which problems are well-posed?}\label{ch40:cp-q214}
+\textbf{Characteristics.} The characteristic equation $A\,m^2-Bm+C=0$ ($m=dy/dx$) has the double root $m=B/(2A)$ (assuming $A\ne0$): one real characteristic family only.
+
+\textbf{Quadratic form.} With $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$ we have $\det P=AC-B^2/4=0$, so one eigenvalue vanishes and the other is $A+C\ne0$. The form $Ap^2+Bpq+Cq^2$ is then a perfect square, $A(p+\tfrac{B}{2A}q)^2$, with one repeated null direction (a degenerate conic: two coincident lines).
+
+\textbf{Canonical form.} Choose $\xi=\text{const}$ along the characteristic and any independent $\eta$. Then $\tilde A=0$ and, because $\det\tilde P=0$, also $\tilde B=0$, leaving $w_{\eta\eta}+(\text{lower order})=0$. Only one second-derivative direction survives; the lower-order terms (typically a first derivative in the $\xi$ direction) now matter and give the evolution. Example: $u_{xx}+2u_{xy}+u_{yy}=0$ ($\Delta=0$) with $\xi=x-y$, $\eta=y$ becomes $w_{\eta\eta}=0$ (checked symbolically).
+
+\textbf{Prototype.} The heat equation $u_t=\kappa u_{xx}$ has $P=\mathrm{diag}(\kappa,0)$ in $(x,t)$: diffusion acts only in $x$, time appears to first order. Physically: irreversible diffusive evolution with smoothing of gradients and dissipation of structure. Mathematically the influence of data is instantaneous (a localised positive initial datum gives $u>0$ everywhere for $t>0$), though exponentially small far away, so there is no finite wave speed.
+
+\textbf{Well-posed problem.} An initial-boundary value problem: initial data on a non-characteristic curve $t=0$, forward in time only, plus boundary conditions in space. A pure Cauchy problem backwards in time is ill-posed.
+
+\textbf{What to remember.} $\Delta=0$ means one repeated characteristic, rank-one principal part, one distinguished direction (time-like), diffusion.
+\end{qa}
+
+\begin{qa}[notebook Q216]{For $Au_{xx}+Bu_{xy}+Cu_{yy}$ with $B\ne0$ derive the rotation of the independent variables that eliminates the mixed derivative $u_{xy}$, give the rotation angle, and show how the resulting diagonal form relates to the discriminant $B^2-4AC$. Work out $u_{xx}+3u_{xy}+2u_{yy}$ as an example.}\label{ch40:cp-q216}
+\textbf{Rotation.} Put $x=\xi\cos\theta-\eta\sin\theta$, $y=\xi\sin\theta+\eta\cos\theta$. Then $\partial_x=\cos\theta\,\partial_\xi-\sin\theta\,\partial_\eta$ and $\partial_y=\sin\theta\,\partial_\xi+\cos\theta\,\partial_\eta$. Substituting into $Au_{xx}+Bu_{xy}+Cu_{yy}$ gives $\tilde Au_{\xi\xi}+\tilde Bu_{\xi\eta}+\tilde Cu_{\eta\eta}$ with
+\[ \tilde B=2(C-A)\sin\theta\cos\theta+B(\cos^2\theta-\sin^2\theta)=(C-A)\sin2\theta+B\cos2\theta \]
+(verified symbolically).
+
+\textbf{Eliminating the mixed term.} $\tilde B=0$ requires $(C-A)\sin2\theta+B\cos2\theta=0$, i.e.
+\[ \tan2\theta=\frac{B}{A-C}\quad(\text{or }\theta=\pi/4\text{ if }A=C). \]
+Then $\tilde Au_{\xi\xi}+\tilde Cu_{\eta\eta}$ remains, where $\tilde A,\tilde C=\lambda_{1,2}$ are the eigenvalues of $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$ (the rotation is the diagonalisation of $P$ to principal axes), roots of $\lambda^2-(A+C)\lambda+AC-B^2/4=0$. Rotation preserves $\tilde A+\tilde C=A+C$ and $\tilde A\tilde C=AC-B^2/4$.
+
+\textbf{Relation to the discriminant.} $\lambda_1\lambda_2=AC-B^2/4=-\Delta/4$. So
+\[ \Delta>0:\ \lambda_1\lambda_2<0\ \Rightarrow\ \text{opposite signs, }\lambda_1u_{\xi\xi}-|\lambda_2|u_{\eta\eta}:\ \text{hyperbolic};\]
+\[\Delta=0:\ \text{one }\lambda=0\Rightarrow\text{a single second derivative: parabolic};\qquad \Delta<0:\ \text{same sign, }u_{\xi\xi}+u_{\eta\eta}\text{ after rescaling: elliptic}. \]
+
+\textbf{Example.} $A=1,B=3,C=2$: $\Delta=9-8=1>0$ (hyperbolic). $\tan2\theta=3/(1-2)=-3$, so $2\theta=\pi-\arctan3$, $\theta\approx0.946$ rad $=54.2^\circ$. The eigenvalues of $\begin{pmatrix}1&1.5\\1.5&2\end{pmatrix}$ are $\tfrac12(3\pm\sqrt{10})\approx3.081,\ -0.081$, so the principal part becomes $3.081\,u_{\xi\xi}-0.081\,u_{\eta\eta}$ (checked numerically); opposite signs confirm hyperbolic.
+
+\textbf{What to remember.} Eliminating $u_{xy}$ by rotation is diagonalising the principal matrix; $\Delta=-4\lambda_1\lambda_2$.
+\end{qa}

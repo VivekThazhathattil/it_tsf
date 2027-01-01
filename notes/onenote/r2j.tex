@@ -1,0 +1,569 @@
+%%CH 35
+\begin{qa}[interview; JQ35\#1]{A rectangular grid of cells holds a $0/1$ field (for example $1$ where a computed vorticity exceeds a threshold and $0$ elsewhere). How do you count the connected blobs of $1$-cells, and label each cell by its blob, with a breadth-first search and with the union--find structure, what is the run time, what is the difference between $4$-connectivity (cells sharing a side) and $8$-connectivity (also corners), and why does a recursive depth-first fill crash on a large grid?}\label{ch35:jq-1}
+\textbf{Idea.} The grid is a graph: every $1$-cell is a node, and two $1$-cells are joined by an edge if they are neighbours. Blobs are the connected components of that graph. Nobody needs to build the graph explicitly; the neighbour rule is evaluated on the fly.
+
+\textbf{Algorithm (BFS).} Scan the cells in row order. When an unlabelled $1$-cell is met, increase the blob counter, put the cell in a queue, and repeatedly pop a cell and push every unlabelled $1$-neighbour, labelling it at once. Each cell enters the queue at most once and looks at $4$ (or $8$) neighbours, so the cost is $O(N)$ for $N$ cells, with memory $O(N)$ for the labels. Union--find alternative: for every $1$-cell merge it with its already visited left and upper neighbours (two-pass labelling); with path compression and union by size each operation costs the inverse Ackermann function, effectively constant, so again $O(N)$.
+
+\textbf{Example (computed).} For the $5\times5$ grid with rows $11000$, $10011$, $00100$, $01101$, $00001$ there are $4$ blobs with $4$-connectivity and $3$ with $8$-connectivity, because the diagonal pair at row $1$, column $3$ and row $2$, column $2$ joins two blobs only when corners count. Both counts agree with \texttt{scipy.ndimage.label}. The choice matters physically: for a thresholded field one should use $4$-connectivity for the blobs and $8$-connectivity for the background (or the reverse), otherwise a blob can enclose a ``hole'' that is connected to the outside through a corner, and the Euler characteristic of the picture is wrong.
+
+\textbf{Why recursion fails.} A recursive depth-first fill on a snake-shaped blob of $10^6$ cells goes $10^6$ calls deep; the default Python limit is about $1000$ and a C stack of a few megabytes overflows at roughly $10^5$ frames. Use an explicit queue or stack, or union--find.
+
+\textbf{Remember.} Components of an implicit graph in $O(N)$; mind the connectivity convention. \emph{Common mistake:} restarting the search from every cell without marking visited cells, which gives $O(N^2)$.
+\end{qa}
+
+\begin{qa}[interview; JQ35\#2]{On a grid of cells some cells are walls. For every fluid cell you need the number of steps to the nearest wall cell (a wall-distance field for a turbulence model on a structured mesh). Show that one breadth-first search started from all wall cells at once gives all distances in $O(N)$ time, explain why a search from each cell separately costs $O(N^2)$, state what changes when steps have weights $0$ or $1$ (the $0$--$1$ BFS) and how the result differs from the Euclidean distance.}\label{ch35:jq-2}
+\textbf{Idea.} Breadth-first search visits nodes in order of their distance from the start. If the start is a \emph{set} of nodes (all wall cells, distance $0$), the first time a cell is reached is its distance to the nearest start node. This is the discrete analogue of a front propagating at unit speed from the wall.
+
+\textbf{Algorithm.} Put all wall cells in the queue with distance $0$, mark every other cell unknown. Pop a cell, and give each unknown neighbour distance $d+1$ and push it. Each cell is pushed once, so the cost is $O(N)$. Equivalently, add a virtual super-source joined to all walls and run ordinary BFS. Running one BFS per fluid cell costs $O(N)$ each, hence $O(N^2)$; for $N=10^6$ that is $10^{12}$ operations against $10^6$.
+
+\textbf{Test (computed).} On a $7\times7$ grid with walls on the whole first row, the whole first column and the cell $(3,3)$, the cell $(6,6)$ has distance $6$ and the largest distance is $6$; the result is identical to the exact taxicab distance transform of \texttt{scipy}.
+
+\textbf{Weights $0/1$.} If some moves cost $0$ (for example moving inside a porous region) and others $1$, use a double-ended queue: push zero-cost neighbours at the front and unit-cost ones at the back; still $O(N)$. With general positive weights one needs Dijkstra, $O((N)\log N)$.
+
+\textbf{Difference from Euclid.} BFS with $4$ neighbours gives the taxicab ($L^1$) distance, which overestimates the straight distance by up to a factor $\sqrt2$ on diagonals; $8$ neighbours with unit cost gives the chessboard ($L^\infty$) distance. Exact Euclidean distance transforms need the linear-time algorithms of Felzenszwalb--Huttenlocher or Meijster, or a fast-marching solution of $|\nabla d|=1$. For a $y^+$ estimate on a Cartesian mesh the taxicab value is a rough but safe first guess.
+
+\textbf{Remember.} Multi-source BFS $=$ distance to the nearest of many sources. \emph{Common mistake:} initialising only one wall and recomputing.
+\end{qa}
+
+\begin{qa}[interview; JQ35\#3]{Given a rooted tree with $n$ nodes (for example the refinement hierarchy of an adaptive mesh or an octree), how do you answer many queries ``which is the lowest common ancestor (LCA) of nodes $u$ and $v$'' quickly? Explain the naive depth-walk, binary lifting with a table of $2^j$-th ancestors, and the Euler-tour reduction to a range-minimum query, and give the preprocessing and query costs.}\label{ch35:jq-3}
+\textbf{Definition.} The LCA of $u$ and $v$ is the deepest node that has both of them in its subtree. It gives the tree distance $\mathrm{dist}(u,v)=\mathrm{depth}(u)+\mathrm{depth}(v)-2\,\mathrm{depth}(\mathrm{LCA})$, and tells, in an octree, the smallest cell that contains two points.
+
+\textbf{Naive.} Compute depths by one DFS. Lift the deeper node until the depths are equal, then lift both together until they coincide. Query cost $O(h)$ with $h$ the height, which is $O(n)$ for a path-like tree.
+
+\textbf{Binary lifting.} Store $\mathrm{up}[j][v]$, the $2^j$-th ancestor of $v$, using $\mathrm{up}[j][v]=\mathrm{up}[j-1][\mathrm{up}[j-1][v]]$: preprocessing $O(n\log n)$ time and memory. To answer a query, lift the deeper node by the difference of the depths, writing that difference in binary (one jump per set bit), then for $j$ from $\lceil\log_2 n\rceil$ down to $0$ jump both nodes by $2^j$ whenever the two jump targets differ; finally the parent of either node is the LCA. Query $O(\log n)$. For $n=10^6$ the table has about $20$ rows, $2\times10^7$ entries.
+
+\textbf{Euler tour $+$ RMQ.} Record the nodes in the order of a DFS that writes a node each time it is entered or returned to ($2n-1$ entries) together with their depths. The LCA of $u,v$ is the shallowest entry between the first occurrences of $u$ and $v$. A sparse table for range-minimum queries gives preprocessing $O(n\log n)$ and query $O(1)$; the Farach-Colton--Bender construction gets $O(n)$ preprocessing with $O(1)$ queries. Offline, Tarjan's union--find method answers $q$ queries in $O((n+q)\alpha(n))$.
+
+\textbf{Check by hand.} In the tree with parent array $\mathrm{par}=[-,0,0,1,1,2,2,4]$ (node $0$ is the root), LCA$(3,7)=1$ because $7\to4\to1$ and $3\to1$; LCA$(3,5)=0$.
+
+\textbf{Remember.} Preprocess once, answer in $O(\log n)$ or $O(1)$. \emph{Common mistake:} lifting both nodes without first equalising depths, which skips past the true ancestor.
+\end{qa}
+
+\begin{qa}[interview; JQ35\#4]{How can the number of triangles in a graph with $n$ nodes and $m$ edges be counted in $O(m^{3/2})$ time, why is the obvious method of checking all pairs of neighbours of each node too slow for graphs with a hub, and how does this compare with $\operatorname{tr}(A^3)/6$ from the adjacency matrix $A$?}\label{ch35:jq-4}
+\textbf{Matrix method.} $(A^3)_{ii}$ counts closed walks of length $3$ from node $i$, i.e.\ twice the triangles at $i$ (two orientations), so the number of triangles is $\operatorname{tr}(A^3)/6$. Dense matrix multiplication costs $O(n^3)$, hopeless for sparse graphs with $n=10^6$.
+
+\textbf{Naive neighbour pairs.} For each node $v$ test every pair of its neighbours for an edge: $\sum_v d_v^2$ operations. A star with a hub of degree $n-1$ costs $\sim n^2/2$ for that single node although it has no triangle.
+
+\textbf{Degree ordering.} Rank the nodes by degree (ties broken by index) and orient every edge from the lower to the higher rank, so each triangle is found exactly once, at its lowest-ranked corner. For every oriented edge $(v,u)$ intersect the out-lists of $v$ and $u$ (hash set or sorted merge, cost at most $\min(d^+_v,d^+_u)$ with a hash). The key fact is $d^+_v\le\sqrt{2m}$: a node with $d^+_v=k$ has $k$ neighbours of at least its own degree, so $2m\ge\sum d\ge k\cdot k$. Hence the total cost is at most $\sum_{(v,u)}\min(d^+_v,d^+_u)\le m\sqrt{2m}=O(m^{3/2})$.
+
+\textbf{Computed check.} For a random graph with $n=200$, $m=1500$ both methods give $543$ triangles; the oriented algorithm performed $7132$ intersection steps against $200^3=8\times10^6$ for the dense matrix product, and the largest out-degree was $24\le\sqrt{2m}=54.8$. On a star with $1000$ leaves it performs $0$ steps, the naive method about $5\times10^5$.
+
+\textbf{Remember.} Orient edges by degree to tame hubs; the $m^{3/2}$ bound is tight for dense subgraphs (a clique has $m\sim n^2/2$ and $n^3/6$ triangles). \emph{Common mistake:} counting each triangle three or six times.
+\end{qa}
+
+\begin{qa}[interview; JQ35\#5]{How many connected graphs exist on $n$ labelled nodes? Derive the recurrence from the total number $2^{\binom n2}$ of graphs by looking at the component that contains node $1$, evaluate it for $n\le7$, and confirm $n=4,5$ by brute force. What fraction of all labelled graphs is connected for large $n$?}\label{ch35:jq-5}
+\textbf{Setup.} Let $c_n$ be the number of connected labelled graphs on $n$ nodes and $g_n=2^{\binom n2}$ the number of all labelled graphs (each of the $\binom n2$ possible edges present or absent).
+
+\textbf{Recurrence.} In an arbitrary graph, let $k$ be the size of the connected component containing node $1$. Choose its other $k-1$ members in $\binom{n-1}{k-1}$ ways, make them a connected graph in $c_k$ ways, and let the remaining $n-k$ nodes carry any graph, $g_{n-k}$ ways; no edge may join the two parts. Summing over $k$ gives $g_n=\sum_{k=1}^{n}\binom{n-1}{k-1}c_kg_{n-k}$, hence
+\[c_n=g_n-\sum_{k=1}^{n-1}\binom{n-1}{k-1}c_kg_{n-k}.\]
+
+\textbf{Values (computed).} $c_1,\dots,c_7=1,1,4,38,728,26704,1866256$. Check $n=3$: of the $8$ graphs, $3$ with one edge and $1$ empty are disconnected, leaving $4$ (the three paths and the triangle). Brute-force enumeration of all $2^6$ and $2^{10}$ graphs gave $38$ and $728$, as the recurrence.
+
+\textbf{Large $n$.} The fraction $c_n/g_n$ is $0.59$ at $n=4$, $0.71$ at $n=5$, $0.82$ at $n=6$, $0.89$ at $n=7$, and tends to $1$: a graph with each edge present with probability $1/2$ has mean degree $\sim n/2\gg\ln n$, far above the connectivity threshold of $G(n,p)$. The disconnected graphs are dominated by one isolated node, giving $1-c_n/g_n\approx n2^{-(n-1)}$.
+
+\textbf{Remember.} Condition on the component of a marked node (the exponential formula). \emph{Common mistake:} confusing labelled counts with counts up to isomorphism ($1,1,2,6,21,112$ connected graphs for $n=1,\dots,6$ with unlabelled nodes).
+\end{qa}
+
+\begin{qa}[interview; JQ35\#6]{How can a spanning tree be drawn uniformly at random from all the spanning trees of a connected graph? Describe Wilson's algorithm (loop-erased random walks), explain why a naive random-edge-adding method is biased, and test the algorithm on the complete graph $K_4$, which has $4^{2}=16$ spanning trees.}\label{ch35:jq-6}
+\textbf{Why it matters.} Uniform spanning trees appear in sampling random mazes, in network reliability, and in the matrix-tree theorem, which counts them as $\det$ of the Laplacian with a row and column removed.
+
+\textbf{Wilson's algorithm.} Fix a root $r$ and let the tree $T=\{r\}$. Take any node $s\notin T$, run a random walk from $s$ that moves to a uniformly chosen neighbour at each step, and remember for every visited node only the \emph{last} exit edge (this erases loops) until the walk hits $T$; then add the loop-erased path to $T$. Repeat from another node not in $T$ until all nodes are in $T$. A theorem of Wilson (1996) states that the result is uniformly distributed over the spanning trees, whatever the order of the start nodes; the expected running time is the mean hitting time of the graph.
+
+\textbf{Biased alternatives.} Adding random edges that create no cycle (random Kruskal) favours trees built from edges whose neighbours are few, and a random depth-first tree favours long paths. Neither gives equal weights.
+
+\textbf{Computed test.} $32000$ trees from $K_4$ produced all $16$ distinct trees with counts between $1932$ and $2124$ (expected $2000\pm44$ each), consistent with uniformity.
+
+\textbf{Remember.} Random walk $+$ loop erasure $=$ uniform spanning tree. \emph{Common mistake:} keeping the loops, which makes the walk's path, not the tree, the object that is sampled.
+\end{qa}
+
+%%CH 36
+\begin{qa}[interview; JQ36\#1]{Implement the Barab\'asi--Albert preferential-attachment network of $N$ nodes with $m$ links per new node in time $O(Nm)$ without computing explicit probabilities. Explain the ``repeated-nodes list'' trick, how to avoid duplicate links, and verify the degree distribution $P(k)=2m(m+1)/[k(k+1)(k+2)]$ numerically.}\label{ch36:jq-1}
+\textbf{Idea.} Preferential attachment picks an existing node $i$ with probability $k_i/\sum_jk_j$. Keep a list in which each node appears once for every link end it owns (so node $i$ appears $k_i$ times). A uniformly random entry of that list is then a degree-proportional choice, and sampling costs $O(1)$.
+
+\textbf{Algorithm.} Start with $m$ initial nodes. For each new node $v$: draw $m$ \emph{distinct} targets by repeatedly drawing a random list entry and rejecting repeats (rejection is cheap because $m\ll N$); add the $m$ links; append each target once and $v$ itself $m$ times to the list. The list has length $2mN$, and the total cost is $O(Nm)$, against $O(N^2)$ if one recomputes a cumulative distribution for every new node. Drawing with replacement without rejection would create multi-links and a slightly wrong model.
+
+\textbf{Check (computed).} For $N=10^5$, $m=3$ the fraction of nodes with $k=3$ is $0.402$ against the theoretical $2m(m+1)/(m(m+1)(m+2))=2/(m+2)=0.400$; the log--log slope of $P(k)$ fitted over $8\le k\le 42$ is $-2.8$, near the asymptotic $-3$ (finite-size and the $k+1,k+2$ corrections bend the slope). The largest degree in this sample was $833$, of the order of $m\sqrt N=950$, as the scaling $k_{\max}\sim m N^{1/2}$ predicts.
+
+\textbf{Remember.} Degree-proportional sampling $=$ uniform sampling of link ends. \emph{Common mistake:} appending the new node once instead of $m$ times, which changes the exponent.
+\end{qa}
+
+\begin{qa}[interview; JQ36\#2]{In the random graph $G(n,1/2)$ the largest clique has about $2\log_2n$ nodes, yet every simple algorithm finds only about $\log_2n$. Derive the first estimate with the first-moment method, explain the factor-two gap and why it is considered a famous open problem, and check the numbers for $n=50,100,150$.}\label{ch36:jq-2}
+\textbf{Expected number of cliques.} A given set of $k$ nodes is a clique if all $\binom k2$ pairs are linked, which has probability $2^{-\binom k2}$ at $p=1/2$. So $\mathbb E[X_k]=\binom nk2^{-k(k-1)/2}\approx\bigl(n e/k\bigr)^k2^{-k^2/2}$ for the number $X_k$ of $k$-cliques. Setting this to $1$ and taking $\log_2$: $k\log_2n\approx k^2/2$, so $k\approx2\log_2n$. For larger $k$ the expectation is tiny, and by Markov's inequality no such clique exists with high probability; for a bit smaller $k$ the second-moment method shows cliques exist. The size is concentrated on only two possible values.
+
+\textbf{Greedy.} Pick a node, restrict to its neighbours, pick one of them, and so on: each step halves the candidate set, so one stops after $\approx\log_2n$ steps.
+
+\textbf{Gap.} Nobody knows a polynomial-time algorithm that finds cliques of size $(1+\epsilon)\log_2n$; this is the planted/random clique hardness assumption used in cryptography and statistics.
+
+\textbf{Computed check.} Mean exact clique number (Bron--Kerbosch via NetworkX, $5$ graphs each): $7.6,\ 9.2,\ 10.2$ for $n=50,100,150$, below $2\log_2n=11.3,13.3,14.5$ because the correction $-2\log_2\log_2n+2\log_2(e/2)+1$ is large at small $n$ ($9.8$ at $n=100$); greedy gave $5.8,\ 6.0,\ 6.8$ against $\log_2n=5.6,6.6,7.2$.
+
+\textbf{Remember.} Existence $2\log_2n$, algorithmic $\log_2n$. \emph{Common mistake:} using the first-moment value without the lower-order corrections for small graphs.
+\end{qa}
+
+\begin{qa}[interview; JQ36\#3]{A rumour (or software update) is spread in a network of $n$ nodes by the push protocol: in every round every informed node calls one uniformly random node and tells it. Why does the whole complete network become informed after about $\log_2n+\ln n$ rounds, why is that so much faster than diffusion, and how does a star network behave?}\label{ch36:jq-3}
+\textbf{Early phase.} With $I$ informed nodes each call reaches a new node with probability $1-I/n\approx1$, so $I$ roughly doubles each round: $\log_2n$ rounds to reach $n/2$. This is exponential growth, like an unlimited epidemic.
+
+\textbf{Final phase.} When a fraction $u=1-I/n$ is still uninformed, each uninformed node is missed by all $I$ calls with probability $(1-1/n)^I\approx e^{-I/n}\approx e^{-1}$ at the start of this phase, so $u$ shrinks by the factor $e^{-1}$ per round once most are informed: it takes $\ln n$ rounds to bring $nu$ from $n$ to $O(1)$. The total, $\log_2n+\ln n+O(1)$, is the result of Frieze and Grimmett (1985).
+
+\textbf{Computed check.} Simulated mean number of rounds: $17.8,\ 23.8,\ 29.6$ for $n=10^3,10^4,10^5$ (20 runs each) against $\log_2n+\ln n=16.9,\ 22.5,\ 28.1$, the offset being the $O(1)$ constant.
+
+\textbf{Comparison.} Diffusion of information from neighbour to neighbour on a ring needs $n/2$ rounds. Random contacts make the effective graph an expander, whose diameter is $\log n$; this is why gossip protocols (database replication, cluster membership) scale. On a star with the hub as the only well-connected node, pushing leaves must hit the hub, a single node among $n$: a given leaf informs the hub with probability $1/n$ per round, so a rumour starting at a leaf needs of order $n$ rounds to reach the hub, and then $O(n\ln n)$ for the hub to call every leaf: topology matters.
+
+\textbf{Remember.} Push: $\log_2n+\ln n$. Push--pull is faster, $\log_3n+O(\ln\ln n)$. \emph{Common mistake:} assuming the last stragglers also double.
+\end{qa}
+
+\begin{qa}[interview; JQ36\#4]{How does a distributed hash table such as Chord locate the node responsible for a key among $N$ computers in $O(\log N)$ hops with only $\log_2N$ links per node? Describe the identifier ring, finger tables and the greedy routing step, connect this with Kleinberg's small-world construction, and check the mean hop count by simulation.}\label{ch36:jq-4}
+\textbf{Set-up.} Each node and each key gets an $M$-bit identifier on a ring of $2^M$ points. A key is stored at its successor, the first node clockwise from it. A node knowing only its successor would need $O(N)$ hops.
+
+\textbf{Fingers.} Node $x$ also keeps, for $i=0,\dots,M-1$, a link to the successor of $x+2^i$ (its $i$-th finger): links to points at exponentially growing distances. To look up a key $k$, node $x$ forwards the query to its finger that is the farthest one \emph{not passing} $k$. Each hop at least halves the remaining ring distance to $k$, so at most $M$ hops are needed, and with $N\ll2^M$ nodes the count is $O(\log N)$.
+
+\textbf{Network view.} The finger graph is a ring plus long links whose length distribution is proportional to $1/\text{length}$, which is exactly the harmonic exponent $r=d=1$ that makes greedy routing efficient in Kleinberg's model; hence logarithmic (polylogarithmic) greedy paths.
+
+\textbf{Computed check.} Simulation with $N=2000$ random identifiers on a ring of $2^{16}$ points and $3000$ random lookups gave a mean of $6.3$ hops (maximum $11$), compared with $\tfrac12\log_2N=5.5$, the known average of Chord, and the bound $\log_2N=11$.
+
+\textbf{Why not a hash modulo $N$?} It breaks when $N$ changes (see consistent hashing in the computing chapter).
+
+\textbf{Remember.} Exponentially spaced links give logarithmic greedy routing. \emph{Common mistake:} forgetting that fingers must be maintained as nodes join and leave (stabilisation protocol).
+\end{qa}
+%%CH 37
+\begin{qa}[interview; JQ37\#1]{What is a deadlock? State the four Coffman conditions, show with two threads and two locks how it arises, and explain why acquiring locks in a fixed global order prevents it. What does the dining-philosophers problem illustrate?}\label{ch37:jq-1}
+\textbf{Definition.} A set of threads is deadlocked when each waits for a resource held by another member of the set, so none can ever proceed; the program hangs without using the CPU.
+
+\textbf{Coffman conditions} (all four must hold): (1) \emph{mutual exclusion}: a resource (a lock) is held by one thread at a time; (2) \emph{hold and wait}: a thread holds one resource while waiting for another; (3) \emph{no pre-emption}: a lock cannot be taken away; (4) \emph{circular wait}: there is a cycle of threads each waiting for the next one's resource.
+
+\textbf{Example.} Thread $T_1$ executes \texttt{lock(A); lock(B)}, thread $T_2$ executes \texttt{lock(B); lock(A)}. If $T_1$ takes $A$ and $T_2$ takes $B$ before either takes its second lock, each waits for the other forever. A \emph{wait-for graph} with an edge $T_i\to T_j$ if $T_i$ waits for something $T_j$ holds then contains the cycle $T_1\to T_2\to T_1$, and cycle detection (a graph search) is how databases find deadlocks.
+
+\textbf{Prevention.} Break one condition. The practical rule is a global lock order: if every thread takes $A$ before $B$ the wait-for graph cannot contain a cycle, since the resource numbers increase along every waiting edge. Others: acquire all locks at once (breaks hold-and-wait), \texttt{try\_lock} with back-off and release (breaks no-pre-emption), or let the database abort one transaction (victim selection and retry).
+
+\textbf{Dining philosophers.} Five philosophers sit around a table with one fork between neighbours, and each needs both neighbouring forks. If all pick up their left fork at once, everybody waits for the right one: circular wait. Fixes: number the forks and always take the lower number first (one philosopher then reaches in the opposite order), or admit at most four philosophers at a time. The related problem of \emph{starvation} (a thread is never served although there is no deadlock) needs fairness, a different property.
+
+\textbf{Remember.} Deadlock $=$ cycle in the wait-for graph; prevent by lock ordering. \emph{Common mistake:} confusing deadlock with a livelock, where threads keep retrying and changing state without progress.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#2]{Design a least-recently-used (LRU) cache with capacity $c$ in which both \texttt{get(key)} and \texttt{put(key,value)} take $O(1)$ time. Explain the combination of hash map and doubly linked list, why neither alone suffices, and how the hit rate depends on the access pattern (a loop slightly larger than the cache, a skewed Zipf workload).}\label{ch37:jq-2}
+\textbf{Requirement.} When the cache is full a new entry must evict the entry that was used longest ago. One needs (a) find an entry by key and (b) maintain the order of recency, moving an entry to the front on each use and removing the back one.
+
+\textbf{Structure.} A hash map from key to a node of a doubly linked list. The list holds the entries from most recently used (head) to least recently used (tail). \texttt{get}: look up the node, unlink it and relink at the head, $O(1)$ because the node has pointers to both neighbours. \texttt{put}: if the key is present, update and move to the head; else create a node at the head, and if the size exceeds $c$, remove the tail node and delete its key from the map. A hash map alone finds entries but cannot tell the oldest in $O(1)$; a list alone cannot find an entry without scanning. In Python \texttt{collections.OrderedDict} (with \texttt{move\_to\_end} and \texttt{popitem(last=False)}) is exactly this pair.
+
+\textbf{Behaviour (computed).} For a cyclic loop over $11$ keys, a cache of size $10$ has hit rate $0$ (each key is evicted just before it is needed again: LRU's worst case, sequential flooding) and a cache of size $11$ has $0.999$. For a Zipf-distributed key stream (exponent $1.2$, $2\times10^5$ requests) the hit rate was $0.34,\ 0.65,\ 0.86$ for capacity $10,\ 100,\ 1000$: skewed access is why caches work.
+
+\textbf{Follow-ups.} Thread safety (a lock around the structure, or sharding by key); least-frequently-used (LFU) needs frequency buckets; approximations such as CLOCK avoid the list update on each hit; the optimal offline policy (Belady) evicts the entry used farthest in the future.
+
+\textbf{Remember.} Hash map $+$ doubly linked list $\Rightarrow$ $O(1)$ for both operations. \emph{Common mistake:} using a singly linked list, where unlinking a node needs its predecessor and costs $O(n)$.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#3]{Why is appending to a dynamic array (Python list, C++ \texttt{vector}) $O(1)$ amortised although a single append can cost $O(n)$? Prove it for capacity doubling, and show what goes wrong if the capacity grows by a fixed amount instead.}\label{ch37:jq-3}
+\textbf{Mechanism.} The array has a capacity; when it is full, a larger block is allocated and all $n$ elements are copied. The cost of one append is therefore $1$ normally and $n$ in the rare resize.
+
+\textbf{Doubling.} Start at capacity $1$ and double when full. Resizes occur when the size is $1,2,4,\dots,2^j$ and copy that many elements. After $n$ appends the total copying is $1+2+\dots+2^{j}<2\cdot2^{j}\le2n$ if $2^j\le n$, so the total cost is at most $3n$ (appends plus copies) and the average cost per append is $\le3=O(1)$. Equivalently, charge each append $3$ units: $1$ for itself and $2$ saved as credit for copying itself and one older element at the next resize.
+
+\textbf{Fixed increment.} If the capacity grows by a constant $a$, a resize happens every $a$ appends and copies the current size, so the total copying is $a+2a+\dots+n\approx n^2/(2a)$ and the cost per append is $n/(2a)$, i.e.\ $O(n)$.
+
+\textbf{Computed.} Copies per append after $n=10^3,10^5,10^6$ appends with doubling: $1.02,\ 1.31,\ 1.05$ (bounded by $2$; it fluctuates with how close $n$ is above a power of two). With a fixed increment of $1000$ and $n=10^6$ the number of copies per append is $499.5$, as the formula $n/(2a)$ predicts.
+
+\textbf{Remarks.} Real implementations use a growth factor of $1.5$ to $2$; a factor smaller than the golden ratio lets freed blocks be reused. The resize cost matters for latency-sensitive code (a single append can stall); reserve capacity in advance when the final size is known. Pointers into the array are invalidated by a reallocation.
+
+\textbf{Remember.} Geometric growth gives amortised $O(1)$. \emph{Common mistake:} averaging over random inputs; amortisation is a worst-case bound over a sequence, not an average over data.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#4]{Binary search looks trivial, yet the textbook version contained a bug for decades. What is the integer overflow in \texttt{mid=(lo+hi)/2}, what is the safe form, which off-by-one choices (inclusive or half-open interval, \texttt{lo<hi} versus \texttt{lo<=hi}) keep the loop invariant, and how is bisection used on real numbers to find a root?}\label{ch37:jq-4}
+\textbf{Algorithm.} In a sorted array, keep an interval $[\mathrm{lo},\mathrm{hi})$ that must contain the target if it is present; compare the middle element with the target and discard half. The cost is $\lceil\log_2n\rceil$ steps.
+
+\textbf{Overflow.} With $32$-bit signed integers and $\mathrm{lo}=2147483000$, $\mathrm{hi}=2147483600$, the sum $\mathrm{lo}+\mathrm{hi}$ wraps around to $-696$ (computed in \texttt{int32}), giving a negative index. The safe form is $\mathrm{mid}=\mathrm{lo}+(\mathrm{hi}-\mathrm{lo})/2=2147483300$. This bug sat in the Java library and many books until it was reported in 2006 (the arrays had to be larger than $2^{30}$ entries). Python integers do not overflow, but NumPy and C do.
+
+\textbf{Invariant.} Choose one convention and keep it: half-open $[\mathrm{lo},\mathrm{hi})$ with \texttt{while lo<hi}; \texttt{mid} is rounded down; if $a[\mathrm{mid}]<t$ set $\mathrm{lo}=\mathrm{mid}+1$ else $\mathrm{hi}=\mathrm{mid}$. This returns the first index with $a[i]\ge t$ (the lower bound), which also solves ``first true in a monotone predicate''. Mixing \texttt{hi=mid} with \texttt{lo=mid} gives an infinite loop when $\mathrm{hi}=\mathrm{lo}+1$, because $\mathrm{mid}=\mathrm{lo}$ and nothing shrinks.
+
+\textbf{Reals.} For a continuous $f$ with $f(a)f(b)<0$ bisection halves the bracket each step: the error after $k$ steps is $(b-a)/2^k$, so $53$ steps exhaust double precision from a unit interval. It is robust and linear in convergence, whereas Newton's method is fast but needs a good start. Stop when the interval is smaller than a tolerance or when $\mathrm{mid}$ equals $a$ or $b$ in floating point, never test equality of floats.
+
+\textbf{Remember.} Fix the interval convention; compute the midpoint without overflow. \emph{Common mistake:} searching an unsorted array or with a predicate that is not monotone.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#5]{How are negative integers stored in two's complement, why is it used, what is the range of an $n$-bit signed integer, what happens at overflow, and how do you negate a number and detect overflow in addition?}\label{ch37:jq-5}
+\textbf{Representation.} An $n$-bit pattern $b_{n-1}\dots b_0$ means $-b_{n-1}2^{n-1}+\sum_{i<n-1}b_i2^i$. The top bit has a negative weight. For $n=8$: $5=00000101$, $-5=11111011$, $-128=10000000$, $127=01111111$ (computed).
+
+\textbf{Range.} $-2^{n-1}\le x\le2^{n-1}-1$, i.e.\ $-128$ to $127$ for $8$ bits and $-2^{31}$ to $2^{31}-1$ for $32$ bits. The range is asymmetric, so $-(-128)$ cannot be represented: negating the minimum gives itself.
+
+\textbf{Why this scheme.} Addition and subtraction use the same hardware adder as for unsigned numbers, because arithmetic is modulo $2^n$ and $-x\equiv2^n-x$. There is a single zero (unlike sign--magnitude, which has $\pm0$). Negation is ``invert all bits and add one'': $\bar x=2^n-1-x$, so $\bar x+1=2^n-x$.
+
+\textbf{Overflow.} The sum wraps modulo $2^n$: $127+1=-128$ in $8$ bits (computed). Signed overflow occurs exactly when two operands of the same sign give a result of the opposite sign (equivalently, the carry into and the carry out of the top bit differ). In C signed overflow is undefined behaviour (the compiler may assume it never happens), while unsigned wrap-around is defined. In Java it wraps; in Python integers are arbitrary precision.
+
+\textbf{Related.} Converting a small to a wider signed type copies the sign bit (sign extension); right-shifting a negative number is arithmetic (fills with ones). A frequent interview check: \texttt{abs(INT\_MIN)} is still negative.
+
+\textbf{Remember.} Top bit weight $-2^{n-1}$; arithmetic mod $2^n$. \emph{Common mistake:} assuming the range is symmetric.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#6]{Distributing $K$ keys over $n$ servers by $\text{server}=\text{hash}(k)\bmod n$ reshuffles almost all keys when a server is added. Explain consistent hashing (hash ring with virtual nodes), the fraction of keys that move, and the load balance obtained with $1$ versus $200$ virtual nodes per server; check by simulation with $10^5$ keys.}\label{ch37:jq-6}
+\textbf{Problem.} If $h(k)$ is spread uniformly, a key keeps its server under $\bmod n$ and $\bmod(n+1)$ only if $h\bmod n=h\bmod(n+1)$, which holds for only about a fraction $1/(n+1)$ of the keys. With $n=10\to11$ (computed with MD5 hashes) $90.9\%$ of the keys moved: all cached data are lost.
+
+\textbf{Ring.} Map servers and keys to points on a circle $[0,2^{32})$ by a hash. A key is stored on the first server clockwise. When a server is added it takes over only the arc between itself and its predecessor, so the expected fraction of keys moving is $1/(n+1)$. Simulation ($10$ to $11$ servers, $200$ virtual nodes) gave $8.6\%$ against $1/11=9.1\%$.
+
+\textbf{Balance.} With one point per server, the arc lengths are random (the largest is of order $\ln n$ times the mean), so the busiest of $10$ servers held $3.66$ times the mean load in the simulation. Giving each server $V$ virtual points averages $V$ arcs and reduces the relative fluctuation like $1/\sqrt V$; with $V=200$ the maximum for $11$ servers was $1.08$ times the mean. Virtual nodes also allow weighting servers by capacity.
+
+\textbf{Replication.} Store each key on the next $r$ distinct servers clockwise; when a server fails its load spreads to its successors (and, with virtual nodes, over many servers rather than one). Dynamo-style stores and caches such as memcached clients use this idea. Rendezvous (highest-random-weight) hashing is an alternative with no ring.
+
+\textbf{Remember.} Adding a server moves $\approx1/n$ of the keys, not almost all. \emph{Common mistake:} using too few virtual nodes and getting hot spots.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#7]{Two threads each execute \texttt{counter += 1} one million times on a shared variable. Why can the final value be below two million, even though the statement is one line? Explain read--modify--write interleaving, what a mutex and an atomic increment do, and why a test of this kind may not fail on your machine.}\label{ch37:jq-7}
+\textbf{Mechanism.} \texttt{counter += 1} is three steps: load the value into a register, add one, store it back. If thread $A$ loads $5$, then thread $B$ loads $5$, both store $6$, and one increment is lost. The outcome is a \emph{data race}: unsynchronised access to the same location by two threads, at least one writing. In C and C++ a data race is undefined behaviour, not merely a wrong number.
+
+\textbf{Fix 1, mutex.} Surround the update by \texttt{lock}/\texttt{unlock}; only one thread is in the critical section, and the lock also orders memory so that the new value is visible. Cost: tens of nanoseconds uncontended, microseconds if threads must sleep.
+
+\textbf{Fix 2, atomic.} A hardware instruction (\texttt{lock xadd} on x86, \texttt{fetch\_add} in C++) performs the whole read--modify--write indivisibly. It is cheaper than a mutex but fine only for a single variable; heavy contention still bounces the cache line between cores.
+
+\textbf{Fix 3, avoid sharing.} Give each thread a private counter and add the results at the end (a reduction); this is how OpenMP \texttt{reduction(+:sum)} works, and it avoids false sharing if the counters are padded to separate cache lines.
+
+\textbf{Reproducibility caveat.} I ran this in CPython with four threads and $2\times10^5$ increments each and obtained exactly $800000$ in the run reported here: the interpreter switches threads only every few milliseconds and the loop was short, so the race did not show; it appears with a longer or more complex update. Absence of a failure in a test is no proof of correctness; use a thread sanitiser (\texttt{-fsanitize=thread}).
+
+\textbf{Remember.} Read--modify--write needs atomicity. \emph{Common mistake:} thinking \texttt{volatile} makes an increment atomic.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#8]{How can you select $k$ items uniformly at random from a stream of unknown length that you can read only once (reservoir sampling)? Prove that every item is kept with probability $k/n$, and show why the naive \texttt{for i: swap(a[i], a[random(0,n-1)])} shuffle is biased while Fisher--Yates is exact; test with $n=3$.}\label{ch37:jq-8}
+\textbf{Reservoir (Algorithm R).} Keep the first $k$ items. For item number $i$ ($i>k$, counting from $1$) draw $j$ uniformly from $\{1,\dots,i\}$; if $j\le k$ replace reservoir slot $j$ by item $i$. \emph{Proof by induction.} After $i$ items each is in the reservoir with probability $k/i$. Item $i+1$ enters with probability $k/(i+1)$. An older item is in the reservoir with probability $k/i$ and survives the step unless it is chosen to be replaced, which has probability $\frac{k}{i+1}\cdot\frac1k=\frac1{i+1}$, so its probability becomes $\frac ki\cdot\frac i{i+1}=\frac k{i+1}$. Memory $O(k)$, one pass. Computed: choosing $3$ of $10$ in $6\times10^4$ trials gave per-item counts between $17811$ and $18205$ against the expected $18000$.
+
+\textbf{Shuffles.} Fisher--Yates: for $i=n-1$ down to $1$, swap $a[i]$ with $a[j]$, $j$ uniform in $\{0,\dots,i\}$. It has $n!$ equally likely paths, one per permutation. The naive version draws $j$ from all $n$ positions: $n^n$ equally likely paths cannot be spread evenly over $n!$ permutations because $n^n$ is not divisible by $n!$ (for $n=3$, $27/6$). Computed counts over $1.2\times10^5$ shuffles of $[0,1,2]$: naive gave $17764,\ 22272,\ 22305,\ 22196,\ 17843,\ 17620$ (the permutations $012$, $201$, $210$ are under-represented, with probabilities $4/27$ versus $5/27$ for the others), Fisher--Yates $19888$ to $20169$ each (expected $20000$).
+
+\textbf{Remember.} Reservoir: keep with probability $k/i$. A shuffle needs $n!$ equiprobable paths. \emph{Common mistake:} sorting by random keys using a comparator that returns random signs, which is also biased and not even a valid ordering.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#9]{Why can no comparison-based sorting algorithm use fewer than about $\log_2(n!)\approx n\log_2n$ comparisons in the worst case, and how do counting sort and radix sort beat this bound? State the assumptions and the cost of each.}\label{ch37:jq-9}
+\textbf{Decision tree.} A comparison sort is a binary tree: each internal node is a comparison, each leaf an output permutation. All $n!$ orderings of distinct keys must be distinguishable, so the tree has at least $n!$ leaves, and a binary tree with $L$ leaves has height at least $\log_2L$. Hence the worst case needs $\ge\log_2(n!)$ comparisons. By Stirling's formula $\log_2n!=n\log_2n-1.44n+O(\log n)$. Computed: $\log_2(10!)=21.8$, so at least $22$ comparisons for $10$ items; $\log_2(1000!)=8529$ against $1000\log_2 1000=9966$.
+
+\textbf{Consequence.} Merge sort and heap sort ($O(n\log n)$) are optimal. The average case obeys the same bound.
+
+\textbf{Counting sort.} If keys are integers in $\{0,\dots,K-1\}$, count occurrences, take prefix sums to get output positions, and place items (stable): time $O(n+K)$, memory $O(n+K)$. No comparisons between keys occur, so the bound does not apply. It is useful when $K=O(n)$.
+
+\textbf{Radix sort.} For $d$-digit keys in base $b$, apply a stable counting sort digit by digit, least significant first: $O(d(n+b))$. For $32$-bit integers with $b=256$, $d=4$ passes: $4(n+256)$ steps, linear in $n$. The stability of each pass is essential.
+
+\textbf{Practical.} Linear algorithms need extra memory and cache-unfriendly scattering; for modest $n$ a tuned quicksort or introsort is often faster; sorting floating-point numbers by radix needs a bit trick for the sign.
+
+\textbf{Remember.} $n\log n$ is a bound for \emph{comparison} sorts only. \emph{Common mistake:} claiming counting sort is $O(n)$ without noting the dependence on the key range $K$.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#10]{Given a linked list (or any sequence generated by a function $x_{i+1}=f(x_i)$), how does Floyd's tortoise-and-hare algorithm detect a cycle with $O(1)$ memory, find the start of the cycle and its length? Prove why the two pointers meet and why restarting one at the head finds the cycle entrance. Where does it appear in numerical work?}\label{ch37:jq-10}
+\textbf{Setting.} Let the tail before the cycle have $\mu$ steps and the cycle length be $\lambda$. The tortoise moves one step per iteration, the hare two.
+
+\textbf{Meeting.} Once the tortoise is in the cycle the hare is already there, and the gap between them (measured along the cycle) changes by $1$ each iteration, so it reaches a multiple of $\lambda$ within $\lambda$ iterations: they meet. They meet after $t$ steps where $t$ is a multiple of $\lambda$ with $t\ge\mu$.
+
+\textbf{Entrance.} At the meeting time the tortoise has made $t$ steps and the hare $2t$, both at the same node, so $t\equiv0\pmod\lambda$. Put one pointer back at the start and move both by one step per iteration: after $\mu$ steps the first is at the entrance; the other has moved $t+\mu\equiv\mu\pmod\lambda$ steps from the start, i.e.\ it is also at the entrance. They meet there first, so the number of steps gives $\mu$. Finally keep one pointer fixed and move the other until it returns to it: $\lambda$.
+
+\textbf{Check (computed).} For $f(x)=(x^2+1)\bmod255$ from $x_0=3$ the algorithm gives $\mu=2$, $\lambda=6$.
+
+\textbf{Uses.} Pollard's rho factorisation and random-number generator period tests (a pseudo-random sequence in a finite state space must cycle), and detecting periodic orbits when iterating a map. Memory is constant, whereas a hash set of visited states costs $O(\mu+\lambda)$. Brent's variant uses fewer function evaluations.
+
+\textbf{Remember.} Speed difference one $\Rightarrow$ meeting inside the cycle. \emph{Common mistake:} testing \texttt{slow==fast} before the first move, which reports a cycle immediately.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#11]{A server has a $1$\,Gbit/s link to a client and a round-trip time (RTT) of $50$\,ms. What is the bandwidth--delay product, why does a TCP connection with the classical $64$\,KB window reach only about $10$\,Mbit/s, and how does the Mathis formula relate steady-state throughput to packet loss rate $p$ and RTT?}\label{ch37:jq-11}
+\textbf{Bandwidth--delay product (BDP).} The amount of data ``in flight'' needed to keep a link full is rate $\times$ RTT, as the volume of fluid in a pipe is flow rate $\times$ transit time. Here $10^9/8\times0.05=6.25\times10^6$ bytes, $6.25$\,MB.
+
+\textbf{Window limit.} TCP can send at most one window of unacknowledged data per RTT. With $65535$ bytes the throughput is $65535\times8/0.05=10.5$\,Mbit/s (computed), about $1\%$ of the link. Window scaling (RFC 7323) allows windows up to $1$\,GB; the receive buffer must be at least the BDP, and so must the sender's.
+
+\textbf{Loss limit.} Standard TCP halves its congestion window on a loss and grows it by one segment per RTT. The resulting sawtooth gives a mean rate $\text{throughput}\approx\frac{\mathrm{MSS}}{\mathrm{RTT}}\frac{C}{\sqrt p}$ with $C\approx1.22$ (Mathis et al.). For $\mathrm{MSS}=1460$ bytes and RTT $=50$\,ms: $p=10^{-4}$ gives $28.5$\,Mbit/s, and even $p=10^{-6}$ only $285$\,Mbit/s (computed). A tiny loss rate therefore blocks a long fat link; this explains CUBIC and BBR congestion control, large transfers over several parallel streams, and why data-centre RTTs of $100\,\mu$s give so much higher rates.
+
+\textbf{Remember.} Window $\ge$ rate $\times$ RTT; throughput $\propto1/(\mathrm{RTT}\sqrt p)$. \emph{Common mistake:} blaming the link speed when the buffer or the RTT is the limit.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#12]{Explain the roofline model: for a computer with peak performance $P_{\max}$ (flop/s) and memory bandwidth $B$ (byte/s), why is the attainable performance $\min(P_{\max},\,I\,B)$ where $I$ is the arithmetic intensity in flop per byte? Apply it to the vector triad $a_i=b_i+s\,c_i$ and to a seven-point stencil update, with typical numbers for a node with $P_{\max}=2$\,Tflop/s and $B=200$\,GB/s.}\label{ch37:jq-12}
+\textbf{Model.} A kernel that does $W$ flops and moves $Q$ bytes between main memory and the processor takes at least $W/P_{\max}$ seconds for the arithmetic and $Q/B$ for the data, and the two overlap at best, so the time is $\ge\max(W/P_{\max},Q/B)$ and the rate $W/\text{time}\le\min(P_{\max},IB)$ with $I=W/Q$. Left of the \emph{ridge point} $I^\ast=P_{\max}/B$ the kernel is memory-bound.
+
+\textbf{Numbers.} Ridge point: $2\times10^{12}/2\times10^{11}=10$ flop/byte.
+
+\textbf{Vector triad.} Per element: $2$ flops, load $b_i,c_i$ and store $a_i$ ($24$ bytes in double precision; $32$ if the store allocates the line first), so $I=2/24=0.083$ flop/byte and the attainable rate is $0.083\times200=16.7$\,Gflop/s, i.e.\ $0.8\%$ of the peak.
+
+\textbf{Seven-point stencil.} $\approx8$ flops per point (six additions, two multiplications). With perfect reuse of neighbours in cache only one read and one write per point remain: $16$ bytes, $I=0.5$ flop/byte, $100$\,Gflop/s ($5\%$ of the peak); without reuse $64$ bytes or more and $I\le0.125$. A CFD finite-volume code, with intensity of a few tenths, is limited by memory, not by flops; this is why vectorisation helps less than cache blocking, fusing loops, and lower precision.
+
+\textbf{Matrix multiply.} Blocked dense multiplication has an intensity growing like the square root of the cache size $M$ (of order $\sqrt{M/8}$ up to a constant) and reaches the compute roof.
+
+\textbf{Remember.} Compare $I$ with the ridge point before optimising arithmetic. \emph{Common mistake:} counting flops but not bytes, or ignoring that the effective bandwidth is lower than the datasheet.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#13]{Why is summing a million single-precision numbers by a simple loop inaccurate, and how do pairwise summation and Kahan compensated summation reduce the error? Quantify with $10^6$ random numbers in $[0,1)$.}\label{ch37:jq-13}
+\textbf{Problem.} A floating-point addition rounds the result with relative error up to $u$ ($u=6\times10^{-8}$ in single precision). In a running sum of size $S\sim5\times10^5$ the spacing of numbers is $\sim S\,u=0.03$, so each added number in $[0,1)$ is rounded to a multiple of that spacing: a tiny addend loses its low digits, and the errors accumulate like $O(nu)$ in the worst case and $O(\sqrt n\,u)$ typically.
+
+\textbf{Pairwise summation.} Split the array in halves, sum recursively, add the two results: the error bound drops to $O(u\log n)$, with no extra cost in operations; NumPy's \texttt{sum} uses this (in blocks).
+
+\textbf{Kahan summation.} Keep a correction $c$: $y=a-c$; $t=s+y$; $c=(t-s)-y$; $s=t$. The quantity $c$ stores the rounding error of the last addition and feeds it back, giving an error bound $O(u)$ independent of $n$ (provided the compiler does not simplify $(t-s)-y$ to zero, so \texttt{-ffast-math} destroys it).
+
+\textbf{Computed (single precision, $10^6$ uniform numbers).} Exact (double-precision \texttt{fsum}) $500012.8108$; naive loop $500011.875$ (error $0.94$); NumPy pairwise $500012.719$ (error $0.09$); Kahan $500012.8125$ (error $0.002$, the rounding of the final result). Remarks: use a double accumulator when the data are single precision; the error also depends on the order, and sorting by magnitude helps.
+
+\textbf{Relevance.} Sums such as global conserved quantities, dot products in iterative solvers, and statistics over mesh cells are affected, and parallel reductions change the order, hence the results are not bitwise reproducible.
+
+\textbf{Remember.} Naive $O(nu)$; pairwise $O(u\log n)$; Kahan $O(u)$. \emph{Common mistake:} assuming that a larger precision of the output type fixes the accumulation.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#14]{System-design estimation: a service receives $5\times10^8$ requests per day. Estimate the average and peak requests per second, the number of servers if one server handles $500$ requests/s at $60\%$ target utilisation, the storage for one year if each request logs $200$ bytes, and the network bandwidth for $20$\,kB responses. State the assumptions and the usual latency numbers to remember.}\label{ch37:jq-14}
+\textbf{Average rate.} A day has $86400$\,s, so $5\times10^8/86400=5.8\times10^3$ requests/s (computed $5787$).
+
+\textbf{Peak.} Traffic is not flat; a common assumption is a peak of $2$ to $3$ times the mean, say $3\times$: $1.7\times10^4$ requests/s.
+
+\textbf{Servers.} Usable capacity per server $500\times0.6=300$ requests/s, so $17400/300=58$ servers, rounded up to $60$, plus redundancy for failures (at least $N+2$ or one availability zone lost, e.g.\ $\approx90$).
+
+\textbf{Storage.} $5\times10^8\times200$\,B $=10^{11}$\,B $=100$\,GB per day, $36.5$\,TB per year; with $3\times$ replication $110$\,TB. Compression of log text by $5$ to $10\times$ would reduce it.
+
+\textbf{Bandwidth.} At peak $1.7\times10^4\times20$\,kB $=3.4\times10^8$\,B/s $=2.7$\,Gbit/s outbound; with a content delivery network most of it is served at the edge.
+
+\textbf{Latency numbers.} L1 cache $\sim1$\,ns, main memory $\sim100$\,ns, SSD random read $\sim100\,\mu$s, same-data-centre round trip $\sim0.5$\,ms, disk seek $\sim10$\,ms, cross-continent round trip $\sim100$\,ms. Reading $1$\,GB sequentially: memory $\sim0.1$\,s, SSD $\sim1$\,s, a $10$\,Gbit/s network $\sim1$\,s.
+
+\textbf{Remember.} $10^5\,\text{s/day}\approx86400$; $1$\,B requests/day $\approx10^4$/s. \emph{Common mistake:} designing for the average rather than the peak, or forgetting replication.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#15]{How does Git store history? Explain content-addressed objects (blob, tree, commit), why a commit hash changes when any ancestor changes, the difference between merge and rebase, and verify by computing the object hash of a file containing the text ``hello'' and a newline.}\label{ch37:jq-15}
+\textbf{Objects.} Git is a key--value store whose key is the SHA-1 hash of the content (with a header). A \emph{blob} is the content of one file; a \emph{tree} lists names with modes and the hashes of blobs and subtrees (a directory); a \emph{commit} holds the hash of a root tree, the hashes of its parent commits, author, time and message. History is therefore a directed acyclic graph of commits.
+
+\textbf{Hash of a blob.} The hash is SHA-1 of the bytes \texttt{blob }$\langle$length$\rangle$\texttt{\textbackslash0}$\langle$content$\rangle$. For the six bytes \texttt{hello\textbackslash n} I computed \texttt{ce013625030ba8dba906f756967f9e9ca394464a}, which is the value \texttt{git hash-object} prints for such a file; identical files in any repository get the same name, so duplicates are stored once.
+
+\textbf{Consequence.} A commit contains its parents' hashes, so changing any past commit changes its hash and the hashes of all descendants (a Merkle DAG, tamper-evident, as in a blockchain). A branch is just a movable pointer (a file with a hash).
+
+\textbf{Merge versus rebase.} \emph{Merge} creates a commit with two parents, preserving the true history. \emph{Rebase} replays your commits one by one on top of another base: new commits with new hashes and a linear history; never rebase commits that others have pulled. \texttt{git cherry-pick} copies one commit; \texttt{git bisect} finds a regression by binary search over the DAG in $\lceil\log_2n\rceil$ steps; \texttt{git reflog} recovers ``lost'' commits.
+
+\textbf{Remember.} Content-addressed DAG; branches are pointers. \emph{Common mistake:} thinking Git stores diffs; it stores snapshots (and packs similar objects into deltas only for efficiency). SHA-1 collisions are now feasible to engineer, so Git is moving to SHA-256.
+\end{qa}
+
+\begin{qa}[interview; JQ37\#16]{How do you compute the edit (Levenshtein) distance between two strings by dynamic programming, what are the recurrence, the time and memory cost, and how can memory be reduced to one row? Work out ``kitten'' to ``sitting''. How does the same idea appear in sequence alignment and in speech recognition?}\label{ch37:jq-16}
+\textbf{Definition.} The edit distance $d(a,b)$ is the minimum number of single-character insertions, deletions and substitutions turning string $a$ (length $m$) into $b$ (length $n$).
+
+\textbf{Recurrence.} Let $D_{ij}$ be the distance between the first $i$ characters of $a$ and the first $j$ of $b$. Then $D_{i0}=i$, $D_{0j}=j$ and
+\[D_{ij}=\min\bigl(D_{i-1,j}+1,\ D_{i,j-1}+1,\ D_{i-1,j-1}+[a_i\ne b_j]\bigr),\]
+delete, insert, or substitute (cost $0$ if the characters agree). The optimal solution of a larger problem contains optimal solutions of prefix problems (optimal substructure) and these overlap, so a table gives $O(mn)$ time. The answer is $D_{mn}$.
+
+\textbf{Memory.} $D_{ij}$ needs only row $i-1$ and the current row, so $O(\min(m,n))$ memory; recovering the edit script then uses Hirschberg's divide-and-conquer trick, or stores the full table.
+
+\textbf{Example.} ``kitten'' $\to$ ``sitting'': substitute $k\to s$, substitute $e\to i$, insert $g$: distance $3$ (my code returns $3$).
+
+\textbf{Related.} Needleman--Wunsch (global) and Smith--Waterman (local) alignment of DNA use the same table with scores and gap penalties; dynamic time warping aligns signals with a different local cost; the Viterbi algorithm for hidden Markov models, used in speech recognition, is the same dynamic programme over a trellis. The Fibonacci or coin-change problems are the one-dimensional versions.
+
+\textbf{Remember.} Three neighbours, $O(mn)$. \emph{Common mistake:} a greedy or recursive solution without memoisation, which takes exponential time.
+\end{qa}
+%%CH 38
+\begin{qa}[interview; JQ38\#1]{In the Monty Hall problem a prize is behind one of three doors, you pick one, the host (who knows where the prize is) opens a different door showing a goat, and offers you a switch. Why is switching correct with probability $2/3$? Explain by counting cases and by Bayes' rule, say what changes if the host opens a door at random and happens to show a goat, and test by simulation.}\label{ch38:jq-1}
+\textbf{Counting.} Suppose you pick door $1$. With probability $1/3$ the prize is behind it; switching then loses. With probability $2/3$ the prize is behind $2$ or $3$; the host must open the other empty door, so switching wins. Switching wins whenever the first pick was wrong: $2/3$. The host's action \emph{moves} the whole $2/3$ onto the remaining door; it does not make the two remaining doors equal.
+
+\textbf{Bayes.} Let $C_i$ be the event that the prize is behind door $i$ ($P=1/3$ each) and $H_3$ that the host opens door $3$ after you picked $1$. Then $P(H_3|C_1)=1/2$ (he may open $2$ or $3$), $P(H_3|C_2)=1$, $P(H_3|C_3)=0$. So $P(C_2|H_3)=\dfrac{1\cdot\frac13}{\frac12\cdot\frac13+1\cdot\frac13+0}=\dfrac23$ and $P(C_1|H_3)=\dfrac13$.
+
+\textbf{Ignorant host.} If the host opens one of the two other doors at random and it happens to show a goat, then $P(H_3|C_1)=P(H_3|C_2)=\frac12$ with the prize not behind $3$, and the posterior is $1/2$ for each remaining door: switching gives no advantage. The conclusion depends on the host's \emph{protocol}, not only on what was observed.
+
+\textbf{Computed.} Simulation of $10^5$ games with the knowing host: switching wins $66.8\%$.
+
+\textbf{Generalisation.} With $N$ doors and a host who opens $N-2$ goat doors, switching wins $(N-1)/N$.
+
+\textbf{Remember.} Condition on the host's rule. \emph{Common mistake:} reasoning that two doors remain, therefore $50\%$.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#2]{A disease affects $1\%$ of a population. A test detects it in $99\%$ of the sick (sensitivity) and wrongly signals it in $5\%$ of the healthy (false-positive rate). If you test positive, what is the probability that you are sick? Why is the answer so low, and how does it change with the prevalence or with a second independent positive test?}\label{ch38:jq-2}
+\textbf{Bayes' rule.} Let $D$ be ``sick'' and $+$ a positive test. Then $P(D|+)=\dfrac{P(+|D)P(D)}{P(+|D)P(D)+P(+|\bar D)P(\bar D)}=\dfrac{0.99\cdot0.01}{0.99\cdot0.01+0.05\cdot0.99}=\dfrac{0.0099}{0.0594}=0.167$ (computed, $1/6$).
+
+\textbf{Counting version.} Take $10000$ people: $100$ are sick and $99$ test positive; $9900$ are healthy and $495$ test positive. Of the $594$ positives only $99$ are sick, $1/6$. The healthy are so numerous that even a small false-positive rate produces more false than true alarms (the \emph{base-rate fallacy}).
+
+\textbf{Dependence on prevalence.} In odds form, posterior odds $=$ prior odds $\times$ likelihood ratio $=\dfrac{0.01}{0.99}\times\dfrac{0.99}{0.05}=0.2$, i.e.\ $0.2/1.2=1/6$. A test with likelihood ratio $19.8$ cannot overcome prior odds of $1:99$. At prevalence $20\%$ the same test would give $P=0.83$.
+
+\textbf{Second test.} If the second test is independent given the true state, multiply the odds by $19.8$ again: $0.2\times19.8=3.96$, $P=0.80$. (The independence assumption matters: if the same biological confounder triggers both, the gain is smaller.)
+
+\textbf{Remember.} Posterior odds $=$ prior odds $\times$ likelihood ratio. \emph{Common mistake:} answering $99\%$, i.e.\ confusing $P(+|D)$ with $P(D|+)$ (the prosecutor's fallacy).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#3]{In a group of $n$ people with birthdays uniform over $365$ days, what is the probability of at least one shared birthday, why does it exceed $1/2$ at only $n=23$, how accurate is the approximation $1-e^{-n(n-1)/730}$, and how does the same square-root law govern hash collisions?}\label{ch38:jq-3}
+\textbf{Exact.} The probability that all $n$ birthdays differ is $\prod_{i=0}^{n-1}(365-i)/365$, so $P(n)=1-\prod_{i=0}^{n-1}(1-i/365)$. Computed: $P(23)=0.5073$, $P(57)=0.990$, and $n=23$ is the smallest $n$ with $P>1/2$.
+
+\textbf{Approximation.} Use $1-x\approx e^{-x}$: $\prod\approx\exp(-\sum_iI/365)=\exp(-n(n-1)/730)$, giving $1-e^{-23\cdot22/730}=0.500$ (computed $0.5000$, against $0.5073$ exactly). Equivalently, there are $\binom n2$ pairs, each coinciding with probability $1/365$, so the expected number of coincident pairs is $\binom n2/365=0.69$ at $n=23$ and the number of coincidences is roughly Poisson. Setting $\binom n2/N=\ln2$ gives $n\approx1.18\sqrt N$ for $N$ possible values.
+
+\textbf{Why it surprises.} We compare $n$ people with a fixed date ($n/365$) in our minds, but the question concerns all $\binom n2\sim n^2/2$ pairs.
+
+\textbf{Hash collisions.} For a hash with $b$ bits, $N=2^b$, collisions among random inputs appear after $\approx1.18\cdot2^{b/2}$ items: $\sim7\times10^4$ items for $32$ bits (hash tables and identifiers need collision handling early), $2^{64}$ for a $128$-bit hash (hence birthday attacks halve the security level in bits). The same law gives the number of random tracer particles needed before two start in the same grid cell.
+
+\textbf{Remember.} Collisions need $\sqrt N$ samples. \emph{Common mistake:} dividing $365$ by $2$ and expecting $183$ people.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#4]{How many throws of a fair die are needed on average to see all six faces (the coupon-collector problem)? Derive the answer $N H_N$ with $H_N=\sum_{k=1}^N1/k$, give the variance order, and estimate the number of samples needed to see each of $100$ equally likely items.}\label{ch38:jq-4}
+\textbf{Derivation.} When $k$ different faces have already appeared, a throw yields a new face with probability $(N-k)/N$, so the waiting time for the next new face is geometric with mean $N/(N-k)$. Summing over $k=0,\dots,N-1$ gives $E[T]=N\sum_{j=1}^N\frac1j=NH_N$. For $N=6$: $6(1+\frac12+\frac13+\frac14+\frac15+\frac16)=14.7$ (computed $14.70$; a simulation of $10^5$ collections gave $14.70$).
+
+\textbf{Large $N$.} $H_N=\ln N+\gamma+\frac1{2N}+\dots$ with Euler's constant $\gamma=0.5772$, so $E[T]\approx N\ln N+0.577N$. For $N=100$: $518.7$ throws (computed), i.e.\ about $5.2$ per item, although the average item appears already after $100$.
+
+\textbf{Spread.} The $T_k$ are independent, so $\mathrm{Var}\,T=\sum_{k}Nk/(N-k)^2=N^2\sum_{m=1}^{N-1}m^{-2}-NH_{N}\approx\frac{\pi^2}6N^2$ for large $N$; the standard deviation is $\approx1.28N$, small compared with the mean $N\ln N$, but the \emph{last} few items dominate the time: the final item alone takes $N$ throws on average.
+
+\textbf{Applications.} Number of random probes needed to cover all cells; how many packets are needed to receive all fragments; the expected number of trials to sample every class in a data set; the coupon-collector bound appears in random-walk cover times of the complete graph.
+
+\textbf{Remember.} $E[T]=NH_N\approx N\ln N$. \emph{Common mistake:} answering $N^2/2$ or $N\ln N$ without the $\gamma N$ term at small $N$.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#5]{A gambler starts with $i$ units and bets $1$ unit at a time on a coin that wins with probability $p$, stopping when they have $0$ (ruin) or $N$ units. Derive the probability of reaching $N$ for $p=1/2$ and $p\ne1/2$ and the expected duration for $p=1/2$; evaluate for $i=3$, $N=10$, and explain the link to diffusion.}\label{ch38:jq-5}
+\textbf{Set-up.} Let $w_i$ be the probability of reaching $N$ before $0$ from $i$. First-step analysis: $w_i=p\,w_{i+1}+q\,w_{i-1}$ with $q=1-p$, $w_0=0$, $w_N=1$.
+
+\textbf{Fair game, $p=1/2$.} The equation says $w_i$ is the average of its neighbours: linear, so $w_i=i/N$. With $i=3$, $N=10$: $0.3$ (computed $0.3007$ from $5\times10^4$ simulated games).
+
+\textbf{Biased game.} The characteristic equation $p\lambda^2-\lambda+q=0$ has roots $1$ and $r=q/p$. Then $w_i=\dfrac{1-r^i}{1-r^N}$. For $p=0.55$, $r=0.818$: $w_3=0.5225$ (computed; simulation $0.520$). A bias of $5\%$ per bet changes the chance from $0.30$ to $0.52$; against a casino with $p<1/2$, the ruin probability tends to $1$ as $N\to\infty$.
+
+\textbf{Duration, $p=1/2$.} Let $m_i$ be the mean number of bets, $m_i=1+\tfrac12(m_{i+1}+m_{i-1})$, $m_0=m_N=0$. The solution is $m_i=i(N-i)$: $21$ for $i=3$, $N=10$ (simulated mean $21.15$).
+
+\textbf{Diffusion link.} In the continuum limit the equation becomes $\tfrac12w''=0$: harmonic functions, with boundary values $0$ and $1$. $m(x)=x(L-x)/\sigma^2$ solves $\tfrac12\sigma^2m''=-1$: the mean exit time of Brownian motion from an interval, the same Poisson problem as for the Laplace equation with a source. Also, $m_i\sim i^2$ reflects $\langle x^2\rangle\sim t$.
+
+\textbf{Remember.} Fair: $i/N$ and $i(N-i)$. \emph{Common mistake:} using $q/p$ with the wrong exponent direction.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#6]{In Penney's game two players each choose a three-flip pattern of a fair coin, and the pattern that appears first in a sequence of tosses wins. Why can the second player always do better than the first, for example ``HHT'' against ``HTH'' ($2/3$), and why is the relation non-transitive? Check by simulation.}\label{ch38:jq-6}
+\textbf{Result.} For the first player's choice $x_1x_2x_3$ a good reply is $\bar x_2x_1x_2$, where $\bar x_2$ is the opposite of the middle flip. Against HTH the reply is HHT, against HHH it is THH. Computed exactly with a Markov chain on the last two flips (solving the linear equations for the probability that pattern $a$ occurs before pattern $b$): HHT beats HTH with probability $2/3$, THH beats HHH with $7/8$, TTH beats THH with $2/3$.
+
+\textbf{Why HHT beats HTH.} Both begin with H. After an H the next flip decides: H leads to the state HH, from which the next T completes HHT for certain (any further H just stays in HH), so HTH can no longer come first. T leads to HT, where an H completes HTH but a T sends the game back to the beginning. So HTH wins only through the path H,T,H before any HH occurs, which is the minority of the games: $1/3$. The overlap of HTH with itself does not help it because it cannot be reused before the opponent's pattern forms.
+
+\textbf{Non-transitive cycle (computed).} THH beats HHT ($3/4$), HHT beats HTT ($2/3$), HTT beats TTH ($3/4$), TTH beats THH ($2/3$): a cycle of four patterns, like rock--paper--scissors, so ``beats'' is not transitive and no pattern is best. Simulation of $4\times10^4$ games gave HTH winning $0.336$ against HHT (exact $1/3$) and HHH winning $0.125$ against THH (exact $1/8$).
+
+\textbf{Waiting times differ.} The mean number of flips until HH is $6$, until HT $4$, until HHH $14$: a pattern that overlaps itself comes in clumps and takes longer to appear on average, although every pattern has the same long-run frequency. Conway's leading-number formula gives these odds and waiting times from the self-overlaps.
+
+\textbf{Remember.} The winner is decided by overlaps of patterns, not by their probabilities. \emph{Common mistake:} assuming that, because all patterns are equally likely at any given position, each wins half the time.
+\end{qa}
+\begin{qa}[interview; JQ38\#7]{A stick of length $1$ is broken at two points chosen independently and uniformly. What is the probability that the three pieces can form a triangle? Solve it geometrically, state the triangle condition, and confirm by simulation.}\label{ch38:jq-7}
+\textbf{Condition.} Three lengths $a,b,c$ with $a+b+c=1$ form a triangle iff each is less than the sum of the others, i.e.\ each is less than $1/2$.
+
+\textbf{Geometry.} Let the break points be $x,y$ in the unit square, and suppose $x<y$ (the triangle $x<y$ has area $1/2$; the other half is symmetric). The pieces are $x,\ y-x,\ 1-y$. The conditions $x<\tfrac12$, $y-x<\tfrac12$, $y>\tfrac12$ describe the triangle with vertices $(0,\tfrac12)$, $(\tfrac12,\tfrac12)$, $(\tfrac12,1)$, which has area $\tfrac12\cdot\tfrac12\cdot\tfrac12=\tfrac18$. Adding the symmetric half: $2\times\tfrac18=\tfrac14$.
+
+\textbf{Computed.} Simulation with $10^6$ pairs of points gave $0.2494$.
+
+\textbf{Variants.} If the stick is broken once at random and then the \emph{longer} piece is broken at random, the probability is $2\ln2-1=0.386$. Breaking at one point and then a randomly chosen piece differs again; the answer depends on the exact random procedure, so always state it.
+
+\textbf{Remember.} Triangle iff all pieces $<1/2$; area argument gives $1/4$. \emph{Common mistake:} assuming the three pieces are independent uniform numbers (they must sum to $1$).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#8]{How can the $n$-th Fibonacci number be computed in $O(\log n)$ operations with the matrix $\begin{pmatrix}1&1\\1&0\end{pmatrix}$, how is the closed form of Binet obtained from its eigenvalues, and why does the floating-point closed form fail for large $n$?}\label{ch38:jq-8}
+\textbf{Matrix form.} Let $F_0=0$, $F_1=1$, $F_{n+1}=F_n+F_{n-1}$ and $M=\begin{pmatrix}1&1\\1&0\end{pmatrix}$. Then $M\binom{F_n}{F_{n-1}}=\binom{F_{n+1}}{F_n}$, so $M^n=\begin{pmatrix}F_{n+1}&F_n\\F_n&F_{n-1}\end{pmatrix}$. Computing $M^n$ by repeated squaring needs $O(\log n)$ matrix products, against $n$ additions for the plain recurrence.
+
+\textbf{Eigenvalues.} The characteristic equation is $\lambda^2-\lambda-1=0$, with roots $\varphi=(1+\sqrt5)/2=1.618$ and $\psi=(1-\sqrt5)/2=-0.618$. Writing the starting vector in the eigenvectors gives Binet's formula $F_n=(\varphi^n-\psi^n)/\sqrt5$. Because $|\psi|<1$, $F_n$ is the integer nearest to $\varphi^n/\sqrt5$, and $F_{n+1}/F_n\to\varphi$.
+
+\textbf{Check (computed).} The matrix power gives $F_{50}=12\,586\,269\,025$; Binet evaluated in double precision gives $12586269025.00002$, still correct after rounding. But double precision has $16$ digits, so beyond $n\approx70$ the formula (and the rounded integer) is wrong, while integer repeated squaring stays exact with big integers. Computing the \emph{decaying} solution $\psi^n$ by the forward recurrence $x_{n+1}=x_n+x_{n-1}$ is unstable: rounding errors excite the growing solution and grow like $\varphi^n$.
+
+\textbf{Generalisation.} Any linear recurrence of order $d$ is a $d\times d$ matrix power, $O(d^3\log n)$; the number of walks of length $n$ in a graph is $A^n$.
+
+\textbf{Remember.} $M^n$ contains $F_{n+1},F_n,F_{n-1}$. \emph{Common mistake:} trusting floating-point Binet for large $n$, or the exponential recursion \texttt{fib(n-1)+fib(n-2)} without memoisation ($O(\varphi^n)$ calls).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#9]{Why is solving a least-squares problem $\min_x\|Ax-b\|_2$ through the normal equations $A^{\top}Ax=A^{\top}b$ numerically worse than a QR factorisation, and how does the condition number enter? Demonstrate with a fit of a degree-$7$ polynomial through $50$ points.}\label{ch38:jq-9}
+\textbf{Conditioning.} For a full-rank $A$ with singular values $\sigma_1\ge\dots\ge\sigma_n>0$ the condition number is $\kappa(A)=\sigma_1/\sigma_n$. The Gram matrix has singular values $\sigma_i^2$, so $\kappa(A^{\top}A)=\kappa(A)^2$. A solver loses about $\log_{10}\kappa$ digits; forming $A^{\top}A$ doubles the loss, and the information in the small singular values is lost in the rounding of the product itself.
+
+\textbf{QR.} Factor $A=QR$ with orthonormal $Q$ and triangular $R$; then $\|Ax-b\|=\|Rx-Q^{\top}b\|+$ constant, solved by back-substitution. Orthogonal transformations do not amplify errors, and the error depends on $\kappa(A)$ (and on the residual times $\kappa^2$ only in hard cases). The SVD is more robust still and handles rank deficiency with a truncation of small $\sigma_i$.
+
+\textbf{Computed.} Vandermonde matrix of $x\in[0,1]$ (50 points, monomials up to $x^7$), exact solution all ones: $\kappa(A)=1.1\times10^5$, $\kappa(A^{\top}A)=1.2\times10^{10}$; the error of the normal-equations solution is $8\times10^{-7}$, that of QR $1.4\times10^{-12}$ and of \texttt{lstsq} (SVD) $6\times10^{-13}$: about $5$ more digits lost, consistent with squaring. At degree $15$ the normal equations would fail completely in double precision ($\kappa^2\gg10^{16}$).
+
+\textbf{When normal equations are acceptable.} Well-conditioned $A$, tall and very sparse systems where speed matters, or regularised problems (ridge regression adds $\lambda I$, improving the conditioning). Better: use orthogonal polynomials (Chebyshev) so $\kappa$ stays small.
+
+\textbf{Remember.} $\kappa(A^{\top}A)=\kappa(A)^2$; prefer QR or SVD. \emph{Common mistake:} computing the inverse $(A^{\top}A)^{-1}$ explicitly.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#10]{Newton's method $x_{k+1}=x_k-f(x_k)/f'(x_k)$ converges quadratically near a simple root. Show how this follows from a Taylor expansion, why it converges only linearly at a double root, and give an example in which it cycles forever, e.g.\ $f(x)=x^3-2x+2$ started at $x_0=0$.}\label{ch38:jq-10}
+\textbf{Quadratic convergence.} Let $r$ be a root with $f'(r)\ne0$ and $e_k=x_k-r$. Taylor: $0=f(r)=f(x_k)-f'(x_k)e_k+\tfrac12f''(\xi)e_k^2$, so $e_{k+1}=e_k-f(x_k)/f'(x_k)=\dfrac{f''(\xi)}{2f'(x_k)}e_k^2$. The error is squared each step: the number of correct digits doubles. Computed for $f=x^2-2$ from $x_0=1$: errors $0.086,\ 2.5\times10^{-3},\ 2.1\times10^{-6},\ 1.6\times10^{-12}$, and then machine precision.
+
+\textbf{Double root.} If $f=(x-r)^2g$ then $f'(x_k)\to0$ as $f(x_k)$ does, and $e_{k+1}=e_k/2$: linear convergence with ratio $1/2$. Computed for $f=(x-1)^2$ from $x_0=2$: errors $0.5,\ 0.25,\ 0.125,\ldots$ A multiplicity $m$ is repaired by $x_{k+1}=x_k-mf/f'$, which restores quadratic convergence.
+
+\textbf{Cycle.} For $f=x^3-2x+2$, $x_0=0$: $f=2$, $f'=-2$, so $x_1=1$; at $1$: $f=1$, $f'=1$, so $x_2=0$. The iteration alternates $0,1,0,1,\dots$ (computed), although a real root exists near $-1.77$. Newton's basin of attraction can be fractal (the Newton fractal in the complex plane for $z^3=1$).
+
+\textbf{Other failures.} $f'(x_k)\approx0$ throws the iterate far away; the iteration diverges for $f=x^{1/3}$ (each step doubles the error); an inflection can send it to infinity. Remedies: safeguard with bisection (bracketing, as in Brent's method), damped Newton with a line search, or a good initial guess from continuation.
+
+\textbf{Remember.} $e_{k+1}\approx\frac{f''}{2f'}e_k^2$; only local convergence. \emph{Common mistake:} stopping when $|f(x_k)|$ is small although the root is multiple and ill-conditioned.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#11]{Approximating a derivative by the forward difference $[f(x+h)-f(x)]/h$ has a truncation error that decreases with $h$ and a rounding error that increases when $h$ becomes small. Derive the optimal step size for the forward and the central difference in double precision, and verify with $f=\sin x$ at $x=1$.}\label{ch38:jq-11}
+\textbf{Forward difference.} Taylor: $\dfrac{f(x+h)-f(x)}h=f'(x)+\tfrac12hf''(x)+\dots$, truncation error $\approx\tfrac12h|f''|$. Rounding: each function value carries a relative error $\varepsilon=1.1\times10^{-16}$ (the unit roundoff), so the numerator has an error $\sim\varepsilon|f|$ and the quotient $\sim\varepsilon|f|/h$. Total $E(h)\approx\tfrac12h|f''|+\varepsilon|f|/h$, minimal at $h\approx\sqrt{2\varepsilon|f|/|f''|}\sim\sqrt\varepsilon\approx10^{-8}$, where $E\sim\sqrt\varepsilon\approx10^{-8}$.
+
+\textbf{Central difference.} $[f(x+h)-f(x-h)]/2h=f'+\tfrac16h^2f'''+\dots$, error $\approx\tfrac16h^2|f'''|+\varepsilon|f|/h$, minimal at $h\sim\varepsilon^{1/3}\approx5\times10^{-6}$ with $E\sim\varepsilon^{2/3}\approx10^{-11}$.
+
+\textbf{Computed for $\sin$ at $x=1$.} Forward: $h=10^{-1}$ error $4.3\times10^{-2}$, then $\propto h$ down to $3.0\times10^{-9}$ at $h=10^{-8}$ (minimum), and growing to $5.4\times10^{-1}$ at $h=10^{-16}$ where $x+h=x$. Central: error $9\times10^{-4}$ at $h=0.1$, falling as $h^2$ to $1.1\times10^{-11}$ at $h=10^{-5}$, then rising to $2.8\times10^{-11}$ at $10^{-6}$ and $\sim10^{-8}$--$10^{-5}$ for smaller steps. Both match the predicted minima.
+
+\textbf{Remedies.} Complex-step derivative $\mathrm{Im}\,f(x+\mathrm ih)/h$ has no subtractive cancellation (take $h=10^{-20}$); automatic differentiation is exact to rounding; Richardson extrapolation combines two step sizes. In a PDE solver the same trade-off decides how fine a mesh can be before rounding spoils a high-order derivative.
+
+\textbf{Remember.} $h_{\rm opt}\sim\varepsilon^{1/(p+1)}$ for an order-$p$ formula. \emph{Common mistake:} choosing $h$ as small as possible.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#12]{A simulation is run on three grids with $n=10,20,40$ cells and gives the numerical integral $2.0082,\ 2.0021,\ 2.0005$ (approximations of $\int_0^\pi\sin x\,dx=2$). How do you estimate the order of accuracy of the scheme when the exact answer is not known, and what extrapolated value do you obtain? Show the observed order and the Richardson estimate.}\label{ch38:jq-12}
+\textbf{Idea.} If the error behaves like $C h^p$, then three grids with a constant refinement ratio $r=2$ give the three unknowns $u_\infty$, $C$, $p$ without knowing $u_\infty$.
+
+\textbf{Derivation.} With $u(h)=u_\infty+Ch^p$: $\dfrac{u(2h)-u(h)}{u(h)-u(h/2)}=\dfrac{C(2^p-1)h^p}{C(2^p-1)h^p/2^p}=2^p$. Hence $p=\log_2\dfrac{u_1-u_2}{u_2-u_3}$ for the coarse-to-fine values $u_1,u_2,u_3$.
+
+\textbf{Numbers.} The midpoint rule for $\sin$ on $[0,\pi]$ with $n=10,20,40$ gives $u=2.008248,\ 2.002058,\ 2.000514$ (computed). Differences: $u_1-u_2=6.19\times10^{-3}$, $u_2-u_3=1.544\times10^{-3}$; ratio $4.01$, $p=2.003$: second order, as expected for the midpoint rule. The Richardson extrapolation $u_\infty\approx u_3-(u_2-u_3)/(2^p-1)$ gives $2.000514-0.000515=1.999999$, an error of about $10^{-6}$ against $5\times10^{-4}$ on the finest grid.
+
+\textbf{Practical points.} The three grids must be in the \emph{asymptotic range} (check that $p$ is stable when a fourth grid is added); for any constant refinement ratio $r$ (not only $2$) the same algebra gives $\frac{u_1-u_2}{u_2-u_3}=r^p$, so $p=\log_r(\cdot)$; the extrapolated value is $u_\infty=u_3-(u_2-u_3)/(r^p-1)$; the grid convergence index (GCI) of Roache multiplies the Richardson error estimate by a safety factor $1.25$. If $p$ comes out far from the formal order, suspect a bug, a non-smooth solution (shock, singularity) or insufficient resolution; oscillatory convergence needs a different treatment.
+
+\textbf{Remember.} $p=\log_r\frac{u_1-u_2}{u_2-u_3}$. \emph{Common mistake:} using two grids only, or comparing grids with different boundary treatment.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#13]{A $50$\,Hz sine wave is sampled at $60$\,Hz. What frequency appears in the sampled data and why (aliasing)? State the Nyquist criterion, how to choose the sampling rate for a signal with bandwidth $B$, and why an anti-aliasing filter must come \emph{before} the sampler. Verify with an FFT.}\label{ch38:jq-13}
+\textbf{Result.} Sampling $\sin(2\pi f_0t)$ at rate $f_s$ gives the numbers $\sin(2\pi f_0n/f_s)$. Adding any integer multiple of $f_s$ to $f_0$ yields identical samples, because $2\pi(f_0+kf_s)n/f_s=2\pi f_0n/f_s+2\pi kn$. So all frequencies $f_0+kf_s$ are indistinguishable, and the observed one is the one in $[-f_s/2,f_s/2]$. For $f_0=50$, $f_s=60$: $50-60=-10$, i.e.\ a $10$\,Hz sine with reversed phase. An FFT of $60$ samples over one second has its peak at the $10$\,Hz bin (computed).
+
+\textbf{Nyquist--Shannon.} A signal with no content above $B$ is completely determined by samples at $f_s>2B$ (reconstruction by sinc interpolation). Content above $f_s/2$ folds back: a frequency $f$ appears at $|f-f_s\,\mathrm{round}(f/f_s)|$. In practice one samples at $2.5$ to $5$ times the bandwidth, because real filters are not ideal.
+
+\textbf{Anti-aliasing.} After sampling, aliased content cannot be separated from true content; the analogue low-pass filter must remove everything above $f_s/2$ before the sampler. In simulations, the same happens when a field with scales smaller than the grid spacing $\Delta$ is sampled on the grid: the unresolved wavenumbers fold into resolved ones; this is the origin of the aliasing error in the nonlinear term of pseudo-spectral codes (cured by $2/3$ dealiasing), and of the stroboscopic effect of wheels in films.
+
+\textbf{Time-series practice.} Choose $f_s$ from the highest frequency of interest (for vortex shedding at $f_v$, several harmonics: $f_s\gtrsim10f_v$), record long enough for the frequency resolution $1/T$, and use a window (Hann) to reduce leakage.
+
+\textbf{Remember.} Alias $=f-kf_s$; need $f_s>2B$. \emph{Common mistake:} filtering digitally after sampling.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#14]{Use dimensional analysis to guess the radius $R(t)$ of the fireball of a point explosion of energy $E$ in air of density $\rho$ (G.\,I.\ Taylor's estimate). Which exponent do you obtain, how is the energy then found from a photograph, and what number does it give for $R=134$\,m at $t=25$\,ms?}\label{ch38:jq-14}
+\textbf{Dimensional analysis.} The only parameters are $E$ (kg\,m$^2$\,s$^{-2}$), $\rho$ (kg\,m$^{-3}$) and the time $t$ (s); the radius is a length. A power-law combination $R=E^a\rho^bt^c$ requires: mass: $a+b=0$; length: $2a-3b=1$; time: $-2a+c=0$. Hence $a=1/5$, $b=-1/5$, $c=2/5$:
+\[R=\xi\Bigl(\frac{Et^2}{\rho}\Bigr)^{1/5},\]
+with a dimensionless constant $\xi$ of order one (the full similarity solution of the strong-shock equations gives $\xi\approx1.03$ for air, $\gamma=1.4$).
+
+\textbf{Consequences.} $R\propto t^{2/5}$: the front decelerates, $\dot R=\tfrac25R/t$. On a log--log plot of $R$ against $t$ the data fall on a straight line of slope $0.4$; the intercept gives $E$.
+
+\textbf{Estimate.} Inverting: $E=\rho R^5/t^2$ (taking $\xi=1$). With $\rho=1.2$\,kg/m$^3$, $R=134$\,m and $t=0.025$\,s: $E=1.2\times134^5/0.025^2=8.4\times10^{13}$\,J (computed), equivalent to $20$ kilotons of TNT ($4.2\times10^{12}$\,J per kiloton). The assumption: the strong-shock regime holds, i.e.\ the pressure behind the front is much larger than the ambient pressure, and the energy is released at a point.
+
+\textbf{Sensitivity.} Because $E\propto R^5$, a $10\%$ error in $R$ gives a $60\%$ error in $E$; because $E\propto t^{-2}$, errors in time also matter.
+
+\textbf{Remember.} Dimensional analysis fixes exponents but not the constant. \emph{Common mistake:} forgetting that this only applies while the shock is strong ($R$ well below the radius at which the blast overpressure equals ambient pressure).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#15]{What is the maximum efficiency of a heat engine operating between a hot reservoir at $T_h$ and a cold one at $T_c$ (Carnot), and what are the corresponding limits for a refrigerator and a heat pump? Evaluate for a steam plant with $T_h=800$\,K and $T_c=300$\,K and for a heat pump warming a house at $50^{\circ}$C from air at $0^{\circ}$C, and explain why real efficiencies are lower.}\label{ch38:jq-15}
+\textbf{Carnot limit.} A reversible engine between temperatures $T_h$ and $T_c$ (in kelvin) takes heat $Q_h$, rejects $Q_c$ and delivers work $W=Q_h-Q_c$. Reversibility gives zero entropy production, $Q_h/T_h=Q_c/T_c$, so the efficiency is $\eta=W/Q_h=1-T_c/T_h$. No engine can do better, otherwise combined with a reversible one run backwards it would transfer heat from cold to hot without work (second law).
+
+\textbf{Numbers.} $T_h=800$\,K, $T_c=300$\,K: $\eta_{\max}=1-300/800=0.625$. Real steam plants run at $\sim40\%$ because heat is added over a range of temperatures (not at $T_h$), turbines and pumps have irreversibilities, and the condenser is above ambient. Raising $T_h$ to $900$\,K gives $0.667$.
+
+\textbf{Heat pump and refrigerator.} The coefficient of performance of a heat pump (heat delivered per work) is $\mathrm{COP}_{\rm hp}=T_h/(T_h-T_c)$: for $T_h=323$\,K, $T_c=273$\,K: $6.5$ (computed $6.46$); real devices achieve $2.5$ to $4$. A refrigerator has $\mathrm{COP}=T_c/(T_h-T_c)$: $15$ for $300$\,K and $320$\,K. A heat pump delivers more heat than the electrical energy it uses, because it moves heat rather than creating it; the smaller the temperature lift, the better.
+
+\textbf{Why real values are lower.} Finite temperature differences for heat transfer (the rate of heat transfer needs a gradient; the Curzon--Ahlborn efficiency $1-\sqrt{T_c/T_h}=0.39$ for maximum power at $800/300$\,K is surprisingly close to real plants), friction, leaks, and non-ideal working fluids.
+
+\textbf{Remember.} $\eta=1-T_c/T_h$ with absolute temperatures. \emph{Common mistake:} using Celsius, giving an efficiency above $1$ or an error of a factor of two.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#16]{A resistor $R=1$\,k$\Omega$ and a capacitor $C=100$\,nF form a low-pass filter. Find the time constant, the cut-off frequency, and the gain and phase at the cut-off. Then, for a series $LC$ circuit with $L=10$\,mH, $C=1\,\mu$F and $R=10\,\Omega$, find the resonance frequency and the quality factor, and relate both to a mechanical analogy.}\label{ch38:jq-16}
+\textbf{RC low pass.} The output across the capacitor obeys $RC\,\dot V_{out}+V_{out}=V_{in}$. The time constant is $\tau=RC=10^3\times10^{-7}=10^{-4}$\,s (a step response reaches $63\%$ in $\tau$). For $V_{in}=\mathrm e^{\mathrm i\omega t}$ the transfer function is $H=1/(1+\mathrm i\omega\tau)$, gain $|H|=1/\sqrt{1+\omega^2\tau^2}$. The cut-off is where the gain is $1/\sqrt2$ ($-3$\,dB): $f_c=1/(2\pi RC)=1592$\,Hz (computed $1591.5$), where the phase is $-45^{\circ}$. Above $f_c$ the gain falls as $1/f$ ($-20$\,dB per decade).
+
+\textbf{Series RLC.} The charge obeys $L\ddot q+R\dot q+q/C=V(t)$. The resonance frequency is $f_0=1/(2\pi\sqrt{LC})=1/(2\pi\sqrt{10^{-2}\times10^{-6}})=1592$\,Hz (computed $1591.5$, equal to the cut-off above only because the values were chosen so), and the quality factor $Q=\dfrac1R\sqrt{L/C}=\dfrac{100}{10}=10$, where $\sqrt{L/C}=100\,\Omega$. The bandwidth between half-power points is $f_0/Q=159$\,Hz; the voltage across $C$ at resonance is $Q$ times the driving voltage; the free-oscillation amplitude decays with time constant $2L/R=2$\,ms, about $3$ periods ($Q/\pi$ periods per amplitude $e$-fold).
+
+\textbf{Mechanical analogy.} $L\leftrightarrow$ mass, $1/C\leftrightarrow$ spring constant, $R\leftrightarrow$ damper, charge $\leftrightarrow$ displacement, current $\leftrightarrow$ velocity. The RC circuit is a first-order system like a thermometer in a liquid bath or a viscous-damped body with no inertia; the RLC circuit is a damped harmonic oscillator, which models, for instance, a vortex-induced vibrating cylinder in a flow.
+
+\textbf{Remember.} $f_c=1/2\pi RC$; $f_0=1/2\pi\sqrt{LC}$; $Q=\sqrt{L/C}/R$. \emph{Common mistake:} using $\omega=1/RC$ as a frequency in hertz.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#17]{A feedback controller acts on a measurement that is delayed by $\tau$: $\dot x(t)=-k\,x(t-\tau)$. For which gains $k$ is the zero solution stable? Derive the critical condition $k\tau=\pi/2$, find the oscillation frequency at the threshold, and check numerically. Why do delays destabilise feedback loops?}\label{ch38:jq-17}
+\textbf{Characteristic equation.} Try $x=\mathrm e^{st}$: $s=-k\mathrm e^{-s\tau}$. For $\tau=0$ the root is $s=-k<0$ (stable for $k>0$). A delay can only change stability when a root crosses the imaginary axis, $s=\mathrm i\omega$ ($\omega>0$): $\mathrm i\omega=-k(\cos\omega\tau-\mathrm i\sin\omega\tau)$. Real part: $0=-k\cos\omega\tau$, so $\omega\tau=\pi/2+n\pi$; imaginary part: $\omega=k\sin\omega\tau$, requiring $\sin\omega\tau>0$ and thus $\omega\tau=\pi/2$ (first crossing), $\omega=k$. Hence the critical condition is $k\tau=\pi/2$, with oscillation frequency $\omega=k=\pi/(2\tau)$, period $4\tau$.
+
+\textbf{Result.} Stable for $0<k\tau<\pi/2$; for $k\tau>\pi/2$ a pair of roots has positive real part, and the solution oscillates with growing amplitude (a Hopf bifurcation).
+
+\textbf{Computed.} Euler integration with step $10^{-3}$, $\tau=1$ and history $x=1$: for $k=1.4$ ($<1.571$) the amplitude over the last $5$ time units after $T=60$ is $0.011$ (still decaying), for $k=1.7$ it is $30$ (growing).
+
+\textbf{Interpretation.} The controller reacts to where the system was. If the reaction time is a quarter period of the oscillation it can reinforce rather than damp; a phase lag of $90^{\circ}$ at the crossover turns negative into positive feedback. The delay is infinite-dimensional (infinitely many roots), but only the crossing roots matter. This explains why drivers overcorrect with a slow response, why thermostats oscillate, why pitch-control of a flapping foil can flutter, and why numerical schemes with a lagged coupling term need a smaller step. Design rule: the loop gain at the frequency where the delay-induced phase lag is $180^{\circ}$ must be less than one (gain and phase margins).
+
+\textbf{Remember.} $k\tau<\pi/2$. \emph{Common mistake:} using a rational Pad\'e approximation of $\mathrm e^{-s\tau}$ of too low order and getting the stability boundary wrong.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#18]{Estimate the time to boil water in an electric kettle and the cost of doing it. How much energy does a kettle of $1$\,L of water at $20^{\circ}$C need to reach $100^{\circ}$C, how long does a $2$\,kW element take, and what does this say about energy units (joule, kilowatt-hour) and the cost per cup?}\label{ch38:jq-18}
+\textbf{Energy.} The specific heat of water is $c=4186$\,J\,kg$^{-1}$\,K$^{-1}$, mass $m=1$\,kg, temperature rise $\Delta T=80$\,K: $Q=mc\Delta T=1\times4186\times80=3.35\times10^5$\,J (a third of a megajoule).
+
+\textbf{Time.} Power $P=2000$\,W: $t=Q/P=167$\,s (computed $167.4$), about $2.8$ minutes, assuming no losses; a real kettle is $\sim85$--$90\%$ efficient, so $\sim3.2$ minutes. Boiling it away completely would need $\sim2.26$\,MJ/kg of latent heat, $6.7$ times more than heating to the boiling point.
+
+\textbf{Units and cost.} $1$\,kWh $=3.6\times10^6$\,J, so $0.335$\,MJ $=0.093$\,kWh. At $0.30$ per kWh the cost is $0.028$, i.e.\ about $3$ cents (computed $0.0279$) per litre, $0.7$ cent per cup of $250$\,mL.
+
+\textbf{Sanity checks.} A person at rest dissipates $\sim100$\,W, so the energy of this kettle equals $56$ minutes of a person's metabolism; a typical household uses $\sim10$\,kWh per day $\approx400$\,W on average, so a kettle at $2$\,kW is high power but a short duration; a $60$\,W incandescent bulb running for $1.5$\,h uses the same energy. The mains socket limit of about $2.3$\,kW at $230$\,V ($10$\,A) or $1.8$\,kW at $120$\,V ($15$\,A) explains the power rating.
+
+\textbf{Remember.} $Q=mc\Delta T$; $1$\,kWh $=3.6$\,MJ. \emph{Common mistake:} confusing power (kW) with energy (kWh).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#19]{Why is the sky blue and the sunset red? Use Rayleigh scattering, in which the scattered intensity from particles much smaller than the wavelength $\lambda$ scales like $\lambda^{-4}$, to compute how much more blue ($450$\,nm) than red ($700$\,nm) light is scattered, and say why the sky is not violet.}\label{ch38:jq-19}
+\textbf{Scaling.} A molecule smaller than the wavelength is driven by the incident electric field as an oscillating dipole of strength proportional to the field. The radiated power of a dipole is proportional to the fourth power of the frequency (acceleration squared of the charge, $\omega^4$), so the scattering cross-section scales as $\omega^4\propto\lambda^{-4}$ (Lord Rayleigh, 1871).
+
+\textbf{Numbers.} Blue to red: $(700/450)^4=5.86$ (computed): blue light is scattered about $6$ times more than red; violet ($400$\,nm) to red: $(700/400)^4=9.4$. Hence light from outside the direction of the sun is bluish.
+
+\textbf{Why not violet.} The solar spectrum has less violet than blue, the upper atmosphere absorbs some of it, and the eye's sensitivity falls steeply below $450$\,nm; the combination makes the sky appear light blue. 
+
+\textbf{Sunsets.} At sunset the light travels through a much longer path in the atmosphere (a factor of $\sim38$ in air mass at the horizon against the zenith). The attenuation is $\exp(-\tau_\lambda m)$ with optical depth $\tau\propto\lambda^{-4}$; blue is removed first, leaving orange and red. A thicker haze with large particles (comparable to $\lambda$, Mie scattering, nearly independent of wavelength) makes clouds white and the sky whitish.
+
+\textbf{Polarisation.} Light scattered at $90^{\circ}$ to the sun is strongly linearly polarised, which explains the effect of polarising sunglasses on the sky; bees use this for navigation.
+
+\textbf{Remember.} Scattering $\propto\lambda^{-4}$; ratio $\approx6$ for blue/red. \emph{Common mistake:} attributing the blue to the reflection from the sea or to absorption of red light by air.
+\end{qa}

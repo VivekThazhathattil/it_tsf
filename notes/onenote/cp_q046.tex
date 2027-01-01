@@ -1,0 +1,133 @@
+%%CH 02
+\begin{qa}[notebook Q886]{A hidden Markov model (HMM) has a hidden finite-state Markov chain $X_1,X_2,\dots$ with transition matrix $P$ and emits an observed sequence $Y_1,Y_2,\dots$, each $Y_n$ depending only on $X_n$ through a fixed emission law. The entropy rate of the observed process is $\bar H(Y)=\lim_n\frac1nH(Y_1,\dots,Y_n)$. What role do stationarity and ergodicity play in defining and using $\bar H(Y)$?}\label{ch02:cp-q886}
+\textbf{Idea.} $\bar H(Y)$ is a long-time average, like the mean dissipation of a turbulent flow: it is a clean single number only if the statistics do not drift (stationarity) and if one long record samples all of the statistics (ergodicity, the analogue of the ergodic hypothesis).
+
+\textbf{Stationarity.} A process is stationary if $(Y_1,\dots,Y_k)$ and $(Y_{m+1},\dots,Y_{m+k})$ have the same law for all $m,k$. For an HMM this holds when the hidden chain starts in its stationary law, $\pi=\pi P$, and the emission law does not change with time, because the observation is a time-invariant function of the (stationary) hidden state and independent noise. Then the following hold (they are proved for any stationary process).
+\begin{itemize}
+\item $H(Y_n|Y_1^{n-1})$ is non-increasing in $n$ (conditioning reduces entropy, then shift by one step), bounded below by $0$, so it converges.
+\item $\frac1nH(Y_1^n)=\frac1n\sum_kH(Y_k|Y_1^{k-1})$ is its running (Ces\`aro) average, hence has the same limit. So $\bar H(Y)=\lim_nH(Y_n|Y_1^{n-1})$: the uncertainty about the next observation given an ever longer past.
+\end{itemize}
+Without stationarity the block entropy per symbol can depend on the initial law or drift in time. If the hidden chain is irreducible and mixes, the effect of a non-stationary start disappears as $n\to\infty$, but stationarity removes the issue from the start.
+
+\textbf{Ergodicity.} Ergodic means that time averages along one realization equal ensemble averages. A stationary irreducible finite chain is ergodic (aperiodicity is needed for the stronger property of mixing, not for ergodicity), and an observation process built from an ergodic chain by a time-invariant rule is ergodic. Then the Shannon--McMillan--Breiman theorem gives $-\frac1n\log P(Y_1^n)\to\bar H(Y)$ almost surely, so one long record is enough to estimate $\bar H(Y)$ (using the forward algorithm to evaluate $P(Y_1^n)$).
+
+\textbf{Failure without ergodicity.} If the hidden chain has two closed classes with different emission statistics, a record stays in one class and $-\frac1n\log P(Y_1^n)$ converges to the entropy rate of that class, a random number, not to the ensemble average of the two.
+
+\textbf{What to remember.} Stationarity makes $\bar H$ well defined and equal to the limiting conditional entropy; ergodicity makes it observable from a single record. (The source answer's statement that aperiodicity is needed for ergodicity was tightened here.)
+\end{qa}
+
+\begin{qa}[notebook Q887]{The entropy rate of a hidden Markov model (a hidden finite-state Markov chain whose states are seen only through noisy emissions) measures the unpredictability per symbol of the observed sequence. Explain how this quantity is used or interpreted in (a) speech recognition, (b) bioinformatics, (c) natural language processing, (d) statistical physics.}\label{ch02:cp-q887}
+\textbf{Common meaning.} The observed sequence $Y_1,Y_2,\dots$ has entropy rate $\bar H(Y)$ bits per symbol, the new uncertainty each symbol carries after all earlier symbols are known. It is also (i) the best possible lossless compression rate, (ii) the limit of the average log-loss $-\frac1n\log P(Y_1^n)$ of the true model, and (iii) the benchmark against which any other model's average negative log-likelihood is compared: a model $Q$ has cross-entropy rate $\ge\bar H(Y)$, and the excess is the relative entropy rate between the true law and $Q$. The HMM supplies the hidden structure (an analogue of a coarse-grained state of a flow) and the noisy observation.
+
+\textbf{(a) Speech.} Hidden states: phonemes or sub-phonetic units; observations: acoustic feature vectors. A model that gives higher likelihood to real speech has lower average negative log-likelihood, i.e.\ is closer to the entropy rate; this is the basis of comparing acoustic and language models by perplexity. (For continuous features the relevant quantity is a differential entropy rate.)
+
+\textbf{(b) Bioinformatics.} Hidden states: gene regions such as exons, introns, conserved domains; observations: nucleotides or amino acids. A low entropy rate in a region means that it is predictable under the model (conserved, repetitive); a high rate means it is variable. The per-position log-likelihood is used to score and compare regions and models.
+
+\textbf{(c) Language.} Hidden states: tags, topics; observations: words. If the entropy rate is $\bar H$ bits per word, the perplexity is $2^{\bar H}$, the effective number of equally likely next words. Example: $\bar H=7$ bits per word corresponds to perplexity $2^7=128$. Note that a low-order HMM does not reach the true entropy rate of language; a model's perplexity is an upper bound ($2^{\text{cross-entropy}}$) on $2^{\bar H}$.
+
+\textbf{(d) Statistical physics.} Hidden states: internal configurations (phase, conformation) observed through noisy measurements of a coarse-grained variable. The entropy rate quantifies the disorder of the observed signal, and its difference from the entropy rate of the time-reversed record is a standard measure of irreversibility (entropy production) in coarse-grained descriptions; the observed signal of an HMM is generally not Markov, so these rates have no closed form and are estimated numerically.
+
+\textbf{What to remember.} The same number serves as compression limit, predictability, and model-comparison benchmark; for an HMM it must be computed or bounded numerically (see the next question for how).
+\end{qa}
+
+\begin{qa}[notebook Q888]{An HMM has hidden chain $X_1,X_2,\dots$ and stationary ergodic output $Y_1,Y_2,\dots$ with entropy rate $\bar H(Y)=\lim_nH(Y_n|Y_1^{n-1})$. Explain how $\bar H(Y)$ is connected to (i) lossless source coding, (ii) predictability, and (iii) mutual information, and illustrate with a numerical example.}\label{ch02:cp-q888}
+\textbf{(i) Source coding.} For a stationary ergodic finite-alphabet source no lossless code can reliably use fewer than $\bar H(Y)$ bits per symbol and codes exist that approach it (AEP and the source coding theorem for such sources). Coding each symbol separately costs $H(Y_1)$; the saving $H(Y_1)-\bar H(Y)$ is the information the past carries about the present.
+
+\textbf{(ii) Predictability.} $0\le\bar H(Y)\le H(Y_1)\le\log m$ for an alphabet of size $m$. A small rate means that the next symbol is nearly determined by the past; the maximum $\log m$ means i.i.d.\ uniform symbols. With a past of length $n$ the prediction uncertainty $H(Y_n|Y_1^{n-1})$ decreases to $\bar H(Y)$ from above, so it is an upper bound at every finite $n$; for an HMM it has no closed form because the observed process is not Markov.
+
+\textbf{(iii) Mutual information.} (a) Dependence of future on past: $I(Y_1^n;Y_{n+1}^{n+k})=H(Y_{n+1}^{n+k})-H(Y_{n+1}^{n+k}|Y_1^n)$. (b) Information about the hidden state: $I(X_n;Y_1^n)$. (c) Information rate between hidden and observed sequences, $\bar I(X;Y)=\lim\frac1nI(X_1^n;Y_1^n)=\bar H(Y)-\bar H(Y|X)$ where $\bar H(Y|X)=\lim\frac1nH(Y_1^n|X_1^n)$; for conditionally independent emissions this is just the per-symbol emission entropy $H(Y_n|X_n)$.
+
+\textbf{Example.} Hidden symmetric binary chain flipping with probability $a=0.1$ per step, observed through a binary symmetric channel with crossover $0.1$. Exact enumeration of the block entropies up to $n=14$ gives $H(Y_1)=1$ bit, $H(Y_2|Y_1)=0.8016$, $H(Y_5|Y_1^4)=0.76689$, $H(Y_{14}|Y_1^{13})=0.766596$, so $\bar H(Y)\approx0.7666$ bits per symbol. Optimal compression therefore needs $0.7666\,n$ bits instead of $n$. The emission entropy is $H(Y_n|X_n)=h_b(0.1)=0.469$ bit, so $\bar I(X;Y)\approx0.7666-0.469=0.298$ bit per symbol: each noisy observation tells us about $0.3$ bit of the hidden path.
+
+\textbf{What to remember.} One number, $\bar H(Y)$, is simultaneously the compression limit, the irreducible prediction uncertainty, and (minus the emission noise entropy) the information flowing from hidden to observed process.
+\end{qa}
+
+\begin{qa}[notebook Q902]{What is the entropy rate of a discrete memoryless source (i.i.d.\ symbols $X_1,X_2,\dots$ with common pmf $p$ on a finite alphabet)? Show that it equals the single-symbol entropy and explain how it differs from a source with memory. Compute it for $p=(\frac12,\frac14,\frac14)$.}\label{ch02:cp-q902}
+\textbf{Derivation.} The entropy rate is $\bar H=\lim_n\frac1nH(X_1,\dots,X_n)$. For independent variables the joint entropy is the sum of the individual entropies (chain rule with $H(X_k|X_1^{k-1})=H(X_k)$), and identical distribution makes every term equal, so $H(X_1^n)=nH(X_1)$. Hence $\frac1nH(X_1^n)=H(X_1)$ for every $n$, and $\bar H=H(X_1)=-\sum_xp(x)\log p(x)$. The conditional form agrees: $H(X_n|X_1^{n-1})=H(X_n)$ since the past is independent of $X_n$.
+
+\textbf{With memory.} For a stationary source with memory, $H(X_n|X_1^{n-1})\le H(X_n)$ with equality only if $X_n$ is independent of its past, so $\bar H\le H(X_1)$ and the limit must be taken, generally without a closed form. For the memoryless source the sequence $\frac1nH(X_1^n)$ is already constant: nothing to extrapolate, and one-symbol coding (e.g.\ a Huffman code on a single symbol) is already near-optimal.
+
+\textbf{Example.} $H=\frac12\cdot1+\frac14\cdot2+\frac14\cdot2=1.5$ bits per symbol, so a block of $100$ symbols needs about $150$ bits; the Huffman code $0,10,11$ attains exactly $1.5$ because the probabilities are powers of $\frac12$.
+
+\textbf{What to remember.} i.i.d.: entropy rate = single-symbol entropy; with memory: smaller in general, and it is the limit of conditional entropies.
+\end{qa}
+
+\begin{qa}[notebook Q908]{Compare the entropy rate of an i.i.d.\ binary process with that of a stationary ergodic binary process with memory, giving an example of each. In particular, compute the entropy rate of a symmetric binary Markov chain that flips its state with probability $p=0.01$ per step and compare it with the entropy of one symbol.}\label{ch02:cp-q908}
+\textbf{i.i.d.\ case.} The entropy rate equals the entropy of one symbol, $\bar H=H(X_1)$. For fair coin flips $\bar H=1$ bit per symbol: the past is useless for prediction.
+
+\textbf{With memory.} The entropy rate is $\bar H=\lim_nH(X_n|X_1^{n-1})\le H(X_1)$; the difference $H(X_1)-\bar H$ is the predictive information stored in the dependence.
+
+\textbf{Example: sticky Markov chain.} The chain keeps its value with probability $1-p$ and flips with probability $p=0.01$. By symmetry its stationary law is $(\frac12,\frac12)$, so a single symbol has entropy $H(X_1)=1$ bit, exactly like a fair coin. Since the process is first-order Markov, $H(X_n|X_1^{n-1})=H(X_n|X_{n-1})$, and from either state the next symbol is a Bernoulli($p$) choice, so
+\[ \bar H=h_b(p)=-p\log_2p-(1-p)\log_2(1-p)=0.0808\ \text{bit per symbol}\quad(p=0.01). \]
+A record of $10^4$ symbols can be compressed to about $808$ bits, instead of $10^4$. Marginal statistics (half zeros, half ones) cannot distinguish this process from a fair coin; only the dependence does.
+
+\textbf{Another example.} Natural language: single-letter entropy is about $4$ bits for English letters, but context (spelling, grammar) lowers the entropy rate considerably (no precise number is asserted here).
+
+\textbf{What to remember.} Same marginal law, very different entropy rates: the entropy rate measures the uncertainty that survives after using all the memory.
+\end{qa}
+
+\begin{qa}[notebook Q906]{Under what conditions does the entropy rate $\bar H=\lim_n\frac1nH(X_1^n)$ of a stochastic process on a finite alphabet exist? Show that stationarity is sufficient, and give an example of a non-stationary process for which the limit does not exist. What role does ergodicity play?}\label{ch02:cp-q906}
+\textbf{Stationarity suffices.} For a stationary process, $H(X_1^{m+n})\le H(X_1^m)+H(X_{m+1}^{m+n})=H(X_1^m)+H(X_1^n)$ (subadditivity: joint entropy at most the sum of entropies, then stationarity). Fekete's lemma says that a subadditive sequence $a_n\ge0$ has $\lim a_n/n=\inf a_n/n$. So the limit exists. An independent route: $H(X_n|X_1^{n-1})$ is non-increasing and $\ge0$, hence converges, and the Ces\`aro averages $\frac1nH(X_1^n)$ converge to the same limit. The existence is a purely numerical statement and needs no ergodicity.
+
+\textbf{Without stationarity the limit may not exist.} Let the bits be independent with $\Pr(X_i=1)=\frac12$ (fair) for $i$ in the blocks $[2^k,2^{k+1})$ with $k$ even, and $X_i=0$ (deterministic) for $k$ odd. After $n=2^K-1$ symbols the number of fair bits is $\sum_{k<K,\,k\text{ even}}2^k$, giving $\frac1nH(X_1^n)\to\frac13$ for even $K$ and $\to\frac23$ for odd $K$. So $\liminf=\frac13\ne\frac23=\limsup$ bit per symbol and the entropy rate is undefined: the statistics drift on ever longer time scales.
+
+\textbf{Ergodicity.} It is not needed for existence of $\bar H$, but it decides the meaning. For stationary ergodic sources $-\frac1n\log P(X_1^n)\to\bar H$ almost surely (Shannon--McMillan--Breiman), so a single record shows $\bar H$. For a stationary non-ergodic source (a mixture of ergodic components, e.g.\ the process is i.i.d.\ Bernoulli($p_1$) or Bernoulli($p_2$), chosen once) the limit $\bar H$ exists and equals the average of the component rates, but each record converges to its own component's rate.
+
+\textbf{What to remember.} Stationarity $\Rightarrow$ existence (subadditivity); ergodicity $\Rightarrow$ a single record is representative.
+\end{qa}
+
+\begin{qa}[notebook Q907]{How does the conditional entropy rate $\lim_nH(X_n|X_1^{n-1})$ of a stationary process measure its predictability? Give examples (deterministic, i.i.d., Markov) and relate it to the smallest possible probability of wrongly predicting the next symbol.}\label{ch02:cp-q907}
+\textbf{Meaning.} $H(X_n|X_1^{n-1})$ is the average uncertainty that remains about the next symbol after observing the whole past of length $n-1$. For a stationary process it decreases with $n$ and its limit is the entropy rate $\bar H$: the irreducible randomness produced per time step. Like a chaotic flow, a process with $\bar H=0$ is perfectly predictable from its history, and $\bar H>0$ measures the rate at which new, unpredictable information is generated.
+
+\textbf{Examples.} A periodic sequence ($\ldots0101\ldots$ with a random phase) has $\bar H=0$: after two symbols the future is fixed. Fair i.i.d.\ bits have $\bar H=1$ bit, the maximum, and $H(X_n)-\bar H=0$: the past helps nothing. A symmetric Markov chain flipping with probability $0.1$ has $H(X_n)=1$ bit but $\bar H=h_b(0.1)=0.469$ bit; the difference $0.531$ bit per symbol is the predictability gained from the past.
+
+\textbf{Link to prediction errors.} Fano's inequality for binary $X_n$ and any predictor with error probability $P_e$ gives $h_b(P_e)\ge H(X_n|X_1^{n-1})\ge\bar H$. For the Markov example $h_b(P_e)\ge0.469$ gives $P_e\ge0.1$ (the inverse of $h_b$ on $[0,\frac12]$ at $0.469$ is $0.1000$), and the rule ``predict that the chain stays'' achieves $P_e=0.1$: the bound is tight here.
+
+\textbf{What to remember.} $\bar H$ small means predictable, $\bar H=\log m$ means unpredictable; $H(X_n)-\bar H$ is how much the past helps.
+\end{qa}
+
+%%CH 01
+\begin{qa}[notebook Q894]{For a stationary ergodic source $X_1,X_2,\dots$ with entropy rate $\bar H$, compare the weak form of the AEP, $-\frac1n\log P(X_1^n)\to\bar H$ in probability, with the almost-sure form given by the Shannon--McMillan--Breiman (SMB) theorem. What is the difference and why does it matter?}\label{ch01:cp-q894}
+\textbf{Weak form (Shannon--McMillan).} For every $\epsilon>0$, $\Pr\bigl(\bigl|-\frac1n\log P(X_1^n)-\bar H\bigr|>\epsilon\bigr)\to0$ as $n\to\infty$. For each fixed $n$ the bad event has small probability, but it may be a \emph{different} set of sample paths at each $n$.
+
+\textbf{Strong form (Breiman).} $\Pr\bigl(\lim_n-\frac1n\log P(X_1^n)=\bar H\bigr)=1$: for almost every infinite sample path the sequence of numbers $-\frac1n\log P(x_1^n)$ eventually enters and stays in the $\epsilon$-band around $\bar H$ for every $\epsilon>0$. Almost-sure convergence implies convergence in probability, not the converse (standard example: indicators of intervals sweeping repeatedly over $[0,1]$ converge to $0$ in probability but at no point).
+
+\textbf{Why it matters.} (1) Typical sets: the weak form already gives $\Pr(A_\epsilon^{(n)})\to1$, which suffices for the source coding theorem at block length $n$. (2) The strong form says that along a single growing record the information density settles, so estimators computed from one long observation (compression rate of a universal code, per-symbol log-likelihood, entropy-rate estimates) are consistent for that one record, with no need to average over many independent records. This is the information-theoretic analogue of the pointwise ergodic theorem versus the mean ergodic theorem. For i.i.d.\ sources both forms are immediate from the weak and strong laws of large numbers; for dependent sources the strong form is the harder theorem (Breiman 1957, after McMillan 1953).
+
+\textbf{What to remember.} Weak = most paths are typical at each $n$; strong = almost every path becomes and remains typical.
+\end{qa}
+
+\begin{qa}[notebook Q895]{Show how the Shannon--McMillan--Breiman theorem (for a stationary ergodic source with entropy rate $\bar H$) gives the fundamental limit of lossless compression: that about $n\bar H$ bits suffice for length-$n$ blocks, and that no code can reliably use asymptotically fewer. Give a numerical illustration.}\label{ch01:cp-q895}
+\textbf{Typical set.} For $\epsilon>0$ let $A_\epsilon^{(n)}=\{x^n:2^{-n(\bar H+\epsilon)}\le P(x^n)\le2^{-n(\bar H-\epsilon)}\}$. SMB gives $\Pr(X_1^n\in A_\epsilon^{(n)})\to1$. Summing probabilities, $1\ge|A_\epsilon^{(n)}|\,2^{-n(\bar H+\epsilon)}$, so $|A_\epsilon^{(n)}|\le2^{n(\bar H+\epsilon)}$.
+
+\textbf{Achievability.} Give each sequence in $A_\epsilon^{(n)}$ a distinct index of $\lceil n(\bar H+\epsilon)\rceil$ bits and flag all other sequences with one extra bit followed by a plain description of $n\log|\mathcal A|$ bits. The error-free expected length per symbol is at most $\bar H+\epsilon+\Pr(A^c)\log|\mathcal A|+\frac2n\to\bar H+\epsilon$, and $\epsilon$ is arbitrary.
+
+\textbf{Converse.} Let $S$ be any set of at most $2^{nR}$ sequences with $R<\bar H$ and take $\epsilon<\bar H-R$. Then $P(S)\le P(S\cap A_\epsilon^{(n)})+P(A_\epsilon^{(n)c})\le2^{nR}\,2^{-n(\bar H-\epsilon)}+P(A_\epsilon^{(n)c})\to0$. A code with fewer than $2^{nR}$ codewords therefore covers a vanishing probability: it must fail on almost every block (for a zero-error variable-length code the expected length is also at least $\approx n\bar H$).
+
+\textbf{Example.} Symmetric binary Markov chain with flip probability $0.1$: $\bar H=h_b(0.1)=0.469$ bit, so a block of $n=1000$ needs about $469$ bits instead of $1000$; this uses the memory, since symbol-by-symbol coding gives $H(X_1)=1$ bit.
+
+\textbf{What to remember.} SMB makes $2^{n\bar H}$ the number of sequences that matter, hence $\bar H$ the compression limit; the theorem is non-constructive (it does not say how to code efficiently).
+\end{qa}
+
+\begin{qa}[notebook Q896]{Apply the Shannon--McMillan--Breiman theorem, $-\frac1n\log P(X_1^n)\to\bar H$ almost surely for stationary ergodic sources, to (a) an i.i.d.\ source, (b) a stationary ergodic Markov chain, (c) a hidden Markov model. What is $\bar H$ in each case, and give a numerical value for a two-state Markov chain with $P_{01}=0.1$, $P_{10}=0.5$?}\label{ch01:cp-q896}
+\textbf{(a) i.i.d.} $P(X_1^n)=\prod_ip(X_i)$, so $-\frac1n\log P(X_1^n)=\frac1n\sum_i[-\log p(X_i)]$, an average of i.i.d.\ variables with mean $H(X)$. The strong law of large numbers gives the limit $\bar H=H(X)$.
+
+\textbf{(b) Markov chain.} $P(X_1^n)=P(X_1)\prod_{i=2}^nP_{X_{i-1}X_i}$, so
+\[ -\tfrac1n\log P(X_1^n)=\tfrac1n\bigl[-\log P(X_1)\bigr]+\tfrac1n\sum_{i=2}^n\bigl[-\log P_{X_{i-1}X_i}\bigr]. \]
+The first term goes to $0$. The second is a time average of a function of the pair $(X_{i-1},X_i)$, which is a stationary ergodic process, so by the ergodic theorem it converges to the ensemble mean $-\sum_i\pi_i\sum_jP_{ij}\log P_{ij}$, with $\pi=\pi P$. Numerical example: $\pi=(\frac56,\frac16)$ (balance $\pi_0\cdot0.1=\pi_1\cdot0.5$), so
+\[ \bar H=\tfrac56h_b(0.1)+\tfrac16h_b(0.5)=\tfrac56(0.4690)+\tfrac16=0.5575\ \text{bit per symbol}. \]
+
+\textbf{(c) HMM.} The observed process $Y_n$ is generally not Markov, so $P(Y_1^n)$ has no product form; but if the hidden chain is stationary and ergodic (irreducible) the observation process is stationary and ergodic, and the theorem applies directly, $-\frac1n\log P(Y_1^n)\to\bar H(Y)$ a.s., with $\bar H(Y)=\lim H(Y_n|Y_1^{n-1})$ and $P(Y_1^n)$ computed by the forward algorithm. (The law of large numbers argument used in (a),(b) is replaced by the full ergodic-theorem proof.)
+
+\textbf{What to remember.} In (a) and (b) SMB reduces to a law of large numbers; in (c) one needs the general theorem.
+\end{qa}
+
+\begin{qa}[notebook Q898]{What is the significance, and what are the limitations, of the Shannon--McMillan--Breiman theorem for information theory, ergodic theory and statistical learning?}\label{ch01:cp-q898}
+\textbf{Statement.} For a stationary ergodic process on a finite alphabet with entropy rate $\bar H$, $-\frac1n\log P(X_1^n)\to\bar H$ almost surely.
+
+\textbf{Significance.} \emph{Information theory:} it extends the AEP from i.i.d.\ to dependent sources, so typical sets of size $\approx2^{n\bar H}$ exist and the source coding theorem holds with $\bar H$ as the limit for sources with memory. \emph{Ergodic theory:} it is the statement that the Kolmogorov--Sinai entropy (the entropy rate of the symbolic process) is also the pointwise exponential decay rate of the measure of the cylinder containing a typical orbit; it is a pointwise ergodic theorem for the information function. \emph{Statistical learning:} for dependent data (time series, sequences) the per-symbol log-loss of the true model converges to $\bar H$ along a single record, which is why average log-likelihood is a consistent performance measure and why compression length can be used as a model score.
+
+\textbf{Limitations.} (1) It requires stationarity and ergodicity; for a mixture of ergodic components the limit is the (random) entropy rate of the component that was selected, and for non-stationary sources the limit may not exist (see the earlier question on existence). (2) It is asymptotic: it gives no rate of convergence for general dependent sources and no finite-$n$ guarantees (for i.i.d.\ sources the fluctuations are of order $\sqrt{V/n}$, with $V$ the variance of the information density; for dependent sources this depends on the mixing). (3) It is existential: it says typical sets exist, not how to build an efficient code (that is the job of Huffman, arithmetic, Lempel--Ziv coding). (4) It concerns the true law; with a misspecified model $Q$ the corresponding limit is the cross-entropy rate $\bar H+\bar D(P\|Q)$ under extra conditions. (5) Very long memory or heavy tails demand extra care.
+
+\textbf{What to remember.} SMB is the pointwise bridge between entropy (an ensemble quantity) and the log-probability of one realized sequence, valid for stationary ergodic sources and only asymptotically.
+\end{qa}

@@ -1,0 +1,171 @@
+%%CH 10
+\begin{qa}[notebook Q1896]{In the self-similar far field of a steady plane turbulent jet, the mean streamwise velocity is $U(x,y)=U_c(x)f(\eta)$ with $\eta=y/b(x)$, centreline velocity $U_c$ and half-width $b$ (where $U=U_c/2$). Show how conservation of the momentum flux per unit span $M=\rho\int U^2\,\mathrm{d}y$ links $U_c$ and $b$, and compare the two common profile shapes $f=\exp(-\eta^2\ln2)$ and $f=\mathrm{sech}^2(\eta\,\mathrm{arcosh}\sqrt2)$: what are their constants, how large is their difference, and does the choice affect the momentum balance?}\label{ch10:cp-q1896}
+\textbf{Similarity form.} Far downstream the jet has forgotten the nozzle, so all $x$-dependence sits in two amplitudes: $U=U_c(x)f(\eta)$, $\eta=y/b(x)$, with $f(0)=1$ and $f(1)=\tfrac12$ (the definition of the half-width). The profile $f$ is one fixed curve, like a fixed shape that is only magnified and lowered as $x$ grows.
+
+\textbf{Momentum conservation.} The pressure is uniform to leading order, so the streamwise momentum flux through every plane $x=\text{const}$ equals the flux leaving the slot. Inserting the similarity form and $\mathrm{d}y=b\,\mathrm{d}\eta$,
+\[M=\rho U_c^2\,b\,I_2,\qquad I_2=\int_{-\infty}^{\infty}f^2\,\mathrm{d}\eta,\qquad\text{so}\qquad U_c=\Big(\frac{M}{\rho I_2\,b}\Big)^{1/2}.\]
+Since $I_2$ is a pure number, $U_c^2b=\text{const}$. With the linear spreading $b=K(x-x_0)$ (derived from entrainment in the companion question on the spreading rate) this gives $U_c\propto(x-x_0)^{-1/2}$.
+
+\textbf{The two profiles.} Gaussian: $f=\exp(-a\eta^2)$ with $f(1)=\tfrac12$ gives $a=\ln2$; then $I_2=\int e^{-2a\eta^2}\mathrm{d}\eta=\sqrt{\pi/(2a)}=1.505$. Squared hyperbolic secant: $f=\mathrm{sech}^2(A\eta)$ with $\mathrm{sech}^2A=\tfrac12$, i.e. $\cosh A=\sqrt2$, $A=\mathrm{arcosh}\sqrt2=0.8814$; then $I_2=\int\mathrm{sech}^4(A\eta)\mathrm{d}\eta=4/(3A)=1.513$. (Both numbers computed numerically as a check.)
+
+\textbf{Comparison.} The two curves, matched at $\eta=0$ and $\eta=1$, differ by at most $0.049\,U_c$ (near $\eta\approx1.9$); in the far tail $f(2)=0.111$ (sech$^2$) against $0.063$ (Gaussian), and $f(3)=0.020$ against $0.002$: the sech$^2$ tail is much heavier. The momentum integrals differ by only $0.5\%$, so $U_c=(M/\rho I_2b)^{1/2}$ is practically the same for both: the choice matters for the edge of the jet and for entrainment, not for the centreline decay. The Gaussian is an empirical fit; the sech$^2$ shape is an exact solution of the similarity equation for a constant eddy viscosity (see the question on the similarity ODE), so it has a theoretical basis; measured profiles lie close to both within the scatter of experiments, and I do not claim one as ``the'' standard.
+
+\textbf{Correction to a common statement.} A constant eddy viscosity $\nu_T\propto U_cb$ does not give a Gaussian; it gives exactly $\mathrm{sech}^2$.
+
+\textbf{Remember.} Shape $f$ is fixed, $U_c^2b$ is fixed, and the exponent $-1/2$ follows from the product, whichever reasonable $f$ is used.
+\end{qa}
+
+\begin{qa}[notebook Q1898]{For a steady plane turbulent jet with the similarity form $U=U_cf(y/b)$, momentum flux $M=\rho\int U^2\mathrm{d}y$ and volume flux per unit span $Q=\int U\,\mathrm{d}y$, assume the entrainment law $\mathrm{d}Q/\mathrm{d}x=2EU_c$ (ambient fluid is drawn in from both sides at the speed $EU_c$, $E$ the entrainment coefficient). Derive the spreading rate $\mathrm{d}b/\mathrm{d}x$ in terms of $E$ and the profile integrals, and say what its measured value is.}\label{ch10:cp-q1898}
+\textbf{Set-up.} Let $I_1=\int f\,\mathrm{d}\eta$ and $I_2=\int f^2\mathrm{d}\eta$ be fixed numbers of the profile. Then $Q=U_cb\,I_1$ and $M=\rho U_c^2b\,I_2$, so $U_c=(M/\rho I_2b)^{1/2}$ and
+\[Q=I_1\Big(\frac{M}{\rho I_2}\Big)^{1/2}b^{1/2}.\]
+The volume flux grows only through the width: the same momentum is carried by more and more slowly moving fluid.
+
+\textbf{Entrainment condition.} Differentiate $Q$: $\mathrm{d}Q/\mathrm{d}x=\tfrac12I_1(M/\rho I_2)^{1/2}b^{-1/2}\,\mathrm{d}b/\mathrm{d}x$. The right-hand side is $2EU_c=2E(M/\rho I_2)^{1/2}b^{-1/2}$. The factors $(M/\rho I_2)^{1/2}b^{-1/2}$ cancel, leaving
+\[\frac{\mathrm{d}b}{\mathrm{d}x}=\frac{4E}{I_1}=K=\text{const}.\]
+A constant entrainment coefficient therefore means linear spreading $b=K(x-x_0)$, i.e. a constant opening angle.
+
+\textbf{Numbers.} For the $\mathrm{sech}^2$ profile $I_1=2/A=2.269$, so $E=KI_1/4=0.57K$; with the measured $K\approx0.10$ this gives $E\approx0.057$. For the Gaussian $I_1=\sqrt{\pi/\ln2}=2.129$ and $E=0.053$. The entrainment velocity is thus about $5$--$6\%$ of the local centreline velocity. These values of $E$ are implied by the measured spreading rate, not predicted independently.
+
+\textbf{Measured value.} The half-width spreading rate of the plane jet found in experiments is close to $0.1$ (values of $0.09$--$0.11$ are reported, depending on the definition of $b$, inlet conditions and virtual-origin correction). The theory above does not predict $K$: it trades the unknown $K$ for the unknown $E$, and one of them has to come from experiment or from a turbulence closure (the constant-eddy-viscosity closure gives $K=4\alpha A^2$ in the similarity question).
+
+\textbf{Remember.} Momentum conservation gives $U_c\propto b^{-1/2}$; a constant entrainment coefficient gives $b\propto x$. Neither fixes the number $K$.
+\end{qa}
+
+\begin{qa}[notebook Q1899]{Starting from the thin-shear-layer Reynolds-averaged equations for a steady plane turbulent jet ($U\partial_xU+V\partial_yU=-\partial_y\overline{u'v'}$, $\partial_xU+\partial_yV=0$, no mean pressure gradient), use a stream function $\psi=U_cb\,F(\eta)$ with $\eta=y/b$, $U=U_cF'$, and the closure $-\overline{u'v'}=\nu_T\,\partial_yU$ with $\nu_T=\alpha U_cb$ ($\alpha$ a constant), to reduce the problem to an ordinary differential equation for $F$. Solve it and give the velocity profile.}\label{ch10:cp-q1899}
+\textbf{Ingredients.} Momentum conservation gives $U_c^2b=\text{const}$ and $b=K(x-x_0)$, so $b'=K$ and $U_c'/U_c=-b'/(2b)$. The stream function reproduces $U=\partial_y\psi=U_cF'(\eta)$ and $V=-\partial_x\psi$; write $f=F'$.
+
+\textbf{Transverse velocity.} $\partial_x\psi=(U_cb)'F-U_cb'\eta f=U_cb'(\tfrac12F-\eta f)$, since $(U_cb)'=U_cb'/2$. Hence $V=-U_cb'(\tfrac12F-\eta f)$.
+
+\textbf{Convective terms.} $\partial_xU=U_c'f-U_c(b'/b)\eta f'$ and $\partial_yU=U_cf'/b$. Substituting,
+\[U\partial_xU+V\partial_yU=U_c^2\frac{b'}{b}\Big[-\tfrac12f^2-\eta ff'-\tfrac12Ff'+\eta ff'\Big]=-\frac{U_c^2K}{2b}\big(f^2+Ff'\big).\]
+The $\eta ff'$ terms cancel, so only the combination $f^2+Ff'=(Ff)'$ survives.
+
+\textbf{Turbulent term.} $-\overline{u'v'}=\alpha U_cb\,U_cf'/b=\alpha U_c^2f'$, so $-\partial_y\overline{u'v'}\to\partial_y(\alpha U_c^2f')=\alpha U_c^2f''/b$ (taking the sign convention $-\partial_y\overline{u'v'}=\partial_y(\nu_T\partial_yU)$).
+
+\textbf{ODE.} Equating the two sides, every factor $U_c^2/b$ cancels, which is why a similarity solution exists:
+\[\alpha f''+\frac K2\big(f^2+Ff'\big)=0\quad\Longleftrightarrow\quad\alpha F'''+\frac K2\big(F'^2+FF''\big)=0.\]
+The PDE system in $(x,y)$ has become an ODE in $\eta$ because the $x$-dependence cancelled completely.
+
+\textbf{Solution.} Since $F'^2+FF''=(FF')'$, integrate once: $\alpha F''+\tfrac K2FF'=C$. Symmetry gives $F(0)=0$ and $F''(0)=f'(0)=0$, so $C=0$. Then $F''=-(K/4\alpha)(F^2)'$, and integrating again with $F'(0)=f(0)=1$ gives $F'=1-(K/4\alpha)F^2$. With $A^2=K/(4\alpha)$,
+\[F=\frac{\tanh(A\eta)}A,\qquad f=\mathrm{sech}^2(A\eta),\qquad A=\tfrac12\sqrt{K/\alpha}.\]
+(Checked symbolically: the residual of the ODE vanishes.) Imposing $f(1)=\tfrac12$ gives $A=\mathrm{arcosh}\sqrt2=0.8814$, hence $\alpha=K/(4A^2)=0.032$ for $K=0.10$.
+
+\textbf{Correction.} A frequently quoted result is $A=K/(4\alpha)$; the correct relation is $A^2=K/(4\alpha)$.
+
+\textbf{Remember.} Similarity needs all terms to scale as $U_c^2/b$; a constant eddy viscosity then gives the Bickley-type $\mathrm{sech}^2$ jet.
+\end{qa}
+
+\begin{qa}[notebook Q1901]{For a plane turbulent jet the far-field laws are $U_c=C\,(x-x_0)^{-1/2}$ and $b=K(x-x_0)$, with $x_0$ the virtual origin. What is $x_0$, how is it determined from measurements, and why must it be used when fitting decay exponents, spreading rates or comparing profiles from different experiments?}\label{ch10:cp-q1901}
+\textbf{Meaning.} The far-field similarity solution is a solution with no length scale except the distance from a point. Extrapolated upstream, the straight line $b(x)$ reaches zero at $x=x_0$ and $U_c$ would be infinite there. This point is generally not the slot: the near field (potential core, merging shear layers) is not self-similar, so the asymptotic solution behaves as if emitted from a point $x_0$ that may lie upstream or downstream of the nozzle by several slot widths and depends on the inlet conditions.
+
+\textbf{Two ways to find $x_0$.} (1) Width: measure $b$ at several stations in the self-similar region and fit a straight line $b=K(x-x_0)$; its zero crossing is $x_0$ and its slope is $K$. (2) Centreline decay: $U_c^{-2}=C^{-2}(x-x_0)$ is also linear in $x$, so a plot of $U_c^{-2}$ against $x$ is a straight line whose intercept with $U_c^{-2}=0$ is $x_0$. The second form is more convenient because $x_0$ appears linearly, with no exponent to fit at the same time.
+
+\textbf{Consistency check from momentum.} With $U_c^2bI_2=M/\rho=U_0^2h$ ($h$ slot width, $U_0$ exit velocity, $I_2=1.51$ for the sech$^2$ profile, $K=0.10$ taken as input), $(U_0/U_c)^2=I_2K(x-x_0)/h$, i.e.
+\[\frac{U_c}{U_0}=\Big[\frac{h}{I_2K\,(x-x_0)}\Big]^{1/2}=2.6\sqrt{\frac{h}{x-x_0}}.\]
+So the slope of $U_c^{-2}$ against $x$ must equal $I_2K/(U_0^2h)$; a measured slope that disagrees signals that the flow is not yet self-similar or that $M$ is not conserved (confinement, entrainment of a co-flow).
+
+\textbf{Why ignoring $x_0$ misleads.} A fit of $U_c\propto x^{-n}$ with $x$ measured from the nozzle has the local exponent $n_{\rm app}=-\mathrm{d}\ln U_c/\mathrm{d}\ln x=\tfrac12\,x/(x-x_0)$, not $\tfrac12$. Computed values: for $x_0=-5h$, $n_{\rm app}=0.40,\,0.45,\,0.48$ at $x=20h,\,50h,\,100h$; for $x_0=+5h$, $0.67,\,0.56,\,0.53$. The exponent seems to drift towards $1/2$ only because $x_0/x\to0$; a fit over a limited range returns a spurious exponent. The same happens for the spreading rate when $b/x$ is used instead of $\mathrm{d}b/\mathrm{d}x$.
+
+\textbf{Comparing experiments and simulations.} Scale with $x-x_0$ (different $x_0$ for $U_c$ and for $b$ are common and should be reported, since the two fits are sensitive to different measurement errors). With these scales profiles from different facilities, DNS and LES collapse; without them, differences in the inlet are mistaken for differences in the physics.
+
+\textbf{Remember.} Plot $b$ and $U_c^{-2}$ against $x$, fit lines, take $x_0$ from the intercepts, and use $x-x_0$ everywhere.
+\end{qa}
+
+\begin{qa}[notebook Q1903]{The classical self-similar solution of the plane turbulent jet ($U=U_c(x)f(y/b)$, $b\propto x$, $U_c\propto x^{-1/2}$) rests on several assumptions: high Reynolds number, thin shear layer, constant ambient pressure and density, unbounded quiescent surroundings, one length scale, no external forcing. Which of these fail, and how are the laws modified, near the nozzle, at low Reynolds number, with buoyancy, in a confined jet, in a compressible jet, with forcing, and at very high Reynolds number?}\label{ch10:cp-q1903}
+\textbf{What the similarity needs.} The jet equations collapse to an ODE only if every term scales with the same pair $(U_c,b)$. Whenever another length or velocity scale remains in the problem, a second dimensionless group appears and the collapse is only approximate.
+
+\textbf{Near field.} Slot width $h$, initial shear-layer thickness and the potential core (length of order several $h$) coexist with $x$; the flow has memory of the nozzle. This is the reason for the virtual origin, and the second moments (Reynolds stresses) reach similarity later than the mean velocity, typically after tens to hundreds of slot widths.
+
+\textbf{Low Reynolds number.} If $U_cb/\nu$ is not large, viscous stress competes with the Reynolds stress, the spreading rate $K$ depends on Reynolds number and laminar or transitional behaviour persists. Note that for the plane jet $U_cb/\nu\propto x^{1/2}$ grows downstream, so the jet becomes more turbulent along $x$ and the far field is eventually fully turbulent.
+
+\textbf{Buoyancy.} A density difference adds a buoyancy flux per unit span $B$ (units m$^3$/s$^3$) to the momentum flux $M$ (m$^3$/s$^2$). The only length from these two is $\ell_M=M/B^{2/3}$ (dimensional analysis). For $x\ll\ell_M$ the flow is a jet ($U_c\propto x^{-1/2}$); for $x\gg\ell_M$ it is a plane plume, still with $b\propto x$ but with $U_c\sim B^{1/3}$, independent of $x$ (the only velocity from $B$). So the exponent changes from $-1/2$ to $0$.
+
+\textbf{Confinement.} Walls or a ceiling at distance $H$ add the ratio $b/H$. With $b\approx0.1x$ the half-width reaches $H$ at $x\approx10H$; beyond roughly that distance the walls, recirculation and pressure gradients (Coanda-type attachment) invalidate both $b\propto x$ and constancy of $M$.
+
+\textbf{Compressibility.} A convective Mach number (velocity difference over the sum of sound speeds) enters; as it grows, shear-layer growth and entrainment decrease, and density changes alter the scaling. Constant-density similarity is not valid.
+
+\textbf{Forcing and coherent structures.} Acoustic or periodic forcing adds a Strouhal number $fh/U_0$ and a forcing amplitude and can change spreading by large factors in the near field.
+
+\textbf{Very high Reynolds number.} The mean-flow similarity becomes better, since viscosity drops out of the mean momentum balance. What may not collapse perfectly are higher moments and the small-scale statistics (intermittency, Reynolds-number-dependent dissipation constants). The statement that mean similarity fails at high Reynolds number is not supported; the corrections are weak and concern fluctuating quantities and the approach to similarity.
+
+\textbf{Remember.} Check which extra scale is present: $\ell_M$ (buoyancy), $H$ (confinement), $h$ (near field), $\nu$ (low $\mathrm{Re}$), forcing period; the classical law is the limit in which all of them are irrelevant.
+\end{qa}
+
+\begin{qa}[notebook Q1906]{In the self-similar plane turbulent jet ($U=U_cf(\eta)$, $\eta=y/b$, $b=K(x-x_0)$, $U_c\propto(x-x_0)^{-1/2}$), how do the Reynolds shear stress $-\overline{u'v'}$, the normal stresses, the turbulent kinetic energy $k$ and its production behave? Derive the shear stress profile directly from the mean momentum equation and evaluate it for the $\mathrm{sech}^2$ profile.}\label{ch10:cp-q1906}
+\textbf{Self-similar scaling.} All second moments scale with $U_c^2$: $\overline{u_i'u_j'}=U_c^2R_{ij}(\eta)$, so $k=U_c^2\kappa(\eta)\propto x^{-1}$. In the kinetic-energy budget production $\mathcal P=-\overline{u'v'}\,\partial_yU$, dissipation and transport all scale as $U_c^3/b\propto x^{-3/2}$, so the same balance holds at every $x$.
+
+\textbf{Exact shear stress profile.} The momentum equation with the stream function $\psi=U_cbF$ (see the similarity ODE question) reads $-\tfrac{U_c^2K}{2b}(Ff)'=-\partial_y\overline{u'v'}=-\tfrac1b\partial_\eta\overline{u'v'}$. Integrating from the axis, where $F=0$ and the stress vanishes by symmetry,
+\[\frac{\overline{u'v'}}{U_c^2}=\frac K2\,F(\eta)f(\eta),\qquad F=\int_0^\eta f\,\mathrm{d}\eta'.\]
+No closure is needed: the stress follows from the mean profile alone. It is zero at the centreline and zero outside the jet (where $f\to0$); it has the sign of $-\partial_yU$ as it must, i.e. momentum is carried outward from the axis.
+
+\textbf{Numbers for $\mathrm{sech}^2$.} $F=\tanh(A\eta)/A$, $A=0.8814$. The product $Ff$ has its maximum $0.437$ at $\eta=0.75$ (where $\tanh A\eta=1/\sqrt3$). With $K=0.10$, $|\overline{u'v'}|_{\max}/U_c^2=0.022$ at $y\approx0.75b$, the right order of magnitude for measured values of $0.01$--$0.02$ near $y\approx(0.5$--$1)b$.
+
+\textbf{Production.} $\mathcal P=-\overline{u'v'}\,\partial_yU$ gives $\mathcal Pb/U_c^3=-\tfrac K2Ff f'=K\tanh^2(A\eta)\,\mathrm{sech}^4(A\eta)$ for this profile. It vanishes at $\eta=0$, peaks at $0.0148$ (equal to $4K/27$) at $\eta=0.75$ and decays outside. Production is therefore concentrated in the shear zones on either side of the axis.
+
+\textbf{Normal stresses and TKE.} The streamwise component is the largest, $\overline{u'^2}>\overline{v'^2}\approx\overline{w'^2}$, with $u'_{rms}$ of the order of $0.25U_c$ on the axis (order of magnitude only). The TKE does \emph{not} have to peak off the axis just because production vanishes there: turbulent transport brings energy to the axis, and measured $k$ profiles are broad with only a mild off-axis maximum. It is the production and the shear stress that peak off the axis.
+
+\textbf{Departures.} The collapse of second moments is slower and less perfect than for the mean velocity (intermittency, large eddies, dependence on the inlet).
+
+\textbf{Remember.} $\overline{u'v'}/U_c^2=(K/2)Ff$ exactly in similarity, and $k\propto x^{-1}$.
+\end{qa}
+
+\begin{qa}[notebook Q1913]{A plane turbulent mixing layer separates two streams of speeds $U_1>U_2$ and is self-similar, $U=U_2+\Delta U\,F(\eta)$, $\Delta U=U_1-U_2$, $\eta=(y-y_0)/\delta(x)$, $F(-\infty)=0$, $F(\infty)=1$. Derive the error-function profile from a linearised eddy-viscosity closure, compare it with the hyperbolic-tangent profile $F=\tfrac12[1+\tanh(2y/\delta_\omega)]$ ($\delta_\omega=\Delta U/\max\partial_yU$ the vorticity thickness), and give for each the momentum thickness $\theta=\int F(1-F)\,\mathrm{d}y$ and the 10--90\% thickness in units of $\delta_\omega$.}\label{ch10:cp-q1913}
+\textbf{Self-similarity.} If the only length scale is $\delta(x)$ and the only velocity scale is $\Delta U$, the mean profile depends on $\eta$ alone, with $\delta\propto x$ (see the free-shear-flow scaling question). The profile shape itself needs a closure.
+
+\textbf{Error function (G\"ortler-type linearisation).} For a small velocity difference put $U\approx\bar U=(U_1+U_2)/2$ in the convective term and take an eddy viscosity $\nu_T=cx$ (growing linearly as $\Delta U\,\delta$). Then $\bar U\,\partial_xU=\nu_T\partial_y^2U$. With $\eta=y/x$: $\partial_xU=-\Delta U\,\eta F'/x$ and $\partial_y^2U=\Delta UF''/x^2$, so
+\[F''=-\frac{\bar U}{c}\,\eta F'\ \Rightarrow\ F'\propto e^{-\beta^2\eta^2},\ \ \beta^2=\frac{\bar U}{2c}\ \Rightarrow\ F=\tfrac12\big[1+\mathrm{erf}(\beta\eta)\big].\]
+In words, the equation is a diffusion equation, whose similarity solution is the error function. Matching the maximum slope $F'_{\max}=\beta/\sqrt\pi$ to $1/\delta_\omega$ gives $F=\tfrac12[1+\mathrm{erf}(\sqrt\pi\,y/\delta_\omega)]$.
+
+\textbf{Hyperbolic tangent.} It is the standard profile of the stability analysis; its maximum slope is $a/(2\delta)$, so with $\delta=\delta_\omega$ the argument is $2y/\delta_\omega$ (not $y/\delta_\omega$: the latter would define a different thickness). It is an empirical fit in the turbulent layer, with the advantage of being inflectional and analytically tractable.
+
+\textbf{Integral thicknesses.} With $\mathrm{d}y=\delta\,\mathrm{d}\eta$ and $F$ fixed, $\theta=C_\theta\delta$ for any definition of $\delta$, so $\mathrm{d}\theta/\mathrm{d}x=C_\theta\,\mathrm{d}\delta/\mathrm{d}x$ is constant too. Computed:
+\begin{center}\small\begin{tabular}{lccc}\toprule profile&$\theta/\delta_\omega$&$\delta_{10\text{--}90}/\delta_\omega$&max slope $\delta_\omega\partial_\eta F$\\\midrule tanh&0.250&1.099&1\\ erf&0.225&1.023&1\\\bottomrule\end{tabular}\end{center}
+
+\textbf{How different?} With the same $\delta_\omega$ the two $F$ differ by at most $0.018$ (1.8\% of $\Delta U$); experiments cannot discriminate between them, so the choice is made by convenience (tanh for stability, erf when diffusion is assumed).
+
+\textbf{Remember.} The profile is a function of $\eta$ only; erf comes from diffusion, tanh from stability analysis; $\theta$ and all other thicknesses are fixed multiples of $\delta$.
+\end{qa}
+
+\begin{qa}[notebook Q1914]{Why does the spreading rate $\mathrm{d}\delta/\mathrm{d}x$ of a self-similar plane turbulent mixing layer between streams $U_1>U_2$ stay constant along $x$ and depend mainly on the velocity ratio $r=U_2/U_1$? How large is it for $r=0$, for the vorticity thickness $\delta_\omega$ and for the momentum thickness $\theta$?}\label{ch10:cp-q1914}
+\textbf{Why constant.} In the self-similar region the only velocity scale is $\Delta U=U_1-U_2$ and the only length scale is $\delta$. Large eddies of size $\sim\delta$ pull fluid in from the sides at a speed proportional to the velocity of the turbulence, $v_e\sim\epsilon\,\Delta U$ with a constant $\epsilon$. The layer is carried downstream at the convection velocity $U_c=\tfrac12(U_1+U_2)$, so
+\[\frac{\mathrm{d}\delta}{\mathrm{d}x}=\frac{v_e}{U_c}\sim\epsilon\frac{\Delta U}{U_c}=2\epsilon\,\frac{1-r}{1+r}.\]
+Nothing on the right depends on $x$: that is why the growth is linear. Equivalently, an eddy of size $\delta$ turns over in the time $\delta/\Delta U$, and in that time the layer thickness changes by order $\delta$.
+
+\textbf{Dependence on $r$.} The shape parameter $\lambda=(U_1-U_2)/(U_1+U_2)=(1-r)/(1+r)$ is the ratio $\Delta U/2U_c$; the spreading rate is proportional to it (to leading order, for equal densities), $\mathrm{d}\delta/\mathrm{d}x=C\lambda$ with $C$ an experimental constant. $r\to1$ (weak shear) means slow growth; $r=0$ gives $\lambda=1$, the maximum for a single-sided layer.
+
+\textbf{Numbers.} Experiments quote $\mathrm{d}\delta_\omega/\mathrm{d}x\approx0.18\lambda$ (equivalently about $0.16$--$0.20$ for $r=0$, depending on the thickness definition). For the $\tanh$ profile $\theta=\delta_\omega/4$ (computed), hence $\mathrm{d}\theta/\mathrm{d}x\approx0.045$ for $r=0$; for the erf profile $\theta=0.225\delta_\omega$ and $0.04$. For example $U_1=20$ m/s and $U_2=5$ m/s: $\lambda=0.6$, $\mathrm{d}\delta_\omega/\mathrm{d}x\approx0.11$, so $\delta_\omega\approx5.4$ cm at $0.5$ m from the virtual origin.
+
+\textbf{Correction.} Values around $0.016$--$0.018$ are sometimes quoted for $\mathrm{d}\theta/\mathrm{d}x$ at $r=0$; they are inconsistent with the $0.18$ above, since $\theta/\delta_\omega$ is $0.225$--$0.25$ for the standard profiles. Check which thickness a quoted slope refers to.
+
+\textbf{Remember.} $\mathrm{d}\delta/\mathrm{d}x\propto\Delta U/U_c$; use the same thickness definition when comparing slopes.
+\end{qa}
+
+%%CH 27
+\begin{qa}[notebook Q1910]{An inviscid vortex sheet (velocity jump $\Delta U$ across a surface) has the growth rate $\sigma=k\Delta U/2$, which increases without bound with the wavenumber $k$. How do a finite thickness of the shear layer (the $\tanh$ profile with vorticity thickness $\delta_\omega$) and the viscosity $\nu$ remove this? Estimate the cutoff wavenumber due to each and compare them for $\Delta U=10$ m/s, $\delta_\omega=5$ mm, $\nu=1.5\times10^{-5}$ m$^2$/s.}\label{ch27:cp-q1910}
+\textbf{Finite thickness.} Spread the vorticity over $\delta_\omega$: $U=\tfrac12\Delta U\tanh(2y/\delta_\omega)$ (in the mean frame). A wave shorter than $\delta_\omega$ cannot displace the whole vorticity layer coherently, and the Rayleigh equation $(U-c)(\hat\psi''-k^2\hat\psi)-U''\hat\psi=0$ shows a band of unstable waves only. With $h=\delta_\omega/2$ the neutral wavenumber is exact: $\hat\psi=\mathrm{sech}(y/h)$, $c=0$ solves the equation if $kh=1$, i.e. $k_n\delta_\omega=2$ (symbolic check). A numerical eigenvalue calculation confirms the growth rate: $\omega_i=0.190\,\Delta U/(2h)=0.190\,\Delta U/\delta_\omega$ at $kh=0.445$ ($k\delta_\omega=0.89$, $\lambda_{\max}=7.07\delta_\omega$), $0.059\,\Delta U/(2h)$ at $kh=0.9$, $0.007\,\Delta U/(2h)$ at $kh=0.99$ and zero beyond $kh=1$. The growth rate is no longer unbounded: the maximum is $\approx0.19\Delta U/\delta_\omega$.
+
+\textbf{Viscosity.} Waves of wavenumber $k$ are damped at the rate $\sim\nu k^2$. Balancing with the sheet growth, $k\Delta U/2\sim\nu k^2$ gives $k_\nu\sim\Delta U/(2\nu)$, wavelength $2\pi/k_\nu=4\pi\nu/\Delta U$. This is an order-of-magnitude estimate.
+
+\textbf{Numbers.} $\delta_\omega=5$ mm: $k_n=400$ m$^{-1}$ ($\lambda=15.7$ mm), $\lambda_{\max}=35$ mm, $\omega_{i,\max}=0.19\times10/0.005=380$ s$^{-1}$. Viscous: $k_\nu\approx10/(2\times1.5\times10^{-5})=3.3\times10^5$ m$^{-1}$ ($\lambda\approx19$ $\mu$m). The Reynolds number is $\mathrm{Re}_\delta=\Delta U\delta_\omega/\nu=3.3\times10^3$, and $k_\nu/k_n=\mathrm{Re}_\delta/2\approx1700$: finite thickness cuts off at wavelengths $1700$ times larger. At the most unstable wave the damping $\nu k^2=0.47$ s$^{-1}$ is only $1.3\times10^{-3}$ of the growth rate $380$ s$^{-1}$.
+
+\textbf{Interpretation.} For $\mathrm{Re}_\delta\gg1$, the thickness (not viscosity) selects the wavelength: $\lambda\approx7\delta_\omega$. Viscosity acts in two ways: it makes $\delta_\omega$ finite (a sheet of age $t$ is spread to $\delta\sim\sqrt{\nu t}$, so the selected wavelength grows as $\sqrt{\nu t}$), and it damps the instability when $\mathrm{Re}_\delta$ is of order unity (Orr--Sommerfeld equation).
+
+\textbf{Correction.} The most unstable wavenumber of the $\tanh$ layer is $k\delta_\omega\approx0.89$, not $0.44$ (that value is $kh$ with $h=\delta_\omega/2$).
+
+\textbf{Remember.} Two cutoffs: thickness, $k\delta_\omega\approx2$ (sets the band), viscosity, $k\sim\Delta U/\nu$ (irrelevant at large $\mathrm{Re}_\delta$).
+\end{qa}
+
+%%CH 30
+\begin{qa}[notebook Q1905]{In the self-similar region of a turbulent jet the mean velocity collapses onto $U=U_c(x)f(y/b)$, yet the instantaneous flow is far from featureless. What is the role of large-scale coherent structures and of the intermittency (the alternation of turbulent and non-turbulent fluid at a fixed point near the edge) there, and how do the scales of the energy-containing eddies change with $x$?}\label{ch30:cp-q1905}
+\textbf{Mean similarity, instantaneous structure.} The self-similar $U$ is a statistical average. Instantaneous snapshots show large eddies of size $\ell\sim b$ that originate from the Kelvin--Helmholtz rollers of the initial shear layers; in the near field they are quasi-periodic and pair, farther downstream they break down into irregular three-dimensional eddies, but they retain a size $\sim b(x)$ and a velocity $\sim U_c(x)$. Self-similarity of the large eddies (not only of the mean) is what scaling by $b$ and $U_c$ means for the second moments.
+
+\textbf{Scales that change.} The large-eddy size grows as $b\propto x$, the velocity falls as $U_c\propto x^{-1/2}$, so the turnover time $\tau\sim b/U_c\propto x^{3/2}$ grows. The local Reynolds number $U_cb/\nu\propto x^{1/2}$ increases, and the scale separation to the Kolmogorov scale is $b/\eta_K\sim(U_cb/\nu)^{3/4}\propto x^{3/8}$ (with $\varepsilon\sim U_c^3/b$). For $U_cb/\nu=2\times10^4$ this is $\approx1.7\times10^3$; doubling $x$ multiplies it by $2^{3/8}=1.30$ (scaling only; order-one prefactors omitted).
+
+\textbf{Role in transport.} The Reynolds shear stress $-\overline{u'v'}$ is carried by the large eddies: they move fast fluid outward and slow ambient fluid inward, and the production $-\overline{u'v'}\,\partial_yU$ is largest in the shear zones. Smaller scales mostly dissipate energy that arrives by the cascade.
+
+\textbf{Intermittency and entrainment.} Define $\gamma(y)=$ fraction of time the fluid at $y$ is turbulent: $\gamma\approx1$ near the axis and $\to0$ far outside. The mean at the edge is a mixture, $\overline U=\gamma\overline U_T+(1-\gamma)\overline U_{NT}$ with the ambient fluid almost at rest, so the \emph{conditional} turbulent-zone velocity $\overline U_T\approx\overline U/\gamma$ is larger than the unconditional mean, and the sharpness of the edge is hidden in the average. The interface fluctuates with large-scale bulges of order $b$ (engulfment) while the fluid crosses the interface through a thin viscous layer; the volume flux entrained is set by the large-scale motion, the crossing itself by small-scale nibbling. Thus the large eddies fix the spreading rate $K=\mathrm{d}b/\mathrm{d}x$ without being resolved in a mean-flow analysis.
+
+\textbf{Statistics.} Near the edge $u'^2$, $\overline{u'v'}$ and $\varepsilon$ have highly non-Gaussian, bursty statistics, so higher moments need longer records to converge than the mean; at high Reynolds number the small scales become more intermittent while the mean similarity stays valid.
+
+\textbf{Remember.} Mean self-similarity says nothing about the absence of structure: large eddies of size $b$ and the turbulent/non-turbulent interface carry the entrainment and the shear stress.
+\end{qa}

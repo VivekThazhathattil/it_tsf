@@ -1,0 +1,143 @@
+%%CH 25
+\begin{qa}[notebook Q1455]{For an incompressible flow with velocity $\uu(\xx,t)$ that is irrotational ($\nabla\times\uu=\bm0$), starting from the continuity equation $\nabla\cdot\uu=0$ and the definition of the velocity potential $\phi$ by $\uu=\nabla\phi$, derive Laplace's equation $\nabla^2\phi=0$, and say what kind of equation it is and what that means for the flow.}\label{ch25:cp-q1455}
+\textbf{Why a potential exists.} The curl of any gradient vanishes, $\nabla\times\nabla\phi=\bm0$, and conversely a curl-free field on a simply connected region is a gradient. So irrotationality is exactly the statement that a scalar $\phi$ with $\uu=\nabla\phi$ exists; one scalar replaces the three velocity components.
+
+\textbf{Derivation.} Incompressible mass conservation is $\nabla\cdot\uu=\partial_xu+\partial_yv+\partial_zw=0$. Insert $u=\partial_x\phi$, $v=\partial_y\phi$, $w=\partial_z\phi$:
+\[ \nabla\cdot(\nabla\phi)=\frac{\partial^2\phi}{\partial x^2}+\frac{\partial^2\phi}{\partial y^2}+\frac{\partial^2\phi}{\partial z^2}=\nabla^2\phi=0 . \]
+Hence $\phi$ is a harmonic function. The momentum equation was not used: it only serves afterwards to give the pressure (Bernoulli's equation), so the kinematics decouple from the dynamics.
+
+\textbf{Check.} For a 3D point source of volume flux $Q$ the potential is $\phi=-Q/(4\pi r)$. The radial Laplacian is $\nabla^2\phi=r^{-2}\,\mathrm d(r^2\,\mathrm d\phi/\mathrm dr)/\mathrm dr$; here $r^2\phi'=Q/4\pi$ is constant, so $\nabla^2\phi=0$ for $r\neq0$, and $u_r=\phi'=Q/(4\pi r^2)$ gives flux $4\pi r^2u_r=Q$ through every sphere.
+
+\textbf{Meaning.} Laplace's equation is \emph{elliptic}: it has no time derivative, so $\phi$ at each instant is fixed by the boundary data alone (an instantaneous response to boundary motion, as in an incompressible fluid where pressure waves are infinitely fast), and a change on one part of the boundary is felt everywhere in the domain. It is linear, so solutions superpose (source plus uniform stream, and so on).
+
+\textbf{What to remember.} Irrotational gives $\uu=\nabla\phi$, incompressible gives $\nabla^2\phi=0$; both conditions are needed.
+\end{qa}
+
+\begin{qa}[notebook Q1456]{What is the physical meaning of a harmonic function $\phi$ (a solution of $\nabla^2\phi=0$) when it is the velocity potential of an incompressible irrotational flow, and why do such solutions have strong smoothness properties (mean-value property, no interior maximum, infinite differentiability)?}\label{ch25:cp-q1456}
+\textbf{Mean-value property.} If $\nabla^2\phi=0$ in a ball $B_R(\xx_0)$, then $\phi(\xx_0)$ equals the average of $\phi$ over the sphere $\partial B_R$ (in 2D, over the circle). Proof idea: the spherical average $m(R)$ obeys $m'(R)=\frac1{|\partial B_R|}\oint\partial_n\phi\,\mathrm dS=\frac1{|\partial B_R|}\int_{B_R}\nabla^2\phi\,\mathrm dV=0$ (divergence theorem), and $m(R)\to\phi(\xx_0)$ as $R\to0$. Physically the potential at a point is the mean of its neighbours, with no local source: the net flux $\oint\partial_n\phi\,\mathrm dS=0$ through every closed surface is the incompressibility statement itself.
+
+\textbf{No interior extremum.} If $\phi$ had an interior maximum, nearby sphere averages would be smaller than $\phi(\xx_0)$, contradicting the mean-value property. So the extremes of $\phi$ lie on the boundary unless $\phi$ is constant. The same applies to each velocity component $u_i=\partial_i\phi$ (also harmonic, since $\nabla^2\partial_i\phi=\partial_i\nabla^2\phi=0$). The speed squared satisfies $\nabla^2|\uu|^2=2\,\partial_ju_i\,\partial_ju_i\ge0$ (subharmonic), so $|\uu|$ has no interior maximum. With Bernoulli, $p=p_0-\tfrac12\rho|\uu|^2$ (steady, no body force) therefore has no interior minimum: in potential flow cavitation or lowest pressure first occurs on a boundary, never in the fluid bulk.
+
+\textbf{Smoothness.} Harmonic functions are reconstructed from boundary data by the Poisson integral, whose kernel is infinitely smooth, so $\phi\in C^\infty$ in the interior (indeed real analytic) even for rough boundary data. In a disc of radius $1$ a boundary mode $\ee^{\ii n\theta}$ becomes $\rho^{|n|}\ee^{\ii n\theta}$: fine-scale boundary features decay rapidly inwards. For a wavy wall of wavelength $\lambda$ the disturbance falls as $\ee^{-2\pi y/\lambda}$, so over one wavelength it is reduced to $\ee^{-2\pi}=0.19\%$ of the wall value.
+
+\textbf{Physical reading.} Potential flow has no shocks, vortex sheets or sharp vorticity gradients in the interior: all structure comes from the boundary geometry and imposed fluxes, communicated globally and smoothly. Real flows have rotational structure because viscosity and boundary layers add what the harmonic description lacks.
+
+\textbf{What to remember.} Harmonic means value equals neighbour average, hence no interior extrema of $\phi$, no interior maximum of speed, no interior pressure minimum, and analytic smoothness.
+\end{qa}
+
+\begin{qa}[notebook Q1457]{What are the differences between irrotational flow ($\nabla\times\uu=\bm0$), incompressible flow ($\nabla\cdot\uu=0$) and inviscid flow (zero viscosity), why are the three concepts related, and why is none of them implied by the others? Give an example of each possible mismatch.}\label{ch25:cp-q1457}
+\textbf{Three different restrictions.} Irrotational: the local rotation rate of fluid elements vanishes (a statement on the kinematics of $\uu$). Incompressible: fluid elements keep their volume, $\nabla\cdot\uu=0$ (a statement on the volume change). Inviscid: the stress tensor has no viscous part, $\rho\,\mathrm D\uu/\mathrm Dt=-\nabla p+\rho\bm f$ (the Euler momentum equation; a statement on the \emph{dynamics}). The first two constrain the velocity field, the third the equation it obeys.
+
+\textbf{Counter-examples (all combinations).}
+\begin{itemize}
+\item Inviscid but rotational: the Rankine vortex (solid-body core, $\omega=2\Omega\ne0$) is an exact Euler solution.
+\item Incompressible but rotational: laminar Couette flow $u=\dot\gamma y$, with $\nabla\cdot\uu=0$ and $\omega_z=-\dot\gamma\neq0$ (this one is viscous as well).
+\item Irrotational but compressible: a gas flow with $\uu=\nabla\phi$ and $\nabla^2\phi\neq0$, for example the small-amplitude acoustic wave $\phi=\phi_0\cos(kx-\omega t)$ with $\nabla\cdot\uu\neq0$.
+\item Irrotational and viscous: the potential vortex $u_\theta=\Gamma/(2\pi r)$ has $\omega=0$ for $r\neq0$ and is a solution of the \emph{full} Navier--Stokes equations (outside a core), because for $\nabla\cdot\uu=0$ the viscous force $\mu\nabla^2\uu=-\mu\nabla\times\bm\omega$ vanishes when $\bm\omega=\bm0$.
+\end{itemize}
+The last point is why potential flow can satisfy the viscous equations in the bulk but not the no-slip condition at walls.
+
+\textbf{Link between them.} Vorticity obeys $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\uu+\nu\nabla^2\bm\omega$. Without viscosity (and with a barotropic fluid and conservative body forces) Kelvin's theorem says that circulation around a material loop is conserved, so a flow that is irrotational at some time, for instance one starting from rest or from a uniform stream, stays irrotational. At high Reynolds number the viscous term acts only in thin boundary layers and wakes, so away from walls the flow is approximately inviscid, irrotational and (at low Mach number) incompressible: the classical potential flow, $\uu=\nabla\phi$, $\nabla^2\phi=0$.
+
+\textbf{What to remember.} Incompressibility concerns volume, irrotationality concerns rotation, inviscidity concerns the force law; potential flow is where all three hold, but any one can hold without the others.
+\end{qa}
+
+\begin{qa}[notebook Q1458]{Why does the circulation $\Gamma=\oint_C\uu\cdot\dd\bm l$ around any closed loop vanish for an irrotational flow in a simply connected region, and how can an irrotational flow nevertheless have nonzero circulation when the region is multiply connected (for example outside a vortex core or around a cylinder)?}\label{ch25:cp-q1458}
+\textbf{Simply connected region.} Let $C$ bound a surface $S$ lying entirely inside the fluid. Stokes' theorem gives $\oint_C\uu\cdot\dd\bm l=\int_S(\nabla\times\uu)\cdot\bm n\,\dd S=0$ since $\nabla\times\uu=\bm0$. In a simply connected region every loop can be shrunk to a point inside the region, so such a surface $S$ always exists; equivalently the potential $\phi(\xx)=\int^{\xx}\uu\cdot\dd\bm l$ is single valued.
+
+\textbf{Multiply connected region.} If the region has a hole (a solid body, or a vortex core where the model is not valid), a loop around the hole cannot be spanned by a surface within the fluid, so Stokes' theorem does not apply. Two loops $C_1,C_2$ around the same hole bound an annular surface inside the fluid, so their circulations are equal: $\Gamma$ is a property of the hole, not of the loop (a topological invariant), but it need not be zero.
+
+\textbf{Example: point vortex.} Take $u_\theta=\Gamma/(2\pi r)$, $u_r=0$. For $r\ne0$ the vorticity $\omega_z=r^{-1}\partial_r(ru_\theta)=0$, yet on a circle of radius $r$, $\oint\uu\cdot\dd\bm l=2\pi r\cdot\Gamma/(2\pi r)=\Gamma$ for every $r$. A numerical line integral with $\Gamma=2$ gives $2.000$ for a circle of radius $2$ centred on the vortex, $2.000$ for an off-centre circle (centre $(0.5,0.3)$, radius $1.5$, which still encloses the origin), and $0.000$ for a circle of radius $1$ centred at $(3,0)$, which does not enclose it.
+
+\textbf{What happens to the potential.} Here $\phi=\Gamma\theta/(2\pi)$, which increases by $\Gamma$ on every circuit: it is multi-valued, but $\uu=\nabla\phi$ is single valued. All circulation is concentrated in the singular core ($\int\omega\,\dd A=\Gamma$, a delta function of vorticity at $r=0$); outside it there is no local spin, only global topology.
+
+\textbf{Physical consequence.} By Kelvin's theorem $\Gamma$ around a body is conserved for a material loop. A wing starting from rest has $\Gamma=0$; the circulation acquired in steady flight (lift $L'=\rho U\Gamma$) is balanced by an opposite starting vortex left behind.
+
+\textbf{What to remember.} Zero curl everywhere in the fluid gives zero circulation only for loops that can be shrunk to a point within the fluid.
+\end{qa}
+
+\begin{qa}[notebook Q1459]{Which boundary conditions are imposed on the velocity potential $\phi$ (with $\nabla^2\phi=0$) in a potential-flow problem? Explain the Dirichlet condition, the Neumann condition (including the compatibility condition for a closed domain), and the far-field condition, and show the Neumann and far-field conditions on the flow of a uniform stream $U$ past a circular cylinder of radius $a$.}\label{ch25:cp-q1459}
+\textbf{Dirichlet} ($\phi=\phi_b$ on the boundary): the potential itself is prescribed. Because $\uu=\nabla\phi$, this fixes the tangential velocity on the boundary, but not the normal velocity. Physically it arises on a surface of known potential, for instance an equipotential, a free surface where $\phi$ is given in linear wave theory, or a boundary across which the flow is symmetric. The solution is unique.
+
+\textbf{Neumann} ($\partial\phi/\partial n=\uu\cdot\bm n=V_n$ on the boundary): the normal velocity is prescribed. At a fixed impermeable wall $V_n=0$ (no penetration); at a moving body $V_n$ is the body's normal velocity; at an inlet or outlet it is the imposed flux. This is the natural condition of potential flow, because the no-slip condition cannot be imposed (the order of the problem is too low). The solution is unique up to an additive constant, which does not affect $\uu$. For a bounded closed domain the divergence theorem gives
+\[ \oint_{\partial\Omega}\frac{\partial\phi}{\partial n}\,\dd S=\int_\Omega\nabla^2\phi\,\dd V=0, \]
+so the prescribed normal velocities must have zero net flux: what flows in must flow out (compatibility), otherwise no incompressible solution exists.
+
+\textbf{Far field.} In an unbounded domain, the flow must tend to the undisturbed stream, $\phi\sim\bm U_\infty\cdot\xx$ as $|\xx|\to\infty$, and the disturbance $\phi-\bm U_\infty\cdot\xx$ must decay (a source gives $1/r$ in 3D, a doublet $1/r^2$ in 3D and $1/r$ in 2D). Without this condition the solution is not unique (a uniform stream can always be added). In a multiply connected domain the circulation around each body must also be specified (or fixed by the Kutta condition), because $\phi$ is multi-valued there.
+
+\textbf{Example.} $\phi=U(r+a^2/r)\cos\theta$ for $r>a$. Neumann at the wall: $\partial_r\phi=U(1-a^2/r^2)\cos\theta$, which vanishes at $r=a$ (no penetration). Far field: for $r\to\infty$, $\phi\to Ur\cos\theta=Ux$ and the disturbance $Ua^2\cos\theta/r$ decays. The tangential slip $u_\theta=-2U\sin\theta\neq0$ at $r=a$ shows that no-slip is not enforced.
+
+\textbf{What to remember.} Specify $\phi$ (Dirichlet) or $\partial_n\phi$ (Neumann), never both on the same part; in closed domains the net flux must vanish; in open domains give the far field and the circulation.
+\end{qa}
+
+\begin{qa}[notebook Q1462]{Why can irrotational, inviscid potential-flow theory not predict boundary layers, separation, drag on bodies, turbulence, or the generation of vorticity at walls? State what the theory does correctly and how large the region of failure is at high Reynolds number.}\label{ch25:cp-q1462}
+\textbf{What is solved.} Potential flow takes $\nabla\times\uu=\bm0$ and drops the viscous term, giving $\nabla^2\phi=0$ with only the impermeability condition $\uu\cdot\bm n=0$ at a wall. The tangential velocity at the wall is free: it slips. A real fluid obeys $\uu=\bm0$ at a fixed wall, so the wall slip velocity (for example $2U\sin\theta$ around a cylinder) is the mismatch to be removed by a boundary layer, whose thickness scales as $\delta/L\sim\Re^{-1/2}$ (about $10^{-3}$ at $\Re=10^6$). The theory has no length scale $\nu$ and therefore no $\delta$.
+
+\textbf{Vorticity generation.} Kelvin's theorem forbids creating circulation in the interior of an inviscid fluid, so a flow without vorticity stays so. At a wall, vorticity is created by the viscous no-slip condition, and its flux into the fluid is set by the pressure gradient along the wall (of magnitude $\rho^{-1}\partial p/\partial s$): both ingredients are absent from potential flow.
+
+\textbf{Drag and separation.} For a steady, bounded potential flow the force on a body is zero (d'Alembert's paradox, treated in the chapter on potential flow): pressure on the rear exactly cancels that on the front, because the pressure is symmetric and there is no wall shear stress $\tau_w=\mu\,\partial u/\partial y|_w$. Real drag has two sources, wall shear and the pressure deficit behind a separated body. Around a cylinder the potential solution has $C_p=1-4\sin^2\theta$ with the minimum $-3$ at $\theta=90^\circ$ and recovery to $+1$ at the rear; the retarded flow in the boundary layer cannot climb this adverse gradient and separates, creating a wake and a pressure drag of order one in units of $\tfrac12\rho U^2D$. Potential flow has no mechanism to separate: the fluid follows the body to the rear stagnation point.
+
+\textbf{Turbulence.} The vortex-stretching term $(\bm\omega\cdot\nabla)\uu$ in the vorticity equation vanishes when $\bm\omega=\bm0$, so no vortex stretching, no cascade and no instabilities of shear layers can occur: turbulence consists of vorticity.
+
+\textbf{Where it works.} Outside boundary layers and wakes: pressure distribution, lift of attached flow (with a Kutta condition), added mass, wave propagation, flow induced far from a body. At large $\Re$ the failure region (boundary layers, wakes) is thin or confined, so the theory can be used as the outer solution that drives the inner viscous solution.
+
+\textbf{What to remember.} Potential flow is the outer inviscid limit: no walls' vorticity source, no separation, no drag, no turbulence.
+\end{qa}
+
+\begin{qa}[notebook Q1469]{In which situations does a stream function exist, in which does a velocity potential exist, and when can both exist together for a plane flow? Explain the role of the topology of the region, and give examples where only one of them exists.}\label{ch25:cp-q1469}
+\textbf{Stream function.} In plane flow $\uu=(u,v)$, the condition $\partial_xu+\partial_yv=0$ (incompressibility) is exactly the integrability condition for the one-form $u\,\dd y-v\,\dd x$ to be a perfect differential: with $\psi_y=u$, $\psi_x=-v$ it says $\partial_x\psi_y=\partial_y\psi_x$ (mixed derivatives agree). So locally $\psi$ with $u=\partial_y\psi$, $v=-\partial_x\psi$ exists; it measures the flux across any curve. In 3D there is no single scalar of this kind (only a vector potential, or a Stokes stream function in axisymmetric flow).
+
+\textbf{Velocity potential.} The condition $\partial_xv-\partial_yu=0$ (irrotationality) is the integrability condition for $u\,\dd x+v\,\dd y$ to be exact, so locally $\phi$ with $\uu=\nabla\phi$ exists. This works in any dimension; no incompressibility needed.
+
+\textbf{Global existence and topology.} On a simply connected region the local conditions suffice to build single-valued functions (Poincar\'e lemma). With holes they may fail: a point source $m$ (net flux $m$ through every loop around it) has the multi-valued $\psi=m\theta/2\pi$, and a point vortex (circulation $\Gamma$) has the multi-valued $\phi=\Gamma\theta/2\pi$. The functions are single valued only if the flux (for $\psi$) or the circulation (for $\phi$) around each hole is zero.
+
+\textbf{Both together.} Both exist when $\nabla\cdot\uu=0$ and $\nabla\times\uu=0$. Then $\phi_x=\psi_y$, $\phi_y=-\psi_x$ (Cauchy--Riemann), $\nabla^2\phi=\nabla^2\psi=0$, $\phi+\ii\psi$ is analytic in $z=x+\ii y$, and the contours $\phi=$ const and $\psi=$ const are orthogonal because $\nabla\phi\cdot\nabla\psi=\phi_x\psi_x+\phi_y\psi_y=\psi_y\psi_x-\psi_x\psi_y=0$.
+
+\textbf{Only one exists.} Couette flow $u=\dot\gamma y$, $v=0$ is incompressible with $\psi=\dot\gamma y^2/2$, but $\omega_z=-\dot\gamma\ne0$ so there is no $\phi$. The field $u=x$, $v=0$ has $\nabla\times\uu=0$ so $\phi=x^2/2$ exists, but $\nabla\cdot\uu=1\ne0$ so there is no $\psi$ (the flux across a loop is not zero). A compressible irrotational flow is an example in real life.
+
+\textbf{What to remember.} $\psi$ needs zero divergence, $\phi$ needs zero curl; both together give analytic functions, and holes allow multi-valued functions.
+\end{qa}
+
+\begin{qa}[notebook Q1473]{A two-dimensional incompressible irrotational flow has complex potential $F(z)=\phi+\ii\psi$ with $z=x+\ii y$ and $\uu=\nabla\phi$, $u=\psi_y$, $v=-\psi_x$. Derive the formula $w=\dd F/\dd z=u-\ii v$ for the complex velocity and show how the velocity components, the speed and the direction are recovered from it, using examples.}\label{ch25:cp-q1473}
+\textbf{Derivation.} $F$ is analytic (Cauchy--Riemann equations hold for $\phi,\psi$), so the complex derivative $\dd F/\dd z$ is independent of the direction in which $\delta z$ tends to zero. Choose $\delta z=\delta x$ (real):
+\[ \frac{\dd F}{\dd z}=\frac{\partial F}{\partial x}=\frac{\partial\phi}{\partial x}+\ii\frac{\partial\psi}{\partial x}=u-\ii v, \]
+since $\phi_x=u$ and $\psi_x=-v$. Check with $\delta z=\ii\,\delta y$: $\dd F/\dd z=-\ii\partial_yF=-\ii(\phi_y+\ii\psi_y)=\psi_y-\ii\phi_y=u-\ii v$, the same result, as it must be.
+
+\textbf{Recovering the velocity.} With $w=\dd F/\dd z$,
+\[ u=\mathrm{Re}\,w,\qquad v=-\mathrm{Im}\,w,\qquad |\uu|=|w|,\qquad \text{direction angle }\arg(\uu)=-\arg w . \]
+In polar form, $u_r-\ii u_\theta=w\,\ee^{\ii\theta}$, equivalently $w=(u_r-\ii u_\theta)\ee^{-\ii\theta}$. Stagnation points are the zeros of $w$.
+
+\textbf{Examples.} Uniform stream $F=Uz$: $w=U$, $u=U$, $v=0$. Point vortex $F=-\ii\Gamma\ln z/(2\pi)$: $w=-\ii\Gamma/(2\pi z)=-\ii\Gamma\ee^{-\ii\theta}/(2\pi r)$, hence $u_r=0$, $u_\theta=\Gamma/(2\pi r)$. Cylinder of radius $a$, $F=U(z+a^2/z)$: $w=U(1-a^2/z^2)$. At $z=2a$ (on the $x$-axis) $w=0.75U$, so $u=0.75U$, $v=0$; at $z=2\ii a$ (above the cylinder) $w=1.25U$, so $u=1.25U$, $v=0$. The zeros $z=\pm a$ are the two stagnation points.
+
+\textbf{Why it is convenient.} One analytic function carries both fields; the derivative gives the velocity directly, and line integrals give circulation and flux together: $\oint w\,\dd z=\Gamma+\ii Q$ ($Q$ the net flux out of the contour). This is also the basis of Blasius's force formula.
+
+\textbf{What to remember.} The complex velocity is $u-\ii v$ (conjugate of the velocity vector), so a minus sign is needed to recover $v$.
+\end{qa}
+
+\begin{qa}[notebook Q1475]{What is a conformal map $\zeta=f(z)$, and why does it preserve Laplace's equation? Show explicitly that if $z=g(\zeta)$ is analytic with $g'\ne0$ and $\phi(x,y)$ is harmonic, then $\Phi(\xi,\eta)=\phi(x(\xi,\eta),y(\xi,\eta))$ satisfies $\nabla^2_\zeta\Phi=|g'(\zeta)|^2\nabla^2_z\phi=0$, and say what happens to the boundary conditions of a potential-flow problem.}\label{ch25:cp-q1475}
+\textbf{Conformal map.} An analytic function $\zeta=f(z)=\xi+\ii\eta$ with $f'(z)\neq0$. Near a point, $\delta\zeta=f'(z)\delta z$ is a rotation by $\arg f'$ and a stretching by $|f'|$ of all small vectors alike, so angles between curves (and their orientation) are preserved while lengths are scaled locally by $|f'|$. A grid of orthogonal curves stays orthogonal.
+
+\textbf{Proof of invariance.} Write the Laplacian with complex derivatives, $\nabla^2=4\,\partial_z\partial_{\bar z}$, where $\partial_z=\tfrac12(\partial_x-\ii\partial_y)$. For an analytic map $z=g(\zeta)$ the chain rule gives $\partial_\zeta=g'(\zeta)\partial_z$ and $\partial_{\bar\zeta}=\overline{g'(\zeta)}\,\partial_{\bar z}$ (because $z$ depends on $\zeta$ only and $\bar z$ on $\bar\zeta$ only). Hence
+\[ \nabla^2_\zeta\Phi=4\,\partial_\zeta\partial_{\bar\zeta}\Phi=4\,|g'|^2\,\partial_z\partial_{\bar z}\phi=|g'(\zeta)|^2\,\nabla^2_z\phi. \]
+Since $|g'|^2\ne0$, harmonic functions remain harmonic. A second argument: locally $\phi=\mathrm{Re}\,G(z)$ with $G$ analytic, and $G(g(\zeta))$ is analytic, so its real part is harmonic. (Symbolic check with $g=\zeta^2+1/\zeta$ and $\phi=x^2$: $\nabla^2_\zeta\Phi/(2|g'|^2)=1$.)
+
+\textbf{Boundary conditions.} A streamline $\psi=$ const maps to a streamline (the value of $\psi$ is carried along), so an impermeable body surface maps to an impermeable surface. Both Dirichlet and Neumann conditions are preserved ($\partial_n$ is rescaled by the same factor $|g'|$ on the two sides). A uniform stream maps to a uniform stream at infinity if $f(z)\sim z$; circulation and source strength are preserved, because $\oint\dd F$ is unchanged, but the velocity transforms as $\dd F/\dd\zeta=(\dd F/\dd z)\,g'(\zeta)$. The Poisson equation is not invariant: the source term is multiplied by $|g'|^2$.
+
+\textbf{Use.} A flow past a complicated body in the $z$-plane is obtained from a known flow past a circle in the $\zeta$-plane, as in the Joukowski airfoil.
+
+\textbf{What to remember.} Analytic with nonzero derivative preserves harmonicity because the Laplacian only gets multiplied by the positive factor $|g'|^2$.
+\end{qa}
+
+\begin{qa}[notebook Q1476]{Derive how the Joukowski transformation $\zeta=z+a^2/z$ (with $z=x+\ii y$ the complex coordinate of the cylinder plane and $\zeta=\xi+\ii\eta$ the airfoil plane, $a>0$ real) maps circles of the $z$-plane, first for the circle $|z|=a$, then for concentric circles $|z|=R>a$, and finally for a circle that is displaced and passes through the point $z=a$. Why does the last case give an airfoil with a sharp trailing edge?}\label{ch25:cp-q1476}
+\textbf{Components.} With $z=r\ee^{\ii\theta}$, $\zeta=r\ee^{\ii\theta}+(a^2/r)\ee^{-\ii\theta}$, so
+\[ \xi=\Big(r+\frac{a^2}r\Big)\cos\theta,\qquad \eta=\Big(r-\frac{a^2}r\Big)\sin\theta . \]
+\textbf{Circle $r=a$.} Then $\eta=0$ and $\xi=2a\cos\theta$: the circle collapses on the flat plate $-2a\le\xi\le2a$ (length $4a$), traversed twice (upper and lower surface).
+
+\textbf{Circle $r=R>a$.} The relations show $(\xi/A)^2+(\eta/B)^2=1$ with $A=R+a^2/R$, $B=R-a^2/R$: an ellipse with foci at $\zeta=\pm2a$ (since $A^2-B^2=4a^2$). For $a=1$, $R=1.5$: semi-axes $A=2.167$, $B=0.833$ (confirmed numerically); the flow past this circle becomes flow past an elliptical cylinder.
+
+\textbf{Displaced circle.} The map is not conformal where $\dd\zeta/\dd z=1-a^2/z^2=0$, i.e.\ at $z=\pm a$. Take a circle with centre $z_0$ slightly to the left of (and above) the origin and radius $R=|a-z_0|$, so that it passes through $z=a$ and encloses $z=-a$. Away from $z=a$ the map is conformal and the image is smooth. At $z=a$ the local map is $\delta\zeta\approx\tfrac12\zeta''(a)\,\delta z^2$ (here $\zeta''=2a^2/z^3=2/a$), which doubles angles: the smooth tangent (a straight angle $\pi$ outside the circle) becomes an angle $2\pi$ in the exterior, that is, the two surfaces meet at a cusp with zero included angle, the sharp trailing edge at $\zeta=2a$. For $a=1$, $z_0=-0.1+0.1\ii$, $R=1.1045$ the image is an airfoil section with trailing edge at $\xi=2$, leading edge at $\xi=-2.034$, chord $4.03a$: the displacement along $x$ gives thickness, along $y$ camber.
+
+\textbf{Why it is useful.} Potential flow past a circle is known exactly (uniform stream plus doublet plus circulation), and the map transfers it to the airfoil; the velocity transforms with the factor $\dd z/\dd\zeta$, which makes the trailing-edge velocity infinite unless the circulation is chosen so that the circle-plane velocity vanishes at $z=a$ (Kutta condition).
+
+\textbf{What to remember.} $r=a$ gives a plate, concentric circles give ellipses, a displaced circle through the critical point $z=a$ gives a cambered, thick profile with a cusped trailing edge.
+\end{qa}

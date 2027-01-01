@@ -1,0 +1,246 @@
+%%CH 34
+\begin{qa}[interview; AIQF\#48]{Interview question (vision-only driving). How would you design multi-camera 3D object detection without lidar, and how does depth uncertainty grow with distance for stereo and for monocular ground-plane geometry? Compute it for a typical camera.}\label{ch34:ai-39}
+\textbf{Idea.} A camera gives a ray, not a range. Depth must be inferred from stereo disparity, motion parallax, learned monocular cues, or the ground-plane constraint. Errors grow with distance because the same pixel error corresponds to a larger depth interval, like a manometer reading becoming less precise far from the source.
+
+\textbf{Stereo.} For focal length $f$ (pixels), baseline $B$ and disparity $d=fB/Z$, error propagation gives $\sigma_Z=Z^2\sigma_d/(fB)$: quadratic in range. With $f=1000$ px, $B=0.3$ m, $\sigma_d=0.25$ px (computed): $\sigma_Z=0.083$ m at $10$ m, $0.75$ m at $30$ m, $3.0$ m at $60$ m, $8.3$ m at $100$ m.
+
+\textbf{Monocular ground plane.} An object touching a flat road at image row $v$ below the horizon row is at $Z=fh/(v-v_0)$ for camera height $h$. With $h=1.4$ m, $f=1000$ px and a $1$ px row error: $\sigma_Z=Z^2\sigma_v/(fh)=0.071,\,0.64,\,2.6,\,7.1$ m at $10,30,60,100$ m (computed). The bottom of the object appears only $14$ px below the horizon at $100$ m, and slopes or pitch change $v_0$, causing systematic errors.
+
+\textbf{Architecture.} Shared image backbone per camera, lift features to a common bird's-eye-view (BEV) grid by learned depth distributions per pixel (project along the ray with predicted depth probabilities) or by transformer queries that attend to camera features through camera geometry, temporal fusion of past BEV features (motion parallax over the vehicle's motion gives depth), and heads for boxes, velocity, lanes, occupancy. Training with lidar-derived labels or auto-labelled multi-view reconstruction. Output a depth \emph{distribution}, not a point, so the planner can use the uncertainty.
+
+\textbf{What to remember.} Depth error $\propto Z^2$; temporal fusion and priors reduce it; report uncertainty. Common mistake: evaluating accuracy by average error over all ranges and hiding the far-range failures. Not a description of any particular company's system.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#49]{Interview question (rare events). How do you train and evaluate a detector for a rare, safety-critical event such as a child running into the road, when it occurs once in a million frames? Consider the loss, the data, and the evaluation.}\label{ch34:ai-40}
+\textbf{Idea.} With extreme imbalance a model can reach $99.9999\%$ accuracy by never predicting the event. The questions are how to get enough positive examples, how to prevent the many easy negatives from dominating the loss, and how to measure performance honestly.
+
+\textbf{Data volume.} At a rate of $10^{-6}$ per frame, collecting $100$ positives needs $10^{8}$ frames: $926$ camera-hours at $30$ frames/s, or about $116$ vehicle-hours with $8$ cameras (computed). Hence active mining of the fleet and synthetic augmentation (simulation, pasting pedestrians into scenes) are needed.
+
+\textbf{Loss.} The focal loss multiplies the cross-entropy by $(1-p_t)^{\gamma}$ where $p_t$ is the probability assigned to the true class. For $\gamma=2$ an easy negative at $p_t=0.9$ is down-weighted by $0.01$, at $0.99$ by $10^{-4}$, at $0.999$ by $10^{-6}$ (computed), so the gradient is dominated by hard examples. Alternatives: class-balanced re-weighting by inverse frequency (noisy for few positives), hard-negative mining, oversampling positives with augmentation (taking care that duplicates do not leak across train and test).
+
+\textbf{Evaluation.} Accuracy is useless. Use recall at a fixed false-alarm rate per hour of driving, precision--recall curves, and slice by distance, occlusion, lighting. Because positives are few, report confidence intervals (a $0$-in-$30$ result has a $95\%$ upper bound of $11.6\%$ failure, from the exact binomial interval, computed). Test on an independent scenario set built by simulation and track recorded near-misses.
+
+\textbf{System view.} A detector alone is not the safety case: redundancy from other sensors, a conservative planner reacting to uncertain objects, and a fallback when confidence is low.
+
+\textbf{What to remember.} Mine positives, down-weight easy negatives, evaluate at a fixed false-alarm rate with intervals. Common mistake: balancing the test set, which hides the real false-alarm burden.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#50]{Interview question (auto-labelling). How would you auto-label a large fleet data set with a big offline model, what quality controls would you put on the labels, and how many human-checked samples are needed to estimate the label error rate?}\label{ch34:ai-41}
+\textbf{Idea.} An offline teacher can use what the onboard model cannot: future frames, multiple cameras and a larger network, so its labels (tracks, 3D boxes, lanes) can be better than the student's. Quality control then becomes statistics on a sample.
+
+\textbf{Pipeline.} Offline model proposes labels over the whole clip with temporal smoothing and track consistency; heuristics and cross-sensor checks flag inconsistencies (an object that teleports, boxes with impossible size, disagreement between camera and radar); humans correct the flagged items and an audited random sample; the corrected labels retrain the teacher; the student is trained on teacher labels.
+
+\textbf{Audit size.} To estimate an error rate $\hat p\approx2\%$ with a margin of $\pm0.5$ points at $95\%$ confidence needs $n\approx1.96^2\,p(1-p)/0.005^2\approx3\,000$ labels (computed). Stratify by class and condition (night, rain, rare classes), because the overall rate hides large errors in small strata; for a rare class, estimate its error from a separate sample.
+
+\textbf{Controls.} (i) Agreement between independent labelling methods; (ii) confident-learning checks that find examples where the model disagrees confidently with the label; (iii) drift monitors: label statistics (box size by distance, class frequency) per release; (iv) a held-out set labelled by humans only, never touched by auto-labels, for evaluating the final model; (v) feedback: errors found in production are added to the audit set. Beware of confirmation bias: a student trained on teacher labels inherits the teacher's systematic errors, and its evaluation on teacher labels will look better than reality.
+
+\textbf{What to remember.} Statistical audit of strata, a human-only gold set, and monitoring for drift. Common mistake: evaluating on auto-labels.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#51]{How do you detect that the data seen by a deployed perception model have shifted away from the training data? Compare feature-wise tests and a domain classifier, and compute how a small shift in one feature shows up in each.}\label{ch34:ai-42}
+\textbf{Idea.} Distribution shift is a difference between two samples. Feature-wise two-sample tests (Kolmogorov--Smirnov) are sensitive to changes of single features; a classifier trained to tell training data from deployment data detects any multivariate difference, and its accuracy measures its size.
+
+\textbf{Demonstration (computed).} Two samples of $5000$ points in $20$ dimensions; the deployment sample has one feature shifted by $0.3$ standard deviations. A logistic-regression domain classifier on held-out data reaches an area under the ROC curve (AUC) of $0.572$; with no shift, $0.5005$. The Kolmogorov--Smirnov test on the shifted feature gives a distance $0.124$ and $p=10^{-33}$. With $5000$ samples even this small shift is highly significant; whether it \emph{matters} is another question.
+
+\textbf{Use of each.} KS and population-stability tests per feature or per embedding dimension explain \emph{which} feature moved; the domain classifier AUC gives a single, interpretable size of overall shift (AUC $=0.5$: none; near $1$: totally separable) and its important features explain the cause. For images, apply the tests to the embedding of a foundation model or to the model's own penultimate features plus summary statistics (brightness, weather labels, location).
+
+\textbf{From detection to action.} Significance is not impact; estimate the effect on performance by evaluating on labelled samples from the new domain, or by monitoring the model's confidence and disagreement between ensemble members; use importance weights $w(x)=p_{\text{new}}(x)/p_{\text{old}}(x)$ (estimated from the domain classifier as $\frac{P(\text{new}\mid x)}{P(\text{old}\mid x)}$) for covariate shift; route the shifted clusters to labelling and retraining. Watch for label shift and for concept shift (the same input requires a different output), which feature-based tests cannot see.
+
+\textbf{What to remember.} Domain classifier for size, per-feature tests for cause, labelled samples for impact. Common mistake: acting on every significant $p$-value at huge sample sizes.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#52]{Interview question (compression for a fixed compute budget). How do you quantise and prune a vision network without losing recall on small objects? Demonstrate why per-tensor int8 quantisation can fail when one output channel has a large range.}\label{ch34:ai-43}
+\textbf{Idea.} Quantisation maps real weights to $255$ levels spaced $\Delta=\max|w|/127$ apart; the rounding error is about $\Delta/\sqrt{12}$ per weight. If one channel has a much larger range than the rest, a single scale for the whole tensor makes $\Delta$ large and the small-range channels are represented by very few levels, like measuring a small flow with a gauge scaled for a large one.
+
+\textbf{Demonstration (computed).} A weight matrix $256\times512$ with entries of standard deviation $0.05$, in which one output channel is $40$ times larger. Relative output error: per-tensor int8, $10.2\%$ overall but $26\%$ on the ordinary channels; per-channel int8 (a scale per output channel), $0.73\%$ overall and $0.75\%$ on ordinary channels. So the per-tensor scale destroyed the normal channels.
+
+\textbf{Why small objects suffer.} Features of small objects are low-amplitude, high-frequency activations in early high-resolution layers, which are exactly the ones damaged by coarse activation ranges; their loss shows up as lower recall at small sizes while overall mAP barely moves.
+
+\textbf{Practice.} (i) Per-channel weight scales; activation calibration on representative data including rare small-object scenes (percentile clipping rather than the max); (ii) leave sensitive layers (first layer, detection heads) at higher precision, found by layer-wise sensitivity analysis; (iii) quantisation-aware training if post-training quantisation is not enough; (iv) pruning: structured (channels) so that hardware benefits, gradual with fine-tuning, with a per-layer budget; avoid pruning high-resolution branches that serve small objects; (v) evaluate recall \emph{per object-size bin} and per class, plus latency on the target hardware, not FLOPs.
+
+\textbf{What to remember.} Per-channel scales, calibrate on the hard cases, evaluate on slices. Common mistake: reporting the average accuracy drop while the small-object recall halves.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#53]{Design the data engine of a fleet-learning system: triggers on the vehicles, upload, labelling, retraining, shadow-mode validation, release. Why does the precision of a trigger decide the economics?}\label{ch34:ai-44}
+\textbf{Idea.} The fleet generates far more data than can be uploaded or labelled. Triggers select the informative fraction; the loop closes when a new model is validated against real traffic without controlling the vehicle (shadow mode).
+
+\textbf{Loop.} (1) Define a failure or gap (for example, missed detections of partially hidden cyclists). (2) Write triggers: rules (hard braking, disagreement between the onboard model and a driver action), model-based (uncertainty, disagreement between two models, a classifier for the target scenario). (3) Upload only triggered clips, within a bandwidth budget. (4) Label (automatic plus human audit). (5) Retrain with the new clips mixed with old data. (6) Validate offline on a fixed regression set and in shadow mode on fleet vehicles (the new model runs without acting and its output is compared with the production model and with outcomes). (7) Staged release with monitors and rollback.
+
+\textbf{Economics of precision (computed).} Suppose the target event has frequency $10^{-5}$ per frame, the trigger has a true-positive rate $0.9$ and false-positive rate $f$. Precision is $0.9\cdot10^{-5}/(0.9\cdot10^{-5}+f)$: for $f=10^{-3}$ it is $0.9\%$ (about $1\,009\,000$ uploaded frames per $10^9$ frames of which $9\,000$ are true); for $f=10^{-4}$ it is $8.3\%$ ($109\,000$ uploads); for $f=10^{-5}$ it is $47\%$ ($19\,000$ uploads). A ten-fold better false-positive rate reduces upload and labelling cost about ten-fold, and every rejected false trigger costs a human look.
+
+\textbf{Pitfalls.} Triggers bias the data (the model learns only from what triggers fired on), so keep a random sample for unbiased evaluation; feedback loops reinforce current blind spots; privacy and data retention; versioning of data, labels and models for reproducibility.
+
+\textbf{What to remember.} Trigger precision sets the cost; keep an unbiased random stream for evaluation. Common mistake: validating only on triggered data.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#54]{Coding question (trajectory prediction metrics). In NumPy, with no Python loops over examples, compute minADE and minFDE for $K$ predicted trajectories per agent when ground-truth trajectories have different valid lengths. Then explain what output representation and which metrics a behaviour-prediction model should be gated on.}\label{ch34:ai-45}
+\textbf{Definitions.} For ground truth $y_{t}$ and $K$ predicted trajectories $\hat y^{(k)}_t$ over valid steps $t\in\mathcal T$: $\mathrm{ADE}_k=\frac1{|\mathcal T|}\sum_{t\in\mathcal T}\lVert\hat y^{(k)}_t-y_t\rVert$, $\mathrm{FDE}_k=\lVert\hat y^{(k)}_{t_{\text{last}}}-y_{t_{\text{last}}}\rVert$; minADE and minFDE take the minimum over $k$ (the best of $K$ guesses).
+
+\textbf{Vectorised code (tested).}
+\begin{flushleft}\small\ttfamily\raggedright
+\hspace*{0.0em}d = np.linalg.norm(pred - gt[:,None], axis=-1)      \# N,K,T \\
+\hspace*{0.0em}m = mask[:,None,:]                                  \# N,1,T bool \\
+\hspace*{0.0em}ade = (d*m).sum(-1) / m.sum(-1)                     \# N,K \\
+\hspace*{0.0em}last = mask.shape[1]-1 - np.argmax(mask[:,::-1], 1) \# last valid index \\
+\hspace*{0.0em}fde = np.take\_along\_axis(d, last[:,None,None] \\
+\hspace*{4.8em}.repeat(pred.shape[1],1), 2)[...,0]         \# N,K \\
+\hspace*{0.0em}minADE, minFDE = ade.min(1), fde.min(1)
+\end{flushleft}
+Test (run): $1000$ agents, $T=80$ steps, valid lengths uniform in $[20,80]$, a random common offset (standard deviation $0.8$ in each coordinate) per predicted mode: mean minFDE was $0.99$ for $K=1$, $0.58$ for $K=3$, $0.41$ for $K=6$, $0.29$ for $K=12$. Best-of-$K$ rewards covering the possible futures but also rewards spreading guesses randomly, so minADE alone can hide poorly weighted modes.
+
+\textbf{Output representation.} A mixture: $K$ trajectories with probabilities (and perhaps Gaussian uncertainty per mode), or occupancy grids, or sampled futures, plus joint predictions for several agents (interactions) because marginal predictions can be mutually inconsistent (two cars each predicted to take the same gap). Gate on: minADE/minFDE and miss rate (fraction of agents whose best final error exceeds a threshold such as $2$ m), calibration of the mode probabilities (negative log-likelihood, Brier-type scores), joint consistency (overlap rate between predicted agents), slices (rare manoeuvres, vulnerable road users), and impact on the planner (does the downstream plan get safer).
+
+\textbf{What to remember.} Use masks, take the min over modes after averaging over time, and add probability and interaction metrics. Common mistake: averaging over padded steps.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#55]{Modular perception--prediction--planning versus an end-to-end learned driving policy: make the case for each, say where vision-language or foundation models help and where they are a liability, and budget the onboard latency.}\label{ch34:ai-46}
+\textbf{Modular case.} Interfaces (objects, tracks, predicted paths) can be tested separately, specified by requirements, and verified; failures can be localised, and rules (traffic law, safety envelopes) are explicit. \textbf{Costs.} Information is lost at each interface (uncertainty collapsed into a box), errors compound (if perception, prediction and planning are acceptable with probabilities $0.99,0.98,0.99$, the chain gives $0.96$ under independence, computed), and hand-tuned components scale poorly with long-tail cases.
+
+\textbf{End-to-end case.} Trained jointly from sensors to trajectory, it uses all information and optimises the final objective; scales with data. \textbf{Costs.} Hard to verify, to attribute failures, to impose hard constraints, and it can fail unpredictably out of distribution; regulatory evidence is harder. Hybrids are common: learned components with structured intermediate outputs (occupancy, objects) as auxiliary supervision and a rule-based safety layer around the learned planner.
+
+\textbf{Foundation and vision-language models.} Helpful for: labelling and scene retrieval (``find tunnels with flashing lights''), auto-labelling long-tail classes, generating and checking scenarios, reasoning about unusual signs or instructions offline, and as a teacher. A liability onboard when they are too slow (an LLM answering in seconds does not fit a $10$ Hz loop), hallucinate, or cannot give calibrated uncertainty; so use them off the critical path or with a guard.
+
+\textbf{Latency.} A $10$ Hz loop has $100$ ms per cycle from sensor capture to command: camera readout and transfer $\sim$tens of ms, perception, prediction, planning and control share the rest. When a model grows, the budget forces trade-offs: fewer cameras at full rate, smaller resolution, quantisation, or asynchronous slow modules (a slow semantic reasoner at $1$ Hz informing a fast planner). Not run; described from general knowledge.
+
+\textbf{What to remember.} Choose the interface that you can verify; keep slow, large models off the real-time path. Common mistake: choosing by accuracy on average cases rather than failure analysis.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#56]{Design a system to find driving segments across a fleet archive that are similar to a given scenario (for example an unprotected left turn with an occluded cyclist), and to mine rare scenarios from hundreds of millions of miles. Estimate the index size.}\label{ch34:ai-47}
+\textbf{Idea.} Convert each short segment into a vector so that similar scenes are close (embedding retrieval), combine with structured filters (map location, speed, object types), and refine with a precise scenario matcher.
+
+\textbf{Scale (computed).} $10^8$ miles at $30$ mph is $3.3\times10^6$ hours, or $1.2\times10^{9}$ ten-second segments. One $64$-byte product-quantised code per segment is $77$ GB, which fits in memory of a small cluster; full $768$-dimensional half-precision vectors would be $1.8$ TB. Raw sensor data at $0.5$ GB/s per vehicle (8 cameras $\times$ $36$ frames/s $\times$ $1.2$ MP $\times$ $1.5$ bytes, computed) is $1.9$ TB per vehicle-hour, so only compact descriptors and selected clips are kept hot.
+
+\textbf{Embeddings.} (i) Learned from the perception output: the set of objects, their tracks and the map topology encoded by a transformer (scene-level, invariant to appearance); (ii) from sensor images via a contrastive vision-language model, so text queries work; (iii) hand-designed features (relative speeds, time to collision, lane relations). Train with contrastive objectives so that augmentations of one scene are close.
+
+\textbf{Retrieval.} Approximate nearest neighbours (graph or inverted-file plus product quantisation) with metadata filters (using filtered search; see the permission-filter question), re-ranking by a precise geometric matcher (dynamic time warping of tracks, or a scenario-description language), human review of top hits. For rare events use also anomaly scores (model disagreement, high planner cost, driver takeover) and cluster the hits to find the \emph{types} of rare scenario rather than individual clips.
+
+\textbf{Use.} Build regression suites, targeted training sets, and simulation scenarios from the retrieved segments; measure coverage (how many scenario clusters are represented in the evaluation set).
+
+\textbf{What to remember.} Index compact scene descriptors, filter structurally, re-rank precisely. Common mistake: relying on appearance embeddings for a question about interaction geometry.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#57]{Disengagement rate is a weak safety proxy. How would you actually estimate whether an automated driver is safe enough to release? Compute how many failure-free miles are needed to bound a rare failure rate, and why this cannot be the whole safety case.}\label{ch34:ai-48}
+\textbf{Idea.} Safety claims about rare events need statistics, and the statistics demand enormous exposure. The disengagement rate depends on operator policy and route, not only on the system.
+
+\textbf{Rule of three.} If no failure is seen in $M$ miles, the exact $95\%$ upper confidence bound on the failure rate per mile is $-\ln(0.05)/M\approx3/M$. After $10^{6}$ failure-free miles the bound is $3\times10^{-6}$ per mile; after $10^{8}$ miles, $3\times10^{-8}$ (computed). To demonstrate a fatality rate below roughly $1.1\times10^{-8}$ per mile (about $1.1$ per $10^{8}$ miles, quoted from memory for human driving in the United States) with zero events needs $3/1.1\times10^{-8}\approx2.7\times10^{8}$ miles, which is $27$ years for a fleet driving $10^{7}$ miles a year. Showing improvement over the human rate by direct observation is therefore impractical.
+
+\textbf{A practical safety case combines:} (i) leading indicators measured at much higher frequency: hard-braking, near-misses with time-to-collision, rule violations, comfort, with comparisons to human baselines on the same routes; (ii) scenario-based testing: a catalogue of hazardous scenarios (from regulations, crash databases, fleet logs) swept in simulation with parameter variation, requiring a pass rate with confidence bounds; (iii) component-level evidence (perception recall at ranges, redundancy of compute and sensors, fault injection); (iv) staged exposure: closed course, safety drivers, limited area, driverless in a small geofence with monitoring, expansion on evidence; (v) a documented argument with a hazard analysis (what could go wrong, how it is mitigated) and independent review; (vi) post-release monitoring with pre-agreed stop criteria.
+
+\textbf{What to remember.} Direct miles bound a rate as $3/M$; combine scenarios, indicators and staged exposure. Common mistake: presenting disengagements per mile as safety.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#58]{How would you build a simulator you trust to gate a release, and what do you do when, two days before the decision, simulation shows a $15\%$ increase in hard-braking events in one scenario cluster? Include the statistics of whether the increase is real.}\label{ch34:ai-49}
+\textbf{Trusting a simulator.} A simulator is a model; trust is earned by validating it against reality. (i) Sensor realism for the quantities the models use: compare distributions of perception outputs in simulated and real replays of the same scenes (log-replay). (ii) Behaviour realism: other agents must react plausibly, so train reactive agents from logs and test that aggregate statistics (time headways, accelerations) match fleet data. (iii) Predictive validity: when the same software change is tested in simulation and on road, do they agree in direction and size? Maintain a record of such pairs. (iv) Coverage: a scenario library with known gaps. Known gaps are written into the claim, ``simulation gates X but not Y''.
+
+\textbf{The $+15\%$ finding: is it real?} Treat counts as Poisson with equal exposure under the null of no change; the number of new-model events among all events is then binomial with $p=0.5$. Computed (exact binomial test): baseline $200$ events versus $229$ gives $p=0.19$, not significant; $1000$ versus $1150$ gives $p=0.0013$; $5000$ versus $5750$ gives $p=5\times10^{-13}$. The same relative increase is noise at small counts and certain at large counts, so first look at the counts, the scenario parameter range, and repeated runs with different seeds.
+
+\textbf{Investigation.} Check that the increase is not a simulator artefact (a change in an agent model), localise it to parameter ranges (speed, gap, geometry), replay individual cases, and decide whether the extra braking is conservative behaviour (safe but uncomfortable), a perception regression (phantom braking) or a planner bug. Quantify consequences: risk of rear-end collisions with following traffic versus avoided collisions. The decision options are fix, restrict the operating domain, release with monitoring, or hold, and the release criteria written in advance should decide, not the deadline.
+
+\textbf{What to remember.} Validate the simulator by prediction, test differences with counts, and decide by pre-agreed criteria. Common mistake: reading percentage changes without the event counts.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#59]{Why carry lidar, radar and cameras rather than cameras alone, and where should their measurements be fused? Show how inverse-variance fusion improves a range estimate and what radar measures directly.}\label{ch34:ai-50}
+\textbf{Idea.} Sensors fail differently: cameras give rich semantics but depth with errors growing as $Z^2$, degrade in glare and darkness; lidar gives direct range with centimetre accuracy but is affected by rain, fog and low-reflectivity surfaces and is costly; radar gives range and velocity directly in rain and fog but with poor angular resolution. Independent failure modes make fusion a redundancy.
+
+\textbf{Fusion of two range estimates.} For independent unbiased Gaussian estimates $z_1,z_2$ with standard deviations $\sigma_1,\sigma_2$, the minimum-variance estimate weights by inverse variance, $\hat z=(z_1/\sigma_1^2+z_2/\sigma_2^2)/(1/\sigma_1^2+1/\sigma_2^2)$ with $\sigma^{-2}=\sigma_1^{-2}+\sigma_2^{-2}$. For a camera with $\sigma_1=1$ m (at about $30$ m from the earlier depth-error formula the camera gives $0.64$ m, at $100$ m $7.1$ m) and a radar with $\sigma_2=0.3$ m the fused $\sigma=0.29$ m and the camera weight is $8\%$ (computed). At $100$ m the camera is nearly worthless for range, so radar or lidar dominates.
+
+\textbf{Radar velocity.} A target with radial speed $v$ shifts the frequency by $f_D=2vf_c/c$. At $77$ GHz (wavelength $3.9$ mm) and $v=10$ m/s: $5.13$ kHz (computed), measured directly from one frame, whereas a camera must differentiate noisy positions.
+
+\textbf{Where to fuse.} Early (raw data in a common frame): most information, hardest calibration and bandwidth. Mid-level (features in bird's-eye view): common compromise, learned. Late (object lists, tracks fused with a Kalman filter and data association): modular, robust to a failed sensor, but loses cues. Vision-only designs argue that learned depth with enough data and cheap hardware suffices; the counter-argument is independent redundancy and direct measurement for the safety case. Either way one needs calibration monitoring and sensor-health detection.
+
+\textbf{What to remember.} Weight by inverse variance; choose the fusion level by your verification needs. Common mistake: fusing correlated errors as if they were independent.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#60]{Behaviour cloning on teleoperation demonstrations has a well-known failure mode. Explain compounding errors, derive the $T^2\epsilon$ bound, check it by simulation, and say what you do on a real robot (DAgger, noise injection, closed-loop correction data).}\label{ch34:ai-51}
+\textbf{Idea.} Supervised learning assumes test inputs look like training inputs. A cloned policy makes small errors, which move the robot to states the expert never visited; there it errs more, and errors feed on themselves, like an unstable flow that amplifies a perturbation not seen in the training runs.
+
+\textbf{Bound.} Let the policy disagree with the expert with probability at most $\epsilon$ on states drawn from the \emph{expert's} distribution, over a horizon of $T$ steps. In the worst case one mistake can lead to unrecoverable states and the cost of $1$ per step thereafter. The expected cost is at most $\epsilon\sum_{t=1}^{T}(T-t+1)\approx\epsilon T^2/2$: the chance of the first mistake at step $t$ is about $\epsilon$, after which $T-t+1$ steps of cost follow. Training on its own state distribution (DAgger) gives a cost of the order $T\epsilon$.
+
+\textbf{Simulation (computed).} Per-step slip probability $\epsilon=0.01$, cost $1$ per step after the first slip. Mean cost: $T=10$: $0.55$ (bound $T^2\epsilon/2=0.5$); $T=50$: $11.0$ (bound $12.5$); $T=100$: $36.8$ ($50$); $T=200$: $113.6$ ($200$). The growth is close to quadratic for small $T\epsilon$ and saturates when a slip is certain ($T\epsilon\gtrsim1$); the $T\epsilon$ line (DAgger-like) would be $0.1,\,0.5,\,1,\,2$.
+
+\textbf{On a real humanoid.} (i) Collect recovery data: deliberately perturb the robot during teleoperation and record the operator's corrections; (ii) DAgger-style loops: run the policy, let the operator relabel or take over; (iii) inject noise into the demonstrations; (iv) predict action chunks and close the loop at high rate (see the chunking question); (v) use a stochastic multi-modal policy (diffusion or mixture) to avoid averaging two valid actions into an invalid one; (vi) combine with reinforcement learning after imitation (see the next question).
+
+\textbf{What to remember.} Cost $\sim\epsilon T^2$ for cloning versus $\epsilon T$ with on-policy data. Common mistake: evaluating only open-loop action error on a held-out demonstration set.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#61]{A whole-body controller trained entirely in simulation must run on real hardware. What transfers, what does not, and how do domain randomisation, system identification and residual learning close the gap? Where does reinforcement learning sit on top of imitation, and why is the reward the hard part?}\label{ch34:ai-52}
+\textbf{Idea.} A simulator is a model with errors. A policy that exploits exact simulator details fails on hardware, as a flow control law tuned to a particular DNS fails in a wind tunnel with different disturbances.
+
+\textbf{What transfers.} Gross dynamics (inertia, kinematics, gait structure) and robust feedback strategies. \textbf{What does not.} Contact (friction, restitution, compliance), actuator dynamics (latency, backlash, torque limits, saturation, temperature dependence), sensor noise and delays, and unmodelled deformable objects. A cheap example: a push task tuned with friction coefficient $1$ in simulation fails on a surface of $0.6$ since the object slips.
+
+\textbf{Closing the gap.} (i) Domain randomisation: sample friction, masses, delays, motor gains, noise from wide ranges during training, so the policy must work on all of them; too wide a range makes the task impossible or the policy overly conservative. (ii) System identification: measure the real parameters (motor constants, latency) and narrow the ranges. (iii) Learn an actuator network from real data. (iv) Residual learning: a small policy on hardware corrects the simulation-trained base. (v) Adaptation: a policy conditioned on a latent estimated online from recent history. (vi) Observation design: use quantities that are well-measured and avoid those that differ.
+
+\textbf{RL after imitation.} Imitation gives a competent initial policy cheaply; RL optimises task success and corrects compounding errors by exploring around the demonstrations. The reward is the difficulty: success is sparse, dense shaping can be exploited (reward hacking), and on hardware every episode costs robot time and risk; so use learned reward models from demonstrations, success classifiers, constrained RL with safety limits, and train mainly in simulation with a little real-world fine-tuning.
+
+\textbf{What to remember.} Randomise what you do not know, identify what you can, keep safety limits outside the learned policy. Common mistake: evaluating transfer only in the same simulator with different seeds. Not run; described from general practice.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#62]{What is a vision-language-action (VLA) model and how does it differ from a language model that calls tools? Why do some humanoid systems split into a slow large model and a fast small one, and how does the latency budget argue against moving the semantic layer to the cloud?}\label{ch34:ai-53}
+\textbf{VLA.} A network that takes camera images (and robot state) plus a language instruction and outputs motor actions directly (as tokens or by a continuous action head), trained on robot demonstrations and web-scale vision--language data. A language model with tools reasons in text and calls discrete functions (``grasp(object)'') whose implementation is a separate controller; the interface is symbolic and the LLM does not see the contact.
+
+\textbf{Dual-rate architecture.} Reasoning over a scene with a billion-parameter model takes tens of milliseconds to seconds, but control of balance and hands needs updates at hundreds of hertz. A common split: a slow vision-language ``system two'' produces a latent or plan at a few hertz (quoted from memory: public descriptions of one system mention about $7$--$9$ Hz), and a small fast visuomotor ``system one'' conditioned on that latent runs the actions at about $200$ Hz. At $200$ Hz the fast loop has a $5$ ms period and executes about $25$ steps per slow update at $8$ Hz (computed: $200/8$). A single end-to-end big network would run at the slow rate or need much more compute.
+
+\textbf{Cloud latency.} If the onboard loop takes $100$ ms ($10$ Hz) while a cloud call adds an $80$ ms network round trip and $300$ ms of model time, the cycle is $380$ ms, $2.6$ Hz (computed): $3.8\times$ slower, with unpredictable jitter and a dependency on connectivity. Cloud models are acceptable for slow, non-critical tasks (task planning, language understanding) provided the robot remains safe when the answer is late or missing, which means the fast controller must not wait for it.
+
+\textbf{What to remember.} Separate time scales; keep anything safety-critical onboard. Common mistake: judging a design by accuracy alone without the control rate it allows.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#63]{Explain action chunking: why predict a sequence of future actions rather than only the next one, how does it reduce compounding error, and how does temporal ensembling smooth the motion? Give a numerical illustration.}\label{ch34:ai-54}
+\textbf{Idea.} Predicting a chunk of $K$ future actions turns $K$ decisions into one, so the effective horizon seen by the policy shrinks by $K$ and the compounding-error cost (proportional to the number of decisions squared) falls. Human demonstrations are also temporally correlated and pause-and-move, which is hard to capture one step at a time; a chunk captures the intention (move to the handle, then close).
+
+\textbf{Mechanics.} At step $t$ the policy outputs actions $a_{t},\dots,a_{t+K-1}$. Options: open loop (execute the whole chunk, then replan), or receding horizon: replan at every step and execute the first action. Temporal ensembling executes at each step a weighted average of all previous predictions for that step, with weights $w_i=\mathrm{e}^{-m\,i}$ where $i$ is the age of the prediction.
+
+\textbf{Numbers (computed).} Target trajectory $\sin(0.05t)$, each prediction corrupted by independent noise of standard deviation $0.1$, chunk length $K=20$. The standard deviation of the step-to-step change of the tracking error is $0.155$ when using the first action of every new chunk, and $0.038$ with exponentially weighted ensembling over the overlapping predictions: a four-fold reduction in jitter. Control rate versus model rate: at $50$ Hz control, a model that is queried every $K=10$ steps runs at $5$ Hz, $K=50$ at $1$ Hz.
+
+\textbf{Costs.} A long chunk is open loop between replans, so it reacts slowly to disturbances (a dropped object); ensembling adds latency of about the weighting window; the right $K$ balances reactivity and smoothness (typically a fraction of a second to a second of motion, quoted from memory). Chunks are naturally multi-modal outputs when used with generative heads (diffusion, conditional VAE).
+
+\textbf{What to remember.} Chunking reduces decisions, ensembling reduces jitter, a long chunk reduces reactivity. Common mistake: executing long chunks without a fast feedback layer.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#64]{Interview question (evaluation with scarce trials). A manipulation policy is evaluated with $10$ to $100$ real trials, each costing robot time. What can you conclude from $8$ successes in $10$ trials, and how many trials are needed to distinguish a $70\%$ policy from an $80\%$ one?}\label{ch34:ai-55}
+\textbf{Idea.} A success rate from $n$ trials is a binomial proportion with large uncertainty. Use the exact (Clopper--Pearson) interval, which does not rely on a normal approximation that fails for small $n$ and rates near $0$ or $1$.
+
+\textbf{Intervals (computed, $95\%$).} $8/10$: $[0.44,\,0.97]$; $16/20$: $[0.56,\,0.94]$; $40/50$: $[0.66,\,0.90]$; $80/100$: $[0.71,\,0.87]$. Zero failures in $30$ trials: the success rate is at least $88.4\%$ (failure upper bound $11.6\%$). So $8/10$ is compatible with a policy that fails half the time, and a $5$-point difference between two policies tested on $20$ trials each is meaningless.
+
+\textbf{Comparing policies.} For a $70\%$ versus $80\%$ policy, two-sided level $0.05$, power $0.8$: $n\approx293$ trials per policy (computed from the normal approximation). Reduce cost by: pairing trials (same initial conditions, randomised order), using a graded score (partial progress) rather than binary success, which carries more information per trial; sequential testing (stop early when the evidence is decisive); simulation or offline metrics as a screen (but validate their correlation with real success); and Bayesian updating with a prior from earlier versions.
+
+\textbf{Safety.} Define abort conditions and keep forces limited; count safety interventions as failures. Randomise object placement, lighting and operator; report the conditions, since success depends strongly on them.
+
+\textbf{What to remember.} Report the interval, not the point estimate; decisions between close policies need hundreds of trials or better metrics. Common mistake: choosing a checkpoint by $5$ trials.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#65]{Debugging scenario. A policy deployed to $300$ robots works in the lab and degrades in the field. How do you find out why, and what instrumentation should have been in place?}\label{ch34:ai-56}
+\textbf{Idea.} The lab and the field differ in distribution (objects, lighting, floors, people), in hardware (wear, calibration drift, firmware), and in procedure (operators, task mixes). Debugging is first separating these causes with data, not guessing.
+
+\textbf{Steps.} (1) Quantify: success per site, robot, firmware, task, time. A degradation concentrated on a few robots points to hardware or calibration; on a site, to environment; everywhere, to a distribution or software change. (2) Compare inputs: run a domain classifier or summary statistics on camera images and proprioception (lighting, exposure, joint backlash) between lab and field (see the shift-detection question). (3) Replay field logs through the model offline, compare with lab behaviour, and look at failure clusters by watching videos of the worst cases. (4) Check the pipeline: timestamps and latency (are camera frames late?), calibration, model version actually deployed, quantisation on the target hardware, preprocessing differences. (5) Test hypotheses by intervention: swap hardware, reproduce the field condition in the lab (the floor, the lighting).
+
+\textbf{Instrumentation that should exist.} Versioned model, config and calibration in every log; compressed video and state around failures (a rolling buffer such as the ring buffer, saved on trigger); health metrics (latency, actuator temperature and current, tracking error); task outcome labels from operators or automatic checks; a fleet dashboard with sliced success rates and alarms on drift; staged roll-out (canary on $5\%$ of robots) and an automatic rollback.
+
+\textbf{Fix.} Targeted data collection on the failing conditions, augmentation, retrain, and re-evaluate on a field-derived test set before the next roll-out.
+
+\textbf{What to remember.} Slice the failures, compare inputs, replay logs, and instrument before launch. Common mistake: retraining on more lab data.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#66]{Estimation question. You have $10$ hours of demonstrations of a new task and a budget for $50$ more. How do you decide what to collect, and what improvement can you expect? Use a simple data-scaling model.}\label{ch34:ai-57}
+\textbf{Idea.} Policy error usually falls as a power law in the amount of data, but the \emph{kind} of data (coverage of conditions and recoveries) matters more than hours of the same easy case.
+
+\textbf{Scaling model (assumption, computed).} Suppose success error $e(n)=cn^{-1/2}$ (an assumed exponent; fit it with data from $5$, $10$ and $20$ hours before relying on it). With $e(10)=0.55$ (success $45\%$ at $10$ h), $c=0.55\sqrt{10}=1.74$. Predicted success: $30$ h: $68\%$; $60$ h: $78\%$; $100$ h: $83\%$. So adding $50$ hours is predicted to lift success from $45\%$ to about $78\%$, and the next $40$ hours add only $5$ points: diminishing returns.
+
+\textbf{What to collect.} (i) Analyse failures of the policy trained on the first $10$ hours: if most failures are one mode (a grasp on a certain object orientation), collect targeted demonstrations of that. (ii) Diversity: objects, positions, lighting, operators, because the policy generalises across the span covered. (iii) Recovery behaviours and corrections (see the behaviour-cloning question) rather than only clean successes. (iv) Quality control: discard failed or hesitant demonstrations or label them; inconsistent operators lower the ceiling. (v) Iterate in batches: collect $10$ h, retrain, evaluate, and decide (active data collection), keeping a held-out evaluation set that is not trained on.
+
+\textbf{Alternatives.} Pre-training on other robots' data, simulation for diversity, or language-conditioned multitask data increase the effective data; the value depends on the task similarity.
+
+\textbf{What to remember.} Expect diminishing returns; spend data on failure modes and diversity. Common mistake: extrapolating a power law from two points. The exponent is an assumption.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#67]{Design the safety architecture for a learned whole-body policy of a humanoid working near people. Show how the stopping distance limits the allowed speed.}\label{ch34:ai-58}
+\textbf{Idea.} A learned policy cannot be verified exhaustively, so safety must come from an independent layer with simple, verifiable behaviour that bounds what the policy can do, like a pressure relief valve that does not depend on the control system.
+
+\textbf{Layers.} (1) Physical: limited force and power, compliant joints and soft covers, so that contact is harmless; payload and speed limits. (2) Hardware safety: an emergency stop independent of the software stack, safe torque-off, watchdogs. (3) Runtime monitor: a simple, verified process that checks every command against limits (joint position, velocity, torque, end-effector force, workspace) and overrides or stops; it also checks sensor health and the policy's own uncertainty or out-of-distribution score. (4) Speed-and-separation monitoring: reduce speed when a person is near, stop when too close. (5) The learned policy, whose outputs pass through the above. (6) Procedure: risk assessment, testing standards, restricted zones, logging.
+
+\textbf{Stopping-distance calculation.} With reaction time $t_r$ and braking deceleration $a$, the stopping distance at speed $v$ is $d=vt_r+v^2/(2a)$. For $t_r=0.1$ s and $a=3$ m/s$^2$ (assumed): $v=0.5,\,1.0,\,1.5,\,2.0$ m/s give $0.092,\,0.27,\,0.53,\,0.87$ m (computed). To keep a $0.5$ m separation the speed limit solves $vt_r+v^2/2a=0.5$, so $v_{\max}=-at_r+\sqrt{(at_r)^2+2ad}=1.46$ m/s. Hence the allowed speed is a function of distance to the person and the robot's stopping capability, not a constant.
+
+\textbf{Validation.} Fault injection (sensor drop-outs, delayed frames), tests of the monitor against recorded dangerous commands, red-team the policy for commands that violate limits, and check that the monitor is not itself trained on the policy.
+
+\textbf{What to remember.} Learned policy inside a simple verifiable envelope, with speed derived from stopping distance. Common mistake: asking the policy to learn the safety constraints it is supposed to be bounded by. Not a certification procedure.
+\end{qa}

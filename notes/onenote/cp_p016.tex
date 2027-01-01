@@ -1,0 +1,274 @@
+%%CH 04
+\begin{qa}[notebook P374]{A Z-channel has binary input and output with $p(0|0)=1$, $p(0|1)=p(1|1)=\frac12$. A code with $2^{nR}$ codewords is drawn at random, every codeword being a sequence of $n$ fair coin tosses (so the input is uniform on $\{0,1\}$, which is not the capacity-achieving input). What is the largest rate $R$ such that the error probability, averaged over the random codes, tends to $0$ as $n\to\infty$?}\label{ch04:cp-p374}
+In the random-coding argument, codewords drawn i.i.d.\ from a distribution $P_X$ and decoded by joint typicality give vanishing average error exactly when $R<I(X;Y)$, the mutual information \emph{for that input distribution}. The capacity is only the maximum of $I$ over $P_X$; a code ensemble built from another $P_X$ gets less. So we evaluate $I(X;Y)$ for fair coin tosses.
+
+With $P(X=1)=\frac12$: $P(Y=1)=\frac12\cdot\frac12=\frac14$, so $H(Y)=H_2(\frac14)=0.8113$ bit ($H_2$ is the binary entropy function). Given $X=0$ the output is deterministic ($0$ bits of noise), given $X=1$ it is a fair coin ($1$ bit), hence $H(Y|X)=\frac12$. Therefore
+\[ R_{\max}=I(X;Y)=H(Y)-H(Y|X)=0.8113-0.5=0.3113\ \text{bit per use}.\]
+For comparison, the capacity uses $P(X=1)=q$ with $I=H_2(q/2)-q$; setting the derivative to zero gives $q=\frac25$ and $C=\log\frac54=0.3219$ bit. The loss from using fair coins is only $0.0106$ bit.
+
+\emph{What to remember:} a random code built from $P_X$ achieves $I(X;Y)$ for that $P_X$, not $C$; capacity needs the optimal input law.
+\end{qa}
+
+\begin{qa}[notebook P376]{A time-varying discrete memoryless channel has input $X=(X_1,\dots,X_n)$ and output $Y=(Y_1,\dots,Y_n)$, where given $X$ the outputs are independent, $p(y|x)=\prod_{i=1}^np_i(y_i|x_i)$, and the $i$-th use has its own transition law $p_i$ with capacity $C_i=\max_{p(x_i)}I(X_i;Y_i)$. Find $\max_{p(x)}I(X;Y)$.}\label{ch04:cp-p376}
+The answer is $\sum_{i=1}^nC_i$. Two steps: an upper bound valid for every input law, and a choice of input that attains it.
+
+\textbf{Upper bound.} Write $I(X;Y)=H(Y)-H(Y|X)$. Because the outputs are conditionally independent given $X$, and $Y_i$ depends only on $X_i$, $H(Y|X)=\sum_iH(Y_i|X_i)$. For the first term use the chain rule and the fact that conditioning does not increase entropy: $H(Y)=\sum_iH(Y_i|Y^{i-1})\le\sum_iH(Y_i)$. Hence
+\[ I(X;Y)\le\sum_i\big[H(Y_i)-H(Y_i|X_i)\big]=\sum_iI(X_i;Y_i)\le\sum_iC_i.\]
+\textbf{Achievability.} Take the $X_i$ independent, each with its own capacity-achieving law. Then the $Y_i$ are independent, so $H(Y)=\sum_iH(Y_i)$ and both inequalities become equalities.
+
+Thus $\max I(X;Y)=\sum_iC_i$; for $n$ uses of the same channel it is $nC$. Capacities of independent parallel (or successive) uses \emph{add}, and no joint (correlated) input across uses can do better.
+\end{qa}
+
+\begin{qa}[notebook P377]{A channel has inputs $\{1,2,3\}$ and outputs $\{1,2,3\}$ with transition matrix (rows = inputs) $\big(\tfrac23,\tfrac13,0\big)$, $\big(\tfrac13,\tfrac13,\tfrac13\big)$, $\big(0,\tfrac13,\tfrac23\big)$. Show that its capacity is achieved by an input distribution that puts zero probability on one input symbol, find the capacity, and give an intuitive reason why that symbol is not used.}\label{ch04:cp-p377}
+Let $a=P(X=1)$, $b=P(X=2)$, $c=P(X=3)$. We show that $b=0$ is optimal.
+
+\textbf{Kuhn--Tucker test.} For a DMC with optimal $P_X$ and output law $q(y)=\sum_xP_X(x)W(y|x)$, every used input satisfies $D(W(\cdot|x)\,\|\,q)=C$ and every unused input satisfies $D(W(\cdot|x)\,\|\,q)\le C$ ($D$ is relative entropy). Try $b=0$, $a=c=\frac12$. Then $q=(\frac13,\frac13,\frac13)$ (check: $q_1=\frac12\cdot\frac23=\frac13$, $q_2=\frac12\cdot\frac13+\frac12\cdot\frac13=\frac13$). Used inputs: $D\big((\frac23,\frac13,0)\|q\big)=\frac23\log2+\frac13\log1=\frac23$ bit, the same for input $3$, so $C=\frac23$ if the test holds. Unused input $2$: its row \emph{is} $q$, so $D=0\le\frac23$. The conditions are met, so the optimum is $(\frac12,0,\frac12)$.
+
+\textbf{Direct value.} $I=H(Y)-H(Y|X)=\log3-H_2(\frac13)=\log3-(\log3-\frac23)=\frac23$ bit $=0.667$ (confirmed numerically by the Blahut--Arimoto iteration, which converges to this input).
+
+\textbf{Why input 2 is useless.} Its output law is uniform over $\{1,2,3\}$, i.e.\ the average of the other two rows' outputs: sending $2$ produces exactly the same output distribution as ``flip a coin between $1$ and $3$''. Its output is maximally random and tells the receiver nothing about which symbol was sent, so it adds noise without adding distinguishable messages; mixing it into the input only moves probability mass to a worse symbol. (Compare a fluid analogy: a tracer injected so that it is already uniformly smeared over the whole sensor array cannot be located.)
+\end{qa}
+
+\begin{qa}[notebook P378]{A binary-input channel produces the output $X$ with probability $1-\alpha-\epsilon$, the flipped bit $1-X$ with probability $\epsilon$ (error), and an erasure flag $\mathsf e$ (the receiver knows the bit was lost) with probability $\alpha$. (a) Find its capacity. (b) Specialise to the binary symmetric channel ($\alpha=0$). (c) Specialise to the binary erasure channel ($\epsilon=0$).}\label{ch04:cp-p378}
+\textbf{(a)} The channel is symmetric (swapping $0\leftrightarrow1$ at input and output maps it to itself), so the uniform input $P(X=1)=\frac12$ maximises $I(X;Y)=H(Y)-H(Y|X)$; the term $H(Y|X)$ does not depend on $P_X$, and uniform input makes $P(Y=\mathsf e)=\alpha$ and $P(Y=0)=P(Y=1)=\frac{1-\alpha}2$, which maximises $H(Y)$ for the fixed erasure probability.
+\[ H(Y)=H_2(\alpha)+(1-\alpha)\cdot1,\qquad H(Y|X)=H(\alpha,\epsilon,1-\alpha-\epsilon)=H_2(\alpha)+(1-\alpha)H_2\!\Big(\frac{\epsilon}{1-\alpha}\Big).\]
+(The second formula is the grouping rule: first decide ``erased or not'', then, if not erased, ``correct or flipped'' with conditional flip probability $\epsilon/(1-\alpha)$.) Subtracting, the $H_2(\alpha)$ terms cancel:
+\[ C=(1-\alpha)\Big[1-H_2\!\Big(\frac{\epsilon}{1-\alpha}\Big)\Big]\ \text{bit per use}.\]
+Interpretation: a fraction $1-\alpha$ of the uses survives and acts as a BSC with flip probability $\epsilon/(1-\alpha)$.
+
+\textbf{(b)} $\alpha=0$: $C=1-H_2(\epsilon)$. \textbf{(c)} $\epsilon=0$: $H_2(0)=0$ and $C=1-\alpha$.
+
+Check: $\alpha=0.15$, $\epsilon=0.05$ gives $C=0.85[1-H_2(0.0588)]=0.5757$, identical to a Blahut--Arimoto computation on the full transition matrix.
+\end{qa}
+
+\begin{qa}[notebook P379]{A channel takes a pair of bits $(X_1,X_2)$ and outputs a pair $(Y_1,Y_2)$ deterministically by $00\to01$, $01\to10$, $10\to11$, $11\to00$. (a) Find $I(X_1,X_2;Y_1,Y_2)$ as a function of the input distribution on the four pairs. (b) Show that the capacity of the pair of transmissions is $2$ bits. (c) Show that under the capacity-achieving input distribution $I(X_1;Y_1)=0$, so the input law that achieves capacity need not maximise the mutual information between individual symbols and their outputs.}\label{ch04:cp-p379}
+\textbf{(a)} The mapping is a bijection on the four pairs, so $(Y_1,Y_2)$ determines $(X_1,X_2)$ and vice versa. Thus $H(Y_1,Y_2|X_1,X_2)=0$ and $I=H(Y_1,Y_2)=H(X_1,X_2)$, the entropy of the input distribution $p=(p_{00},p_{01},p_{10},p_{11})$: $I=-\sum p_{ab}\log p_{ab}$.
+
+\textbf{(b)} The entropy of a four-point distribution is at most $\log4=2$ bits, with equality for the uniform input. So $C=2$ bits per pair of uses (the channel is noiseless on 4 messages).
+
+\textbf{(c)} With the uniform input, $X_1$ is a fair bit. The inputs with $X_1=0$ are $00,01$, which map to $01,10$, i.e.\ $Y_1=0$ and $Y_1=1$ with probability $\frac12$ each. The inputs with $X_1=1$ are $10,11\to11,00$, so $Y_1=1$ and $0$ with probability $\frac12$ each. Hence $P(Y_1|X_1=0)=P(Y_1|X_1=1)=(\frac12,\frac12)$: $Y_1$ is independent of $X_1$ and $I(X_1;Y_1)=0$.
+
+\emph{Lesson:} here $Y_1=X_1\oplus X_2$ (check: $00\to0$, $01\to1$, $10\to1$, $11\to0$), so with a fair $X_2$ the first output bit is a fair coin whatever $X_1$ is; the information is carried by the pair jointly. Optimising symbol by symbol (single-letter) is the wrong target when the symbols interact (a channel with memory across the block).
+\end{qa}
+
+\begin{qa}[notebook P380]{A binary symmetric channel with crossover probability $0.1$ is driven by a uniform input, giving the joint pmf $p(0,0)=p(1,1)=0.45$, $p(0,1)=p(1,0)=0.05$ (output marginal also uniform). (a) Compute $H(X)$, $H(Y)$, $H(X,Y)$, $I(X;Y)$. (b) For $X_i$ i.i.d.\ Bernoulli$(\frac12)$ and $\epsilon=0.2$, which input and output sequences are typical? (c) Show that $(x^n,y^n)$ is jointly typical iff $x^n$ is typical and $z^n=y^n-x^n$ (mod 2) is typical for Bernoulli$(0.1)$ noise. (d) For $n=25$, $\epsilon=0.2$ what is the size of the typical set $A_\epsilon^{(n)}(Z)$? (e) In random coding with $2^{nR}$ codewords drawn uniformly from $\{0,1\}^n$, what is the probability that the received $Y^n$ is jointly typical with the transmitted codeword? (f) For the received word $y^n=00\cdots0$, what is the probability that a uniformly random $X^n$ is jointly typical with it? (g) For $2^9=512$ random codewords of length $25$, what is the probability that some other codeword is jointly typical with the received word? (h) Estimate the resulting error probability.}\label{ch04:cp-p380}
+\textbf{(a)} $H(X)=H(Y)=1$ bit, $H(X,Y)=1+H_2(0.1)=1.469$ bits ($0.9\cdot0.5=0.45$ and $0.05$ give $-0.9\log0.45-0.1\log0.05$), $I(X;Y)=1+1-1.469=0.531$ bit $=1-H_2(0.1)$.
+
+\textbf{(b)} A sequence is typical if $-\frac1n\log p(x^n)$ lies within $\epsilon$ of $H(X)=1$. For fair bits every sequence has $p=2^{-n}$, so $-\frac1n\log p=1$ exactly: \emph{all} $2^n$ input sequences are typical; the same holds for $Y^n$.
+
+\textbf{(c)} Let $k$ be the number of positions where $x^n$ and $y^n$ differ, i.e.\ the number of ones in $z^n=y^n\oplus x^n$. Then $p(x^n,y^n)=0.45^{n-k}0.05^k=2^{-n}\,0.9^{n-k}0.1^k=2^{-n}p(z^n)$ with $p(z^n)$ the Bernoulli$(0.1)$ product. So $-\frac1n\log p(x^n,y^n)=1+\big(-\frac1n\log p(z^n)\big)$, and the condition $\in(H(X,Y)\pm\epsilon)=(1+H_2(0.1)\pm\epsilon)$ is exactly $-\frac1n\log p(z^n)\in(H_2(0.1)\pm\epsilon)$, i.e.\ $z^n$ typical; the input condition holds automatically by (b).
+
+\textbf{(d)} For $n=25$: $-\frac1n\log p(z^n)=\big[(25-k)\log\frac1{0.9}+k\log\frac1{0.1}\big]/25$ equals $0.152,0.279,0.406,0.532,0.659,0.786$ for $k=0,\dots,5$, to be compared with $H_2(0.1)\pm0.2=(0.269,0.669)$. So the typical $z^n$ have $k=1,2,3,4$ ones and $|A_\epsilon^{(25)}(Z)|=\binom{25}1+\binom{25}2+\binom{25}3+\binom{25}4=25+300+2300+12650=15275$.
+
+\textbf{(e)} The received word is jointly typical with the sent codeword iff the noise word is typical: $P(k\in\{1,..,4\})=\sum_{k=1}^4\binom{25}k0.1^k0.9^{25-k}=0.830$ (the AEP says this tends to $1$ as $n$ grows; at $n=25$ it is only $0.83$).
+
+\textbf{(f)} $x^n$ must satisfy: $z^n=x^n$ (since $y^n=0$) typical, so $15275$ of the $2^{25}=33{,}554{,}432$ sequences work: probability $15275/2^{25}=4.55\times10^{-4}$.
+
+\textbf{(g)} By the union bound over the other $511$ independent codewords, $P\le511\times4.55\times10^{-4}=0.233$ (this holds for any received $y^n$, by symmetry of the uniform code distribution).
+
+\textbf{(h)} An error occurs if the true codeword is not jointly typical with $Y^n$ (probability $1-0.830=0.170$) or if another codeword is (at most $0.233$): $P(\text{error}|x^n(1))\le0.170+0.233\approx0.40$. The bound is loose and the block length tiny; the point is the exponent: with rate $R=9/25=0.36<I=0.531$ the second term is $\approx2^{n(R-I)}$ and tends to $0$ as $n\to\infty$, which is the channel coding theorem. All numbers were computed exactly.
+\end{qa}
+
+\begin{qa}[notebook P381]{A binary symmetric channel with crossover probability $0.1$ is used with the two-codeword code $a_1\mapsto000$, $a_2\mapsto111$ and majority decoding. The combination encoder--channel--decoder is a new binary channel from $\{a_1,a_2\}$ to $\{\hat a_1,\hat a_2\}$. (a) What is its crossover probability? (b) What is its capacity in bits per transmission of the original channel? (c) What is the capacity of the original BSC? (d) Prove that for any channel, regarding encoder, channel and decoder as one channel from messages to estimated messages cannot increase the capacity in bits per original-channel use.}\label{ch04:cp-p381}
+\textbf{(a)} Majority decoding errs if at least $2$ of the $3$ bits flip: $3(0.1)^2(0.9)+(0.1)^3=0.027+0.001=0.028$. The new channel is a BSC with crossover $0.028$ (symmetric: same for $a_1$ and $a_2$).
+
+\textbf{(b)} Capacity of the new BSC per use is $1-H_2(0.028)=1-0.1845=0.8155$ bit per message; one message costs $3$ original uses, so $0.8155/3=0.272$ bit per original transmission.
+
+\textbf{(c)} $1-H_2(0.1)=1-0.469=0.531$ bit per use, about twice (b).
+
+\textbf{(d)} Let a message $W$ be mapped to $X^n$, sent through the channel of capacity $C$ per use, and decoded to $\hat W$, so $W\to X^n\to Y^n\to\hat W$ is a Markov chain. By the data-processing inequality (processing can only destroy information, twice) $I(W;\hat W)\le I(X^n;Y^n)\le nC$, the last step because $n$ independent-looking uses of a memoryless channel can carry at most $nC$. Hence the new channel carries at most $nC$ bits per $n$ original uses, i.e.\ at most $C$ per original use; the repetition code in (a)--(b) loses ($0.272<0.531$) because it is a poor code, and only good codes approach $C$.
+\end{qa}
+
+\begin{qa}[notebook P382]{A binary symmetric channel has crossover probability $0.1$ and a binary erasure channel has erasure probability $0.1$. (a) For the BSC, find the best length-$3$ code with four codewords and its error probability (all received words must be assigned to a codeword). (b) What is the error probability if all eight words of length $3$ are used as codewords? (c) For the erasure channel, what is the error probability of the code $\{000,111\}$ (an all-erased word is decoded by a fair coin flip)? (d) What is the error probability of the codes of (a) and (b) over the erasure channel?}\label{ch04:cp-p382}
+Maximum-likelihood decoding minimises the error probability: $P(\text{correct})=\frac1M\sum_y\max_xp(y|x)$ for $M$ equally likely codewords.
+
+\textbf{(a)} Of all $\binom84=70$ four-word codes, an exhaustive search (all $70$ codes evaluated with this formula) gives the best error probability $0.19$, attained by the even-weight (single-parity-check) code $\{000,011,101,110\}$ (up to relabelling). Reasoning for this code: no flip ($0.729$) is decoded correctly. One flip ($3\cdot0.1\cdot0.81=0.243$) gives an odd-weight word at distance $1$ from three codewords, one of which is the sent one; the decoder cannot distinguish them and picks right with probability $\frac13$ ($0.081$). Two flips land on another codeword (wrong), three flips on a word at distance $1$ from three other codewords (wrong). So $P(\text{correct})=0.729+0.081=0.81$ and $P_e=0.19$. This is bad compared with the repetition code ($0.028$), but its rate is $\frac23$ instead of $\frac13$.
+
+\textbf{(b)} All eight words: any flip gives a different codeword, so $P_e=1-0.9^3=0.271$.
+
+\textbf{(c)} The code $\{000,111\}$ is decoded correctly unless all three bits are erased ($0.1^3=0.001$) and then the coin is wrong half the time: $P_e=0.0005$.
+
+\textbf{(d)} With erased positions the decoder lists the codewords consistent with the unerased bits and picks one at random. Even-weight code: $0$ or $1$ erasure leaves a unique consistent codeword (the parity fixes the erased bit), $2$ erasures leave $2$ candidates (error $\frac12$), $3$ erasures leave $4$ (error $\frac34$): $P_e=3(0.1)^2(0.9)\frac12+0.001\cdot\frac34=0.0135+0.00075=0.01425$. All eight words: with $e$ erasures there are $2^e$ candidates, error $1-2^{-e}$: $P_e=3(0.1)(0.81)\frac12+3(0.01)(0.9)\frac34+0.001\cdot\frac78=0.1215+0.02025+0.000875=0.1426$.
+
+\emph{What to remember:} adding redundancy (fewer codewords) is what buys reliability; the erasure channel is far kinder than the BSC at equal ``ruin'' probability because erasures tell the decoder where the damage is.
+\end{qa}
+
+\begin{qa}[notebook P383]{Compute the capacity of the following channels (rows = inputs, columns = outputs). (a) Inputs and outputs $\{0,1,2\}$ with every entry of the transition matrix equal to $\frac13$. (b) Inputs and outputs $\{0,1,2\}$ with rows $(\frac12,\frac12,0)$, $(0,\frac12,\frac12)$, $(\frac12,0,\frac12)$. (c) Inputs and outputs $\{0,1,2,3\}$ with rows $(1-p,p,0,0)$, $(p,1-p,0,0)$, $(0,0,q,1-q)$, $(0,0,1-q,q)$.}\label{ch04:cp-p383}
+\textbf{(a)} Every input gives the same output law (uniform), so $Y$ is independent of $X$ and $I(X;Y)=0$: $C=0$. The channel carries no information.
+
+\textbf{(b)} Each row is a permutation of the same numbers and each column also sums to $1$, so the matrix is doubly stochastic and the uniform input gives a uniform output. Then $H(Y)=\log3$, and $H(Y|X=x)=1$ bit for every $x$ (two equally likely outputs), so $C=\log3-1=0.585$ bit. (The same value results if the zero entries sit elsewhere, as long as each row has two entries $\frac12$ and the columns are balanced.) Uniform input is optimal because $H(Y)\le\log3$ is attained and $H(Y|X)$ is constant.
+
+\textbf{(c)} Outputs $\{0,1\}$ are reachable only from inputs $\{0,1\}$ (a BSC with flip $p$) and outputs $\{2,3\}$ only from inputs $\{2,3\}$ (a BSC with flip $q$). These are two non-interacting channels of which only one is used per transmission, a \emph{union of channels}. With probability $\lambda$ use the first, then $I=H_2(\lambda)+\lambda C_1+(1-\lambda)C_2$ with $C_1=1-H_2(p)$, $C_2=1-H_2(q)$, maximised at $\lambda=2^{C_1}/(2^{C_1}+2^{C_2})$ giving
+\[ C=\log\big(2^{1-H_2(p)}+2^{1-H_2(q)}\big).\]
+Numerical example: $p=0.1$, $q=0.2$: $2^{0.531}+2^{0.278}=1.445+1.213$, so $C=\log2.658=1.41$ bit (confirmed by direct optimisation). The union formula is proved in \qref{ch04:cp-p393}.
+\end{qa}
+
+\begin{qa}[notebook P384]{A besieged commander sends messages by carrier pigeon: each pigeon carries one letter (8 bits), a pigeon is released every $5$ minutes, and each takes exactly $3$ minutes to arrive. (a) If all pigeons arrive, what is the capacity in bits per hour? (b) If the enemy shoots down a fraction $\alpha$ of the pigeons, and the receiver knows when a pigeon is missing, what is the capacity? (c) If the enemy replaces each pigeon it shoots down by a decoy carrying a uniformly random 8-bit letter, what is the capacity? Set up a channel model for each case.}\label{ch04:cp-p384}
+\textbf{(a)} A pigeon is one channel use with a noiseless alphabet of $2^8=256$ letters, i.e.\ $8$ bits per use. The delay of $3$ minutes does not matter for the rate (it only shifts the stream in time). There are $12$ releases per hour: $C=12\times8=96$ bits/hour.
+
+\textbf{(b)} Model: a $256$-ary erasure channel, where the output is the letter with probability $1-\alpha$ and the symbol ``missing'' with probability $\alpha$; because pigeons are released at a fixed rate, the receiver knows which are missing, so this is a true erasure channel. Its capacity is (uniform input) $H(Y)-H(Y|X)=[H_2(\alpha)+(1-\alpha)8]-H_2(\alpha)=8(1-\alpha)$ bits per pigeon, i.e.\ $96(1-\alpha)$ bits/hour (feedback is not needed).
+
+\textbf{(c)} Now the missing pigeon is invisible: with probability $1-\alpha$ the letter is right, with probability $\alpha$ the output is a uniformly random letter, possibly equal to the true one. This is a $256$-ary symmetric channel with $P(Y=x)=1-\alpha+\frac\alpha{256}$ and $P(Y=y)=\frac\alpha{256}$ for each of the $255$ other letters. The matrix is symmetric, so the uniform input is optimal and
+\[ C=8-H\Big(1-\alpha+\tfrac{\alpha}{256},\tfrac\alpha{256},\dots,\tfrac\alpha{256}\Big)\ \text{bit per pigeon},\]
+times $12$ per hour. For $\alpha=0.1$ this is $6.736$ bits per pigeon, $80.8$ bits/hour, against $86.4$ bits/hour for (b): not knowing which pigeons are fake costs about $5.6$ bits/hour. Indeed erasures are better than errors because they come with a flag.
+\end{qa}
+
+\begin{qa}[notebook P387]{Show that adding a new row (a new input symbol with its own output distribution over the same output alphabet) to a channel transition matrix cannot decrease the capacity.}\label{ch04:cp-p387}
+Let the original channel have inputs $\mathcal X$ and capacity $C=\max_{p(x)}I(X;Y)$, and let the new channel have inputs $\mathcal X'=\mathcal X\cup\{x_0\}$. Any input distribution $p$ on $\mathcal X$ can be regarded as a distribution on $\mathcal X'$ that gives probability $0$ to $x_0$. For this input the output law and the conditional laws are those of the old channel, so $I(X;Y)$ is the same number. Hence the maximum over distributions on $\mathcal X'$ includes every value that the old channel could achieve:
+\[ C_{\rm new}=\max_{p'\text{ on }\mathcal X'}I(X;Y)\ \ge\ \max_{p\text{ on }\mathcal X}I(X;Y)=C_{\rm old}.\]
+(Maximising over a larger set cannot give a smaller value.) The new row gives the sender an extra option; the sender is never forced to use it. Whether the capacity actually increases depends on whether the new output law is distinguishable from the mixtures of the old ones: in \qref{ch04:cp-p377} a symbol whose row is a mixture of other rows adds nothing, and the capacity stays equal.
+\end{qa}
+
+\begin{qa}[notebook P388]{(a) A binary multiplier channel has output $Y=XZ$, where $X\in\{0,1\}$ is the input and $Z\in\{0,1\}$ is independent noise with $P(Z=1)=\alpha$. Find the capacity and the optimal input distribution. (b) Suppose the receiver can observe $Z$ as well as $Y$. What is the capacity?}\label{ch04:cp-p388}
+\textbf{(a)} The output is $1$ only if $X=1$ \emph{and} $Z=1$: input $0$ always gives $Y=0$, input $1$ gives $Y=1$ with probability $\alpha$ and $Y=0$ with probability $1-\alpha$. This is a Z-channel. Let $q=P(X=1)$. Then $P(Y=1)=q\alpha$, $H(Y|X)=qH_2(\alpha)$ (only input $1$ is noisy), and
+\[ I(X;Y)=H_2(q\alpha)-qH_2(\alpha).\]
+Setting the derivative in $q$ to zero: $\alpha\log\frac{1-q\alpha}{q\alpha}=H_2(\alpha)$, so $q\alpha=1/(1+2^{H_2(\alpha)/\alpha})$, i.e.\ the optimal $q^*=\dfrac1{\alpha\,(1+2^{H_2(\alpha)/\alpha})}$ (always below $1$ and for $\alpha=\frac12$ equal to $0.4$). Substituting back gives
+\[ C=\log_2\!\Big(1+\alpha\,(1-\alpha)^{(1-\alpha)/\alpha}\Big).\]
+Checks: $\alpha=\frac12$: $C=\log\frac54=0.322$; $\alpha=0.3$: $0.1770$; $\alpha=0.8$: $0.6182$; as $\alpha\to1$ the channel is noiseless and $C\to1$. All confirmed by a grid search over $q$.
+
+\textbf{(b)} If $Z$ is also observed, the output is the pair $(Y,Z)$. Then $I(X;Y,Z)=I(X;Z)+I(X;Y|Z)=0+P(Z=1)I(X;X)=\alpha H(X)$, since $Z$ is independent of $X$, and when $Z=1$ the bit is received without error, while when $Z=0$ the output is $0$ whatever $X$ is. Maximised by a uniform input: $C=\alpha$ bit per use (an erasure channel with erasure probability $1-\alpha$). Knowing where the noise struck always helps: $\alpha\ge$ the capacity in (a).
+\end{qa}
+
+\begin{qa}[notebook P389]{A channel has input $X\in\{0,1,2,3\}$ and output $Y=X+Z$ (ordinary integer addition), where $Z$ is independent of $X$ and uniformly distributed over a set $\{z_1,z_2,z_3\}$ of three distinct integers. (a) What is the maximum capacity over all choices of the set, and for which set and input law is it attained? (b) What is the minimum capacity over all choices, and for which set and input law?}\label{ch04:cp-p389}
+For additive noise $H(Y|X)=H(Z)=\log3$ whatever the input, so $I=H(Y)-\log3$ and the capacity is $\max_{p(x)}H(X+Z)-\log3$.
+
+\textbf{(a)} The capacity cannot exceed $\log|\mathcal X|=2$ bits (the input is one of four symbols). It equals $2$ if the sets $x+\{z_1,z_2,z_3\}$ for different $x$ never overlap: then $Y$ determines $X$. Choose $Z\in\{0,4,8\}$ (any gaps $\ge4$): the output $x+z$ reveals $x=y\bmod4$. With uniform $X$, $H(Y)=\log12$, so $I=\log12-\log3=2$ bits. So $C_{\max}=2$ bits, uniform input.
+
+\textbf{(b)} Overlaps between the sets $x+Z$ only depend on which differences $z_i-z_j$ lie in $\{\pm1,\pm2,\pm3\}$ (differences of $4$ or more are as good as infinite). Evaluating the capacity (Blahut--Arimoto iteration) for all choices $\{0,z_2,z_3\}$ with $z_2\le8$, $z_3\le12$ shows the smallest value is $1$ bit, attained at the consecutive set $Z=\{0,1,2\}$ (and by its shifts and mirror image). Input: use only the extreme symbols, $P(X=0)=P(X=3)=\frac12$: the outputs $\{0,1,2\}$ and $\{3,4,5\}$ do not overlap, so these two inputs are perfectly distinguishable and give exactly $1$ bit; using also $1$ and $2$ would only add overlap (uniform on all four gives $H(Y)-\log3=0.874<1$). So $C_{\min}=1$ bit.
+
+\emph{Intuition:} noise is most harmful when its three values are consecutive, because inputs that differ by $1$, $2$ or $3$ then have heavily overlapping output sets, leaving only two well-separated inputs.
+\end{qa}
+
+\begin{qa}[notebook P390]{A signal $X\in\{1,\dots,m\}$ passes through an intermediate variable $V\in\{1,\dots,k\}$ and produces $Y\in\{1,\dots,m\}$, so that $X\to V\to Y$ is a Markov chain with arbitrary $p(v|x)$ and $p(y|v)$, and the channel is $p(y|x)=\sum_vp(v|x)p(y|v)$. Show that its capacity satisfies $C\le\log k$.}\label{ch04:cp-p390}
+Take any input distribution. By the data-processing inequality for the Markov chain $X\to V\to Y$ (the output of a function/channel of $V$ cannot know more about $X$ than $V$ does), $I(X;Y)\le I(X;V)$. Then
+\[ I(X;V)=H(V)-H(V|X)\le H(V)\le\log|\mathcal V|=\log k,\]
+because $H(V|X)\ge0$ and the entropy of a variable with $k$ values is at most $\log k$. This holds for every input law, so $C=\max_{p(x)}I(X;Y)\le\log k$.
+
+Meaning: a bottleneck of $k$ distinguishable states can pass at most $\log k$ bits per use however many symbols $m$ go in and out, exactly as a pipe of fixed cross-section limits the flow rate however large the reservoirs at both ends are.
+\end{qa}
+
+\begin{qa}[notebook P391]{A noisy typewriter has inputs and outputs $\{0,1,2,3\}$; input $x$ is received as $x$ or $x+1\pmod4$ with probability $\frac12$ each. (a) Find its capacity. (b) Let $Z=g(Y)$ with $g(Y)=A$ if $Y\in\{0,1\}$ and $B$ if $Y\in\{2,3\}$; compute $I(X;Z)$ for the input laws (i) $P(X=1)=P(X=3)=\frac12$ and (ii) $P(X=0)=P(X=2)=\frac12$. (c) Find the capacity of the channel from $X$ to $Z$. (d) For the input law (i), do $X\to Z\to Y$ form a Markov chain?}\label{ch04:cp-p391}
+\textbf{(a)} The matrix is circulant, so the uniform input gives a uniform output: $H(Y)=\log4=2$, and $H(Y|X)=1$ bit for each input (two equally likely outputs). $C=2-1=1$ bit. This is achieved, for example, by using inputs $0$ and $2$ alone: their output sets $\{0,1\}$ and $\{2,3\}$ do not overlap.
+
+\textbf{(b)} (i) $x=1$ gives $Y\in\{1,2\}$, hence $Z=A$ or $B$ with probability $\frac12$ each; $x=3$ gives $Y\in\{3,0\}$, again $A$ or $B$ with $\frac12$. So $Z$ is a fair coin whatever $X$ is: $I(X;Z)=0$. (ii) $x=0\to Y\in\{0,1\}\Rightarrow Z=A$ with certainty; $x=2\to Y\in\{2,3\}\Rightarrow Z=B$. Then $Z$ determines $X$: $I(X;Z)=H(Z)=1$ bit.
+
+\textbf{(c)} The channel $X\to Z$ is: $0\to A$, $2\to B$ (noiseless), $1,3\to$ fair coin. Since $Z$ is binary, $I\le H(Z)\le1$, and (ii) reaches $1$: $C=1$ bit.
+
+\textbf{(d)} No. For the input law (i), given $Z=A$ the value $Y=1$ occurs only if $X=1$ and $Y=0$ only if $X=3$ (since $x=1\to Y\in\{1,2\}$ and $A=\{0,1\}$ means $Y=1$; $x=3\to\{3,0\}$ means $Y=0$). So $P(Y|Z,X)$ depends on $X$ and equals $P(Y|Z)$ for no $Z$: $I(X;Y|Z)=H(X|Z)=1$ bit $>0$, contradicting the Markov property $I(X;Y|Z)=0$. (Here $Z$ is independent of $X$, yet $Y$ is not: $I(X;Y)=1$ bit, whereas $I(X;Z)=0$, violating even the data-processing inequality that a Markov chain would imply.)
+\end{qa}
+
+\begin{qa}[notebook P392]{A discrete memoryless channel with input $X$, output $Y\in\{y_1,\dots,y_m\}$ and capacity $C$ is followed by an erasure channel that replaces each output by an erasure symbol $\mathsf e$ with probability $\alpha$ (independently of everything else) and passes it unchanged with probability $1-\alpha$. So the final output $S$ satisfies $P(S=y|X=x)=(1-\alpha)p(y|x)$ and $P(S=\mathsf e|X=x)=\alpha$. Determine the capacity of the cascade.}\label{ch04:cp-p392}
+The capacity is $(1-\alpha)C$.
+
+Let $E=\mathbb 1\{S=\mathsf e\}$ be the erasure indicator. It is a function of $S$, and $E$ is independent of $X$ (and of $Y$). Then
+\[ I(X;S)=I(X;S,E)=I(X;E)+I(X;S|E)=0+\alpha\,I(X;S|E=1)+(1-\alpha)\,I(X;S|E=0).\]
+The first equality holds because $E$ is determined by $S$; $I(X;E)=0$ by independence. If $E=1$ the output is the constant $\mathsf e$, so $I(X;S|E=1)=0$. If $E=0$ then $S=Y$ and the term is $I(X;Y)$. Hence
+\[ I(X;S)=(1-\alpha)I(X;Y).\]
+The input law enters only through $I(X;Y)$, so maximising over $p(x)$ gives $C_{\rm cascade}=(1-\alpha)C$, with the same optimal input as the original channel.
+
+Interpretation: a fraction $\alpha$ of the uses is lost, but the receiver knows which, so the rest of the uses work as the original channel. (With undetected losses, as in the decoy-pigeon model of \qref{ch04:cp-p384}, the loss is larger.)
+\end{qa}
+
+\begin{qa}[notebook P393]{Two channels $(\mathcal X_1,p_1(y_1|x_1),\mathcal Y_1)$ and $(\mathcal X_2,p_2(y_2|x_2),\mathcal Y_2)$ have capacities $C_1,C_2$ and disjoint output alphabets. In their union, at each use the sender picks one symbol from either channel's input alphabet (but not both channels at once). (a) Show that the capacity $C$ of the union satisfies $2^C=2^{C_1}+2^{C_2}$. (b) Compare with the corresponding result $2^H=2^{H_1}+2^{H_2}$ for entropies and interpret (a) as an effective number of noise-free symbols. (c) Compute the capacity of the union of a noiseless binary channel and a BSC with crossover probability $0.1$.}\label{ch04:cp-p393}
+\textbf{(a)} Because the output alphabets are disjoint, the receiver knows which channel was used: let $\theta\in\{1,2\}$ be that choice, a function of $Y$ (and of $X$). With $P(\theta=1)=\lambda$,
+\[ I(X;Y)=I(X;Y,\theta)=H(\theta)+\lambda I(X;Y_1)+(1-\lambda)I(X;Y_2)\]
+(first the choice is revealed: $H(\theta)=H_2(\lambda)$ bits, then, given the channel, the information is that of the chosen channel). The inputs within each channel can be optimised independently, so
+\[ C=\max_\lambda\big[H_2(\lambda)+\lambda C_1+(1-\lambda)C_2\big].\]
+Differentiating, $\log\frac{1-\lambda}\lambda+C_1-C_2=0$, i.e.\ $\lambda=2^{C_1}/(2^{C_1}+2^{C_2})$. Inserting this value, $H_2(\lambda)+\lambda C_1+(1-\lambda)C_2=\log(2^{C_1}+2^{C_2})$ (the usual ``log-sum-exp'' identity), so $2^C=2^{C_1}+2^{C_2}$.
+
+\textbf{(b)} Likewise the entropy of a mixture of two random variables on disjoint alphabets, maximised over the mixing weight, obeys $2^H=2^{H_1}+2^{H_2}$. A variable with entropy $H$ is as uncertain as a uniform variable on $2^H$ values (``effective alphabet size''); a channel with capacity $C$ is as good as a noiseless channel with $2^C$ symbols. The union of two channels offers the sender the union of the two effective alphabets, so the effective sizes add.
+
+\textbf{(c)} Noiseless binary: $C_1=1$, $2^{C_1}=2$. BSC(0.1): $C_2=1-H_2(0.1)=0.531$, $2^{C_2}=1.445$. So $2^C=3.445$ and $C=\log3.445=1.784$ bits per use (a numerical Blahut--Arimoto check of the analogous union of a noiseless symbol and a BSC agrees with the formula). (The original exercise refers to a figure that is not available; this is a representative example.)
+\end{qa}
+
+\begin{qa}[notebook P397]{Find the capacity of the following channels, using the fact that for channels with disjoint alphabets, used one at a time, $2^C=\sum_i2^{C_i}$. (a) Two parallel binary symmetric channels. (b) A BSC and a single isolated noiseless symbol. (c) A BSC and a ternary channel. (d) A channel with two inputs and three outputs, with transition matrix rows $(\frac23,\frac13,0)$ and $(0,\frac13,\frac23)$.}\label{ch04:cp-p397}
+Reading ``parallel'' as in the union of channels (the sender chooses one component per use; alphabets are disjoint), $2^C=\sum_i2^{C_i}$ (shown in \qref{ch04:cp-p393}); a noiseless symbol is a channel with $C=0$, since a single symbol conveys nothing by itself, and so $2^{0}=1$.
+
+\textbf{(a)} Two BSCs with the same flip probability $p$: $2^C=2\cdot2^{1-H_2(p)}$, hence $C=2-H_2(p)$ (for $p=0.1$: $1.531$ bits). With different flip probabilities $p_1,p_2$: $C=\log\big(2^{1-H_2(p_1)}+2^{1-H_2(p_2)}\big)$. The extra bit is the choice of which BSC to use.
+
+\textbf{(b)} $2^C=2^{1-H_2(p)}+1$, i.e.\ $C=\log\big(1+2^{1-H_2(p)}\big)$; for $p=0.1$: $\log2.445=1.290$ bits. The isolated symbol is a perfectly recognisable third option (it never gets confused), so it adds $1$ to the effective alphabet size.
+
+\textbf{(c)} If the ternary channel has capacity $C_3$, then $C=\log\big(2^{1-H_2(p)}+2^{C_3}\big)$. The ternary channel is not specified in the source; for a noiseless ternary channel $C_3=\log3$ and $p=0.1$ gives $\log(1.445+3)=2.153$ bits.
+
+\textbf{(d)} The channel is symmetric under swapping inputs and swapping outputs $1\leftrightarrow3$, so the uniform input is optimal. It makes $Y$ uniform: $P(Y=1)=\frac12\cdot\frac23=\frac13$, $P(Y=2)=\frac12\cdot\frac13+\frac12\cdot\frac13=\frac13$, $P(Y=3)=\frac13$. Then $H(Y)=\log3$ and $H(Y|X)=H_2(\frac13)=\log3-\frac23$, so $C=\frac23$ bit $=0.667$ (confirmed by Blahut--Arimoto). This is the channel of \qref{ch04:cp-p377} with its useless middle input removed.
+\end{qa}
+
+\begin{qa}[notebook P398]{A channel with an $m\times n$ transition matrix $P$ has capacity $C$. What are the capacities of (a) the channel with matrix $\tilde P=\begin{pmatrix}P&0\\0&1\end{pmatrix}$ and (b) the channel with matrix $\hat P=\begin{pmatrix}P&0\\0&I_k\end{pmatrix}$, where $I_k$ is the $k\times k$ identity matrix?}\label{ch04:cp-p398}
+In both cases the block-diagonal structure means the new inputs produce outputs that are never produced by the old inputs, so the new channel is a union of disjoint-alphabet channels. By the union rule $2^C_{\rm union}=\sum2^{C_i}$ (\qref{ch04:cp-p393}):
+
+\textbf{(a)} The extra row $(0,\dots,0,1)$ is a single input that always yields its own output symbol $n+1$: a channel with a one-symbol alphabet, capacity $0$ ($2^0=1$). So $2^{\tilde C}=2^C+1$, i.e.\ $\tilde C=\log(2^C+1)$. The new symbol is a noise-free extra letter that can always be told apart.
+
+\textbf{(b)} $I_k$ is a noiseless channel with $k$ symbols, capacity $\log k$ ($2^{\log k}=k$). So $2^{\hat C}=2^C+k$, $\hat C=\log(2^C+k)$.
+
+Check: if $P$ is a noiseless binary channel ($C=1$) and $k=2$, $\hat P$ is a noiseless 4-symbol channel, and indeed $\log(2+2)=2$. Another check: $P$ with $C=0$ (all rows equal) and $k=1$ gives $\log2=1$ bit, the information carried by the choice ``old block versus isolated symbol''.
+\end{qa}
+
+\begin{qa}[notebook P399]{Consider the channel $Y_i=Z_iX_i$ with binary inputs $X_i\in\{-1,+1\}$ and noise factors $Z_i\in\{-1,+1\}$ with $P(Z_i=1)=\frac12$. (a) What is the capacity when the $Z_i$ are i.i.d.? (b) What is the capacity of the channel with memory in which a single $Z$ is drawn once, before transmission, with $P(Z=\pm1)=\frac12$, and then $Y_i=ZX_i$ for all $i$?}\label{ch04:cp-p399}
+\textbf{(a)} With i.i.d.\ fair $Z_i$, the output $Y_i=Z_iX_i$ is a fair $\pm1$ whatever $X_i$ is (multiplying a fair sign by any fixed sign gives a fair sign), so $Y_i$ is independent of $X_i$: $I(X_i;Y_i)=0$ and $C=0$. It is a BSC with flip probability $\frac12$.
+
+\textbf{(b)} Now the same sign $Z$ multiplies all inputs. Upper bound: the input alphabet has two letters, so at most $1$ bit per use: $C\le1$. Achievability: use the first transmission as a pilot, sending $X_1=+1$. Then $Y_1=Z$ reveals the sign $Z$ to the receiver, which divides all later outputs by $Z$ and recovers $X_2,\dots,X_n$ \emph{without error}. The rate is $(n-1)/n\to1$ bit per use. Hence $C=1$ bit.
+
+Contrast: if the sign is fresh each time, nothing is transmitted; if it is frozen, one use of the channel is enough to measure it and all subsequent uses are noiseless. The memory (correlation of the noise across time) turns the channel from useless into perfect; the capacity of channels with memory cannot be computed use by use.
+\end{qa}
+
+\begin{qa}[notebook P395]{An integer $X$ is uniform on $\{1,\dots,m\}$ with $m=2^n$. We ask random questions ``is $X\in S_i$?'' for $i=1,2,\dots$, where each $S_i$ is a subset of $\{1,\dots,m\}$ chosen uniformly among all $2^m$ subsets, independently of everything else, until a single integer is consistent with the answers. (a) How many deterministic questions are needed? (b) If $X=1$, what is the probability that object $2$ gives the same answers as object $1$ to $k$ random questions? (c) What is the expected number of objects in $\{2,\dots,m\}$ that give the same answers as the true object to $k$ random questions? (d) For $n+\sqrt n$ random questions, what is the expected number of wrong objects consistent with the answers? (e) Use Markov's inequality $\Pr\{Y\ge t\mu\}\le1/t$ for a nonnegative variable $Y$ with mean $\mu$ to show that the probability that one or more wrong objects remain tends to $0$ as $n\to\infty$.}\label{ch04:cp-p395}
+\textbf{(a)} $n=\log_2m$ questions: ask for the binary digits of $X-1$ one by one (each question halves the candidate set).
+
+\textbf{(b)} For a random subset $S$, objects $1$ and $2$ get the same answer iff both are in $S$ or both are not: probability $\frac14+\frac14=\frac12$ (each object belongs to $S$ independently with probability $\frac12$). For $k$ independent questions: $2^{-k}$.
+
+\textbf{(c)} Each of the $m-1=2^n-1$ wrong objects agrees on all $k$ answers with probability $2^{-k}$ (same argument; only pairwise agreement with the true object matters for the mean), so the expected number is $(2^n-1)2^{-k}$ by linearity of expectation (the events for different objects are dependent but expectations add anyway).
+
+\textbf{(d)} For $k=n+\sqrt n$: $\mu=(2^n-1)2^{-n-\sqrt n}<2^{-\sqrt n}$.
+
+\textbf{(e)} Let $N$ be the number of wrong objects that remain. $N$ is a nonnegative integer, so ``one or more remain'' means $N\ge1$. Markov with threshold $1$: $P(N\ge1)\le E[N]=\mu<2^{-\sqrt n}\to0$ as $n\to\infty$.
+
+So $n+\sqrt n$ random questions, only slightly more than the $n$ questions that deterministic bisection needs, identify $X$ with probability $\to1$. This is the random-coding argument in disguise: random subsets are random hash functions, and $2^{-k}$ is the probability that a wrong ``codeword'' is consistent with the data. Numerically, $n=10$: $\mu=0.112<2^{-\sqrt{10}}=0.112$.
+\end{qa}
+
+\begin{qa}[notebook P400]{Let $(X_i,Y_i,Z_i)$ be i.i.d.\ with joint pmf $p(x,y,z)$. Call $(x^n,y^n,z^n)$ jointly typical, $\in A_\epsilon^{(n)}$, if each of $p(x^n)$, $p(y^n)$, $p(z^n)$, $p(x^n,y^n)$, $p(x^n,z^n)$, $p(y^n,z^n)$, $p(x^n,y^n,z^n)$ lies within $2^{-n(H\pm\epsilon)}$ of the exponent given by the corresponding entropy ($H(X)$, $H(Y)$, $H(Z)$, $H(X,Y)$, $H(X,Z)$, $H(Y,Z)$, $H(X,Y,Z)$). Now draw $(\tilde X^n,\tilde Y^n,\tilde Z^n)$ from the product $p(x^n)p(y^n)p(z^n)$ (same marginals, independent). Find bounds on $\Pr\{(\tilde X^n,\tilde Y^n,\tilde Z^n)\in A_\epsilon^{(n)}\}$ in terms of the entropies.}\label{ch04:cp-p400}
+The probability is a sum over the typical set of the product probabilities:
+\[ \Pr=\sum_{(x^n,y^n,z^n)\in A_\epsilon^{(n)}}p(x^n)p(y^n)p(z^n).\]
+\textbf{Upper bound.} On $A_\epsilon^{(n)}$ each factor is at most $2^{-n(H(X)-\epsilon)}$ etc., so the product is at most $2^{-n(H(X)+H(Y)+H(Z)-3\epsilon)}$. The set $A_\epsilon^{(n)}$ is contained in the usual typical set of $(X,Y,Z)$ whose probabilities are at least $2^{-n(H(X,Y,Z)+\epsilon)}$; since probabilities sum to at most $1$, $|A_\epsilon^{(n)}|\le2^{n(H(X,Y,Z)+\epsilon)}$. Multiplying:
+\[ \Pr\le2^{-n\,(H(X)+H(Y)+H(Z)-H(X,Y,Z)-4\epsilon)}.\]
+\textbf{Lower bound.} By the weak law of large numbers each of the seven conditions holds with probability tending to $1$ under the true joint law, so $P(A_\epsilon^{(n)})\to1$ and for $n$ large $|A_\epsilon^{(n)}|\ge(1-\epsilon)2^{n(H(X,Y,Z)-\epsilon)}$ (each element has probability at most $2^{-n(H(X,Y,Z)-\epsilon)}$). Each element has product probability at least $2^{-n(H(X)+H(Y)+H(Z)+3\epsilon)}$, so
+\[ \Pr\ge(1-\epsilon)\,2^{-n\,(H(X)+H(Y)+H(Z)-H(X,Y,Z)+4\epsilon)}.\]
+Thus the probability decays as $2^{-n\,T}$ with $T=H(X)+H(Y)+H(Z)-H(X,Y,Z)$, the \emph{total correlation} (the relative entropy between $p(x,y,z)$ and the product of its marginals), up to $\pm4\epsilon$ in the exponent. The pairwise entropies $H(X,Y)$, $H(X,Z)$, $H(Y,Z)$ do not appear in the exponent: they only enter through the definition of the set. For two variables this is the familiar $2^{-nI(X;Y)}$ exponent for ``a wrong codeword looks jointly typical''.
+\end{qa}
+
+%%CH 05
+\begin{qa}[notebook P394]{An i.i.d.\ Bernoulli$(\alpha)$ source $V_1,V_2,\dots$ is to be sent over a binary symmetric channel with crossover probability $p$, using one channel use per source symbol (the $n$ source symbols are mapped to $n$ channel inputs). For which $\alpha$ and $p$ can the probability of error $P(\hat V^n\ne V^n)$ be made to tend to $0$ as $n\to\infty$?}\label{ch05:cp-p394}
+Let $H_2(x)=-x\log x-(1-x)\log(1-x)$. The source has entropy $H_2(\alpha)$ bits per symbol and the channel has capacity $C=1-H_2(p)$ bits per use.
+
+\textbf{Achievability.} Compress the source to about $nH_2(\alpha)$ bits (source coding theorem: possible with vanishing error since the rate exceeds the entropy rate), then protect these bits with a channel code of rate $R=H_2(\alpha)<C$ spread over the $n$ channel uses (channel coding theorem). Both errors vanish when
+\[ H_2(\alpha)<1-H_2(p)\iff H_2(\alpha)+H_2(p)<1.\]
+\textbf{Converse.} If $H_2(\alpha)>1-H_2(p)$ no scheme works. For any encoder, $V^n\to X^n\to Y^n\to\hat V^n$ is Markov, and by Fano's inequality and data processing
+\[ nH_2(\alpha)=H(V^n)=H(V^n|\hat V^n)+I(V^n;\hat V^n)\le1+P_e\,n+nC.\]
+(Fano: $H(V^n|\hat V^n)\le1+P_en$, since $V^n$ takes at most $2^n$ values; data processing and memorylessness: $I(V^n;\hat V^n)\le I(X^n;Y^n)\le nC$.) Dividing by $n$ and letting $P_e\to0$ gives $H_2(\alpha)\le C$. So reliable transmission requires $H_2(\alpha)\le1-H_2(p)$ and is possible whenever the inequality is strict (at equality the answer depends on finer second-order terms).
+
+Examples: $\alpha=0.1$ ($H_2=0.469$) can cross a BSC as long as $H_2(p)<0.531$, i.e.\ $p<0.120$ (for instance $\alpha=p=0.1$ gives $0.469+0.469=0.938<1$: fine). A fair source ($\alpha=\frac12$, $H_2=1$) is only possible over a noiseless channel ($p=0$ or $1$). This is the \emph{source--channel separation theorem}: compression and coding can be designed independently.
+\end{qa}
+
+\begin{qa}[notebook P396]{Feedback is used on a binary symmetric channel with crossover probability $p$ in the following simple way: $X_1$ is a fair bit and each received symbol is sent next, $X_2=Y_1$, $X_3=Y_2,\dots,X_n=Y_{n-1}$. (a) Find $\lim_{n\to\infty}\frac1nI(X^n;Y^n)$. (b) Show that for some $p$ this can exceed the capacity of the channel. (c) With a message $W$ and the general feedback scheme $X_n(W,Y^{n-1})$, what is the asymptotic rate $\lim\frac1nI(W;Y^n)$ achieved by this particular scheme?}\label{ch05:cp-p396}
+Write $Y_i=X_i\oplus Z_i$ with i.i.d.\ Bernoulli$(p)$ noise $Z_i$, and $H_2(p)$ for the binary entropy.
+
+\textbf{(a)} $I(X^n;Y^n)=H(Y^n)-H(Y^n|X^n)$. Because $X_{i+1}=Y_i$, the vector $X^n$ contains $Y^{n-1}$, so $H(Y^n|X^n)=H(Y_n|X^n)=H(Z_n)=H_2(p)$. For $H(Y^n)$: $Y_1=X_1\oplus Z_1$ is a fair bit ($1$ bit), and, given $Y^{i-1}$, $Y_i=Y_{i-1}\oplus Z_i$ is a bit with entropy $H_2(p)$ (the new noise only). Hence $H(Y^n)=1+(n-1)H_2(p)$ and
+\[ I(X^n;Y^n)=1+(n-2)H_2(p),\qquad \lim\frac1nI(X^n;Y^n)=H_2(p).\]
+(I verified the formula by exact enumeration for $n=4$, $p=0.2$.)
+
+\textbf{(b)} The capacity is $C=1-H_2(p)$. The limit $H_2(p)$ exceeds $C$ when $H_2(p)>\frac12$, i.e.\ for $p>0.110$; e.g.\ for $p=0.2$: $H_2=0.722$ against $C=0.278$.
+
+\textbf{(c)} In this scheme the transmitted symbols carry no new message information: apart from $X_1$, everything is a function of past outputs. If $W$ is the single bit $X_1$ (the scheme has no other freedom), then $I(W;Y^n)\le H(W)=1$ bit, so $\frac1nI(W;Y^n)\to0$. Nothing contradicts the theorem that feedback does not raise capacity, $\frac1nI(W;Y^n)\le C$: the quantity in (a) is not the rate of reliable communication, because $X^n$ is not a freely chosen codeword (the encoder's input sequence is driven by the channel noise itself, so it contains the \emph{noise} entropy $H_2(p)$ per symbol, which tells nothing about a message).
+
+\emph{Common mistake:} using $I(X^n;Y^n)$ with feedback as a rate; the right quantity is $I(W;Y^n)$ and $\sum_iI(X_i;Y_i|\ldots)$ must be bounded by $nC$ via the message, not the inputs.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook P386]{The average height of the people in a room is $5$ feet and their average weight is $100$ lb. (a) Show that at most one third of the people can be $15$ feet tall (or taller). (b) Find an upper bound on the fraction of people who are $10$ feet tall \emph{and} $300$ lb.}\label{ch20:cp-p386}
+Use Markov's inequality: for a nonnegative random variable $Y$ with mean $\mu$ and $t>0$, $P(Y\ge t)\le\mu/t$ (the contribution of the values $\ge t$ to the mean is at least $t\,P(Y\ge t)$, and the mean is at least this contribution because $Y\ge0$).
+
+\textbf{(a)} Pick a person at random, $H$ = height in feet, $E[H]=5$, $H\ge0$. Then $P(H\ge15)\le5/15=\frac13$.
+
+\textbf{(b)} Let $W$ be the weight in lb, $E[W]=100$. $P(H\ge10)\le\frac5{10}=\frac12$ and $P(W\ge300)\le\frac{100}{300}=\frac13$. The event ``both'' is contained in each event, so its probability is at most the smaller bound: $P(H\ge10,W\ge300)\le\frac13$.
+
+Is $\frac13$ attainable? Take one third of the people at $(10\text{ ft},300\text{ lb})$ and the other two thirds at $(2.5\text{ ft},0\text{ lb})$: the mean height is $\frac{10}3+\frac23\cdot2.5=3.33+1.67=5$ and the mean weight is $\frac{300}3=100$. (The values are absurd for people, but the inequality only uses nonnegativity and the means.) So the bound $\frac13$ cannot be improved with this information.
+\end{qa}

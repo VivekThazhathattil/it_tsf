@@ -1,0 +1,12 @@
+# Audit log a_ch23_4: ch23 qa blocks 130-172 (20241019#24 ... PS#P63)
+## Substantive errors (fixed)
+- 160 (20250928#12): Falkner-Skan profile entropies were not reproducible (stated 0.620...0.726...0.537, "non-monotonic, max at beta=0.3"). Recomputed with the stated definition (solve_bvp, p(xi)=1-f', xi=eta/delta*): 0.836, 0.788, 0.755, 0.662, 0.598, 0.494, 0.405 nat at beta=1, .5, .3, 0, -.1, -.18, -.1988 (monotone decrease, still smooth, no singularity at separation, so conclusion unchanged). Also fixed the density definition (old formula did not normalise), removed a dangling "panel (c)" reference (the ch26 figure has no entropy panel). f''(0)=0.4696/0.0857, H=2.59 verified. OTHER places quoting the old values (e.g. any cylinder question/figure in another chapter) were not found by grep for 0.726/0.709 but should be checked by the owner.
+- 162 (202602171113): "Gaussian value is a lower bound on entropy" is wrong; it is an upper bound (Gaussian maximises entropy at fixed covariance). Fixed.
+- 162: eigenvalues of R stated 0.22/0.50/1.08; correct 0.283/0.50/1.017; det 0.11875 used consistently; D=0.431 bit, "within 11%".
+## Other
+- 150 (20241025#1): lambda_1=0.903 vs accepted 0.906: stated as finite-run value, caption note added (table recomputed: matches within sampling).
+- No stale Lorenz 0.93/-14.58 in range.
+## Per question (130-172)
+130 OK. 131 OK. 132 OK. 133 OK. 134 OK (transverse exponent checked). 135 OK. 136 OK. 137 OK. 138 OK (tanh, xi, Kc checked). 139 OK. 140 GLOSS+1 (unit root). 141 CLARIFIED (removed stale "formula not available" note). 142 OK. 143 OK. 144 OK. 145 GLOSS+1 (martingale). 146 OK. 147 OK. 148 OK. 149 GLOSS+1 (cocycle). 150 FIXED (see above). 151 CLARIFIED (JIDT/IDTxl sentence; Gaussian TE example recomputed: 0.263, 4e-7, 0.510, 0.248). 152 GLOSS+1 (Chapman--Kolmogorov). 153 GLOSS+1 (Wold). 154 OK. 155 OK. 156 OK. 157 OK. 158 OK (entropies 1.671, 1.943 checked). 159 CLARIFIED (blank line, bold "Common mistake"). 160 FIXED, CLARIFIED, GLOSS+2 (Falkner--Skan family, Goldstein singularity). 161 OK. 162 FIXED, GLOSS+1 (relative entropy). 163 OK (echo TE recomputed 0.0095/0.0009). 164 OK. 165 GLOSS+1 (Ljung--Box); AR(1) numbers, rates 1.459/1.518 verified. 166 GLOSS+1 (full-duplex). 167 OK. 168 OK. 169 OK (mixture MI 0.068, flatness 4.92). 170 GLOSS+1 (copulas); kurtosis/entropy gaps verified (0.104, 0.281). 171 OK (step 31 verified). 172 GLOSS+1 (Durbin--Levinson); table and TE values recomputed, all match.
+## Totals
+Substantive errors 3 (+1 minor consistency), rewrites 5, glosses 12, figures 0.

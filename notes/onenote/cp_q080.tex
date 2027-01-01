@@ -1,0 +1,168 @@
+%%CH 25
+\begin{qa}[notebook Q1609]{A vortex sheet is a surface across which the tangential velocity jumps by $\Delta U$, so that in two dimensions its vorticity is $\omega=\Delta U\,\delta(y)$ (a delta function, $y$ normal to the sheet). Why is the ideal (inviscid) sheet unstable at all wavelengths, and how does viscosity regularize the flow into a shear layer of finite thickness?}\label{ch25:cp-q1609}
+\textbf{Ideal sheet.} Linearizing about the sheet (Kelvin--Helmholtz analysis) gives growth rate $\sigma=k\,\Delta U/2$ for a ripple of wavenumber $k$. It grows without bound as $k\to\infty$: the shortest waves are the fastest, so the initial-value problem is ill-posed and the sheet develops a curvature singularity in finite time. The cause is the infinite velocity gradient $\Delta U/\delta\to\infty$ at zero thickness, with no length scale to stop the growth.
+
+\textbf{Viscous regularization.} For a parallel flow $u(y,t)$ there is no stretching term and the vorticity equation reduces to the heat equation $\partial_t\omega=\nu\,\partial_y^2\omega$. Starting from the delta function it has the exact solution
+\[\omega=\frac{\Delta U}{\sqrt{4\pi\nu t}}\,\mathrm e^{-y^2/4\nu t},\qquad u=\frac{\Delta U}{2}\,\mathrm{erf}\frac{y}{\sqrt{4\nu t}},\]
+whose thickness is $\delta\sim\sqrt{4\nu t}$ and whose peak shear is finite, $\sim\Delta U/\delta$. The circulation per unit length ($\Delta U$) is conserved; only its distribution changes.
+
+\textbf{Effect on instability.} A layer of thickness $\delta$ supplies a cut-off length. For the model profile $U=U_0\tanh(y/\delta)$ ($\Delta U=2U_0$) I solved Rayleigh's equation numerically: the layer is unstable only for $k\delta<1$, the growth rate peaks at $k\delta\approx0.45$ with $\sigma_{\max}\approx0.19\,U_0/\delta\approx0.095\,\Delta U/\delta$, and for $k\delta\ll1$ it recovers the sheet value $k\Delta U/2$. So the growth rate no longer diverges: there is a finite band of unstable waves and a fastest mode of wavelength $\approx14\delta$. (The source answer attributes the cut-off to viscous damping of short waves; that damping, of order $\nu k^2$, is weak at high $\Re$, and the main regularization is the finite thickness.)
+
+\textbf{High Reynolds number.} With $\Re=UL/\nu\gg1$ the layer is thin, $\delta/L\sim\Re^{-1/2}$, so for waves with $k\delta\ll1$ the vortex-sheet description remains a good leading-order model.
+\end{qa}
+\begin{qa}[notebook Q1610]{How are vortex sheets simulated in computational fluid dynamics by Lagrangian point vortices, why is the plain Biot--Savart sum singular, and how do vortex blobs (desingularized vortices) with a core size $\delta$ remove the singularity?}\label{ch25:cp-q1610}
+\textbf{Method.} In two dimensions a sheet of strength $\gamma(s)$ (circulation per unit length) is replaced by $N$ marker points $\bm x_i$ carrying circulations $\Gamma_i=\gamma_i\,\Delta s_i$. They move with the local fluid velocity and, for inviscid flow, keep their circulations (Kelvin's theorem):
+\[\frac{\mathrm d\bm x_i}{\mathrm dt}=\bm u(\bm x_i),\qquad \bm u(\bm x)=\sum_j\frac{\Gamma_j}{2\pi}\frac{\hat{\bm z}\times(\bm x-\bm x_j)}{|\bm x-\bm x_j|^2}.\]
+This is the Biot--Savart law discretized (the Birkhoff--Rott equation for a sheet).
+
+\textbf{Singularity.} The kernel behaves as $1/|\bm x-\bm x_j|$, so the velocity of nearby points is huge and varies violently. Point-vortex sheets are unstable to short waves (the Kelvin--Helmholtz growth $k\Delta U/2$ rises with $k$), and discretization noise at the scale of the point spacing is amplified fastest: the computed sheet becomes disordered and does not converge as $N$ grows.
+
+\textbf{Desingularization.} Each point is replaced by a smooth blob, for example the Rosenhead--Moore kernel
+\[\bm u(\bm x)=\sum_j\frac{\Gamma_j}{2\pi}\frac{\hat{\bm z}\times(\bm x-\bm x_j)}{|\bm x-\bm x_j|^2+\delta^2}.\]
+At $|\bm x-\bm x_j|\gg\delta$ it is the point-vortex kernel; at $|\bm x-\bm x_j|\ll\delta$ it is bounded (like a solid-body core, $u\to\Gamma r/(2\pi\delta^2)$). The blob cuts off the unstable short waves at $k\sim1/\delta$, so the roll-up converges as $N\to\infty$ provided $\delta$ is larger than the spacing so the blobs overlap (Krasny 1986).
+
+\textbf{Remarks.} The core $\delta$ is a numerical regularization, not physical viscosity: the blob does not spread unless diffusion is added (random walk, core-spreading, or particle strength exchange). In 3D the same idea is used with filaments or particles carrying vector-valued circulation that is stretched. Costs are $O(N^2)$ for direct summation and $O(N)$ with a fast multipole method. The method is natural for wakes, separated flows and rotor aerodynamics where the vorticity is compact.
+\end{qa}
+\begin{qa}[notebook Q1611]{Compare four concentrations of vorticity: a vortex sheet, a vortex filament, a laminar shear layer and a turbulent mixing layer. What do they share, and how do their geometry and dynamics differ?}\label{ch25:cp-q1611}
+\textbf{Common ground.} All four are regions where vorticity is concentrated and the flow has strong shear; all are described by the same vorticity equation $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$, and all are accompanied by Kelvin--Helmholtz-type instability and roll-up into compact vortices.
+
+\textbf{Vortex sheet.} A surface across which the tangential velocity jumps; the vorticity is a delta function across one coordinate (codimension one), with strength $\gamma=[\bm u\cdot\bm t]$ in m/s. It is an inviscid idealization. Dynamics: Kelvin--Helmholtz instability with growth $\propto k$ for all $k$, hence ill-posed, then roll-up into spirals.
+
+\textbf{Vortex filament.} A line (codimension two) of circulation $\Gamma=\oint\bm u\cdot\mathrm d\bm l$ in m$^2$/s with vanishing core. Dynamics: self-induced motion by curvature (local induction, $\propto\Gamma\kappa\ln(1/a)$ along the binormal), Kelvin waves along the line, stretching and reconnection.
+
+\textbf{Shear layer.} Finite thickness $\delta$, bounded vorticity $\sim\Delta U/\delta$, thickness growing by diffusion $\delta\sim\sqrt{\nu t}$ when laminar. It is the physical, regularized version of the sheet. Dynamics: instability only for $k\delta\lesssim1$, with fastest growth at $k\delta\approx0.45$ for the $\tanh$ profile, then roll-up into discrete spanwise vortices that pair.
+
+\textbf{Turbulent mixing layer.} Fully nonlinear, three-dimensional and multiscale: large rollers plus streamwise ribs, broadband fluctuations and a cascade of energy to small scales. Its thickness grows linearly with distance, not as $\sqrt{\nu t}$, because turbulent entrainment replaces molecular diffusion, and its mixing is dominated by the turbulent exchange.
+
+\textbf{Take-away.} Sheet and filament are singular inviscid limits (one and two dimensions of concentration); the shear layer and the turbulent layer are their finite-thickness, viscous realizations, with the latter adding chaotic multiscale dynamics.
+\end{qa}
+\begin{qa}[notebook Q1612]{Where is vortex-sheet theory useful and where does it fail, for (i) aerodynamic wakes, (ii) transition to turbulence, (iii) vortex-induced mixing and (iv) geophysical shear flows? Why does nonlinear roll-up of a sheet lead so quickly to complex, turbulent-looking motion?}\label{ch25:cp-q1612}
+\textbf{Uses.} (i) Wakes: the trailing vorticity shed from a wing or separated boundary layer is thin compared with the wing chord, so it is modelled as a sheet whose roll-up predicts tip vortices and the wake of a rotor or a flapping foil. (ii) Transition: the early linear and weakly nonlinear amplification of inflectional shear layers (Kelvin--Helmholtz) before three-dimensional breakdown. (iii) Mixing: roll-up sets the size and spacing of the large vortices that entrain fluid in a mixing layer or jet. (iv) Geophysical flows: interfaces between currents, or atmospheric layers across a temperature inversion, behave like stratified sheets and produce Kelvin--Helmholtz billows seen in clouds and in the ocean thermocline.
+
+\textbf{Why roll-up creates complexity.} Each sheet element moves with the velocity induced by all the others (Birkhoff--Rott equation, a nonlinear integro-differential equation). The sheet is stretched and folded into a spiral, which lengthens the interface exponentially and brings distant parts of the sheet close together; adjacent spirals and vortices pair, strain each other and shed filaments. Roll-up develops through a finite-time curvature singularity (Moore 1979), i.e.\ ever smaller scales. In three dimensions the extra term $(\bm\omega\cdot\nabla)\bm u$ stretches the vorticity and moves energy to small scales, giving transition.
+
+\textbf{Limitations.} The ideal theory neglects viscosity, core structure, compressibility, density differences and diffusion, so growth rates that diverge and infinite shear are unphysical. Once the roll-up is strongly nonlinear, reconnection, diffusion and three-dimensional instability matter, and only the full Navier--Stokes equations (DNS or LES) are adequate. Sheet models also assume two-dimensional motion, so they say little about stratified or rotating effects that suppress the three-dimensional breakdown.
+\end{qa}
+\begin{qa}[notebook Q1614]{A piston pushes fluid at speed $U_p(t)$ through a circular nozzle of diameter $D$ into fluid at rest. Explain how a vortex ring forms, why the shear layer at the nozzle lip rolls up into a ring, and how much circulation the ring receives.}\label{ch25:cp-q1614}
+\textbf{Vortex sheet at the lip.} Inside the nozzle the fluid moves at $U_p$ (slug flow); outside it is at rest. At the lip the boundary layer separates and a cylindrical vortex sheet leaves the nozzle with strength (velocity jump) $\gamma=U_p-0=U_p$, in the azimuthal direction.
+
+\textbf{Roll-up.} A free sheet edge is not in equilibrium. The sheet is attached at the lip; the first vorticity shed forms a small spiral, and this spiral induces velocities that pull the sheet around it, so more and more of the sheet winds into the spiral (the same mechanism as the roll-up of a Kelvin--Helmholtz layer or the tip of a wing). Because the nozzle is circular, the winding occurs all round the circumference at once, so the concentrated vorticity is a closed azimuthal vortex tube, i.e.\ a ring. The ring induces on itself an axial velocity (Kelvin's formula) and moves away from the nozzle.
+
+\textbf{Circulation (slug model).} The sheet leaves the lip at the mean of the two velocities, $U_p/2$, and carries a velocity jump $U_p$, so the circulation flux is $\mathrm d\Gamma/\mathrm dt=\gamma\cdot U_p/2$:
+\[\Gamma(t)=\frac12\int_0^tU_p^2(\tau)\,\mathrm d\tau,\qquad\text{for constant }U_p:\ \Gamma=\tfrac12U_p^2t=\tfrac12U_pL,\]
+with stroke length $L=U_pt$. (The source answer omits the factor $\tfrac12$.) Example: $U_p=0.1$ m/s, $D=2$ cm, $L=4D=8$ cm gives $\Gamma=\tfrac12(0.1)(0.08)=4\times10^{-3}$ m$^2$/s, so $\Gamma/\nu\approx4\times10^3$ in water. The slug model overestimates $\Gamma$ somewhat because it ignores the radial velocity at the lip and the sheet's non-uniform velocity.
+
+\textbf{Ending.} The ring cannot absorb vorticity indefinitely; when the stroke is long enough it separates from the trailing jet (pinch-off; see the formation-number question).
+\end{qa}
+\begin{qa}[notebook Q1615]{Derive Kelvin's formula for the self-induced translation speed $U$ of a thin vortex ring of circulation $\Gamma$, ring radius $R$ and core radius $a\ll R$, starting from the Biot--Savart law for a circular filament. Why does the ring move along its axis whereas a straight filament does not self-propel?}\label{ch25:cp-q1615}
+\textbf{Setup.} The Biot--Savart law for a filament is $\bm u(\bm x)=\frac\Gamma{4\pi}\oint\frac{\mathrm d\bm\ell\times\bm r}{r^3}$, $\bm r=\bm x-\bm x'$. Take a point $P$ on the ring and let $\varphi$ be the angle at the centre between $P$ and the element $\mathrm d\bm\ell$ ($|\mathrm d\bm\ell|=R\,\mathrm d\varphi$).
+
+\textbf{Axial velocity.} Both $\mathrm d\bm\ell$ and the chord $\bm r$ lie in the plane of the ring, so $\mathrm d\bm\ell\times\bm r$ is exactly axial. The chord has length $r=2R\sin(\varphi/2)$ and makes the angle $\varphi/2$ with the tangent at the element, so $|\mathrm d\bm\ell\times\bm r|=R\,\mathrm d\varphi\cdot2R\sin^2(\varphi/2)$. Hence
+\[\frac{\mathrm du}{\mathrm d\varphi}=\frac\Gamma{4\pi}\frac{2R^2\sin^2(\varphi/2)}{8R^3\sin^3(\varphi/2)}=\frac{\Gamma}{16\pi R}\frac1{\sin(\varphi/2)}.\]
+\textbf{Divergence and cut-off.} The integral diverges logarithmically at $\varphi\to0$: a filament of zero thickness has infinite self-induced velocity. Excluding the arc $|s|<\ell$ (angle $\varphi_0=\ell/R\ll1$) and using $\int\mathrm d\varphi/\sin(\varphi/2)=2\ln\tan(\varphi/4)$,
+\[u=\frac{\Gamma}{16\pi R}\cdot2\cdot2\ln\frac4{\varphi_0}=\frac{\Gamma}{4\pi R}\ln\frac{4R}{\ell}.\]
+(I checked this numerically to five digits.) The finite core supplies $\ell$ from the exact velocity of an actual core. For a uniform-vorticity core, $\ell=\tfrac12a\,\mathrm e^{1/4}$ (Kelvin 1867; for a hollow core $\ell=\tfrac12a\,\mathrm e$, giving $-1$ in place of $-\tfrac14$ below), so
+\[\boxed{U=\frac{\Gamma}{4\pi R}\left[\ln\frac{8R}{a}-\frac14\right]}\]
+directed along the ring axis, through the hole.
+
+\textbf{Why it moves.} Near $P$ the ring looks like a straight filament, whose neighbouring elements induce velocities in the plane perpendicular to the filament that cancel by symmetry (left and right). The ring is curved, so the elements on the two sides are tilted towards each other and their induced velocities add along the binormal (the axis). The speed $\sim(\Gamma/4\pi R)\ln(R/a)$ is the local induction result (curvature $1/R$ times a logarithm); the constant needs the full circle and the core structure.
+\end{qa}
+\begin{qa}[notebook Q1617]{What role do vortex stretching and viscosity play in the dynamics of an axisymmetric vortex ring, and how is vorticity transported inside the ring? Show that in an inviscid ring without swirl the ratio $\omega_\theta/r$ is conserved along fluid particles.}\label{ch25:cp-q1617}
+\textbf{Equation.} For axisymmetric flow without swirl the vorticity is purely azimuthal, $\bm\omega=\omega_\theta\bm e_\theta$, with $\omega_\theta(r,z,t)$. The vorticity equation reduces to
+\[\frac{\mathrm D\omega_\theta}{\mathrm Dt}=\frac{u_r}{r}\,\omega_\theta+\nu\Big(\nabla^2\omega_\theta-\frac{\omega_\theta}{r^2}\Big).\]
+The first term on the right is stretching: a ring element moving to larger $r$ has its circumference stretched by the factor $\mathrm dr/r$.
+
+\textbf{Inviscid result.} Since $\mathrm Dr/\mathrm Dt=u_r$,
+\[\frac{\mathrm D}{\mathrm Dt}\Big(\frac{\omega_\theta}{r}\Big)=\frac1r\frac{\mathrm D\omega_\theta}{\mathrm Dt}-\frac{\omega_\theta u_r}{r^2}=0.\]
+So $\omega_\theta/r$ is a material invariant (the analogue of $\omega$ in 2D flow). If a fluid element's radius $r$ doubles, its vorticity doubles. This is the same statement as Helmholtz: vortex lines move with the fluid. In a thin core that expands from $R_1$ to $R_2$: $\omega\propto R$, core area $\pi a^2\propto1/R$ (volume conservation), and the circulation $\Gamma=\omega\pi a^2$ stays constant, as Kelvin's theorem requires.
+
+\textbf{Transport inside the ring.} Vorticity is advected by the ring's own induced flow: in the frame moving with the ring, fluid in the core circulates around it while the whole ring translates. The core and a surrounding ``vortex atmosphere'' of closed streamlines carry fluid with them, so a ring transports a finite fluid volume (and impulse $I=\rho\pi\Gamma R^2$) over many diameters.
+
+\textbf{Role of viscosity.} It diffuses vorticity across the core, $a^2\sim a_0^2+4\nu t$, lowering the peak vorticity and the speed, and leaks vorticity into the wake behind the ring. In the interaction, instability and reconnection stages (three-dimensional, azimuthal waves) the full $(\bm\omega\cdot\nabla)\bm u$ appears and vortex stretching moves energy to small scales and drives transition.
+\end{qa}
+\begin{qa}[notebook Q1618]{What is the vortex-ring formation number for a piston-cylinder (starting-jet) generator, and why does the ring pinch off from the trailing jet when the piston stroke $L$ exceeds about four nozzle diameters $D$?}\label{ch25:cp-q1618}
+\textbf{Definition.} For piston speed $U_p$ and nozzle diameter $D$ the dimensionless stroke (formation time) is $T^*=U_pt/D=L/D$. Experiments (Gharib, Rambod and Shariff 1998) show that for $L/D\lesssim4$ all the vorticity from the nozzle ends up in a single ring, while for $L/D\gtrsim4$ the ring has a fixed circulation and the rest of the jet is left behind as a trailing column of vorticity: pinch-off. The critical value, the \emph{formation number}, is about 4 (between roughly 3.6 and 4.5 depending on the velocity programme).
+
+\textbf{Circulation.} In the slug model $\Gamma=\tfrac12U_pL$ (derived in the ring-formation question), so $\Gamma/(U_pD)=L/(2D)$. At pinch-off this is about 2; the ring cannot grow beyond this circulation.
+
+\textbf{Why pinch-off.} The leading ring increases its circulation, size and impulse $I=\rho\pi R^2\Gamma$ and speed as it takes up vorticity. Two equivalent arguments:
+\begin{itemize}
+\item Kinematic: the shear layer feeds the ring only while it can reach it; once the ring's self-induced speed becomes comparable with the speed at which the shear layer convects vorticity ($\sim U_p/2$), the ring outruns its supply and the later vorticity forms a trailing jet.
+\item Variational (Kelvin--Benjamin; Gharib et al.): a steady ring is an extremum of energy at given impulse and circulation. Its dimensionless energy $\alpha=E/(\Gamma^{3/2}I^{1/2})$ (all per unit density) is bounded; the feeding jet delivers vorticity with energy and impulse that no longer fit the same $\alpha$ once the ring has reached its maximum. The jet's extra vorticity then does not enter the ring.
+\end{itemize}
+\textbf{Consequences.} The formation number marks the largest stroke giving the strongest ring for a given piston effort; for pulsed-jet thrusters it is where the optimal pulsing frequency lies (extra stroke adds only the less-efficient trailing jet). It depends on the velocity programme, on the nozzle geometry and on the Reynolds number, so ``4'' is a typical value rather than a universal constant.
+\end{qa}
+\begin{qa}[notebook Q1619]{How do laminar and turbulent vortex rings differ? Using the ring Reynolds number $\Re_\Gamma=\Gamma/\nu$, explain what instabilities and entrainment do to the structure and the propagation of a ring at high Reynolds number.}\label{ch25:cp-q1619}
+\textbf{Laminar ring.} At low $\Re_\Gamma$ (up to order $10^3$) the ring is a smooth axisymmetric coherent structure with a well-defined thin core. Its only change is viscous diffusion of vorticity, $a^2\sim a_0^2+4\nu t$, and a slow decrease in speed; it carries a bubble of the original fluid and entrains little.
+
+\textbf{Instabilities at higher $\Re_\Gamma$.} The ring's core is a straining flow with the induced rotation, which supports the Widnall (azimuthal bending-wave) instability, a three-dimensional elliptic instability of the core, together with Kelvin--Helmholtz instability of the shear layer in the wake. The azimuthal waves have wavelength of a few core diameters; they grow, produce secondary streamwise vortices and kink the ring. Vortex stretching then raises the enstrophy $\tfrac12\int|\bm\omega|^2\mathrm dV$ and generates small scales.
+
+\textbf{Turbulent ring.} After breakdown the ring is a turbulent vortex ring. Turbulent mixing entrains ambient fluid and sheds vorticity to the wake. Experiments (Maxworthy 1974) give an approximately conical spreading, $R\propto x$ (distance travelled). If the impulse $I=\rho\pi\Gamma R^2$ is conserved, $\Gamma\propto R^{-2}$, and $U\sim\Gamma/R\propto R^{-3}\propto x^{-3}$, so the ring decelerates strongly (the impulse conservation is only approximate when vorticity of the wake is left behind).
+
+\textbf{Summary.} Laminar rings are compact, nearly steady and travel far with little mixing; turbulent rings are bigger, slower, much more dissipative and entraining, and better mixers. Typical figures: a smoke ring with $\Gamma=0.5$ m$^2$/s in air has $\Re_\Gamma\approx3\times10^4$ and is turbulent; a slow water ring with $\Gamma=10^{-3}$ m$^2$/s has $\Re_\Gamma=10^3$ and is laminar.
+\end{qa}
+\begin{qa}[notebook Q1620]{Why are interactions of vortex rings (leapfrogging of two coaxial rings, head-on or oblique collision, reconnection, breakdown) strongly nonlinear, and what happens in each case?}\label{ch25:cp-q1620}
+\textbf{Source of nonlinearity.} Each ring moves with the velocity induced by all vorticity, $\bm u(\bm x)=\frac1{4\pi}\int\frac{\bm\omega\times\bm r}{r^3}\mathrm dV$. This relation is linear in $\bm\omega$ and nonlocal; the nonlinearity is that the vorticity is itself carried and stretched by that velocity, $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$. (The source answer calls the interaction nonlinear because it is nonlocal; nonlocality alone would still be linear.) Because each ring changes the strain in which the other sits, small changes in the geometry change the motion strongly, which makes the evolution sensitive.
+
+\textbf{Leapfrogging.} Two coaxial rings with the same circulation sign: the rear ring is drawn into the hole of the front one, so it contracts and moves faster, while the front ring expands and slows (a smaller ring moves faster at fixed $\Gamma$). The rear ring passes through the front ring and the roles reverse; ideal rings could do this indefinitely. Real rings survive a few passes before the Widnall instability and viscosity act.
+
+\textbf{Head-on collision.} Rings with opposite circulation approaching on the same axis stretch each other radially: they expand, their cores thin (since $\omega_\theta/r$ is conserved, expansion raises the vorticity) and flatten, and short azimuthal waves develop. Vortex lines on the facing sides are brought together and cancelled by viscosity; the ring breaks into many small rings or turbulence (Lim and Nickels 1992).
+
+\textbf{Oblique collision and reconnection.} Where oppositely signed vortex lines touch, viscous diffusion changes the topology (cut and reconnect). This cannot happen in inviscid flow, where vortex lines are frozen into the fluid. Reconnection is accompanied by intense local stretching, small-scale vorticity and a sharp rise in dissipation.
+
+\textbf{Breakdown.} When the instabilities grow, the coherent rings become turbulent clouds and the energy cascades to small scales.
+\end{qa}
+\begin{qa}[notebook Q1621]{List and explain the main applications of vortex rings in propulsion, biological locomotion, mixing enhancement, atmospheric flows and combustion systems. What property of the ring makes it effective in all of them?}\label{ch25:cp-q1621}
+\textbf{Key property.} A vortex ring is compact and self-propelled and carries a large impulse $I=\rho\pi R^2\Gamma$ and an entrained volume of fluid, so it moves momentum and fluid efficiently over a distance that is several ring diameters. The strain field around it entrains and stretches nearby fluid.
+
+\textbf{Propulsion.} A pulsed jet forms rings, and the thrust of a series of rings exceeds that of a steady jet of the same mass flux, because the ring adds an overpressure (added-mass) contribution to the momentum flux (Krueger and Gharib 2003). Synthetic-jet actuators for flow control and pulsed thrusters use pulses at about the formation number $L/D\approx4$.
+
+\textbf{Biological locomotion.} Jellyfish, squid and salps swim by ejecting vortex rings, and the beating heart fills with a ring-like jet that develops through the mitral valve; in both cases the pulses set the efficiency.
+
+\textbf{Mixing.} The ring's strain stretches and folds scalar interfaces, and when it breaks down it injects turbulence: used for mixing of two streams and in pulsed jets for chemical reactors.
+
+\textbf{Atmosphere and geophysics.} Volcanic vents emit smoke rings, buoyant thermals are ring-like vortices, microbursts descending from storm clouds roll up into a vortex ring that spreads along the ground, and plumes of explosions rise as rings.
+
+\textbf{Combustion.} A pulsed fuel jet rolled up into rings entrains air and produces rapid mixing at the interface; this helps stabilize flames, shortens the flame and reduces unburned fuel.
+\end{qa}
+\begin{qa}[notebook Q1622]{What are the limits of ideal (inviscid, thin-core, axisymmetric) vortex ring theory, and how do viscosity, finite core size, turbulence, compressibility and nearby walls change the behaviour of real rings?}\label{ch25:cp-q1622}
+\textbf{Assumptions of the ideal theory.} Inviscid, incompressible flow; core radius $a\ll R$ with a given vorticity profile; axisymmetry; isolated ring. The results (constant $\Gamma$, impulse $\rho\pi\Gamma R^2$, Kelvin speed) rest on them.
+
+\textbf{Viscosity.} $\mathrm D\bm\omega/\mathrm Dt=\nu\nabla^2\bm\omega$ spreads the core, $a^2\approx a_0^2+4\nu t$, and lowers the peak vorticity. Kelvin's formula then gives a decreasing speed. Example: $\Gamma=0.01$ m$^2$/s, $R=3$ cm, $a_0=3$ mm, $\nu=10^{-6}$ m$^2$/s: $U=11.0$ cm/s at $t=0$, $8.7$ cm/s at $10$ s ($a=7.0$ mm) and $7.4$ cm/s at $30$ s ($a=11$ mm) at fixed $R$. Viscosity also detaches vorticity into a wake and allows vortex reconnection, which is excluded in the inviscid theory.
+
+\textbf{Finite core.} The thin-core formula has errors of order $(a/R)^2\ln(R/a)$, and the $-1/4$ depends on the vorticity profile (it is $-1$ for a hollow core). For fat rings ($a/R$ of order 1) the profile matters (Hill's vortex limit), and the asymptotic formula becomes inaccurate.
+
+\textbf{Turbulence and instability.} Three-dimensional instabilities (Widnall) and turbulent breakdown destroy the axisymmetry, increase entrainment and dissipation, and slow the ring.
+
+\textbf{Compressibility.} At high Mach number pressure waves appear, the ring radiates sound and shocks may form, so the incompressible vorticity dynamics no longer holds.
+
+\textbf{Boundaries.} A wall imposes an image ring of opposite sign, so a ring approaching a wall grows in radius and slows; the wall boundary layer is lifted into secondary (opposite-sign) vorticity that may wrap around the primary ring so that it rebounds, and the interaction rapidly causes instability and breakdown.
+
+\textbf{Take-away.} A real ring is a finite-Reynolds-number structure whose evolution depends on diffusion, instability and its surroundings, not on self-induction alone.
+\end{qa}
+%%CH 28
+\begin{qa}[notebook Q1632]{Why do flows in rapidly rotating, strongly stably stratified or shallow fluid layers behave approximately two-dimensionally even though the fluid is physically three-dimensional? Give the governing non-dimensional numbers and typical geophysical examples.}\label{ch28:cp-q1632}
+\textbf{Principle.} A flow becomes quasi-two-dimensional when a restoring mechanism strongly opposes motion in one direction (or makes it uncorrelated), leaving the horizontal dynamics with the conserved quantities of 2D flow (enstrophy-like invariants and an inverse energy transfer).
+
+\textbf{Rotation.} For $\bm\Omega=\Omega\hat{\bm z}$ and Rossby number $\Ro=U/(fL)\ll1$ ($f=2\Omega$), the momentum equation reduces to geostrophic balance $2\bm\Omega\times\bm u=-\nabla p/\rho$. Taking the curl gives $\partial\bm u/\partial z=0$ (Taylor--Proudman): the flow is columnar, the same at all heights, and moves in horizontal planes.
+
+\textbf{Stratification.} For stable stratification with buoyancy frequency $N$ and Froude number $\mathrm{Fr}=U/(NL)\ll1$ the fluid cannot move vertically without doing work against buoyancy, so the motion is nearly horizontal. Note that the horizontal layers are not decoupled: there is strong vertical shear between layers (the layered ``pancake'' structure), so this is quasi-horizontal, not strictly two-dimensional, and vertical shear instabilities and internal waves still exist.
+
+\textbf{Shallow geometry.} If the layer depth $H\ll L$ the vertical velocity is small and the pressure is hydrostatic; the shallow-water equations then conserve potential vorticity and the barotropic mode behaves as a 2D flow.
+
+\textbf{Combined (geophysical) case.} The parameter $\mathrm{Bu}=(NH/fL)^2=(L_R/L)^2$ compares the scale $L$ with the Rossby deformation radius $L_R=NH/f$. Example for the mid-latitude atmosphere: $f=10^{-4}$ s$^{-1}$, $N=10^{-2}$ s$^{-1}$, $H=10$ km, $U=10$ m/s, $L=1000$ km give $\Ro=0.1$, $L_R=1000$ km and $\mathrm{Bu}=1$. On such scales jets, cyclones and ocean gyres show features of 2D turbulence: large coherent vortices and inverse energy transfer, together with $\beta$-effect Rossby waves.
+
+\textbf{Laboratory examples.} Rotating tank experiments, soap films and thin electrolyte layers, and strongly stratified wakes at low $\mathrm{Fr}$ are quasi-2D models.
+\end{qa}
+%%CH 29
+\begin{qa}[notebook Q1630]{Because three-dimensional vortex stretching is absent in two-dimensional flow, what follows for the decay of turbulence, the mixing of a passive scalar, intermittency and the dissipation of energy?}\label{ch29:cp-q1630}
+\textbf{Decay.} In 2D, $\mathrm D\omega/\mathrm Dt=\nu\nabla^2\omega$ and, in a periodic box, $\mathrm d\Omega/\mathrm dt=-\nu\int|\nabla\omega|^2\mathrm dA\le0$ for the enstrophy $\Omega=\tfrac12\int\omega^2\mathrm dA$: no production term, so enstrophy decays monotonically, and fast, because the forward enstrophy cascade builds steep vorticity gradients. Energy decays much more slowly, since its dissipation rate $\varepsilon=2\nu\Omega/V$ is small for small $\nu$; the energy moves to larger scales. A $256^2$ pseudo-spectral decay run of 2D turbulence (see the decaying-2D question in this chapter) loses 7\% of the energy but 86\% of the enstrophy over the same time.
+
+\textbf{Dissipation.} In 3D the dissipation $\varepsilon$ remains finite as $\nu\to0$ (dissipation anomaly), kept alive by stretching which supplies enstrophy. In 2D $\varepsilon=2\nu\Omega/V\to0$ as $\nu\to0$ for bounded enstrophy: no energy dissipation anomaly, the anomaly is in the enstrophy dissipation.
+
+\textbf{Mixing.} A passive scalar obeys $\partial_tc+\bm u\cdot\nabla c=\kappa\nabla^2c$. Gradients are amplified by strain in the hyperbolic regions between vortices, at an exponential rate (Batchelor regime of the enstrophy cascade), so filaments form there. But the vortex cores are isolated from their surroundings (they hold nearly solid-body rotation and trap fluid), so mixing is inhomogeneous and generally slower than in 3D, where stretching acts throughout the flow. (The source answer says stretching in 2D is algebraic; in the cascade regime it is exponential, and the inefficiency comes from the cores.)
+
+\textbf{Intermittency.} The maximum of $|\omega|$ cannot increase (maximum principle, material conservation), so the extreme events of 3D (tubes amplified by stretching, anomalous scaling of structure functions) are absent. The vorticity field is nevertheless spatially intermittent: a few strong vortices on a weak background give large kurtosis of $\omega$, and that run shows it rising from 3 to 12. Velocity increments in the inverse cascade are close to Gaussian.
+
+\textbf{Summary.} Without stretching 2D turbulence is gentler: energy accumulates in large structures, dissipation is weak, mixing is incomplete and peak vorticity is bounded.
+\end{qa}

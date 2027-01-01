@@ -1,0 +1,56 @@
+%%CH 8
+\begin{qa}[LEC-p5\#11]{A proposed proof of the log-sum inequality writes $\sum_ia_i\log\frac{a_i}{b_i}=A\big(\sum_iw_i\log w_i+\sum_iw_i\log\frac{A}{b_i}\big)$ with $A=\sum_ia_i$, $w_i=a_i/A$, then replaces the second sum by $\log\frac AB$ (with $B=\sum_ib_i$) and uses $\sum_iw_i\log w_i\le0$ to conclude $\sum_ia_i\log\frac{a_i}{b_i}\ge A\log\frac AB$. Where exactly does this argument fail, and how can the same decomposition be repaired into a correct proof?}\label{ch08:lec-p5-11}
+\emph{Plain meaning.} The log-sum inequality compares two ways of scoring positive numbers $a_i$ (think of the mass of a tracer found in cell $i$ of an experiment) against positive reference numbers $b_i$ (the mass in cell $i$ of a second experiment): cell by cell, $\sum_ia_i\log(a_i/b_i)$, or after merging all cells, $A\log(A/B)$. The split into ``$w\log w$'' and ``$w\log(A/b)$'' is correct algebra; the failure is in two later steps, one of which also points the inequality the wrong way. Finding such a flaw is a good test of whether one understands why the inequality is true.
+
+\textbf{The algebra that is correct.} With $A=\sum a_i$, $B=\sum b_i$, $w_i=a_i/A$ (a probability vector) one has $a_i=Aw_i$, hence
+\[\sum_ia_i\log\frac{a_i}{b_i}=A\sum_iw_i\log\frac{Aw_i}{b_i}=A\Big(\sum_iw_i\log w_i+\sum_iw_i\log\frac A{b_i}\Big).\]
+Every step is an identity (the logarithm of a product is a sum of logarithms and $\sum_iw_i=1$).
+
+\textbf{Failure 1: the second sum is not $\log\frac AB$.} The weights $w_i$ average $\log(A/b_i)$ over the cells, and the average of a logarithm is not the logarithm of the average. Writing $\log\frac A{b_i}=\log\frac AB+\log\frac B{b_i}$ gives the true value
+\[\sum_iw_i\log\frac A{b_i}=\log\frac AB+\sum_iw_i\log\frac B{b_i}.\]
+The extra term is non-negative (each $b_i\le B$) and vanishes only when there is a single cell; for $n\ge2$ it is strictly positive, so replacing the second sum by $\log\frac AB$ drops a positive amount.
+
+\textbf{Failure 2: the sign of the first sum.} Even if failure 1 were not there, $\sum_iw_i\log w_i=-h(w)\le0$ ($h$ is the Shannon entropy of $w$) would give $\sum_ia_i\log\frac{a_i}{b_i}\le A\log\frac AB$, the \emph{opposite} of the claimed inequality. So the conclusion cannot follow from the quoted steps; the argument ``proves'' a false statement or nothing.
+
+\textbf{Repair.} Put $v_i=b_i/B$ (also a probability vector), so $\log\frac B{b_i}=-\log v_i$. Then
+\[\sum_iw_i\log w_i+\sum_iw_i\log\frac B{b_i}=\sum_iw_i\log w_i-\sum_iw_i\log v_i=\sum_iw_i\log\frac{w_i}{v_i}=D(w\|v),\]
+the relative entropy of $w$ with respect to $v$. Therefore the exact identity
+\[\sum_ia_i\log\frac{a_i}{b_i}=A\log\frac AB+A\,D(w\|v)\]
+holds, and the log-sum inequality is precisely the statement $D(w\|v)\ge0$ (Gibbs' inequality: $-D(w\|v)=\sum_iw_i\log\frac{v_i}{w_i}\le\log\sum_iv_i=0$ by Jensen for the concave logarithm), with equality iff $w=v$, i.e.\ $a_i/b_i$ is constant. This also shows the size of the gap: it is $A$ times the relative entropy between the normalised $a$ and $b$.
+
+\textbf{Numerical check.} Take $a=(1,3)$, $b=(2,2)$: $A=B=4$, $w=(\tfrac14,\tfrac34)$, $v=(\tfrac12,\tfrac12)$, logarithms to base $2$. Left side: $1\log_2\frac12+3\log_2\frac32=-1+1.7549=0.7549$. The merged value is $A\log_2\frac AB=0$. In the flawed decomposition $\sum_iw_i\log w_i=-h(\tfrac14)=-0.8113$ and the true second sum is $\tfrac14\log_22+\tfrac34\log_22=1$ (not $\log_2\frac AB=0$); indeed $4(-0.8113+1)=0.7549$. The repaired identity: $D(w\|v)=\tfrac14\log_2\tfrac12+\tfrac34\log_2\tfrac32=0.1887$ and $A\,D=0.7549$, the whole left side. (I checked the identity also on random positive vectors of length $5$ to machine precision.)
+
+\emph{Fluid analogy.} Merging cells is coarse-graining a measured field; the gap $A\,D(w\|v)$ is the information about the \emph{difference} of the two tracer patterns that coarse-graining destroys. \emph{What to remember:} an average of logarithms is not the logarithm of an average, and when a proof ends in an inequality, check that the sign of each dropped term points the right way. A correct short proof is $\sum_ia_i\log\frac{a_i}{b_i}=A\log\frac AB+A\,D(w\|v)\ge A\log\frac AB$.
+\end{qa}
+
+\begin{qa}[LEC-p5\#12]{For jointly distributed discrete random variables $X$ and $Y$, a solution argues that $H(X)=\sum_y\Pr\{Y=y\}\,H(X|Y=y)$ because $\Pr\{X=x\}=\sum_y\Pr\{Y=y\}\Pr\{X=x|Y=y\}$, and concludes that no $H(X|Y=y)$ can exceed $H(X)$. Is the identity true, what is the correct relation between $H(X)$ and the weighted average of the $H(X|Y=y)$, and why does that not forbid a single $H(X|Y=y)$ from exceeding $H(X)$?}\label{ch08:lec-p5-12}
+\emph{Plain meaning.} $H(X|Y=y)$ is the uncertainty left about $X$ when we are told that $Y$ took the particular value $y$; the weighted average $\sum_y\Pr\{Y=y\}H(X|Y=y)$ is by definition $H(X|Y)$. The marginal law of $X$ \emph{is} the weighted average of the conditional laws, but entropy is a non-linear (concave) function of the law, and a non-linear function of an average is not the average of the function.
+
+\textbf{The identity is false.} The correct statement is the \emph{definition} of conditional entropy, $H(X|Y)=\sum_y\Pr\{Y=y\}H(X|Y=y)$, together with the theorem $H(X|Y)\le H(X)$, with gap $H(X)-H(X|Y)=I(X;Y)\ge0$. The mixture identity $P_X=\sum_y\Pr\{Y=y\}P_{X|Y=y}$ (law of total probability) and concavity of the entropy of a probability vector give, by Jensen,
+\[H(X)=H\Big(\sum_y\Pr\{Y=y\}P_{X|Y=y}\Big)\ \ge\ \sum_y\Pr\{Y=y\}H(P_{X|Y=y})=H(X|Y),\]
+with equality iff all conditional laws $P_{X|Y=y}$ with positive weight coincide, i.e.\ $X$ and $Y$ are independent. Mixing laws raises entropy, like mixing two streams of different composition produces a more uncertain composition at a point.
+
+\textbf{Why this does not forbid $H(X|Y=y)>H(X)$.} An average being $\le H(X)$ only says that \emph{some} terms are $\le H(X)$; other terms may be larger. The argument ``the weighted average cannot exceed $H(X)$, so no term can'' confuses an average with a maximum.
+
+\textbf{Worked example.} $p(0,1)=\frac12$, $p(1,1)=\frac14$, $p(0,2)=\frac14$, $p(1,2)=0$ (first index $x$, second $y$). Then $P_X=(\tfrac34,\tfrac14)$ and $H(X)=h(\tfrac14)=0.8113$ bits. $\Pr\{Y=1\}=\tfrac34$ with $P_{X|Y=1}=(\tfrac23,\tfrac13)$, so $H(X|Y=1)=h(\tfrac13)=0.9183>H(X)$; $\Pr\{Y=2\}=\tfrac14$ with $X=0$ certain, so $H(X|Y=2)=0$. The weighted average is $H(X|Y)=\tfrac34\cdot0.9183+\tfrac14\cdot0=0.6887$, below $H(X)=0.8113$ by $I(X;Y)=0.1226$ bits. So the correct statement ``averages cannot increase entropy'' holds, while the outcome $Y=1$ alone does increase the uncertainty (a surprising observation can make one \emph{less} sure).
+
+\emph{What to remember:} $H(X)=\sum_yp(y)H(X|Y=y)$ is wrong; the correct relation is $H(X)=H(X|Y)+I(X;Y)\ge H(X|Y)$, an inequality between $H(X)$ and an \emph{average}, never a bound for each $y$.
+\end{qa}
+
+%%CH 8
+\begin{qa}[LEC-p6\#11]{For a stationary process $(X_i)_{i\in\mathbb Z}$ a proof of $H(X_0|X_{-1},\dots,X_{-n})=H(X_0|X_1,\dots,X_n)$ (uncertainty about the present given the last $n$ values equals the uncertainty given the next $n$ values) shifts time indices and concludes ``this is exactly $H(X_0|X_1,\dots,X_n)$''. Why is that shift not a valid proof, which step is missing, and can you give a stationary process for which the forward and backward conditional laws differ although the two entropies agree?}\label{ch08:lec-p6-11}
+\emph{Plain meaning.} A stationary process has time-independent statistics, like a statistically steady turbulent record. Two different questions can be asked about its entropy: how uncertain is the \emph{next} value given the last $n$ (prediction), and how uncertain is the \emph{present} value given the next $n$ (``retrodiction''). The claim is that the two numbers are equal. The flawed proof uses only the first kind of conditioning; the second is a different object.
+
+\textbf{What the shift gives and what it does not.} Stationarity says the law of $(X_{k-n},\dots,X_k)$ does not depend on $k$. Hence $H(X_0|X_{-1},\dots,X_{-n})=H(X_1|X_0,\dots,X_{n-1})=H(X_k|X_{k-1},\dots,X_{k-n})$ for every $k$: all are the same ``predict the next value from the last $n$''. These are quantities in which the \emph{conditioning variables lie before} the predicted variable. In $H(X_0|X_1,\dots,X_n)$ the conditioning variables lie \emph{after} it. No shift of indices turns one pattern into the other, since a shift keeps the order of the variables; reversing the order is a different operation (time reversal), and a stationary process need not be invariant under it.
+
+\textbf{The missing step: block entropies.} By the chain rule
+\[H(X_0|X_{-1},\dots,X_{-n})=H(X_{-n},\dots,X_0)-H(X_{-n},\dots,X_{-1}),\qquad H(X_0|X_1,\dots,X_n)=H(X_0,\dots,X_n)-H(X_1,\dots,X_n).\]
+Stationarity gives $H(X_{-n},\dots,X_0)=H(X_0,\dots,X_n)$ and $H(X_{-n},\dots,X_{-1})=H(X_1,\dots,X_n)$ (same set of $n+1$, respectively $n$, consecutive variables, shifted by $n$). The two differences are therefore equal. The key fact is that a \emph{joint} entropy does not depend on the order in which the variables are listed ($H(U,V)=H(V,U)$), whereas a conditional law does depend on the direction of conditioning.
+
+\textbf{Example in which the conditional laws differ.} Take three states $\{0,1,2\}$ (arithmetic mod $3$) and the Markov chain that stays with probability $q=0.1$ and advances $i\to i+1$ with probability $0.9$. Its transition matrix is doubly stochastic, so the uniform law is stationary; start it there. \emph{Forward:} given $X_0=0$, the next value has law $(\Pr\{X_1=0\},\Pr\{X_1=1\},\Pr\{X_1=2\})=(0.1,\,0.9,\,0)$. \emph{Backward:} by Bayes with a uniform stationary law, $\Pr\{X_0=i|X_1=j\}=P_{ij}$, so given $X_1=0$ the previous value has law $(0.1,\,0,\,0.9)$ (the predecessor $2$ is the likely one). The two laws put $0.9$ of the probability on different states (total variation distance $0.9$), yet both have entropy $h(0.1)=0.469$ bit. Enumerating all $3^{n+1}$ paths with the stationary law gives $H(X_0|X_{-1},\dots,X_{-n})=H(X_0|X_1,\dots,X_n)=0.4690$ bit for $n=1,2,3,4$, as the theorem says (for a Markov chain, conditioning on further values does not change the entropy).
+\begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{ch08_lec_arrow}
+\caption{(a) A simulated path of the chain above ($36$ steps): the state mostly climbs $0\to1\to2$ and then drops $2\to0$ (sawtooth with slow rise and fast jump in the cyclic coordinate). (b) The same path read backwards in time: it mostly descends. A viewer can tell which direction is ``forward'' (the process is not time-reversible), but the conditional entropies in both directions coincide, so the arrow of time is invisible to $H$ and visible only in the conditional \emph{distributions}.}\label{ch08:fig-lec-arrow}\end{figure}
+\emph{Fluid analogy.} The direction of time in turbulence is encoded in the skewness of velocity increments (energy flows to small scales), a property of the distribution; the amount of uncertainty, measured by entropy, does not see it.
+
+\emph{What to remember:} an index shift proves only ``predict-forward from the last $n$'' is time-invariant. The forward--backward equality needs the chain rule plus stationarity of \emph{joint} entropies, and it holds even for processes that are not reversible.
+\end{qa}

@@ -1,0 +1,438 @@
+%%CH 15
+\begin{qa}[C2-Sol003-1]{On a uniform grid $x_i=x_0+ih$ of spacing $h$, with $f_i=f(x_i)$ the values of a smooth function $f$, what is the forward difference operator $\Delta f_i=f_{i+1}-f_i$, how does $\Delta f_i/h$ approximate the derivative $f'(x_i)$, and what are its truncation error and order of accuracy? Derive them from Taylor series, extend the idea with the shift operator, and check them numerically for $f=\sin x$ at $x_0=1$.}\label{ch15:c2-p2}
+\textbf{Intuition.} To estimate how fast a velocity changes along a line you can read two probes: one at the point and one a distance $h$ downstream, and divide the difference by $h$. That is the forward difference: the slope of the chord that leans \emph{forward} from $x_i$. It is exact for a straight line and wrong by an amount that grows with the curvature of the signal between the two probes.
+
+\textbf{Definition and Taylor expansion.} The forward difference operator is $\Delta f_i=f_{i+1}-f_i$ and the approximation is $f'(x_i)\approx\Delta f_i/h$. Expand $f(x_i+h)$ about $x_i$:
+\begin{equation}
+f(x_i+h)=f_i+hf'_i+\frac{h^2}{2}f''_i+\frac{h^3}{6}f'''_i+O(h^4).
+\end{equation}
+Subtract $f_i$ and divide by $h$:
+\begin{equation}
+\frac{\Delta f_i}{h}=f'_i+\frac h2f''_i+\frac{h^2}{6}f'''_i+O(h^3).
+\end{equation}
+The leading error term is $\frac h2f''_i$, proportional to $h$, so the truncation error is $O(h)$ and the scheme is \emph{first-order accurate}: halving $h$ halves the error. (Truncation error means the error left over after the Taylor series has been cut off; it is not the round-off error of the computer.) It vanishes only if $f''=0$, i.e.\ for linear $f$.
+
+\textbf{Operator view (more accurate formulas).} Let $E$ be the shift operator, $Ef_i=f_{i+1}$. Then $\Delta=E-1$. Taylor's theorem says $E=\ee^{hD}$ with $D=\mathrm d/\mathrm dx$, so $hD=\ln E=\ln(1+\Delta)=\Delta-\frac12\Delta^2+\frac13\Delta^3-\dots$. Keeping two terms gives the one-sided second-order formula
+\begin{equation}
+f'_i\approx\frac{1}{h}\Big(\Delta-\tfrac12\Delta^2\Big)f_i=\frac{-3f_i+4f_{i+1}-f_{i+2}}{2h},\qquad\text{error }-\frac{h^2}{3}f'''_i+O(h^3),
+\end{equation}
+useful at the first grid point of a wall-bounded domain, where there is no point on the left.
+
+\textbf{Numerical check.} For $f=\sin x$ at $x_0=1$ the exact derivative is $\cos1=0.5403$ and the error $\Delta f/h-f'$ is
+\begin{center}\small\begin{tabular}{lcccc}\toprule $h$&$0.2$&$0.1$&$0.05$&$0.025$\\\midrule
+error&$-8.75\times10^{-2}$&$-4.29\times10^{-2}$&$-2.13\times10^{-2}$&$-1.06\times10^{-2}$\\\bottomrule\end{tabular}\end{center}
+The error halves each time $h$ halves (order~1). The leading term predicts $\frac h2f''=\frac{0.1}{2}(-\sin1)=-4.21\times10^{-2}$ at $h=0.1$; the remaining $-0.9\times10^{-3}$ is the next term $\frac{h^2}6f'''=\frac{0.01}{6}(-\cos1)$. The one-sided second-order formula gives $+1.58\times10^{-3}$ at $h=0.1$ (predicted $-\frac{h^2}{3}f'''=+1.80\times10^{-3}$ plus higher-order terms), about $27$ times smaller.
+
+\textbf{What the scheme does to waves.} Applied to a mode $\ee^{\ii kx}$ the operator gives $\ii\tilde k\,\ee^{\ii kx}$ with $\tilde kh=\sin\theta+\ii(1-\cos\theta)$, $\theta=kh$. For small $\theta$ this is $\theta+\ii\theta^2/2$: right wave speed to first order but an imaginary part that makes the semi-discrete advection equation $u_t+cu_x=0$ ($c>0$) \emph{grow} at rate $c(1-\cos\theta)/h$. A forward (downwind) difference for a positive velocity is unstable, which is why advection uses the backward difference for $c>0$.
+
+\textbf{What to remember.} $\Delta f_i/h=f'_i+\frac h2f''_i+\dots$: first-order, one-sided, exact for straight lines. \emph{Common mistake}: calling it ``second order because the Taylor series has an $h^2$ term''; the error is the first neglected term divided by $h$, so it is $O(h)$.
+\end{qa}
+
+\begin{qa}[C2-Sol003-2]{On a uniform grid $x_i=x_0+ih$ of spacing $h$, with $f_i=f(x_i)$ the values of a smooth function $f$, what is the backward difference operator $\nabla f_i=f_i-f_{i-1}$, how does $\nabla f_i/h$ approximate $f'(x_i)$, what are its truncation error and order of accuracy, how is it related to the forward difference and to upwinding, and what error does it commit when used for advection at $c=2$ m/s on a grid of $h=5$ mm?}\label{ch15:c2-p3}
+\textbf{Intuition.} The backward difference reads one probe at the point and one \emph{upstream} (to the left), $f'(x_i)\approx(f_i-f_{i-1})/h$. In a flow moving to the right it uses information that has already arrived: this is why it is the basis of upwind schemes.
+
+\textbf{Derivation.} Expand $f(x_i-h)=f_i-hf'_i+\frac{h^2}2f''_i-\frac{h^3}6f'''_i+O(h^4)$. Then
+\begin{equation}
+\frac{\nabla f_i}{h}=\frac{f_i-f(x_i-h)}{h}=f'_i-\frac h2f''_i+\frac{h^2}6f'''_i+O(h^3).
+\end{equation}
+The leading error $-\frac h2f''_i$ has the same size as that of the forward difference but the \emph{opposite sign}, so the scheme is first-order accurate, $O(h)$. In operator language, with the shift $Ef_i=f_{i+1}$, $\nabla=1-E^{-1}$ and $hD=-\ln(1-\nabla)=\nabla+\frac12\nabla^2+\frac13\nabla^3+\dots$. Two terms give the second-order one-sided formula $f'_i\approx(3f_i-4f_{i-1}+f_{i-2})/(2h)$, used at the last grid point of a domain.
+
+\textbf{Link with the forward difference.} Because the leading errors are $\pm\frac h2f''$, the average of the two is exact to that order: $\frac12(\Delta+\nabla)f_i=\frac12(f_{i+1}-f_{i-1})$, the central difference, whose error is $O(h^2)$. Their difference is $\Delta f_i-\nabla f_i=f_{i+1}-2f_i+f_{i-1}$, the second difference.
+
+\textbf{Numbers.} For $f=\sin x$ at $x_0=1$ the error $\nabla f/h-f'$ is $+8.03\times10^{-2}$, $+4.11\times10^{-2}$, $+2.08\times10^{-2}$, $+1.05\times10^{-2}$ for $h=0.2,0.1,0.05,0.025$: it halves with $h$ (order~1) and has the sign opposite to that of the forward difference ($-8.75\times10^{-2}$ at $h=0.2$). The prediction $-\frac h2f''=+\frac{0.1}{2}\sin1=+4.21\times10^{-2}$ at $h=0.1$ explains the bulk of the $4.11\times10^{-2}$ found.
+
+\textbf{Upwinding and numerical viscosity.} For $u_t+cu_x=0$ with $c>0$ and the backward difference in $x$, $u_t+c\,\nabla u/h=0$ is, to leading order, the modified equation $u_t+cu_x=\frac{ch}{2}u_{xx}$: a diffusion equation with numerical diffusivity $\nu_{\rm num}=ch/2$ (insert the Taylor series above; the $-\frac h2f''$ error moved to the right-hand side). With $c=2$ m/s and $h=5$ mm this is $5\times10^{-3}$ m$^2$/s, about $5\times10^{3}$ times the kinematic viscosity of water ($10^{-6}$ m$^2$/s): the first-order upwind scheme smears small eddies far more strongly than physical viscosity does.
+
+\textbf{What to remember.} $\nabla f_i/h=f'_i-\frac h2f''_i+\dots$ is first-order and one-sided; it is the stable choice for $c>0$ because it is dissipative rather than growing, and the dissipation is its leading truncation error. \emph{Common mistake}: using it for $c<0$; then information comes from the right and one must use the forward difference.
+\end{qa}
+
+\begin{qa}[C2-Sol003-3]{On a uniform grid $x_i=x_0+ih$ of spacing $h$ with $f_i=f(x_i)$, what is the central difference approximation $f'(x_i)\approx(f_{i+1}-f_{i-1})/(2h)$, how is it written with the central difference operator $\delta$, why is its truncation error $O(h^2)$, and how do the errors of forward, backward, central and second differences behave when $h$ is refined (test with $f=\sin x$ at $x_0=1$)? What does it do to a Fourier mode $\ee^{\ii kx}$?}\label{ch15:c2-p4}
+\textbf{Intuition.} The forward difference leans to the right, the backward one to the left; their errors have opposite signs. Using the two neighbours \emph{symmetrically} cancels the leading error, like measuring the gradient across a probe pair centred on the point of interest. The price: the value $f_i$ at the point itself does not enter.
+
+\textbf{Notation, with a correction.} The standard central difference operator is defined on half steps, $\delta f_i=f_{i+1/2}-f_{i-1/2}$. Applying it twice gives $\delta^2f_i=f_{i+1}-2f_i+f_{i-1}$. The expression $\frac12(f_{i+1}-f_{i-1})$ is the \emph{averaged} central difference $\mu\delta f_i$, where $\mu f_i=\frac12(f_{i+1/2}+f_{i-1/2})$; it is the one that needs only grid values. It is often written $\delta f_i$ in notes; then $f'_i\approx\delta f_i/h$ means $(f_{i+1}-f_{i-1})/(2h)$, as used here.
+
+\textbf{Derivation.} Write the two Taylor series
+\begin{align}
+f(x_i+h)&=f_i+hf'_i+\tfrac{h^2}2f''_i+\tfrac{h^3}6f'''_i+O(h^4),\\
+f(x_i-h)&=f_i-hf'_i+\tfrac{h^2}2f''_i-\tfrac{h^3}6f'''_i+O(h^4).
+\end{align}
+Subtracting, the even-order terms ($f_i$, $f''_i$) cancel: $f(x_i+h)-f(x_i-h)=2hf'_i+\frac{h^3}{3}f'''_i+O(h^5)$. Dividing by $2h$,
+\begin{equation}
+\frac{f_{i+1}-f_{i-1}}{2h}=f'_i+\frac{h^2}{6}f'''_i+O(h^4).
+\end{equation}
+The error is $O(h^2)$ (second order): halving $h$ divides the error by $4$. The scheme is exact for quadratics.
+
+\textbf{Numerical check} (\cref{ch15:fig-c2-fdorders}). For $f=\sin x$ at $x_0=1$ the error is $-3.59\times10^{-3}$, $-9.00\times10^{-4}$, $-2.25\times10^{-4}$, $-5.63\times10^{-5}$ for $h=0.2,0.1,0.05,0.025$: each halving divides it by $4$. The leading term at $h=0.1$ is $\frac{h^2}{6}f'''=\frac{0.01}6(-\cos1)=-9.005\times10^{-4}$, the observed value $-9.0005\times10^{-4}$. A least-squares fit to the log--log data in the figure gives slopes $1.00$ (forward and backward) and $2.00$ (central and second difference).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch15_c2_fdorders}
+\caption{Absolute error of four difference formulas for $f=\sin x$ at $x_0=1$ against the grid spacing $h$ (log--log). Forward and backward differences (black solid with circles, red dashed with squares) lie on top of each other on a line of slope~1; the central difference $(f_{i+1}-f_{i-1})/2h$ (blue chain with triangles) and the second difference $(f_{i+1}-2f_i+f_{i-1})/h^2$ for $f''$ (cyan dotted with diamonds) lie on lines of slope~2. A steeper line means faster convergence.}\label{ch15:fig-c2-fdorders}\end{figure}
+
+\textbf{Effect on waves.} On $\ee^{\ii kx}$ the central difference gives $\ii\tilde k\ee^{\ii kx}$ with $\tilde kh=\sin\theta$, $\theta=kh$: purely real, so there is no numerical damping, only a phase (dispersion) error. At $4$ points per wavelength ($\theta=\pi/2$) $\tilde k/k=1/(\pi/2)=0.64$, a $36\%$ error; to keep the derivative error under $1\%$ one needs about $25.6$ points per wavelength. The shortest wave on the grid ($\theta=\pi$, alternating signs) has $\tilde k=0$: it is invisible to the operator, the root of odd--even decoupling and checkerboard pressure modes.
+
+\textbf{What to remember.} Central differencing cancels the first error term because Taylor series about $x_i$ with $\pm h$ are mirror images; the result is $O(h^2)$, non-dissipative, but unable to see the two-point wave. \emph{Common mistake}: concluding that the central difference at $x_i$ uses $f_i$; it does not (only $f_{i\pm1}$).
+\end{qa}
+
+\begin{qa}[C2-Sol003-4]{On a uniform grid $x_i=x_0+ih$ with $f_i=f(x_i)$, what is the mixed (second) difference operator obtained by applying the forward difference $\Delta f_i=f_{i+1}-f_i$ and the backward difference $\nabla f_i=f_i-f_{i-1}$ one after the other, why do $\Delta\nabla$ and $\nabla\Delta$ give the same result $f_{i+1}-2f_i+f_{i-1}$, how does $\Delta\nabla f_i/h^2$ approximate $f''(x_i)$ with which truncation error, and what is its action on a Fourier mode?}\label{ch15:c2-p5}
+\textbf{Intuition.} A second derivative is the rate of change of a slope. Take the forward slope $\Delta f_i/h$ (between $i$ and $i+1$) and the backward slope $\nabla f_i/h$ (between $i-1$ and $i$) and divide their difference by $h$: this measures how fast the slope changes across the point. It is the one-dimensional Laplacian stencil of every diffusion and viscous term, and of the pressure Poisson equation.
+
+\textbf{Definition and commutation.} Apply the backward difference first, then the forward one:
+\begin{equation}
+\Delta\nabla f_i=\Delta(f_i-f_{i-1})=(f_{i+1}-f_i)-(f_i-f_{i-1})=f_{i+1}-2f_i+f_{i-1}.
+\end{equation}
+In the other order,
+\begin{equation}
+\nabla\Delta f_i=\nabla(f_{i+1}-f_i)=(f_{i+1}-f_i)-(f_i-f_{i-1})=f_{i+1}-2f_i+f_{i-1}.
+\end{equation}
+They agree because both are polynomials in the shift operator $E$ ($\Delta=E-1$, $\nabla=1-E^{-1}$, so $\Delta\nabla=\nabla\Delta=E-2+E^{-1}$) and shifts commute. This operator is also the central difference squared, $\delta^2$.
+
+\textbf{Accuracy.} Add the two Taylor series $f(x_i\pm h)=f_i\pm hf'_i+\frac{h^2}2f''_i\pm\frac{h^3}6f'''_i+\frac{h^4}{24}f^{(4)}_i+O(h^5)$: the odd terms cancel and $f_{i+1}+f_{i-1}-2f_i=h^2f''_i+\frac{h^4}{12}f^{(4)}_i+O(h^6)$. Hence
+\begin{equation}
+\frac{f_{i+1}-2f_i+f_{i-1}}{h^2}=f''_i+\frac{h^2}{12}f^{(4)}_i+O(h^4):
+\end{equation}
+second-order accurate, error $O(h^2)$, exact for polynomials up to degree $3$.
+
+\textbf{Numbers.} (i) By hand: $f=x^4$ at $x=1$, $h=0.1$: $(1.1^4-2+0.9^4)/0.01=(1.4641-2+0.6561)/0.01=12.02$; exact $12$; the error $0.02=\frac{h^2}{12}f^{(4)}=\frac{0.01}{12}\cdot24$. (ii) For $f=\sin x$, $f''=-\sin x$, at $x_0=1$ the error of $\Delta\nabla f/h^2$ is $+2.80\times10^{-3}$, $+7.01\times10^{-4}$, $+1.75\times10^{-4}$, $+4.38\times10^{-5}$ for $h=0.2,0.1,0.05,0.025$ (factor $4$ per halving), and the prediction $\frac{h^2}{12}\sin1=7.012\times10^{-4}$ at $h=0.1$ matches the measured $7.010\times10^{-4}$.
+
+\textbf{Action on waves.} On $\ee^{\ii kx}$: $(\ee^{\ii\theta}-2+\ee^{-\ii\theta})/h^2=-\frac{4}{h^2}\sin^2\frac\theta2\equiv-\tilde k^2$, so $\tilde k^2h^2=4\sin^2(\theta/2)$ versus the exact $\theta^2$. At $4$ points per wavelength ($\theta=\pi/2$): $\tilde k^2/k^2=0.81$ (a $19\%$ underestimate of the diffusion rate of that wave). For the explicit Euler diffusion step $u^{n+1}_i=u_i^n+r\,\Delta\nabla u_i^n$ with $r=\nu\Delta t/h^2$ the amplification factor of the shortest wave ($\theta=\pi$) is $1-4r$, so $r\le\frac12$ is needed for $|1-4r|\le1$ stability.
+
+\textbf{What to remember.} $\Delta\nabla f_i/h^2=f''_i+\frac{h^2}{12}f^{(4)}_i$; the \emph{mixed} operator is $\delta^2$, symmetric and second order. \emph{Common mistake}: expecting first-order accuracy because it is built from two first-order operators; the leading errors cancel by symmetry.
+\end{qa}
+
+\begin{qa}[C2-Sol004-1]{The fourth-order compact (Pad\'e) finite-difference scheme $\frac14u'_{i-1}+u'_i+\frac14u'_{i+1}=\frac{3}{4h}(u_{i+1}-u_{i-1})$ determines the derivative values $u'_i\approx u_x(x_i)$ on a uniform grid of spacing $h$ and is written for every interior point. Why does this give a tridiagonal linear system $A\mathbf u'=\mathbf b$, what do the first and last rows contain, how is it solved in $O(N)$ operations by the Thomas algorithm, and what does it look like in a complete example with $u=\sin x$, $h=0.1$ and five unknowns?}\label{ch15:c2-p6}
+\textbf{Intuition.} An explicit scheme computes each derivative independently from known function values. The compact scheme writes one equation per grid point linking the \emph{unknown derivatives} of three neighbours; the unknowns are then found together by one linear solve per grid line, like the implicit viscous step in a channel-flow code. Because each equation touches only three consecutive unknowns, the matrix has nonzeros only on three diagonals.
+
+\textbf{Where the coefficients come from (recap).} Write $\alpha u'_{i-1}+u'_i+\alpha u'_{i+1}=\frac{a}{2h}(u_{i+1}-u_{i-1})$. Taylor expansion gives the left side $(1+2\alpha)u'+\alpha h^2u'''+\frac{\alpha}{12}h^4u^{(5)}$ and the right side $a\,(u'+\frac{h^2}{6}u'''+\frac{h^4}{120}u^{(5)})$. Matching $u'$ and $u'''$: $1+2\alpha=a$, $\alpha=a/6$, so $\alpha=\frac14$, $a=\frac32$ and the residual is $\big(\frac1{48}-\frac1{80}\big)h^4u^{(5)}=\frac1{120}h^4u^{(5)}$, i.e.\ an error $\frac1{120}/\frac32=\frac{1}{180}h^4u^{(5)}$ in $u'$: fourth order.
+
+\textbf{The system.} For points $x_0,\dots,x_N$ and unknowns $u'_0,\dots,u'_N$ the interior equations $i=1,\dots,N-1$ read $\frac14u'_{i-1}+u'_i+\frac14u'_{i+1}=\frac3{4h}(u_{i+1}-u_{i-1})$: row $i$ of $A$ has $\frac14,1,\frac14$ in columns $i-1,i,i+1$ and the right-hand side $b_i=\frac{3}{4h}(u_{i+1}-u_{i-1})$ is known from the data. The first and last rows are not given by this formula (it would need points outside the grid): they are the boundary closures, either one-sided compact relations (for example $u'_0+2u'_1=\frac1h(-\frac52u_0+2u_1+\frac12u_2)$, third order) or known derivative values from boundary conditions; for a \emph{periodic} grid the corner entries $A_{0,N-1}=A_{N-1,0}=\frac14$ close the matrix (cyclic tridiagonal).
+
+\textbf{Thomas algorithm.} For a tridiagonal system with sub-, main and super-diagonals $a_i,b_i,c_i$: forward sweep $c'_1=c_1/b_1$, $d'_1=d_1/b_1$, then $m_i=b_i-a_ic'_{i-1}$, $c'_i=c_i/m_i$, $d'_i=(d_i-a_id'_{i-1})/m_i$; back substitution $x_n=d'_n$, $x_i=d'_i-c'_ix_{i+1}$. The cost is about $8N$ operations (against $\frac23N^3$ for a dense LU solve; for $N=128$: $1.0\times10^3$ versus $1.4\times10^6$). No pivoting is needed because the matrix is \emph{diagonally dominant}: $|1|>\frac14+\frac14$; the pivots $m_i$ never fall below $0.93$.
+
+\textbf{Worked example.} $u=\sin x$ at $x_i=0.1\,i$, $i=0,\dots,6$; the exact derivative values $u'_0=\cos0=1$ and $u'_6=\cos0.6$ are taken as boundary conditions and moved to the right-hand side. The unknowns are $u'_1,\dots,u'_5$ and
+\begin{equation}
+\begin{pmatrix}1&\frac14&&&\\\frac14&1&\frac14&&\\&\frac14&1&\frac14&\\&&\frac14&1&\frac14\\&&&\frac14&1\end{pmatrix}\begin{pmatrix}u'_1\\u'_2\\u'_3\\u'_4\\u'_5\end{pmatrix}=\mathbf b,\qquad\mathbf b=\frac{3}{0.4}\begin{pmatrix}u_2-u_0\\\vdots\\u_6-u_4\end{pmatrix}-\frac14\begin{pmatrix}u'_0\\0\\0\\0\\u'_6\end{pmatrix}.
+\end{equation}
+Numerically $\mathbf b=(1.24002,\,1.46765,\,1.43062,\,1.37929,\,1.10785)^{\mathsf T}$. The Thomas sweep gives pivots $m_i=0.9375,\,0.9333,\,0.9330,\,0.9330$ (converging to the root $m=\frac{1+\sqrt{3}/2}{2}=0.9330$ of $m^2-m+\frac1{16}=0$) and the solution $u'=(0.995003,\,0.980066,\,0.955336,\,0.921061,\,0.877582)$ against the exact $\cos x_i=(0.995004,\,0.980067,\,0.955336,\,0.921061,\,0.877583)$: an error of about $6\times10^{-7}$, whereas the explicit second-order central difference has errors of $1.5$ to $1.7\times10^{-3}$ at the same points, more than $2000$ times larger. On a periodic grid with $u=\ee^{\sin x}$ the maximum error falls as $3.9\times10^{-3},\,2.1\times10^{-4},\,1.3\times10^{-5},\,8.0\times10^{-7}$ for $N=16,32,64,128$, i.e.\ with observed order $4.2,\,4.0,\,4.0$.
+
+\textbf{What to remember.} Compact scheme $=$ tridiagonal solve: $A$ has $\frac14,1,\frac14$ in every interior row, the end rows come from the boundary treatment, and the Thomas algorithm solves it in $O(N)$. \emph{Common mistake}: forgetting that the unknowns on the left are derivatives, so the right-hand side contains only function values; a boundary derivative that is known must be moved to the right-hand side as above.
+\end{qa}
+
+\begin{qa}[C2-Sol004-1b]{The fourth-order compact (Pad\'e) finite-difference scheme resolves short waves much better than an explicit scheme of the same order, yet many large-eddy and direct simulation codes use explicit central or upwind-biased differences instead. What are the costs of a compact scheme (a tridiagonal solve for every derivative, parallel communication, boundaries, non-uniform or unstructured grids, shocks), and how do they compare, in numbers, with its gain in accuracy?}\label{ch15:c2-p6-b}
+\textbf{Intuition.} A compact scheme is a better lens (it sees waves down to about $5.6$ grid points per wavelength) but the lens is bolted to the whole grid line: a derivative at one point depends on the data of every other point on that line, with exponentially decaying weights. Everything that is local and cheap in an explicit scheme becomes global.
+
+\textbf{The gain.} The modified wavenumber of the compact scheme is $\tilde kh=\frac{\frac32\sin\theta}{1+\frac12\cos\theta}$, of the explicit fourth-order central scheme $\tilde kh=\frac43\sin\theta-\frac16\sin2\theta$, with $\theta=kh$. The derivative error is below $1\%$ for $\theta\le1.12$ (compact; $5.6$ points per wavelength) against $\theta\le0.75$ (explicit fourth order; $8.3$ points per wavelength) and $\theta\le0.25$ (second-order central; $25.6$ points per wavelength). In three dimensions with a time step proportional to $h$ the work to cover a given wavelength range scales like $(\text{points per wavelength})^4$, so compact differences need about $(8.3/5.6)^4\approx4.8$ times less work than the explicit fourth-order scheme \emph{if} the cost per point were equal.
+
+\textbf{The costs.}
+\begin{enumerate}
+\item \emph{Operation count.} The explicit fourth-order derivative $\frac{8(f_{i+1}-f_{i-1})-(f_{i+2}-f_{i-2})}{12h}$ needs a handful of operations per point; the compact scheme needs the same kind of right-hand side plus a Thomas solve ($\approx8$ operations per point), so roughly two to three times more per derivative, but with a sequential recursion along the line that is hard to vectorise.
+\item \emph{Parallel communication.} If a grid line is split between processors, the explicit scheme exchanges a halo of $2$ points with its neighbours; the tridiagonal solve couples \emph{all} processors along the line. Remedies (pipelined Thomas algorithm, parallel cyclic reduction, transposing the data so that each line is complete on one processor) add communication or idle time and reduce parallel efficiency on thousands of cores.
+\item \emph{Boundaries.} Near a non-periodic boundary the interior stencil is replaced by lower-order one-sided closures (for example third order), so the global order and the quality of the boundary region are set by the closure.
+\item \emph{Grids.} The scheme assumes a uniform (or smoothly mapped) structured grid; on a mapped grid the metric terms must be differentiated by the same scheme to keep the order. On unstructured grids no tridiagonal line structure exists.
+\item \emph{Shocks and discontinuities.} The nonlocal coupling spreads Gibbs-type oscillations from a discontinuity over the whole line; shock capturing needs limiters or a switch to a local scheme.
+\item \emph{Stability and aliasing.} Compact schemes have almost no numerical dissipation, so under-resolved high-wavenumber energy is not damped; a compact filter or dealiasing step (another tridiagonal solve) is normally added.
+\end{enumerate}
+\textbf{Putting numbers together.} Gain: about $4.8\times$ in work for the same resolved bandwidth. Cost: about $2$--$3\times$ per derivative point plus a parallel-efficiency loss. For periodic, structured, moderate-scale direct simulation the gain usually wins (that is why compact schemes are widely used in DNS of boxes and channels); for complex geometries, shocks or very large parallel runs the local explicit stencil wins.
+
+\textbf{Which one is right for a given solver.} The reason a particular solver does not use compact differences depends on its grid, parallel layout and physics (for example an unstructured or shock-capturing code cannot); it cannot be deduced without the code, so the list above is the general checklist.
+
+\textbf{What to remember.} Compact differences buy accuracy per grid point with global coupling; explicit stencils buy locality. \emph{Common mistake}: judging the schemes by operations per point alone: the right measure is the cost for a given error in the resolved range, and for parallel codes the communication.
+\end{qa}
+
+\begin{qa}[C2-Sol021-1]{Godunov's idea for a conservation law $u_t+f(u)_x=0$ on cells of width $\Delta x$ with cell-average values $u_i^n$ is to compute the flux across each cell interface from the exact solution of the local Riemann problem (a jump between two constant states) instead of approximating a derivative. What does ``local wave interaction'' mean, why does a jump appear at every interface even when the data are smooth, can the idea be used with finite differences, and what does it give for Burgers' equation $f=u^2/2$ with cell values $(1,1,0,0)$ and $\Delta t/\Delta x=0.8$?}\label{ch15:c2-p7}
+\textbf{Intuition.} Picture a canal divided into compartments by gates. Each compartment holds water of one depth. Opening the gate between two compartments of different depth produces a travelling wave, and the amount of water that has passed the gate after a short time is determined by that wave alone, not by what happens farther away: the problem at one gate is \emph{local} until waves from neighbouring gates meet. Godunov's scheme computes, at every gate, the flux of that local wave problem exactly.
+
+\textbf{The algorithm (reconstruct--evolve--average).} (1) Represent the data as piecewise constant: $u(x,t^n)=u_i^n$ in cell $i$. (2) At each interface $x_{i+1/2}$ there is a jump $u_i^n\to u_{i+1}^n$: a \emph{Riemann problem}. Solve it exactly for $t^n<t<t^{n+1}$; the solution is a set of waves spreading from the interface. (3) Average back onto cells. Since the solution at the interface itself is constant in time (it depends only on $x/t$) as long as waves from neighbouring interfaces do not reach it, the flux through the interface is constant in time and the update is the conservative formula
+\begin{equation}
+u_i^{n+1}=u_i^n-\frac{\Delta t}{\Delta x}\big(F_{i+1/2}-F_{i-1/2}\big),\qquad F_{i+1/2}=f\big(u^{*}(u_i^n,u_{i+1}^n)\big),
+\end{equation}
+where $u^*(u_l,u_r)$ is the value on the line $x/t=0$ of the Riemann solution. The condition that waves of neighbouring interfaces do not interact within one step is $\max|f'(u)|\,\Delta t/\Delta x\le1$ (the Courant--Friedrichs--Lewy condition).
+
+\textbf{Local wave interaction.} The jump between two neighbouring cells evolves into waves which, for a scalar law with convex flux, are either a \emph{shock} (when $u_l>u_r$; speed $s=\frac{f(u_r)-f(u_l)}{u_r-u_l}$, the Rankine--Hugoniot condition, $s=\frac{u_l+u_r}2$ for Burgers) or a \emph{rarefaction fan} (when $u_l<u_r$; values spreading smoothly between $u_l$ and $u_r$ with $f'(u)=x/t$); for a linear flux $f=cu$ it is a single contact moving at speed $c$ and the Godunov flux is the upwind flux. The interaction of the two states at one interface, described by the exact solution of this small problem, is what ``local wave interaction'' means. For a convex $f$ the Godunov flux is $F(u_l,u_r)=\min_{u_l\le u\le u_r}f(u)$ if $u_l\le u_r$ and $\max_{u_r\le u\le u_l}f(u)$ if $u_l>u_r$.
+
+\textbf{Why a discontinuity appears.} Not because the physics is discontinuous but because of the data representation: a cell average $u_i^n$ stores one number per cell, and the simplest consistent reconstruction is constant, so neighbouring cells differ by a jump of size $\approx\Delta x\,u_x$. For smooth data this jump is small and the waves are weak, so the scheme is consistent; at a true shock the jump is large and the Riemann solver gives the right shock speed automatically.
+
+\textbf{Finite volumes versus finite differences.} Godunov's idea is a \emph{finite-volume} idea: the unknowns are cell averages and the fluxes are evaluated at faces. A finite-difference scheme that approximates $f(u)_x$ directly at grid points has no interfaces and no Riemann problem, so strictly it cannot use the idea. But a \emph{conservative} finite-difference scheme, written as $\dot u_i=-(F_{i+1/2}-F_{i-1/2})/\Delta x$ with a numerical flux built from the point values, does have interface fluxes, and any of them, including the Godunov flux or an approximate Riemann solver, can be inserted (this is how Shu--Osher type schemes work).
+
+\textbf{Worked example.} Burgers, cells $u=(1,1,0,0)$, $\Delta t/\Delta x=0.8$ (so $\max|f'|\Delta t/\Delta x=0.8\le1$). Interface fluxes: between $(1,1)$: $f(1)=\frac12$; between $(1,0)$: $u_l>u_r$, shock speed $s=\frac12>0$, the state on $x/t=0$ is $u_l=1$, so $F=f(1)=\frac12$; between $(0,0)$: $0$. Then the second cell (value $1$, left of the jump) becomes $1-0.8(\frac12-\frac12)=1$ and the third cell (value $0$) becomes $0-0.8(0-\frac12)=0.4$. This is exactly the average of the exact solution: during $\Delta t=0.8\Delta x$ the shock moves a distance $\frac12\Delta t=0.4\Delta x$ into the third cell, which is filled to value $1$ over a fraction $0.4$ of its width, average $0.4$. For a transonic rarefaction $(u_l,u_r)=(-1,1)$ the fan contains $u=0$ at $x/t=0$, so the Godunov flux is $f(0)=0$ (the minimum of $f$), whereas averaging the end fluxes would give $\frac12(f(-1)+f(1))=\frac12$, a wrong, entropy-violating stationary shock.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch15_c2_godlf}
+\caption{Burgers' equation on $50$ cells, $\Delta t/\Delta x$ chosen for a Courant number $0.8$; the initial jump sits at $x=0.3$. Left: shock ($u_l=1$, $u_r=0$) at $t=0.4$; right: transonic rarefaction ($u_l=-1$, $u_r=1$) at $t=0.25$. Black: exact solution; red dashed with circles: Godunov scheme; blue chain with circles: Lax--Friedrichs scheme. Godunov keeps the shock within about two cells; Lax--Friedrichs smears it over about six cells.}\label{ch15:fig-c2-godlf}\end{figure}
+In the figure the shock is resolved within $2$ cells (values between $0.1$ and $0.9$) by Godunov and $6$ cells by Lax--Friedrichs; the mean absolute error against the exact solution is $0.007$ against $0.032$.
+
+\textbf{What to remember.} Godunov: flux $=$ exact Riemann-problem flux at each interface; it gives upwinding automatically, handles shocks and rarefactions, is monotone and first-order accurate. \emph{Common mistake}: thinking it ``needs a derivative approximation''; it replaces the derivative by an interface flux.
+\end{qa}
+
+\begin{qa}[C2-Sol021-2]{The Lax--Friedrichs scheme $u_i^{n+1}=\frac12(u_{i+1}^n+u_{i-1}^n)-\frac{\Delta t}{2\Delta x}\big(f(u_{i+1}^n)-f(u_{i-1}^n)\big)$ advances the conservation law $u_t+f(u)_x=0$ on a grid of spacing $\Delta x$ with time step $\Delta t$. What is it, where does the average $\frac12(u_{i+1}^n+u_{i-1}^n)$ come from when the starting point is the unstable forward-time central-space scheme, what numerical viscosity does it add, under which condition is it stable, and how diffusive is it compared with upwinding?}\label{ch15:c2-p8}
+\textbf{Intuition.} Forward-time central-space (FTCS) is the obvious scheme: step forward in time with the old value at the point and a centred slope. For a pure advection problem it amplifies every wave, like an unseeded numerical instability in a boundary layer. Lax's fix: do not trust the old value at the point; replace it by the average of its two neighbours. Averaging smooths the field, and the smoothing acts like a small viscosity that damps the growth.
+
+\textbf{From FTCS to Lax--Friedrichs.} FTCS is $u_i^{n+1}=u_i^n-\frac{\Delta t}{2\Delta x}\big(f(u_{i+1}^n)-f(u_{i-1}^n)\big)$. For $f=cu$ and $u=\hat u^n\ee^{\ii i\theta}$ the amplification factor is $G=1-\ii\nu\sin\theta$ with $\nu=c\Delta t/\Delta x$ the Courant number, so $|G|^2=1+\nu^2\sin^2\theta>1$: unstable for every $\nu\ne0$. Replacing $u_i^n$ by $\frac12(u_{i+1}^n+u_{i-1}^n)$ gives Lax--Friedrichs, with
+\begin{equation}
+G=\cos\theta-\ii\nu\sin\theta,\qquad|G|^2=1-(1-\nu^2)\sin^2\theta\le1\quad\text{for }|\nu|\le1.
+\end{equation}
+Stability requires the CFL condition $\max|f'(u)|\,\Delta t/\Delta x\le1$ (the numerical domain of dependence must contain the physical one).
+
+\textbf{Numerical viscosity.} By Taylor series, $\frac12(u_{i+1}+u_{i-1})=u_i+\frac{\Delta x^2}2u_{xx}+O(\Delta x^4)$. So Lax--Friedrichs is FTCS plus the term $\frac{\Delta x^2}{2\Delta t}u_{xx}$ per unit time: for $u_t+cu_x=0$ the modified equation is
+\begin{equation}
+u_t+cu_x=\frac{\Delta x^2}{2\Delta t}\,(1-\nu^2)\,u_{xx}.
+\end{equation}
+(The factor $1-\nu^2$ arises because $u_t$ also contains a $-\frac{\Delta t}{2}u_{tt}=-\frac{\Delta t}{2}c^2u_{xx}$ correction.) The numerical diffusivity is $\frac{\Delta x^2}{2\Delta t}(1-\nu^2)=\frac{c\Delta x}{2}\frac{1-\nu^2}{\nu}$, to be compared with $\frac{c\Delta x}2(1-\nu)$ for first-order upwind: the ratio is $(1+\nu)/\nu$, i.e.\ $2.25$ at $\nu=0.8$ and $6$ at $\nu=0.2$. Lax--Friedrichs is therefore \emph{more diffusive} than upwinding and becomes worse when the time step is reduced at fixed $\Delta x$ (the diffusivity contains $1/\Delta t$).
+
+\textbf{Conservative form and flux.} The scheme equals $u_i^{n+1}=u_i^n-\frac{\Delta t}{\Delta x}(F_{i+1/2}-F_{i-1/2})$ with the numerical flux
+\begin{equation}
+F_{i+1/2}=\tfrac12\big(f(u_i)+f(u_{i+1})\big)-\frac{\Delta x}{2\Delta t}(u_{i+1}-u_i):
+\end{equation}
+central flux minus a term proportional to the jump between the neighbours (the artificial diffusion). Replacing $\Delta x/\Delta t$ by the local maximum of $|f'|$ gives the Rusanov (local Lax--Friedrichs) flux, less diffusive.
+
+\textbf{Numbers.} (i) Amplification of one wave at $\nu=0.8$, $\theta=\pi/2$ (four points per wavelength): $|G|=0.8$ for Lax--Friedrichs, so ten steps multiply the amplitude by $0.107$; FTCS has $|G|=1.281$ and ten steps give $11.9$. At $\theta=\pi/4$ ($8$ points per wavelength) ten Lax--Friedrichs steps still multiply by $0.37$: smooth waves are damped too. (ii) One Burgers cell update with cells $(1,1,0,0)$ and $\Delta t/\Delta x=0.8$: the interface flux between values $1$ and $0$ is $\frac12(\frac12+0)-\frac{1}{2\cdot0.8}(0-1)=0.875$ (the exact Godunov flux is $0.5$), so the two cells next to the jump become $1-0.8(0.875-0.5)=0.7$ and $0-0.8(0-0.875)=0.7$, against the exact cell averages $1$ and $0.4$. (iii) In the simulation of \cref{ch15:fig-c2-godlf2} the shock of Burgers' equation is spread over $6$ cells (values between $0.1$ and $0.9$) against $2$ for Godunov.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch15_c2_godlf}
+\caption{Lax--Friedrichs (blue chain with circles) against the Godunov scheme (red dashed) and the exact solution (black) for Burgers' equation on $50$ cells at a Courant number $0.8$. Left: shock ($u_l=1$, $u_r=0$) at $t=0.4$; right: transonic rarefaction ($u_l=-1$, $u_r=1$) at $t=0.25$. The averaging term of Lax--Friedrichs smears the shock and puts a staircase on the fan.}\label{ch15:fig-c2-godlf2}\end{figure}
+
+\textbf{What to remember.} Lax--Friedrichs $=$ FTCS with $u_i^n\to\frac12(u_{i+1}^n+u_{i-1}^n)$, equivalent to adding a numerical diffusivity $\frac{\Delta x^2}{2\Delta t}(1-\nu^2)$; stable for $\nu\le1$, first-order, monotone, very diffusive. \emph{Common mistake}: concluding that a smaller time step makes it more accurate; at fixed $\Delta x$ it makes it \emph{more} diffusive.
+\end{qa}
+
+%%CH 24
+\begin{qa}[C2-Tp009-5]{The incompressible Navier--Stokes equations $\partial u_i/\partial x_i=0$ and $\partial u_i/\partial t+u_j\,\partial u_i/\partial x_j=-\rho^{-1}\partial p/\partial x_i+\nu\,\partial^2u_i/\partial x_j\partial x_j$ (velocity $u_i$, pressure $p$, density $\rho$, kinematic viscosity $\nu$) are written in Cartesian coordinates $x_i$. A second Cartesian system is defined by $x'_i=Q_{ij}x_j$ with a constant orthogonal matrix $Q$ ($Q_{ik}Q_{jk}=\delta_{ij}$), and the fields transform as $u'_i=Q_{ij}u_j$ and $p'=p$. Show step by step that the equations keep exactly the same form in the primed coordinates (rotation invariance), say what changes for a reflection or for a time-dependent $Q$, and check the result with a computer-algebra calculation.}\label{ch24:c2-p9}
+\textbf{Intuition.} Turn the wind tunnel by $30^\circ$ and describe the same flow with axes that follow the tunnel. The numbers for $u$ and $v$ change but the physics cannot: pressure is the same, the speed $|u|$ is the same, and the \emph{equations} governing the new components must have the same form, because no direction in space is preferred. The proof is a bookkeeping exercise with the index contractions $Q_{ij}Q_{kj}=\delta_{ik}$.
+
+\textbf{Step 1: transformation rules.} $x'_i=Q_{ij}x_j$ and, because $Q^{\mathsf T}Q=QQ^{\mathsf T}=I$, the inverse is $x_i=Q_{ji}x'_j$. The velocity is a vector: $u'_i=Q_{ij}u_j$, $u_i=Q_{ki}u'_k$. Pressure is a scalar: $p'(\bm x')=p(\bm x)$. Chain rule: $\partial/\partial x_i=(\partial x'_j/\partial x_i)\partial/\partial x'_j=Q_{ji}\,\partial/\partial x'_j$. Since $Q$ is constant, derivatives of $Q$ vanish: this is where ``rigid, fixed rotation'' is used.
+
+\textbf{Step 2: continuity.} $\partial u_i/\partial x_i=Q_{ji}\,\partial(Q_{ki}u'_k)/\partial x'_j=Q_{ji}Q_{ki}\,\partial u'_k/\partial x'_j=\delta_{jk}\,\partial u'_k/\partial x'_j=\partial u'_k/\partial x'_k$. So $\partial u_i/\partial x_i=0$ becomes $\partial u'_k/\partial x'_k=0$.
+
+\textbf{Step 3: each term of the momentum equation.}
+\begin{itemize}
+\item Time derivative: $\partial u_i/\partial t=Q_{ki}\,\partial u'_k/\partial t$.
+\item Convection: $u_j\partial u_i/\partial x_j=(Q_{mj}u'_m)\,Q_{lj}\,\partial(Q_{ki}u'_k)/\partial x'_l=Q_{mj}Q_{lj}Q_{ki}\,u'_m\partial u'_k/\partial x'_l=Q_{ki}\,u'_l\,\partial u'_k/\partial x'_l$ (using $Q_{mj}Q_{lj}=\delta_{ml}$).
+\item Pressure: $\partial p/\partial x_i=Q_{ji}\,\partial p'/\partial x'_j$.
+\item Viscous: $\partial^2u_i/\partial x_j\partial x_j=Q_{mj}Q_{lj}\,Q_{ki}\,\partial^2u'_k/\partial x'_m\partial x'_l=Q_{ki}\,\nabla'^2u'_k$ (again $Q_{mj}Q_{lj}=\delta_{ml}$).
+\end{itemize}
+\textbf{Step 4: assemble.} Every term carries the same factor $Q_{ki}$:
+\begin{equation}
+Q_{ki}\Big(\frac{\partial u'_k}{\partial t}+u'_l\frac{\partial u'_k}{\partial x'_l}+\frac1\rho\frac{\partial p'}{\partial x'_k}-\nu\nabla'^2u'_k\Big)=0.
+\end{equation}
+Multiply by $Q_{in}$ and use $Q_{in}Q_{ki}=\delta_{nk}$: the bracket vanishes component by component, which is the original equation in primed variables. Equivalently: the momentum residual $R_i=\partial_tu_i+u_j\partial_ju_i+\rho^{-1}\partial_ip-\nu\nabla^2u_i$ transforms like a vector, $R'_i=Q_{ij}R_j$, so $R=0\Leftrightarrow R'=0$.
+
+\textbf{Computer-algebra check.} For arbitrary smooth fields that are \emph{not} solutions (so the residual is nonzero) the identity $R'_i=Q_{ij}R_j$ was tested symbolically (sympy) with $u=(\sin(y+t)z+x^2,\ \cos(xz)+yt,\ \ee^{-x}y+z^3)$, $p=y\sin x+zt^2$, $\nu=0.01$, $\rho=1.2$, and a rotation by $\frac13$ rad about the $z$ axis, at the point $\bm x'=(0.3,-0.7,0.5)$, $t=0.4$: $R'=(0.452725,-0.298501,0.199203)$ and $QR=(0.452725,-0.298501,0.199203)$, difference $1.1\times10^{-16}$. The same test with a reflection ($\det Q=-1$) agreed to the same precision.
+
+\textbf{What changes in other cases.} (i) Reflections ($\det Q=-1$): only orthogonality was used, so the equations are also mirror-symmetric; what changes is that axial vectors such as vorticity pick up a factor $\det Q$. (ii) If $Q$ depends on time (a rotating frame with angular velocity $\bm\Omega$) the derivatives of $Q$ no longer vanish and the equations acquire the Coriolis force $-2\bm\Omega\times\bm u$, the centrifugal force and the Euler force: invariance is lost. (iii) A Newtonian fluid with a single viscosity $\nu$ is isotropic; an anisotropic viscous stress (a fibre-reinforced or liquid-crystal fluid) would not be rotation invariant. (iv) Galilean invariance (adding a constant velocity) is a separate symmetry.
+
+\textbf{What to remember.} The index calculation reduces to $Q_{ij}Q_{kj}=\delta_{ik}$ plus constancy of $Q$; momentum residual and continuity residual transform as a vector and a scalar. \emph{Common mistake}: using a time-dependent $Q$ (rotating frame) and still claiming invariance.
+\end{qa}
+
+%%CH 29
+\begin{qa}[C2-Tp011-4]{What is the continuous Fourier transform $\hat f(\bm k)=\int f(\bm x)\,\ee^{-\ii\bm k\cdot\bm x}\,\dd\bm x$ of a function $f(\bm x)$, and what is the discrete Fourier transform $\hat f_m=\sum_{n=0}^{N-1}f_n\ee^{-2\pi\ii mn/N}$ of $N$ equally spaced samples $f_n$? How are they related, which wavenumber does the index $m$ represent, what is aliasing, and what do the transforms of $(1,2,0,-1)$ and of $\sin3x+\frac12\cos10x$ sampled at $N=64$ points look like?}\label{ch29:c2-p10}
+\textbf{Intuition.} The Fourier transform answers the question ``how much of each plane wave $\ee^{\ii kx}$ is in the signal''. A hot-wire record analysed in frequency, or a velocity field analysed in wavenumber, are the same idea. The continuous version applies to a function defined for all $x$; the discrete version is what a computer can do with $N$ numbers.
+
+\textbf{Continuous transform.} For $f(\bm x)$ on $\mathbb R^d$, $\hat f(\bm k)=\int f(\bm x)\ee^{-\ii\bm k\cdot\bm x}\dd\bm x$ gives the amplitude of the wave with wavevector $\bm k$ (inverse $f(\bm x)=(2\pi)^{-d}\int\hat f(\bm k)\ee^{\ii\bm k\cdot\bm x}\dd\bm k$ with this convention); in one dimension $\hat f(k)=\int_{-\infty}^\infty f(x)\ee^{-\ii kx}\dd x$. It maps a function to another \emph{function} of the continuous variable $k$. Its units are those of $f$ times length (in 1-D).
+
+\textbf{Discrete transform.} For samples $f_n=f(x_n)$ on $N$ points of a periodic interval of length $L=Nh$ ($x_n=nh$), the sum $\hat f_m=\sum_{n=0}^{N-1}f_n\,\ee^{-2\pi\ii mn/N}$ gives $N$ numbers, $m=0,\dots,N-1$, with inverse $f_n=\frac1N\sum_m\hat f_m\ee^{2\pi\ii mn/N}$. Since $x_n=nh=nL/N$, the factor $\ee^{2\pi\ii mn/N}=\ee^{\ii k_mx_n}$ with $k_m=2\pi m/L$. Indices $m>N/2$ represent \emph{negative} wavenumbers: $k_m=2\pi(m-N)/L$. The largest resolved wavenumber (the Nyquist wavenumber) is $\pi/h$, at $m=N/2$. If $f$ is $L$-periodic with Fourier-series coefficients $c_k$, then $\hat f_m/N=c_{k_m}$ provided $f$ contains no waves beyond the Nyquist limit.
+
+\textbf{Relation between the two.} The DFT is a Riemann-sum approximation of the Fourier integral over the period: $\hat f(k_m)\approx h\hat f_m$. It is exact for band-limited periodic data; otherwise the wave of wavenumber $k$ and those of wavenumbers $k+jN\cdot2\pi/L$ (any integer $j$) give identical samples, and appear in $\hat f_m$ added together: \emph{aliasing}.
+
+\textbf{Examples.} (i) $f=(1,2,0,-1)$, $N=4$: $\hat f_m=(2,\ 1-3\ii,\ 0,\ 1+3\ii)$; $\hat f_0=2$ is the sum, $\hat f_3=\hat f_1^*$ since $f$ is real, and the inverse transform returns $(1,2,0,-1)$. (ii) $f=\sin3x+\frac12\cos10x$ on $x_n=2\pi n/64$: the only nonzero coefficients are $\hat f_3=-32\ii$, $\hat f_{61}=+32\ii$ (the $-3$ mode), $\hat f_{10}=\hat f_{54}=16$: a unit-amplitude sine gives magnitude $N/2=32$ and an amplitude-$\frac12$ cosine gives $16$; dividing by $N$ gives the Fourier-series coefficients $\mp\frac{\ii}2$ and $\frac14$. (iii) Aliasing: $\sin40x$ sampled with $N=64$ points (Nyquist index $32$) equals $\sin(40-64)x=-\sin24x$ at the grid points; the DFT shows $\hat f_{24}=+32\ii$ and $\hat f_{40}=-32\ii$, i.e.\ a wave at index $24$ that is not in the signal.
+
+\textbf{Cost.} The direct sum costs $N^2$ operations; the fast Fourier transform (FFT) computes it in about $N\log_2N$: for $N=1024$, $1.05\times10^{6}$ versus $1.0\times10^{4}$ operations (about $100$ times fewer). That is what makes spectral turbulence simulation practical.
+
+\textbf{What to remember.} Continuous: function $\to$ function; discrete: $N$ numbers $\to$ $N$ numbers; $m>N/2$ are negative wavenumbers; waves beyond the Nyquist wavenumber $\pi/h$ alias into resolved ones. \emph{Common mistake}: reading $\hat f_m$ as the amplitude: divide by $N$ (and double for the pair $\pm m$ of a real signal) to get the amplitude of a cosine or sine.
+\end{qa}
+
+\begin{qa}[C2-Tp013-1]{In a periodic box the velocity field of an incompressible flow is expanded in Fourier modes $u_i(\bm x,t)=\sum_{\bm k}\hat u_i(\bm k,t)\ee^{\ii\bm k\cdot\bm x}$. Show that the continuity equation $\partial u_i/\partial x_i=0$ becomes $k_i\hat u_i(\bm k)=0$ for every wavevector $\bm k$, explain geometrically what this says about $\hat{\bm u}(\bm k)$, how many independent components each mode then has, and what fraction of the energy of a random vector field is removed by imposing it (verify numerically).}\label{ch29:c2-p11}
+\textbf{Intuition.} A plane wave $\ee^{\ii\bm k\cdot\bm x}$ has crests perpendicular to $\bm k$. A velocity that points \emph{along} $\bm k$ pushes fluid into the crests and out of the troughs, compressing it. Incompressible flow can only shear the fluid across the wave: the velocity of every mode must lie in the plane of the crests, perpendicular to $\bm k$.
+
+\textbf{Derivation.} Differentiate the series term by term: $\partial u_i/\partial x_i=\sum_{\bm k}\ii k_i\hat u_i(\bm k)\ee^{\ii\bm k\cdot\bm x}$, because $\hat u_i$ does not depend on $\bm x$ and $\partial_i\ee^{\ii\bm k\cdot\bm x}=\ii k_i\ee^{\ii\bm k\cdot\bm x}$. Setting it to zero everywhere: the functions $\ee^{\ii\bm k\cdot\bm x}$ for different $\bm k$ are linearly independent (orthogonal on the box), so each coefficient must vanish separately: $\ii k_i\hat u_i(\bm k)=0$, i.e.
+\begin{equation}
+\bm k\cdot\hat{\bm u}(\bm k)=0\qquad\text{for all }\bm k.
+\end{equation}
+For $\bm k=0$ the condition is empty (a uniform mean flow is allowed).
+
+\textbf{Geometry and degrees of freedom.} $\hat{\bm u}(\bm k)$ is a complex vector in $\mathbb C^3$ (three complex numbers) with one complex constraint, so two complex components remain: it lies in the plane perpendicular to $\bm k$ and is a combination of two basis vectors $\bm e_1(\bm k)$, $\bm e_2(\bm k)$ (a Craya--Herring basis) orthogonal to $\bm k$. In two dimensions only one component is left, which is the stream function $\psi$ ($\hat u=\ii k_y\hat\psi$, $\hat v=-\ii k_x\hat\psi$, hence $k_x\hat u+k_y\hat v=0$).
+
+\textbf{Example.} $\psi=\cos(x+2y)$ gives $u=\partial_y\psi=-2\sin(x+2y)$, $v=-\partial_x\psi=\sin(x+2y)$, so the single mode has $\bm k=(1,2)$ and $\hat{\bm u}\propto(-2,1)$; $\bm k\cdot\hat{\bm u}\propto1\cdot(-2)+2\cdot1=0$.
+
+\textbf{Energy removed.} An arbitrary (not divergence-free) isotropic random field has its energy spread equally among the three directions, so the component along $\bm k$ carries on average $\frac13$ of the energy and the perpendicular plane $\frac23$. Check: random Gaussian vector field on $16^3$ points, each component independent; projecting every mode with $P_{ij}=\delta_{ij}-k_ik_j/k^2$ retains $66.3\%$ of the energy ($0.663$ against $2/3$; the difference is sampling noise) and leaves $\max|k_i\hat u_i|=2.6\times10^{-13}$ (round-off).
+
+\textbf{Compressible flow.} If $\nabla\cdot\bm u\ne0$ the longitudinal part $\hat{\bm u}_\parallel=\bm k(\bm k\cdot\hat{\bm u})/k^2$ is nonzero; $\nabla\cdot\bm u=\sum\ii\bm k\cdot\hat{\bm u}\,\ee^{\ii\bm k\cdot\bm x}$ is then the dilatation.
+
+\textbf{What to remember.} $\nabla\cdot\bm u=0\Leftrightarrow\bm k\cdot\hat{\bm u}(\bm k)=0$ for every mode: the mode is a pure shear wave, with two independent complex components in three dimensions (one in 2-D). \emph{Common mistake}: thinking that ``$\bm k\cdot\hat{\bm u}=0$'' forces $\hat{\bm u}=0$; it only removes the component along $\bm k$.
+\end{qa}
+
+\begin{qa}[C2-Tp013-2]{Starting from the incompressible Navier--Stokes equations $\partial_tu_i+u_j\partial_ju_i=-\rho^{-1}\partial_ip+\nu\partial_j\partial_ju_i$ for a field periodic in a box and written as Fourier series $u_i=\sum_{\bm k}\hat u_i(\bm k,t)\ee^{\ii\bm k\cdot\bm x}$, $p=\sum_{\bm k}\hat p(\bm k,t)\ee^{\ii\bm k\cdot\bm x}$, derive term by term the equation for $\hat u_i(\bm k,t)$: show that derivatives become multiplications by $\ii k_j$, that the viscous term becomes $-\nu k^2\hat u_i$, and that the product $u_j\partial_ju_i$ becomes a convolution over pairs of wavevectors $\bm p+\bm q=\bm k$. Check the convolution identity numerically.}\label{ch29:c2-p12}
+\textbf{Intuition.} In physical space every point talks to its neighbours through derivatives. In Fourier space the linear terms decouple completely (each wave evolves on its own), and all the coupling is concentrated in one term, the convolution that arises from multiplying two fields. This is why the Navier--Stokes nonlinearity is so hard: a product in $\bm x$ is a sum over \emph{all} pairs of modes in $\bm k$.
+
+\textbf{Linear terms.} For a mode $\ee^{\ii\bm k\cdot\bm x}$: $\partial_j\to\ii k_j$. Hence
+\begin{itemize}
+\item $\partial_tu_i\to\partial_t\hat u_i$;
+\item pressure gradient: $-\rho^{-1}\partial_ip\to-\ii k_i\hat p/\rho$;
+\item viscous term: $\nu\partial_j\partial_ju_i\to\nu(\ii k_j)(\ii k_j)\hat u_i=-\nu k^2\hat u_i$ with $k^2=k_jk_j$. The viscous term is \emph{diagonal} in Fourier space: each mode decays at rate $\nu k^2$ independently, faster for shorter waves.
+\end{itemize}
+
+\textbf{Nonlinear term.} Write $u_j=\sum_{\bm p}\hat u_j(\bm p)\ee^{\ii\bm p\cdot\bm x}$ and $\partial_ju_i=\sum_{\bm q}\ii q_j\hat u_i(\bm q)\ee^{\ii\bm q\cdot\bm x}$. The product is the double sum
+\begin{equation}
+u_j\partial_ju_i=\sum_{\bm p}\sum_{\bm q}\ii q_j\,\hat u_j(\bm p)\hat u_i(\bm q)\,\ee^{\ii(\bm p+\bm q)\cdot\bm x}.
+\end{equation}
+The coefficient of $\ee^{\ii\bm k\cdot\bm x}$ collects all pairs with $\bm p+\bm q=\bm k$; substituting $\bm q=\bm k-\bm p$,
+\begin{equation}
+\widehat{(u_j\partial_ju_i)}(\bm k)=\ii\sum_{\bm p}(k-p)_j\,\hat u_j(\bm p)\,\hat u_i(\bm k-\bm p)\equiv\hat G_i(\bm k),
+\end{equation}
+a convolution of $\hat u$ with itself. (Using $\bm p\cdot\hat{\bm u}(\bm p)=0$ one may replace $(k-p)_j\hat u_j(\bm p)$ by $k_j\hat u_j(\bm p)$.) The result is
+\begin{equation}
+\frac{\partial\hat u_i(\bm k)}{\partial t}+\ii\sum_{\bm p}(k-p)_j\hat u_j(\bm p)\hat u_i(\bm k-\bm p)=-\frac{\ii k_i}{\rho}\hat p(\bm k)-\nu k^2\hat u_i(\bm k).
+\end{equation}
+For an unbounded domain the sums become integrals $\int\dots\dd\bm p$ (with $\hat u$ defined by $u=\int\hat u\,\ee^{\ii\bm k\cdot\bm x}\dd\bm k$) and the structure is unchanged.
+
+\textbf{Numerical check.} For a random real, band-limited field ($|k_i|\le2$, $125$ modes per component) on a $16^3$ grid, the Fourier coefficients of $u_j\partial_ju_i$ computed by multiplying in physical space and taking the FFT agree with the convolution sum above at six test wavevectors (including $\bm k=(3,2,1)$ and $(4,0,0)$, which are generated by the product but absent from the original field) to relative error $4\times10^{-16}$. The product of two fields with $|k_i|\le2$ has components up to $|k_i|\le4$: nonlinearity creates modes that were not there (energy goes to smaller scales); on a grid they must fit below the Nyquist limit, otherwise they alias (the $2/3$ rule requires $N\ge3K$).
+
+\textbf{What to remember.} Linear terms: $\partial_j\to\ii k_j$, viscosity $-\nu k^2\hat u_i$; nonlinear term: convolution over $\bm p+\bm q=\bm k$, the only place where different wavenumbers meet. \emph{Common mistake}: multiplying $\hat u_j\hat u_i$ at the same $\bm k$; a product in $\bm x$ is a \emph{convolution} in $\bm k$.
+\end{qa}
+
+\begin{qa}[C2-Tp013-3]{In the Fourier-space momentum equation $\partial_t\hat u_i=-\hat G_i-\frac{\ii k_i}{\rho}\hat p-\nu k^2\hat u_i$ of an incompressible periodic flow, $\hat G_i$ is the Fourier coefficient of the nonlinear term $G_i=u_j\partial_ju_i$ and $\hat u_i$ satisfies $k_i\hat u_i=0$. Show that $G_i=\partial_j(u_iu_j)$, that $\hat G_i=\ii k_j\hat G_{ij}$ with $\hat G_{ij}$ the transform of $u_iu_j$, find the pressure $\hat p$ by contracting the equation with $k_i$, and show that the pressure is eliminated by the projection $\partial_t\hat u_i=-P_{ij}\hat G_j-\nu k^2\hat u_i$ with $P_{ij}=\delta_{ij}-k_ik_j/k^2$. What does the projection remove, and what is the physical meaning of that part?}\label{ch29:c2-p13}
+\textbf{Intuition.} The pressure in an incompressible fluid is not an independent unknown: it is whatever force field is needed to keep the velocity divergence-free. In Fourier space this is a simple geometric statement: the pressure force acts only along $\bm k$ and cancels exactly the component of the nonlinear term along $\bm k$, which would otherwise compress the fluid; what is left is the part perpendicular to $\bm k$.
+
+\textbf{Step 1: divergence form.} $u_j\partial_ju_i=\partial_j(u_iu_j)-u_i\partial_ju_j=\partial_j(u_iu_j)$ because $\partial_ju_j=0$. With $G_{ij}=u_iu_j$ one has $G_i=\partial_jG_{ij}$ and, transforming, $\hat G_i(\bm k)=\ii k_j\hat G_{ij}(\bm k)$, where $\hat G_{ij}(\bm k)=\sum_{\bm p}\hat u_i(\bm p)\hat u_j(\bm k-\bm p)$ is the convolution of the velocity coefficients (it is symmetric in $i,j$).
+
+\textbf{Step 2: pressure.} Contract the Fourier equation with $k_i$: $k_i\partial_t\hat u_i=-k_i\hat G_i-\frac{\ii}{\rho}k^2\hat p-\nu k^2k_i\hat u_i$. Incompressibility ($k_i\hat u_i=0$ for all $t$, hence $k_i\partial_t\hat u_i=0$) makes the left side and the viscous term vanish: $0=-k_i\hat G_i-\frac{\ii}{\rho}k^2\hat p$, so
+\begin{equation}
+\hat p=\ii\rho\frac{k_i\hat G_i}{k^2}=-\rho\frac{k_ik_j\hat G_{ij}}{k^2}.
+\end{equation}
+The second form is the Fourier transform of the pressure Poisson equation $\nabla^2p=-\rho\,\partial_i\partial_j(u_iu_j)$ (since $\nabla^2\to-k^2$). This is a division by $k^2$, not a linear solve: spectral methods solve the Poisson equation exactly mode by mode.
+
+\textbf{Step 3: substitute back.} The pressure term becomes $-\frac{\ii k_i}{\rho}\hat p=-\frac{\ii k_i}{\rho}\cdot\ii\rho\frac{k_j\hat G_j}{k^2}=+\frac{k_ik_j}{k^2}\hat G_j$. Therefore
+\begin{equation}
+\frac{\partial\hat u_i}{\partial t}=-\hat G_i+\frac{k_ik_j}{k^2}\hat G_j-\nu k^2\hat u_i=-\Big(\delta_{ij}-\frac{k_ik_j}{k^2}\Big)\hat G_j-\nu k^2\hat u_i=-P_{ij}\hat G_j-\nu k^2\hat u_i.
+\end{equation}
+
+\textbf{What the projector does.} $P_{ij}$ is symmetric and idempotent ($P_{ij}P_{jl}=P_{il}$): the orthogonal projection onto the plane perpendicular to $\bm k$ (the Leray projector). $P_{ij}\hat G_j=\hat G^\perp_i$ keeps the transverse part, $k_i\hat G^\perp_i=0$, so $k_i\partial_t\hat u_i=0$ is respected at all times, and the removed part $\frac{k_ik_j}{k^2}\hat G_j$ (parallel to $\bm k$) is exactly balanced by the pressure gradient. Physically: the longitudinal part of the nonlinear term would create compression waves; the pressure acts instantly to cancel it (infinite sound speed). For $\bm k=0$ the projector is undefined and set to zero (mean pressure gradient is not determined by the equations).
+
+\textbf{Example.} $\bm k=(1,1,0)$, $k^2=2$, and suppose $\hat{\bm G}=(1,0,0)$. Then $\bm k\cdot\hat{\bm G}=1$, the parallel part is $\frac{1}{2}(1,1,0)=(0.5,0.5,0)$ and $P\hat{\bm G}=(1,0,0)-(0.5,0.5,0)=(0.5,-0.5,0)$, which is perpendicular to $\bm k$ ($0.5-0.5=0$) and has $|P\hat{\bm G}|^2=0.5=\frac12|\hat{\bm G}|^2$: half of the forcing was removed by the pressure. (Numerically verified; for a random field one third of the energy is removed, see the transverse-velocity question.)
+
+\textbf{What to remember.} $G_i=\partial_j(u_iu_j)$; $\hat p=-\rho k_ik_j\hat G_{ij}/k^2$; and $P_{ij}=\delta_{ij}-k_ik_j/k^2$ projects the nonlinear term onto the divergence-free subspace. \emph{Common mistake}: treating the pressure as an unknown to be solved with the velocity; it is determined algebraically from the velocity at the same instant.
+\end{qa}
+
+\begin{qa}[C2-Tp013-5]{Why is it advantageous to write the incompressible Navier--Stokes equations in Fourier space for homogeneous isotropic turbulence (derivatives become multiplications, the viscous term is diagonal, the pressure is removed by a projection, spectral accuracy, fast Fourier transforms, direct access to the energy spectrum and to triadic energy transfer), and what are the limits (walls, aliasing, shocks)? Illustrate the accuracy claim by differentiating $\ee^{\sin x}$ on $N=16$ and $32$ equally spaced points with spectral, compact and second-order central differences.}\label{ch29:c2-p15}
+\textbf{Intuition.} Fourier modes are the eigenfunctions of every constant-coefficient linear operator (derivatives, the Laplacian), so in that basis these operators are just numbers. Writing turbulence in Fourier space turns a field equation into a large system of coupled ordinary differential equations in which the only coupling is the nonlinear term.
+
+\textbf{Advantages.}
+\begin{itemize}
+\item Derivatives are exact multiplications by $\ii k_j$ for resolved modes: no truncation error from stencils.
+\item The viscous term is diagonal: $-\nu k^2\hat u_i$, so it can be integrated exactly with an integrating factor $\ee^{-\nu k^2t}$, removing the viscous time-step restriction.
+\item The pressure is eliminated by the projection $P_{ij}=\delta_{ij}-k_ik_j/k^2$ (a division, not a linear solve).
+\item \emph{Spectral accuracy:} for smooth periodic fields the error decays faster than any power of $1/N$ (exponentially for analytic fields).
+\item \emph{Speed:} products are evaluated in physical space (pseudo-spectral method) with FFTs costing $O(N^3\log N)$ per transform in three dimensions instead of $O(N^6)$ for the direct convolution; a typical Runge--Kutta stage in the rotational form uses about $9$ three-dimensional FFTs.
+\item Spectra, energy transfer and triads (energy exchange among $\bm k=\bm p+\bm q$) are directly available.
+\end{itemize}
+\textbf{Numerical illustration.} Maximum error of $\mathrm d/\mathrm dx\,\ee^{\sin x}$ on a periodic grid:
+\begin{center}\small\begin{tabular}{lccc}\toprule scheme&$N=16$&$N=32$&order\\\midrule second-order central&$9.4\times10^{-2}$&$2.6\times10^{-2}$&2\\fourth-order compact&$3.9\times10^{-3}$&$2.1\times10^{-4}$&4\\spectral (FFT)&$1.8\times10^{-7}$&$3.1\times10^{-15}$&exponential\\\bottomrule\end{tabular}\end{center}
+Doubling $N$ reduces the spectral error by eight orders of magnitude to round-off.
+
+\textbf{Limits.} (i) Spectral convergence needs smooth, periodic (or Chebyshev-expandable) data: a function with a kink, $|\sin x|$, has a derivative with a jump, the spectral derivative has an error of $1$ at the kink for every $N$ and its rms error decays only like $N^{-1/2}$ ($0.32$, $0.18$, $0.092$ for $N=16$, $64$, $256$): Gibbs oscillations. (ii) Walls and complex geometries are not periodic; Fourier methods then need Chebyshev or Legendre bases in the inhomogeneous direction, or are replaced by other methods. (iii) The product creates wavenumbers up to $2K$; without dealiasing (the $2/3$ rule: use $N\ge3K$, so a $256^3$ grid resolves only $|k_i|\le85$) the unresolved part folds back and contaminates the spectrum. (iv) Shocks require non-spectral treatment.
+
+\textbf{What to remember.} Fourier space makes linear terms trivial and shows the nonlinear coupling as a convolution; the price is periodicity, aliasing control and smoothness. \emph{Common mistake}: expecting exponential convergence on a field with discontinuities or non-periodic boundaries.
+\end{qa}
+
+\begin{qa}[C2-Tp014-1]{In the Fourier-space Navier--Stokes equation the nonlinear term of a periodic flow is $\hat G_i(\bm k)=\ii\sum_{\bm p}(k-p)_j\hat u_j(\bm p)\hat u_i(\bm k-\bm p)$. Why do only wavevectors with $\bm k=\bm p+\bm q$ (a triad) interact, is this the same as the condition $\bm k+\bm p+\bm q=0$ found in other texts, what shape does a triad have, how many triads feed a given mode in a box with modes $|k_i|\le2$, and why is energy transfer in turbulence described by triads rather than by single modes?}\label{ch29:c2-p16}
+\textbf{Intuition.} Two sound waves, or two sinusoidal velocity fields, multiplied together make a pattern with the sum and the difference of their wavenumbers: $\sin x\cos y=\frac12[\sin(x+y)+\sin(x-y)]$. The nonlinearity of the Navier--Stokes equations is a product of two velocity fields, so every pair of modes $(\bm p,\bm q)$ drives the mode at $\bm p+\bm q$. Three wavevectors that form a closed triangle make one interaction unit: a \emph{triad}.
+
+\textbf{Why $\bm k=\bm p+\bm q$.} The product of $\hat u_j(\bm p)\ee^{\ii\bm p\cdot\bm x}$ and $\hat u_i(\bm q)\ee^{\ii\bm q\cdot\bm x}$ carries the exponential $\ee^{\ii(\bm p+\bm q)\cdot\bm x}$; the Fourier mode $\ee^{\ii\bm k\cdot\bm x}$ receives only those pairs with $\bm p+\bm q=\bm k$, because modes with different wavevectors are orthogonal. All the information about which scales communicate is in this single condition.
+
+\textbf{Sign convention.} Other texts write $\bm k+\bm p+\bm q=0$. The two are the same after the relabelling $\bm p'=-\bm p$, $\bm q'=-\bm q$: then $\bm p+\bm q=\bm k$ reads $\bm k+\bm p'+\bm q'=0$, and for a real field the coefficients are related by $\hat u_i(\bm p)=\hat u_i^*(\bm p')$, so nothing is lost.
+
+\textbf{Geometry.} Three vectors that add to zero form a triangle, so $|\bm k|$, $|\bm p|$, $|\bm q|$ obey the triangle inequality: $||\bm p|-|\bm q||\le|\bm k|\le|\bm p|+|\bm q|$. A mode of wavenumber $k$ can be driven by two modes of comparable size, one much larger and one much smaller (\emph{nonlocal} triad), or three comparable ones (\emph{local} triad); the energy cascade is usually described as dominated by local-in-scale transfer, a statement of order of magnitude, not an exact result.
+
+\textbf{Counting triads.} Take all modes with integer components $|k_i|\le2$ ($5^3=125$ modes). For the mode $\bm k=(1,0,0)$ count the ordered pairs $(\bm p,\bm q=\bm k-\bm p)$ with both modes in the box: per component, $p_x\in[-2,2]$ with $1-p_x\in[-2,2]$ gives $p_x\in\{-1,0,1,2\}$ ($4$ values), and $p_y,p_z$ have $5$ values each: $4\cdot5\cdot5=100$ pairs feed this one mode. Summed over all modes in the box the number of ordered pairs is $19^3=6859$ (19 per component), compared with $125^2=15\,625$ pairs of modes without the condition: not every pair interacts inside the box, since the sum must again fall inside it (a pair with $p_x=q_x=2$ drives $k_x=4$, which is outside the box and is lost in Galerkin truncation).
+
+\textbf{Triads, not modes.} A single mode does not interact with itself at all: for $\bm u=\bm a\sin(\bm p\cdot\bm x)$ with $\bm a\cdot\bm p=0$ one has $\bm u\cdot\nabla\bm u=(\bm a\cdot\bm p)\,\bm a\sin(\bm p\cdot\bm x)\cos(\bm p\cdot\bm x)=0$, an exact solution of the Euler equations. Energy is exchanged only when at least two different modes are present, and then through a third mode: in each triad $\bm k+\bm p+\bm q=0$ the energy lost by one mode is gained by the others, and the total energy of the triad is conserved (proved in the detailed-balance question). Turbulent energy transfer is the sum of such triad exchanges over all triangles.
+
+\textbf{What to remember.} $\widehat{u\cdot\nabla u}(\bm k)$ involves only pairs with $\bm p+\bm q=\bm k$; three wavevectors forming a triangle are one interacting unit; in a box with $|k_i|\le2$ a mode such as $(1,0,0)$ is fed by $100$ ordered pairs. \emph{Common mistake}: believing that a Fourier mode of a velocity field exchanges energy with each other mode separately; transfer always involves three.
+\end{qa}
+
+\begin{qa}[C2-Tp014-4]{In a periodic box, where $\hat G_j(\bm k)$ is the Fourier coefficient of the nonlinear term $G_j=u_l\partial_lu_j$ and $P_{ij}=\delta_{ij}-k_ik_j/k^2$ is the transverse projection, derive the kinetic-energy equation of a single Fourier mode, $\partial_te(\bm k)=T(\bm k)-2\nu k^2e(\bm k)$ with $e(\bm k)=\frac12\hat u_i\hat u_i^*$ and the nonlinear transfer $T(\bm k)=-\mathrm{Re}\,[\hat u_i^*(\bm k)\hat G_i(\bm k)]$. Why does the pressure not appear, why can the projection be dropped in $T$, and how does the shell sum give $\partial_tE(k)=T(k)-2\nu k^2E(k)$? Check with the Taylor--Green vortex and with a numerical field.}\label{ch29:c2-p19}
+\textbf{Intuition.} Kinetic energy of one Fourier mode changes in two ways: viscosity drains it at rate $2\nu k^2$, and the nonlinear term moves energy into or out of it. The pressure does no net work on any mode because it only pushes along $\bm k$, while the velocity of the mode is perpendicular to $\bm k$: a force perpendicular to the motion does no work.
+
+\textbf{Derivation.} Start from $\partial_t\hat u_i=-P_{ij}\hat G_j-\nu k^2\hat u_i$. Multiply by $\hat u_i^*$ (complex conjugate) and add the complex conjugate of the result:
+\begin{equation}
+\frac12\partial_t(\hat u_i\hat u_i^*)=-\mathrm{Re}\big[\hat u_i^*P_{ij}\hat G_j\big]-\nu k^2\hat u_i\hat u_i^*.
+\end{equation}
+(Indeed $\frac12\partial_t(\hat u_i\hat u_i^*)=\mathrm{Re}[\hat u_i^*\partial_t\hat u_i]$.) With $e=\frac12\hat u_i\hat u_i^*$ the last term is $-2\nu k^2e$. For the first, $\hat u_i^*P_{ij}=\hat u_j^*-(\hat u_i^*k_i)k_j/k^2=\hat u_j^*$ because $k_i\hat u_i^*=(k_i\hat u_i)^*=0$: the projection acts as the identity on a divergence-free $\hat{\bm u}$ and can be dropped:
+\begin{equation}
+\partial_te(\bm k)=T(\bm k)-2\nu k^2e(\bm k),\qquad T(\bm k)=-\mathrm{Re}\big[\hat u_i^*(\bm k)\hat G_i(\bm k)\big].
+\end{equation}
+\textbf{Sign convention.} Here $T$ is the \emph{gain}: $T>0$ means that mode $\bm k$ receives energy from other modes. Some notes define $T$ with the opposite sign, $\partial_te=-T-2\nu k^2e$ with $T=\mathrm{Re}[\hat u^*\hat G^\perp]$; both are fine if one keeps the sign consistent, but then statements such as ``$T<0$: the mode gains energy'' reverse. The convention used here is that of the Lin equation $\partial_tE=T-2\nu k^2E+F$.
+
+\textbf{Shell sum.} Sum over all modes with $k-\frac12\le|\bm k|<k+\frac12$ (or integrate over the sphere $|\bm k|=k$): $E(k)=\sum_{\rm shell}e(\bm k)$, $T(k)=\sum_{\rm shell}T(\bm k)$, and because the viscous factor depends only on $k$, $\partial_tE(k)=T(k)-2\nu k^2E(k)$.
+
+\textbf{Example 1 (Taylor--Green).} $\bm u=(\cos x\sin y,-\sin x\cos y)\ee^{-2\nu t}$ is an exact solution. Its nonlinear term $\bm u\cdot\nabla\bm u=(-\frac12\sin2x,-\frac12\sin2y)=\nabla\big[\frac14(\cos2x+\cos2y)\big]$ is a gradient, so $\hat{\bm G}\parallel\bm k$ while $\hat{\bm u}\perp\bm k$: $T(\bm k)=-\mathrm{Re}[\hat u_i^*\hat G_i]=0$ exactly. The energy of the four modes $\bm k=(\pm1,\pm1)$ ($k^2=2$, total $K=\frac14\ee^{-4\nu t}$) then decays as $\ee^{-2\nu k^2t}=\ee^{-4\nu t}$, consistent with $\partial_te=-2\nu k^2e$. With $\nu=0.01$ and $t=10$ the energy is $\ee^{-0.4}=0.67$ of its initial value.
+
+\textbf{Example 2 (numerical).} On a random solenoidal field the projected and unprojected expressions $\mathrm{Re}[\hat u^*_iP_{ij}\hat G_j]$ and $\mathrm{Re}[\hat u^*_j\hat G_j]$ agree to round-off, and for a random solenoidal field truncated to $|k_i|\le3$ on a $16^3$ grid the sum of $T$ over all modes is $5.7\times10^{-17}$ of $\sum|T|$ (zero to round-off): the nonlinear term only redistributes energy (the reason is proved in the detailed-balance question).
+
+\textbf{What to remember.} $\partial_te=T-2\nu k^2e$ with $T=-\mathrm{Re}[\hat u_i^*\hat G_i]$; no pressure and no projection needed in $T$. \emph{Common mistake}: keeping a pressure term in the mode energy equation (the pressure does no work on a divergence-free mode) or mixing the sign conventions of $T$.
+\end{qa}
+
+\begin{qa}[C2-Tp014-5]{In a periodic box the nonlinear term of the Navier--Stokes equation exchanges kinetic energy between Fourier modes through triads $\bm k+\bm p+\bm q=0$, with mode energies $e=\frac12|\hat{\bm u}|^2$ changing at the rate $T(\bm k)=-\mathrm{Re}[\hat u_i^*\hat G_i]$ (the transfer, $\hat G_i$ the transform of $u_j\partial_ju_i$). Show, using only incompressibility $\bm k\cdot\hat{\bm u}(\bm k)=0$, that the energy gained by the three modes of one triad sums to zero, $T_{\bm k}+T_{\bm p}+T_{\bm q}=0$, and deduce $\sum_{\bm k}T(\bm k)=0$. Verify with random divergence-free amplitudes.}\label{ch29:c2-p20}
+\textbf{Intuition.} Three coupled oscillators that exchange energy only among themselves: whatever one loses, the other two gain, because the interaction does no work on the triple as a whole. For a triad of Fourier modes this is a statement about the cyclic symmetry of the nonlinear term plus the geometry of three vectors forming a closed triangle.
+
+\textbf{Setup.} Let $\bm a=\hat{\bm u}(\bm k)$, $\bm b=\hat{\bm u}(\bm p)$, $\bm c=\hat{\bm u}(\bm q)$ with $\bm k+\bm p+\bm q=0$; incompressibility: $\bm k\cdot\bm a=\bm p\cdot\bm b=\bm q\cdot\bm c=0$. The nonlinear term is $\hat G_i(\bm k)=\ii\sum_{\bm a'+\bm b'=\bm k}(\bm b'\cdot\hat{\bm u}(\bm a'))\hat u_i(\bm b')$. Within this triad the pairs producing $\bm k$ are $(\bm a',\bm b')=(-\bm p,-\bm q)$ and $(-\bm q,-\bm p)$, with $\hat{\bm u}(-\bm p)=\bm b^*$, $\hat{\bm u}(-\bm q)=\bm c^*$ (reality of the field):
+\begin{equation}
+\hat G_i(\bm k)\big|_{\rm triad}=-\ii\Big[(\bm q\cdot\bm b^*)c^*_i+(\bm p\cdot\bm c^*)b^*_i\Big].
+\end{equation}
+\textbf{Step 1: contribution to $T_{\bm k}$.} $T_{\bm k}=-\mathrm{Re}[\bm a^*\cdot\hat{\bm G}]=-\mathrm{Re}\{-\ii[(\bm q\cdot\bm b^*)(\bm a^*\cdot\bm c^*)+(\bm p\cdot\bm c^*)(\bm a^*\cdot\bm b^*)]\}$, and $\mathrm{Re}(\ii z)=-\mathrm{Im}\,z$ gives $T_{\bm k}=-\mathrm{Im}[(\bm q\cdot\bm b^*)(\bm a^*\cdot\bm c^*)+(\bm p\cdot\bm c^*)(\bm a^*\cdot\bm b^*)]$. Use $\bm q=-\bm k-\bm p$ and $\bm p\cdot\bm b^*=0$: $\bm q\cdot\bm b^*=-\bm k\cdot\bm b^*$; likewise $\bm p\cdot\bm c^*=-\bm k\cdot\bm c^*$. Taking the conjugate flips the sign of the imaginary part, so
+\begin{equation}
+T_{\bm k}=-\mathrm{Im}\big[(\bm k\cdot\bm b)(\bm a\cdot\bm c)+(\bm k\cdot\bm c)(\bm a\cdot\bm b)\big].
+\end{equation}
+\textbf{Step 2: cyclic symmetry.} By relabelling $(\bm k,\bm a)\to(\bm p,\bm b)\to(\bm q,\bm c)\to(\bm k,\bm a)$:
+$T_{\bm p}=-\mathrm{Im}[(\bm p\cdot\bm c)(\bm b\cdot\bm a)+(\bm p\cdot\bm a)(\bm b\cdot\bm c)]$ and $T_{\bm q}=-\mathrm{Im}[(\bm q\cdot\bm a)(\bm c\cdot\bm b)+(\bm q\cdot\bm b)(\bm c\cdot\bm a)]$.
+
+\textbf{Step 3: sum.} Collect the three scalar products $\bm a\cdot\bm c$, $\bm a\cdot\bm b$, $\bm b\cdot\bm c$:
+\begin{equation}
+T_{\bm k}+T_{\bm p}+T_{\bm q}=-\mathrm{Im}\big[(\bm a\cdot\bm c)(\bm k+\bm q)\cdot\bm b+(\bm a\cdot\bm b)(\bm k+\bm p)\cdot\bm c+(\bm b\cdot\bm c)(\bm p+\bm q)\cdot\bm a\big].
+\end{equation}
+Since $\bm k+\bm q=-\bm p$, $\bm k+\bm p=-\bm q$, $\bm p+\bm q=-\bm k$ this equals $+\mathrm{Im}[(\bm a\cdot\bm c)(\bm p\cdot\bm b)+(\bm a\cdot\bm b)(\bm q\cdot\bm c)+(\bm b\cdot\bm c)(\bm k\cdot\bm a)]=0$, each term containing a factor that vanishes by incompressibility.
+
+\textbf{Consequence.} Every term in $\sum_{\bm k}T(\bm k)$ belongs to exactly one triad, so the total over all modes is zero: the nonlinearity (with the pressure projection) conserves kinetic energy and only moves it between modes. After summing over shells, $\int_0^\infty T(k)\dd k=0$.
+
+\textbf{Numerical check.} For $\bm k=(1,2,-1)$, $\bm p=(-3,1,2)$, $\bm q=-\bm k-\bm p=(2,-3,-1)$ and random complex amplitudes made perpendicular to their own wavevectors the three transfers are $T_{\bm k}=-20.80$, $T_{\bm p}=+30.82$, $T_{\bm q}=-10.01$ (arbitrary units, random seed $1$), with sum $-1.8\times10^{-15}$: here mode $\bm p$ gains what $\bm k$ and $\bm q$ lose. The direction of the exchange depends on the phases; only the sum is fixed.
+
+\textbf{What to remember.} Detailed balance in each triad, $T_{\bm k}+T_{\bm p}+T_{\bm q}=0$, follows from $\bm k+\bm p+\bm q=0$ and $\bm k\cdot\hat{\bm u}(\bm k)=0$. \emph{Common mistake}: concluding from the conservation that the energy flows from large to small scales; the sum rule says nothing about the direction, which depends on the amplitudes and phases (statistically, in three dimensions, mostly forward).
+\end{qa}
+
+\begin{qa}[C2-Tp015-2]{In decaying homogeneous turbulence in a periodic box the energy spectrum $E(k,t)$ (kinetic energy per unit mass per unit wavenumber $k$) obeys $\partial_tE=T(k)-2\nu k^2E$ with the nonlinear transfer $T(k)$, and $\int_0^\infty T\,\dd k=0$. At which wavenumbers is $T$ negative and positive, how is the flux $\Pi(k)=-\int_0^kT\,\dd k'$ related to it, what does that tell us about the energy cascade, and how does a pseudo-spectral simulation of the one-dimensional Burgers equation illustrate the sign pattern? What is wrong with saying that $T$ is negative again in the dissipation range?}\label{ch29:c2-p22}
+\textbf{Intuition.} Picture energy tanks, one per wavenumber, connected by pipes that only move water. $T(k)$ is the net inflow through the pipes into tank $k$ and $\Pi(k)$ the water flowing through the pipe network from all tanks below $k$ to all tanks above it. If the flow $\Pi$ increases with $k$, more water has left the tanks below than the tanks near $k$ have received: tanks there lose water ($T<0$). Where $\Pi$ decreases, the tanks gain water ($T>0$).
+
+\textbf{Definitions and sum rule.} The total over wavenumbers vanishes because the nonlinear term conserves energy ($\int T\,\dd k=0$; physical-space proof: $\langle u_iu_j\partial_ju_i\rangle=\langle\partial_j(u_ju_iu_i/2)\rangle=0$ for incompressible periodic flow, spectral proof by triad detailed balance). With $\Pi(k)=-\int_0^kT\,\dd k'$ one has $T=-\dd\Pi/\dd k$, $\Pi(0)=0=\Pi(\infty)$. Where $\Pi$ grows, $T<0$; where it falls, $T>0$. In a forced stationary state $T=2\nu k^2E-F$: $T<0$ where the forcing $F$ injects energy, $T>0$ everywhere beyond (balancing dissipation).
+
+\textbf{The pattern.} Typically (a) at the largest scales, below the spectral peak, $T<0$: these modes lose energy to smaller scales; (b) over the inertial range the flux is nearly constant, $\Pi\approx\varepsilon$, so $T=-\dd\Pi/\dd k\approx0$: energy passes through without being deposited; (c) in the dissipation range $\Pi$ falls from $\varepsilon$ to $0$, so $T>0$: modes there are \emph{receiving} energy from the cascade and viscosity removes it at rate $2\nu k^2E$. The statement that $T$ is negative again near the dissipation range, sometimes seen in notes, is wrong with this sign convention: there $\Pi$ falls to zero, so $T=-\dd\Pi/\dd k>0$, and the loss is the \emph{viscous} term, not the transfer. (With the opposite sign convention for $T$ all inequalities reverse.)
+
+\textbf{Illustration with Burgers' equation.} Decaying Burgers turbulence $u_t+uu_x=\nu u_{xx}$ ($\nu=0.01$, periodic domain of length $2\pi$, $1024$ points, $2/3$ dealiasing, fourth-order Runge--Kutta, random initial field of rms $1$ and spectrum $\propto k^{-2}\ee^{-(k/20)^2}$, run to $t=1.5$ when shocks are formed) has the same structure with $T(k)=-\mathrm{Re}[\hat u^*\,\widehat{uu_x}]$ summed over $\pm k$. Results: $K=0.2996$ and $\varepsilon=2\nu\sum k^2E=0.2407$ ($\mathrm dK/\mathrm dt=-\varepsilon$ holds); $\sum T=-5\times10^{-17}$ (against $\sum|T|=0.40$); $T/\varepsilon=-0.62,-0.12,-0.074,-0.005$ at $k=1,2,3,5$ and $+0.005,+0.009,+0.009$ at $k=6,10,50$: negative up to $k=5$, positive from $k=6$ up to the truncation at $k=340$; the flux $\Pi$ rises to $0.84\varepsilon$ at $k=5$ and falls to $0.69\varepsilon$ at $k=20$, $0.087\varepsilon$ at $k=100$. Thus energy leaves the energy-containing wavenumbers, and is deposited at all higher wavenumbers where viscosity removes it ($T(50)/\varepsilon=0.0091$ against $D(50)/\varepsilon=0.0093$). Burgers has no pressure and no inertial range with constant flux (its flux decays gradually), but it demonstrates the sum rule and the sign structure.
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch29_c2_burgersT}
+\caption{Spectral energy balance of decaying Burgers turbulence at $t=1.5$ ($\nu=0.01$, $1024$ grid points, wavenumbers $k\le340$ after dealiasing). Left: energy spectrum $E(k)$ (black), dissipation spectrum $D(k)=2\nu k^2E$ (red dashed) and a $k^{-2}$ reference (blue dotted). Middle: nonlinear transfer $T(k)/\varepsilon$ (black) and $-D(k)/\varepsilon$ (red dashed) on a symmetric logarithmic vertical axis; $T$ is negative for $k\le5$ and positive above. Right: flux $\Pi(k)/\varepsilon$ (blue chain), whose maximum marks the sign change of $T$.}\label{ch29:fig-c2-burgersT}\end{figure}
+
+\textbf{What to remember.} $T=-\dd\Pi/\dd k$: negative where the flux grows (energy source scales), about zero where the flux is constant, positive where it decays (dissipative scales); $\int T\,\dd k=0$. \emph{Common mistake}: attributing the loss of energy in the dissipation range to $T$; dissipation is the viscous term $-2\nu k^2E$ and the transfer is a gain there.
+\end{qa}
+
+%%CH 13
+\begin{qa}[C2-Tp014-2]{For a velocity field $\bm u(\bm x)$ periodic in a box with Fourier coefficients $\hat{\bm u}(\bm k)$, $u_i=\sum_{\bm k}\hat u_i\ee^{\ii\bm k\cdot\bm x}$, show with Parseval's theorem that the mean kinetic energy per unit mass is $\frac12\langle u_iu_i\rangle=\frac12\sum_{\bm k}\hat u_i\hat u_i^*$, define the energy spectrum $E(k)$ as the sum over the spherical shell $|\bm k|=k$ so that $\int_0^\infty E\,\dd k=\frac12\langle u_iu_i\rangle$, and say what changes for an unbounded domain. Check the normalisation on a one-dimensional example and on a random three-dimensional field.}\label{ch13:c2-p17}
+\textbf{Intuition.} Energy is a sum of squares; a Fourier series is a rotation to a new orthogonal set of axes (the waves). A rotation does not change the length of a vector, so the sum of squares of the coefficients equals the average of the square of the field: Parseval's theorem. Grouping the coefficients by $|\bm k|$ tells how much energy is carried by eddies of each size.
+
+\textbf{Derivation.} For a box $[0,2\pi)^3$ with $\langle\cdot\rangle$ the volume average, $\langle\ee^{\ii\bm k\cdot\bm x}\ee^{-\ii\bm k'\cdot\bm x}\rangle=\delta_{\bm k\bm k'}$ (orthogonality). Therefore for real $u_i$,
+\begin{equation}
+\langle u_iu_i\rangle=\Big\langle\sum_{\bm k}\sum_{\bm k'}\hat u_i(\bm k)\hat u_i^*(\bm k')\ee^{\ii(\bm k-\bm k')\cdot\bm x}\Big\rangle=\sum_{\bm k}\hat u_i(\bm k)\hat u_i^*(\bm k),
+\end{equation}
+using $u_i=u_i^*$. Hence $K=\frac12\langle u_iu_i\rangle=\frac12\sum_{\bm k}|\hat{\bm u}(\bm k)|^2$. Define the spectrum by the shell sum $E(k)=\frac12\sum_{k-\Delta k/2\le|\bm k|<k+\Delta k/2}|\hat{\bm u}(\bm k)|^2/\Delta k$ (with $\Delta k=1$ for integer wavenumbers); then $\sum_kE(k)\Delta k=K$, the discrete version of $\int_0^\infty E\,\dd k=K$. In the continuum limit of a large box, $E(k)=\frac12\oint_{|\bm k|=k}\hat u_i\hat u_i^*\,\dd S_k$ with a suitable normalisation of $\hat u$. For isotropic turbulence with spectrum tensor $\Phi_{ij}(\bm k)$, $E(k)=2\pi k^2\Phi_{ii}(k)$ (the shell area $4\pi k^2$ times $\frac12\Phi_{ii}$).
+
+\textbf{Unbounded domain.} With the transform $\hat f(\bm k)=\int f\ee^{-\ii\bm k\cdot\bm x}\dd\bm x$ the identity reads $\int|f|^2\dd\bm x=(2\pi)^{-d}\int|\hat f|^2\dd\bm k$: the factor $(2\pi)^{-d}$ cannot be dropped (it is absent in notes that write $\int\hat u\hat u^*\dd\bm k$ without saying which transform normalisation they use). The integral over $\bm x$ diverges for a statistically stationary field, so one uses a spectral density per unit volume.
+
+\textbf{Example 1 (one dimension).} $u=\sin3x+\frac12\cos10x$ on $[0,2\pi)$. $\frac12\langle u^2\rangle=\frac12(\frac12+\frac12\cdot\frac14)=0.3125$. The coefficients are $\hat u_{\pm3}=\mp\frac{\ii}2$ (so $E(3)=\frac12(\frac14+\frac14)=0.25$) and $\hat u_{\pm10}=\frac14$ (so $E(10)=\frac12\cdot2\cdot\frac1{16}=0.0625$): $0.25+0.0625=0.3125$.
+
+\textbf{Example 2 (random field).} A random solenoidal field on $32^3$ points with a smooth spectral envelope has $K=\frac12\langle u_iu_i\rangle=0.897047$ in physical space, $0.897047$ from $\frac12\sum|\hat u_i|^2$ (with $\hat u=\mathrm{FFT}/N^3$) and $0.897047$ from the sum over the integer shells; all agree to $10^{-15}$. Forgetting the $1/N^3$ in the FFT normalisation would produce a factor $N^3=32\,768$ error.
+
+\textbf{What to remember.} $K=\frac12\sum_{\bm k}|\hat{\bm u}|^2=\int E\,\dd k$, $E(k)=$ shell sum of $\frac12|\hat{\bm u}|^2$; the continuum version carries $(2\pi)^{-d}$. \emph{Common mistake}: using unnormalised FFT output; divide by the number of points.
+\end{qa}
+
+\begin{qa}[C2-Tp015-1]{In homogeneous incompressible turbulence in a periodic box show that the mean energy dissipation rate $\varepsilon=\nu\langle\partial_ju_i\partial_ju_i\rangle$ equals $2\nu\int_0^\infty k^2E(k)\,\dd k$ in terms of the energy spectrum $E(k)$ (so that $D(k)=2\nu k^2E(k)$ is the dissipation spectrum), that the kinetic energy $K=\frac12\langle u_iu_i\rangle$ obeys $\dd K/\dd t=-\varepsilon$ without forcing and $\dd K/\dd t=P-\varepsilon$ with a power input $P$, and that this implies $\int_0^\infty T\,\dd k=0$ for the nonlinear transfer. Check with the Taylor--Green vortex $\bm u=(\cos x\sin y,-\sin x\cos y)\ee^{-2\nu t}$ and with a random field.}\label{ch13:c2-p21}
+\textbf{Intuition.} Viscous dissipation measures how steeply velocity changes in space. Gradients of a wave $\ee^{\ii kx}$ scale with $k$, so short waves dissipate far more than long ones for the same energy ($k^2$ weighting): energy lives at large scales, dissipation at small scales.
+
+\textbf{Physical-space budget.} Multiply the momentum equation by $u_i$ and average over the box (periodic, so every divergence averages to zero): $\langle u_i\partial_tu_i\rangle=\dd K/\dd t$; convective term $\langle u_iu_j\partial_ju_i\rangle=\langle\partial_j(\tfrac12u_ju_iu_i)\rangle=0$ (incompressible); pressure $-\rho^{-1}\langle u_i\partial_ip\rangle=-\rho^{-1}\langle\partial_i(pu_i)\rangle=0$; viscous term $\nu\langle u_i\partial_j\partial_ju_i\rangle=-\nu\langle\partial_ju_i\partial_ju_i\rangle$ (integration by parts). Hence $\dd K/\dd t=-\nu\langle\partial_ju_i\partial_ju_i\rangle=-\varepsilon$; a forcing $f_i$ adds $P=\langle u_if_i\rangle$. (For homogeneous flow $\nu\langle\partial_ju_i\partial_ju_i\rangle=2\nu\langle S_{ij}S_{ij}\rangle$ with $S_{ij}$ the strain rate.)
+
+\textbf{Spectral form.} The gradient has coefficients $\ii k_j\hat u_i$, so by Parseval $\langle\partial_ju_i\partial_ju_i\rangle=\sum_{\bm k}k^2\hat u_i\hat u_i^*=2\sum_{\bm k}k^2e(\bm k)$ and therefore $\varepsilon=2\nu\sum k^2e=2\nu\int_0^\infty k^2E(k)\,\dd k=\int_0^\infty D(k)\dd k$. Integrating the spectral equation $\partial_tE=T-2\nu k^2E+F$ gives $\dd K/\dd t=\int T\,\dd k-\varepsilon+P$; comparing with the physical-space result $\dd K/\dd t=-\varepsilon+P$ yields $\int_0^\infty T\,\dd k=0$: viscosity alone removes energy, the nonlinear term only redistributes it.
+
+\textbf{Example 1: Taylor--Green vortex.} $K=\frac12\langle u^2+v^2\rangle=\frac12(\frac14+\frac14)\ee^{-4\nu t}=\frac14\ee^{-4\nu t}$. Gradients: $\langle(\partial_xu)^2\rangle=\langle\sin^2x\sin^2y\rangle=\frac14$ and each of the four gradient components gives $\frac14$, so $\varepsilon=\nu\cdot1\cdot\ee^{-4\nu t}$. Check: $\dd K/\dd t=-4\nu\cdot\frac14\ee^{-4\nu t}=-\nu\ee^{-4\nu t}=-\varepsilon$. Spectral: all the energy sits at $k^2=2$, $E=\frac14\ee^{-4\nu t}$, so $2\nu k^2E=2\nu\cdot2\cdot\frac14\ee^{-4\nu t}=\nu\ee^{-4\nu t}$: identical. With $\nu=0.01$: $\varepsilon(0)=0.01$ and $K$ falls by $e^{-0.4}=0.67$ in $t=10$. The transfer is zero here (gradient nonlinearity).
+
+\textbf{Example 2: random field.} For a random solenoidal field on $32^3$ points, $\langle\partial_ju_i\partial_ju_i\rangle$ computed by spectral differentiation and averaging in physical space is $50.4740735$ and $2\sum k^2\cdot\frac12|\hat u|^2$ is $50.4740735$ (agreeing to nine digits).
+
+\textbf{What to remember.} $\varepsilon=\nu\langle|\nabla\bm u|^2\rangle=2\nu\int k^2E\,\dd k$; $\dd K/\dd t=P-\varepsilon$; therefore $\int T\,\dd k=0$. \emph{Common mistake}: writing $\varepsilon=\nu\langle(\partial_ju_i+\partial_iu_j)^2\rangle$; that is twice $2\nu\langle S_{ij}S_{ij}\rangle$ ($2\nu S_{ij}S_{ij}=\frac\nu2(\partial_ju_i+\partial_iu_j)^2$).
+\end{qa}

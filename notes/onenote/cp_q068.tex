@@ -1,0 +1,239 @@
+%%CH 24
+\begin{qa}[notebook Q1356]{Under what conditions is the angular momentum of a fluid system conserved? Starting from the integral moment-of-momentum equation for a fixed control volume, show what has to vanish, derive the corresponding conservation law $rV_\theta=\text{const}$ for an inviscid axisymmetric swirling flow (with $r$ the distance from the axis and $V_\theta$ the azimuthal velocity), and give a physical example.}\label{ch24:cp-q1356}
+\textbf{Integral statement.} For a fixed control volume (CV) with surface CS and outward normal $\bm n$, the moment of momentum about a point O obeys
+\[ \sum\bm M_O=\frac{\partial}{\partial t}\int_{\mathrm{CV}}\bm r\times\rho\bm u\,\mathrm dV+\oint_{\mathrm{CS}}\bm r\times\rho\bm u\,(\bm u\cdot\bm n)\,\mathrm dA, \]
+where $\sum\bm M_O$ is the net external torque (surface forces, body forces and shaft torques) about O. For a material volume the right-hand side is simply $\mathrm d/\mathrm dt\int\bm r\times\rho\bm u\,\mathrm dV$. Hence angular momentum about an axis is conserved exactly when the net external torque about that axis is zero (and, for a CV, when no angular momentum is carried through CS, or the inflow and outflow fluxes cancel).
+
+\textbf{Local form for swirling flow.} Take steady, inviscid, axisymmetric flow ($\partial_\theta=0$) with no azimuthal body force. The $\theta$-momentum equation reads $V_r\partial_rV_\theta+V_z\partial_zV_\theta+V_rV_\theta/r=0$ (there is no azimuthal pressure gradient because of axisymmetry). Multiply by $r$ and use $\partial_r(rV_\theta)=V_\theta+r\partial_rV_\theta$:
+\[ V_r\frac{\partial(rV_\theta)}{\partial r}+V_z\frac{\partial(rV_\theta)}{\partial z}=0 \quad\Longleftrightarrow\quad \frac{\mathrm D(rV_\theta)}{\mathrm Dt}=0. \]
+So the specific angular momentum $rV_\theta$ is carried unchanged along each streamline, like a passive scalar. Viscous stresses or an azimuthal force would add a source on the right-hand side, which is exactly an external torque.
+
+\textbf{Physical consequence and example.} If a fluid element moves toward the axis, $r$ decreases and $V_\theta=\text{const}/r$ must increase: the same as a skater pulling in her arms. A free (irrotational) vortex $rV_\theta=\Gamma/(2\pi)$ is the limiting case; this is why swirl intensifies in a draining bathtub, a tornado or a hurricane as air spirals inward (until viscosity in the core stops the growth). Conversely, angular momentum is \emph{not} conserved through a turbine or pump rotor, because the blades exert an external torque $T=\dot m(r_2V_{\theta2}-r_1V_{\theta1})$.
+
+\textbf{What to remember.} Conservation needs zero net torque about the chosen axis, not zero force; $rV_\theta$ conservation along streamlines further needs inviscid, axisymmetric flow without azimuthal forcing.
+\end{qa}
+
+\begin{qa}[notebook Q1357]{A lawn sprinkler has two arms, each of length $r$ from the rotation axis, with a nozzle of exit area $A$ at the end of each arm that ejects water of density $\rho$ at speed $V_{\mathrm{rel}}$ relative to the (moving) nozzle, tangentially backward relative to the arm. Using the moment-of-momentum equation, derive the torque that must resist the rotation at steady state when the sprinkler turns with angular velocity $\omega$, and find the torque when it is held fixed and its free-spinning angular velocity when there is no friction.}\label{ch24:cp-q1357}
+\textbf{Setup.} Take a control volume enclosing the sprinkler and the water in it, and write the steady moment-of-momentum balance about the axis, with negligible angular momentum of the water entering along the axis (it enters at $r=0$):
+\[ T_{\text{on fluid}}=\oint_{\mathrm{CS}}\rho\,rV_\theta\,(\bm V\cdot\bm n)\,\mathrm dA, \]
+where $V_\theta$ is the \emph{absolute} tangential velocity of the water leaving.
+
+\textbf{Exit velocity.} The nozzle moves with tangential speed $U=\omega r$ in the direction of rotation, and the water leaves at $V_{\mathrm{rel}}$ in the opposite direction relative to the nozzle. By velocity addition the absolute tangential velocity is $V_\theta=\omega r-V_{\mathrm{rel}}$. The mass flux through each nozzle is $\rho AV_{\mathrm{rel}}$ (measured relative to the nozzle, since the mass flow through the moving exit area is set by the relative velocity), so the total is $\dot m=2\rho AV_{\mathrm{rel}}$.
+
+\textbf{Torque.} The torque exerted \emph{on} the water is $\dot m\,rV_\theta=2\rho AV_{\mathrm{rel}}\,r(\omega r-V_{\mathrm{rel}})$, which is negative: the water leaves carrying angular momentum opposite to the rotation. By Newton's third law the water exerts on the sprinkler the equal and opposite torque, which drives the rotation. At steady rotation the resisting torque (bearing friction or an applied load) balances it:
+\[ T_{\mathrm{res}}=2\rho AV_{\mathrm{rel}}\,r\,(V_{\mathrm{rel}}-\omega r). \]
+\textbf{Limits.} Held fixed ($\omega=0$): $T_{\mathrm{res}}=2\rho ArV_{\mathrm{rel}}^2$, the maximum. Spinning with no resistance, $T_{\mathrm{res}}=0$ gives $\omega r=V_{\mathrm{rel}}$, i.e.\ $\omega=V_{\mathrm{rel}}/r$: the nozzles move forward as fast as the water leaves backward, so the water is released with no absolute tangential velocity.
+
+\textbf{Numbers (checked).} $r=0.2$ m, $A=0.5$ cm$^2$, $V_{\mathrm{rel}}=4$ m/s, $\rho=1000$ kg/m$^3$: held fixed $T=2(1000)(5\times10^{-5})(0.2)(16)=0.32$ N\,m; free spin $\omega=20$ rad/s (real sprinklers turn slower because of friction).
+
+\textbf{What to remember.} The torque comes from the angular-momentum flux $\dot m\,rV_\theta$ of the jets in the inertial frame, so use the absolute, not the relative, tangential velocity.
+\end{qa}
+
+\begin{qa}[notebook Q1359]{How is the moment-of-momentum (angular momentum) equation used to find the torque on a centrifugal pump? Consider steady flow with mass flow rate $\dot m=\rho Q$ entering the impeller at radius $r_1$ with absolute tangential velocity $V_{\theta1}$ and leaving at radius $r_2$ with $V_{\theta2}$, and derive the torque, the power and the specific work, and say what the torque on the casing is.}\label{ch24:cp-q1359}
+\textbf{Control volume.} Take a fixed CV about the shaft axis enclosing the fluid inside the pump, with one inlet (radius $r_1$) and one outlet (radius $r_2$), and assume uniform mean properties on each. The steady moment-of-momentum equation about the shaft axis is
+\[ \sum M_z=\oint_{\mathrm{CS}}\rho\,rV_\theta(\bm V\cdot\bm n)\,\mathrm dA=\dot m\,(r_2V_{\theta2}-r_1V_{\theta1}). \]
+Pressure forces on the inlet and outlet planes (and on axisymmetric walls) give no torque about the axis, and gravity acts through it, so $\sum M_z$ is the torque exerted on the fluid by the solid surfaces (impeller blades plus casing walls). Since $\dot m=\rho Q$,
+\[ T_{\text{solid on fluid}}=\rho Q\,(r_2V_{\theta2}-r_1V_{\theta1}). \]
+\textbf{Reaction.} By Newton's third law the fluid exerts the opposite torque on the solid parts, $-\rho Q(r_2V_{\theta2}-r_1V_{\theta1})$. In an idealised pump essentially all of $T_{\text{solid on fluid}}$ is delivered by the rotating impeller, so this is the shaft torque the motor must supply. If the CV is enlarged to include the impeller, casing and fluid, the external torques on it are the drive torque and the support torque, and their sum equals the same angular-momentum outflux; so a casing that is mounted to a fixed frame carries the reaction $-\dot m\,\Delta(rV_\theta)$ if the drive is external, and nothing if the motor is part of the same body. With negligible inlet swirl ($V_{\theta1}\approx0$) the magnitude is $\rho Qr_2V_{\theta2}$.
+
+\textbf{Power and specific work.} With impeller angular speed $\omega$ and blade speed $U=\omega r$,
+\[ P=\omega T=\rho Q\,(U_2V_{\theta2}-U_1V_{\theta1}),\qquad w=\frac P{\rho Q}=U_2V_{\theta2}-U_1V_{\theta1}, \]
+which is Euler's turbomachine equation (work per unit mass, equal to the head rise times $g$ for an ideal pump).
+
+\textbf{What to remember.} The torque is set by the net flux of angular momentum through the machine, not by the pressure rise directly; the pressure rise is produced by this work (minus losses).
+\end{qa}
+
+\begin{qa}[notebook Q1362]{A water turbine has inlet radius $r_1=0.5$ m and outlet radius $r_2=0.2$ m and passes a mass flow rate $\dot m=200$ kg/s. The absolute tangential velocity of the water is $V_{\theta1}=8$ m/s at the inlet and $V_{\theta2}=2$ m/s at the outlet. Using the moment-of-momentum equation, compute the shaft torque and the shaft power at a rotation speed of 300 revolutions per minute.}\label{ch24:cp-q1362}
+\textbf{Equation.} For steady flow the torque exerted on the fluid by the rotor is $T_{\text{on fluid}}=\dot m\,(r_2V_{\theta2}-r_1V_{\theta1})$, the outflow minus the inflow of angular momentum flux.
+
+\textbf{Numbers.} Specific angular momentum at inlet $r_1V_{\theta1}=0.5\times8=4$ m$^2$/s and at outlet $r_2V_{\theta2}=0.2\times2=0.4$ m$^2$/s. Then
+\[ T_{\text{on fluid}}=200\,(0.4-4)=-720\ \text{N\,m}. \]
+The negative sign means the fluid loses angular momentum, so the rotor takes torque from it: the shaft torque delivered to the load is $720$ N\,m.
+
+\textbf{Power.} The angular velocity is $\omega=300\times2\pi/60=10\pi=31.42$ rad/s, so
+\[ P=T\omega=720\times31.42=2.26\times10^4\ \text{W}\approx22.6\ \text{kW}. \]
+(Equivalent form: $P=\dot m(U_1V_{\theta1}-U_2V_{\theta2})$ with $U=\omega r$: $200(15.71\times8-6.28\times2)=22.6$ kW.) The numbers were checked numerically.
+
+\textbf{What to remember.} A turbine works because $r_2V_{\theta2}<r_1V_{\theta1}$; the sign convention (torque on the fluid versus on the shaft) just flips the sign of the same quantity. This is an ideal (loss-free) estimate of the power transferred from the fluid to the rotor.
+\end{qa}
+
+\begin{qa}[notebook Q1367]{Write the integral form of the energy equation for a control volume in steady flow with one inlet and one outlet, using enthalpy, and reduce it for an incompressible fluid to the engineering Bernoulli equation with pump head, turbine head and loss head, defining the kinetic-energy correction factor $\alpha$.}\label{ch24:cp-q1367}
+\textbf{First law for a CV.} For a fixed control volume with heat added at the rate $\dot Q$ and shaft work done by the fluid at the rate $\dot W_s$, and with total specific energy $E=e+V^2/2+gz$ ($e$ the internal energy), the unsteady integral balance is
+\[ \frac{\mathrm d}{\mathrm dt}\int_{\mathrm{CV}}\rho E\,\mathrm dV+\oint_{\mathrm{CS}}\rho\Big(E+\frac p\rho\Big)(\bm u\cdot\bm n)\,\mathrm dA=\dot Q-\dot W_s, \]
+where the pressure term is the flow work of the fluid pushed through the boundary. With the enthalpy $h=e+p/\rho$ the surface integrand is $\rho(h+V^2/2+gz)(\bm u\cdot\bm n)$. In steady flow with one inlet (1) and one outlet (2) and mass flow rate $\dot m$:
+\[ q-w_s=(h_2-h_1)+\frac{V_2^2-V_1^2}2+g(z_2-z_1),\qquad q=\frac{\dot Q}{\dot m},\ w_s=\frac{\dot W_s}{\dot m}. \]
+\textbf{Incompressible reduction.} For constant $\rho$, $h_2-h_1=(e_2-e_1)+(p_2-p_1)/\rho$. Define the mechanical energy loss per unit mass $e_\ell\equiv(e_2-e_1)-q\ge0$: it is the internal-energy gain not accounted for by heat input, produced by viscous dissipation (friction, separation, mixing). Split the shaft work into pump work added $w_p$ and turbine work extracted $w_t$ ($w_s=w_t-w_p$) and replace $V^2/2$ by $\alpha V^2/2$ for non-uniform sections, with
+\[ \alpha=\frac1{AV^3}\int_Au^3\,\mathrm dA\ (\ge1;\ \alpha=1\ \text{uniform},\ \alpha=2\ \text{laminar pipe flow}). \]
+Then, dividing by $g$,
+\[ \frac{p_1}{\rho g}+\alpha_1\frac{V_1^2}{2g}+z_1+h_p=\frac{p_2}{\rho g}+\alpha_2\frac{V_2^2}{2g}+z_2+h_t+h_L,\qquad h_p=\frac{w_p}g,\ h_t=\frac{w_t}g,\ h_L=\frac{e_\ell}g. \]
+The terms are the pressure head, velocity head and elevation head; $h_p$ adds, $h_t$ removes and $h_L$ dissipates mechanical energy.
+
+\textbf{Assumptions.} Steady flow, uniform properties across each section, incompressible flow, and all irreversibility lumped into $h_L$; in the limit $h_p=h_t=h_L=0$ it reduces to the ordinary Bernoulli equation.
+
+\textbf{What to remember.} Heat transfer and internal energy only enter through the loss $h_L$ (the temperature rise of the fluid); the mechanical balance itself is the Bernoulli equation corrected by shaft work and losses.
+\end{qa}
+
+\begin{qa}[notebook Q1368]{In the equation for the kinetic energy of a viscous Newtonian fluid the viscous dissipation function $\Phi=\tau_{ij}\,\partial u_i/\partial x_j$ ($\tau_{ij}$ the viscous stress) appears as a sink, whereas in the thermal (internal) energy equation it appears as a source. Why? Show that this is consistent with the second law of thermodynamics by writing the entropy balance with Fourier heat conduction.}\label{ch24:cp-q1368}
+\textbf{The two equations.} With $\sigma_{ij}=-p\delta_{ij}+\tau_{ij}$, the mechanical-energy equation obtained from $u_i\times$momentum, and the thermal-energy equation obtained by subtracting it from the total-energy equation, are
+\[ \rho\frac{\mathrm D}{\mathrm Dt}\big(\tfrac12u^2\big)=-\nabla\!\cdot(p\bm u)+p\nabla\!\cdot\bm u+\nabla\!\cdot(\bm\tau\!\cdot\!\bm u)-\Phi+\rho\bm f\!\cdot\!\bm u,\qquad \rho\frac{\mathrm De}{\mathrm Dt}=-p\nabla\!\cdot\bm u+\Phi-\nabla\!\cdot\bm q+\rho r. \]
+The same quantity $\Phi$ enters with $-$ in the first and $+$ in the second, so their sum (the total-energy equation) contains no $\Phi$: viscosity does not create or destroy energy but transfers it irreversibly from organised (macroscopic) motion to random molecular motion.
+
+\textbf{Sign of $\Phi$.} For $\tau_{ij}=2\mu S_{ij}$ (incompressible), $\Phi=2\mu S_{ij}S_{ij}\ge0$ because it is a sum of squares and $\mu>0$. So kinetic energy can only lose energy to $\Phi$, never gain it.
+
+\textbf{Second law.} Divide the internal-energy equation by $T$ and use the Gibbs relation $T\,\mathrm ds=\mathrm de+p\,\mathrm d(1/\rho)$ with continuity. The entropy balance is
+\[ \rho T\frac{\mathrm Ds}{\mathrm Dt}=\Phi-\nabla\!\cdot\bm q+\rho r\ \Longrightarrow\ \rho\frac{\mathrm Ds}{\mathrm Dt}=-\nabla\!\cdot\Big(\frac{\bm q}T\Big)+\frac{\rho r}T+\underbrace{\frac\Phi T-\frac{\bm q\!\cdot\!\nabla T}{T^2}}_{\text{entropy production }\Sigma}. \]
+With Fourier's law $\bm q=-k\nabla T$ the production is $\Sigma=\Phi/T+k|\nabla T|^2/T^2\ge0$ (both terms are non-negative for $k,\mu>0$ and $T>0$). The first term in the entropy equation is only reversible exchange across the boundaries. Thus a positive $\Phi$ is exactly what the second law demands; a negative one (heat spontaneously turning into organised flow) would give $\Sigma<0$, which does not occur.
+
+\textbf{What to remember.} The opposite signs are one process seen from two budgets; the entropy production $\Phi/T$ is its thermodynamic cost. In turbulence this is the end of the energy cascade at the Kolmogorov scale.
+\end{qa}
+
+\begin{qa}[notebook Q1370]{When is viscous dissipation important in the thermal energy equation of a flow, and when can it be neglected? Derive the dimensionless criterion (Brinkman number) from $\rho c_p\,\mathrm DT/\mathrm Dt=k\nabla^2T+\Phi$ for incompressible flow, relate it to the Prandtl and Eckert numbers, and give numerical examples.}\label{ch24:cp-q1370}
+\textbf{Scaling.} Let $U$ be a velocity scale, $L$ a length scale, $\Delta T$ the temperature difference imposed by the heat transfer, $\mu$ the viscosity, $k$ the thermal conductivity and $c_p$ the specific heat. The dissipation scales as $\Phi\sim\mu(U/L)^2$ and conduction as $k\Delta T/L^2$. Their ratio is the Brinkman number
+\[ \mathrm{Br}=\frac{\mu U^2}{k\,\Delta T}=\mathrm{Pr}\,\mathrm{Ec},\qquad \mathrm{Pr}=\frac{\mu c_p}k,\ \ \mathrm{Ec}=\frac{U^2}{c_p\Delta T}, \]
+(the identity follows by multiplying and dividing by $c_p$). The Eckert number compares the kinetic energy $U^2$ with the enthalpy scale $c_p\Delta T$.
+
+\textbf{Criterion.} If $\mathrm{Br}\ll1$ (equivalently $\mathrm{Ec}\ll1/\mathrm{Pr}$) viscous heating is a negligible source compared with conduction/advection and the equation reduces to an advection--diffusion equation for $T$. If $\mathrm{Br}\gtrsim1$ viscous heating changes the temperature field significantly.
+
+\textbf{Where it is important.} Large $\mu$, high speeds or small gaps (large $U/L$): journal bearings and lubrication films, polymer extrusion and injection moulding (high $\mu$ and shear), microchannels, high-speed (high Mach number) boundary layers where $\mathrm{Ec}$ is large and gives aerodynamic heating, and highly viscous geophysical flows. In turbulence dissipation is localised at the smallest scales.
+
+\textbf{Where it is negligible (checked numbers).} Water at $U=1$ m/s, $\mu=10^{-3}$ Pa\,s, $k=0.6$ W/(m\,K), $\Delta T=10$ K: $\mathrm{Br}=1.7\times10^{-4}$. Oil in a bearing with $\mu=0.1$ Pa\,s, $U=10$ m/s, $k=0.15$ W/(m\,K), $\Delta T=10$ K: $\mathrm{Br}=6.7$, so viscous heating dominates. Air at $300$ m/s: $U^2/(2c_p)\approx45$ K, an obvious temperature change.
+
+\textbf{What to remember.} It is the combination $\mu U^2/(k\Delta T)$, not viscosity alone, that matters; a small $\mu$ with a small $\Delta T$ can still give $\mathrm{Br}\sim1$.
+\end{qa}
+
+\begin{qa}[notebook Q1371]{What is the role of enthalpy $h=e+p/\rho$ in the steady-flow energy equation of an open system (a control volume with mass crossing its boundary), and why does enthalpy replace the internal energy $e$ there?}\label{ch24:cp-q1371}
+\textbf{Flow work.} For a control volume with steady inflow and outflow, the first law (heat $\dot Q$ added, shaft work $\dot W_s$ done by the fluid) reads
+\[ \dot Q-\dot W_s=\sum_{\mathrm{out}}\dot m\Big(e+\frac p\rho+\frac{V^2}2+gz\Big)-\sum_{\mathrm{in}}\dot m\Big(e+\frac p\rho+\frac{V^2}2+gz\Big). \]
+The term $p/\rho$ is the work per unit mass done by the pressure forces of the surrounding fluid to push the fluid element across the boundary: moving a fluid element of volume $\mathrm dV$ across a surface against pressure $p$ requires the work $p\,\mathrm dV$, i.e.\ $p/\rho$ per unit mass. Every kilogram that enters brings its internal energy $e$ plus this flow work; every kilogram that leaves takes both away.
+
+\textbf{Enthalpy.} Since $e$ and $p/\rho$ always occur together at the inlet and outlet, they are combined into $h=e+p/\rho$:
+\[ q-w_s=h_2-h_1+\frac{V_2^2-V_1^2}2+g(z_2-z_1). \]
+So enthalpy replaces internal energy not because it is a different energy but because it is the internal energy of the transported fluid including its flow work, which removes the need to treat the pressure work on the inlet and outlet planes separately.
+
+\textbf{Thermodynamic role.} From $T\,\mathrm ds=\mathrm dh-\mathrm dp/\rho$, enthalpy is the natural potential when pressure changes are important: for an isentropic process $\mathrm dh=\mathrm dp/\rho$. For an ideal gas $\mathrm dh=c_p\mathrm dT$; for an incompressible liquid $\mathrm dh=c\,\mathrm dT+\mathrm dp/\rho$.
+
+\textbf{Examples.} Nozzle (no work, adiabatic): $h_1-h_2=(V_2^2-V_1^2)/2$, enthalpy becomes kinetic energy. Turbine: $w_s\approx h_1-h_2$. Compressor: $-w_s\approx h_2-h_1$. For a gas with $c_p=1005$ J/(kg\,K) a nozzle exit speed of $300$ m/s from rest corresponds to a temperature drop $V^2/(2c_p)\approx45$ K.
+
+\textbf{What to remember.} Use internal energy for closed systems and enthalpy for flowing streams, because $h$ already contains the work needed to move the fluid.
+\end{qa}
+
+\begin{qa}[notebook Q1372]{For an incompressible Newtonian fluid with density $\rho$, viscosity $\mu$, conductivity $k$ and specific heat $c_p$, write the thermal energy equation for the temperature $T$. Under what conditions does it decouple from the momentum equation (so that temperature is a passive scalar), and what are the implications of this one-way coupling?}\label{ch24:cp-q1372}
+\textbf{Equation.} For $\nabla\!\cdot\bm u=0$ and constant properties the internal-energy equation $\rho\,\mathrm De/\mathrm Dt=-\nabla\!\cdot\bm q+\Phi+\dot q_v$ with $e=c_pT$, $\bm q=-k\nabla T$, becomes
+\[ \rho c_p\Big(\frac{\partial T}{\partial t}+\bm u\!\cdot\!\nabla T\Big)=k\nabla^2T+2\mu S_{ij}S_{ij}+\dot q_v, \]
+with $S_{ij}$ the strain-rate tensor and $\dot q_v$ any volumetric heat source. The momentum equation is $\rho(\partial_t\bm u+\bm u\!\cdot\!\nabla\bm u)=-\nabla p+\mu\nabla^2\bm u+\rho\bm f$.
+
+\textbf{When temperature does not act back on the flow.} The temperature field enters the momentum equation only if $\rho$, $\mu$ (or $k$, $c_p$ in the heat equation) depend on $T$, or through buoyancy $\rho(T)\bm g$. If the properties are constant and the buoyancy is negligible, i.e.\ the Grashof number satisfies $\mathrm{Gr}\ll\mathrm{Re}^2$ (equivalently the Richardson number $\mathrm{Ri}=\mathrm{Gr}/\mathrm{Re}^2\ll1$), then $\bm u(\bm x,t)$ is determined by mass and momentum alone, and $T$ is obtained afterwards from a \emph{linear} equation with known $\bm u$. The flow transports heat, but heat does not alter the flow: one-way coupling $\bm u\to T$.
+
+\textbf{Role of dissipation (clarification).} Decoupling does not require $\Phi$ to be negligible; $\Phi$ is computed from the known velocity field and is merely a given source in the $T$ equation. If additionally $\mathrm{Br}=\mu U^2/(k\Delta T)\ll1$ the source can be dropped and
+\[ \frac{\partial T}{\partial t}+\bm u\!\cdot\!\nabla T=\alpha\nabla^2T,\qquad\alpha=\frac k{\rho c_p}, \]
+the passive-scalar advection--diffusion equation.
+
+\textbf{Implications.} Solve the flow first, then the scalar, with large savings in computation; solutions superpose (linear in $T$); the same mathematics as mixing of a dye or turbulent scalar transport. Examples: forced convection in a pipe with moderate $\Delta T$, scalar mixing in turbulence without buoyancy, low-Mach heat transfer over a wing. Two-way (full) coupling returns for natural convection ($\rho=\rho(T)$), high-speed compressible flow, temperature-dependent viscosity (polymer processing), combustion, and thermally stratified geophysical flows.
+
+\textbf{What to remember.} Constant properties and no buoyancy make $T$ passive; this is a statement about the feedback of $T$ on $\bm u$, not about whether viscous heating is present.
+\end{qa}
+
+\begin{qa}[notebook Q1373]{What is the role of constitutive relations in fluid mechanics? Why are the conservation laws of mass and momentum alone insufficient to close the governing equations for a continuum?}\label{ch24:cp-q1373}
+\textbf{Counting unknowns.} Conservation of mass and momentum for a continuum of density $\rho$, velocity $\bm u$ and Cauchy stress $\sigma_{ij}$ read
+\[ \frac{\partial\rho}{\partial t}+\nabla\!\cdot(\rho\bm u)=0,\qquad\rho\frac{\mathrm D\bm u}{\mathrm Dt}=\nabla\!\cdot\bm\sigma+\rho\bm f . \]
+That is $1+3=4$ scalar equations. The unknowns are $\rho$, three velocity components and the stress, which is symmetric (angular momentum conservation) and so has six independent components: ten unknowns. Even adding the energy equation, which brings the internal energy and heat flux, the system is far from closed. Momentum conservation is a force balance that holds for water, honey, steel or toothpaste alike and says nothing about \emph{how the material responds}.
+
+\textbf{What a constitutive relation supplies.} It is a material law linking the stress to the kinematics, $\bm\sigma=\mathcal F(\nabla\bm u,T,\text{history},\dots)$ (plus an equation of state $p=p(\rho,T)$ and Fourier's law $\bm q=-k\nabla T$ for energy). It encodes the microscopic physics (molecular momentum transport, polymer chains, particle contacts) in terms of continuum fields, so conservation laws are universal and constitutive laws are material-specific.
+
+\textbf{Closure example.} A Newtonian fluid has $\sigma_{ij}=-p\delta_{ij}+2\mu S_{ij}+\lambda(\nabla\!\cdot\bm u)\delta_{ij}$, which eliminates the six stress components in favour of $\bm u$ and $p$; for incompressible flow with $\nabla\!\cdot\bm u=0$ the unknowns are $\bm u$ and $p$ (four) with four equations (continuity and three momentum): the Navier--Stokes system. A non-Newtonian fluid changes only the constitutive law, giving different dynamics under the same conservation laws. The same issue reappears in turbulence as the closure problem for the Reynolds stress.
+
+\textbf{What to remember.} Conservation laws give the balance; the constitutive law gives the material; both are needed, and the constitutive law must respect frame indifference and the second law.
+\end{qa}
+
+\begin{qa}[notebook Q1375]{What is the physical meaning of the viscosity of a Newtonian fluid, and why is the shear stress proportional to the rate of deformation (the velocity gradient) rather than to the deformation itself?}\label{ch24:cp-q1375}
+\textbf{Meaning.} In a simple shear flow $\bm u=(u(y),0,0)$ the Newtonian law states $\tau_{xy}=\mu\,\mathrm du/\mathrm dy$, with $\tau_{xy}$ the tangential force per unit area that the faster layer exerts on the slower one and $\mu$ the dynamic viscosity (Pa\,s). Viscosity measures how efficiently momentum is transported across the layers (its kinematic version $\nu=\mu/\rho$ is the diffusivity of momentum).
+
+\textbf{Microscopic origin.} Molecules wander between neighbouring layers carrying the streamwise momentum of their layer; fast molecules entering a slower layer speed it up, and vice versa. The net transfer rate is proportional to the difference in mean velocity between layers, hence to the gradient $\mathrm du/\mathrm dy$ (for small gradients, Chapman--Enskog theory gives $\mu\approx\tfrac13\rho\bar c\lambda$ for a gas, with $\bar c$ the mean molecular speed and $\lambda$ the mean free path). In liquids the transfer is mostly by intermolecular forces.
+
+\textbf{Why rate and not strain.} (i) A fluid has no preferred shape, so at rest, or in rigid-body motion, the stress is purely isotropic, which means that the stress cannot depend on the accumulated strain; it may depend only on the velocity gradient tensor, and by frame indifference only on its symmetric part $S_{ij}$ (rigid rotation produces no stress). (ii) For sufficiently small $S_{ij}$ any smooth, isotropic function expands as $\tau_{ij}=2\mu S_{ij}+\dots$, linear. (iii) The linear law assumes local equilibrium (the molecular relaxation time is far shorter than the flow time), no memory, and an isotropic medium. This contrasts with a Hookean solid, where the stress is proportional to the accumulated strain and a static shear stress can be sustained; a fluid cannot sustain it.
+
+\textbf{Consequences.} The rate of energy conversion to heat is $\Phi=2\mu S_{ij}S_{ij}\ge0$, so viscosity both diffuses momentum (damping velocity gradients) and irreversibly dissipates kinetic energy.
+
+\textbf{What to remember.} Newtonian: stress $\propto$ strain \emph{rate}, from molecular momentum exchange; solid: stress $\propto$ strain. Viscosity is the diffusivity of momentum.
+\end{qa}
+
+\begin{qa}[notebook Q1378]{State the assumptions underlying the Newtonian constitutive law $\tau_{ij}=2\mu S_{ij}+\lambda(\nabla\!\cdot\bm u)\delta_{ij}$ ($S_{ij}$ the strain-rate tensor, $\mu$ and $\lambda$ constants), and describe the situations in which the Newtonian approximation fails.}\label{ch24:cp-q1378}
+\textbf{Assumptions.} (1) Stress depends linearly on the velocity gradient (small rates of deformation). (2) The fluid is isotropic, so the linear map from $S_{ij}$ to $\tau_{ij}$ has only two scalar coefficients, $\mu$ and $\lambda$. (3) Locality in space: the stress at a point depends only on the velocity gradient at that point, not on nearby gradients. (4) Locality in time: it depends only on the present gradient, with no memory of its history, so the response is instantaneous. (5) Frame indifference and no stress in rigid-body motion, so only the symmetric part of $\nabla\bm u$ enters. (6) Validity of the continuum hypothesis with local thermodynamic equilibrium, so that $\mu$ is a function of the thermodynamic state only (temperature, pressure) and not of the deformation.
+
+\textbf{When each fails.} The Newtonian law is exact only if the microscopic relaxation time $\lambda_r$ is short compared with the flow time scale $T_f$ and the mean free path is small compared with the flow scale. The relevant dimensionless groups are the Deborah number $\mathrm{De}=\lambda_r/T_f$ (or Weissenberg number $\mathrm{Wi}=\lambda_r\dot\gamma$) for memory effects, and the Knudsen number $\mathrm{Kn}=\ell/L$ for the continuum assumption.
+\begin{itemize}
+\item \emph{Shear-rate dependent viscosity}: polymer solutions, blood, paints (shear-thinning, $\mu(\dot\gamma)$); dense suspensions (shear-thickening).
+\item \emph{Yield stress}: $\tau<\tau_y\Rightarrow\dot\gamma=0$ (toothpaste, mud, concrete).
+\item \emph{Viscoelasticity (memory)}: $\tau(t)=\mathcal F[\bm S(t'),t'\le t]$ for polymer melts; normal stress differences, die swell, elastic recoil.
+\item \emph{Rarefied or very fast flows}: $\mathrm{Kn}\gtrsim0.1$ (slip, non-local stress), strong shocks (steep gradients) and very high shear rates where the relaxation of internal modes matters (bulk viscosity).
+\item \emph{Granular media} (rheology depends on pressure and grain contacts) and subgrid stresses in turbulence (not a molecular process at all).
+\end{itemize}
+\textbf{What to remember.} Water, air and most simple liquids and gases are Newtonian over an enormous range; failure always means that microstructure, memory or non-locality starts to matter on the flow time or length scale.
+\end{qa}
+
+\begin{qa}[notebook Q1379]{Compare Newtonian fluids, shear-thinning fluids, shear-thickening fluids, Bingham plastics and viscoelastic fluids: write the shear stress $\tau$ as a function of the shear rate $\dot\gamma$ for each, give an example, and describe the difference in behaviour, including what a Bingham plastic does in a pipe flow.}\label{ch24:cp-q1379}
+\textbf{Constitutive laws in simple shear ($\tau$ shear stress, $\dot\gamma$ shear rate).}
+\begin{itemize}
+\item \emph{Newtonian}: $\tau=\mu\dot\gamma$ with constant $\mu$ (water, air, oil). Linear, memoryless.
+\item \emph{Power-law (Ostwald--de Waele)}: $\tau=K\dot\gamma^{\,n}$, apparent viscosity $\mu_{\mathrm{eff}}=K\dot\gamma^{\,n-1}$. \emph{Shear-thinning} for $n<1$ (the viscosity falls with the shear rate: polymer solutions, blood, ketchup, because chains or cells align with the flow); \emph{shear-thickening} for $n>1$ (the viscosity rises: dense suspensions such as cornflour in water, due to particle clustering and frictional contacts).
+\item \emph{Bingham plastic}: $\tau=\tau_y+\mu_p\dot\gamma$ for $\tau>\tau_y$ and $\dot\gamma=0$ (rigid) for $\tau<\tau_y$, with $\tau_y$ the yield stress and $\mu_p$ the plastic viscosity (toothpaste, mud, fresh concrete). The Herschel--Bulkley model generalises it to $\tau=\tau_y+K\dot\gamma^{\,n}$.
+\item \emph{Viscoelastic}: memory. The simplest (Maxwell) model $\tau+\lambda_r\,\dot\tau=\mu\dot\gamma$ (with relaxation time $\lambda_r$, and a frame-indifferent time derivative in three dimensions) gives a viscous response on times $\gg\lambda_r$ and an elastic response on times $\ll\lambda_r$; the stress relaxes as $\mathrm e^{-t/\lambda_r}$ after a sudden deformation. In shear flows they exhibit normal stress differences (rod climbing, die swell) and elastic recoil.
+\end{itemize}
+\textbf{Bingham plastic in a pipe.} In a pipe of radius $R$ with pressure gradient $G=-\mathrm dp/\mathrm dx$ the shear stress is $\tau=Gr/2$ for any fluid, so it falls to zero on the axis. The material yields only where $\tau>\tau_y$, that is for $r>r_p=2\tau_y/G$: a central rigid plug of radius $r_p$ moves as a solid, and flow stops entirely if $G<2\tau_y/R$ (the pipe size and pressure must overcome the yield). Example: $\tau_y=2$ Pa, $G=100$ Pa/m gives $r_p=0.04$ m, which is less than a radius of $0.05$ m, so there is flow around a plug.
+
+\textbf{Mathematical difference.} Newtonian and power-law fluids are algebraic in $\dot\gamma$ (so they are memoryless); the Bingham one is a switching (non-smooth) law; viscoelastic fluids need an additional evolution equation for the stress tensor.
+
+\textbf{What to remember.} Thinning: harder shear, easier flow (flatter core profile); thickening: the reverse; Bingham: a yield threshold and a plug; viscoelastic: memory and normal stresses.
+\end{qa}
+
+\begin{qa}[notebook Q1380]{How does the constitutive relation for the viscous stress determine the form of the momentum equation $\rho\,\mathrm D\bm u/\mathrm Dt=-\nabla p+\nabla\!\cdot\bm\tau+\rho\bm f$? Show that a Newtonian incompressible fluid gives the linear viscous term $\mu\nabla^2\bm u$, and explain why non-Newtonian fluids (for example power-law or viscoelastic) lead to highly nonlinear governing equations.}\label{ch24:cp-q1380}
+\textbf{Newtonian case.} Here $\bm\tau=2\mu\bm S$ with $S_{ij}=\tfrac12(\partial_iu_j+\partial_ju_i)$ and $\mu$ constant. Then $\partial_j\tau_{ij}=\mu(\partial_j\partial_ju_i+\partial_i\partial_ju_j)=\mu\nabla^2u_i$, because $\partial_ju_j=0$. The result is the Navier--Stokes equations $\rho(\partial_t\bm u+\bm u\!\cdot\!\nabla\bm u)=-\nabla p+\mu\nabla^2\bm u+\rho\bm f$: the viscous term is \emph{linear} in $\bm u$, and the only nonlinearity is the convective term $\bm u\!\cdot\!\nabla\bm u$.
+
+\textbf{Generalised Newtonian (power-law) fluid.} Take $\bm\tau=2\mu_{\mathrm{eff}}(\dot\gamma)\bm S$ with $\dot\gamma=\sqrt{2S_{ij}S_{ij}}$ and $\mu_{\mathrm{eff}}=K\dot\gamma^{\,n-1}$. Now $\mu_{\mathrm{eff}}$ depends on the solution through the gradients, so $\nabla\!\cdot\bm\tau=\mu_{\mathrm{eff}}\nabla^2\bm u+2\bm S\!\cdot\!\nabla\mu_{\mathrm{eff}}$. The viscous term is nonlinear in $\bm u$ even before convection is considered. In one dimension (shear flow $u(y)$) one has $\partial_y(K|u_y|^{n-1}u_y)=nK|u_y|^{n-1}u_{yy}$: a diffusion equation whose diffusivity depends on the gradient. For $n<1$ the effective viscosity diverges where the gradient vanishes and for $n>1$ it vanishes there (a degenerate, $p$-Laplacian type operator), which makes the equations singular and complicates analysis and numerics.
+
+\textbf{Viscoelastic fluids.} The stress is not an algebraic function of $\bm S$ but obeys its own transport equation, e.g.\ $\bm\tau+\lambda_r\overset\nabla{\bm\tau}=2\mu\bm S$ with an upper-convected derivative $\overset\nabla{\bm\tau}=\partial_t\bm\tau+\bm u\!\cdot\!\nabla\bm\tau-(\nabla\bm u)^T\!\cdot\bm\tau-\bm\tau\!\cdot\!\nabla\bm u$. The extra tensor (six) equations contain products of $\bm\tau$ and $\nabla\bm u$ and are coupled to the momentum equation, which in turn needs $\bm\tau$; memory adds temporal non-locality.
+
+\textbf{Why highly nonlinear.} Stress depends nonlinearly on the deformation; the constitutive equation is coupled to the velocity gradient; material properties depend on the flow state (shear rate, temperature, microstructure); and memory effects add non-locality in time. Physically, the microstructure evolves with the flow and modifies the stress in turn: a two-way coupling.
+
+\textbf{What to remember.} Constitutive law $\Rightarrow$ form of $\nabla\!\cdot\bm\tau$: for constant-$\mu$ incompressible flow it is linear ($\mu\nabla^2\bm u$); otherwise it is nonlinear and may require extra evolution equations.
+\end{qa}
+
+%%CH 25
+\begin{qa}[notebook Q1360]{What is the difference between a free (irrotational) vortex and a forced (solid-body) vortex of azimuthal velocity $V_\theta(r)$ about an axis, in terms of the specific angular momentum $rV_\theta$, the axial vorticity, the pressure distribution and the shape of a free surface?}\label{ch25:cp-q1360}
+\textbf{Link between angular momentum and vorticity.} For axisymmetric swirl $V_\theta(r)$ the axial vorticity is $\omega_z=\dfrac1r\dfrac{\mathrm d}{\mathrm dr}(rV_\theta)$. So the radial variation of the specific angular momentum $\ell=rV_\theta$ is what creates vorticity.
+
+\textbf{Free vortex.} No torque acts on the fluid elements, so $rV_\theta=\Gamma/2\pi=\text{const}$ ($\Gamma$ the circulation) and $V_\theta=\Gamma/(2\pi r)$. Then $\omega_z=0$ for all $r\neq0$: the flow is irrotational except at the singular core, where all the vorticity is concentrated. Radial equilibrium $\mathrm dp/\mathrm dr=\rho V_\theta^2/r=\rho\Gamma^2/(4\pi^2r^3)$ integrates (checked) to
+\[ p(r)=p_\infty-\frac{\rho\Gamma^2}{8\pi^2r^2}, \]
+the pressure falling steeply toward the centre (the shape of a bathtub or tornado funnel away from the core).
+
+\textbf{Forced vortex.} The fluid rotates as a rigid body, $V_\theta=\Omega r$, driven by a rotating container (a torque acts continuously). Then $rV_\theta=\Omega r^2$ grows with $r$, so angular momentum is not conserved along streamlines. The vorticity is uniform: $\omega_z=\tfrac1r\mathrm d(\Omega r^2)/\mathrm dr=2\Omega$. Radial equilibrium $\mathrm dp/\mathrm dr=\rho\Omega^2r$ gives $p=p_0+\tfrac12\rho\Omega^2r^2$, and for a free surface $z=\Omega^2r^2/2g$, a paraboloid (rotating bucket).
+
+\textbf{Summary.}
+\begin{center}\begin{tabular}{lcc}
+ & free vortex & forced vortex\\\hline
+$V_\theta$ & $\propto1/r$ & $\propto r$\\
+$rV_\theta$ & constant & $\Omega r^2$\\
+$\omega_z$ & $0$ ($r\ne0$) & $2\Omega$\\
+pressure & rises as $-1/r^2$ outward & rises as $r^2$\\
+\end{tabular}\end{center}
+Real vortices (tornado, Rankine or Lamb--Oseen vortex) combine both: solid-body core, free-vortex outside. Note that the free vortex still has angular momentum (and circulation $\Gamma$ about any loop enclosing the axis), just no vorticity away from the axis.
+
+\textbf{What to remember.} Free vortex: $rV_\theta$ constant, irrotational, singular core; forced vortex: $V_\theta=\Omega r$, $\omega=2\Omega$, parabolic surface.
+\end{qa}
+
+%%CH 26
+\begin{qa}[notebook Q1369]{For steady fully developed laminar (Hagen--Poiseuille) flow in a circular pipe of radius $R$ and viscosity $\mu$ with constant pressure gradient $\mathrm dp/\mathrm dz<0$, compute the viscous dissipation function $\Phi$ per unit volume and verify that its integral over a pipe length $L$ equals the pump power $\Delta p\,Q$ lost to the pressure drop.}\label{ch26:cp-q1369}
+\textbf{Flow.} With $G=-\mathrm dp/\mathrm dz>0$ the velocity is $u_z(r)=\dfrac G{4\mu}(R^2-r^2)$, so $\mathrm du_z/\mathrm dr=-Gr/(2\mu)$, and the flow rate is $Q=\int_0^R2\pi ru_z\,\mathrm dr=\pi GR^4/(8\mu)$.
+
+\textbf{Dissipation.} For incompressible flow $\Phi=2\mu S_{ij}S_{ij}$. The only nonzero strain-rate components are $S_{rz}=S_{zr}=\tfrac12\mathrm du_z/\mathrm dr$, so
+\[ \Phi=2\mu\cdot2S_{rz}^2=\mu\Big(\frac{\mathrm du_z}{\mathrm dr}\Big)^2=\frac{G^2r^2}{4\mu}. \]
+It vanishes on the axis, where the shear rate is zero, and is maximal at the wall, $\Phi(R)=G^2R^2/(4\mu)$.
+
+\textbf{Total dissipation over length $L$.}
+\[ \dot E_\Phi=\int_0^L\!\!\int_0^R\Phi\,2\pi r\,\mathrm dr\,\mathrm dz=2\pi L\frac{G^2}{4\mu}\int_0^Rr^3\mathrm dr=\frac{\pi LG^2R^4}{8\mu}. \]
+\textbf{Pressure power.} The pressure drop is $\Delta p=GL$, so
+\[ \Delta p\,Q=GL\cdot\frac{\pi GR^4}{8\mu}=\frac{\pi LG^2R^4}{8\mu}=\dot E_\Phi . \]
+(Verified symbolically.) The work done by the pressure force on the fluid per unit time is thus converted entirely into heat by viscous dissipation: the kinetic-energy flux is the same at both ends, so none of this work goes into kinetic energy.
+
+\textbf{What to remember.} Dissipation $\mu(\mathrm du/\mathrm dr)^2$ is concentrated near the wall even though the flow rate is carried by the core; the global energy balance $\Delta p\,Q=\int\Phi\,\mathrm dV$ holds for any fully developed viscous flow.
+\end{qa}

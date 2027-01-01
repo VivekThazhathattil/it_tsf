@@ -1,0 +1,127 @@
+%%CH 40
+\begin{qa}[notebook Q247]{Explain separation of variables for linear homogeneous partial differential equations: why does the product ansatz $u(x,t)=X(x)T(t)$ (or $X(x)Y(y)$) work, which conditions on the equation, the coefficients, the domain and the boundary conditions make it applicable, and what are its main limitations?}\label{ch40:cp-q247}
+\textbf{Idea.} Look for solutions in which the variables are decoupled. For the heat equation $u_t=\kappa u_{xx}$ on $0<x<L$ put $u=X(x)T(t)$: then $XT'=\kappa X''T$, and dividing by $\kappa XT$ gives $T'/(\kappa T)=X''/X$. The left side depends only on $t$, the right side only on $x$; both are independent variables, so both must equal one constant, written $-\lambda$. The PDE splits into two ordinary equations, $T'+\kappa\lambda T=0$ and $X''+\lambda X=0$.
+
+\textbf{Why it works.} The operator is a sum of pieces acting on different variables, $\mathcal L=\mathcal L_x+\mathcal L_t$, so $\mathcal L(XT)=0$ becomes $\mathcal L_xX/X=-\mathcal L_tT/T$, a function of $x$ equal to a function of $t$. Homogeneous boundary conditions such as $u(0,t)=u(L,t)=0$ become $X(0)=X(L)=0$ and turn the $x$-equation into an eigenvalue problem (Sturm--Liouville): only discrete $\lambda_n=(n\pi/L)^2$ with $X_n=\sin(n\pi x/L)$ are allowed. Each separated solution $X_n(x)T_n(t)$ is a mode with fixed shape and independent time evolution; because the PDE is linear, sums of modes are solutions, and the coefficients follow from the initial data by orthogonality: $u=\sum a_n\sin(n\pi x/L)\,\ee^{-\kappa\lambda_nt}$.
+
+\textbf{Conditions for applicability.} (i) The PDE is linear and homogeneous (a source $f(x,t)$ spoils the split unless it is separable). (ii) The coefficients factor by coordinate: constants are enough, but also $u_t=(p(x)u_x)_x$ separates since $p$ depends on $x$ only. (iii) The domain is a coordinate box of an orthogonal system in which the Laplacian separates (rectangle, cylinder, sphere, \dots). (iv) The boundary conditions are homogeneous ($u=0$, $u_n=0$ or $au+bu_n=0$) and sit on coordinate surfaces, so that the spatial problem is self-adjoint with orthogonal, complete eigenfunctions.
+
+\textbf{Limitations.} Nonlinear equations such as $u_t+uu_x=0$ give $XT'+XX'T^2=0$, which does not split. Irregular domains or boundary conditions that mix coordinates destroy the reduction. Non-homogeneous boundary data must first be removed by subtracting a steady or particular part. Non-self-adjoint or singular problems may lack a complete orthogonal eigenbasis, and each product is only a special solution: the general one needs an infinite superposition whose convergence can be delicate.
+\end{qa}
+
+\begin{qa}[notebook Q251]{Apply separation of variables to Laplace's equation $u_{xx}+u_{yy}=0$ in the rectangle $0<x<L$, $0<y<H$. How does the sign of the separation constant change the two ordinary differential equations and the form of the solutions, and how do the boundary conditions decide which sign is used?}\label{ch40:cp-q251}
+Put $u=X(x)Y(y)$. Then $X''Y+XY''=0$, i.e.\ $X''/X=-Y''/Y=-\lambda$, a constant because the left side depends on $x$ only and the right side on $y$ only. The two ordinary equations are $X''+\lambda X=0$ and $Y''-\lambda Y=0$: the constant enters with opposite signs, since Laplace's equation is elliptic.
+
+\textbf{Sign of $\lambda$.}
+\begin{itemize}
+\item $\lambda=\mu^2>0$: $X=A\cos\mu x+B\sin\mu x$ (oscillatory) and $Y=C\cosh\mu y+D\sinh\mu y$ (hyperbolic).
+\item $\lambda=0$: $X=A+Bx$, $Y=C+Dy$ (linear functions).
+\item $\lambda=-\mu^2<0$: the roles swap, $X=A\cosh\mu x+B\sinh\mu x$ and $Y=C\cos\mu y+D\sin\mu y$.
+\end{itemize}
+So in every case one direction is oscillatory and the other hyperbolic. Which one is oscillatory is not a matter of taste: the direction with two homogeneous boundary conditions must carry the eigenvalue problem, because only a trigonometric function can vanish at both ends without being zero. Hyperbolic functions have at most one zero, so they cannot satisfy two homogeneous conditions.
+
+\textbf{Example.} With $u(0,y)=u(L,y)=0$ we need $X(0)=X(L)=0$, which forces $\lambda_n=(n\pi/L)^2$, $X_n=\sin(n\pi x/L)$ (the choice $\lambda>0$). Then $Y_n''=\lambda_nY_n$ gives
+\[ u(x,y)=\sum_{n\ge1}\sin\frac{n\pi x}L\Big(C_n\cosh\frac{n\pi y}L+D_n\sinh\frac{n\pi y}L\Big), \]
+where $C_n,D_n$ follow from the data on $y=0$ and $y=H$ by sine-series orthogonality. If instead the homogeneous conditions are on $y=0,H$, one takes $Y_n=\sin(n\pi y/H)$ and hyperbolic functions in $x$.
+
+\textbf{Physical reading.} The oscillatory direction resolves the boundary data into modes, and the hyperbolic direction says how each mode penetrates the rectangle: the mode of wavenumber $n\pi/L$ varies like $\ee^{\pm n\pi y/L}$, so fine-scale boundary detail is felt only very close to the boundary (the smoothing property of harmonic functions). \emph{Remember:} the oscillatory direction is the one with homogeneous boundary conditions at both ends.
+\end{qa}
+
+\begin{qa}[notebook Q252]{The heat equation $u_t=\alpha\nabla^2u$ is solved in a cylinder (coordinates $r,\theta,z$) and in a sphere (coordinates $r,\theta,\varphi$) by separation of variables. Show how Bessel's equation arises in the cylinder and Legendre's equation (with spherical Bessel functions) in the sphere, and explain the role of the radial and of the angular parts.}\label{ch40:cp-q252}
+\textbf{Cylinder.} The Laplacian is $\nabla^2u=\frac1r(ru_r)_r+\frac1{r^2}u_{\theta\theta}+u_{zz}$. Put $u=R(r)\Theta(\theta)Z(z)T(t)$ and divide by $\alpha u$:
+\[ \frac{T'}{\alpha T}=\frac1{rR}(rR')'+\frac{\Theta''}{r^2\Theta}+\frac{Z''}Z. \]
+Each piece must be constant: $T'/(\alpha T)=-\lambda$, $Z''/Z=-k^2$, $\Theta''/\Theta=-m^2$. The angular equation $\Theta''+m^2\Theta=0$ with $2\pi$-periodicity gives $m=0,1,2,\dots$ and $\Theta=\cos m\theta,\sin m\theta$. With $\beta^2=\lambda-k^2$ the radial equation is
+\[ r^2R''+rR'+(\beta^2r^2-m^2)R=0, \]
+Bessel's equation of order $m$ in $x=\beta r$, so $R=AJ_m(\beta r)+BY_m(\beta r)$. $Y_m$ is singular at $r=0$, hence $B=0$. A condition $u=0$ at $r=a$ gives $J_m(\beta a)=0$, $\beta=j_{mn}/a$ with $j_{mn}$ the $n$-th zero of $J_m$ (e.g.\ $j_{01}=2.405$, $j_{11}=3.832$), so the modes are $J_m(j_{mn}r/a)\,(\cos m\theta,\sin m\theta)\,(\cos kz,\sin kz)\,\ee^{-\alpha\lambda t}$ with $\lambda=(j_{mn}/a)^2+k^2$.
+
+\textbf{Sphere.} Now $\nabla^2u=\frac1{r^2}(r^2u_r)_r+\frac1{r^2\sin\theta}(\sin\theta\,u_\theta)_\theta+\frac1{r^2\sin^2\theta}u_{\varphi\varphi}$. The azimuthal part again gives $\Phi''+m^2\Phi=0$ (Fourier modes $\ee^{\ii m\varphi}$). The polar part is
+\[ \frac1{\sin\theta}\frac{\mathrm d}{\mathrm d\theta}\Big(\sin\theta\frac{\mathrm d\Theta}{\mathrm d\theta}\Big)+\Big[\ell(\ell+1)-\frac{m^2}{\sin^2\theta}\Big]\Theta=0, \]
+and with $x=\cos\theta$, $m=0$, it is Legendre's equation $\big((1-x^2)P'\big)'+\ell(\ell+1)P=0$; regularity at the poles $x=\pm1$ forces $\ell=0,1,2,\dots$ and $P_\ell(x)$ (Legendre polynomials); for $m\ne0$ one gets the associated functions $P_\ell^m(\cos\theta)$. Together $P_\ell^m(\cos\theta)\ee^{\ii m\varphi}$ are the spherical harmonics. The radial equation $r^2R''+2rR'+(\lambda r^2-\ell(\ell+1))R=0$ is the spherical Bessel equation with regular solutions $j_\ell(\sqrt\lambda\,r)$.
+
+\textbf{Roles.} The angular parts depend only on the symmetry of the geometry and give the same orthogonal functions for any radial problem, fixing the nodal pattern of a mode (the integers $m,\ell$). The radial part carries the geometry's divergence factor ($1/r$ in a cylinder, $1/r^2$ in a sphere: area grows with radius), which turns sines and cosines into Bessel functions, and the boundary condition at $r=a$ quantises the decay rates $\lambda$ through Bessel zeros.
+\end{qa}
+
+\begin{qa}[notebook Q254]{Solve the non-homogeneous heat equation $u_t=\alpha u_{xx}+f(x,t)$ on $0<x<L$ with $u(0,t)=u(L,t)=0$ and $u(x,0)=u_0(x)$ by eigenfunction expansion. Show how the source term is expanded in the spatial eigenfunctions and how the problem reduces to ordinary differential equations.}\label{ch40:cp-q254}
+\textbf{Basis.} The homogeneous spatial problem $X''+\lambda X=0$, $X(0)=X(L)=0$ has eigenpairs $\lambda_n=(n\pi/L)^2$, $X_n=\sin(n\pi x/L)$, orthogonal and complete on $(0,L)$, with $\int_0^LX_n^2\,\dd x=L/2$.
+
+\textbf{Expansions.} Write
+\[ u(x,t)=\sum_{n\ge1}a_n(t)X_n(x),\qquad f(x,t)=\sum_{n\ge1}f_n(t)X_n(x),\qquad f_n(t)=\frac2L\int_0^Lf(x,t)\sin\frac{n\pi x}L\,\dd x, \]
+the last formula following from multiplying by $X_m$, integrating and using orthogonality. The initial data give $a_n(0)=u_{0n}=\frac2L\int_0^Lu_0\sin(n\pi x/L)\,\dd x$.
+
+\textbf{Reduction.} Insert into the PDE and use $X_n''=-\lambda_nX_n$ (so each term of the series satisfies the boundary conditions):
+$\sum a_n'X_n=\sum[-\alpha\lambda_na_n+f_n]X_n$. By orthogonality the coefficients of each $X_n$ must agree, giving decoupled forced first-order equations
+\[ a_n'+\alpha\lambda_na_n=f_n(t). \]
+Multiply by the integrating factor $\ee^{\alpha\lambda_nt}$: $(\ee^{\alpha\lambda_nt}a_n)'=\ee^{\alpha\lambda_nt}f_n$, hence
+\[ a_n(t)=u_{0n}\,\ee^{-\alpha\lambda_nt}+\int_0^t\ee^{-\alpha\lambda_n(t-s)}f_n(s)\,\dd s. \]
+\textbf{Result.}
+\[ u(x,t)=\sum_{n=1}^\infty\Big[u_{0n}\,\ee^{-\alpha(n\pi/L)^2t}+\int_0^t\ee^{-\alpha(n\pi/L)^2(t-s)}f_n(s)\,\dd s\Big]\sin\frac{n\pi x}L. \]
+The first part is the free decay of the initial state, the second the response to the source with the exponential memory kernel $\ee^{-\alpha\lambda_n(t-s)}$: forcing at high wavenumber is damped fast, large-scale forcing persists. For a steady source $f_n$ is constant and $a_n\to f_n/(\alpha\lambda_n)$, the steady state.
+\end{qa}
+
+\begin{qa}[notebook Q256]{Compare separation of variables with the Laplace transform, the Fourier transform and Green's functions as analytical methods for linear PDEs. For which problems is separation of variables the most powerful, and when does it fail or become impractical?}\label{ch40:cp-q256}
+Take the heat equation $u_t=\alpha u_{xx}$ as the test case.
+
+\textbf{Separation of variables.} Product ansatz $X(x)T(t)$ leads to a Sturm--Liouville problem, $u=\sum a_nX_n\ee^{-\alpha\lambda_nt}$. Strength: boundary conditions are built in and one gets explicit normal modes ($\sin$, $J_m$, $P_\ell$ according to the geometry). Best for finite, separable domains with homogeneous conditions and self-adjoint operators; the picture is modal (diffusion modes decay, wave modes oscillate).
+
+\textbf{Laplace transform in time.} $U(x,s)=\int_0^\infty\ee^{-st}u\,\dd t$ turns the PDE into an ordinary equation in $x$: $sU-u(x,0)=\alpha U_{xx}+F$. It handles initial-value problems, discontinuous or impulsive time forcing and semi-infinite domains algebraically. Weakness: inversion can be hard, especially in several dimensions or with variable coefficients.
+
+\textbf{Fourier transform in space.} On $x\in\mathbb R$, $\hat u(k,t)=\int u\,\ee^{-\ii kx}\dd x$ gives $\hat u_t=-\alpha k^2\hat u$, so $\hat u=\hat u_0\ee^{-\alpha k^2t}$ and $u=\frac1{2\pi}\int\hat u_0\ee^{-\alpha k^2t}\ee^{\ii kx}\dd k$. It diagonalises translation-invariant constant-coefficient operators with a continuous spectrum (plane waves); finite boundaries break the translation symmetry, which makes it awkward there.
+
+\textbf{Green's function.} With $\mathcal LG=\delta$ the solution is a superposition of impulse responses, $u=\int G(x,\xi)f(\xi)\,\dd\xi$; for the heat equation $G=(4\pi\alpha t)^{-1/2}\ee^{-x^2/(4\alpha t)}$ and $u=\int G(x-\xi,t)u_0(\xi)\,\dd\xi$. It treats arbitrary localised sources and has a direct physical meaning, and it is linked to separation by the spectral series $G(x,\xi)=\sum_nX_n(x)X_n(\xi)/\lambda_n$ (for a steady problem). The difficulty is constructing $G$ for complicated geometry or variable coefficients.
+
+\textbf{When separation fails or is impractical.} Nonlinear equations ($u_t+uu_x=0$): modes do not superpose. Non-separable geometry. Non-homogeneous or mixed boundary conditions (they need a prior subtraction). Variable coefficients that couple the coordinates, e.g.\ $u_t=(1+xy)u_{xx}$. Non-self-adjoint operators or continuous spectra, where orthogonal expansions may not exist; and multidimensional special-function series that converge slowly.
+
+\textbf{Rule of thumb.} Finite domain with homogeneous conditions: separation of variables. Initial-value problem or time forcing: Laplace. Unbounded or periodic domain: Fourier. Localised sources and general linear operators: Green's function.
+\end{qa}
+
+\begin{qa}[notebook Q258]{How are non-homogeneous boundary conditions treated when using separation of variables? Show the steady-state plus transient decomposition for $u_t=\alpha u_{xx}$ on $0<x<L$ with $u(0,t)=A$, $u(L,t)=B$ and $u(x,0)=f(x)$, and explain how it extends to time-dependent boundary values.}\label{ch40:cp-q258}
+\textbf{Problem.} Separation of variables needs homogeneous conditions: only then do the spatial eigenfunctions form an orthogonal basis and the product form satisfy the boundary conditions (a condition $X(0)T(t)=A$ cannot hold for all $t$). So first split the solution as $u=v(x)+w(x,t)$, with $v$ a steady state carrying the boundary data and $w$ the transient with zero boundary data.
+
+\textbf{Steady part.} With $v_t=0$ the PDE gives $v''=0$, so $v=C_1x+C_2$; $v(0)=A$, $v(L)=B$ give $v(x)=A+(B-A)x/L$.
+
+\textbf{Transient.} For $w=u-v$: $w_t=u_t$ and $w_{xx}=u_{xx}$ (because $v''=0$), hence $w_t=\alpha w_{xx}$. Its boundary values are $w(0,t)=A-A=0$, $w(L,t)=B-B=0$, and its initial condition is $w(x,0)=f(x)-v(x)$. Now the standard separation $w=XT$ with $X''+\lambda X=0$, $X(0)=X(L)=0$ applies: $\lambda_n=(n\pi/L)^2$, $X_n=\sin(n\pi x/L)$, $T_n=\ee^{-\alpha\lambda_nt}$, so
+\[ u(x,t)=A+\frac{B-A}Lx+\sum_{n=1}^\infty a_n\sin\frac{n\pi x}L\,\ee^{-\alpha(n\pi/L)^2t},\qquad a_n=\frac2L\int_0^L\big[f(x)-v(x)\big]\sin\frac{n\pi x}L\,\dd x. \]
+\textbf{Check.} For $A=0$, $B=1$, $L=1$, $f=0$: $a_n=-2\int_0^1x\sin n\pi x\,\dd x=2(-1)^n/(n\pi)$ (confirmed numerically for $n=1,2,3$), so $u=x+\sum 2(-1)^n/(n\pi)\,\sin(n\pi x)\,\ee^{-\alpha n^2\pi^2t}$, which equals $0$ at $t=0$ and tends to $x$.
+
+\textbf{Time-dependent data.} If $u(0,t)=g_1(t)$, $u(L,t)=g_2(t)$, take $v=g_1(t)+\frac xL[g_2(t)-g_1(t)]$. Then $w=u-v$ has homogeneous conditions but sees an extra source, $w_t=\alpha w_{xx}+(\alpha v_{xx}-v_t)=\alpha w_{xx}-v_t$, which is solved by the eigenfunction expansion with forcing (previous question on the forced heat equation). Likewise, for a source $F(x,t)$ one chooses $v$ to absorb the boundary data and possibly part of the forcing.
+
+\textbf{Physics.} $v$ is the equilibrium imposed by the walls; $w$ is the diffusive adjustment toward it, with $\ee^{-\alpha\lambda_nt}\to0$, so $u\to v$.
+\end{qa}
+
+\begin{qa}[notebook Q259]{A circular membrane of radius $a$ vibrates according to $u_{tt}=c^2\nabla^2u$ and is clamped at its edge, $u(a,\theta,t)=0$. Use separation of variables in polar coordinates to find its normal modes, show where Bessel functions and their zeros enter, give the natural frequencies, and explain what the nodal pattern looks like. What special functions appear in spherical domains?}\label{ch40:cp-q259}
+Separation works in non-rectangular domains when the geometry is a coordinate surface of an orthogonal system in which the Laplacian separates; the ordinary equations then involve special functions.
+
+\textbf{Separation.} With $\nabla^2u=\frac1r(ru_r)_r+\frac1{r^2}u_{\theta\theta}$ put $u=R(r)\Theta(\theta)T(t)$ and divide by $c^2RT\Theta$:
+$T''/(c^2T)=\frac1{rR}(rR')'+\Theta''/(r^2\Theta)=-\lambda$. Multiplying the spatial part by $r^2$ separates $r$ from $\theta$ with a second constant $m^2$:
+\[ \Theta''+m^2\Theta=0,\qquad r^2R''+rR'+(\lambda r^2-m^2)R=0,\qquad T''+c^2\lambda T=0. \]
+\textbf{Solutions.} $\Theta=\cos m\theta,\sin m\theta$; single-valuedness $\Theta(\theta+2\pi)=\Theta(\theta)$ requires $m=0,1,2,\dots$. The radial equation is Bessel's equation of order $m$ in $x=\sqrt\lambda\,r$, so $R=CJ_m(\sqrt\lambda r)+DY_m(\sqrt\lambda r)$. $Y_m$ is unbounded at the centre, thus $D=0$ for a finite displacement. The clamped edge requires $J_m(\sqrt\lambda\,a)=0$, i.e.\ $\sqrt{\lambda_{mn}}=j_{mn}/a$, where $j_{mn}$ is the $n$-th positive zero of $J_m$.
+
+\textbf{Modes and frequencies.}
+\[ u_{mn}=J_m\Big(\frac{j_{mn}r}a\Big)(C\cos m\theta+D\sin m\theta)\big(A\cos\omega_{mn}t+B\sin\omega_{mn}t\big),\qquad \omega_{mn}=\frac{c\,j_{mn}}a. \]
+The general motion is $\sum_{m,n}$ of these, with amplitudes found from the initial displacement and velocity using the orthogonality $\int_0^arJ_m(j_{mn}r/a)J_m(j_{mk}r/a)\,\dd r=0$ for $n\ne k$; the weight $r$ is the polar area element. The frequencies are not integer multiples of the fundamental: $j_{01}=2.405$, $j_{11}=3.832$, $j_{21}=5.136$, $j_{02}=5.520$ (zeros checked by the Bessel series), so $\omega_{11}/\omega_{01}=1.59$, $\omega_{02}/\omega_{01}=2.30$. That is why a drum sounds inharmonic, unlike a string with $\omega_n=n\omega_1$.
+
+\textbf{Nodal pattern.} The zeros of $J_m$ inside $(0,a)$ give $n-1$ nodal circles besides the clamped edge, and $\cos m\theta$ or $\sin m\theta$ gives $m$ nodal diameters. \textbf{Spherical domains} give instead $P_\ell^m(\cos\theta)\ee^{\ii m\varphi}$ (associated Legendre functions, hence spherical harmonics) in the angles and spherical Bessel functions $j_\ell$ in the radius; all of them are eigenfunctions of self-adjoint operators, so orthogonality and completeness generalise Fourier series to curved domains.
+\end{qa}
+
+\begin{qa}[notebook Q260]{Derive the Fourier-series coefficient formulas for a function $f$ on $[-L,L]$ written as $f(x)=\tfrac{a_0}2+\sum_{n\ge1}\big(a_n\cos\frac{n\pi x}L+b_n\sin\frac{n\pi x}L\big)$ from the orthogonality of sines and cosines. Why does the prefactor $1/L$ appear here, and why is it $2/L$ for a series on an interval of length $L$ (or in a pure sine series on $(0,L)$)?}\label{ch40:cp-q260}
+\textbf{Orthogonality.} For integers $n,m\ge1$, from product-to-sum identities,
+\[ \int_{-L}^L\cos\frac{n\pi x}L\cos\frac{m\pi x}L\dd x=L\delta_{nm},\quad \int_{-L}^L\sin\frac{n\pi x}L\sin\frac{m\pi x}L\dd x=L\delta_{nm},\quad \int_{-L}^L\sin\frac{n\pi x}L\cos\frac{m\pi x}L\dd x=0, \]
+and $\int_{-L}^L\cos(m\pi x/L)\,\dd x=\int_{-L}^L\sin(m\pi x/L)\,\dd x=0$ for $m\ge1$.
+
+\textbf{Projection.} Multiply the series by $\cos(m\pi x/L)$ and integrate term by term (assuming the series may be integrated termwise, e.g.\ uniform convergence, or in the $L^2$ sense). Every term vanishes except $n=m$:
+$\int_{-L}^Lf\cos(m\pi x/L)\,\dd x=a_mL$, so
+\[ a_m=\frac1L\int_{-L}^Lf(x)\cos\frac{m\pi x}L\dd x,\qquad b_m=\frac1L\int_{-L}^Lf(x)\sin\frac{m\pi x}L\dd x\quad(m\ge1). \]
+Integrating the series itself over $[-L,L]$ gives $\int f=\frac{a_0}2\cdot2L=a_0L$, so the same formula $a_0=\frac1L\int_{-L}^Lf$ holds (this is why the constant term is written $a_0/2$: one formula covers $m=0$).
+
+\textbf{Origin of the factor.} Each coefficient is a projection divided by a squared norm, $a_n=\langle f,\cos\rangle/\|\cos\|^2$, and the squared norm of every sine and cosine mode on $[-L,L]$ equals $L$. On an interval of length $L$ with basis $\cos(2n\pi x/L)$, $\sin(2n\pi x/L)$ (period $L$) the squared norms are $\int_0^L\cos^2(2n\pi x/L)\dd x=L/2$, so $a_n=\frac2L\int_0^Lf\cos\frac{2n\pi x}L\dd x$ and likewise $b_n$. The same $2/L$ gives the half-range sine series $\sin(n\pi x/L)$ on $(0,L)$, since $\int_0^L\sin^2(n\pi x/L)\dd x=L/2$. So the factor is simply the inverse squared $L^2$-norm of the basis functions on the chosen interval, i.e.\ $1/(\text{interval length}/2)$.
+\end{qa}
+
+\begin{qa}[notebook Q261]{State the Dirichlet convergence theorem for Fourier series precisely. At a jump discontinuity, to which value does the Fourier series converge, and why?}\label{ch40:cp-q261}
+\textbf{Theorem.} Let $f$ be $2L$-periodic and piecewise smooth: $f$ and $f'$ are piecewise continuous, i.e.\ each has only finitely many jump discontinuities in a period (equivalently, $f$ has finitely many maxima, minima and jumps). Then the Fourier series $\tfrac{a_0}2+\sum_n\big(a_n\cos\frac{n\pi x}L+b_n\sin\frac{n\pi x}L\big)$ converges at every $x$, and its sum is
+\[ \tfrac12\big[f(x^-)+f(x^+)\big],\qquad f(x^\pm)=\lim_{\xi\to x^\pm}f(\xi). \]
+At points of continuity this equals $f(x)$; at a jump it is the arithmetic mean of the left and right limits, not either one-sided value (and not necessarily the value $f(x_0)$ the function happens to be assigned there).
+
+\textbf{Why.} The $N$-th partial sum is an integral against the Dirichlet kernel, $S_N(x)=\frac1L\int_{-L}^Lf(\xi)D_N(x-\xi)\,\dd\xi$ with $D_N(s)=\frac12+\sum_{n=1}^N\cos(n\pi s/L)=\sin\big((N+\tfrac12)\pi s/L\big)\big/\big(2\sin(\pi s/2L)\big)$. This kernel is even and satisfies $\frac1L\int_0^LD_N=\frac12$, so half of its unit weight sits on each side of $s=0$. Splitting the integral at $\xi=x$, the part from the left tends to $\tfrac12f(x^-)$ and the part from the right to $\tfrac12f(x^+)$ (the Riemann--Lebesgue lemma kills the oscillating remainder, which needs the one-sided smoothness of $f$). Hence the limit is the midpoint.
+
+\textbf{Intuition and consequences.} Finitely many smooth waves cannot reproduce a vertical jump; the partial sums overshoot and oscillate near it, and by symmetry settle on the middle of the jump. The overshoot does not disappear as $N\to\infty$ but moves toward the jump and keeps a height of about $9\%$ of the jump size (Gibbs phenomenon). Check: for the square wave of height $\pm1$ the partial sum $\frac4\pi\sum_{k\ \mathrm{odd}}\sin(k\pi x)/k$ with $N=400$ terms peaks at $1.179$, i.e.\ an overshoot of $0.179=9\%$ of the jump $2$, while at the jump itself every partial sum gives $0=\frac12(1+(-1))$. Convergence is therefore pointwise (and uniform on closed intervals free of jumps), not uniform across a jump.
+\end{qa}

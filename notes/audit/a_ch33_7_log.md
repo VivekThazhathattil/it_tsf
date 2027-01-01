@@ -1,0 +1,61 @@
+# a_ch33_7 log: ch33, qa blocks 301-350 (ML15#20 .. JQ33#6)
+## Substantive errors fixed
+- IQ33#8 (ALS): 15% of 150 items is 22 observed ratings per user (18 after the 80% training split), not "18 observed / 15 training"; corrected.
+- ML15#21 (MAPE): the example (f=50 vs f=150, both 50%) did not show the asymmetry; replaced by the bounded (<=100%) under-forecast versus unbounded over-forecast (f=300 gives 200%).
+- IQ33#10: statement on swap at ranks 1,2 ("factor 1-0.631") was wrong/vague; now (g1-g2)(1-0.631) versus (g5-g6)(0.387-0.356).
+- ML15#25(a): quoted p=0.027 for F=3.1 inconsistent with p=2 lags (p=0.046); softened to p~0.03-0.05.
+- IQ33#12: theory values added (censored 51.8%, uncensored mean 3.89, min mean 4.82); the quoted run (54.5%) is a 2.4 sigma fluctuation.
+- JQ33#1: expected false positives 50 only if all 1000 null; 45 for the 900 nulls used in the simulation.
+- JQ33#4: garbled "common mistake" sentence rewritten.
+## Per question (301..350 in file order)
+- 301 ML15#20 GLOSS+1 (purge), CLARIFIED (ratio 84)
+- 302 ML15#21 FIXED (MAPE asymmetry), GLOSS+1
+- 303 ML15#22 GLOSS+1 (unit root), CLARIFIED (ADF spelled out)
+- 304 ML15#23 CLARIFIED (MAD defined)
+- 305 ML15#24 CLARIFIED (RSS, N defined)
+- 306 ML15#25 FIXED (p-value)
+- 307 ML21#1 GLOSS+1 (truncated factorisation); numbers verified
+- 308 ML21#2 GLOSS+1 (backdoor)
+- 309 ML21#3 GLOSS+1 (CPDAG); correlations and 25/11 counts verified
+- 310 ML21#4 OK (hidden-confounder coefficients verified analytically)
+- 311 ML21#5 OK (25%, -0.51, M-bias -0.2 verified)
+- 312 ML21#6 OK (0.40, 0.58 verified)
+- 313 ML21#7 GLOSS+1 (ignorability)
+- 314 ML21#8 OK
+- 315 ML21#9 OK (variance factor verified)
+- 316 ML21#10 GLOSS+1 (exclusion restriction)
+- 317 ML21#11 GLOSS+1 (compliers); table F and OLS limits verified
+- 318 ML21#12 OK
+- 319 ML21#13 OK
+- 320 ML21#14 GLOSS+1 (unshielded triple), CLARIFIED (non-monotone recovery rates are noise)
+- 321 ML21#15 OK
+- 322 ML21#16 CLARIFIED (edge weights 1); h=0.125 verified
+- 323 ML21#17 OK
+- 324 ML21#18 OK
+- 325 ML21#19 OK
+- 326 ML21#20 OK (Tian-Pearl bounds verified)
+- 327 ML21#21 OK
+- 328 IQ33#1 GLOSS+1 (power); n=122121 and SRM chi2 verified
+- 329 IQ33#2 GLOSS+1 (group-sequential)
+- 330 IQ33#3 OK (NB 95% quantile 6211 verified)
+- 331 IQ33#4 OK
+- 332 IQ33#5 GLOSS+1 (Gumbel)
+- 333 IQ33#6 GLOSS+1 (shingles); S-curve values verified
+- 334 IQ33#7 OK (collision numbers verified)
+- 335 IQ33#8 FIXED (rating counts)
+- 336 IQ33#9 GLOSS+1 (two-tower)
+- 337 IQ33#10 FIXED (swap sentence); NDCG 0.949/0.961 verified
+- 338 IQ33#11 OK
+- 339 IQ33#12 CLARIFIED (theory values)
+- 340 IQ33#13 OK
+- 341 IQ33#14 OK
+- 342 IQ33#15 OK
+- 343 IQ33#16 OK
+- 344 IQ33#17 GLOSS+1 (PSI)
+- 345 JQ33#1 FIXED (45 vs 50)
+- 346 JQ33#2 OK (Chebyshev/Hoeffding constants verified)
+- 347 JQ33#3 OK
+- 348 JQ33#4 FIXED (sentence); numbers verified
+- 349 JQ33#5 OK
+- 350 JQ33#6 GLOSS+1 (BLAS)
+No figures added. Simulated numbers quoted from earlier runs were checked for internal consistency only (not re-run) except those listed as verified.

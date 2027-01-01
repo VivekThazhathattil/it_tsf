@@ -1,0 +1,357 @@
+%%CH 34
+\begin{qa}[PS\#M8]{What is deep learning? Explain it for a reader who knows fluid mechanics but not machine learning: what is a ``deep'' model, what is learned, how does it differ from fitting a fixed formula or a shallow model, and what does it need in order to work?}\label{ch34:ps-m8}
+\textbf{Idea.} A learning problem asks for a function $f$ that maps an input $\bm x$ (an image, a sentence, a flow snapshot) to an output $y$, when we have many examples $(\bm x_i,y_i)$ but no formula. A shallow model fixes the features by hand and fits only the last step, for instance $y\approx\bm w^\top\bm\varphi(\bm x)$ with chosen functions $\bm\varphi$ (like fitting $C_f$ against $\ln\mathrm{Re}$). \emph{Deep learning} learns the features too: the model is a composition of many simple parametrised steps (layers)
+\[
+f(\bm x)=f_L\circ f_{L-1}\circ\cdots\circ f_1(\bm x),\qquad f_\ell(\bm h)=\phi(W_\ell\bm h+\bm b_\ell),
+\]
+where $W_\ell,\bm b_\ell$ are adjustable numbers (weights) and $\phi$ is a fixed nonlinear function such as $\max(z,0)$. ``Deep'' means $L$ is large, from a few layers up to hundreds. The first layers compute simple local quantities, later layers combine them: edges, then textures, then object parts, then objects. The fluid analogy is a multi-scale decomposition in which the basis is not fixed (Fourier, wavelets) but chosen by the data.
+
+\textbf{How it is learned.} A loss $\mathcal L(\theta)$ (squared error, cross-entropy) measures the misfit on the examples, $\theta$ collects all weights, and one iterates $\theta\leftarrow\theta-\eta\nabla_\theta\mathcal L$ with gradients computed by backpropagation (the reverse-mode chain rule, derived in the chapter's first section), usually on small random batches of examples (stochastic gradient descent, Adam).
+
+\textbf{Why depth.} A composition of layers can represent with few parameters functions that a single wide layer needs exponentially many units for: with ReLU units, a depth-$L$ network of width $w$ can produce a number of linear pieces that grows exponentially with $L$ (of order $w^L$ for suitable weights), whereas a single hidden layer with $wL$ units gives only about $wL$ pieces. Depth buys hierarchy, as an eddy cascade builds structure over many scales.
+
+\textbf{Numbers.} A network of $L=4$ layers each $1000\times1000$ has $4\cdot(10^6+10^3)\approx4.0\times10^6$ parameters, to be fitted to perhaps $10^5$ examples; this works only because gradient training together with architecture (convolution, attention, normalisation) is a strong prior, so the effective capacity used is far smaller than the parameter count.
+
+\textbf{What it needs.} Lots of data (or a simulator generating it), compute (GPUs), and care: the model interpolates, it does not know physics, and outside the training distribution its predictions are not controlled (see the question on failures of networks for fluids in this chapter).
+
+\textbf{What to remember.} Deep learning = learned hierarchical features + gradient descent on a loss. Common mistake: believing ``deep'' means ``intelligent''; it means a long composition, and what is learned is a statistical map from the training data.
+\end{qa}
+
+\begin{qa}[PS\#M5]{What is a convolutional neural network (CNN)? Describe the layers (convolution, nonlinearity, pooling, fully connected head) of a small image classifier for $28\times28$ grey-scale images and count its parameters and the size of every intermediate array.}\label{ch34:ps-m5}
+\textbf{Idea.} A CNN is a neural network whose first layers act on a field (image, velocity field, time series) with \emph{small kernels slid over the whole domain}, so the same few numbers detect the same local pattern everywhere. For a fluid dynamicist: each layer applies a learned stencil like a finite-difference operator, then a pointwise nonlinearity; stacking them builds larger and larger patterns.
+
+\textbf{Layers.} (i) \emph{Convolution}: $C_{\rm out}$ kernels of size $k\times k\times C_{\rm in}$ produce $C_{\rm out}$ feature maps, $v_{c}(i,j)=b_c+\sum_{c'}\sum_{a,b}w_{c,c',a,b}\,u_{c'}(i+a,j+b)$. (ii) \emph{Nonlinearity} $\phi=\max(z,0)$ on every pixel. (iii) \emph{Pooling}: replace each $2\times2$ block by its maximum or mean, halving the resolution (a coarse-graining that makes the response insensitive to small shifts). (iv) After several such stages the maps are flattened and a \emph{fully connected layer} produces the class scores, converted to probabilities by softmax.
+
+\textbf{Worked example (digit classifier).} Input $28\times28\times1$. Conv1: $8$ kernels $3\times3$, no padding $\to26\times26\times8$; parameters $8(3\cdot3\cdot1+1)=80$. Pool $2\times2\to13\times13\times8$. Conv2: $16$ kernels $3\times3\times8\to11\times11\times16$; parameters $16(72+1)=1168$. Pool $\to5\times5\times16$ (the odd row is dropped), flatten to $400$. Fully connected to $10$ classes: $400\cdot10+10=4010$. Total $80+1168+4010=5258$ parameters. A fully connected network from $784$ pixels to even one hidden layer of $1000$ units already has $785\,000$ weights. The saving is the point: weights are shared over positions and each unit sees only a $3\times3$ neighbourhood.
+
+\textbf{Receptive field.} A unit of conv2 depends on a $3\times3$ patch of conv1 maps, hence (each pooled cell covers $2\times2$ conv1 cells, so three pooled cells span $6$) on an $8\times8$ patch of input pixels; deeper units see more.
+
+\textbf{What to remember.} CNN = local shared kernels + nonlinearity + pooling + a classifier on top; the built-in assumption is that the same local structure occurs everywhere (translation equivariance, derived earlier in the chapter). Common mistake: thinking a CNN is told what features to look for; the kernel values are learned.
+\end{qa}
+
+\begin{qa}[PS\#M9]{What exactly makes a convolutional layer ``convolutional''? A layer computes $v_i=\sum_{m}w_mu_{i+m}$ with the same weights $w_m$ at every position $i$. Is this a mathematical convolution, why do deep-learning libraries use it anyway, and which two properties (weight sharing, locality) define it?}\label{ch34:ps-m9}
+\textbf{Definition.} The mathematical convolution is $(w*u)_i=\sum_mw_mu_{i-m}$: the kernel is flipped before sliding. The formula in the question, $\sum_mw_mu_{i+m}$, has no flip and is a \emph{cross-correlation}. Deep-learning libraries compute the latter and still call it convolution; since the kernel values are learned, a flipped kernel is learned just as easily, and the two layers represent exactly the same set of functions ($w'_m=w_{-m}$). So nothing is lost.
+
+\textbf{Example.} Signal $u=(1,3,2,5,4)$, kernel $w=(w_{-1},w_0,w_1)=(1,0,-1)$ at the interior points $i=2,3,4$ (1-based): cross-correlation gives $u_{i-1}-u_{i+1}$, i.e. $1-2=-1$, $3-5=-2$, $2-4=-2$. True convolution with the same numbers gives the sign-reversed $+1,+2,+2$. The learned kernel simply has the opposite sign.
+
+\textbf{The two defining properties.} (1) \emph{Weight sharing}: one kernel is used at all $N$ positions, so a layer has $3$ parameters instead of $N^2$ for a dense layer; $N=1000$ gives $3$ versus $10^6$. (2) \emph{Locality}: output $i$ depends only on the inputs within the kernel width. Sharing implies the layer commutes with shifts, $\mathcal T_s(w*u)=w*(\mathcal T_su)$ (equivariance), the discrete analogue of a constant-coefficient differential operator commuting with translation. A dense layer has neither property; attention has neither fixed locality nor fixed sharing of weights between pairs of positions.
+
+\textbf{Remarks.} Convolution theorem: in Fourier space the layer multiplies each wavenumber by $\hat w(k)$, so a conv layer is a learned filter; and boundaries (padding) break exact equivariance.
+
+\textbf{What to remember.} ``Convolutional'' = the same local kernel everywhere (strictly a cross-correlation, harmless). Common mistake: assuming the flip matters for learning.
+\end{qa}
+
+\begin{qa}[PS\#M6]{What is filter (kernel) optimisation in a convolutional network? The kernel $\bm w=(w_{-1},w_0,w_1)$ is applied to a periodic signal $u(x_i)$ sampled at spacing $h$ to give $v_i=w_{-1}u_{i-1}+w_0u_i+w_1u_{i+1}$, and its three numbers are chosen by gradient descent to minimise the mean squared difference between $v_i$ and a target signal. Derive the gradient and show what the kernel converges to when the target is the derivative $\mathrm du/\mathrm dx$.}\label{ch34:ps-m6}
+\textbf{Idea.} In a CNN the kernel numbers are not designed, they are \emph{fitted}: one defines a loss that measures how bad the layer's output is and moves the kernel downhill. Here the exact answer is known, which makes the procedure transparent.
+
+\textbf{Gradient.} With residual $r_i=v_i-t_i$ ($t_i$ the target) and loss $\mathcal L=\frac1N\sum_ir_i^2$, the chain rule gives
+\[
+\frac{\partial\mathcal L}{\partial w_m}=\frac2N\sum_ir_i\,\frac{\partial v_i}{\partial w_m}=\frac2N\sum_ir_i\,u_{i+m},\qquad m=-1,0,1 .
+\]
+In words: a weight changes in proportion to the correlation between the output error and the input value that the weight multiplied. Update $w_m\leftarrow w_m-\eta\,\partial\mathcal L/\partial w_m$.
+
+\textbf{Numerical experiment.} Training signals $u=\sin(kx+\varphi)$ with $(k,\varphi)\in\{(1,0),(2,1),(3,2),(1,3),(2,4)\}$ on a periodic grid $x_i=0.1\,i$ ($63$ points), target $t=k\cos(kx+\varphi)$ (the exact derivative), start $\bm w=0$, step $\eta=0.05$. The loss drops from $1.90$ to $1.4\times10^{-3}$ after $1000$ steps and $3.1\times10^{-4}$ after $20\,000$; the kernel is then $\bm w=(-5.05,\,-0.01,\,5.06)$. The central difference stencil is $(-1,0,1)/(2h)=(-5,0,5)$. The network has rediscovered the finite-difference derivative: antisymmetric, zero centre weight, magnitude $1/(2h)$. The $1\%$ deviation is the least-squares compromise for the shortest-wave signals $k=2,3$, for which the stencil has a truncation error ($\sin kh/h$ instead of $k$).
+
+\textbf{What this means for real CNNs.} The same procedure runs with thousands of kernels at once, with targets not given by a formula but by a final loss (for instance classification error) transmitted back through the layers by backpropagation; each kernel then moves in the direction that improves that loss, as just derived.
+
+\textbf{What to remember.} Kernel optimisation = gradient descent on the kernel weights; the gradient is the correlation of the upstream error with the input patch. Common mistake: treating the learned kernel as arbitrary; given a clear target it converges to the physically sensible stencil.
+\end{qa}
+
+\begin{qa}[PS\#M7]{How does optimising the kernels of a convolutional network make it learn features? Explain, for a first layer that sees an image and later layers that see feature maps, why a kernel trained by gradient descent ends up as an edge, texture or pattern detector, and give the parameter count of a typical first layer.}\label{ch34:ps-m7}
+\textbf{Mechanism.} A kernel computes, at each position, the inner product of its weights with the local patch of input: a large output means that the patch resembles the kernel (template matching, as in a correlation with a wavelet). The update derived in the previous kernel-optimisation example is $\Delta w_m=-\eta\sum_i\delta_iu_{i+m}$, where $\delta_i=\partial\mathcal L/\partial v_i$ is the error signal arriving at output $i$. If at positions where the output should be large ($\delta_i<0$) the input patch has a certain shape, the update adds that patch to the kernel: the kernel is pulled towards the patterns whose presence reduces the loss, and pushed away from patterns whose presence increases it. After many steps the kernel is a template of the pattern that is useful for the task.
+
+\textbf{Hierarchy.} In the first layer the only available patterns are local pixel arrangements: oriented edges, colour blobs. Later layers receive feature maps and combine them: two edge maps at an angle make a corner, corners and edges make a texture or part. The useful patterns at each depth are not specified by us but follow from the gradient, so the same architecture learns different features for different data. Fluid analogy: learning a family of wavelets that best compresses the flow.
+
+\textbf{Count.} A first layer with $64$ kernels of size $3\times3$ on an RGB image has $64\,(3\cdot3\cdot3+1)=1792$ parameters. With these $1792$ numbers it computes $64$ maps at every pixel. Interpreting such kernels (they are often edge or colour-contrast detectors in image classifiers) works well in the first layer and becomes much harder deeper.
+
+\textbf{What to remember.} Features emerge because each kernel is moved towards input patterns that lower the loss; no one programs ``edge detector''. Common mistake: assuming every learned kernel has a clean human-readable meaning; in deep layers many do not.
+\end{qa}
+
+\begin{qa}[PS\#M11]{What is the vanishing-gradient problem? In a network of $L$ layers $\bm h_\ell=\phi(W_\ell\bm h_{\ell-1})$ the gradient of the loss with respect to the weights of the first layer is a product of $L$ Jacobians. Show why this product can shrink (or grow) exponentially with depth, quantify it for a sigmoid network, and list the remedies.}\label{ch34:ps-m11}
+\textbf{Derivation.} Backpropagation passes the gradient $\bm g_\ell=\partial\mathcal L/\partial\bm h_\ell$ backwards: $\bm g_{\ell-1}=W_\ell^\top\,\mathrm{diag}(\phi'(\bm z_\ell))\,\bm g_\ell$ with $\bm z_\ell=W_\ell\bm h_{\ell-1}$. Hence $\bm g_0=\prod_{\ell}\big(W_\ell^\top D_\ell\big)\bm g_L$, $D_\ell=\mathrm{diag}\,\phi'$. If each factor reduces the length of a typical vector by a factor $\rho<1$, the gradient at layer $1$ is $\rho^{L}$ times the output gradient: exponentially small, so the early layers hardly learn (vanishing); if $\rho>1$ it explodes. This is exactly the behaviour of a linear map iterated $L$ times, governed by the largest singular value, and is the depth analogue of the recurrent-network Lyapunov argument.
+
+\textbf{Sigmoid example.} For $\phi(z)=1/(1+\mathrm e^{-z})$ one has $\phi'\le1/4$. With weights of variance $1/w$ (width $w$) the factor $W^\top$ keeps length on average, so each layer multiplies the gradient norm by a factor of order $\le1/4$ (about $0.2$--$0.25$ in the experiment below). After $L=10$ layers: $4^{-10}\approx10^{-6}$; after $40$ layers $4^{-40}\approx10^{-24}$.
+
+\textbf{Numerical experiment (\cref{ch34:fig-ps-vanish}).} Width $w=64$, $L=40$ random layers, output gradient of unit norm. The gradient norm reaching layer $1$: sigmoid $9\times10^{-26}$; tanh with weight variance $0.5/w$ (too small an initialisation) $7\times10^{-7}$; ReLU with He initialisation $\sigma_w^2=2/w$ about $5$ (neither vanishing nor exploding by orders of magnitude); ReLU with identity skip connections $h_\ell=h_{\ell-1}+L^{-1/2}\phi(W_\ell h_{\ell-1})$ about $26$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch34_ps_vanish}\caption{Norm of the backpropagated gradient at the input of layer $\ell$ for a random $40$-layer network of width $64$, normalised to $1$ at the output. Sigmoid (solid black) and a badly scaled tanh (dashed red) decay exponentially towards the early layers; ReLU with He initialisation (dash-dotted blue) and a residual network (dotted cyan) stay of order one.}\label{ch34:fig-ps-vanish}\end{figure}
+
+\textbf{Remedies.} Activations with derivative $1$ on a large region (ReLU, GELU); variance-preserving initialisation (Xavier, He); normalisation layers; \emph{skip (residual) connections}, because $\partial\bm h_\ell/\partial\bm h_{\ell-1}=I+\text{small}$ gives the gradient a direct path to every layer (this is why transformers can be dozens of layers deep); gated units (LSTM) for sequences; for exploding gradients, gradient clipping.
+
+\textbf{What to remember.} Gradient at depth $=$ product of $L$ Jacobians, hence exponential in $L$ unless the layers are designed to be norm preserving. Common mistake: thinking it is only a sigmoid problem; any badly scaled deep composition has it.
+\end{qa}
+
+\begin{qa}[PS\#M12]{What is layer normalisation? For a vector $\bm x\in\R^d$ (the representation of one token) it computes $\mathrm{LN}(\bm x)=\bm\gamma\odot(\bm x-\mu)/\sqrt{\sigma^2+\epsilon}+\bm\beta$ with $\mu,\sigma^2$ the mean and variance over the $d$ components. Explain what it does, how it differs from batch normalisation, where it is placed in a transformer block, and why it helps training.}\label{ch34:ps-m12}
+\textbf{What it does.} For each token separately, subtract the mean over its $d$ features and divide by the standard deviation over the same features, so the vector has mean $0$ and variance $1$ (up to $\epsilon\sim10^{-5}$ for safety); then rescale each feature by learned $\gamma_j$ and shift by learned $\beta_j$ (initially $1$ and $0$), so the network may undo the normalisation if useful.
+
+\textbf{Example.} $\bm x=(2,4,6,8)$: $\mu=5$, $\sigma^2=\tfrac14(9+1+1+9)=5$, $\sigma=2.236$, giving $\mathrm{LN}=(-1.342,-0.447,0.447,1.342)$ for $\gamma=1,\beta=0$. The vector $10\bm x$ or $\bm x+100$ gives the same output: LN removes scale and offset of each token's representation.
+
+\textbf{Versus batch normalisation.} Batch norm computes $\mu,\sigma$ for each feature over the \emph{mini-batch} of examples; its output for one example depends on the other examples, needs running averages at test time, and misbehaves for small batches and variable sequence lengths. Layer norm uses only the single token's own features: identical in training and use, independent of batch size and sequence length, which suits recurrent and transformer models.
+
+\textbf{Placement.} The original transformer used ``post-LN'': $\bm x\leftarrow\mathrm{LN}(\bm x+\mathrm{Sublayer}(\bm x))$. Most large recent models use ``pre-LN'': $\bm x\leftarrow\bm x+\mathrm{Sublayer}(\mathrm{LN}(\bm x))$, which keeps the residual path an untouched identity and is empirically easier to train deep. Each LN has $2d$ parameters ($d=768$: $1536$).
+
+\textbf{Why it helps.} Stacked layers change the scale of their inputs; with residual additions the variance grows layer by layer. Normalising keeps the inputs of attention and MLP at a controlled scale (so the softmax is neither saturated nor flat), makes the loss landscape better conditioned and permits larger learning rates. The detailed mechanism is still debated.
+
+\textbf{What to remember.} LN = per-token standardisation over features plus a learned affine map. Common mistake: confusing it with batch norm; they average over different axes.
+\end{qa}
+
+\begin{qa}[PS\#M1]{What is a transformer network? Describe the architecture that maps a sequence of $n$ tokens to a sequence of output vectors: embedding, positional information, the repeated block (attention, feed-forward network, residual connections, normalisation), and the output layer, with the numbers of a concrete small configuration.}\label{ch34:ps-m1}
+\textbf{Idea.} A transformer (Vaswani et al., 2017) is a neural network for sequences in which every element (token) can look at every other element directly through \emph{attention}, instead of passing information step by step (recurrent network) or only to near neighbours (convolution). Think of a set of probes: at every layer each probe updates its reading by taking a weighted average of the readings of all probes, with weights computed from the readings themselves.
+
+\textbf{Pipeline.} (1) Text is cut into tokens; each token index is mapped to a vector $\bm e\in\R^d$ by a learned embedding table, and position information is added. (2) The $n\times d$ array $X$ passes through $N$ identical-in-form blocks, each with separate weights:
+\[
+X\leftarrow X+\mathrm{MHA}(\mathrm{LN}(X)),\qquad X\leftarrow X+\mathrm{FFN}(\mathrm{LN}(X)),
+\]
+with $\mathrm{MHA}$ multi-head self-attention (tokens exchange information), $\mathrm{FFN}(\bm x)=W_2\phi(W_1\bm x)$ a small two-layer network applied to every token separately (transforms the gathered information), LN layer normalisation, and the additions residual connections. (3) A final linear layer (often tied to the embedding) turns each output vector into scores over the vocabulary, or into task outputs.
+
+\textbf{Variants.} Encoder-only (BERT): all tokens see each other, used for understanding. Decoder-only (GPT): a causal mask makes token $i$ see only tokens $\le i$, used for generation. Encoder--decoder (original, translation): a decoder additionally attends to the encoder output.
+
+\textbf{Numbers.} For $d=768$, $12$ heads, FFN width $3072$, $N=12$ blocks: one block has $7.09\times10^6$ parameters (attention $2.36\times10^6$, FFN $4.72\times10^6$), the stack $85\times10^6$; embeddings add $23.8\times10^6$ for a vocabulary of $30\,522$. The one-token cost is about $2\times85\times10^6=0.17$ GFLOP per token in the stack.
+
+\textbf{Why it succeeded.} Every position is connected to every other in one layer (path length $1$), all positions are processed in parallel on GPUs, and the model has few built-in assumptions, so it scales with data. The price is the $n^2$ cost of attention. Beyond language, it is used for images, proteins, weather and fluid fields. The attention formula itself is derived in the attention question of this chapter.
+
+\textbf{What to remember.} Transformer = embeddings + a stack of (attention $\to$ per-token MLP) blocks with residual connections and layer norm. Common mistake: thinking attention is the whole model; the MLPs hold about two thirds of the parameters.
+\end{qa}
+
+\begin{qa}[PS\#M4]{How does the transformer improve upon convolutional networks for sequences and fields? Compare the two in (i) the distance information can travel per layer, (ii) whether the mixing weights are fixed or depend on the input, (iii) cost and (iv) built-in assumptions, using a signal of $n=1024$ points and kernel size $3$, and state what the transformer gives up.}\label{ch34:ps-m4}
+\textbf{(i) Reach.} A convolution with a kernel of width $3$ moves information by at most one position per layer, so after $L$ layers the receptive field is $2L+1$. To connect two ends of a signal of $n=1024$ points you need $L=512$ plain layers, or about $\log_2n=10$ layers with doubling dilation. Self-attention connects all pairs in one layer: path length $1$. For long-range correlations (a vortex at one end of a snapshot affecting another, a word referring to a noun $200$ tokens earlier) this is a major gain.
+
+\textbf{(ii) Input-dependent weights.} A convolution applies the same fixed kernel everywhere: the weight on a neighbour at offset $m$ is $w_m$ whatever the data. In attention the weight $A_{ij}=\mathrm{softmax}_j(\bm q_i\!\cdot\!\bm k_j/\sqrt{d_k})$ is computed from the contents of positions $i$ and $j$: the layer selects what to read, like a nonlinear, data-adaptive filter (compare a fixed stencil with a solution-adaptive scheme such as WENO).
+
+\textbf{(iii) Cost.} Convolution: $\sim nkd^2$ operations per layer, linear in $n$. Attention: $\sim n^2d$ for the scores plus $nd^2$ for projections; for $n=1024$, $d=512$ the score term is $2\cdot1024^2\cdot512\approx1.1$ GMAC. The quadratic term is the transformer's weakness for very long sequences (see the sparse attention question).
+
+\textbf{(iv) Assumptions.} A CNN builds in locality and translation equivariance; this is a strong, usually correct prior, so CNNs learn well from modest data. A transformer builds in neither (position is added as a feature), must learn locality from data, and typically needs far more data or pre-training; with large data (Vision Transformer, Dosovitskiy et al., 2021) it can match or beat CNNs, while CNNs remain competitive for small data sets and local tasks such as flow-field super-resolution.
+
+\textbf{What to remember.} Transformers trade a built-in locality bias and linear cost for global, content-based mixing in every layer. Common mistake: saying transformers ``replace'' CNNs; the right choice depends on data size, length and symmetry of the problem.
+\end{qa}
+
+\begin{qa}[PS\#M10]{What is an attention head? Define the computation of one head with query, key and value projection matrices of size $d\times d_k$ applied to the token vectors, work through a two-token example with numbers, and count the parameters of one head in a model with $d=768$ and $d_k=64$.}\label{ch34:ps-m10}
+\textbf{Definition.} Tokens are rows $\bm x_i\in\R^d$ of $X\in\R^{n\times d}$. One head has three learned matrices $W_Q,W_K,W_V\in\R^{d\times d_k}$ and forms $Q=XW_Q$, $K=XW_K$, $V=XW_V$. Token $i$'s \emph{query} $\bm q_i$ is what it looks for, token $j$'s \emph{key} $\bm k_j$ what it advertises, its \emph{value} $\bm v_j$ what it hands over. The output is
+\[
+\mathrm{head}(X)=\mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)V,
+\]
+so token $i$ receives $\sum_jA_{ij}\bm v_j$ with weights $A_{ij}\ge0$ summing to $1$ over $j$.
+
+\textbf{Example.} Two tokens $\bm x_1=(1,0)$, $\bm x_2=(0,1)$, $d=d_k=2$, all three matrices equal to the identity. Scores $QK^\top/\sqrt2=\begin{pmatrix}0.707&0\\0&0.707\end{pmatrix}$. Row-wise softmax: $\mathrm e^{0.707}=2.028$, so $A=\begin{pmatrix}0.670&0.330\\0.330&0.670\end{pmatrix}$. Output of token $1$: $0.670\,\bm v_1+0.330\,\bm v_2=(0.670,0.330)$: mostly itself, partly the other token. Other choices of $W_Q,W_K$ would make token $1$ attend mostly to token $2$.
+
+\textbf{Parameters.} For $d=768$, $d_k=64$: $3\times768\times64=147\,456$ per head (plus biases $3\times64$). With $12$ heads, $1.77\times10^6$ plus the output projection $W_O\in\R^{768\times768}$ ($0.59\times10^6$): $2.36\times10^6$ per attention layer, as in a single $768$-wide projection.
+
+\textbf{Interpretation.} A head is one learned ``reading rule'' (for instance: attend to the previous token; attend to the matching bracket). It is an analogue of a single learned, data-dependent interpolation stencil. Interpretations of individual heads are sometimes possible but not guaranteed.
+
+\textbf{What to remember.} Head = (query, key, value) projections + softmax-weighted average of values. Common mistake: believing the weights $A_{ij}$ alone explain the model's decision; the values and later layers matter as well.
+\end{qa}
+
+\begin{qa}[PS\#M23]{Why is multi-head attention called ``multi-head''? Describe how $h$ attention heads of dimension $d_k=d/h$ run in parallel on the same tokens, how their outputs are combined, why this is not more expensive than one wide head, and why it can represent more than a single head.}\label{ch34:ps-m23}
+\textbf{Construction.} Each of $h$ heads has its own $W_Q^{(a)},W_K^{(a)},W_V^{(a)}\in\R^{d\times d_k}$ and computes its own attention-weighted output $\mathrm{head}_a\in\R^{n\times d_k}$. The outputs are concatenated side by side to an $n\times hd_k=n\times d$ array and multiplied by $W_O\in\R^{d\times d}$:
+\[
+\mathrm{MHA}(X)=\big[\mathrm{head}_1\,|\,\cdots\,|\,\mathrm{head}_h\big]W_O .
+\]
+It is ``multi-head'' because there are $h$ separate attention mechanisms (heads) reading the same input in parallel, as many probes looking at one flow.
+
+\textbf{Cost.} With $d_k=d/h$ the projections of all heads together have the same size as one $d\times d$ matrix, and the score computation costs $h\cdot n^2d_k=n^2d$: the same as one head with $d_k=d$. BERT-base: $h=12$, $d_k=64$, $d=768$. The only extra memory is $h$ score matrices of size $n\times n$ per layer ($12\times512^2=3.1\times10^6$ entries for $n=512$).
+
+\textbf{Why several heads.} One head produces for each token a single probability distribution over positions: a single softmax average. If a token needs to combine different relations (the previous word, the subject of the sentence, a distant reference), one head must blend them in one average and the averaging blurs the information. Several heads with different projections each form their own average in a different learned subspace, and $W_O$ mixes the results. Analogy: a single filter width versus a filter bank.
+
+\textbf{Caveat.} Heads are not guaranteed to specialise; studies of trained models find some heads clearly interpretable and others redundant, and many can be removed with little loss. Multiple heads are best seen as extra capacity and optimisation convenience.
+
+\textbf{What to remember.} Multi-head = $h$ parallel attention computations in $d/h$-dimensional subspaces, concatenated and mixed; cost equals that of one full-width head. Common mistake: thinking more heads means $h$ times more computation.
+\end{qa}
+
+\begin{qa}[PS\#M15]{What does the ``width'' of a transformer block mean? Identify the model width $d$ (the length of each token vector), the feed-forward hidden width and the per-head width, show how they are related in a standard model, and count how the parameters depend on them.}\label{ch34:ps-m15}
+\textbf{Meaning.} Each token is carried through the network as a vector of $d$ numbers: its \emph{residual stream}. The \emph{width} (model dimension, hidden size, $d_{\rm model}$) is $d$. Depth is the number $N$ of blocks. Width is the number of ``channels'' per token, depth the number of processing stages. Inside a block there are further widths: the attention heads of size $d_k=d/h$ and the feed-forward network's hidden width $d_{\rm ff}$, conventionally $d_{\rm ff}=4d$.
+
+\textbf{Example (BERT-base).} $d=768$, $h=12$ so $d_k=64$, $d_{\rm ff}=3072$, $N=12$. All blocks share one $d$ because the residual connection adds the output of each sublayer to the stream, so shapes must agree.
+
+\textbf{Parameter count per block.} Attention $4d^2$ (matrices $W_Q,W_K,W_V,W_O$, each $d\times d$ counting all heads together), feed-forward $2d\cdot d_{\rm ff}=8d^2$, layer norms $4d$, biases $\sim9d$: total $\approx12d^2$. For $d=768$: $12\cdot768^2=7.08\times10^6$, matching the exact count $7.09\times10^6$. So the parameters scale as $12Nd^2$: doubling the width quadruples them.
+
+\textbf{What to remember.} Width $d$ = components per token vector (the thickness of the residual stream), not the sequence length and not the number of blocks. Common mistake: confusing width with the context length $n$, which does not appear in the parameter count.
+\end{qa}
+
+\begin{qa}[PS\#M14]{What are the consequences of changing the width $d$ of the transformer blocks while keeping the number of blocks fixed? Discuss the effect on the parameter count, the computation per token, memory, expressive power and training behaviour, using $d=768\to1536$ with $12$ blocks as an example.}\label{ch34:ps-m14}
+\textbf{Parameters and cost.} A block has $\approx12d^2$ parameters (attention $4d^2$, feed-forward $8d^2$), so doubling the width from $d=768$ to $1536$ multiplies the block parameters by $4$: from $7.09\times10^6$ to about $2.8\times10^7$ per block and from $85\times10^6$ to about $3.4\times10^8$ for $12$ blocks (the embedding table, $V\,d$, only doubles). The compute per token in the dense layers is $\approx2\times$ parameters, so it also grows $4\times$, from $0.17$ to $0.68$ GFLOP per token. The quadratic attention score term scales only linearly with $d$ ($2n^2d$).
+
+\textbf{Memory.} Weights grow $4\times$; activations per token and the attention-cache of a decoder ($2Nd$ numbers per token) grow $2\times$.
+
+\textbf{Capacity.} A wider residual stream can store more features per token and a wider FFN holds more ``memorised'' associations; with more width than the data justify, the model can overfit or waste parameters. In practice width, depth and data are scaled together: empirical scaling laws (Kaplan et al., 2020) find the loss falls as a smooth power law in the total parameters when width, depth and data are increased in balance. A very wide and very shallow model is less efficient than a balanced one.
+
+\textbf{Training.} Wider models need smaller learning rates for stability if initialised in the standard way; initialisation variance should scale like $1/d$ so that signal variance is preserved (as derived for deep networks), and softmax scores need the $1/\sqrt{d_k}$ factor to stay in range. The number of heads $h$ can stay fixed (then $d_k$ grows) or grow with $d$ (then $d_k$ stays $64$).
+
+\textbf{What to remember.} Width mainly controls capacity per layer; parameters and per-token compute scale as $d^2$. Common mistake: expecting twice the width to cost twice as much.
+\end{qa}
+
+\begin{qa}[PS\#M13]{Why are transformer blocks stacked? Why not use a single very large attention-plus-feed-forward block, and what does each additional block add? Use the idea that one attention layer is one round of information exchange between tokens.}\label{ch34:ps-m13}
+\textbf{One block is a shallow computation.} Within a block, attention mixes information between tokens once (a weighted average of values), and the feed-forward network transforms each token separately. One round can only combine tokens through weights computed from the \emph{input} embeddings. Anything that depends on a relation between relations (``the noun that the adjective of this verb modifies'') needs a second round that operates on the already-mixed vectors. Stacking provides these successive rounds, analogous to the time steps of a numerical scheme or the successive stages of a multi-stage Runge--Kutta method: one stage is not enough to reach high order.
+
+\textbf{Composition.} The network computes $X_N=B_N\circ\cdots\circ B_1(X_0)$. As for any deep network, composition lets the model represent hierarchical functions with far fewer parameters than a single wide layer, and nonlinearity is applied $N$ times (attention weights are themselves a nonlinear function of the representation). Because of residual connections, each block adds a correction to the residual stream, $X_{\ell}=X_{\ell-1}+\Delta_\ell(X_{\ell-1})$, so the stack can be read as $N$ small refinements of a representation, like integrating an ODE in depth.
+
+\textbf{What is observed.} In trained BERT-type models, probing studies (for instance Tenney et al., 2019) find that lower layers carry more local, syntactic information and higher layers more contextual, semantic information, though the division is not sharp.
+
+\textbf{Why not a wider single block?} A single block of width $d$ is limited to one mixing round no matter how wide. Doubling the width of one block gives only more channels in the same round, quadrupling its parameters. Stacking is the way to add rounds: $12$ blocks at $d=768$ give $12$ rounds for $85\times10^6$ parameters, while a single block with the same number of parameters (width about $2660$) is still one round.
+
+\textbf{Limits.} Depth makes training harder (vanishing gradient; solved by residual connections and layer norm) and the cost grows linearly with $N$.
+
+\textbf{What to remember.} Each block is one round of exchange plus processing; stacking gives iterated, hierarchical refinement. Common mistake: assuming depth is only for more parameters; it increases the number of sequential computation steps.
+\end{qa}
+
+\begin{qa}[PS\#M25]{In diagrams of a transformer the blocks are drawn as a grid: each token has a vertical column of blocks, one per layer. Why is there a column for every token, how does one column differ from another, and how do the columns communicate?}\label{ch34:ps-m25}
+\textbf{Reading the grid.} Take $n$ tokens and $N$ layers (blocks). Draw one column per token position $i$ and, in each column, the stack of layers from the embedding at the bottom to the output at the top. The entry at (position $i$, layer $\ell$) is the vector $\bm x_i^{(\ell)}\in\R^d$. All columns share the \emph{same weights}: the same $W_Q,W_K,W_V,W_O$, the same FFN and layer norm in layer $\ell$ for every $i$ (like the same finite-difference stencil at every grid point), so the number of columns equals the sequence length and can vary with the input.
+
+\textbf{How the columns differ.} Not in their parameters but in their \emph{inputs}: column $i$ starts from the embedding of token $i$ plus its position code, and so the stored vectors differ. In a decoder (GPT) they also differ in what they can see through attention: column $i$ sees columns $\le i$ only.
+
+\textbf{How they communicate.} Only through attention. The feed-forward network, layer norm and residual addition act on each column separately; the attention sublayer at layer $\ell$ lets column $i$ read the layer-$(\ell-1)$ vectors of the other columns (queries from column $i$, keys and values from the others). So information travels horizontally only at attention sublayers and vertically through the residual stream. Counting: after $N$ layers, a token's vector can depend on any other token by a path of $N$ attention steps.
+
+\textbf{Efficiency.} Because the columns do not interact except in attention, all $n$ of them can be computed simultaneously as an $n\times d$ matrix product, which is why transformers train fast on GPUs; for generation the stored keys and values of all previous columns (the KV cache) avoid recomputation. If someone means the columns as separate \emph{layers} (columns of blocks side by side) then layers differ in their own trained weights and hence their roles; the grid above is the standard reading.
+
+\textbf{What to remember.} One column per token, identical weights across columns, different data; columns talk to each other only through attention. Common mistake: thinking each position has its own parameters.
+\end{qa}
+
+\begin{qa}[PS\#M16]{What does ``BERT-base'' mean? State its architecture (layers, hidden width, heads, feed-forward width, vocabulary, maximum sequence length), compute its total number of parameters from these numbers, and say how it differs from BERT-large and from GPT-type models.}\label{ch34:ps-m16}
+\textbf{Meaning.} BERT (Bidirectional Encoder Representations from Transformers; Devlin et al., 2019) is an encoder-only transformer. ``Base'' is the smaller of two published sizes: $N=12$ blocks, hidden width $d=768$, $h=12$ heads of $64$, feed-forward width $3072$, WordPiece vocabulary $30\,522$, maximum length $512$ tokens. ``Large'' has $N=24$, $d=1024$, $h=16$.
+
+\textbf{Parameter count (computed).}
+Embeddings: tokens $30\,522\cdot768=23\,440\,896$, positions $512\cdot768=393\,216$, segment types $2\cdot768$, embedding layer norm $2\cdot768$: total $23\,837\,184$.
+Per block: attention $4(768^2+768)=2\,362\,368$; feed-forward $2\cdot768\cdot3072+3072+768=4\,722\,432$; two layer norms $3072$; total $7\,087\,872$. Twelve blocks: $85\,054\,464$.
+Pooler (dense layer on the first token for classification): $768^2+768=590\,592$.
+Sum: $109\,482\,240\approx110$ million, the number quoted for BERT-base. The same formulas give about $335$ million for BERT-large (quoted $340$ million).
+
+\textbf{Training.} BERT is pre-trained by masked-token prediction (a fraction of the tokens is hidden and predicted from both sides) and next-sentence prediction, then fine-tuned on a task with a small output head.
+
+\textbf{Differences.} BERT-base is encoder-only: full (bidirectional) attention, so each token sees the whole sentence; it produces representations, not text. GPT-type models are decoder-only with a causal mask and generate text. GPT-2 small has the same $12\times768$ shape: its parameter count is $124$ million (embedding $50\,257\cdot768$ and positions $1024\cdot768$ plus $12$ blocks), larger only because of the vocabulary.
+
+\textbf{What to remember.} BERT-base = $12$ layers, $768$ width, $12$ heads, about $110$ M parameters, bidirectional encoder. Common mistake: counting only the attention matrices; most parameters sit in the embedding table and the feed-forward layers.
+\end{qa}
+
+\begin{qa}[PS\#M17]{What are the decoder blocks of a GPT-type model? Explain how a decoder block differs from the encoder block of the original transformer, how a stack of them generates text one token at a time, and give the parameter count of a $12$-block, $d=768$ model.}\label{ch34:ps-m17}
+\textbf{Block.} A GPT decoder block contains (i) \emph{masked} (causal) multi-head self-attention, (ii) a feed-forward network, each preceded by layer normalisation and followed by a residual addition. In the original encoder--decoder transformer the decoder block had a third sublayer, cross-attention to the encoder output; GPT-type models are decoder-only and have no encoder, hence no cross-attention. They differ from BERT's encoder block only by the causal mask.
+
+\textbf{Task.} The model predicts the next token from the previous ones. The final vector at position $i$ is multiplied by the (tied) embedding matrix to give scores over the vocabulary; the loss is the cross-entropy against token $i+1$, summed over all $i$ in a sequence in a single parallel pass (using the mask, explained in the next question).
+
+\textbf{Generation.} Start from a prompt; compute the distribution for the next token; pick a token (the most likely, or sampled with temperature); append it; repeat. For each new token only the new column is computed, because the keys and values of all earlier tokens are stored (KV cache). Cost per new token is about linear in the context length; the cache for $N=12$, $d=768$, $n=1024$ context in 16-bit numbers is $2\cdot12\cdot768\cdot1024\cdot2\ \mathrm{bytes}=38\ \mathrm{MB}$.
+
+\textbf{Parameters.} The blocks have $12\cdot7.09\times10^6=85\times10^6$ weights; embedding $50\,257\cdot768=38.6\times10^6$ and positions $1024\cdot768=0.79\times10^6$; total about $124\times10^6$ (the size of GPT-2 small).
+
+\textbf{What to remember.} Decoder block = causal self-attention + MLP (+ residuals, LN); no encoder, no cross-attention in GPT. Common mistake: believing decoder blocks always contain cross-attention; that is only in encoder--decoder models.
+\end{qa}
+
+\begin{qa}[PS\#M18]{Why do GPT-type decoder blocks use a masked attention layer, and how does the mask prevent a token from seeing the future? Define the mask added to the attention scores, show with a three-token numerical example that the softmax then gives exactly zero weight to later tokens, and argue that no information leaks even through many stacked layers.}\label{ch34:ps-m18}
+\textbf{Purpose.} For next-token training one feeds the entire sequence $t_1,\dots,t_n$ at once and asks that the output at position $i$ predict $t_{i+1}$. This is efficient ($n$ training examples in one pass) only if position $i$ cannot look at $t_{i+1},\dots$, which would hand over the answer. The \emph{causal mask} enforces this.
+
+\textbf{Mask.} Scores $S_{ij}=\bm q_i\!\cdot\!\bm k_j/\sqrt{d_k}$ for all pairs. Before the softmax add $M_{ij}=0$ for $j\le i$ and $M_{ij}=-\infty$ for $j>i$ (in practice $-10^9$). Then $A_{ij}=\mathrm e^{S_{ij}+M_{ij}}/\sum_k\mathrm e^{S_{ik}+M_{ik}}$ and $\mathrm e^{-\infty}=0$ gives $A_{ij}=0$ exactly for $j>i$; the rows still sum to $1$ over the allowed positions: the matrix $A$ is lower triangular.
+
+\textbf{Example.} $S=\begin{pmatrix}1&0.5&2\\0&1&1\\2&1&0\end{pmatrix}$. Masked rows: row 1 sees only itself, $A_{1\cdot}=(1,0,0)$. Row 2 sees scores $(0,1)$: $A_{2\cdot}=(0.269,0.731,0)$. Row 3 sees $(2,1,0)$: $A_{3\cdot}=(0.665,0.245,0.090)$. Without the mask, row 1 would be $(0.231,0.140,0.629)$, with $77\%$ of its weight on the two future tokens. Values at future positions are multiplied by exact zeros.
+
+\textbf{No leak through depth.} By induction: in layer $1$ the output at $i$ depends on inputs $\le i$; if the layer-$\ell$ vectors at $i$ depend only on tokens $\le i$, then so do those of layer $\ell+1$, since attention at $i$ uses only positions $\le i$ and all other operations are per position. So the output at $i$ is a function of $t_1..t_i$ only. In gradient terms $\partial\text{output}_i/\partial t_j=0$ for $j>i$.
+
+\textbf{Figure.} \cref{ch34:fig-ps-mask} shows the weights of a random $12$-token example: the full matrix, the causal triangle and the sparse patterns.
+
+\textbf{What to remember.} Mask = $-\infty$ above the diagonal before softmax $\Rightarrow$ lower-triangular attention weights, equivalent to the chain-rule factorisation $p(t_{1:n})=\prod_ip(t_i|t_{<i})$. Common mistake: masking after the softmax (the rows would no longer sum to $1$).
+\end{qa}
+
+\begin{qa}[PS\#M19]{What would happen if a model trained to predict the next token could see the future tokens during training (attention without a causal mask)? Explain why the loss would look excellent, why the model would then fail at generation time, and in which models bidirectional visibility is deliberately used.}\label{ch34:ps-m19}
+\textbf{Shortcut.} The target for position $i$ is the token $t_{i+1}$. With unmasked attention, position $i$ can read $t_{i+1}$ from the input at position $i+1$ and the cheapest way to lower the loss is to learn to copy it: an attention head that looks one step ahead and a linear map that outputs the token. Training cross-entropy then falls towards $0$ ($\approx$ perfect prediction) without the model learning anything about language. This is \emph{leakage}, like training and testing a forecast on the same data (see the interview question on data leakage in the machine-learning chapter).
+
+\textbf{Failure at generation.} When generating, the future token does not exist yet: the model sees only the prompt and its own earlier outputs. The learned copying head finds nothing to copy, and the predictions are essentially random. The train and use conditions are mismatched: the model was optimised for $p(t_i|t_{<i},t_{>i})$ and is used as $p(t_i|t_{<i})$.
+
+\textbf{Numbers.} In the random $12$-token demonstration of \cref{ch34:fig-ps-mask}, without a mask a typical query row puts on average $43\%$ of its attention weight on future tokens (uniform weights would give $50\%$ on average); with the mask it is exactly $0$.
+
+\textbf{Probability reason.} Sequence probability factorises as $p(t_1,\dots,t_n)=\prod_ip(t_i|t_1,\dots,t_{i-1})$; the conditional of the factorisation must use the past only, otherwise the product is not a probability of the sequence (it is not normalised and cannot be sampled).
+
+\textbf{Where visibility of the future is wanted.} BERT-type encoders see the whole sentence because their task is to fill in hidden tokens from both sides and to produce representations: it is a cloze task, not generation. The hidden token is replaced by a mask symbol, so nothing leaks. The same distinction appears for translation: the encoder may see the whole source sentence, the decoder not the target future.
+
+\textbf{What to remember.} Without the causal mask the model cheats by copying; fine training loss, useless generator. Common mistake: thinking the mask only saves computation; it defines the problem.
+\end{qa}
+
+\begin{qa}[PS\#M21]{What does sparse attention mean? Full self-attention computes a score for every one of the $n^2$ pairs of $n$ tokens. Describe the sparse patterns (local window, strided, global tokens, random) in which each token attends to only a chosen subset of about $s\ll n$ positions, and count the saving for $n=4096$.}\label{ch34:ps-m21}
+\textbf{Definition.} In sparse attention the attention matrix $A_{ij}$ is allowed to be nonzero only on a set $\mathcal S$ of position pairs with $|\mathcal S|\ll n^2$. Implementation: scores are computed only for $(i,j)\in\mathcal S$ (masked or never formed), the softmax runs over each token's allowed keys.
+
+\textbf{Common patterns.} (i) \emph{Local window}: token $i$ attends to $|i-j|\le w$; like a finite-difference stencil. (ii) \emph{Strided/dilated}: every $s$-th earlier token, so distant context is reached. (iii) \emph{Global tokens}: a few special tokens (for instance a summary token) attend to all and are attended by all, like a coarse grid carrying long-range information. (iv) \emph{Random} links, as in BigBird (Zaheer et al., 2020). The Sparse Transformer (Child et al., 2019) combines local and strided patterns; Longformer (Beltagy et al., 2020) a window plus global tokens. \cref{ch34:fig-ps-mask} shows a full, causal, local-band and causal sparse pattern for $n=12$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch34_ps_mask}\caption{Attention weights (grey scale, white $=0$, black $\ge0.6$) of $12$ query positions (rows) over $12$ key positions (columns) for the same random scores. From left: full attention; causal (lower triangle only); local band of half-width $2$; causal sparse (the last $3$ tokens plus every fourth token). Each row sums to $1$.}\label{ch34:fig-ps-mask}\end{figure}
+
+\textbf{Counting.} The number of keys per query in the $12$-token example is $12$ (full), $6.5$ (causal), $4.5$ (band), $3.75$ (causal sparse). For $n=4096$ with window $w=256$: full attention needs $n^2=16.8\times10^6$ scores per head, the window needs $nw=1.05\times10^6$, a factor $16$ fewer; the cost becomes linear in $n$ at fixed $w$. In terms of reach: an $L$-layer stack of window $w$ links tokens up to $Lw$ apart, like the growth of the receptive field of a CNN.
+
+\textbf{What to remember.} Sparse attention = restricting each token to a fixed small subset of keys, reducing $O(n^2)$ to $O(ns)$. Common mistake: thinking a sparse pattern throws away long-range links; global/strided entries and stacking restore them.
+\end{qa}
+
+\begin{qa}[PS\#M20]{What is sparse attention used for? Give the applications where the quadratic cost of full attention makes the sequence length the bottleneck, with numbers for memory and operations, and say which problems in fluid mechanics or scientific machine learning would profit.}\label{ch34:ps-m20}
+\textbf{Why it is needed.} Full self-attention stores and computes an $n\times n$ score matrix per head and layer. For $n=4096$ tokens, $16.8\times10^6$ entries: $67$ MB in 32-bit numbers per head and layer (storing the matrix, as in a naive implementation); $12$ heads and $12$ layers would be $9.7$ GB for a single sequence if all were kept for backpropagation. For $n=65\,536$ ($16$ times longer) the matrix has $256$ times more entries, $17$ GB per head and layer. Sparse attention makes $n$ of this size feasible.
+
+\textbf{Applications.} (i) Long documents: question answering or summarising over entire books or papers (Longformer handled $4096$ tokens; BigBird the same order, versus $512$ for BERT). (ii) Genomics: DNA sequences of $10^4$--$10^5$ bases. (iii) Images and video: a $256\times256$ image has $65\,536$ pixels, so patches or local windows are used (windowed attention of the Swin transformer). (iv) Audio: seconds of waveform at $16$ kHz are $10^4$--$10^5$ samples. (v) Code and long conversation histories.
+
+\textbf{Fluid and scientific use.} A flow field on a grid of $256^2$ cells cut into $8\times8$ patches gives $1024$ tokens, manageable by full attention, but a $3$D field of $256^3$ cells gives $2\times10^5$ patches of $8^3$ cells: full attention would need $4\times10^{10}$ pair scores per head and layer. There local windows are natural, because interactions in a PDE are local to the first order (a sparse pattern is the learned analogue of a stencil) plus a few global tokens or coarse levels for the pressure and far-field coupling, like a multigrid hierarchy. Long time series (probe signals sampled for thousands of turnover times) are another use.
+
+\textbf{What to remember.} Sparse attention is used wherever $n$ is too large for $n^2$ memory and time: long text, genomes, high-resolution fields. Common mistake: expecting speed-ups at short $n$; for $n\lesssim1000$ full attention is cheap and dense GPU kernels are usually faster.
+\end{qa}
+
+\begin{qa}[PS\#M22]{What are the advantages and the disadvantages of sparse attention compared with full attention? Consider cost, memory, reach, accuracy, hardware efficiency and the choice of the pattern.}\label{ch34:ps-m22}
+\textbf{Advantages.} (i) Compute and memory fall from $O(n^2)$ to $O(ns)$, with $s$ the number of keys per query; in the example of window $256$, $n=4096$, a factor $16$ in the score matrix, and the gap widens linearly with $n$. (ii) Longer inputs fit in memory (documents, images, high-resolution fields). (iii) The pattern is a physically motivated inductive bias when interactions are local (as in a PDE stencil), so it can generalise better with less data. (iv) Fixed patterns make the cost predictable.
+
+\textbf{Disadvantages.} (i) Information that is not on a path is lost: if token $j$ is outside the pattern of $i$, direct interaction is impossible and must be routed through several layers (a window $w$ needs about $n/w$ layers to link ends of a sequence, $16$ layers for $n=4096$, $w=256$) or global tokens. (ii) The pattern must be chosen by hand (window, stride, number of global tokens) and the best choice depends on the task, whereas dense attention learns what to attend to. (iii) Hardware: irregular sparsity does not map efficiently on GPUs designed for dense matrix products; block-sparse layouts are used, and actual speed-ups are less than the nominal factor, especially for moderate $n$. (iv) Accuracy: for problems with true global dependencies (copying a token from far away, retrieval) sparse models perform worse unless global tokens or random links are added. (v) Causal masks have to be combined with the pattern consistently.
+
+\textbf{Alternatives.} Low-rank/linearised attention (kernel feature maps) approximates $\mathrm{softmax}(QK^\top)$ with cost linear in $n$ and changes the function; efficient dense kernels (FlashAttention) reduce memory of the exact result without changing $n^2$ compute; hierarchical schemes (as in the fast multipole method) mix coarse global and fine local interaction.
+
+\textbf{What to remember.} Sparse attention buys length at the price of direct all-to-all interaction and hardware efficiency. Common mistake: treating it as free: it changes the model and must be validated, not just switched on.
+\end{qa}
+
+\begin{qa}[PS\#M24]{What are the gradients in a transformer? Define the gradient of the loss with respect to a weight matrix, derive the backward formulas for one attention head, $\partial\mathcal L/\partial V$, $\partial\mathcal L/\partial Q$, $\partial\mathcal L/\partial K$ through the softmax, state the output-layer gradient for next-token prediction, and explain what the gradients are used for.}\label{ch34:ps-m24}
+\textbf{Definition.} The gradient is the vector of partial derivatives of the scalar loss $\mathcal L$ (the cross-entropy of next-token prediction) with respect to every parameter: $\nabla_\theta\mathcal L$. It says how much a small change of each weight changes the loss, and training moves each weight against it ($\theta\leftarrow\theta-\eta\nabla\mathcal L$). It is computed by backpropagation: the chain rule from the output back through every block, with the residual connections giving each block a direct gradient path.
+
+\textbf{Output.} With logits $z_k$ and softmax probabilities $p_k$ and the correct token $c$, $\partial\mathcal L/\partial z_k=p_k-\delta_{kc}$: the predicted probability minus the one-hot target.
+
+\textbf{One head.} Forward: $S=QK^\top/\sqrt{d_k}$, $P=\mathrm{softmax}(S)$ row-wise, $O=PV$. Given $G=\partial\mathcal L/\partial O$ from above:
+\begin{align*}
+\partial\mathcal L/\partial V&=P^\top G,\qquad \partial\mathcal L/\partial P=GV^\top,\\
+\partial\mathcal L/\partial S_{ij}&=P_{ij}\Big(\big(GV^\top\big)_{ij}-\sum_kP_{ik}\big(GV^\top\big)_{ik}\Big),\\
+\partial\mathcal L/\partial Q&=\tfrac1{\sqrt{d_k}}\,(\partial\mathcal L/\partial S)\,K,\qquad
+\partial\mathcal L/\partial K=\tfrac1{\sqrt{d_k}}\,(\partial\mathcal L/\partial S)^\top Q .
+\end{align*}
+The softmax step is the Jacobian $\partial P_{ij}/\partial S_{ik}=P_{ij}(\delta_{jk}-P_{ik})$, applied to one row. The gradients with respect to $W_Q,W_K,W_V$ then follow as $X^\top\partial\mathcal L/\partial Q$ etc. I checked these formulas against finite differences on a random $4\times3$ example: with $0$-based indices, $\partial\mathcal L/\partial Q_{12}=0.110615$ (formula) and $0.110615$ (difference quotient), $\partial\mathcal L/\partial K_{30}=0.340348$ in both, $\partial\mathcal L/\partial V_{21}=0.220133$ in both.
+
+\textbf{Two remarks.} (i) A softmax row with one weight near $1$ has $P_{ij}(1-P_{ij})\approx0$: saturated attention gives vanishing gradient, which is one reason for the factor $1/\sqrt{d_k}$ (it keeps scores in the range where the softmax is not saturated). (ii) Gradients with a causal mask are zero for masked pairs.
+
+\textbf{Use.} Training (stochastic gradient descent or Adam with batches), gradient clipping (norm capped, commonly at $1$) for stability, and in analysis: the gradient of an output with respect to an input token is a simple measure of that token's influence (saliency).
+
+\textbf{What to remember.} Gradients = derivatives of the loss for every weight, obtained by backpropagating the chain rule; for attention the key step is the softmax Jacobian. Common mistake: forgetting the sum term in the softmax gradient.
+\end{qa}
+
+\begin{qa}[PS\#M2]{What is a generative adversarial network (GAN)? Describe the generator, the discriminator and the training procedure, including what each network receives and outputs, and name the practical problems (mode collapse, instability) and typical uses.}\label{ch34:ps-m2}
+\textbf{Goal.} A generative model should produce new samples that look like data drawn from an unknown distribution $p_d$ (turbulent snapshots, faces). A GAN (Goodfellow et al., 2014) learns this without writing down a likelihood.
+
+\textbf{Two networks.} The \emph{generator} $G_\theta$ takes a random vector $\bm z$ (for example $100$ independent standard normal numbers) and outputs a synthetic sample $G(\bm z)$, for example a field of $64\times64$ values. The \emph{discriminator} $D_\phi$ takes a sample (real or generated) and outputs a number in $(0,1)$: its belief that the sample is real.
+
+\textbf{Training loop.} Repeat: (1) draw a batch of real samples and a batch of generated samples; update $\phi$ so that $D$ gives high values to real and low values to generated samples (a binary classification with cross-entropy); (2) update $\theta$ so that $D$ gives high values to the generated samples (``fool $D$''). The gradient to $G$ flows through $D$ and the sample. The two updates alternate, usually one or a few of $D$ per $G$ step. The theory of the optimum is derived in the GAN question earlier in this chapter: if $D$ is optimal, $G$ minimises the Jensen--Shannon divergence between $p_g$ and $p_d$.
+
+\textbf{Problems.} \emph{Mode collapse}: $G$ produces only a few types of sample that fool $D$, covering only part of $p_d$. \emph{Instability}: the objective is a game, not a minimisation, so the loss curves do not decrease monotonically; oscillation or divergence is common. \emph{Vanishing gradient} if $D$ is too good. \emph{Evaluation}: there is no likelihood; samples are compared by quality scores (the Fr\'echet inception distance) or in fluid applications by statistics (spectra, PDFs of gradients), which must be checked against the data.
+
+\textbf{Uses.} Image synthesis, super-resolution and inpainting, data augmentation, and in turbulence the reconstruction of small scales or synthetic inflow data with realistic statistics; success must be judged by physical statistics, not looks.
+
+\textbf{What to remember.} GAN = a sample generator trained against a learned critic; no likelihood is needed. Common mistake: treating a convincing picture as proof that the physics is right.
+\end{qa}
+
+\begin{qa}[PS\#M3]{What makes a generative adversarial network ``adversarial''? Show that the generator and discriminator have directly opposed objectives (a two-player zero-sum game), compute the equilibrium values of $D$ and of the game value, and illustrate with the analogy of a forger and a detective.}\label{ch34:ps-m3}
+\textbf{Opposed objectives.} Both networks are trained on the same function $V(D,G)=\E_{x\sim p_d}\log D(x)+\E_{z}\log(1-D(G(z)))$: $D$ \emph{maximises} $V$ (give $1$ to real samples, $0$ to fakes), $G$ \emph{minimises} it (make $D(G(z))$ large). What one gains, the other loses: a zero-sum two-player game $\min_G\max_DV$. This competition, rather than any one network, is what ``adversarial'' means. The forger (G) makes banknotes, the detective (D) learns to spot them; each improvement of one forces the other to improve; the forger cannot see real notes directly and only learns from the detective's verdicts.
+
+\textbf{Equilibrium.} For fixed $G$ the best discriminator is $D^*(x)=p_d(x)/(p_d(x)+p_g(x))$ and then $V(D^*,G)=-\log4+2\,\mathrm{JS}(p_d\|p_g)$, with $\mathrm{JS}\ge0$ (the Jensen--Shannon divergence, in nats). The minimum over $G$ is reached when $p_g=p_d$: then $D^*\equiv\tfrac12$ everywhere and $V=-\log4=-1.386$ nats (the discriminator can do no better than a coin flip). Check: $2\log\tfrac12=-1.386$.
+
+\textbf{Numerical illustration.} If real and fake share the same density value at a point, $D^*=0.5$; if the fakes are $9$ times less likely than real data at a point, $D^*=1/(1+0.111)=0.9$, so the discriminator signals which regions of the sample space are ``too empty''.
+
+\textbf{In practice.} Because the loss $\log(1-D(G(z)))$ gives small gradients when $D$ confidently rejects early fakes, the generator is usually trained with the non-saturating loss $-\log D(G(z))$, which has the same fixed point but stronger gradients early on. The adversarial game also means that training is a search for an equilibrium of two gradient flows, not a descent of one loss, so it can rotate or oscillate like a vortex rather than converge (a bilinear game $\min_x\max_yxy$ under simultaneous gradient steps spirals outwards).
+
+\textbf{What to remember.} Adversarial = two networks with directly opposite objectives on one function; the fixed point is $p_g=p_d$, $D=\tfrac12$. Common mistake: thinking the discriminator is just a helper network; its gradient is the only training signal for the generator.
+\end{qa}
+
+\begin{qa}[PS\#M26]{What is word2vec? Explain the skip-gram model with negative sampling that learns a vector for every word from the words that appear next to it, define the objective, work through the training pairs of a short sentence, and say what the vectors capture and what they miss.}\label{ch34:ps-m26}
+\textbf{Idea.} A computer needs numbers, not words. Word2vec (Mikolov et al., 2013) assigns every vocabulary word $w$ a vector $\bm v_w\in\R^{d}$ ($d=100$--$300$) such that words that occur in similar contexts get similar vectors: ``you shall know a word by the company it keeps''. The fluid analogy: a probe is characterised by the environment it samples.
+
+\textbf{Skip-gram.} Slide a window of radius $c$ over the text. For each centre word $w$ and each context word $u$ within the window, $(w,u)$ is a positive training pair. For the 10-word sentence ``the vortex sheds from the edge of the thin plate downstream'' with $c=2$ the number of pairs is $34$ (an interior word gives $4$, the ends fewer). The model gives each word two vectors, an input $\bm v_w$ and an output $\bm u_u$, with the full softmax $p(u|w)=\mathrm{e}^{\bm u_u\cdot\bm v_w}/\sum_{u'}\mathrm{e}^{\bm u_{u'}\cdot\bm v_w}$; the denominator sums over the whole vocabulary ($10^5$--$10^6$ words) and is expensive.
+
+\textbf{Negative sampling.} Replace it by a classification: for each true pair push $\sigma(\bm u_u\!\cdot\!\bm v_w)\to1$, and for $K$ (usually $5$--$20$) random words $u'$ drawn from the word frequency distribution push $\sigma(\bm u_{u'}\!\cdot\!\bm v_w)\to0$:
+\[
+\ell=-\log\sigma(\bm u_u\!\cdot\!\bm v_w)-\sum_{k=1}^K\log\sigma(-\bm u_{u'_k}\!\cdot\!\bm v_w).
+\]
+Minimised by stochastic gradient descent, each step touching only $K+2$ vectors. The gradient with respect to $\bm v_w$ is $-(1-\sigma(\bm u_u\!\cdot\!\bm v_w))\bm u_u+\sum_k\sigma(\bm u_{u'_k}\!\cdot\!\bm v_w)\bm u_{u'_k}$: pull towards the true context, push away from the random ones.
+
+\textbf{What the vectors capture.} Nearby vectors for words with similar usage, and approximate linear relations (the famous $\bm v_{\rm king}-\bm v_{\rm man}+\bm v_{\rm woman}\approx\bm v_{\rm queen}$). Levy and Goldberg (2014) showed that skip-gram with negative sampling implicitly factorises a matrix of shifted pointwise mutual information $\log\frac{p(w,u)}{p(w)p(u)}-\log K$ between words and contexts, which links it to information theory.
+
+\textbf{What it misses.} One vector per word: a word with several meanings (``bank'', ``head'') gets a single blended vector; no sensitivity to the actual sentence. Contextual embeddings (BERT, GPT) replace the static table by vectors that depend on the sentence; the embedding table at the bottom of a transformer is the same idea but trained together with the whole network.
+
+\textbf{What to remember.} Word2vec = vectors trained so that dot products predict co-occurrence, using negative sampling to avoid the full softmax. Common mistake: thinking the dimensions have individual meanings; only distances and directions do.
+\end{qa}

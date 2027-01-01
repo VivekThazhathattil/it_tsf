@@ -1,0 +1,164 @@
+%%CH 39
+\begin{qa}[notebook Q13]{The linear first-order ordinary differential equation $y'+P(x)y=Q(x)$ has a general solution that can be written as $y=y_h+y_p$. What are the homogeneous solution $y_h$ and a particular solution $y_p$, why does the sum solve the equation, and what is the structural and physical meaning of the split?}\label{ch39:cp-q13}
+\textbf{The two pieces.} Write the equation as $L[y]=Q$ with the linear operator $L[y]=y'+P(x)y$. The \emph{homogeneous solution} solves the unforced equation $L[y_h]=0$; this is separable and gives
+\[ y_h(x)=C\,\ee^{-\int P(x)\,dx},\qquad C\ \text{arbitrary}. \]
+A \emph{particular solution} $y_p$ is any one function with $L[y_p]=Q$, with no constant left free.
+
+\textbf{Why the sum works.} $L$ is linear, so $L[y_h+y_p]=L[y_h]+L[y_p]=0+Q=Q$. Conversely, if $y_1,y_2$ are two solutions of the forced equation, then $L[y_1-y_2]=Q-Q=0$, so their difference is a homogeneous solution. Hence every solution is $y_p$ plus some member of the homogeneous family: the sum is the \emph{general} solution, not just one solution.
+
+\textbf{Structure.} The solutions form an affine line in function space: the one-dimensional homogeneous space $\{C\,\ee^{-\int P}\}$ translated by a single particular solution. The constant $C$ is the only place where the initial condition $y(x_0)=y_0$ enters.
+
+\textbf{Physical meaning.} $y_h$ is the system's natural (unforced) response and $y_p$ is the response driven by the source $Q$. If $P>0$ (damping, as in heat conduction, an electrical circuit, or a fluid relaxing towards equilibrium), $y_h$ decays and is the \emph{transient}, while $y_p$ is the \emph{steady driven state} that remains at long times. Fluid analogy: a decaying start-up transient superposed on the steady flow driven by a constant pressure gradient.
+
+\textbf{What to remember.} Never add the constant to $y_p$ separately and again in $y_h$: the family is $y_h(C)+$ one fixed $y_p$.
+\end{qa}
+\begin{qa}[notebook Q14]{Solve the linear first-order equation $y'-y=\ee^{x}$. Why does the trial particular solution $y_p=A\ee^{x}$ (same form as the forcing) fail here, and how is this resolved?}\label{ch39:cp-q14}
+\textbf{Homogeneous solution.} $y'-y=0$ gives $y_h=C\ee^{x}$.
+
+\textbf{Why the naive guess fails.} The forcing $\ee^{x}$ is itself a homogeneous solution (the operator $D-1$ annihilates $\ee^{x}$; $D=d/dx$). Substituting $y_p=A\ee^{x}$ gives $y_p'-y_p=A\ee^{x}-A\ee^{x}=0\neq\ee^{x}$ for every $A$. The forcing is \emph{resonant} with the natural mode of the system, so a response of the same shape cannot balance it.
+
+\textbf{Remedy.} Multiply the trial by $x$, the standard rule for resonance: $y_p=Ax\,\ee^{x}$. Then $y_p'=A\ee^{x}+Ax\ee^{x}$, so
+\[ y_p'-y_p=A\ee^{x}. \]
+Matching with $\ee^{x}$ gives $A=1$, so $y_p=x\ee^{x}$.
+
+\textbf{Check by integrating factor.} Here $P=-1$, $\mu=\ee^{-x}$, so $(\ee^{-x}y)'=\ee^{-x}\ee^{x}=1$, hence $\ee^{-x}y=x+C$. This gives the same answer without any guessing.
+
+\textbf{Result.}
+\[ y(x)=C\ee^{x}+x\ee^{x}=(C+x)\ee^{x}. \]
+The response grows like $x\ee^{x}$ instead of $\ee^{x}$: forcing at exactly the natural frequency accumulates linearly in $x$ (like pushing a swing at its resonant frequency, with the forcing adding up along the natural mode).
+
+\textbf{What to remember.} If the forcing is a solution of the homogeneous equation, multiply the trial by $x$ (by $x^k$ for a $k$-fold root); the integrating factor method never fails.
+\end{qa}
+\begin{qa}[notebook Q15]{State the existence and uniqueness theorem for the initial value problem $y'+P(x)y=Q(x)$, $y(x_0)=y_0$ with $P,Q$ continuous. In what sense is it stronger than the general Picard--Lindel\"of theorem for $y'=f(x,y)$ when applied to this linear equation?}\label{ch39:cp-q15}
+\textbf{Linear theorem.} If $P$ and $Q$ are continuous on an open interval $I$ containing $x_0$, then the initial value problem has exactly one solution, and it exists on the \emph{whole} interval $I$.
+
+\textbf{Proof by construction.} Let $\mu(x)=\exp\int_{x_0}^{x}P(s)\,ds$, which is finite, positive and continuously differentiable on $I$. Then $(\mu y)'=\mu Q$, so
+\[ y(x)=\frac1{\mu(x)}\Big[y_0+\int_{x_0}^{x}\mu(s)Q(s)\,ds\Big], \]
+using $\mu(x_0)=1$. Every ingredient is finite and continuous on $I$, so this is a solution on all of $I$. Any solution must satisfy $(\mu y)'=\mu Q$ and hence equal this formula, which gives uniqueness.
+
+\textbf{Picard--Lindel\"of.} For $y'=f(x,y)$ with $f$ and $\partial f/\partial y$ continuous near $(x_0,y_0)$ (or $f$ locally Lipschitz in $y$), a unique solution exists only in \emph{some} neighbourhood of $x_0$. Here $f=Q(x)-P(x)y$ and $\partial f/\partial y=-P(x)$ is continuous, so the general theorem applies, but yields only local existence.
+
+\textbf{Why the linear result is stronger.}
+\begin{itemize}
+\item The solution exists on the entire interval where $P,Q$ are continuous, not on a small interval whose size depends on bounds of $f$.
+\item No growth restriction in $y$ is needed: linearity rules out finite-time blow-up, such as that of $y'=y^2$. A singularity of the solution can only come from a singularity of the coefficients, for instance $P\sim1/x$ at $x=0$.
+\item Solution curves cannot cross, because uniqueness holds through every point $(x_0,y_0)$ with $x_0\in I$.
+\end{itemize}
+\textbf{What to remember.} For linear equations, the interval of existence is read directly from the continuity of the coefficients.
+\end{qa}
+\begin{qa}[notebook Q16]{In solving $y'+P(x)y=Q(x)$ one uses the integrating factor $\mu(x)=\ee^{\int P(x)\,dx}$. If a different additive constant is chosen when computing the antiderivative $\int P(x)\,dx$, does the final solution change? Prove the answer.}\label{ch39:cp-q16}
+\textbf{Answer.} No: the solution is unchanged.
+
+\textbf{Effect on $\mu$.} Let $F$ be one antiderivative of $P$; any other is $F+C_0$. The integrating factors are $\mu=\ee^{F}$ and
+\[ \tilde\mu=\ee^{F+C_0}=\alpha\,\mu,\qquad \alpha=\ee^{C_0}\neq0. \]
+So $\mu$ is defined only up to a nonzero constant factor.
+
+\textbf{Proof for the general solution.} Multiply the equation by $\tilde\mu=\alpha\mu$. Since $\mu'=P\mu$, we have $(\alpha\mu y)'=\alpha\mu Q$. Integrating,
+\[ \alpha\mu y=\alpha\int\mu Q\,dx+C, \]
+and dividing by $\alpha\mu$,
+\[ y=\frac1\mu\Big[\int\mu Q\,dx+\frac C\alpha\Big]. \]
+Because $C$ is an arbitrary constant, so is $C/\alpha$: the family of solutions is exactly the same, $y=\mu^{-1}\big(\int\mu Q\,dx+C_1\big)$.
+
+\textbf{Proof for an initial value problem.} With $y(x_0)=y_0$,
+\[ y(x)=\frac{1}{\tilde\mu(x)}\Big[\tilde\mu(x_0)y_0+\int_{x_0}^{x}\tilde\mu(s)Q(s)\,ds\Big]=\frac{\alpha}{\alpha\mu(x)}\Big[\mu(x_0)y_0+\int_{x_0}^{x}\mu Q\,ds\Big], \]
+and $\alpha$ cancels identically, so the particular solution is the same function.
+
+\textbf{Meaning.} The factor $\mu$ only fixes the scale of the quantity $\mu y$, whose derivative is $\mu Q$; rescaling that quantity by a constant does not change $y$. This is why one always takes the constant of integration to be zero.
+\end{qa}
+\begin{qa}[notebook Q17]{Show that the Bernoulli equation $y'+P(x)y=Q(x)y^{n}$ ($n\neq0,1$) becomes a linear first-order equation under the substitution $v=y^{1-n}$, and use it to solve $y'-y=-y^{2}$.}\label{ch39:cp-q17}
+\textbf{Reduction.} Divide by $y^{n}$ (assuming $y\neq0$): $y^{-n}y'+P\,y^{1-n}=Q$. With $v=y^{1-n}$ the chain rule gives $v'=(1-n)y^{-n}y'$, so $y^{-n}y'=v'/(1-n)$ and
+\[ \frac{v'}{1-n}+P\,v=Q\quad\Longleftrightarrow\quad v'+(1-n)P(x)\,v=(1-n)Q(x), \]
+which is linear in $v$. The nonlinear power has been absorbed into the derivative of $y^{1-n}$.
+
+\textbf{Example.} $y'-y=-y^{2}$ has $P=-1$, $Q=-1$, $n=2$, so $v=y^{-1}$ and $v'=-y^{-2}y'$. Dividing the equation by $y^{2}$: $y'/y^{2}-1/y=-1$, i.e.\ $-v'-v=-1$, so
+\[ v'+v=1. \]
+The integrating factor is $\ee^{x}$: $(\ee^{x}v)'=\ee^{x}$, so $\ee^{x}v=\ee^{x}+C$ and $v=1+C\ee^{-x}$. Returning to $y=1/v$,
+\[ y(x)=\frac{1}{1+C\ee^{-x}}. \]
+\textbf{Lost solution.} The division by $y$ excluded $y\equiv0$, which satisfies the original equation. The complete solution set is therefore $y\equiv0$ together with $y=1/(1+C\ee^{-x})$. (A direct check: with $y=1/(1+C\ee^{-x})$ one finds $y'=y(1-y)$.)
+
+\textbf{Interpretation.} The equation is logistic growth with rate $1$ and carrying capacity $1$. The equilibria $y=0$ and $y=1$ correspond to $v=\infty$ and $v=1$; in the variable $v=1/y$ the approach to saturation is a simple linear relaxation $v\to1$ at rate $1$.
+\end{qa}
+\begin{qa}[notebook Q18]{A tank holds $100$ L of pure water. Brine with salt concentration $0.5$ kg/L flows in at $2$ L/min, and the well-mixed solution flows out at $2$ L/min. Find the mass of salt $Q(t)$ in the tank as a function of time, its limiting value, and the relaxation time scale.}\label{ch39:cp-q18}
+\textbf{Balance law.} Rate of change of salt = inflow rate $-$ outflow rate. Inflow and outflow volumes are equal, so the volume stays $V=100$ L.
+
+\textbf{Inflow:} $(0.5\ \text{kg/L})(2\ \text{L/min})=1$ kg/min.
+
+\textbf{Outflow:} the tank is well mixed, so its concentration is $Q/100$ kg/L and the salt leaves at $(Q/100)(2)=Q/50$ kg/min. Hence
+\[ \frac{dQ}{dt}=1-\frac{Q}{50},\qquad Q(0)=0. \]
+\textbf{Solve.} Write $Q'+\tfrac1{50}Q=1$ with integrating factor $\ee^{t/50}$: $(\ee^{t/50}Q)'=\ee^{t/50}$, so $\ee^{t/50}Q=50\,\ee^{t/50}+C$, i.e. $Q=50+C\ee^{-t/50}$. The condition $Q(0)=0$ gives $C=-50$:
+\[ Q(t)=50\big(1-\ee^{-t/50}\big)\ \text{kg}. \]
+\textbf{Limit and time scale.} As $t\to\infty$, $Q\to50$ kg, which equals (inlet concentration)$\times$(volume) $=0.5\times100$: the tank ends up filled with inlet brine. The decay rate is $1/50$ per minute, so the time constant is $\tau=V/(\text{flow rate})=100/2=50$ min (the residence time of the tank). After $\tau$ the tank holds $63\%$ of $Q_\infty$ ($Q(50)=50(1-\ee^{-1})\approx31.6$ kg), and after $3\tau=150$ min about $95\%$.
+
+\textbf{What to remember.} A well-mixed tank is a first-order relaxation system with time constant equal to the residence time; the same equation describes a scalar being flushed from a stirred reactor.
+\end{qa}
+\begin{qa}[notebook Q19]{How does the method of variation of parameters apply to the linear first-order equation $y'+P(x)y=Q(x)$? Show that it gives the same solution formula as the integrating factor method.}\label{ch39:cp-q19}
+\textbf{Idea.} Start from the homogeneous solution $\varphi(x)=\ee^{-\int P\,dx}$, which satisfies $\varphi'+P\varphi=0$, so that $y_h=C\varphi$. Let the constant vary: seek the solution of the forced equation in the form
+\[ y(x)=u(x)\,\varphi(x). \]
+\textbf{Substitute.} $y'=u'\varphi+u\varphi'$, so
+\[ y'+Py=u'\varphi+u(\varphi'+P\varphi)=u'\varphi=Q, \]
+because the bracket vanishes: all terms containing $u$ cancel. Thus
+\[ u'=\frac{Q}{\varphi}=Q\,\ee^{\int P\,dx},\qquad u=\int Q\,\ee^{\int P\,dx}\,dx+C. \]
+\textbf{Result.}
+\[ y(x)=\ee^{-\int P\,dx}\Big[\int Q(x)\,\ee^{\int P\,dx}\,dx+C\Big]. \]
+\textbf{Comparison.} With $\mu=\ee^{\int P\,dx}$ we have $1/\mu=\varphi$, and the formula reads $y=\mu^{-1}\big[\int\mu Q\,dx+C\big]$, exactly the integrating factor solution. The two methods are the same computation seen differently: the integrating factor method makes the left side the exact derivative $(\mu y)'$, while variation of parameters writes $y=u\varphi$ so that $u=\mu y$ is that same quantity.
+
+\textbf{Meaning.} The homogeneous solution is the natural mode of the system; the forcing $Q$ makes the amplitude of that mode drift slowly, $u'=Q/\varphi$, instead of staying constant. For higher-order equations only variation of parameters generalises (with several modes), which is why it is worth knowing.
+\end{qa}
+\begin{qa}[notebook Q20]{A first-order equation is written in differential form as $M(x,y)\,dx+N(x,y)\,dy=0$. Derive the exactness condition $M_y=N_x$ from first principles, and explain the analytic and geometric meaning of an exact equation.}\label{ch39:cp-q20}
+\textbf{Definition.} The equation is \emph{exact} if there is a potential $\Phi(x,y)$ with $d\Phi=\Phi_x\,dx+\Phi_y\,dy=M\,dx+N\,dy$, that is
+\[ \Phi_x=M,\qquad \Phi_y=N. \]
+\textbf{Necessity.} If $\Phi$ is twice continuously differentiable, mixed partials commute: $\Phi_{xy}=\Phi_{yx}$. Differentiating, $\partial_y\Phi_x=M_y$ and $\partial_x\Phi_y=N_x$, so
+\[ M_y=N_x. \]
+\textbf{Sufficiency.} Conversely, let $M,N$ be $C^1$ on a simply connected domain $D$ with $M_y=N_x$. Then the form $\omega=M\,dx+N\,dy$ is closed, and on a simply connected domain a closed form is exact (the line integral $\int\omega$ between two points does not depend on the path, because the circulation around a loop is $\iint(N_x-M_y)\,dA=0$ by Green's theorem). Define $\Phi$ as that integral from a fixed point.
+
+\textbf{Analytic meaning.} The equation is equivalent to $d\Phi=0$. Along a solution $y(x)$,
+\[ \frac{d}{dx}\Phi(x,y(x))=\Phi_x+\Phi_y y'=M+Ny'=0, \]
+so solutions are the implicit level sets $\Phi(x,y)=C$.
+
+\textbf{Geometric meaning.} The vector field $\mathbf F=(M,N)$ is conservative: $M_y-N_x$ is its two-dimensional curl, which vanishes, so there is a potential and line integrals are path independent. Solution curves are the contours of the potential (the field direction $(M,N)$ is normal to them, as the gradient is normal to a level curve). Fluid analogy: $\mathbf F$ is an irrotational velocity field, $\Phi$ its velocity potential, and solution curves are equipotentials.
+\end{qa}
+\begin{qa}[notebook Q21]{The exactness test $M_y=N_x$ for $M\,dx+N\,dy=0$ is claimed to give a potential only on a simply connected domain. Why does the test need this topological condition, and give a concrete example where $M_y=N_x$ holds everywhere on the domain but no single-valued potential exists.}\label{ch39:cp-q21}
+\textbf{Why the condition is needed.} If a potential $\Phi$ exists then $M_y=N_x$ (mixed partials), so $M_y=N_x$ is always \emph{necessary}. It only says that the form $\omega=M\,dx+N\,dy$ is \emph{locally} a gradient. A global single-valued potential additionally needs $\oint_\gamma\omega=0$ for every closed loop $\gamma$ in the domain. In a simply connected domain every loop can be shrunk to a point, and Green's/Stokes' theorem gives $\oint_\gamma\omega=\iint_S(N_x-M_y)\,dA=0$. If the domain has a hole, a loop around the hole bounds a region that is not inside the domain, so this argument fails and the circulation can be nonzero.
+
+\textbf{Example.} On $D=\mathbb R^2\setminus\{(0,0)\}$ take
+\[ M=-\frac{y}{x^2+y^2},\qquad N=\frac{x}{x^2+y^2}. \]
+Differentiating (quotient rule),
+\[ M_y=\frac{y^2-x^2}{(x^2+y^2)^2}=N_x\quad\text{everywhere on }D. \]
+But on the unit circle $x=\cos\theta$, $y=\sin\theta$ we have $\omega=-y\,dx+x\,dy=\sin^2\theta\,d\theta+\cos^2\theta\,d\theta=d\theta$, so
+\[ \oint_\gamma\omega=\int_0^{2\pi}d\theta=2\pi\neq0. \]
+Hence the field is not conservative and no single-valued $\Phi$ exists. Locally $\Phi=\theta=\arctan(y/x)$ works, but it increases by $2\pi$ on going once around the origin.
+
+\textbf{Interpretation.} This is the velocity field of a point vortex (irrotational away from the origin, but with circulation $2\pi$ around it), the classic fluid example where the velocity potential is multivalued. In the language of forms: exact $\Rightarrow$ closed, and the converse holds only without holes.
+\end{qa}
+\begin{qa}[notebook Q22]{Solve the differential equation $(2xy+y^2)\,dx+(x^2+2xy)\,dy=0$ by checking that it is exact and then constructing the potential function $F(x,y)$ step by step.}\label{ch39:cp-q22}
+\textbf{Step 1: identify $M$ and $N$.} $M=2xy+y^2$, $N=x^2+2xy$.
+
+\textbf{Step 2: test exactness.} $M_y=2x+2y$ and $N_x=2x+2y$. They are equal on all of $\mathbb R^2$, so the equation is exact and a potential $F$ with $F_x=M$, $F_y=N$ exists.
+
+\textbf{Step 3: integrate $M$ in $x$} (treating $y$ as a constant):
+\[ F(x,y)=\int(2xy+y^2)\,dx=x^2y+xy^2+g(y), \]
+where the ``constant'' of integration may depend on $y$.
+
+\textbf{Step 4: fix $g$ with the second condition.} Differentiating in $y$: $F_y=x^2+2xy+g'(y)$. This must equal $N=x^2+2xy$, so $g'(y)=0$ and $g$ is a constant, which we absorb into the final constant. Thus
+\[ F(x,y)=x^2y+xy^2=xy(x+y). \]
+\textbf{Step 5: solution.} The equation says $dF=0$, so $F$ is constant along solutions:
+\[ x^2y+xy^2=C. \]
+\textbf{Check.} Along a solution, $\frac{d}{dx}F(x,y(x))=F_x+F_yy'=M+Ny'=0$. Differentiating $x^2y+xy^2=C$ implicitly gives $2xy+x^2y'+y^2+2xyy'=0$, which is the original equation divided by $dx$.
+
+Solutions are the level curves of $xy(x+y)$; note that $y=0$ and $x=0$ (with $C=0$) are among them, as are $y=-x$.
+\end{qa}
+\begin{qa}[notebook Q23]{A differential equation $M(x,y)\,dx+N(x,y)\,dy=0$ is not exact. How can an integrating factor $\mu$ that depends only on $x$, or only on $y$, be found to make it exact? Derive the equation that $\mu$ must satisfy in each case and the corresponding test.}\label{ch39:cp-q23}
+\textbf{Requirement.} Multiplying by $\mu$ gives $\mu M\,dx+\mu N\,dy=0$, which is exact when $(\mu M)_y=(\mu N)_x$. The solution curves are unchanged, because $\mu\neq0$ only rescales the equation.
+
+\textbf{Case $\mu=\mu(x)$.} Then $(\mu M)_y=\mu M_y$ and $(\mu N)_x=\mu'N+\mu N_x$, so $\mu M_y=\mu'N+\mu N_x$, i.e.
+\[ \frac{\mu'}{\mu}=\frac{M_y-N_x}{N}. \]
+This is possible exactly when the right side is a function of $x$ alone, $f(x)$; then $\mu'=f\mu$ and
+\[ \mu(x)=\exp\!\Big(\int f(x)\,dx\Big). \]
+\textbf{Case $\mu=\mu(y)$.} Then $(\mu M)_y=\mu'M+\mu M_y$ and $(\mu N)_x=\mu N_x$, so $\mu'M=\mu(N_x-M_y)$, i.e.
+\[ \frac{\mu'}{\mu}=\frac{N_x-M_y}{M}. \]
+If this is a function $g(y)$ of $y$ alone, then
+\[ \mu(y)=\exp\!\Big(\int g(y)\,dy\Big). \]
+\textbf{Example.} $(3xy+y^2)\,dx+(x^2+xy)\,dy=0$: $M_y=3x+2y$, $N_x=2x+y$, not equal, but $(M_y-N_x)/N=(x+y)/(x(x+y))=1/x$ depends on $x$ only, so $\mu=\exp\int dx/x=x$. The equation $(3x^2y+xy^2)\,dx+(x^3+x^2y)\,dy=0$ is then exact: both $(\mu M)_y$ and $(\mu N)_x$ equal $3x^2+2xy$ (checked symbolically).
+
+\textbf{Remark.} In general $\mu$ satisfies the partial differential equation $N\mu_x-M\mu_y=\mu(M_y-N_x)$, which has solutions but no general solution method; the two tests above are the cases where it reduces to an ODE.
+\end{qa}

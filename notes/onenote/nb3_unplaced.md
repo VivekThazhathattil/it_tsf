@@ -1,0 +1,5 @@
+page 20241014 | #9 | Are java virtual machines created while running normal java programs? | computer-science / software question; no chapter on programming-language runtimes
+page 20241015 | #1 | What is the difference between fillet and chamfer? | CAD / mechanical-design question (edge rounding versus bevelling of a solid), not information theory or fluid mechanics
+page 20241015 | #2 | Why are we excluding the exhaust pipes? | CAD / geometry-preparation question for a vehicle or engine model (probably a CFD set-up); lacks any context in the page and fits no chapter
+page 20241015 | #3 | Why are we excluding the acoustic chambers? | same as #2 (geometry simplification of an engine/exhaust model); no chapter covers CAD preparation
+page 20241016 | #22 | Can product of two logarithms be equal to some other logarithm term? Is there an example where this occurs? Is there some special property that it such an ordered triplet will have? | pure number-theory/algebra curiosity ($\ln a\cdot\ln b=\ln c$) with no stated link to the book's topics

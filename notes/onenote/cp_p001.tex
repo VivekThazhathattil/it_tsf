@@ -1,0 +1,149 @@
+%%CH 24
+\begin{qa}[notebook P1]{In an ideal gas the $i$-th molecule has mass $m^{(i)}$, position $\bm x^{(i)}(t)$ and velocity $\bm u^{(i)}(t)$. A smoothed continuum velocity at a point $\bm x$ is defined by the kernel-weighted average $\bm U(\bm x,t)=\sum_i m^{(i)}\bm u^{(i)}K(|\bm r^{(i)}|)\big/\sum_j m^{(j)}K(|\bm r^{(j)}|)$ with $\bm r^{(i)}=\bm x^{(i)}-\bm x$ and a smooth kernel such as $K(r)=\exp(-r^2/2\ell_*^2)$ of length scale $\ell_*$. Show that the velocity gradient is $\partial U_k/\partial x_\ell=\sum_i m^{(i)}\big(U_k-u_k^{(i)}\big)K'(|\bm r^{(i)}|)\,r^{(i)}_\ell/|\bm r^{(i)}|\big/\sum_j m^{(j)}K(|\bm r^{(j)}|)$, where $K'=\mathrm dK/\mathrm dr$, and explain why a top-hat kernel gives a velocity that is not continuously differentiable.}\label{ch24:cp-p1}
+\textbf{Idea.} The velocity at a point is a weighted average of the molecular velocities, the weights being $m^{(i)}K(|\bm r^{(i)}|)$. Moving the point $\bm x$ changes only the weights (the molecules do not move), so the gradient measures how the weights shift. This is the same logic as filtering a turbulent field with a smooth filter: the filtered field is as smooth as the filter.
+
+\textbf{Derivation.} Write $\bm U=\bm N/D$ with $N_k=\sum_i m^{(i)}u^{(i)}_kK(|\bm r^{(i)}|)$ and $D=\sum_j m^{(j)}K(|\bm r^{(j)}|)$. Since $\bm r^{(i)}=\bm x^{(i)}-\bm x$, we have $\partial r^{(i)}_m/\partial x_\ell=-\delta_{m\ell}$, hence
+\begin{equation}\frac{\partial|\bm r^{(i)}|}{\partial x_\ell}=-\frac{r^{(i)}_\ell}{|\bm r^{(i)}|},\qquad \frac{\partial K(|\bm r^{(i)}|)}{\partial x_\ell}=-K'(|\bm r^{(i)}|)\frac{r^{(i)}_\ell}{|\bm r^{(i)}|}.\end{equation}
+Define $g^{(i)}_\ell=K'(|\bm r^{(i)}|)\,r^{(i)}_\ell/|\bm r^{(i)}|$. The quotient rule gives
+\begin{equation}\frac{\partial U_k}{\partial x_\ell}=\frac{1}{D}\frac{\partial N_k}{\partial x_\ell}-\frac{N_k}{D^2}\frac{\partial D}{\partial x_\ell}=\frac{-\sum_i m^{(i)}u^{(i)}_kg^{(i)}_\ell}{D}+\frac{U_k\sum_i m^{(i)}g^{(i)}_\ell}{D},\end{equation}
+where $N_k/D=U_k$ was used in the second term. Collecting the sums,
+\begin{equation}\boxed{\frac{\partial U_k}{\partial x_\ell}=\frac{\sum_i m^{(i)}\big(U_k-u^{(i)}_k\big)K'(|\bm r^{(i)}|)\,r^{(i)}_\ell/|\bm r^{(i)}|}{\sum_j m^{(j)}K(|\bm r^{(j)}|)}}\end{equation}
+Reading it: a molecule contributes to the gradient only if its velocity differs from the local average ($U_k-u_k^{(i)}\ne0$) \emph{and} the kernel varies with distance ($K'\neq0$).
+
+\textbf{Smoothness.} For the Gaussian, $K'(r)=-rK(r)/\ell_*^2$, so $K'(|\bm r|)r_\ell/|\bm r|=-r_\ell K/\ell_*^2$ is smooth everywhere, including $\bm r=0$; every derivative of $\bm U$ exists. For the top-hat kernel $K=1$ for $r\le\ell_*$ and $0$ otherwise, $\bm U$ is the plain average over the molecules inside a ball of radius $\ell_*$. As $\bm x$ moves, a molecule enters or leaves the ball, the numerator and denominator jump, and $\bm U$ is piecewise constant (with jumps), so $\nabla\bm U$ does not exist at the jumps (it is a sum of delta functions on the sphere $r=\ell_*$). Smoothness of the continuum field is inherited from the kernel.
+
+I checked the boxed formula numerically for six random molecules in three dimensions with the Gaussian kernel against central finite differences of $\bm U$: the maximum difference was $4\times10^{-11}$.
+
+\textbf{What to remember.} The averaged field is exactly as smooth as the kernel; the gradient is a kernel-derivative-weighted sum of velocity differences $U_k-u^{(i)}_k$.
+\end{qa}
+
+\begin{qa}[notebook P3]{When velocities are described in a frame that rotates in the $x_1$-$x_2$ plane, a term $\Omega^*_i=\epsilon_{ijk}\,(\partial\bar U_\ell/\partial\bar x_j)\,\tilde\Omega_{\ell k}$ appears, where $\bar U_\ell$ is the velocity in the rotating frame, $\bar x_j$ the coordinates in that frame, $\epsilon_{ijk}$ the Levi-Civita symbol and $\tilde\Omega_{\ell k}$ the antisymmetric rotation-rate matrix of the frame. For a two-dimensional flow in the $x_1$-$x_2$ plane (so $\bar U_3=0$ and nothing depends on $\bar x_3$) and a frame rotating in the same plane, which components of $\partial\bar U_\ell/\partial\bar x_j$ and of $\tilde\Omega_{\ell k}$ are zero? Show that $\Omega^*_1=\Omega^*_2=0$, that $\Omega^*_3=\tilde\Omega_{12}\big(\partial\bar U_1/\partial\bar x_1+\partial\bar U_2/\partial\bar x_2\big)$, and hence that $\bm\Omega^*=0$ for incompressible flow.}\label{ch24:cp-p3}
+\textbf{Which components vanish.} Planar flow means $\bar U_3=0$ and $\partial/\partial\bar x_3=0$. So $\partial\bar U_\ell/\partial\bar x_j$ can be non-zero only for $\ell,j\in\{1,2\}$; every component with $\ell=3$ or $j=3$ is zero. A frame rotating about the $x_3$ axis has a rotation-rate matrix with only $\tilde\Omega_{12}=-\tilde\Omega_{21}$ non-zero (antisymmetry, $\tilde\Omega_{\ell k}=-\tilde\Omega_{k\ell}$, forces the diagonal to vanish); all components with an index $3$ are zero.
+
+\textbf{$\Omega^*_1$ and $\Omega^*_2$.} For $i=1$ the symbol $\epsilon_{1jk}$ is non-zero only if $(j,k)=(2,3)$ or $(3,2)$. Each term then contains either $\partial/\partial\bar x_3$ (for $j=3$) or $\tilde\Omega_{\ell3}$ (for $k=3$), both zero. So $\Omega^*_1=0$; the same argument for $i=2$ ($\epsilon_{2jk}$ needs $(j,k)=(3,1)$ or $(1,3)$) gives $\Omega^*_2=0$.
+
+\textbf{$\Omega^*_3$.} Now $\epsilon_{3jk}$ is non-zero for $(j,k)=(1,2)$ ($+1$) and $(2,1)$ ($-1$):
+\begin{equation}\Omega^*_3=\frac{\partial\bar U_\ell}{\partial\bar x_1}\tilde\Omega_{\ell2}-\frac{\partial\bar U_\ell}{\partial\bar x_2}\tilde\Omega_{\ell1}.\end{equation}
+In the first term only $\ell=1$ survives ($\tilde\Omega_{12}$, since $\tilde\Omega_{22}=0$); in the second only $\ell=2$ survives ($\tilde\Omega_{21}=-\tilde\Omega_{12}$). Hence
+\begin{equation}\Omega^*_3=\tilde\Omega_{12}\frac{\partial\bar U_1}{\partial\bar x_1}+\tilde\Omega_{12}\frac{\partial\bar U_2}{\partial\bar x_2}=\tilde\Omega_{12}\Big(\frac{\partial\bar U_1}{\partial\bar x_1}+\frac{\partial\bar U_2}{\partial\bar x_2}\Big).\end{equation}
+The bracket is the divergence of the (planar) velocity, which is zero for the constant-density (incompressible) flows considered, so $\Omega^*_3=0$ and $\bm\Omega^*=0$.
+
+\textbf{What to remember.} The term is a rotation rate times a divergence; it can only matter in compressible flow. Common mistake: forgetting the sign from $\tilde\Omega_{21}=-\tilde\Omega_{12}$, which would turn the divergence into a difference.
+\end{qa}
+
+\begin{qa}[notebook P4]{A point has position $\bm X(t)$ in an inertial frame with fixed axes, and position $\bm Y(t)=\bar{\bm e}_i(t)Y_i(t)$ relative to a moving frame whose origin has velocity $\bm V(t)$ and whose orthonormal basis vectors $\bar{\bm e}_i(t)$ rotate according to $\dot{\bar{\bm e}}_i=\bar{\bm e}_j\tilde\Omega_{ji}$ (summation over repeated indices). If the origins coincide at $t=0$, then $\bm X(t)=\bm Y(t)+\int_0^t\bm V(t')\,\mathrm dt'$. Derive the velocity $\dot{\bm X}$ and the acceleration $\ddot{\bm X}$ in the inertial frame in terms of the components $Y_i$ in the moving frame, and identify the Coriolis, centripetal and Euler terms.}\label{ch24:cp-p4}
+\textbf{Rotation matrix is antisymmetric.} Orthonormality $\bar{\bm e}_i\cdot\bar{\bm e}_k=\delta_{ik}$ differentiated gives $\dot{\bar{\bm e}}_i\cdot\bar{\bm e}_k+\bar{\bm e}_i\cdot\dot{\bar{\bm e}}_k=\tilde\Omega_{ki}+\tilde\Omega_{ik}=0$. So $\tilde\Omega_{ij}=-\tilde\Omega_{ji}$ (for a rotation about an axis with angular velocity $\bm\varpi$, $\tilde\Omega\bm a=\bm\varpi\times\bm a$ in components).
+
+\textbf{Velocity.} Differentiate $\bm X=\bar{\bm e}_iY_i+\int\bm V$ with the product rule: $\dot{\bm X}=\bm V+\dot{\bar{\bm e}}_iY_i+\bar{\bm e}_i\dot Y_i$. Insert $\dot{\bar{\bm e}}_i=\bar{\bm e}_j\tilde\Omega_{ji}$ and rename the dummy index in the last term:
+\begin{equation}\dot{\bm X}=\bm V+\bar{\bm e}_j\big(\dot Y_j+\tilde\Omega_{ji}Y_i\big).\end{equation}
+It is the velocity of the frame origin, plus the velocity measured in the moving frame ($\dot Y_j$), plus the velocity $\tilde\Omega_{ji}Y_i$ of the point carried by the rotation.
+
+\textbf{Acceleration.} Define $w_j=\dot Y_j+\tilde\Omega_{ji}Y_i$, so $\dot{\bm X}=\bm V+\bar{\bm e}_jw_j$. Differentiating again, $\ddot{\bm X}=\dot{\bm V}+\dot{\bar{\bm e}}_kw_k+\bar{\bm e}_j\dot w_j=\dot{\bm V}+\bar{\bm e}_j\big(\tilde\Omega_{jk}w_k+\dot w_j\big)$. With $\dot w_j=\ddot Y_j+\dot{\tilde\Omega}_{ji}Y_i+\tilde\Omega_{ji}\dot Y_i$ and $\tilde\Omega_{jk}w_k=\tilde\Omega_{jk}\dot Y_k+\tilde\Omega_{jk}\tilde\Omega_{ki}Y_i$ we get, after collecting,
+\begin{equation}\ddot{\bm X}=\dot{\bm V}+\bar{\bm e}_j\Big(\ddot Y_j+2\tilde\Omega_{ji}\dot Y_i+\tilde\Omega_{jk}\tilde\Omega_{ki}Y_i+\dot{\tilde\Omega}_{ji}Y_i\Big).\end{equation}
+Interpretation: $\ddot Y_j$ is the acceleration seen in the moving frame; $2\tilde\Omega\dot{\bm Y}$ is the Coriolis acceleration ($2\bm\varpi\times\dot{\bm Y}$); $\tilde\Omega\tilde\Omega\bm Y$ is the centripetal acceleration ($\bm\varpi\times(\bm\varpi\times\bm Y)$, pointing towards the axis); $\dot{\tilde\Omega}\bm Y$ is the Euler term from non-uniform rotation; $\dot{\bm V}$ is the acceleration of the origin. The index order here follows from the stated convention $\dot{\bar{\bm e}}_i=\bar{\bm e}_j\tilde\Omega_{ji}$; with the opposite convention $\dot{\bar{\bm e}}_i=\bar{\bm e}_j\tilde\Omega_{ij}$ the same result reads with $\tilde\Omega_{ij}$ in place of $\tilde\Omega_{ji}$ (a sign change of the terms linear in $\tilde\Omega$).
+
+\textbf{What to remember.} Newton's law holds only for $\ddot{\bm X}$; in the moving frame $\ddot Y_j$ equals the force per mass minus the Coriolis, centripetal and Euler terms. These are exactly the fictitious forces of rotating-frame fluid mechanics.
+\end{qa}
+
+\begin{qa}[notebook P5]{A frame change is a Galilean transformation if $\bm x'=\bm x-\bm Vt$, $t'=t$ with a constant velocity $\bm V$, so that velocities become $\bm U'=\bm U-\bm V$. Which of the following are Galilean invariant (the same in both frames, apart from the shift of positions): (1) a streamline, the curve everywhere parallel to the velocity vector; (2) a vortex line, the curve everywhere parallel to the vorticity vector; (3) the helicity $\bm U\cdot\bm\omega$; (4) the enstrophy $\bm\omega\cdot\bm\omega$; (5) material lines, surfaces and volumes; (6) for a scalar field $\phi$, the quantities $\partial\phi/\partial t$, $\partial\phi/\partial x_i$ and $\mathrm D\phi/\mathrm Dt$?}\label{ch24:cp-p5}
+\textbf{Rule of thumb.} Under the boost, the velocity of every fluid particle shifts by the same constant. Anything built only from \emph{velocity gradients}, or following particles (material objects), cannot notice the constant; anything built from the velocity itself, or from a time derivative at a fixed point, does. Scalar fields satisfy $\phi'(\bm x',t)=\phi(\bm x'+\bm Vt,t)$, so a fixed point of the new frame moves through the old one.
+
+\textbf{1. Streamlines: not invariant.} Streamlines are tangent to $\bm U$, and $\bm U'=\bm U-\bm V$ has a different direction. Example: steady uniform flow past a body in the body frame has streamlines that wrap around the body; seen from a frame moving with the free stream the flow is unsteady and the instantaneous streamlines are different curves (the pathlines, which are material, are still the same shapes).
+
+\textbf{2. Vortex lines: invariant.} $\bm\omega=\nabla\times\bm U$ and $\nabla\times\bm V=0$, so $\bm\omega'=\bm\omega$ and the curves tangent to it are the same (translated).
+
+\textbf{3. Helicity: not invariant.} $\bm U'\cdot\bm\omega=\bm U\cdot\bm\omega-\bm V\cdot\bm\omega$. (The volume integral of helicity is a topological quantity only for fields that decay at infinity or have $\int\bm\omega\,\mathrm dV=0$; the local density changes.)
+
+\textbf{4. Enstrophy: invariant,} since $\bm\omega$ is.
+
+\textbf{5. Material lines, surfaces, volumes: invariant.} They consist of the same fluid particles, which all move with the same extra velocity $-\bm V$, so their shapes (and the relative positions of the particles) are unchanged; only their location shifts.
+
+\textbf{6. Scalar derivatives.} With $\phi'(\bm x',t)=\phi(\bm x'+\bm Vt,t)$: the chain rule gives $\partial\phi'/\partial x'_i=\partial\phi/\partial x_i$ (invariant) and $\partial\phi'/\partial t=\partial\phi/\partial t+V_i\,\partial\phi/\partial x_i$ (\emph{not} invariant: a fixed point of the new frame sees different changes). The material derivative $\mathrm D\phi/\mathrm Dt=\partial\phi/\partial t+U_i\partial\phi/\partial x_i$ is invariant: in the new frame $\partial\phi'/\partial t+(U_i-V_i)\partial\phi'/\partial x'_i=\partial\phi/\partial t+V_i\partial_i\phi+U_i\partial_i\phi-V_i\partial_i\phi$, which equals the old expression. (That is why the Navier--Stokes equations, built from $\mathrm D/\mathrm Dt$ and gradients, are Galilean invariant.)
+
+\textbf{Summary:} invariant: 2, 4, 5, $\partial\phi/\partial x_i$ and $\mathrm D\phi/\mathrm Dt$. Not invariant: 1, 3, $\partial\phi/\partial t$.
+\end{qa}
+
+\begin{qa}[notebook P6]{The separation vector $\bm s(t)$ between two infinitesimally close fluid particles evolves by $\mathrm d s_k/\mathrm dt=s_\ell\,\partial U_k/\partial x_\ell$ (that is, $\mathrm d\bm s/\mathrm dt=\bm s\cdot\nabla\bm U$). Derive an equation for the length $l=|\bm s|$ of this material line element, and show that its rate of growth depends linearly on the strain-rate tensor $S_{k\ell}=\tfrac12(\partial_\ell U_k+\partial_kU_\ell)$ and not on the rotation tensor $\Omega_{k\ell}=\tfrac12(\partial_\ell U_k-\partial_kU_\ell)$.}\label{ch24:cp-p6}
+\textbf{Idea.} The velocity gradient moves the two ends of the line relative to each other. Part of this relative motion turns the line like a rigid body (no change of length), the rest stretches or compresses it. The symmetric/antisymmetric split separates the two.
+
+\textbf{Derivation.} The squared length is $l^2=s_ks_k$, so
+\begin{equation}\frac{\mathrm d l^2}{\mathrm dt}=2s_k\frac{\mathrm ds_k}{\mathrm dt}=2s_ks_\ell\frac{\partial U_k}{\partial x_\ell}.\end{equation}
+Split $\partial_\ell U_k=S_{k\ell}+\Omega_{k\ell}$ with $S$ symmetric and $\Omega$ antisymmetric. The product $s_ks_\ell$ is symmetric in $k,\ell$, and a symmetric tensor contracted with an antisymmetric one is zero ($s_ks_\ell\Omega_{k\ell}=s_\ell s_k\Omega_{k\ell}=-s_\ell s_k\Omega_{\ell k}=-s_ks_\ell\Omega_{k\ell}$ after renaming, hence $=0$). So $2l\,\mathrm dl/\mathrm dt=2s_ks_\ell S_{k\ell}$ and, with the unit vector $\hat s=\bm s/l$,
+\begin{equation}\boxed{\frac{1}{l}\frac{\mathrm dl}{\mathrm dt}=\frac{\mathrm d\ln l}{\mathrm dt}=\hat s_k S_{k\ell}\hat s_\ell}\end{equation}
+The relative growth rate is linear in $S$, depends on the orientation of the line, and is independent of $\Omega$. Rotation alone ($S=0$) gives $\mathrm d\bm s/\mathrm dt=\bm s\cdot\Omega$, which is perpendicular to $\bm s$ and so only turns it. The growth rate lies between the smallest and largest eigenvalues of $S$; the line grows fastest when aligned with the most extensional principal axis.
+
+\textbf{Example: simple shear} $U_1=\gamma x_2$: only $\partial_2U_1=\gamma$ is non-zero, so $S_{12}=S_{21}=\gamma/2$ and a line at angle $\theta$ to $x_1$ has $\hat s=(\cos\theta,\sin\theta)$ and $\mathrm d\ln l/\mathrm dt=\gamma\sin\theta\cos\theta=\tfrac{\gamma}{2}\sin2\theta$. It is largest, $\gamma/2$, at $45^\circ$ (the principal axis of $S$), zero along $x_1$ and $x_2$ at the instant considered, and negative for $\theta$ between $90^\circ$ and $180^\circ$ (lines tilted backwards are compressed first).
+
+\textbf{What to remember.} Stretching of material lines is governed by $\hat s\cdot S\cdot\hat s$ alone; vorticity only rotates them. Common mistake: attributing growth of a line to vorticity in shear (the growth appears over time as the line is rotated into the stretching direction by $\Omega$).
+\end{qa}
+
+\begin{qa}[notebook P12]{A simple numerical scheme for the incompressible Navier--Stokes equations with constant density and kinematic viscosity $\nu$ advances the velocity from step $n$ to $n+1$ with time step $\Delta t$ in two sub-steps: $\hat U^{(n+1)}_j=U^{(n)}_j+\Delta t\big(\nu\,\partial^2U^{(n)}_j/\partial x_i\partial x_i-U^{(n)}_k\,\partial U^{(n)}_j/\partial x_k\big)$ and then $U^{(n+1)}_j=\hat U^{(n+1)}_j-\Delta t\,\partial\phi^{(n)}/\partial x_j$ with a scalar field $\phi^{(n)}$. (a) How does the first sub-step relate to the Navier--Stokes equations? (b) If $\bm U^{(n)}$ is divergence-free, what is $\nabla\!\cdot\hat{\bm U}^{(n+1)}$? (c) What is $\nabla\!\cdot\bm U^{(n+1)}$? (d) Show that $\nabla\!\cdot\bm U^{(n+1)}=0$ if and only if $\nabla^2\phi^{(n)}=-\,(\partial U^{(n)}_k/\partial x_j)(\partial U^{(n)}_j/\partial x_k)$. (e) How is $\phi^{(n)}$ related to the pressure?}\label{ch24:cp-p12}
+\textbf{(a) First sub-step.} Rearranged, $(\hat U_j-U_j)/\Delta t=\nu\nabla^2U_j-U_k\partial_kU_j$: this is forward Euler in time for the Navier--Stokes momentum equation $\partial_tU_j+U_k\partial_kU_j=\nu\nabla^2U_j-\partial_jp/\rho$ with the pressure-gradient term left out. $\hat{\bm U}$ is the velocity if only advection and viscosity acted for one step; it is in general not divergence-free.
+
+\textbf{(b) Divergence of $\hat{\bm U}$.} Take $\partial_j$ of the first sub-step:
+\begin{equation}\partial_j\hat U_j=\partial_jU_j+\Delta t\big[\nu\nabla^2(\partial_jU_j)-\partial_j(U_k\partial_kU_j)\big].\end{equation}
+The first two terms vanish because $\partial_jU_j=0$. For the advective term, $\partial_j(U_k\partial_kU_j)=(\partial_jU_k)(\partial_kU_j)+U_k\partial_k(\partial_jU_j)=(\partial_jU_k)(\partial_kU_j)$. Hence
+\begin{equation}\nabla\!\cdot\hat{\bm U}^{(n+1)}=-\Delta t\,\frac{\partial U^{(n)}_k}{\partial x_j}\frac{\partial U^{(n)}_j}{\partial x_k}.\end{equation}
+\textbf{(c) Divergence after the second sub-step:} $\nabla\!\cdot\bm U^{(n+1)}=\nabla\!\cdot\hat{\bm U}^{(n+1)}-\Delta t\,\nabla^2\phi^{(n)}$.
+
+\textbf{(d) Condition.} Inserting (b): $\nabla\!\cdot\bm U^{(n+1)}=-\Delta t\big[\partial_jU_k\partial_kU_j+\nabla^2\phi^{(n)}\big]$. This is zero exactly when $\nabla^2\phi^{(n)}=-\partial_jU^{(n)}_k\,\partial_kU^{(n)}_j$ (which is the same as the stated form with $j,k$ interchanged, the product being symmetric under the exchange). Since $\Delta t\neq0$ the condition is both necessary and sufficient.
+
+\textbf{(e) Pressure.} The second sub-step is $\bm U^{(n+1)}=\hat{\bm U}-\Delta t\,\nabla\phi$, which is the missing pressure-gradient term of the momentum equation, $-\Delta t\,\nabla p/\rho$. So $\phi^{(n)}=p^{(n)}/\rho$ (up to a constant), and the Poisson equation of (d) is the pressure Poisson equation $\nabla^2p=-\rho\,\partial_jU_k\partial_kU_j$ obtained by taking the divergence of the momentum equation. In this view the pressure is not a thermodynamic variable but whatever field projects the velocity back onto the divergence-free fields.
+
+\textbf{What to remember.} Pressure is a constraint force: advance without it, then subtract the gradient that removes the divergence. Caveat: the exact cancellation in (b) needs the discrete derivatives to commute; with finite differences the divergence is removed only to the accuracy of the discrete Poisson solve, and boundary conditions for $\phi$ are needed.
+\end{qa}
+
+\begin{qa}[notebook P14]{Let $\bm X^+(t,\bm Y)$ be the position at time $t$ of the fluid particle that was at $\bm Y$ at the reference time $t_0$, and $J(t,\bm Y)=\det(\partial X^+_i/\partial Y_j)$ the Jacobian of this map, so that the volume of a material volume is $V(t)=\iiint_{\mathcal V(t)}\mathrm d\bm x=\iiint_{\mathcal V(t_0)}J(t,\bm Y)\,\mathrm d\bm Y$. Differentiate both expressions with respect to time and compare with $\mathrm dV/\mathrm dt=\iiint_{\mathcal V(t)}\nabla\!\cdot\bm U\,\mathrm d\bm x$ to show that $\partial\ln J/\partial t=(\nabla\!\cdot\bm U)_{\bm x=\bm X^+(t,\bm Y)}$, and conclude that $J=1$ in constant-density flow.}\label{ch24:cp-p14}
+\textbf{Differentiate the volume.} In the Lagrangian form the domain $\mathcal V(t_0)$ does not depend on $t$, so the time derivative goes inside: $\mathrm dV/\mathrm dt=\iiint_{\mathcal V(t_0)}\partial J/\partial t\,\mathrm d\bm Y$. In the Eulerian form the given formula is $\mathrm dV/\mathrm dt=\iiint_{\mathcal V(t)}\nabla\!\cdot\bm U\,\mathrm d\bm x$. Change the variable in the latter integral to $\bm Y$, using $\mathrm d\bm x=J\,\mathrm d\bm Y$ and evaluating the divergence at the particle position:
+\begin{equation}\iiint_{\mathcal V(t_0)}\frac{\partial J}{\partial t}\mathrm d\bm Y=\iiint_{\mathcal V(t_0)}(\nabla\!\cdot\bm U)_{\bm X^+(t,\bm Y)}\,J\,\mathrm d\bm Y.\end{equation}
+\textbf{Localise.} The material volume $\mathcal V(t_0)$ is arbitrary, so the integrands must be equal at every $\bm Y$ (if they differed at a point, a small enough volume around it would make the integrals differ): $\partial J/\partial t=J\,(\nabla\!\cdot\bm U)_{\bm X^+}$. Dividing by $J>0$ (the map is invertible and starts with $J(t_0)=1$),
+\begin{equation}\boxed{\frac{\partial}{\partial t}\ln J(t,\bm Y)=(\nabla\!\cdot\bm U)_{\bm x=\bm X^+(t,\bm Y)}}\end{equation}
+\textbf{Constant density.} Mass conservation $\mathrm D\rho/\mathrm Dt=-\rho\nabla\!\cdot\bm U$ gives $\nabla\!\cdot\bm U=0$ when $\rho$ is constant, so $\partial\ln J/\partial t=0$ and $\ln J$ stays at its initial value $\ln J(t_0)=\ln1=0$: $J\equiv1$. Every material volume keeps its volume.
+
+\textbf{What to remember.} The divergence of the velocity is the logarithmic growth rate of the volume of a fluid element, and in general $\rho J=\rho_0$.
+\end{qa}
+
+\begin{qa}[notebook P16]{Let $\mathcal V(t)$ be a material volume (it moves with the fluid and always contains the same fluid particles), bounded by the material surface $\mathcal S(t)$ with outward unit normal $\bm n$ and area element $\mathrm dA$, in a flow with velocity $\bm U(\bm x,t)$. Show from geometry that its volume $V(t)$ changes at the rate $\mathrm dV/\mathrm dt=\iint_{\mathcal S(t)}\bm U\cdot\bm n\,\mathrm dA$, use the divergence theorem to get $\mathrm dV/\mathrm dt=\iiint_{\mathcal V(t)}\nabla\!\cdot\bm U\,\mathrm d\bm x$, and show that an infinitesimal material volume $\mathrm dV$ satisfies $\mathrm d(\ln\mathrm dV)/\mathrm dt=\nabla\!\cdot\bm U$.}\label{ch24:cp-p16}
+\textbf{Geometry.} Because the surface is material, each point of it moves with the local fluid velocity $\bm U$. In a short time $\mathrm dt$ a small surface patch $\mathrm dA$ with outward normal $\bm n$ is displaced by $\bm U\,\mathrm dt$. It sweeps a slanted cylinder whose base is $\mathrm dA$ and whose height measured along the normal is $\bm U\cdot\bm n\,\mathrm dt$, so the added volume is $\bm U\cdot\bm n\,\mathrm dt\,\mathrm dA$ (negative if the patch moves inward). Adding up over the whole surface,
+\begin{equation}\frac{\mathrm dV}{\mathrm dt}=\iint_{\mathcal S(t)}\bm U\cdot\bm n\,\mathrm dA.\end{equation}
+(Nothing else changes the volume: no fluid crosses the material surface.)
+
+\textbf{Divergence theorem.} For a smooth field, $\iint_{\mathcal S}\bm U\cdot\bm n\,\mathrm dA=\iiint_{\mathcal V}\nabla\!\cdot\bm U\,\mathrm d\bm x$, hence
+\begin{equation}\frac{\mathrm dV}{\mathrm dt}=\iiint_{\mathcal V(t)}\nabla\!\cdot\bm U\,\mathrm d\bm x.\end{equation}
+\textbf{Infinitesimal volume.} Apply this to a material volume so small that $\nabla\!\cdot\bm U$ is uniform in it, with volume $\mathrm dV$ at $\bm x$: $\mathrm d(\mathrm dV)/\mathrm dt=(\nabla\!\cdot\bm U)\,\mathrm dV$, or $\mathrm d\ln\mathrm dV/\mathrm dt=\nabla\!\cdot\bm U$ (evaluated at the location of the element). Equivalently, $\nabla\!\cdot\bm U$ is the fractional rate of volume change per unit time.
+
+\textbf{Example.} A uniformly expanding flow $\bm U=\alpha\bm x$ with $\alpha=0.1$ s$^{-1}$ has $\nabla\!\cdot\bm U=3\alpha=0.3$ s$^{-1}$; any fluid element grows in volume by a factor $\mathrm e^{0.3}\approx1.35$ in 1 s. For incompressible flow the divergence is zero and every material volume keeps its volume, although its shape may change drastically.
+
+\textbf{What to remember.} Divergence is not about fluid ``leaving'' a fixed region: it is the volume growth rate of a given piece of fluid.
+\end{qa}
+
+%%CH 25
+\begin{qa}[notebook P7]{Starting from the vorticity equation $\mathrm D\omega_i/\mathrm Dt=\nu\nabla^2\omega_i+\omega_j\,\partial U_i/\partial x_j$ for an incompressible flow of kinematic viscosity $\nu$, show that it can be written $\mathrm D\omega_i/\mathrm Dt=\nu\,\partial^2\omega_i/\partial x_j\partial x_j+S_{ij}\omega_j$, where $S_{ij}$ is the strain-rate tensor. Also rewrite the source of the Poisson equation for the pressure, $\nabla^2p=-\rho\,(\partial U_i/\partial x_j)(\partial U_j/\partial x_i)$, in terms of $S_{ij}$ and the rotation tensor $\Omega_{ij}$.}\label{ch25:cp-p7}
+\textbf{Split the gradient.} Define $S_{ij}=\tfrac12(\partial_jU_i+\partial_iU_j)$ and $\Omega_{ij}=\tfrac12(\partial_jU_i-\partial_iU_j)$, so $\partial_jU_i=S_{ij}+\Omega_{ij}$. The antisymmetric part is tied to the vorticity $\omega_k=\epsilon_{kab}\partial_aU_b$: from $\epsilon_{ijk}\omega_k=\partial_iU_j-\partial_jU_i$ we get $\Omega_{ij}=-\tfrac12\epsilon_{ijk}\omega_k$.
+
+\textbf{Stretching term.} The vortex-stretching term is $\omega_j\partial_jU_i=S_{ij}\omega_j+\Omega_{ij}\omega_j$, and
+\begin{equation}\Omega_{ij}\omega_j=-\tfrac12\epsilon_{ijk}\omega_k\omega_j=0,\end{equation}
+because $\epsilon_{ijk}$ is antisymmetric in $j,k$ while $\omega_j\omega_k$ is symmetric. (Physically: rotation of a fluid element rotates the vorticity vector with it, so the vorticity cannot be stretched by the rotation part.) Therefore
+\begin{equation}\boxed{\frac{\mathrm D\omega_i}{\mathrm Dt}=\nu\frac{\partial^2\omega_i}{\partial x_j\partial x_j}+S_{ij}\omega_j}\end{equation}
+Only the strain stretches and tilts vorticity.
+
+\textbf{Pressure source.} In $\partial_iU_j\,\partial_jU_i$ write each gradient as $S+\Omega$ with the index convention $A_{ij}=\partial_jU_i=S_{ij}+\Omega_{ij}$, so $\partial_iU_j=A_{ji}$ and $\partial_iU_j\partial_jU_i=A_{ji}A_{ij}=(S_{ji}+\Omega_{ji})(S_{ij}+\Omega_{ij})=S_{ij}S_{ij}-\Omega_{ij}\Omega_{ij}$; the cross terms vanish (symmetric times antisymmetric) and $\Omega_{ji}=-\Omega_{ij}$. Thus
+\begin{equation}\boxed{\nabla^2p=\rho\big(\Omega_{ij}\Omega_{ij}-S_{ij}S_{ij}\big)}\end{equation}
+Since $\Omega_{ij}\Omega_{ij}=\tfrac14\epsilon_{ijk}\epsilon_{ijl}\omega_k\omega_l=\tfrac12\omega_k\omega_k$, the source is $\rho(\tfrac12\omega^2-S_{ij}S_{ij})$: rotation-dominated regions (vortex cores) are positive sources for $\nabla^2p$ and hence pressure minima, strain-dominated regions give pressure maxima. This is the Q-criterion: $Q=\tfrac12(\Omega_{ij}\Omega_{ij}-S_{ij}S_{ij})$, so $\nabla^2p=2\rho Q$.
+
+I verified the identities for a random trace-free velocity-gradient matrix: $A_{ij}A_{ji}=S_{ij}S_{ij}-\Omega_{ij}\Omega_{ij}$, $\Omega_{ij}\Omega_{ij}=\omega^2/2$, $\Omega_{ij}\omega_j=0$ and $(A-S)\omega=0$ all hold to rounding error.
+
+\textbf{What to remember.} Stretching uses $S$ only; the pressure Laplacian is rotation minus strain.
+\end{qa}
+
+\begin{qa}[notebook P13]{Show that the reciprocal of the distance from the origin, $|\bm x|^{-1}=(x_jx_j)^{-1/2}$, satisfies Laplace's equation $\nabla^2|\bm x|^{-1}=\partial^2(x_jx_j)^{-1/2}/\partial x_i\partial x_i=0$ at every point except the origin, and say what happens at the origin.}\label{ch25:cp-p13}
+\textbf{Computation.} Let $r=|\bm x|=(x_jx_j)^{1/2}$ and use $\partial r/\partial x_i=x_i/r$. The first derivative is
+\begin{equation}\frac{\partial}{\partial x_i}r^{-1}=-r^{-2}\frac{x_i}{r}=-\frac{x_i}{r^3}.\end{equation}
+The second derivative, with $\partial x_i/\partial x_i=3$ (sum over $i=1,2,3$) and $\partial r^{-3}/\partial x_i=-3r^{-4}x_i/r=-3x_ir^{-5}$:
+\begin{equation}\frac{\partial^2r^{-1}}{\partial x_i\partial x_i}=-\frac{3}{r^3}+\frac{3x_ix_i}{r^5}=-\frac3{r^3}+\frac{3r^2}{r^5}=0\qquad(r\neq0).\end{equation}
+(Checked symbolically with sympy.) So $1/r$ is a harmonic function away from the origin; it is the potential of a point source (the velocity potential $\phi=-m/(4\pi r)$ of a source of volume flux $m$ has $\bm u=\nabla\phi=m\bm x/(4\pi r^3)$, radial and decaying like $r^{-2}$).
+
+\textbf{At the origin.} $r^{-1}$ is singular there, so the equation cannot hold in the ordinary sense. The flux of $\nabla r^{-1}=-\bm x/r^3$ through any sphere of radius $R$ is $-R^{-2}\cdot4\pi R^2=-4\pi$ independent of $R$, so by the divergence theorem $\nabla^2r^{-1}=-4\pi\delta(\bm x)$ in the sense of distributions: all the divergence is concentrated at the origin. This is why $1/(4\pi r)$ is the free-space Green's function of the Poisson equation, used for pressure and for the Biot--Savart law.
+
+\textbf{What to remember.} Away from the origin $1/r$ is harmonic in three dimensions; in two dimensions the analogous function is $\ln r$.
+\end{qa}

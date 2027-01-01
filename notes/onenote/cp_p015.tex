@@ -1,0 +1,158 @@
+%%CH 01
+\begin{qa}[notebook P357]{Four binary symbol codes are given, with the codewords listed as sets: $C_1=\{00,01,0\}$, $C_2=\{00,01,100,101,11\}$, $C_3=\{0,10,110,1110,\dots\}$ (a codeword of $k$ ones followed by a zero for every $k\ge0$, an infinite alphabet) and $C_4=\{0,00,000,0000\}$. A message is encoded by concatenating the codewords of its symbols. Which of the codes are uniquely decodable (every concatenation can be split into codewords in only one way), and which are instantaneous (prefix-free: no codeword is the beginning of another, so each codeword can be recognised the moment its last bit arrives)?}\label{ch01:cp-p357}
+\textbf{Method.} Instantaneous is the stronger property: prefix-free implies uniquely decodable, because the first codeword of a string is the only codeword that can begin it, so decoding proceeds greedily without ambiguity. To show that a code is not uniquely decodable it is enough to exhibit two different splittings of one string.
+
+\textbf{$C_1=\{00,01,0\}$.} The codeword $0$ is a prefix of $00$ and of $01$, so $C_1$ is not instantaneous. It is not uniquely decodable either: the string $00$ is the codeword $00$ but also the concatenation $0\,0$.
+
+\textbf{$C_2=\{00,01,100,101,11\}$.} Test every pair: the words starting with $0$ are $00$ and $01$ (same length, different); those starting with $10$ are $100,101$; the only word starting with $11$ is $11$ itself. No word is a prefix of another, so $C_2$ is instantaneous and hence uniquely decodable.
+
+\textbf{$C_3=\{0,10,110,1110,\dots\}$.} Every codeword ends at its first $0$, and no codeword contains an earlier $0$, so a longer codeword never begins with a shorter one. $C_3$ is instantaneous (it is the unary code, decoded by counting the ones before the first zero) and hence uniquely decodable.
+
+\textbf{$C_4=\{0,00,000,0000\}$.} Here $0$ is a prefix of all the others, so $C_4$ is not instantaneous; and the string $00$ is both $00$ and $0\,0$, so it is not uniquely decodable.
+
+\textbf{Result.} Uniquely decodable: $C_2,C_3$. Instantaneous: $C_2,C_3$. $C_1$ and $C_4$ are neither. (Sanity check: Kraft's sum for $C_1$ is $\frac14+\frac14+\frac12=1$ and for $C_4$ it is $\frac12+\frac14+\frac18+\frac1{16}<1$, which shows that satisfying Kraft's inequality alone does not make a code decodable.) \emph{Remember:} a uniquely decodable code need not be prefix-free, but it can always be replaced by a prefix-free code with the same lengths, so nothing is lost by restricting to prefix codes.
+\end{qa}
+
+\begin{qa}[notebook P359]{A discrete random variable $X$ with entropy $H(X)$ is encoded by a nonsingular code $C$ (different symbols get different codewords) that is not uniquely decodable, so that a string of concatenated codewords can be split in more than one way. How does the entropy $H(C(X))$ of the codeword compare with $H(X)$, and how does the entropy $H(C(X^n))$ of the concatenated codeword string of $n$ independent copies $X^n=(X_1,\dots,X_n)$ compare with $H(X^n)=nH(X)$?}\label{ch01:cp-p359}
+\textbf{(a) One symbol.} Entropy depends only on the probabilities of the values taken, not on the labels. A nonsingular code maps different symbols to different codewords, so $C$ is a one-to-one relabelling of the alphabet: $\Pr(C(X)=c)=\Pr(X=x)$ when $c=C(x)$. The two random variables have the same probability list, so $H(C(X))=H(X)$. (Equivalently, $H(C(X),X)=H(X)=H(C(X))$ because each is a function of the other.)
+
+\textbf{(b) Blocks.} The string $C(X^n)=C(X_1)C(X_2)\cdots C(X_n)$ is a function of $X^n$, and a function cannot increase entropy: $H(C(X^n))\le H(X^n)=nH(X)$, since $H(X^n)=H(X^n,C(X^n))=H(C(X^n))+H(X^n\mid C(X^n))\ge H(C(X^n))$. The loss is exactly $H(X^n\mid C(X^n))$, the remaining uncertainty about which symbols produced the string. Because the code is not uniquely decodable, there are two source sequences with the same string (for example $a\mapsto0$, $b\mapsto1$, $c\mapsto01$ gives the string $01$ from $c$ or from $ab$), so this conditional entropy is strictly positive and $H(C(X^n))<H(X^n)$ strictly, as soon as these colliding sequences have positive probability. If the code were uniquely decodable, the string would determine $X^n$ and equality would hold.
+
+\textbf{Result.} (a) $H(C(X))=H(X)$. (b) $H(C(X^n))\le nH(X)$, strictly for a code that is not uniquely decodable. \emph{Remember:} lossless decoding means no information is thrown away; a code that merges different messages into one string has, in this sense, destroyed information, which is why it is useless even though it may be shorter.
+\end{qa}
+
+\begin{qa}[notebook P365]{(Random twenty questions) An unknown object $X$ is uniformly distributed over $\{1,2,\dots,m\}$ with $m=2^n$. We ask yes/no questions ``Is $X\in S_i$?'', where each subset $S_i\subseteq\{1,\dots,m\}$ is chosen independently and uniformly from all $2^m$ subsets, until (hopefully) a single object is consistent with all the answers. (a) If the true object is $1$, what is the probability that object $2$ gives the same answers as object $1$ to $k$ questions? (b) What is the expected number of objects among $2,\dots,m$ whose answers agree with those of object $1$ for all $k$ questions? (c) What is that expected number for $k=n+\sqrt n$ questions? (d) Use Markov's inequality $\Pr\{Y\ge t\mu\}\le 1/t$ for a non-negative variable $Y$ with mean $\mu$ to show that the probability that one or more wrong object remains tends to $0$ as $n\to\infty$.}\label{ch01:cp-p365}
+\textbf{Setting.} Choosing a subset uniformly from all $2^m$ subsets means that every object belongs to $S$ independently with probability $\frac12$. The answer to a question for object $j$ is just ``is $j\in S$?''.
+
+\textbf{(a)} For one question, objects $1$ and $2$ give the same answer if both are in $S$ (probability $\frac14$) or both are out (probability $\frac14$): total $\frac12$. The $k$ questions use independent subsets, so the probability that object $2$ agrees with object $1$ on all of them is $2^{-k}$.
+
+\textbf{(b)} Let $N$ be the number of wrong objects $j\in\{2,\dots,m\}$ that agree with object $1$ on all $k$ answers. By the same argument each of the $m-1$ objects agrees with probability $2^{-k}$, so by linearity of expectation (no independence is needed) $\E N=(m-1)2^{-k}$.
+
+\textbf{(c)} With $k=n+\sqrt n$ and $m=2^n$: $\E N=(2^n-1)\,2^{-n-\sqrt n}<2^{-\sqrt n}$.
+
+\textbf{(d)} The event ``at least one wrong object remains'' is $\{N\ge1\}$. Markov's inequality with $t\mu=1$ gives $\Pr\{N\ge1\}\le\E N<2^{-\sqrt n}\to0$ as $n\to\infty$. So $n+\sqrt n$ random questions suffice to single out the object with probability approaching one, only $\sqrt n$ more than the $n=\log_2m$ questions an optimally designed (adaptive or planned) series needs.
+
+\textbf{Check.} Given the answers of object $1$, the wrong objects agree independently with probability $2^{-k}$ each, so the exact error probability is $1-(1-2^{-k})^{m-1}$; numerically it is $0.210,\ 0.117,\ 0.0606,\ 0.0308$ for $n=4,9,16,25$, below the bound $2^{-\sqrt n}=0.25,\ 0.125,\ 0.0625,\ 0.031$ in each case. \emph{Remember:} random questions are nearly as good as designed ones because the number of ``confusable'' objects shrinks by a factor of $2$ with every question; this is the random-coding idea behind channel capacity.
+\end{qa}
+
+%%CH 02
+\begin{qa}[notebook P360]{A random variable $X$ takes the values $1,2,3$ with probabilities $\frac12,\frac14,\frac14$. A symbol code maps each value to a binary codeword, and $X_1,X_2,\dots$ are independent copies of $X$ whose codewords are concatenated into one bit string $Z_1Z_2Z_3\cdots=C(X_1)C(X_2)\cdots$. (a) For the code $C(1)=0,\,C(2)=10,\,C(3)=11$ find the entropy rate $H(\mathcal X)$ of the source (bits per source symbol) and the entropy rate $H(\mathcal Z)$ of the bit string (bits per bit). (b) Find $H(\mathcal Z)$ for the code $C(1)=00,\,C(2)=10,\,C(3)=01$. (c) Find $H(\mathcal Z)$ for the code $C(1)=00,\,C(2)=1,\,C(3)=01$.}\label{ch02:cp-p360}
+\textbf{Principle.} The entropy rate of a sequence is the limit of $H(Z^m)/m$. If the code is uniquely decodable, the bit string and the symbol sequence determine each other, so $m$ bits carry the information of about $m/\E L$ source symbols, where $\E L=\sum_xp(x)\,|C(x)|$ is the mean codeword length. Hence $H(\mathcal Z)=H(\mathcal X)/\E L$ bits per bit. For an i.i.d.\ source $H(\mathcal X)=H(X)=-\sum p\log_2p$.
+
+\textbf{(a)} $H(X)=\frac12\cdot1+\frac14\cdot2+\frac14\cdot2=1.5$ bits per source symbol. The code lengths are $1,2,2$ and equal $-\log_2p(x)$ exactly, so $\E L=1.5$ and $H(\mathcal Z)=1.5/1.5=1$ bit per bit. This agrees with a direct argument: each codeword bit is the answer to ``is $X=1$?'' (probability $\frac12$) and then to ``is $X=2$?'' (given $X\ne1$, probability $\frac12$); all bits are independent fair coin flips. A perfect (dyadic) compressor produces incompressible output.
+
+\textbf{(b)} The code uses fixed length $2$, so $\E L=2$ and $H(\mathcal Z)=1.5/2=0.75$ bit per bit. Equivalently, the bit string is a sequence of independent 2-bit blocks, each taking only three of the four possible values, so a block has entropy $1.5$ bits out of $2$: the code wastes capacity (the pair $11$ is never used) and the output is compressible.
+
+\textbf{(c)} The code $\{00,1,01\}$ is prefix-free (no word begins another), with lengths $2,1,2$: $\E L=\frac12\cdot2+\frac14\cdot1+\frac14\cdot2=1.75$, so $H(\mathcal Z)=1.5/1.75=6/7=0.857$ bit per bit. The bits are not independent: for example, after a $0$ the next bit is always determined by the pair structure.
+
+\textbf{Check.} Enumerating all bit strings of length $m=12$ and $16$ and computing $H(Z^m)/m$ gives $1.000$, $0.750$ and $0.855$ (with a small start-up correction that vanishes as $m\to\infty$, limit $0.857$) for the three codes.
+
+\textbf{Result.} $H(\mathcal X)=1.5$ bits per symbol; $H(\mathcal Z)=1,\ 0.75,\ 6/7$ bit per bit for (a), (b), (c). \emph{Remember:} $H(\mathcal Z)=1$ is reached only when the code lengths match $-\log_2p$ (a dyadic source with an optimal code); otherwise the output bits are biased or dependent.
+\end{qa}
+
+%%CH 04
+\begin{qa}[notebook P366]{A discrete memoryless channel has input $X$, output $Y$, transition probabilities $p(y|x)$ and capacity $C=\max_{p(x)}I(X;Y)$. A statistician pre-processes the output by forming $\tilde Y=g(Y)$ for some deterministic function $g$ and claims that the new channel from $X$ to $\tilde Y$ has a strictly larger capacity. (a) Show that he is wrong. (b) Under what conditions does the pre-processing not lower the capacity at all?}\label{ch04:cp-p366}
+\textbf{(a)} For any input distribution, $X\to Y\to\tilde Y$ is a Markov chain: $\tilde Y$ depends on $X$ only through $Y$, because $g$ does not look at $X$. By the data-processing inequality, $I(X;\tilde Y)\le I(X;Y)$ (processing cannot create information; here the proof is $I(X;Y,\tilde Y)=I(X;Y)+I(X;\tilde Y|Y)=I(X;Y)$ since $\tilde Y$ is a function of $Y$, and also $I(X;Y,\tilde Y)=I(X;\tilde Y)+I(X;Y|\tilde Y)\ge I(X;\tilde Y)$). Maximising both sides over $p(x)$ gives $\tilde C=\max_{p(x)}I(X;\tilde Y)\le C$. So pre-processing cannot improve the capacity.
+
+\textbf{(b)} From the identity above, $I(X;Y)-I(X;\tilde Y)=I(X;Y|\tilde Y)\ge0$, so the capacity is unchanged ($\tilde C=C$) exactly when there is an input law $p^*$ that achieves the capacity of the original channel and for which $I(X;Y|\tilde Y)=0$ under $p^*$, i.e.\ $\tilde Y=g(Y)$ is a sufficient statistic: the posterior $p^*(x|y)$ depends on $y$ only through $g(y)$. (If $\tilde C=C$ with maximiser $\tilde p$, then $C=I_{\tilde p}(X;\tilde Y)\le I_{\tilde p}(X;Y)\le C$ forces both facts for $\tilde p$.) Two typical cases: $g$ one-to-one (relabelling), and $g$ merging outputs $y,y'$ whose columns of the transition matrix are proportional, $p(y|x)\propto p(y'|x)$ for all $x$, because then the merged symbol says nothing that the unmerged pair did not.
+
+\textbf{Numerical example.} The binary-input channel with $p(\cdot|0)=(0.55,0.30,0.15)$ and $p(\cdot|1)=(0.10,0.60,0.30)$ over outputs $(a,b,c)$ has capacity $0.1798$ bit (Blahut--Arimoto iteration). Merging $b$ and $c$ (columns proportional, ratio $2:1$) gives $p(\cdot|0)=(0.55,0.45)$, $p(\cdot|1)=(0.10,0.90)$ with the same capacity $0.1798$. Merging $a$ and $b$ instead gives rows $(0.85,0.15)$ and $(0.70,0.30)$ and capacity only $0.0237$ bit; a constant $g$ gives $0$. \emph{Remember:} no clever post-processing of the received signal can add information; it can only discard some, and the best case is to discard nothing.
+\end{qa}
+
+\begin{qa}[notebook P367]{(Additive noise channel) The input $X$ of a discrete memoryless channel $Y=X+Z$ takes values in $\{0,1\}$, and the noise $Z$, independent of $X$, equals $0$ or a real constant $a$ with probability $\frac12$ each. Find the capacity in bits per use and show how it depends on $a$.}\label{ch04:cp-p367}
+The capacity is $C=\max_{p(x)}[H(Y)-H(Y|X)]$ with $H(Y|X)=H(Z)=1$ bit (the noise does not depend on $x$). What matters is which output values the two inputs can produce: input $0$ gives $Y\in\{0,a\}$, input $1$ gives $Y\in\{1,1+a\}$, each with probability $\frac12$.
+
+\textbf{Case $a\ne\pm1$ (including $a=0$).} The sets $\{0,a\}$ and $\{1,1+a\}$ are disjoint unless $a=1$ (then $a=1$ lies in both) or $a=-1$ (then $1+a=0$ lies in both); for $a=0$ they are $\{0\}$ and $\{1\}$. Then every output identifies the input, so $H(X|Y)=0$ and $I(X;Y)=H(X)\le1$ bit, attained by a uniform input. $C=1$ bit. (For $a=0$ the noise vanishes and the channel is just the identity, again $C=1$.)
+
+\textbf{Case $a=1$.} Input $0$ gives $Y\in\{0,1\}$, input $1$ gives $Y\in\{1,2\}$. Outputs $0$ and $2$ reveal the input, output $1$ is ambiguous: it occurs with probability $\frac12$ whichever input is sent and carries no information. This is a binary erasure channel with erasure probability $\frac12$ (the symbol $1$ plays the role of the erasure), whose capacity is $1-\frac12=\frac12$ bit: $I(X;Y)=\Pr\{Y\ne1\}\,H(X)=\frac12H(X)$, maximal at the uniform input.
+
+\textbf{Case $a=-1$.} Input $0$ gives $\{0,-1\}$, input $1$ gives $\{1,0\}$; now the output $0$ is the ambiguous one, and the channel is again a BEC with erasure probability $\frac12$, so $C=\frac12$ bit.
+
+\textbf{Result.} $C=1$ bit if $a\notin\{1,-1\}$, and $C=\frac12$ bit if $a=\pm1$. \emph{Remember:} for additive noise the capacity is determined by the overlap of the sets of outputs reachable from different inputs; when noise values can ``alias'' one input onto another, information is lost.
+\end{qa}
+
+\begin{qa}[notebook P368]{(Channels with memory have higher capacity) A binary channel adds noise modulo $2$: $Y_i=X_i\oplus Z_i$ with $X_i,Y_i,Z_i\in\{0,1\}$. The noise bits have identical marginals $\Pr\{Z_i=1\}=p=1-\Pr\{Z_i=0\}$ but may be dependent on one another, and the noise block $Z^n=(Z_1,\dots,Z_n)$ is independent of the input block $X^n$. With $C=1-h_b(p)$, the capacity of the memoryless binary symmetric channel with the same $p$, show that $\max_{p(x_1,\dots,x_n)}I(X_1,\dots,X_n;Y_1,\dots,Y_n)\ge nC$.}\label{ch04:cp-p368}
+\textbf{Step 1: split the mutual information.} $I(X^n;Y^n)=H(Y^n)-H(Y^n|X^n)$. Given $X^n=x^n$, $Y^n=x^n\oplus Z^n$ is a shifted copy of the noise, so $H(Y^n|X^n)=H(Z^n)$ (the noise is independent of the input, so the shift does not change its entropy).
+
+\textbf{Step 2: bound the noise entropy.} Entropy is subadditive: $H(Z^n)\le\sum_iH(Z_i)=n\,h_b(p)$, with equality only for independent noise bits.
+
+\textbf{Step 3: choose a good input.} Take $X_1,\dots,X_n$ i.i.d.\ uniform. Then $Y^n=X^n\oplus Z^n$ is uniform on $\{0,1\}^n$ whatever the distribution of $Z^n$ (adding an independent uniform bit string modulo $2$ makes the result uniform), so $H(Y^n)=n$ bits.
+
+\textbf{Step 4: combine.} For this input, $I(X^n;Y^n)=n-H(Z^n)\ge n-n\,h_b(p)=nC$, and the maximum over all inputs is at least as large.
+
+\textbf{Interpretation and numbers.} Dependence among the noise samples makes the noise \emph{more predictable}, i.e.\ it has smaller entropy than independent noise with the same single-sample probability, and what the receiver can predict about the noise it can subtract. The extreme case is fully correlated noise $Z_1=\dots=Z_n$: $H(Z^n)=h_b(p)$ and $I=n-h_b(p)$. For $p=0.1$ ($h_b=0.469$) and $n=10$: $nC=5.31$ bits but $n-h_b(p)=9.53$ bits. (Think of a turbulent wake that corrupts all probe samples by the same slowly varying offset: the offset can be estimated and removed, so the memory helps.) \emph{Remember:} among noises with the same marginals, independent noise (memoryless channel) is the worst case.
+\end{qa}
+
+\begin{qa}[notebook P369]{A discrete memoryless channel has input $X\in\{0,1,\dots,10\}$ and output $Y=X+Z\pmod{11}$, where the noise $Z$ is independent of $X$ and takes the values $1,2,3$ with probability $\frac13$ each. (a) Find the capacity in bits per use. (b) Which input distribution $p^*(x)$ achieves it?}\label{ch04:cp-p369}
+\textbf{(a)} Write $I(X;Y)=H(Y)-H(Y|X)$. Given $X=x$, $Y$ is $x+Z$ modulo $11$, a shifted copy of $Z$, so $H(Y|X)=H(Z)=\log_23$ whatever the input law. Hence only $H(Y)$ depends on $p(x)$, and $H(Y)\le\log_2 11$ since $Y$ has $11$ possible values. So $I(X;Y)\le\log_211-\log_23$.
+
+\textbf{(b)} The bound is attained when $Y$ is uniform on the $11$ residues. For a uniform input, $\Pr\{Y=y\}=\sum_x\frac1{11}\Pr\{Z=y-x\}=\frac1{11}\sum_z\Pr\{Z=z\}=\frac1{11}$, so $Y$ is uniform. Therefore $p^*(x)=\frac1{11}$ for all $x$.
+
+\textbf{Result.} $C=\log_2 11-\log_23=\log_2\frac{11}3=1.874$ bits per use, achieved by the uniform input. (It is not unique in general: any input law that makes $Y$ uniform works, but the uniform one is the obvious choice.) Compare with the noiseless value $\log_211=3.459$ bits: the noise of three equally likely shifts costs $\log_23=1.585$ bits. \emph{Remember:} for a channel whose noise is additive on a group (here $\mathbb Z_{11}$) the capacity is $\log|\mathcal X|-H(Z)$, with a uniform input; the same holds for the binary symmetric channel.
+\end{qa}
+
+\begin{qa}[notebook P371]{(Noisy typewriter) A typewriter has $26$ keys. (a) If pushing a key prints the corresponding letter, what is the channel capacity in bits per key press? (b) Now suppose that pushing a key prints that letter or the next one with probability $\frac12$ each (A gives A or B, \dots, Z gives Z or A). What is the capacity? (c) What is the highest-rate code of block length one that achieves zero probability of error for the channel of part (b)?}\label{ch04:cp-p371}
+\textbf{(a)} The channel is noiseless with $26$ inputs: $I(X;Y)=H(X)\le\log_226$, achieved by uniformly random keys. $C=\log_226=4.700$ bits.
+
+\textbf{(b)} Now $H(Y|X)=1$ bit for every input (a fair choice between two letters), so $I(X;Y)=H(Y)-1\le\log_226-1$. For a uniform input, the output is uniform (each output letter comes from two input letters, each with probability $\frac12\cdot\frac1{26}$), so the bound is met: $C=\log_226-1=\log_2 13=3.700$ bits.
+
+\textbf{(c)} Use only every second key, $A,C,E,\dots,Y$ ($13$ letters). Their possible outputs are $\{A,B\},\{C,D\},\dots,\{Y,Z\}$, which are disjoint, so the receiver always knows which key was meant: error probability $0$. Rate $=\log_213=3.700$ bits per use, equal to the capacity, so with a single use and no coding delay the capacity is achieved without any error at all. (This works because $26$ is even; for an odd number of keys, such as $5$, a one-shot code of $\lfloor 5/2\rfloor=2$ letters gives only $1$ bit against the capacity $\log_2 5-1=1.32$ bits.) \emph{Remember:} when the noise confuses inputs only in disjoint groups, a non-overlapping subset of inputs gives a perfect channel at full capacity.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook P356]{(Optimal word lengths) (a) Can the lengths $(1,2,2)$ be the codeword lengths of a binary Huffman code for some probability distribution? Can $(2,2,3,3)$? (b) Which sets of codeword lengths $(\ell_1,\ell_2,\dots,\ell_m)$ can arise from binary Huffman codes?}\label{ch21:cp-p356}
+\textbf{Key fact.} Huffman's algorithm repeatedly merges the two least likely nodes into a parent, so its code tree is \emph{full}: every internal node has exactly two children and no branch is left unused. For a full binary tree with leaf depths $\ell_i$, Kraft's sum is exactly one, $\sum_i2^{-\ell_i}=1$.
+
+\textbf{(a)} For $(1,2,2)$: $\frac12+\frac14+\frac14=1$, and it arises, e.g., from $p=(\frac12,\frac14,\frac14)$ (merge the two quarters, then merge with the half): yes. For $(2,2,3,3)$: $\frac14+\frac14+\frac18+\frac18=\frac34<1$, so the tree has an unused branch (the prefix $1$ is not used) and no Huffman code can have these lengths: no. (The code is a valid prefix code but wasteful: shortening a length-$3$ word to $1$ bit would improve it.)
+
+\textbf{(b)} Condition: the lengths must satisfy $\sum_i2^{-\ell_i}=1$. It is necessary by the full-tree argument. It is sufficient: given such lengths, take the dyadic distribution $p_i=2^{-\ell_i}$. Any optimal code for it has mean length $H(p)=\sum p_i\ell_i$, and the redundancy $\E L-H=D(p\|2^{-\ell})$ vanishes only when $\ell_i=-\log_2p_i$ for all $i$. Huffman's code is optimal, so its lengths must be exactly the given ones.
+
+\textbf{Result.} $(1,2,2)$ yes; $(2,2,3,3)$ no; a set of lengths arises from a binary Huffman code if and only if Kraft's inequality holds with equality. \emph{Remember:} Kraft equality means ``no wasted codewords'', and then the code is optimal for the dyadic distribution $2^{-\ell_i}$.
+\end{qa}
+
+\begin{qa}[notebook P358]{Find the Huffman code for a source with six symbols with probabilities $(p_1,\dots,p_6)=(\frac6{25},\frac6{25},\frac4{25},\frac4{25},\frac3{25},\frac2{25})$ and compute the expected codeword length (a) for a binary code alphabet ($D=2$), (b) for a quaternary code alphabet ($D=4$).}\label{ch21:cp-p358}
+\textbf{(a) Binary.} Work in units of $\frac1{25}$ and repeatedly merge the two smallest weights. Merge $2+3=5$ (list: $6,6,5,4,4$). Merge $4+4=8$ (list: $8,6,6,5$). Merge $5+6=11$ (list: $11,8,6$). Merge $6+8=14$ (list: $14,11$). Merge $14+11=25$. Reading the tree back, the codeword lengths are $2,2,3,3,3,3$ for the weights $6,6,4,4,3,2$ (one choice: $00,01,100,101,110,111$ up to the order of the ties), so $\E L=\frac{(6+6)\cdot2+(4+4+3+2)\cdot3}{25}=\frac{63}{25}=2.52$ binary symbols. For comparison $H=2.493$ bits, so the code is within $0.03$ bit of the entropy.
+
+\textbf{(b) Quaternary.} A $D$-ary Huffman tree is full only when the number of symbols is $\equiv1\pmod{D-1}$; here $6\not\equiv1\pmod3$, so add one dummy symbol of probability $0$ to get $7$. Merge the four smallest: $0+2+3+4=9$ (list: $9,6,6,4$). Merge these four: $25$. So the symbols $6,6,4$ get codewords of length $1$ and the symbols $4,3,2$ (together with the dummy) length $2$: $\E L=\frac{(6+6+4)\cdot1+(4+3+2)\cdot2}{25}=\frac{34}{25}=1.36$ quaternary digits.
+
+\textbf{Check.} Entropy in base $4$: $2.493/2=1.246\le1.36<2.246$. The binary answer, converted to quaternary digits (each digit is $2$ bits), would be $2.52/2=1.26$ digits if bits could be grouped for free, but a quaternary symbol code must use whole digits, which costs $0.1$ digit. \emph{Remember:} dummy zero-probability symbols make the first merge smaller, so that the last merge is a full $D$-way merge.
+\end{qa}
+
+\begin{qa}[notebook P361]{Let $\ell_1,\dots,\ell_{10}$ be the binary Huffman codeword lengths for the probabilities $p_1\ge p_2\ge\dots\ge p_{10}$. A new distribution is formed by splitting the smallest probability mass $p_{10}$ into two parts: $p_1,\dots,p_9,\alpha p_{10},(1-\alpha)p_{10}$ with $0\le\alpha\le1$. What can be said about the optimal binary codeword lengths $\tilde\ell_1,\dots,\tilde\ell_{11}$ of the new distribution?}\label{ch21:cp-p361}
+\textbf{Claim.} There is an optimal code for the new distribution with $\tilde\ell_i=\ell_i$ for $i\le9$ and $\tilde\ell_{10}=\tilde\ell_{11}=\ell_{10}+1$; its expected length is $\tilde L=L+p_{10}$, where $L=\sum_ip_i\ell_i$.
+
+\textbf{Reason.} Huffman's algorithm first merges the two smallest probabilities. Since $\alpha p_{10}\le p_{10}\le p_9\le\dots$ and $(1-\alpha)p_{10}\le p_{10}\le p_9$, the two pieces are the two smallest masses of the new distribution (up to ties, whose breaking leads to equally optimal codes). So the first step merges the two pieces back into a single node of mass $\alpha p_{10}+(1-\alpha)p_{10}=p_{10}$, and the new list is exactly $p_1,\dots,p_9,p_{10}$: from here on the algorithm is identical to the original run. The original codeword of symbol $10$ therefore now ends in an internal node whose two children (the two pieces) have the codewords $c_{10}0$ and $c_{10}1$, one bit longer. The lengths of the first nine symbols do not change.
+
+\textbf{Expected length.} $\tilde L=\sum_{i\le9}p_i\ell_i+(\alpha p_{10}+(1-\alpha)p_{10})(\ell_{10}+1)=L+p_{10}$. Splitting a leaf pushes its mass one level deeper, costing exactly the mass that is split.
+
+\textbf{Example.} $p=(0.4,0.3,0.2,0.1)$ has Huffman lengths $(1,2,3,3)$ and $L=1.9$. Splitting $0.1$ into $(0.04,0.06)$ gives lengths $(1,2,3,4,4)$ and $\tilde L=0.4+0.6+0.6+0.4=2.0=L+0.1$. A numerical test with $2000$ random distributions and splits confirmed $\tilde L=L+p_{10}$ every time. \emph{Remember:} the answer does not depend on $\alpha$ because the two pieces are always the first to be merged.
+\end{qa}
+
+\begin{qa}[notebook P362]{(Ternary codes) Which of the following sets of codeword lengths can be the lengths of a $3$-ary Huffman code (code alphabet of three digits), and which cannot? (a) $(1,2,2,2,2)$ (five codewords) (b) $(2,2,2,2,2,2,2,2,3,3,3)$ (eleven codewords).}\label{ch21:cp-p362}
+\textbf{Principle.} Each merge of a $3$-ary Huffman algorithm combines three nodes into one and reduces the node count by $2$. If the number of symbols $n$ is odd (that is, $n\equiv1\pmod2$), the algorithm ends with exactly one node and needs no dummy symbols, so the code tree is a full ternary tree: every internal node has three children, and Kraft's sum $\sum_i3^{-\ell_i}$ equals $1$. (With an even $n$ dummy zero-probability symbols are added and the real lengths can have Kraft sum below $1$.)
+
+\textbf{(a)} $n=5$ is odd, so the tree must be full. But $3^{-1}+4\cdot3^{-2}=\frac39+\frac49=\frac79<1$ (a $3$-ary tree with one leaf at depth $1$ and four at depth $2$ has two unused branches), so these lengths \emph{cannot} be those of a ternary Huffman code.
+
+\textbf{(b)} $n=11$ is odd and $8\cdot3^{-2}+3\cdot3^{-3}=\frac89+\frac19=1$, so Kraft's equality holds. It is achieved: take $p=(\frac19\ \text{eight times},\ \frac1{27}\ \text{three times})$. Merge the three smallest ($\frac1{27}$ each) into a node of mass $\frac19$; now nine nodes of mass $\frac19$ remain, which are merged three at a time into three nodes of mass $\frac13$, and finally into the root. The lengths are $2$ for the eight leaves and $3$ for the three smallest: yes, this \emph{can} be a ternary Huffman code (the lengths $-\log_3p_i$ of a $3$-adic distribution are forced for any optimal code).
+
+\textbf{Result.} (a) cannot; (b) can. \emph{Remember:} for $D$-ary Huffman codes a necessary condition is Kraft equality whenever $n\equiv1\pmod{D-1}$, and then it is also sufficient.
+\end{qa}
+
+\begin{qa}[notebook P363]{(Piecewise Huffman) A random variable $X$ with probabilities $p=(\frac{16}{69},\frac{15}{69},\frac{12}{69},\frac{10}{69},\frac8{69},\frac8{69})$ is described by a codeword whose first symbol is chosen from the three letters $\{A,B,C\}$ and whose remaining symbols are binary digits $\{0,1\}$ (a ternary first symbol, binary afterwards). Find a uniquely decodable code of minimum expected number of code symbols.}\label{ch21:cp-p363}
+\textbf{Structure.} A code of this kind is a tree whose root has up to three children (the letters) and where every deeper node has up to two children (the digits). Prefix-free codes suffice (the Kraft--McMillan argument carries over to mixed alphabets), so we minimise the expected depth of a leaf, where every edge counts as one code symbol.
+
+\textbf{Construction by a Huffman-type procedure.} Build the tree from the bottom with binary merges until three nodes remain, then merge the last three (the ternary root). Weights in units of $\frac1{69}$: $8+8=16$ (list: $16,16,15,12,10$); $10+12=22$ (list: $22,16,16,15$); $15+16=31$ (list: $31,22,16$); then merge the final three. Under the root three branches $A,B,C$ lead to the groups of weights $31,22,16$. Depending on how the tie between the two nodes of weight $16$ is resolved the groups are, for example, $\{15,16\}$, $\{10,12\}$, $\{8,8\}$, and every symbol receives a codeword with one letter and one digit:
+$$16\to A0,\quad15\to A1,\quad12\to B0,\quad10\to B1,\quad8\to C0,\quad8\to C1.$$
+
+\textbf{Optimality check.} Every codeword has length $2$, so the expected length is $2$ code symbols. A brute-force search over all $3^6$ assignments of the symbols to the three letter-groups, giving each group a binary Huffman subtree, finds the minimum $\frac{138}{69}=2.0$ (several equivalent optimal codes exist, e.g.\ $\{16,8\},\{15,8\},\{12,10\}$). Any alternative with a letter used alone (a codeword of length $1$) forces the other symbols deeper: for instance letters $A$ and $B$ for $16$ and $15$ alone and everything else under $C$ costs $\frac{145}{69}=2.10$. \emph{Remember:} with a cheap top-level alphabet of three letters one pays one symbol to choose a group and one binary digit to choose within a pair; the six probabilities are nearly uniform, so a balanced code is optimal.
+\end{qa}
+
+\begin{qa}[notebook P364]{Find the codeword lengths of an optimal binary prefix code (Huffman code) for $100$ equally likely symbols, $p=(\frac1{100},\dots,\frac1{100})$, and the expected codeword length.}\label{ch21:cp-p364}
+For equal probabilities the Huffman tree is as balanced as possible: it is a full binary tree whose leaves lie at only two adjacent depths. Since $2^6=64<100<128=2^7$ they lie at depths $6$ and $7$.
+
+Let $n_6$ and $n_7$ be the numbers of leaves at those depths. We need $n_6+n_7=100$ and, because the tree is full, Kraft equality $n_6/64+n_7/128=1$, i.e.\ $2n_6+n_7=128$. Subtracting gives $n_6=28$ and $n_7=72$. (Check by construction: start with $64$ leaves at depth $6$; splitting $36$ of them into two leaves each, at depth $7$, gives $28+72=100$ leaves.)
+
+The expected length is $\E L=\frac{28\cdot6+72\cdot7}{100}=\frac{168+504}{100}=6.72$ bits. The entropy is $\log_2100=6.644$ bits, so the redundancy is $0.076$ bit, consistent with $H\le\E L<H+1$. Running Huffman's algorithm numerically gives exactly $28$ codewords of length $6$ and $72$ of length $7$.
+
+\textbf{Result.} $28$ words of length $6$ and $72$ of length $7$; mean length $6.72$ bits. \emph{Remember:} for $m$ equiprobable symbols the optimal code uses the two lengths $\lfloor\log_2m\rfloor$ and $\lceil\log_2m\rceil$, and a fixed-length code (7 bits) would waste $0.28$ bit per symbol.
+\end{qa}

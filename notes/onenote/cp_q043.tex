@@ -1,0 +1,174 @@
+%%CH 04
+\begin{qa}[notebook Q824]{Pairs $(X_i,Y_i)$, $i=1,\dots,n$, are independent copies of a pair of discrete random variables with joint pmf $p(x,y)$. State the joint asymptotic equipartition property (joint AEP) for the sequences $X^n,Y^n$, and say how it differs from the AEP for a single variable (logarithms to base 2).}\label{ch04:cp-q824}
+\textbf{Single-variable AEP.} For i.i.d. $X_i\sim p(x)$ with entropy $H(X)=-\sum_xp(x)\log p(x)$, the per-symbol information $-\frac1n\log p(X^n)$ converges in probability to $H(X)$: long sequences have probability close to $2^{-nH(X)}$, like a flow whose long-time average of a fluctuating quantity settles on its mean.
+
+\textbf{Joint AEP.} Treat each pair $Z_i=(X_i,Y_i)$ as one symbol with law $p(x,y)$. Since the pairs are independent, $p(X^n,Y^n)=\prod_{i=1}^np(X_i,Y_i)$, and
+\[ -\frac1n\log p(X^n,Y^n)=\frac1n\sum_{i=1}^n\bigl[-\log p(X_i,Y_i)\bigr]\xrightarrow{\;P\;}H(X,Y)=-\sum_{x,y}p(x,y)\log p(x,y), \]
+by the weak law of large numbers (the summands are i.i.d. with mean $H(X,Y)$). Equivalently, for every $\epsilon>0$,
+\[ \Pr\Bigl\{2^{-n(H(X,Y)+\epsilon)}\le p(X^n,Y^n)\le2^{-n(H(X,Y)-\epsilon)}\Bigr\}\to1 . \]
+Usually one states it together with the two marginal statements $-\frac1n\log p(X^n)\to H(X)$ and $-\frac1n\log p(Y^n)\to H(Y)$, all three holding simultaneously.
+
+\textbf{What is different.} (i) The relevant entropy is the joint entropy $H(X,Y)=H(X)+H(Y|X)\le H(X)+H(Y)$, and the number of likely pairs of sequences is about $2^{nH(X,Y)}$. (ii) The new content is the link between the two sequences: since $H(X)+H(Y)-H(X,Y)=I(X;Y)$, only about $2^{nH(X,Y)}$ of the $2^{nH(X)}\cdot2^{nH(Y)}$ pairs of individually typical sequences are jointly typical, a fraction $2^{-nI(X;Y)}$.
+
+\textbf{Example.} $p(0,0)=p(1,1)=0.4$, $p(0,1)=p(1,0)=0.1$: $H(X,Y)=1.722$ bits, $H(X)=H(Y)=1$, $I(X;Y)=0.278$ bits; for $n=100$ about $2^{172}$ jointly typical pairs against $2^{200}$ pairs of marginally typical sequences.
+
+\textbf{What to remember.} The joint AEP is the ordinary AEP applied to the vector symbol $(X,Y)$; its extra value is that $I(X;Y)$ is the exponent that measures how rarely independent sequences look dependent.
+\end{qa}
+
+\begin{qa}[notebook Q825]{Pairs $(X_i,Y_i)$ are i.i.d. with joint pmf $p(x,y)$ and entropies $H(X,Y)$, $H(X)$, $H(Y)$. Define the (weak) jointly typical set $A_\epsilon^{(n)}(X,Y)$ of pairs of sequences $(x^n,y^n)$ using the joint sample entropy $-\frac1n\log p(x^n,y^n)$, and explain why the marginal conditions are usually added.}\label{ch04:cp-q825}
+\textbf{Notation.} With $p(x^n,y^n)=\prod_ip(x_i,y_i)$, $p(x^n)=\prod_ip(x_i)$, $p(y^n)=\prod_ip(y_i)$ (marginals of $p(x,y)$), the joint sample entropy of a pair of sequences is $-\frac1n\log p(x^n,y^n)$.
+
+\textbf{Definition.} The jointly typical set is
+\[ A_\epsilon^{(n)}(X,Y)=\Bigl\{(x^n,y^n):\ \Bigl|-\tfrac1n\log p(x^n)-H(X)\Bigr|<\epsilon,\ \Bigl|-\tfrac1n\log p(y^n)-H(Y)\Bigr|<\epsilon,\ \Bigl|-\tfrac1n\log p(x^n,y^n)-H(X,Y)\Bigr|<\epsilon\Bigr\}. \]
+The central condition is the last one: the joint sample entropy per symbol is within $\epsilon$ of the true joint entropy, i.e.\ $2^{-n(H(X,Y)+\epsilon)}<p(x^n,y^n)<2^{-n(H(X,Y)-\epsilon)}$. Some authors use only this third condition; the three-condition version is the standard one in channel coding.
+
+\textbf{Why the marginal conditions help.} Together the three conditions control the \emph{information density}
+\[ \frac1n\log\frac{p(x^n,y^n)}{p(x^n)p(y^n)}=-\frac1n\log p(x^n)-\frac1n\log p(y^n)+\frac1n\log p(x^n,y^n), \]
+which is then within $3\epsilon$ of $H(X)+H(Y)-H(X,Y)=I(X;Y)$. This number is what compares ``the pair came from the joint law'' with ``the two sequences were drawn independently'', and it gives the bound $2^{-n(I(X;Y)-3\epsilon)}$ for independent sequences in the channel-coding proof. With the joint condition alone one only knows that $p(x^n,y^n)$ is typical, not that each sequence is separately typical.
+
+\textbf{What to remember.} $A_\epsilon^{(n)}(X,Y)$ is a set of \emph{pairs} of sequences whose joint, and (for the three-condition version) marginal, sample entropies are all close to the true entropies; each of the three has probability $\to1$ by the AEP, hence so does their intersection.
+\end{qa}
+
+\begin{qa}[notebook Q826]{Pairs $(X_i,Y_i)$ are i.i.d. with joint pmf $p(x,y)$ and joint entropy $H(X,Y)$ (logarithms base 2). Let $A_\epsilon^{(n)}$ be the set of pairs $(x^n,y^n)$ with $2^{-n(H(X,Y)+\epsilon)}\le p(x^n,y^n)\le2^{-n(H(X,Y)-\epsilon)}$ (plus the corresponding marginal conditions). Prove its three properties: (1) $\Pr\{(X^n,Y^n)\in A_\epsilon^{(n)}\}\to1$; (2) equipartition: every member has probability about $2^{-nH(X,Y)}$; (3) size: $(1-\epsilon)2^{n(H(X,Y)-\epsilon)}\le|A_\epsilon^{(n)}|\le2^{n(H(X,Y)+\epsilon)}$ for large $n$. Why does $H(X,Y)$ appear in the exponent?}\label{ch04:cp-q826}
+\textbf{(1) Probability.} Regard $Z_i=(X_i,Y_i)$ as one i.i.d. symbol. Then $-\frac1n\log p(X^n,Y^n)=\frac1n\sum_i[-\log p(Z_i)]$ is a sample mean of i.i.d. variables with mean $H(Z)=H(X,Y)$. By the weak law of large numbers it converges in probability to $H(X,Y)$, so $\Pr\{|-\frac1n\log p(X^n,Y^n)-H(X,Y)|\ge\epsilon\}\to0$. The same argument applied to $X^n$ and $Y^n$ separately gives the marginal conditions; a union bound over the three failure events shows that their total probability tends to $0$. Hence $\Pr(A_\epsilon^{(n)})\to1$, and $\Pr(A_\epsilon^{(n)})\ge1-\epsilon$ for $n$ large.
+
+\textbf{(2) Equipartition.} It is the definition: every $(x^n,y^n)\in A_\epsilon^{(n)}$ obeys $2^{-n(H(X,Y)+\epsilon)}\le p(x^n,y^n)\le2^{-n(H(X,Y)-\epsilon)}$, so all members have the same probability on the exponential scale.
+
+\textbf{(3) Upper bound on the size.} Probabilities add to at most one, and each member has probability at least $2^{-n(H+\epsilon)}$ ($H=H(X,Y)$):
+\[ 1\ \ge\sum_{A_\epsilon^{(n)}}p(x^n,y^n)\ \ge\ |A_\epsilon^{(n)}|\,2^{-n(H+\epsilon)}\quad\Longrightarrow\quad |A_\epsilon^{(n)}|\le2^{n(H+\epsilon)}. \]
+\textbf{Lower bound on the size.} For large $n$ the set has probability at least $1-\epsilon$, and each member has probability at most $2^{-n(H-\epsilon)}$:
+\[ 1-\epsilon\ \le\ \sum_{A_\epsilon^{(n)}}p(x^n,y^n)\ \le\ |A_\epsilon^{(n)}|\,2^{-n(H-\epsilon)}\quad\Longrightarrow\quad |A_\epsilon^{(n)}|\ge(1-\epsilon)2^{n(H-\epsilon)}. \]
+
+\textbf{Why $H(X,Y)$.} The pair is one source whose per-symbol information is $-\log p(X,Y)$; the typical set is the set of paths on which that information is close to its average, so the count is $2^{n\times\text{(average information)}}=2^{nH(X,Y)}$. By the chain rule $H(X,Y)=H(X)+H(Y|X)$ it is the marginal uncertainty plus the leftover uncertainty of $Y$, and dependence makes it smaller than $H(X)+H(Y)$ by $I(X;Y)$.
+
+\textbf{Example.} For $p(0,0)=p(1,1)=0.4$, $p(0,1)=p(1,0)=0.1$ and $n=100$: $H(X,Y)=1.722$, so $|A|\approx2^{172}$ of the $4^{100}=2^{200}$ possible pairs.
+
+\textbf{What to remember.} Same proof as for one variable, with $H(X,Y)$ in place of $H(X)$; the size bounds need the probability property only for the lower bound.
+\end{qa}
+
+\begin{qa}[notebook Q829]{Pairs $(X_i,Y_i)$ are i.i.d. with joint pmf $p(x,y)$, and $A_\epsilon^{(n)}(X,Y)$ is the jointly typical set. For a fixed sequence $x^n$ define the conditionally typical set $A_\epsilon^{(n)}(Y|x^n)=\{y^n:(x^n,y^n)\in A_\epsilon^{(n)}(X,Y)\}$. What are its size and the probability of its members, and how is it related to the joint AEP?}\label{ch04:cp-q829}
+\textbf{Definition.} $A_\epsilon^{(n)}(Y|x^n)$ is the slice of the jointly typical set at fixed $x^n$: the $y^n$ that look jointly typical with $x^n$.
+
+\textbf{Properties.} Let $x^n$ be typical for $p(x)$ (otherwise the slice is empty or tiny).
+\begin{itemize}
+\item \emph{Size.} Each element $y^n$ satisfies $p(y^n|x^n)=p(x^n,y^n)/p(x^n)$, and for jointly typical pairs the two probabilities are $2^{-n(H(X,Y)\pm\epsilon)}$ and $2^{-n(H(X)\pm\epsilon)}$, so $p(y^n|x^n)=2^{-n(H(Y|X)\pm2\epsilon)}$, using $H(X,Y)-H(X)=H(Y|X)$. Summing the probabilities over the slice cannot exceed $1$, hence $|A_\epsilon^{(n)}(Y|x^n)|\le2^{n(H(Y|X)+2\epsilon)}$.
+\item \emph{Probability.} If $Y^n$ is generated from $x^n$ through the memoryless law $p(y^n|x^n)=\prod_ip(y_i|x_i)$ and $x^n$ is typical, then $\Pr\{Y^n\in A_\epsilon^{(n)}(Y|x^n)\mid x^n\}\to1$; this is the joint AEP, since $(X^n,Y^n)$ is then distributed like the i.i.d. pairs. With this probability $\ge1-\epsilon$ and each member at most $2^{-n(H(Y|X)-2\epsilon)}$, the size is also at least $(1-\epsilon)2^{n(H(Y|X)-2\epsilon)}$.
+\end{itemize}
+So $|A_\epsilon^{(n)}(Y|x^n)|\doteq2^{nH(Y|X)}$ and each member has probability $\doteq2^{-nH(Y|X)}$.
+
+\textbf{Relation to the joint AEP.} It is the joint AEP seen one input sequence at a time: the number of pairs, $2^{nH(X,Y)}$, equals the number of typical $x^n$, $2^{nH(X)}$, times the $2^{nH(Y|X)}$ outputs compatible with each. In channel coding $2^{nH(Y|X)}$ is the ``noise ball'' around a codeword. (For finite alphabets one often uses the strong version, requiring the empirical conditional frequencies $N(a,b|x^n,y^n)/N(a|x^n)$ to be close to $p(b|a)$.)
+
+\textbf{What to remember.} Fix the input, and the typical outputs number $2^{nH(Y|X)}$, not $2^{nH(Y)}$.
+\end{qa}
+
+\begin{qa}[notebook Q834]{What is the difference between weak and strong joint typicality of a pair of sequences $(x^n,y^n)$ drawn from a joint pmf $p(x,y)$ on finite alphabets, and in which proofs is strong typicality needed? Give an example of a sequence that is weakly but not strongly typical.}\label{ch04:cp-q834}
+\textbf{Weak typicality} compares information densities: $|-\frac1n\log p(x^n,y^n)-H(X,Y)|\le\epsilon$, usually together with the same condition for $x^n$ and $y^n$ separately. It only controls the \emph{average} of $\log p$ along the sequence, not how often each symbol pair appears. It needs only the weak law of large numbers and makes sense for any alphabet through densities.
+
+\textbf{Strong typicality} compares empirical frequencies: with $N(a,b|x^n,y^n)$ the number of positions $i$ with $(x_i,y_i)=(a,b)$,
+\[ \Bigl|\frac{N(a,b|x^n,y^n)}{n}-p(a,b)\Bigr|\le\delta\quad\forall(a,b),\]
+with $N=0$ whenever $p(a,b)=0$. It implies that the marginals and all conditional empirical distributions are close to the true ones, and it implies weak typicality (with $\epsilon$ of order $\delta\log\frac1{p_{\min}}$ times the alphabet size).
+
+\textbf{Counterexample to the converse.} Let $X$ alone be i.i.d. with $p=(\frac12,\frac14,\frac14)$, $H=1.5$ bits. A sequence with empirical distribution $(\frac12,\frac12,0)$ has $-\frac1n\log p(x^n)=\frac12\cdot1+\frac12\cdot2=1.5=H$: it is exactly weakly typical, yet it never uses the third letter and its empirical law differs strongly from $p$. Only the average of $\log\frac1p$ is tested.
+
+\textbf{When strong typicality is needed.} Whenever a proof manipulates empirical conditional structure, for example the Markov lemma, covering and packing lemmas with auxiliary variables, superposition coding and most multiterminal (network) achievability proofs, and any argument where a typical sequence must be followed by a conditionally typical one. Weak typicality suffices for point-to-point lossless source coding and channel coding, and it is the natural tool for continuous alphabets; strong typicality is sharper but needs finite (or discretised) alphabets.
+
+\textbf{What to remember.} Weak = the log-probability is right on average; strong = every symbol frequency is right.
+\end{qa}
+
+%%CH 01
+\begin{qa}[notebook Q839]{State the asymptotic equipartition property for an i.i.d. discrete source $X_1,X_2,\dots\sim p(x)$ with entropy $H(X)$ in its weak and strong forms. Why is it also called the ``entropy rate theorem'' or ``information stability''?}\label{ch01:cp-q839}
+\textbf{Setting.} With $X^n=(X_1,\dots,X_n)$, $p(X^n)=\prod_{i=1}^np(X_i)$ and $H(X)=-\sum_xp(x)\log p(x)$ (finite).
+
+\textbf{Weak AEP.} $-\frac1n\log p(X^n)\to H(X)$ in probability: for every $\epsilon>0$, $\Pr\{|-\frac1n\log p(X^n)-H(X)|>\epsilon\}\to0$. Equivalently $2^{-n(H+\epsilon)}\le p(X^n)\le2^{-n(H-\epsilon)}$ with probability $\to1$, so almost all the probability sits in the typical set $A_\epsilon^{(n)}$ of about $2^{nH}$ sequences, each of probability about $2^{-nH}$.
+
+\textbf{Strong AEP.} Along almost every infinite realisation $-\frac1n\log p(X^n)\to H(X)$ (almost sure convergence), $\Pr\{\lim_n-\frac1n\log p(X^n)=H(X)\}=1$. (Here ``strong'' refers to the mode of convergence and must not be confused with strong typicality, a statement about empirical frequencies.)
+
+\textbf{Why the names.} Write $-\frac1n\log p(X^n)=\frac1n\sum_iZ_i$ with $Z_i=-\log p(X_i)$ (the information content of symbol $i$). It is the number of bits per symbol needed, so its limit is the entropy rate $\bar H=\lim\frac1nH(X^n)$, which equals $H(X)$ for an i.i.d. source; this is why it is called the entropy rate theorem. For stationary ergodic sources the limit is still $\bar H$ (Shannon--McMillan--Breiman). It is called information stability because the random information density per symbol becomes non-random: its fluctuations disappear as $n\to\infty$, like a flow quantity averaged over a long time becoming deterministic.
+
+\textbf{What to remember.} AEP = the law of large numbers for the per-symbol information $-\log p(X_i)$, whose mean is the entropy.
+\end{qa}
+
+\begin{qa}[notebook Q840]{Let $X_1,X_2,\dots$ be i.i.d. with pmf $p(x)$ and finite entropy $H(X)$. Define the i.i.d. random variables $Z_i=-\log p(X_i)$ and show that the asymptotic equipartition property, $-\frac1n\log p(X_1,\dots,X_n)\to H(X)$ in probability, is exactly the weak law of large numbers for $Z_i$. Include a numerical example.}\label{ch01:cp-q840}
+\textbf{The variables.} $Z_i=-\log p(X_i)$ is a function of $X_i$, so the $Z_i$ are i.i.d. Their mean is
+\[ \E Z_1=\sum_xp(x)\bigl[-\log p(x)\bigr]=H(X), \]
+finite by assumption.
+
+\textbf{Sample mean.} Independence gives $p(X_1,\dots,X_n)=\prod_ip(X_i)$, and the logarithm turns the product into a sum:
+\[ -\frac1n\log p(X_1,\dots,X_n)=-\frac1n\sum_{i=1}^n\log p(X_i)=\frac1n\sum_{i=1}^nZ_i . \]
+So the per-symbol information of the block is exactly the sample mean of the $Z_i$.
+
+\textbf{Law of large numbers.} By the weak law (Chebyshev if $\mathrm{Var}\,Z_1<\infty$, Khinchin's version otherwise), $\frac1n\sum Z_i\to\E Z_1=H(X)$ in probability: for every $\epsilon>0$, $\Pr\{|\frac1n\sum Z_i-H(X)|>\epsilon\}\to0$. This is the weak AEP; with the strong law the convergence is almost sure. Consequently, with probability $\to1$, $p(X^n)\approx2^{-nH(X)}$.
+
+\textbf{Example.} A binary source with $p(1)=0.1$: $Z=-\log_20.9=0.152$ bit (prob.\ $0.9$) or $-\log_20.1=3.322$ bits (prob.\ $0.1$). Then $\E Z=H=0.469$ bit and $\mathrm{Var}\,Z=0.904$. A simulation of $2\times10^5$ blocks of $n=200$ gives mean $-\frac1n\log p=0.469$ and a standard deviation of $0.951/\sqrt n=0.067$, as the central limit theorem predicts: block information per symbol concentrates around $0.469$, though a single symbol carries either $0.15$ or $3.3$ bits.
+
+\textbf{What to remember.} Nothing new is proved by the AEP beyond the law of large numbers; what is new is the interpretation of $\frac1n\sum Z_i$ as $-\frac1n\log p(X^n)$.
+\end{qa}
+
+\begin{qa}[notebook Q841]{State the weak and the strong asymptotic equipartition property for an i.i.d. source and explain which law of large numbers each rests on, what the two modes of convergence mean, and what the difference says about individual sample paths.}\label{ch01:cp-q841}
+\textbf{Common set-up.} Put $Z_i=-\log p(X_i)$, i.i.d. with $\E Z_i=H(X)$, so $-\frac1n\log p(X^n)=\bar Z_n=\frac1n\sum_{i\le n}Z_i$.
+
+\textbf{Weak AEP $\leftrightarrow$ weak law.} $\bar Z_n\to H(X)$ in probability: for each $\epsilon>0$, $\Pr\{|\bar Z_n-H|>\epsilon\}\to0$. It is a statement for each fixed block length $n$ about the fraction of unlucky blocks. It does not prevent a given infinite sequence from leaving the $\epsilon$-band again and again, as long as such excursions become rarer.
+
+\textbf{Strong AEP $\leftrightarrow$ strong law.} $\bar Z_n\to H(X)$ almost surely: $\Pr\{\lim_n\bar Z_n=H\}=1$. For almost every infinite realisation there is an $N(\omega)$ such that $|\bar Z_n-H|<\epsilon$ for \emph{all} $n>N(\omega)$: the path becomes typical and stays so.
+
+\textbf{Relation.} Almost sure convergence implies convergence in probability, so strong $\Rightarrow$ weak; the converse is false in general for arbitrary sequences of random variables. The difference lies only in the mode of convergence, not in the limit or in the assumptions needed.
+
+\textbf{Which is needed for what.} Every coding theorem for block codes (source coding, channel coding with joint typicality) uses the weak version, because probabilities at a fixed large $n$ are all that matter. The strong version (and, for stationary ergodic sources, its Shannon--McMillan--Breiman form) is used when the source is observed as one long sequence, for example in sliding-window and universal schemes such as Lempel--Ziv, where one needs the same statement for all large $n$ along a single path.
+
+\textbf{What to remember.} Weak: most long blocks are typical. Strong: a given infinite stream is eventually typical forever. Do not confuse ``strong AEP'' (mode of convergence) with ``strong typicality'' (empirical frequencies).
+\end{qa}
+
+\begin{qa}[notebook Q843]{Prove the almost-sure form of the AEP, $-\frac1n\log p(X_1,\dots,X_n)\to H(X)$ with probability one, for an i.i.d. discrete source using the strong law of large numbers. What condition beyond independence and identical distribution is needed?}\label{ch01:cp-q843}
+\textbf{Set-up.} Let $Z_i=-\log p(X_i)\ge0$. The $Z_i$ are i.i.d. (functions of independent identically distributed variables), and for a memoryless source
+\[ -\frac1n\log p(X_1,\dots,X_n)=-\frac1n\sum_{i=1}^n\log p(X_i)=\frac1n\sum_{i=1}^nZ_i. \]
+
+\textbf{Strong law.} Kolmogorov's strong law says: if $Z_1,Z_2,\dots$ are i.i.d. and $\E|Z_1|<\infty$, then $\frac1n\sum_{i\le n}Z_i\to\E Z_1$ almost surely. Here $Z_1\ge0$, so $\E|Z_1|=\E Z_1=\sum_xp(x)\log\frac1{p(x)}=H(X)$. Hence if $H(X)<\infty$,
+\[ \Pr\Bigl\{\lim_{n\to\infty}-\tfrac1n\log p(X_1,\dots,X_n)=H(X)\Bigr\}=1 . \]
+
+\textbf{The extra condition.} Only finite entropy, $H(X)<\infty$. No finite variance is required (that is needed only for Chebyshev-type rates, not for the law itself). For a finite alphabet, $H(X)\le\log|\mathcal X|$ is automatic. For a countably infinite alphabet it is a genuine restriction: there exist pmfs with $H(X)=\infty$, for which $\frac1n\sum Z_i\to\infty$ almost surely, and no finite typical-set size $2^{nH}$ exists. Independence can be relaxed (stationary ergodic sources, with the ergodic theorem replacing the strong law), but identical distribution and finiteness of $H$ cannot be dropped.
+
+\textbf{What to remember.} Weak AEP: weak law; strong AEP: strong law, with the only extra assumption $H(X)<\infty$ (the existence of the mean of $Z$).
+\end{qa}
+
+\begin{qa}[notebook Q846]{How does the AEP lead to universal source coding, i.e.\ compressing an i.i.d. source with unknown pmf $p(x)$ on a finite alphabet of size $m$ to about $nH(X)$ bits per block of $n$ symbols? Explain in terms of types (empirical distributions) and show why the extra cost per symbol vanishes.}\label{ch01:cp-q846}
+\textbf{Idea.} The AEP says that for the true $p$ the code length needed is about $-\log p(x^n)\approx nH(p)$. The encoder does not know $p$, but a long sequence reveals it through its \emph{type} $\hat p_{x^n}(a)=N(a|x^n)/n$, which converges to $p$ by the law of large numbers. Thus $-\frac1n\log p(x^n)=\sum_a\hat p_{x^n}(a)\log\frac1{p(a)}\to H(p)$, and $H(\hat p_{x^n})\to H(p)$ as well.
+
+\textbf{Type counting.} The number of types of length-$n$ sequences is at most $(n+1)^m$ (polynomial in $n$), and the number of sequences in the type class $T(q)$ is at most $2^{nH(q)}$ (and at least $(n+1)^{-m}2^{nH(q)}$).
+
+\textbf{The code.} Describe $x^n$ in two parts: first its type $q=\hat p_{x^n}$, using $\lceil m\log_2(n+1)\rceil$ bits (an index among at most $(n+1)^m$ types), then its position within $T(q)$, using $\lceil\log_2|T(q)|\rceil\le nH(q)+1$ bits. The total length is
+\[ L(x^n)\le nH(\hat p_{x^n})+m\log_2(n+1)+2. \]
+Since $H(\hat p_{x^n})\to H(p)$ with probability one (and in expectation, by continuity of $H$),
+\[ \frac1nL(X^n)\to H(p)\quad\text{for every }p,\]
+with an overhead of $\frac{m}{n}\log_2(n+1)$ bits per symbol, a pure cost of not knowing $p$. For $m=2$ and $n=1000$ it is at most $2\log_21001/1000=0.02$ bit per symbol (the type of a binary string is just the number of ones, $1001$ possibilities); for $m=3$, $n=100$ the count of types is $\binom{102}{2}=5151$ and the type overhead is $0.12$ bit per symbol.
+
+\textbf{Why the AEP is fundamental.} Without concentration of $-\frac1n\log p(X^n)$ and of the empirical distribution there would be no single rate to approach. Type-based codes are universal: one code is simultaneously asymptotically optimal for every i.i.d. source; the price is the vanishing redundancy $\mathcal O(\frac{m\log n}{n})$.
+
+\textbf{What to remember.} Send the histogram first (cheap, polynomially many), then the sequence within that histogram's class: this is the AEP with $p$ replaced by what the data themselves reveal.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook Q835]{Pairs $(X_i,Y_i)$ of continuous random variables are i.i.d. with joint density $f(x,y)$ and differential entropy $h(X,Y)=-\int f\log f\,dx\,dy$. State the joint AEP for them, define the jointly typical set, and say how counting is replaced and what changes relative to the discrete case.}\label{ch06:cp-q835}
+\textbf{AEP.} If $\E|\log f(X,Y)|<\infty$, the law of large numbers applied to the i.i.d. variables $-\log f(X_i,Y_i)$ (mean $h(X,Y)$) gives
+\[ -\frac1n\log f(X^n,Y^n)\xrightarrow{\;P\;}h(X,Y),\qquad f(x^n,y^n)=\prod_if(x_i,y_i). \]
+
+\textbf{Typical set.} $A_\epsilon^{(n)}=\{(x^n,y^n):|-\frac1n\log f(x^n,y^n)-h(X,Y)|\le\epsilon\}$ (usually with the analogous conditions for $x^n$ and $y^n$ alone). On it, $2^{-n(h+\epsilon)}\le f(x^n,y^n)\le2^{-n(h-\epsilon)}$, and $\Pr(A_\epsilon^{(n)})\to1$.
+
+\textbf{Volume instead of cardinality.} Densities integrate to one, so $1\ge\int_{A}f\ge\mathrm{Vol}(A)\,2^{-n(h+\epsilon)}$ gives $\mathrm{Vol}(A_\epsilon^{(n)})\le2^{n(h(X,Y)+\epsilon)}$, and for large $n$, $\mathrm{Vol}(A_\epsilon^{(n)})\ge(1-\epsilon)2^{n(h(X,Y)-\epsilon)}$. So $2^{nh}$ is the volume (in $\mathbb R^{2n}$) of the region carrying almost all the probability, the continuous analogue of the number of typical sequences.
+
+\textbf{What changes.} (i) $h$ can be negative and depends on the units/coordinates (scaling $X\to aX$ shifts $h(X)$ by $\log|a|$), so the volume is not an absolute count. (ii) Differences are invariant: $I(X;Y)=h(X)+h(Y)-h(X,Y)$ does not change under invertible smooth rescalings, so the proofs of channel coding use the exponent $I(X;Y)$ rather than $h$ itself. For jointly Gaussian pairs with correlation $\rho$, $I=-\frac12\log_2(1-\rho^2)$; for $\rho=0.8$, $I=0.737$ bit per sample pair, so a fraction $2^{-0.737n}$ of independent pairs of typical sequences are jointly typical.
+
+\textbf{What to remember.} Replace the pmf by a density, the count by a volume and $H$ by $h$; only the mutual information is coordinate-free.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook Q838]{What are the practical limitations of coding schemes based on joint typicality, such as typical-set decoding, at finite block length, and what is used instead in practice?}\label{ch21:cp-q838}
+\textbf{Complexity.} A joint-typicality decoder checks every one of the $2^{nR}$ codewords for membership in the typical set with the received word, an exponential search (for $n=1000$, $R=0.5$ bit: $2^{500}$ candidates). The random codebooks used in the proofs also have no structure, so even storing or describing them costs $\mathcal O(n2^{nR})$ symbols.
+
+\textbf{Finite-length weakness.} The theorems are statements as $n\to\infty$ with $\epsilon$ fixed. At finite $n$: the true codeword fails the test with non-negligible probability (the AEP converges only like $1/\sqrt n$ in the central limit regime, see the varentropy corrections), and wrong codewords pass more often than the $2^{-n(I-3\epsilon)}$ asymptotics suggest because of polynomial prefactors. The tolerance $\epsilon$ trades one error type against the other: small $\epsilon$ gives more false rejections of the transmitted word, large $\epsilon$ more false acceptances of wrong words (the error exponent degrades by $3\epsilon$).
+
+\textbf{Model dependence.} Typicality needs exact knowledge of the joint law $p(x,y)$. For unknown, non-stationary or continuous channels the laws would have to be estimated, and a mismatch changes which sequences count as typical.
+
+\textbf{Practice.} Structured codes with efficient decoders approach the same limits: LDPC and turbo codes with belief propagation, polar codes with successive cancellation, syndrome decoding for linear codes, vector quantisers for lossy compression. Finite-blocklength theory (normal approximation with the channel dispersion) replaces the asymptotic rates when the block length is moderate.
+
+\textbf{What to remember.} Typicality gives the right thresholds and the existence of good codes, not an algorithm.
+\end{qa}

@@ -1,0 +1,526 @@
+%%CH 20
+\begin{qa}[PS\#E1]{The differential entropy $h(X)=-\int f(x)\log f(x)\,\mathrm dx$ of a continuous variable $X$ with density $f$ (a velocity fluctuation in m/s, say) is said not to be ``scale invariant''. What would scale invariance of an entropy mean, which information quantities have it, and what does the actual behaviour $h(cX)=h(X)+\log|c|$ look like in numbers?}\label{ch20:ps-e1}
+\textbf{Meaning of the term.} A quantity is scale invariant if it does not change when every value of the variable is multiplied by a constant $c\neq0$, i.e.\ when the unit of measurement or the non-dimensionalisation is changed ($u\to u/U_0$, m/s $\to$ cm/s). A physical statement about a flow must not depend on the unit. The discrete entropy $H=-\sum p_i\log p_i$ has this property trivially: multiplying the values by $c$ relabels the outcomes and leaves every probability $p_i$ unchanged. The mutual information $I(X;Y)$ and the relative entropy $D(f\|g)$ of two densities have it as well (they are built from ratios of densities, in which the unit cancels). The differential entropy does not: $h(cX)=h(X)+\log|c|$ (derived in the questions on rescaling, e.g.\ the one on $h(cX)$ earlier in the book; the short reason is in the next question).
+
+\textbf{Numbers.} For a Gaussian velocity fluctuation $h=\frac12\log_2(2\pi\mathrm e\sigma^2)$. With $\sigma=1$ m/s: $h=2.047$ bits. The same fluctuation expressed in cm/s has $\sigma=100$ and $h=2.047+\log_2100=8.691$ bits. The physics did not change, the number changed by $6.644$ bits. A uniform variable on $[0,a]$ has $h=\log_2a$: $a=1$ gives $0$, $a=0.5$ gives $-1$ bit, and $a=2$ gives $+1$ bit, so even the sign of $h$ depends on the unit (negative differential entropy does \emph{not} mean negative uncertainty).
+
+\textbf{What is invariant and therefore reportable.} (i) Differences of $h$ for variables in the same unit and with the same scaling factor, e.g.\ $h(X)-h(Z)$ with $Z$ Gaussian of the \emph{same variance}; (ii) the standardised entropy $h(X/\sigma_X)=h(X)-\log\sigma_X$, which equals $2.047$ bits for every Gaussian whatever $\sigma$ and is smaller for any non-Gaussian density of the same variance; (iii) $I(X;Y)$ and $D(f\|g)$. Scale invariance holds also for all strictly increasing reparametrisations in these last two.
+
+\textbf{What to remember.} ``Not scale invariant'' means $h$ shifts by $\log|c|$ when units are multiplied by $c$; only unit-free combinations (mutual information, relative entropy, standardised entropy) carry physical meaning. \textbf{Common mistake:} comparing the $h$ of two signals recorded in different units or after different normalisations.
+\end{qa}
+
+\begin{qa}[PS\#E2]{Why is the differential entropy $h(X)=-\int f\log f\,\mathrm dx$ of a continuous variable not scale invariant, although the entropy $H$ of a discrete variable is? Give the three equivalent explanations: the transformation of the density, the quantisation limit, and the units of the density.}\label{ch20:ps-e2}
+\textbf{(1) The density is a density per unit $x$.} Let $Y=cX$ with $c>0$. Probability in a small interval is conserved, $f_Y(y)\,\mathrm dy=f_X(x)\,\mathrm dx$, and $\mathrm dy=c\,\mathrm dx$, so $f_Y(y)=f_X(y/c)/c$: a stretched variable spreads the same probability over a longer interval, so the density value drops by $c$. Then
+\[h(Y)=-\int f_Y\log f_Y\,\mathrm dy=-\E[\log f_Y(Y)]=-\E[\log f_X(X)-\log c]=h(X)+\log c.\]
+In the discrete case probabilities (not densities) are attached to outcomes and stretching changes no probability.
+
+\textbf{(2) Quantisation view.} Cut the axis into bins of width $\Delta$ and let $X_\Delta$ be the bin index. For small $\Delta$, $H(X_\Delta)\approx h(X)-\log\Delta$, so
+\[h(X)=\lim_{\Delta\to0}\big[H(X_\Delta)+\log\Delta\big].\]
+$H(X_\Delta)$ is a genuine, unit-free entropy (the information needed to say in which bin $X$ lies), but it depends on the resolution $\Delta$, which is a length with a unit; $h$ is that entropy plus a unit-dependent offset $\log\Delta$. Example: standard Gaussian, $\Delta=0.1$: $H(X_\Delta)\approx2.047+\log_2(1/0.1)=5.369$ bits, i.e.\ $2.047$ bits of $h$ and $3.322$ bits for resolving to a tenth of a standard deviation. Change the unit to cm/s with the same physical resolution ($\Delta=10$ in the new unit, $\sigma=100$): $H(X_\Delta)$ is the same $5.369$ bits, but $h=8.691$ bits and $\log_2\Delta=3.322$ are both changed so that the sum is unchanged. The scale dependence is thus the dependence on an implicit resolution.
+
+\textbf{(3) Units.} $f$ has the dimension 1/[$x$]; $\log f$ is the logarithm of a dimensional quantity, which has no meaning until a unit is fixed (changing the unit adds a constant). Discrete $p_i$ are pure numbers. The same argument explains why a general smooth map $y=g(x)$ gives $h(Y)=h(X)+\E\log|g'(X)|$ (the local stretching is $g'$; see the question on changes of variables in this chapter and in Chapter~6).
+
+\textbf{What to remember.} $h$ = (discrete entropy at resolution $\Delta$) $-\log\Delta$; a rescaling is a change of resolution. The unit-free objects are $I$, $D$ and $H(X_\Delta)$ at a stated physical resolution.
+\end{qa}
+
+
+\begin{qa}[PS\#E4]{Differential entropy is said to measure ``relative uncertainty''. Relative to what? Show that $h(X)$ equals minus a relative entropy with respect to the unit-density (Lebesgue) reference, and show how a physically sensible reference (a uniform window, a Gaussian of equal variance) gives unit-free numbers.}\label{ch20:ps-e4}
+\textbf{Idea.} Relative entropy $D(f\|m)=\int f\log(f/m)\,\mathrm dx$ measures how much more concentrated $f$ is than a reference density $m$. Choosing $m(x)\equiv1$ per unit $x$ (the Lebesgue measure: one unit of ``a priori probability'' per metre per second) gives $D(f\|1)=\int f\log f=-h(X)$. So $h$ is minus the information gained relative to ``uniform with density $1$ in the chosen unit'': the unit enters through the reference. The reference is not a probability density (it integrates to infinity), so the number is not a unit-free relative entropy; this is the root of the non-invariance. In the discrete case the natural reference is the counting measure (weight $1$ per outcome) and no unit appears.
+
+\textbf{Making the reference explicit.} (a) \emph{Uniform window.} Let the velocity be known to lie in $[-W,W]$ (instrument range, or the largest physically possible value): $m=1/(2W)$. Then $D(f\|m)=\log(2W)-h(X)\ge0$. A Gaussian with $\sigma=1$ m/s and $W=10$ m/s: $D=\log_2 20-2.047=2.275$ bits. Express both in cm/s ($\sigma=100$, $W=1000$): $D=\log_2 2000-8.691=2.275$ bits, the same. (b) \emph{Gaussian of equal variance.} For $g=\mathcal N(\mu,\sigma^2)$ with the mean and variance of $X$, $D(f\|g)=h(g)-h(X)\ge0$, the non-Gaussianity; for a Laplace variable of unit variance, $h=\log_2(2\mathrm e b)$ with $b=1/\sqrt2$ gives $1.943$ bits, so $D=2.047-1.943=0.104$ bits, in any unit. (c) \emph{Another flow.} $D(f_1\|f_2)$ compares two measured densities with each other.
+
+\textbf{Mutual information as a special case.} $I(X;Y)=D(f_{XY}\|f_Xf_Y)$ is relative to the independence reference, which transforms with the data, hence it is invariant.
+
+\textbf{What to remember.} $h(X)=-D(f\|\text{unit density})$; unit-free information needs a stated reference (a window, a Gaussian, a second flow). \textbf{Common mistake:} reading $h$ as an absolute amount of randomness.
+\end{qa}
+
+%%CH 36
+\begin{qa}[PS\#N1]{A weighted network is built from flow data (nodes: grid points or modes; link weights: a correlation or an information-theoretic dependence), and a threshold decides which links are kept. If the threshold is chosen by optimising the characteristic path length $L$ (the mean shortest-path distance between node pairs), why is $L$ a reasonable objective, and what are its limits?}\label{ch36:ps-n1}
+\textbf{Background.} The source of this question (a network analysis of a bluff-body wake) is not available here, so this answer discusses the general logic only.
+
+\textbf{Why $L$ is attractive.} (i) It summarises \emph{global} communication: in a flow network a short path means that a disturbance or information can travel between distant regions in few steps, like a short transit time across the domain. (ii) It is sensitive to a few long-range links (as the small-world experiments with $N=1000$ nodes in this book show: $65$ rewired links of $5000$ cut $L$ by a factor $6$), so it tells whether the strong links form a connected backbone. (iii) It is cheap and has a clear meaning (hops or summed link costs).
+
+\textbf{Limits, shown by computation.} The figure uses a synthetic network of $N=150$ nodes at random positions in a unit square with weights $w_{ij}=\mathrm e^{-d_{ij}/0.12}(1+0.5\,\xi)$ ($\xi$ uniform in $[0,1]$, $d_{ij}$ the distance), keeping the strongest fraction $\rho$ of the $11175$ pairs. $L$ is \emph{not monotonic} in $\rho$: it rises from $4.8$ ($\rho=0.01$, where only $13\%$ of nodes are in the largest component) to a maximum of $7.5$ at $\rho\approx0.02$--$0.03$ (just where the network becomes connected, $96\%$ in the giant component at $\rho=0.03$, mean degree $4.5$), and then falls to $1$ at $\rho=1$. Any threshold ``optimum'' defined by an extremum of $L$ is therefore the connectivity threshold of the network, not a property of the flow. Further limits: $L$ is infinite for disconnected graphs (so one must restrict to the giant component, which makes the small-$\rho$ values meaningless); it ignores local structure; it depends on the distance convention ($1$ per hop, or $1/w$).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch36_ps_thresh}
+\caption{Thresholding a synthetic weighted network of $150$ nodes: left, characteristic path length $L$ (hops) of the largest component against the kept link density $\rho$; middle, fraction of nodes in the largest component; right, global efficiency. The maximum of $L$ coincides with the rapid growth of the giant component.}\label{ch36:ps-fig-thresh}
+\end{figure}
+
+\textbf{What to remember.} $L$ is a good objective for a connected, fixed-size backbone; used alone as a threshold criterion it mainly locates percolation. \textbf{Common mistake:} treating the minimum of $L$ (always at full density) or its maximum (the connectivity point) as a physically optimal threshold.
+\end{qa}
+
+\begin{qa}[PS\#N2]{How is the characteristic path length of a network defined, for undirected, directed, weighted and disconnected networks, and what is its value for the six-junction network with edges $01,02,12,13,24,34,35,45$?}\label{ch36:ps-n2}
+\textbf{Definition.} Let $d_{ij}$ be the length of the shortest path from node $i$ to node $j$ (number of links, or the sum of link costs along the path). The characteristic path length (average shortest path length) of a network with $N$ nodes is
+\[L=\frac{1}{N(N-1)}\sum_{i\neq j}d_{ij}.\]
+For an undirected network $d_{ij}=d_{ji}$ so this is the average over the $N(N-1)/2$ unordered pairs. ``Characteristic'' sometimes means the \emph{median} over nodes of the per-node mean distance (Watts and Strogatz's original definition); the two agree in spirit but not exactly. For directed networks $d_{ij}\neq d_{ji}$ and the sum runs over ordered pairs. For weighted networks a larger weight means a stronger coupling, so a distance must be built from it, commonly $1/w$; the result depends on this choice.
+
+\textbf{Disconnected networks.} If no path exists $d_{ij}=\infty$ and $L=\infty$. Two common cures are (a) to compute $L$ only in the largest component, and (b) to use the harmonic mean, the global efficiency $E=\frac1{N(N-1)}\sum_{i\neq j}1/d_{ij}$, with $1/\infty=0$; $E$ lies in $[0,1]$ for hop distances and is always defined.
+
+\textbf{Worked example.} The shortest path distances from node $0$ to nodes $0,\dots,5$ are $0,1,1,2,2,3$ (sum $9$); computing all $15$ pairs gives a total distance $23$, hence $L=23/15=1.533$, diameter $3$ (between nodes $0$ and $5$) and $E=0.756$. A path of the same $6$ nodes has $L=7/3=2.333$. A disconnected graph consisting of a triangle, a single link and an isolated node has $L=\infty$ but $E=4/15=0.267$ (four of the $15$ pairs are at distance $1$).
+
+\textbf{Reading.} $L$ is the typical number of steps to get from one node to another, the analogue of a mean transit time across the domain; $E$ is the mean ``speed'' ($1/d$) of communication. \textbf{What to remember.} $L=\langle d_{ij}\rangle$ over pairs; use $E$ or the giant component when the network can be disconnected; state the distance convention for weighted links.
+\end{qa}
+
+\begin{qa}[PS\#N3]{Besides the characteristic path length, which other objective functions can be used to choose the threshold that turns a weighted network into a binary one (keep only links above a threshold), what does each one favour, and how do they behave on a test network?}\label{ch36:ps-n3}
+\textbf{Candidates.}
+\begin{enumerate}
+\item \emph{Fixed link density or mean degree.} Choose $\rho$ so that all compared networks have the same number of links; no optimisation, but it makes different flows comparable.
+\item \emph{Percolation / connectivity.} The smallest threshold-density at which the giant component contains (say) $95\%$ of the nodes. In the synthetic test of the previous question this is $\rho\approx0.03$ (mean degree $4.5$).
+\item \emph{Global efficiency} $E$ (mean of $1/d_{ij}$): defined for disconnected graphs, increases monotonically with $\rho$ ($0.07$ at $\rho=0.02$, $0.41$ at $0.12$, $1$ at $\rho=1$), so it must be combined with a cost.
+\item \emph{Cost-efficiency} $E-\rho$ (Achard and Bullmore): the density at which efficiency exceeds cost by the most. For a network with $E(\rho)$ as in the figure this is a genuine interior maximum, unlike $E$ or $L$ alone.
+\item \emph{Clustering coefficient and small-worldness} $\sigma=(C/C_{\rm rand})/(L/L_{\rm rand})$: favour thresholds at which the network is much more clustered than a random network with the same degrees and not much longer in paths.
+\item \emph{Modularity} $Q$ of the best partition: favours thresholds at which communities (vortical regions, separated shear layers) are distinct.
+\item \emph{Statistical significance.} Keep links whose weight exceeds a surrogate-data null (shuffled or phase-randomised signals, a percentile of the null distribution); the threshold then has a statistical meaning and does not depend on the network shape.
+\item \emph{Spectral criteria}: the algebraic connectivity $\lambda_2$ of the graph Laplacian (zero when disconnected), or the leading eigenvalue of the adjacency matrix.
+\item \emph{Minimum spanning tree plus extra links}: guarantees connectedness without a threshold.
+\end{enumerate}
+\textbf{How to choose.} The objective must (i) be defined at all thresholds tried, (ii) have an interior optimum for a reason that is not just connectivity, (iii) be stable to small changes of the weights, and (iv) agree with an independent physical reference. A robust practice is to report results for a \emph{range} of thresholds and to show that the conclusion (for example the location of the most important nodes) does not change. \textbf{What to remember.} No objective is neutral: $L$ and $E$ are monotone or connectivity-driven, cost-efficiency and significance tests add the missing trade-off.
+\end{qa}
+
+\begin{qa}[PS\#N4]{For a network built from a bluff-body wake, the goal is to find the region of largest structural sensitivity, i.e.\ the part of the flow where a small, localised feedback modification would change the growth rate or frequency of the global (vortex-shedding) mode most. What criteria should the objective function (or centrality measure) used on the network satisfy?}\label{ch36:ps-n4}
+\textbf{Reading of the goal.} The structural sensitivity (wavemaker) of a global mode with direct eigenfunction $\hat{\bm q}$ and adjoint eigenfunction $\hat{\bm q}^\dagger$ is $s(\bm x)=\|\hat{\bm q}(\bm x)\|\,\|\hat{\bm q}^\dagger(\bm x)\|/|\langle\hat{\bm q}^\dagger,\hat{\bm q}\rangle|$ (a product of response and receptivity, Giannetti and Luchini 2007). In the cylinder wake it is localised in the near wake, in the recirculation region, away from where the mode amplitude itself is largest. A network measure is useful only if it reproduces such a localised, source-like region and not simply the region of large fluctuations.
+
+\textbf{Criteria.}
+\begin{enumerate}
+\item \emph{Node-level and directional.} It must assign a number to each node and distinguish drivers from followers: use directed links (transfer entropy, not symmetric mutual information) and a measure that combines out- and in-influence, e.g.\ the geometric mean of out- and in-closeness, since sensitivity is a product of response and receptivity (the toy test in the closeness-centrality question of Chapter~23 gave a rank correlation $0.97$ for the product and near zero for out-closeness alone, but this is a plausibility check, not a theorem).
+\item \emph{Localised, with a clear maximum} in the region where a validated reference (linear global stability analysis at $\mathrm{Re}\approx47$--$100$, or a known wavemaker from experiments) has it.
+\item \emph{Robust} to the threshold, the number of samples, the time delay and the grid; show the map for a range of thresholds.
+\item \emph{Insensitive to normalisation and units} (use mutual information or transfer entropy, not differential entropy or raw variance).
+\item \emph{Not dominated by trivial effects}: high signal energy, high degree near the walls, geometry of the sensor layout, or connectivity (see the question on the path-length objective).
+\item \emph{Physical interpretation}: it should be connected to a mechanism (feedback, absolute instability) and its limits stated, because a network centrality is not an eigenvalue sensitivity.
+\end{enumerate}
+\textbf{What to remember.} Validate the measure on a case with a known wavemaker, require directionality and robustness, and treat agreement as evidence, not proof.
+\end{qa}
+%%CH 38
+\begin{qa}[PS\#B1]{What is a branch cut in complex analysis? Explain with $\sqrt z$, $\log z$ and $\sqrt{z^2-1}$, including the values on the two sides of the cut.}\label{ch38:ps-b1}
+\textbf{Idea.} Some functions of a complex variable cannot be given a single value at each $z$ in a way that is continuous everywhere. $\sqrt z$ is the standard case: write $z=r\mathrm e^{\mathrm i\theta}$, then $\sqrt z=\sqrt r\,\mathrm e^{\mathrm i\theta/2}$, but $\theta$ and $\theta+2\pi$ describe the same point and give $\pm\sqrt z$. After one turn around $z=0$ the value has changed sign; $z=0$ is a \emph{branch point}. A \emph{branch cut} is a curve in the plane, running from a branch point to another branch point (or to infinity), that we agree not to cross; on the plane with the cut removed one value is defined continuously. The cut is a convention, the branch point is not.
+
+\textbf{Principal branches.} $\sqrt z$ and $\log z=\ln r+\mathrm i\theta$ with $-\pi<\theta\le\pi$ have the cut along the negative real axis. Approaching the point $-1$ from above and below: $\sqrt{-1+\mathrm i0}=+\mathrm i$, $\sqrt{-1-\mathrm i0}=-\mathrm i$ (a jump of $2\mathrm i$), and $\log(-1\pm\mathrm i0)=\pm\mathrm i\pi$ (a jump of $2\pi\mathrm i$). Away from the cut the functions are analytic.
+
+\textbf{Two branch points.} $f(z)=\sqrt{z^2-1}$ has branch points $\pm1$. Defined as $\sqrt{z-1}\sqrt{z+1}$ with principal roots, the jumps on $(-\infty,-1)$ of the two factors cancel (computed: $f(-2\pm\mathrm i0)=-\sqrt3$ on both sides), so only a cut on $[-1,1]$ survives: $f(0\pm\mathrm i0)=\pm\mathrm i$. This choice has $f(z)\sim z$ at large $|z|$. One could instead run one cut from $-1$ to $-\infty$ and one from $+1$ to $+\infty$: that gives a different single-valued function, analytic on the open segment $(-1,1)$ and in both half planes, which equals $\pm\mathrm i\sqrt{1-z^2}$ there.
+
+\textbf{Why it appears in fluids.} Solving a dispersion relation for the wavenumber, e.g.\ $\gamma k^2+\mathrm iUk-(\mu+\mathrm i\omega)=0$ for the linear Ginzburg--Landau model, gives $k_\pm(\omega)=\frac{\mathrm i}{2\gamma}\big[-U\pm\sqrt{U^2-4\gamma\mu-4\mathrm i\gamma\omega}\big]$: a square root with a branch point at $\omega_0=\mathrm i(\mu-U^2/4\gamma)$, exactly the absolute frequency of the saddle point of $\omega(k)$. Saddle points of $\omega(k)$ are branch points of $k(\omega)$.
+
+\textbf{What to remember.} Branch point: going round it changes the value. Branch cut: a chosen curve that prevents going round it. \textbf{Common mistake:} thinking the cut is a property of the function; only the branch point is, the position of the cut is a choice (with consequences for which branch is selected).
+\end{qa}
+
+\begin{qa}[PS\#B2]{Why is a branch cut called a ``branch cut''? What are the ``branches'' of a multivalued function such as $\sqrt z$ or $\log z$, and what is being cut?}\label{ch38:ps-b2}
+\textbf{Branches.} A multivalued function such as $\sqrt z$ is a collection of ordinary single-valued functions, each a ``branch'', one for each choice of the root: $\sqrt z$ has two branches $\pm\sqrt z$, $z^{1/3}$ has three, $\log z$ has infinitely many, $\ln r+\mathrm i(\theta+2\pi n)$ for $n\in\mathbb Z$. The word is a tree picture: they spring from a common trunk (the branch point) and each is a separate smooth limb.
+
+\textbf{Cutting.} To separate the limbs one has to cut the plane. The construction (Riemann) works like this for $\sqrt z$: take two copies (sheets) of the plane, cut each along the negative real axis, and glue the upper lip of the cut of sheet $1$ to the lower lip of sheet $2$, and the upper lip of sheet $2$ to the lower lip of sheet $1$. On this two-sheeted \emph{Riemann surface} $\sqrt z$ is single-valued and continuous, walking round $z=0$ once takes you from sheet $1$ to sheet $2$ (where the sign is opposite) and a second turn brings you back. The ``branch cut'' is the seam, which is made on the plane for the practical purpose of keeping only one sheet at a time.
+
+\textbf{Fluid picture.} The surface of $\log z$ is a helicoid, a spiral ramp as in a multi-storey car park: driving round the central pillar (the branch point) once lifts you by $2\pi\mathrm i$ to the next level. The top view of the car park is the $z$-plane, the level is the branch. Cutting the ramp along a radial line and stacking the levels is the cut.
+
+\textbf{What to remember.} Branches are the single-valued pieces of a multivalued function; the cut is where they are separated, in the plane or the seam on the Riemann surface.
+\end{qa}
+
+\begin{qa}[PS\#B3]{Why do we need branch cuts in complex analysis and in applications? Show what goes wrong in a contour integral or a stability calculation if a multivalued function is used without one.}\label{ch38:ps-b3}
+\textbf{The basic requirement.} Cauchy's theorem, residues, power series and numerical evaluation all need a function that is single-valued and analytic on the domain. A multivalued function is neither on a domain that contains a loop around a branch point. The cut removes those loops: on the cut plane the function is single-valued and continuous, and the tools apply. Continuity and single-valuedness are thus properties of the function \emph{on the cut domain}.
+
+\textbf{What goes wrong without it.} Following $\sqrt z$ continuously once around the unit circle $z=\mathrm e^{\mathrm i\theta}$, $\theta:0\to2\pi$, one starts at $+1$ and ends at $-1$. The integral $\oint\sqrt z\,\mathrm dz$ along the circle is then not even defined as one number (the integrand is not the same function at the beginning and at the end). Principal-value software hides this and returns a function with a jump on the negative real axis, which an integral crossing the axis would see as a discontinuity (see the figure in the next question).
+
+\textbf{Physical use.} (i) The physical branch must be chosen: for outgoing waves $\mathrm e^{\mathrm i kx}$ with $k=\sqrt{\omega^2/c^2-\kappa^2}$ one needs $\mathrm{Im}\,k\ge0$ so that the wave decays for $x\to\infty$; the cut is placed so that this holds. (ii) In the Briggs--Bers analysis the spatial branches $k_\pm(\omega)$ are the two roots of a square-root expression, and deforming the Laplace contour moves $\omega$ around the branch point; the cut position decides which root is which. (iii) For numerical codes: \texttt{sqrt} and \texttt{log} use the cut on the negative real axis, so e.g.\ $\sqrt{-1+0\mathrm i}=\mathrm i$ and $\sqrt{-1-0\mathrm i}=-\mathrm i$ for signed zeros, a frequent source of bugs.
+
+\textbf{What to remember.} We need cuts to have a function to integrate, differentiate and evaluate; the price is a discontinuity on the cut which must be placed where it is harmless.
+\end{qa}
+
+\begin{qa}[PS\#B4]{How does a multivalued complex function become continuous when a branch cut is introduced? The function still jumps across the cut: in what sense is it continuous?}\label{ch38:ps-b4}
+\textbf{Honest statement.} The cut does not remove the jump, it moves the jump onto a curve that is excluded from the domain. On the cut plane $\mathbb C\setminus\text{cut}$ the principal $\sqrt z$ is continuous at every point, and analytic: the argument $\theta\in(-\pi,\pi)$ varies continuously from point to point. On the cut itself the function has two different one-sided limits; on the upper lip $\sqrt{-r+\mathrm i0}=\mathrm i\sqrt r$, on the lower lip $-\mathrm i\sqrt r$. One can define the value on the cut to be one of them, and the function is then continuous from one side only.
+
+\textbf{What happens along a loop.} The figure follows $z=\mathrm e^{\mathrm i\theta}$ round the unit circle, from $\theta=-\pi$ to $3\pi$ (one and a half turns). The \emph{continued} function ($\mathrm{Im}\sqrt z=\sin(\theta/2)$, black) is smooth but not periodic: after $2\pi$ it has changed sign. The \emph{principal} branch (red dashed, $-\pi<\theta\le\pi$) is a smooth piece of the same curve repeated; it jumps from $+1$ to $-1$ each time the circle crosses the cut at $\theta=\pm\pi$ (dotted lines). The same picture for $\mathrm{Im}\log z$ on the right: a ramp for the continued function, a sawtooth with jumps of $2\pi$ for the principal logarithm.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch38_ps_branch}
+\caption{Left: $\mathrm{Im}\sqrt z$ on the unit circle $z=\mathrm e^{\mathrm i\theta}$, $-\pi\le\theta\le3\pi$. Black solid: the continued function; red dashed: the principal branch. Right: $\mathrm{Im}\log z$ in units of $\pi$. Blue dotted lines: crossings of the negative real axis (the cut). Read: the two curves agree until the first crossing and differ afterwards by the sign (left) or by $2\pi$ (right).}\label{ch38:ps-fig-branch}
+\end{figure}
+
+\textbf{Take-away.} Continuity holds on the cut domain; crossing the cut means switching to another branch. \textbf{Common mistake:} computing a contour integral with the principal branch along a path that crosses the cut, with a spurious jump in the integrand.
+\end{qa}
+
+\begin{qa}[PS\#B5]{How does a multivalued complex function become single-valued when a branch cut is introduced? Explain with the winding of the argument and the monodromy theorem.}\label{ch38:ps-b5}
+\textbf{Mechanism.} The value of $\sqrt z$ at a point depends on the \emph{path} by which one arrived there from a starting point, because analytic continuation along a loop around $0$ turns $\sqrt z$ into $-\sqrt z$. In the plane cut from $0$ to $\infty$ every closed loop has winding number $0$ around $0$ (a loop cannot go round the origin without crossing the cut). The change of $\arg z$ along any closed loop is therefore $2\pi\cdot0=0$, and the function $\sqrt z=\sqrt r\mathrm e^{\mathrm i\arg z/2}$ returns to its starting value. This is the content of the \emph{monodromy theorem}: if a function can be continued analytically along every path in a simply connected domain, the result is independent of the path. The slit plane is simply connected; the punctured plane $\mathbb C\setminus\{0\}$ is not.
+
+\textbf{With two branch points.} $\sqrt{z^2-1}$ has branch points at $\pm1$. A loop around both changes $\arg(z-1)$ and $\arg(z+1)$ by $2\pi$ each, so the product $\sqrt{z-1}\sqrt{z+1}$ changes by $\mathrm e^{\mathrm i\pi}\mathrm e^{\mathrm i\pi}=+1$: it is single-valued outside the segment $[-1,1]$, and the finite cut connecting the two branch points is enough. A function with an odd number of square-root branch points must have a cut running to infinity (infinity is a branch point too).
+
+\textbf{Numbers.} Following $\sqrt z$ once round the unit circle from $z=1$ with continuous argument: $\arg$ increases by $2\pi$, $\sqrt z$ ends at $\mathrm e^{\mathrm i\pi}=-1$. Once round both $\pm1$ at radius $2$: $\sqrt{z^2-1}$ ends at the value it started with (each argument increases by $2\pi$, the sum by $4\pi$, factor $\mathrm e^{\mathrm i\cdot4\pi/2}=1$).
+
+\textbf{What to remember.} The cut makes the domain simply connected relative to the branch points, so no loop can detect the multivaluedness. \textbf{Caveat:} on a different Riemann sheet the function is another single-valued function; ``single-valued'' is relative to a chosen branch.
+\end{qa}
+
+\begin{qa}[PS\#B6]{How is a branch cut introduced in practice: how do we find the branch points, where do we put the cut, how do we pin down the branch, and how is the cut rotated in a numerical code?}\label{ch38:ps-b6}
+\begin{enumerate}
+\item \emph{Find the branch points.} They are the points around which the function does not return to its value: zeros of the argument of a root ($z=\pm1$ for $\sqrt{z^2-1}$, $k$ where a dispersion discriminant vanishes), $z=0$ of a logarithm, and possibly $z=\infty$ (look at the behaviour of $f(1/w)$ at $w=0$).
+\item \emph{Choose the cut.} Any curve joining the branch points in pairs (or to infinity) makes the function single-valued. Choose it for convenience: away from the path of an integral, or so that a physical requirement holds on the real axis. For $\sqrt{z^2-1}$ the segment $[-1,1]$ leaves the function analytic everywhere else; two rays to infinity would put the cut through the real axis where a Fourier integral runs, which is usually worse.
+\item \emph{Fix the branch.} State a value at one point (``$\sqrt z>0$ on the positive axis'', ``$\sqrt{z^2-1}\sim z$ at infinity'', ``$\mathrm{Im}\,k>0$ in the upper half $\omega$-plane for the downstream branch'').
+\item \emph{Implement.} The principal square root has its cut on the negative real axis. To put the cut along the ray $\arg z=\theta_c$ rotate the argument so that the ray lands on the negative real axis and undo the rotation afterwards: $f(z)=\mathrm e^{\mathrm i(\theta_c+\pi)/2}\sqrt{\mathrm e^{-\mathrm i(\theta_c+\pi)}z}$ (then $f^2=z$). Check, for the cut along the negative imaginary axis ($\theta_c=-\pi/2$): $g(z)=\mathrm e^{\mathrm i\pi/4}\sqrt{-\mathrm iz}$ gives $g(1)=1$, $g(\mathrm i)=\mathrm e^{\mathrm i\pi/4}$, $g(-\mathrm i+0)=\mathrm e^{-\mathrm i\pi/4}$ and $g(-\mathrm i-0)=-\mathrm e^{-\mathrm i\pi/4}$ (jump across the negative imaginary axis, none elsewhere; computed).
+\end{enumerate}
+For $\sqrt{(z-a)(z-b)}$ with a cut $[a,b]$, write $\sqrt{z-a}\sqrt{z-b}$ with principal roots, as above.
+
+\textbf{What to remember.} Branch points are properties of the function, cuts are choices; fix a branch by one value; in code, rotate the argument of the principal root to move the cut.
+\end{qa}
+
+\begin{qa}[PS\#A1]{Give an example of a complex function $f(z)$, $z=x+\mathrm iy$, that is not analytic (not complex differentiable), and show clearly why it fails. Relate it to potential flow.}\label{ch38:ps-a1}
+\textbf{Example.} $f(z)=\bar z=x-\mathrm iy$. Complex differentiability at $z_0$ requires that the limit $\lim_{h\to0}[f(z_0+h)-f(z_0)]/h$ exist and be \emph{the same for every way} $h\to0$ in the plane. For $f=\bar z$ the quotient is $\bar h/h$. Along the real axis, $h=t$ real: $\bar h/h=1$. Along the imaginary axis, $h=\mathrm it$: $\bar h/h=-\mathrm it/\mathrm it=-1$. The two limits differ, so $\bar z$ is nowhere differentiable. In terms of $f=u+\mathrm iv$ with $u=x$, $v=-y$ the Cauchy--Riemann equations $u_x=v_y$, $u_y=-v_x$ read $1=-1$: false everywhere. Other examples: $\mathrm{Re}\,z=x$ (limits $1$ and $0$), and $|z|^2=x^2+y^2$ (satisfies the equations only at $z=0$, hence differentiable only at that one point, nowhere analytic).
+
+\textbf{The fluid-mechanics reading.} For a planar flow $(u,v)$ the complex function $F=u-\mathrm iv$ is analytic exactly when $u_x=-v_y$ (incompressible) and $u_y=v_x$ (irrotational), because the Cauchy--Riemann equations for $P=u$, $Q=-v$ are those two conditions; then $F=\mathrm dW/\mathrm dz$ with a complex potential $W$. Solid-body rotation $u=-\Omega y$, $v=\Omega x$ gives $F=-\mathrm i\Omega\bar z$: non-analytic because it has vorticity $2\Omega$. Non-analyticity of $F$ is the signature of vorticity or of compressibility.
+
+\textbf{What to remember.} Analytic $=$ differentiable with the same limit in every direction; $\bar z$ fails because it reflects the plane. \textbf{Common mistake:} assuming that real-differentiable ($C^\infty$) implies complex differentiable.
+\end{qa}
+
+\begin{qa}[PS\#A2]{Give a non-analytic complex function and show how to make it analytic: how do we complete a real function into an analytic one, and when is that impossible?}\label{ch38:ps-a2}
+\textbf{Method 1: add the harmonic conjugate.} The function $f=u(x,y)$ (real) is not analytic. If $u$ is harmonic ($u_{xx}+u_{yy}=0$), choose $v$ with $v_y=u_x$, $v_x=-u_y$ (Cauchy--Riemann); then $f=u+\mathrm iv$ is analytic. Examples: $u=x$: $v=y$, $f=z$. $u=x^2-y^2$: $v=2xy$, $f=z^2$. $u=\mathrm e^x\cos y$: $v_y=\mathrm e^x\cos y\Rightarrow v=\mathrm e^x\sin y+c(x)$, and $v_x=\mathrm e^x\sin y+c'=-u_y=\mathrm e^x\sin y$, so $c'=0$ and $f=\mathrm e^z$. In fluid mechanics: the velocity potential $\phi$ is the real part, the stream function $\psi$ the conjugate, $W=\phi+\mathrm i\psi$; uniform flow $\phi=U_0x$ gives $W=U_0z$. It is impossible if $u$ is not harmonic: $u=x^2+y^2$ has $\nabla^2u=4\neq0$, so no $v$ exists (and $|z|^2$ is not analytic anywhere).
+
+\textbf{Method 2: remove $\bar z$ on a curve.} $f=|z|^2=z\bar z$ is not analytic. On the circle $|z|=R$, $\bar z=R^2/z$, so $f=R^2$ there. More generally a function of $x,y$ that is only needed on a line or circle can be replaced on it by an analytic expression ($\bar z\to R^2/z$), the idea behind the circle theorem for a cylinder in potential flow.
+
+\textbf{Method 3: complexify a real-analytic function.} A real function given by a convergent power series, such as $1/(1+x^2)$, extends to $1/(1+z^2)$, analytic except at the poles $z=\pm\mathrm i$ (these limit the radius of convergence of its Taylor series at $0$ to $1$). This is analytic continuation from the real line.
+
+\textbf{What to remember.} A real harmonic function has a harmonic conjugate (locally); a non-harmonic function does not. The completion is unique up to an additive constant.
+\end{qa}
+
+\begin{qa}[PS\#A3]{In the definition of complex differentiability, $f'(z_0)=\lim_{z\to z_0}[f(z)-f(z_0)]/(z-z_0)$, why is the point $z=z_0$ itself excluded (taking $z_0=0$ as the example), and what is the difference between this and a function that is simply not defined at $z_0$?}\label{ch38:ps-a3}
+There are two different issues.
+
+\textbf{(1) Excluding $z=z_0$ from the difference quotient.} At $z=z_0$ the quotient is $0/0$ and has no value. A limit $z\to z_0$ concerns the values at points \emph{near but different from} $z_0$; the value at $z_0$ is irrelevant to the limit, as for real derivatives. What makes the complex case strict is the number of ways of approaching: in $\mathbb R$ there are two directions, in $\mathbb C$ a whole circle of directions (plus spirals), and the limit must be the same along all of them. That is equivalent to the two Cauchy--Riemann equations, and forces strong consequences (infinite differentiability, rigidity).
+
+\textbf{(2) A function undefined at $z_0$.} For $f=1/z$ at $z_0=0$ the quotient would need $f(0)$, which does not exist; $f$ is analytic on the punctured plane $\mathbb C\setminus\{0\}$ and has a pole at $0$. For $f=\sin z/z$ the value at $0$ is missing but the limit is $1$ (at $z=0.1$ it is $0.99833$): a \emph{removable singularity}; define $f(0)=1$ and $f$ becomes entire. Hence ``$f$ analytic on $\{z\neq0\}$'' can mean three things at $z=0$: removable (e.g.\ $\sin z/z$), pole ($1/z$), essential ($\mathrm e^{1/z}$, wildly varying near $0$). The Riemann theorem says that a function bounded near an isolated singularity has a removable one.
+
+\textbf{What to remember.} The excluded point is excluded only from the quotient because $0/0$ is meaningless; whether the function itself has a value at $z_0$ is a separate question of removable singularity.
+\end{qa}
+
+\begin{qa}[PS\#A4]{How can one show that a function that is complex differentiable at every point of an open set (holomorphic) is automatically infinitely complex differentiable? Show the argument with Cauchy's integral formula and verify it numerically.}\label{ch38:ps-a4}
+\textbf{Step 1 (Cauchy--Goursat).} If $f$ is holomorphic in a disc and on its boundary circle $C$, then $\oint_Cf\,\mathrm dz=0$ (the Cauchy--Riemann equations make the integrand a closed differential form; Goursat proved this without assuming that $f'$ is continuous).
+
+\textbf{Step 2 (Cauchy's integral formula).} For $z$ inside $C$, apply step 1 to $f(\zeta)/(\zeta-z)$ with a small circle cut out around $\zeta=z$:
+\[f(z)=\frac1{2\pi\mathrm i}\oint_C\frac{f(\zeta)}{\zeta-z}\,\mathrm d\zeta.\]
+The value inside is determined by the values on the boundary.
+
+\textbf{Step 3 (differentiate under the integral).} The integrand depends on $z$ only through $1/(\zeta-z)$, which is infinitely differentiable in $z$ as long as $z$ stays away from $C$; $\partial_z(\zeta-z)^{-1}=(\zeta-z)^{-2}$, etc., so derivatives of every order exist and
+\[f^{(n)}(z)=\frac{n!}{2\pi\mathrm i}\oint_C\frac{f(\zeta)}{(\zeta-z)^{n+1}}\,\mathrm d\zeta.\]
+Each derivative is again complex differentiable, so the process continues for ever. The estimate $|f^{(n)}(z)|\le n!\,M/r^n$ ($|f|\le M$ on a circle of radius $r$) controls the growth of derivatives and gives the convergence of the Taylor series.
+
+\textbf{Numerical check.} $f=\mathrm e^z$, $z_0=0.3+0.2\mathrm i$, circle of radius $1$ around $z_0$, $64$ equispaced points: the formula gives $f^{(n)}(z_0)=1.32295+0.26818\mathrm i$ for $n=0,\dots,4$ (all equal $\mathrm e^{z_0}$, agreement better than $10^{-13}$).
+
+\textbf{Contrast with real calculus.} A real function once differentiable need not be twice differentiable ($x^2\sin(1/x)$-type examples); complex differentiability in a neighbourhood is far stronger because it constrains $f$ in all directions at once. \textbf{What to remember.} Holomorphic $\Rightarrow$ Cauchy formula $\Rightarrow$ all derivatives $\Rightarrow$ Taylor series (analytic).
+\end{qa}
+
+\begin{qa}[PS\#A5]{In the stability analysis of a flow the dispersion relation $\omega(k)$ is computed for real wavenumbers $k$ (temporal theory). Why are we allowed to continue $\omega(k)$ to complex $k$ by analytic continuation, and where does this continuation fail?}\label{ch38:ps-a5}
+\textbf{Why it is allowed.} The dispersion relation is the condition $D(k,\omega)=0$, where $D$ is analytic in $k$ and $\omega$: it is a polynomial for simple models, and for a flow it comes from an eigenvalue problem (Rayleigh, Orr--Sommerfeld) in which $k$ enters as a parameter through $\partial_x\to\mathrm ik$ polynomially. By the implicit function theorem, wherever $\partial D/\partial\omega\neq0$ the root $\omega(k)$ is an analytic function of $k$. A function analytic near the real axis and known on it is determined uniquely at complex $k$ (identity theorem, see the question on why continuation works), so the values at complex $k$ are not a new assumption, just the solution of the same equations at complex $k$.
+
+\textbf{Why we want it.} The impulse response is $G(x,t)\propto\int\mathrm e^{\mathrm i[kx-\omega(k)t]}\mathrm dk$ over real $k$, and it is evaluated by deforming the path into the complex plane (Cauchy's theorem requires analyticity). Complex $k$ also has physical meaning: $\mathrm e^{\mathrm ikx}$ with $k=k_r+\mathrm ik_i$ is a wave with spatial growth $-k_i$.
+
+\textbf{Example.} Linear Ginzburg--Landau model, $\omega(k)=Uk+\mathrm i(\mu-\gamma k^2)$, a polynomial hence entire: continuation is trivial; at $k=-\mathrm iU/2\gamma$ it gives $\omega=\mathrm i(\mu-U^2/4\gamma)$.
+
+\textbf{Where it fails.} (i) At branch points of $\omega(k)$ ($\partial D/\partial\omega=0$, two roots $\omega$ collide); the continuation then depends on the path. (ii) For a shear-flow eigenproblem with a critical layer ($U(y)=c$) the integration contour in $y$ has to be deformed as $k$ moves into the complex plane (Lin's rule) to keep the continuation analytic. (iii) The continuation exists only if the base flow is analytic enough: a profile with a corner is not.
+
+\textbf{What to remember.} Complex $k$ is not an extension of the physics; it is the same analytic function evaluated elsewhere, needed to evaluate integrals by deformation.
+\end{qa}
+
+\begin{qa}[PS\#A6]{Does analytic continuation apply only to holomorphic (analytic) functions? What happens for a function that is smooth but not analytic, and where else is continuation used?}\label{ch38:ps-a6}
+\textbf{Yes, essentially.} Unique continuation relies on the function being determined by its Taylor series. For a function that is $C^\infty$ but not analytic there is no unique continuation, and often none at all.
+
+\textbf{Counterexample.} $f(x)=\mathrm e^{-1/x^2}$ ($f(0)=0$) is $C^\infty$ on $\mathbb R$ and all its derivatives vanish at $0$, so its Taylor series is $0$ while $f(x)>0$ for $x\neq0$. Adding to $f$ any smooth function that vanishes to infinite order at $0$ changes the function but not its Taylor series, so the series cannot determine the function and $f$ is not analytic at $0$. In the complex plane $\mathrm e^{-1/z^2}$ has an essential singularity at $0$ (along the imaginary axis $z=\mathrm it$ it is $\mathrm e^{+1/t^2}\to\infty$).
+
+\textbf{Where it does apply.} (i) Real-analytic functions of one or several real variables (e.g.\ harmonic functions, solutions of linear elliptic equations with analytic coefficients such as the Laplace equation, potential flow). (ii) Meromorphic functions (analytic except at poles). (iii) Continuation in a \emph{parameter}: the Gamma function $\Gamma(s)$ defined by an integral for $\mathrm{Re}\,s>0$ continues to $s\neq0,-1,-2,\dots$; the Riemann zeta function; the dispersion relation in $k$. (iv) Solutions of linear ODEs with analytic coefficients can be continued along paths avoiding the singular points (Frobenius). \textbf{Fluid note:} the unique continuation of a harmonic potential from a small region is possible in principle but extremely ill-posed numerically (see the rigidity question).
+
+\textbf{What to remember.} Analyticity is the property that makes continuation unique; mere smoothness does not.
+\end{qa}
+
+\begin{qa}[PS\#A7]{Why does analytic continuation work? Why can the values of an analytic function on a small set determine it everywhere, and how does one actually continue a function beyond the disc of convergence of its Taylor series?}\label{ch38:ps-a7}
+\textbf{Taylor series and the disc of convergence.} A holomorphic function equals its Taylor series about $z_0$ inside the largest disc that does not contain a singularity of $f$; the radius is the distance to the nearest singularity. The geometric series $1/(1-z)=\sum z^n$ has radius $1$ because of the pole at $z=1$, although the function is perfectly nice at $z=-1.2$.
+
+\textbf{Continuation by overlapping discs.} Inside the disc the function is known, so it can be re-expanded about a new centre $z_1$: Taylor coefficients at $z_1$ are given by derivatives of $f$ at $z_1$. The new disc has radius equal to the distance from $z_1$ to the nearest singularity and may reach beyond the old one. The chain of discs extends the function along any path avoiding the singularities.
+
+\textbf{Numbers.} $f=1/(1-z)$ at $z=-1.2$: the series about $0$ diverges (the partial sum of $200$ terms is $-3\times10^{15}$). Re-expand about $z_1=-0.5$ (radius $1.5$): $f=\sum(z-z_1)^n/(1-z_1)^{n+1}$, and $|{-1.2}-z_1|=0.7<1.5$, so the sum converges to $0.454545=1/2.2$, the exact value.
+
+\textbf{Uniqueness (the identity theorem).} If two analytic functions on a connected domain agree on a set that has an accumulation point inside the domain (a segment, a small disc, a sequence $1/n\to0$), then they agree everywhere: the difference has all derivatives zero at the accumulation point, hence its Taylor series is zero in a disc, and the set where all derivatives vanish is both open and closed in a connected domain. Thus data on the real axis fix the function on the whole plane, which is why the continuation is unambiguous (locally).
+
+\textbf{Limits.} Continuation depends on the path if the route goes round a branch point (see the questions on branch cuts), and stops at a natural boundary.
+
+\textbf{What to remember.} It works because analytic functions are locally their Taylor series and the series at one point determines the function on a connected domain.
+\end{qa}
+
+\begin{qa}[PS\#A8]{If analytic continuation extends a holomorphic function as far as possible, does it not follow that all holomorphic functions are entire (analytic on the whole complex plane)? Why not?}\label{ch38:ps-a8}
+No. Continuation extends the \emph{domain} of the function as far as possible; it cannot remove singularities that are really there. The maximal domain of a holomorphic function is its domain of existence, and for most functions it is not $\mathbb C$:
+\begin{itemize}
+\item \emph{Poles:} $1/(1-z)$ continues to $\mathbb C\setminus\{1\}$ and no further ($|f|\to\infty$ at $1$).
+\item \emph{Branch points:} $\sqrt z$ and $\log z$ continue to the plane minus a cut, but continuation around $0$ returns another branch; they live on a Riemann surface, not on $\mathbb C$.
+\item \emph{Natural boundaries:} $f(z)=\sum_{n\ge0}z^{2^n}$ converges for $|z|<1$ and the unit circle consists of singular points; it cannot be continued at all outside the disc.
+\end{itemize}
+\textbf{Entire functions} (such as $\mathrm e^z$, $\sin z$, polynomials) are the special case without finite singularities. They are rigid in their own way: Liouville's theorem says a bounded entire function is constant (so $\sin z$ is unbounded in the complex plane although bounded on the real axis), and the Taylor series converges everywhere.
+
+\textbf{Point of confusion.} ``Holomorphic on a domain $D$'' is a statement about $D$; continuation answers ``on which larger domain is it still holomorphic?''. Different functions, different answers. \textbf{What to remember.} Continuation is limited by singularities (poles, branch points, natural boundaries); entire functions are those that have none.
+\end{qa}
+
+\begin{qa}[PS\#A9]{In what ways are analytic functions extremely rigid? List the main theorems and show numerically that a function inside a circle is determined by its values on the circle.}\label{ch38:ps-a9}
+\begin{enumerate}
+\item \emph{Identity theorem:} the values on a segment, or on any set with an accumulation point, fix the function on the whole connected domain.
+\item \emph{Isolated zeros:} a non-constant analytic function has only isolated zeros; it cannot vanish on an interval (unlike real $C^\infty$ bump functions).
+\item \emph{Cauchy integral formula:} values inside a circle are given by values on it. Numerical check: $f=\mathrm e^z$ sampled at $64$ points of $|z|=1$; the formula gives $f(0.4-0.3\mathrm i)=1.425195-0.440864\mathrm i$, the exact value, with error $6\times10^{-17}$.
+\item \emph{Maximum modulus and mean-value properties:} $|f|$ has no interior maximum, $f(z_0)$ equals its average on any circle around $z_0$; hence the real and imaginary parts are harmonic (potential-flow velocity potentials and stream functions).
+\item \emph{Liouville:} a bounded entire function is constant; \emph{Cauchy estimates} bound all derivatives by $n!M/r^n$.
+\item \emph{Real part fixes imaginary part} up to a constant (harmonic conjugate); and a map $w=f(z)$ with $f'\neq0$ is conformal (angles preserved), which is why conformal maps solve potential flow.
+\item \emph{Open mapping theorem:} a non-constant analytic function maps open sets to open sets.
+\end{enumerate}
+\textbf{The cost.} Rigidity means that numerical continuation is ill-conditioned. A harmonic function $\mathrm e^{ny}\sin nx$ has size $\mathrm e^{n}$ at distance $1$ from the line $y=0$ where it has size $1$: a perturbation of $10^{-10}$ in the data at wavenumber $n=30$ becomes $10^{-10}\mathrm e^{30}=1.1\times10^3$ at distance $1$ (the Cauchy problem for the Laplace equation is ill-posed, Hadamard). Continuing data analytically beyond a few correlation lengths is hopeless in practice without strong regularisation.
+
+\textbf{What to remember.} A single analytic piece determines the function everywhere on a connected domain: great for theory, dangerous for noisy data.
+\end{qa}
+
+%%CH 27
+\begin{qa}[PS\#A28]{The impulse response of a linear flow with dispersion relation $D(k,\omega)=0$ is $G(x,t)=\frac1{(2\pi)^2}\iint\frac{\mathrm e^{\mathrm i(kx-\omega t)}}{D(k,\omega)}\,\mathrm dk\,\mathrm d\omega$ (the double integral lost in the original question is assumed to be this Fourier--Laplace inversion). What is the expression for $G(x,t)$ once the frequency integral has been done, and how does it look for the linear Ginzburg--Landau model?}\label{ch27:ps-a28}
+\textbf{Setting.} A localised, instantaneous forcing $\delta(x)\delta(t)$ of the linear equation $\mathcal D(\partial_x,\partial_t)G=\delta(x)\delta(t)$ gives, after Fourier transform in $x$ ($k$) and Laplace/Fourier transform in $t$ ($\omega$), $\hat G=1/D(k,\omega)$ with a normalisation fixed by the equation. $G$ is the inverse transform; the $\omega$-contour $L$ is a horizontal line above every singularity (causality: $G=0$ for $t<0$), and the $k$-contour $F$ is the real axis.
+
+\textbf{Do the $\omega$ integral.} For $t>0$, $\mathrm e^{-\mathrm i\omega t}$ decays in the lower half $\omega$-plane, so close $L$ downwards. The singularities are the simple poles $\omega=\omega_n(k)$ where $D=0$. The residue theorem (clockwise, so a factor $-2\pi\mathrm i$) gives
+\[G(x,t)=\frac{-\mathrm i}{2\pi}\int_F\sum_n\frac{\mathrm e^{\mathrm i[kx-\omega_n(k)t]}}{\partial D/\partial\omega\,(k,\omega_n(k))}\,\mathrm dk.\]
+Only a \emph{single} integral over $k$ remains, over the dispersion relation branches $\omega_n(k)$.
+
+\textbf{Linear Ginzburg--Landau model.} $\partial_tA+U\partial_xA=\mu A+\gamma\partial_x^2A+\delta(x)\delta(t)$ becomes $(-\mathrm i\omega+\mathrm iUk-\mu+\gamma k^2)\hat G=1$ (the transform of $\delta(x)\delta(t)$ is $1$), so $\hat G=1/D$ with $D=-\mathrm i(\omega-\omega(k))$, $\omega(k)=Uk+\mathrm i(\mu-\gamma k^2)$; $\partial D/\partial\omega=-\mathrm i$ and
+\[G(x,t)=\frac1{2\pi}\int_{-\infty}^\infty\mathrm e^{\mathrm i[kx-\omega(k)t]}\,\mathrm dk=\frac{\mathrm e^{\mu t}}{\sqrt{4\pi\gamma t}}\exp\Big[-\frac{(x-Ut)^2}{4\gamma t}\Big]\quad(t>0).\]
+Numerical check: $U=2$, $\gamma=1$, $\mu=0.5$, $x=3$, $t=2$: numerical integration over $k$ gives $0.478506$ and the closed form $0.478506$.
+
+\textbf{What to remember.} $G=\int_F(\ldots)\mathrm dk$: a superposition of the Fourier modes $\mathrm e^{\mathrm i[kx-\omega(k)t]}$, each weighted by $1/\partial_\omega D$; this is why only the function $\omega(k)$ matters.
+\end{qa}
+
+\begin{qa}[PS\#A14]{Why do we integrate over wavenumbers in a spatio-temporal stability analysis in the first place? What does the contour integral give that the dispersion relation $\omega(k)$ alone does not?}\label{ch27:ps-a14}
+\textbf{Intuition.} The dispersion relation $\omega(k)$ tells what happens to a single plane wave $\mathrm e^{\mathrm i(kx-\omega t)}$ of infinite extent: it grows or decays in time at rate $\omega_i(k)$. A real disturbance (a puff, a hammer blow) is localised, and a localised shape is a sum of plane waves of all wavenumbers, with phases that make them cancel everywhere except at the source. As time goes on, the waves travel at different speeds (dispersion) and the cancellation changes: the packet moves and spreads. What an observer at a fixed position $x$ sees at time $t$ is the full sum, the integral over $k$. It is the same reason a ship's wake is not described by one wave.
+
+\textbf{What the integral gives.} The long-time asymptotics of $G(x,t)=\frac1{2\pi}\int\mathrm e^{\mathrm i[kx-\omega(k)t]}\mathrm dk$ along each ray $x=Vt$ (growth rate $\sigma(V)$, frequency, and the shape of the packet), and hence the distinction between convective and absolute instability, which is not visible in $\omega(k)$ on the real axis.
+
+\textbf{Example where the two disagree.} Ginzburg--Landau model with $U=2$, $\gamma=1$, $\mu=0.5$: every wavenumber with $|k|<\sqrt{\mu/\gamma}=0.71$ grows in time (maximum rate $\omega_i=0.5$ at $k=0$, so the flow is temporally unstable) yet at a fixed point the response is $G(0,t)=\mathrm e^{(\mu-U^2/4\gamma)t}/\sqrt{4\pi\gamma t}=\mathrm e^{-0.5t}/\sqrt{4\pi t}$, which decays: the packet grows but is advected away. A second example: with $\mu=1.5$ the same formula gives growth rate $+0.5$ at the fixed point (numerically $G(0,2)=0.5422$, in agreement with $\mathrm e^{1}/\sqrt{8\pi}$), an absolute instability.
+
+\textbf{What to remember.} The eigenvalue problem gives the ingredients (each wave); the contour integral combines them into the physically observable response of the localised disturbance.
+\end{qa}
+
+\begin{qa}[PS\#A13]{In the Briggs--Bers (spatio-temporal) analysis of a jet, wake or liquid sheet, what integration path in the complex wavenumber plane is of interest, and what are its starting point, its end points and the singularities it must avoid?}\label{ch27:ps-a13}
+\textbf{Background.} This answer states the method; which saddle points a specific jet or sheet paper (for example Juniper's work on liquid sheets) finds, and how they are labelled, depends on its dispersion relation and has to be taken from the paper.
+
+\textbf{The path.} Initially the path $F$ is the real $k$-axis, because a localised initial disturbance is expanded in real wavenumbers, $-\infty<k<\infty$. It is a path from $\mathrm{Re}\,k=-\infty$ to $+\infty$. After the $\omega$ integral has been done by residues (see the question on $G(x,t)$), the integrand is $\mathrm e^{\mathrm i[kx-\omega(k)t]}/\partial_\omega D$ and has no poles; its only singularities are the zeros of $\partial_\omega D$, i.e.\ the branch points of $\omega(k)$, and possible singularities of $D$. Cauchy's theorem lets us push $F$ anywhere in the plane as long as (i) it does not cross such a singularity, and (ii) its two ends stay in the same sectors of the plane where the integrand decays ($\mathrm{Re}[\mathrm i\omega(k)t]$ large and positive for $|k|\to\infty$, i.e.\ in the ``valleys'').
+
+\textbf{The path we want.} A path along which the integrand is as small as possible except near the point that dominates, namely a path through the relevant \emph{saddle} of $\omega(k)$ ($\mathrm d\omega/\mathrm dk=0$ for rays $V=0$, or $=V$ for the ray $x=Vt$), following the steepest descent. For the linear Ginzburg--Landau model ($U=2$, $\gamma=1$, $\mu=1.5$) the saddle is $k_0=-\mathrm iU/2\gamma=-\mathrm i$, and the path is the horizontal line $\mathrm{Im}\,k=-1$ (see \cref{ch27:ps-fig-saddle}); the integral over it gives the same number $0.5422$ at $x=0$, $t=2$ as the real axis does.
+
+\textbf{What to remember.} The path starts and ends at $\mathrm{Re}\,k=\mp\infty$ in the valleys of the integrand, is deformable freely avoiding singularities, and is finally placed through the pinching saddle.
+\end{qa}
+
+\begin{qa}[PS\#A15]{What determines the shape of the contour (integration path) in the complex wavenumber plane: why is it a steepest-descent path through the saddle, and how does the path look for the Ginzburg--Landau model?}\label{ch27:ps-a15}
+\textbf{Principle.} Write the integrand as $\mathrm e^{t\phi(k)}$, $\phi(k)=\mathrm i[kV-\omega(k)]$ along the ray $x=Vt$. Its modulus is $\mathrm e^{t\,\mathrm{Re}\,\phi}$ and its phase is $t\,\mathrm{Im}\,\phi$. Along a path on which $\mathrm{Im}\,\phi$ is constant there is no oscillation and no cancellation, and $\mathrm{Re}\,\phi$ is largest at one point (the saddle); the integral is then dominated by a neighbourhood of that point and is a positive real integral that can be evaluated (Laplace's method). That path is the steepest-descent path. Its shape is not arbitrary: it leaves the saddle in the direction in which $\mathrm{Re}\,\phi$ decreases fastest (the direction of the valley), and continues along the level lines of $\mathrm{Im}\,\phi$ till $\mathrm{Re}\,\phi\to-\infty$ in a valley. Where the valleys are, is decided by the dominant large-$k$ term of $\omega(k)$.
+
+\textbf{Ginzburg--Landau model.} $\phi(k)=-\mathrm i\omega(k)=-\mathrm iUk+\mu-\gamma k^2$ at $V=0$, with saddle $k_0=-\mathrm iU/2\gamma$ and
+\[\phi(k)=\phi(k_0)-\gamma(k-k_0)^2,\qquad\phi(k_0)=\mu-U^2/4\gamma.\]
+$\mathrm{Im}\,\phi$ is constant, and $\mathrm{Re}\,\phi$ decreases fastest, along $k-k_0$ real: the steepest-descent path is the line $\mathrm{Im}\,k=-U/2\gamma$, exactly. For $U=2$, $\gamma=1$ this is $\mathrm{Im}\,k=-1$ (red dashed in the figure), the real axis moved down by $1$. In the left panel the grey curves are the level lines of $\mathrm{Im}\,\omega(k)=\mathrm{Re}\,\phi$ ($\mu=1.5$): the surface is low (valleys) to the left and right of the saddle and high above and below it.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\textwidth]{ch27_ps_saddle}
+\caption{Left: complex $k$-plane for the Ginzburg--Landau model $\omega=Uk+\mathrm i(\mu-\gamma k^2)$ with $U=2$, $\gamma=1$, $\mu=1.5$. Grey: level curves of $\mathrm{Im}\,\omega(k)$; blue dash-dot: the zero level; black: the real axis (Fourier path); red dashed: the steepest-descent path through the saddle $k_0=-\mathrm i$ (red dot). Right: spatial growth rate $-k_i$ of the downstream spatial branch against the real frequency $\omega$ for $\mu=0.2$ (black solid), $0.5$ (red dashed) and $0.9$ (blue dash-dot), all convectively unstable ($\mu<U^2/4\gamma=1$).}\label{ch27:ps-fig-saddle}
+\end{figure}
+
+\textbf{In general} the shape near the saddle is a locally straight line at the angle set by the second derivative, $\arg(\omega''(k_0))$; far away the contour follows the valleys. Different deformations of the path give the same integral (Cauchy); only the steepest-descent one makes the dominant contribution evident.
+
+\textbf{What to remember.} The path is chosen so that the phase is stationary and the modulus peaks at the saddle: this is why the saddle point and its second derivative, not the real axis, control the long-time response.
+\end{qa}
+
+\begin{qa}[PS\#A17]{How is the integration path chosen in practice, step by step, and how can one check that the result does not depend on the choice?}\label{ch27:ps-a17}
+\textbf{Procedure.}
+\begin{enumerate}
+\item Write the dispersion relation $D(k,\omega)=0$ and find $\omega(k)$ on the real axis (temporal theory).
+\item Find the saddles $\mathrm d\omega/\mathrm dk=0$ in the complex $k$-plane by Newton iteration, starting from the temporal maximum and continuing the parameter in small steps. Keep all of them.
+\item Decide which saddles are relevant: a saddle matters only if the original path can be deformed onto it without crossing singularities, equivalently (Briggs--Bers) if it is a pinch of two spatial branches $k_+(\omega)$ and $k_-(\omega)$ that come from opposite half-planes as $\mathrm{Im}\,\omega$ is lowered from large values. The relevant saddle is not necessarily the one with the largest $\omega_i$ (see the next example).
+\item Draw the path through the relevant saddle(s) along the steepest descent, or simply a straight line $\mathrm{Im}\,k=\mathrm{Im}\,k_0$ if the integrand decays on it.
+\item Evaluate the integral numerically or asymptotically and check against a direct simulation of the impulse response.
+\end{enumerate}
+\textbf{Path independence (check).} For the Ginzburg--Landau model $U=2$, $\gamma=1$, $\mu=1.5$, $x=0$, $t=2$ the integral over the real axis, over $\mathrm{Im}\,k=-1$ and over $\mathrm{Im}\,k=-3$ gives $0.542219$, $0.542219$, $0.542219$ (the closed form is $\mathrm e^{(\mu-U^2/4\gamma)t}/\sqrt{4\pi\gamma t}=0.542219$). All paths are equivalent; the choice only affects accuracy and insight.
+
+\textbf{A situation where the highest saddle is not the right one.} The model $\omega(k)=Uk-\beta k^3+\mathrm i(\mu-\gamma k^2)$ ($\partial_tA+U\partial_xA+\beta\partial_x^3A=\mu A+\gamma\partial_x^2A$) has saddles at $k=-\mathrm i\gamma/3\beta\pm\sqrt{3\beta U-\gamma^2}/3\beta$. Take $U=\beta=1$, $\mu=0.3$. For $\gamma=2$ both saddles lie on the imaginary axis, at $k=-0.333\mathrm i$ with $\omega_i=0.152$ and at $k=-\mathrm i$ with $\omega_i=0.300$. Direct numerical integration of $G(0,t)$ gives a growth rate (after removing the algebraic factor $t^{-1/2}$) of $0.153$ between $t=20$ and $30$: it is the \emph{lower} saddle that controls the response. For $\gamma=0.5$ the saddles form a mirror pair $k=\pm0.553-0.167\mathrm i$ with $\omega_i=0.143$ and the measured rate is $0.148$ (agreement to the finite-time accuracy). This is why the relevance test of step 3 is needed.
+
+\textbf{What to remember.} Choose the path last: first find all saddles, then decide which are pinches, then route the path through them.
+\end{qa}
+
+\begin{qa}[PS\#A18]{After the integration path in the complex wavenumber plane has been found, what about a path in the complex frequency plane? Must a double integral over both the $\omega$-plane and the $k$-plane be evaluated?}\label{ch27:ps-a18}
+\textbf{No: the double integral collapses to one integral plus a residue sum.} The original representation is $G=\frac1{(2\pi)^2}\int_F\mathrm dk\int_L\mathrm d\omega\,\mathrm e^{\mathrm i(kx-\omega t)}/D(k,\omega)$. For fixed $k$ the $\omega$ integral is done first, by closing $L$ in the lower half-plane: only the poles $\omega_n(k)$ contribute, and what remains is the single $k$ integral of the previous questions (the residue for the Ginzburg--Landau model equals $\mathrm e^{-\mathrm i\omega(k)t}$ exactly). So there is no remaining integration path in the $\omega$-plane for the evaluation.
+
+\textbf{Where the $\omega$-plane still matters.} The Laplace contour $L$ determines the \emph{causality} and the \emph{selection of the relevant branches}. Take $L$ high ($\mathrm{Im}\,\omega$ large): for each $\omega$ on $L$ the roots $k_n(\omega)$ of $D=0$ split into those in the upper and those in the lower half $k$-plane (the downstream- and upstream-decaying spatial branches). Lower $L$ step by step towards the real $\omega$ axis, keeping the $k$ path pushed away from the moving roots. If two roots, one from each half-plane, merge at some $\omega_s$ (a pinch), $k$-path cannot be deformed further: this is the saddle $\mathrm d\omega/\mathrm dk=0$, and $\mathrm{Im}\,\omega_s$ is the absolute growth rate. The criterion is checked in the frequency plane (the lowered line $L$) even though the integral is in the wavenumber plane. The mapping $k\mapsto\omega(k)$ sends the $k$-path into a curve in the $\omega$-plane; the saddle is where the inverse map $k(\omega)$ has a square-root branch point. For the model: the roots $k_\pm(\omega)=\frac{\mathrm i}{2\gamma}\big[-U\pm\sqrt{U^2-4\gamma\mu-4\mathrm i\gamma\omega}\big]$ coincide at $\omega_s=\mathrm i(\mu-U^2/4\gamma)$ (a square-root branch point).
+
+\textbf{What to remember.} One integral remains; the frequency plane supplies the pinch test (the Briggs--Bers criterion), not an extra integration.
+\end{qa}
+
+\begin{qa}[PS\#A10]{How is the integration path of a Juniper-type spatio-temporal analysis of a liquid jet or sheet arrived at, in terms of the method (not the specific figures of one paper)?}\label{ch27:ps-a10}
+\textbf{Scope.} The paper's own figures, parameter values and saddle labels cannot be reproduced here; the answer is the logic that leads to any such path, to be compared with the paper.
+
+\textbf{Logic.} (1) Start with the Fourier path along the real $k$-axis and the Laplace contour in $\omega$ above all singularities. (2) Compute the branches $\omega_n(k)$ of the dispersion relation for the flow (jet or sheet, varicose and sinuous modes, with the control parameters: Weber number, density ratio, thickness) and all their saddles, $\mathrm d\omega_n/\mathrm dk=0$, in the complex plane; track them continuously as the parameters change. (3) Deform the path from the real axis towards lower half plane: the integrand decays in two valleys (the dominant large-$k$ behaviour of the branch), so the ends are fixed, but the middle can be moved. Whether the deformation can reach a given saddle without crossing a singularity is the pinch test (previous questions). (4) The final path passes through each relevant saddle along the steepest descent; when several saddles are relevant, the path runs through all of them and the one with the largest $\omega_i$ along the steepest-descent segment dominates. The shape of the path thus results from the position of the valleys and of the pinch saddles, and when the parameters change it changes continuously, but \emph{discontinuously} in which saddles it contains whenever a saddle starts or stops being a pinch.
+
+\textbf{A solvable example} for such an event: the third-order model of the question on path choice, where as $\gamma$ falls below $\sqrt{3\beta U}$ one saddle on the imaginary axis is replaced by a mirror pair (see the next question).
+
+\textbf{What to remember.} Path = valleys + pinch saddles. \textbf{Caveat:} to state ``Juniper chose this path because...'' one has to read the paper's dispersion relation and branch cut/singularity structure.
+\end{qa}
+
+\begin{qa}[PS\#A11]{In a spatio-temporal analysis of a liquid sheet or jet, why might the integration path have to pass through an additional pair of saddle points (called $s_{2a}$ and $s_{2b}$ in the source) when a parameter such as the surface tension is reduced, in addition to a single saddle ($S_1$)?}\label{ch27:ps-a11}
+\textbf{Scope.} I cannot confirm the statements about a particular paper; the following explains the generic mechanism that produces a pair $a$, $b$ next to a single saddle, and a paper must confirm it for its dispersion relation.
+
+\textbf{Pairs of saddles from symmetry.} For a real physical system the dispersion relation obeys $\omega(-k^*)=-\omega(k)^*$ (a wave and its mirror image). Hence saddles ($\mathrm d\omega/\mathrm dk=0$) are either on the imaginary $k$-axis, each by itself, or come in mirror pairs $k_{s}=\pm k_r+\mathrm ik_i$ with the same $\omega_i$ and opposite $\omega_r$. A single saddle labelled $S_1$ and a pair labelled $a,b$ are exactly the two kinds.
+
+\textbf{Pairs appear when a parameter changes.} Two saddles on the imaginary axis can collide and leave the axis as a mirror pair. The toy model $\omega=Uk-\beta k^3+\mathrm i(\mu-\gamma k^2)$ with $U=\beta=1$ shows it: the saddles are $k=-\mathrm i\gamma/3\pm\sqrt{3-\gamma^2}/3$. For $\gamma>\sqrt3=1.732$ both are on the imaginary axis ($\gamma=2$: $-0.333\mathrm i$ and $-\mathrm i$); they merge at $\gamma=\sqrt3$ and for $\gamma<\sqrt3$ form a mirror pair ($\gamma=0.5$: $\pm0.553-0.167\mathrm i$). In this toy the dominant contribution (checked by direct integration, previous question) comes from the lower imaginary-axis saddle at $\gamma=2$ and from the pair at $\gamma=0.5$: the path then has to run through \emph{both} members of the pair, because they are equally strong and interfere ($\cos\omega_rt$ beating), whereas one saddle on the axis alone would not. Whether reducing the surface tension in the source moves its saddles in the same way cannot be decided here; it is a computation with the paper's dispersion relation.
+
+\textbf{What to remember.} A pair of saddles on the path is the signature of a symmetric pair of waves; the pair appears or becomes relevant through a collision of saddles on the imaginary axis. The identification with surface tension is for the paper to confirm.
+\end{qa}
+
+\begin{qa}[PS\#A12]{What is the significance of a saddle point ($S_1$) of the dispersion relation $\omega(k)$ for the instability of a jet or sheet?}\label{ch27:ps-a12}
+\textbf{Significance in general.} A saddle point $k_s$ with $\mathrm d\omega/\mathrm dk=0$ is the wavenumber of a wave packet with zero group velocity: it neither moves up nor downstream but sits where it was created. The response at a fixed position is dominated by it, and its complex frequency $\omega_s=\omega(k_s)$ gives (i) the \emph{absolute growth rate} $\omega_{0,i}=\mathrm{Im}\,\omega_s$: if positive the flow is absolutely unstable, if negative it is convectively unstable at most (provided the temporal growth rate for real $k$ is positive); (ii) the \emph{absolute frequency} $\omega_{0,r}$, which at the onset of absolute instability selects the frequency of the self-excited oscillation (the global mode frequency in a slowly varying flow); (iii) the complex wavenumber $k_s$ with $\mathrm{Im}\,k_s$, the spatial growth/decay of the packet that sits at the source.
+
+\textbf{Which saddle is $S_1$?} If it is the pinch saddle with the largest growth rate it sets all of these. In a plane with several saddles the others may be relevant only when parameters change. Check: for the Ginzburg--Landau model there is one saddle, at $k_s=-\mathrm iU/2\gamma$, with $\omega_{0,i}=\mu-U^2/4\gamma$ (for $U=2$, $\gamma=1$: threshold $\mu=1$).
+
+\textbf{What to remember.} The pinch saddle with the largest $\mathrm{Im}\,\omega$ decides absolute versus convective instability; what $S_1$ is in a particular paper should be read from its definition.
+\end{qa}
+
+\begin{qa}[PS\#A16]{What happens to the location of a saddle point of the dispersion relation, and hence to the absolute growth rate, as a flow parameter such as the thickness of a shear layer or liquid sheet is increased or decreased?}\label{ch27:ps-a16}
+\textbf{Dimensional argument.} The dispersion relation is $D(kh,\omega h/U;\ \text{dimensionless groups})=0$: the thickness $h$ never appears alone, only through the scaled variables and through the groups containing it (Reynolds number $Uh/\nu$, Weber number $\rho U^2h/\sigma$, density ratio, shape of the profile). Changing $h$ at fixed $U,\nu,\sigma,\rho$ therefore moves the saddle in the scaled plane because the groups change, and moves $k_s$ in dimensional terms as $1/h$.
+
+\textbf{Continuity.} The saddle is the solution of $\mathrm d\omega/\mathrm dk=0$, which moves continuously with parameters (until two saddles collide). Its absolute growth rate in scaled form $\omega_{0,i}h/U$ is a smooth function of the parameters, and the boundary of absolute instability is where it crosses zero. The \emph{direction} of the change depends on the flow and has to be computed: for a mixing layer with velocity ratio parameter $R$ the saddle moved from $\alpha_0=0.368-0.331\mathrm i$ at $R=2$ to $0.243-0.493\mathrm i$ at $R=1.3$ and $\omega_{0,i}$ went from $0.212$ to $-0.006$ (computed in \qref{ch27:note-answers-1}). For a sheet the dependence is on the Weber number, so thicker sheets correspond to larger Weber number at fixed surface tension.
+
+\textbf{Without the paper's results} one should not claim whether thickness increases or decreases absolute growth; a computation of $\omega(k)$ for the geometry is needed.
+
+\textbf{What to remember.} The saddle moves continuously with the dimensionless groups; thickness acts through them, the sign of the effect is flow specific.
+\end{qa}
+
+\begin{qa}[PS\#A19]{To distinguish local from global instability properties of a spatially developing flow, why is it necessary to assume that the streamwise variation of the mean flow is slow over a typical instability wavelength?}\label{ch27:ps-a19}
+\textbf{Intuition.} A local analysis freezes the mean flow at one station $x_0$ and treats it as parallel, so that waves $\mathrm e^{\mathrm i(kx-\omega t)}$ are exact solutions. That is only sensible if, while the wave travels one wavelength, the profile has hardly changed: the wavelength $\lambda=2\pi/k$ is short compared with the length $L$ over which the base flow varies, $\epsilon=\lambda/(2\pi L)\ll1$. Think of a sound wave in a slowly varying duct: it keeps its local wavenumber and its amplitude adapts; in a duct whose cross-section changes in one wavelength it scatters and reflects, and there is no ``local wave''.
+
+\textbf{Mathematics.} A non-parallel flow contains terms like $\partial_xU$ and $\partial_xV$ that are not present in the parallel stability equations; compared with the retained terms (of size $kU$) they are of relative size $\epsilon$. A multiple-scale (WKB) expansion in $\epsilon$ then gives the local dispersion relation $D(k,\omega;X)=0$ at leading order, with $X=\epsilon x$ the slow variable, and the amplitude and global frequency at higher order. The solved example in the WKB question (\cref{ch27:ps-fig-wkb}) shows the size of the correction: for $y''+\omega^2n^2(x)y=0$ with $n=1+x$ the maximal error of the leading-order solution is $0.021,\ 0.0102,\ 0.0050,\ 0.0025,\ 0.0012,\ 0.0006$ for $\omega=5,10,20,40,80,160$ i.e.\ $\approx0.1/\omega\propto\epsilon$. For the oscillator model of global modes the correction to the local absolute growth rate is $-0.103$ at $\mu_2=0.02$ (see the global-mode question), the same size as the leading term $\mu_0-0.2=0.1$ at $\mu_0=0.3$, so the leading-order local prediction is wrong even in sign (growth rate $+0.1$ against the exact $-0.003$) when $\epsilon$ is not small.
+
+\textbf{In real wakes.} The wavelength of the shedding instability is a few diameters and the base flow changes over about one diameter near the body (the recirculation region), so $\epsilon$ is of order one there and local analysis is at best qualitative; downstream, where the wake spreads slowly, it is much better. Global (eigenvalue) analysis of the full linearised operator does not need the assumption.
+
+\textbf{What to remember.} Slow variation makes ``local wave at station $x$'' a meaningful, consistent leading-order concept; without it there is only the global mode.
+\end{qa}
+
+\begin{qa}[PS\#A20]{In a locally absolutely unstable flow, localised disturbances travel both upstream and downstream and contaminate the whole flow field. How does this picture relate to the definition of absolute instability through a zero-group-velocity wave packet with positive growth rate $\omega_{0,i}>0$?}\label{ch27:ps-a20}
+\textbf{The two statements are the same.} Along the ray $x=Vt$ the impulse response behaves like $\mathrm e^{\sigma(V)t}$, with $\sigma(V)=\omega_i(k_s)-Vk_{s,i}$ at the saddle $k_s(V)$ where the group velocity is $\mathrm d\omega/\mathrm dk=V$ (the wave packet that is seen by an observer moving at $V$). On the ray $V=0$ (a fixed observer) $k_s$ is the zero group velocity wave and $\sigma(0)=\omega_{0,i}$. Edges of the disturbed region are the rays with $\sigma=0$. ``Contaminating upstream'' means that the trailing edge $V_-$ of the growing packet is negative. Now suppose $\omega_{0,i}=\sigma(0)>0$. Since $\sigma(V)$ is continuous, $\sigma>0$ for all $V$ in a small interval around $V=0$, i.e.\ the packet occupies rays with $V<0$ (upstream of the source) and $V>0$ (downstream), so its trailing edge is at $V_-<0$. Conversely, if $V_-<0$ and $V_+>0$, then $\sigma(0)>0$ by the same argument (if the packet is positive on both sides and $\sigma$ has a single positive hump, $\sigma(0)>0$).
+
+\textbf{Example.} $U=1$, $\gamma=0.5$, $\mu=1$ in the Ginzburg--Landau model: $\omega_{0,i}=\mu-U^2/4\gamma=0.5>0$ and the edges are $V_\pm=U\pm2\sqrt{\gamma\mu}=1\pm1.414=-0.414,\ 2.414$: the packet spreads upstream at speed $0.41$ and downstream at $2.41$. For $\mu=0.3$: $\omega_{0,i}=-0.2<0$, $V_\pm=1\pm0.775=0.225,\ 1.775$: both edges move downstream, the flow is convectively unstable.
+
+\textbf{What to remember.} Zero group velocity is the condition for a wave packet to stay at the observer's position; positive growth of that packet means growth at every position near it, hence spreading in both directions. \textbf{Caveat:} the statement uses the pinch-point saddle, not any saddle.
+\end{qa}
+
+\begin{qa}[PS\#A21]{Are closed flows (flows in a cavity, between walls, with no through-flow) always absolutely unstable, because intrinsic dynamics are always at play as in absolutely unstable open flows?}\label{ch27:ps-a21}
+\textbf{No.} The classification convective/absolute is a property of \emph{open} flows, which have a mean through-flow that can carry disturbances out of the domain. In a closed flow, disturbances cannot leave: there is no downstream to be swept to, and a disturbance either decays or grows where it is. In that sense any \emph{unstable} closed flow is ``absolutely unstable''. Whether it is unstable is a separate matter: below a critical value of the control parameter it is stable.
+
+\textbf{Examples (critical values).} Rayleigh--B\'enard convection between rigid plates is stable (conductive state) below $\mathrm{Ra}_c=1708$ and between stress-free plates below $27\pi^4/4=657.5$; the two-dimensional square lid-driven cavity becomes unsteady at a critical Reynolds number of order $8000$; Taylor--Couette and Dean flows have critical Reynolds or Taylor numbers; the quiescent fluid under gravity is stable if the stratification is stable. None are unstable at all control parameters.
+
+\textbf{The other side.} A closed or confined flow may be linearly stable but still respond to noise strongly through non-normal amplification (transient growth), which makes it a noise amplifier in a loose sense. Examples: plane Couette flow is linearly stable for all $\mathrm{Re}$, yet amplifies disturbances.
+
+\textbf{What to remember.} Closed flows are not automatically unstable; the absolute/convective question makes sense only with a through-flow. \textbf{Common mistake:} identifying ``intrinsic dynamics'' (self-excitation) with instability at every parameter value.
+\end{qa}
+
+\begin{qa}[PS\#A22]{In general, how does an oscillator (a self-excited flow, for example the vortex-shedding wake) differ from a noise amplifier (for example a boundary layer or a jet shear layer)?}\label{ch27:ps-a22}
+\textbf{Definitions.} A \emph{noise amplifier} is a flow that is linearly stable as a whole (every global eigenvalue decays) or only convectively unstable: it does nothing without external disturbances, and amplifies those it receives, so that the output depends on the input. An \emph{oscillator} has a global mode with positive growth rate: it generates its own fluctuation, in the absence of any forcing, with a frequency fixed by the flow itself.
+
+\textbf{Comparison.}
+\begin{center}\begin{tabular}{p{3.0cm}p{5.2cm}p{5.2cm}}
+&Oscillator&Noise amplifier\\\hline
+Local property&absolute instability in a region (wavemaker)&convective instability only\\
+Global eigenvalue&growth rate $>0$&all growth rates $<0$ (or none)\\
+Frequency&selected by the flow (Strouhal number)&that of the forcing, filtered by the flow\\
+Spectrum at a point&narrow peak and harmonics&broad band around the most amplified frequency\\
+Dependence on noise&weak after onset&strong: output $\propto$ input, transition location moves with noise\\
+Control&modify the wavemaker (feedback)&suppress the inputs (receptivity) or damp the amplification\\
+Examples&cylinder wake above $\mathrm{Re}\approx47$, swirling jets with vortex breakdown&flat-plate boundary layer, plane mixing layer, round jet
+\end{tabular}\end{center}
+
+\textbf{A computed example of the amplifier.} Ginzburg--Landau model with $U=2$, $\gamma=1$, $\mu=0.5$ (convectively unstable because $\mu<1$). Forced at one point with frequency $\omega$, the downstream response is $\mathrm e^{\mathrm ik_+(\omega)x}$, amplified in space at the rate $-\mathrm{Im}\,k_+$ (\cref{ch27:ps-fig-saddle}, right, red dashed). With frequencies measured relative to the carrier of the wave train, the maximum is at $\omega=0$ with rate $0.293$: over a distance $L=10$ the amplitude gain is $\mathrm e^{2.93}=18.7$ (the energy gain is $350$); it is a band: growth for $|\omega|<1.41$ and a gain curve of full width at half maximum $0.66$ in $\omega$ at $L=10$. White noise at the entry thus yields a broad hump at $x=L$ whose width $\sim1/\sqrt{L}$ shrinks with the distance. In contrast, for $\mu>1$ (absolute instability) the response at a point is an exponentially growing mode with a single frequency $\omega_{0,r}$, and saturation by nonlinearity creates a limit cycle with a sharp spectral line.
+
+\textbf{What to remember.} Oscillator: self-excited, frequency-selected, noise-independent. Amplifier: needs input, filters it, broadband. An oscillator is a global eigenvalue question, an amplifier a response (resolvent) question.
+\end{qa}
+
+\begin{qa}[PS\#A25]{Why is the onset of deterministic chaos expected to be sharply defined in a wake flow (an open flow with a self-excited global mode), in contrast with the transition to turbulence in a noise-amplifier flow such as a boundary layer?}\label{ch27:ps-a25}
+\textbf{Idea.} In an amplifier the unsteadiness is imposed from outside; the transition position and Reynolds number change with the noise level, free-stream turbulence and roughness, so there is no intrinsic onset value. In an oscillator the unsteadiness is created inside the flow and the system near onset is a low-dimensional \emph{autonomous deterministic} dynamical system: the state, a limit cycle of the global mode, is reproducible, and each following instability appears at a definite value of the control parameter, which one can measure and compute.
+
+\textbf{Reasons.} (1) \emph{Noise is irrelevant after onset:} a growing global mode dominates exponentially, so small perturbations only select the phase of the oscillation. (2) \emph{Few active degrees of freedom:} the dissipative flow has a finite-dimensional attractor close to threshold (the other modes are slaved to the global mode). The dynamics reduces to a normal form, e.g.\ the Stuart--Landau equation for the shedding amplitude; for the circular cylinder the squared amplitude of the shedding grows linearly with $\mathrm{Re}-\mathrm{Re}_c$ with $\mathrm{Re}_c\approx47$ (Provansal, Mathis and Boyer 1987), as the normal form predicts. (3) \emph{Symmetries organise the sequence:} the possible secondary bifurcations are restricted by the spanwise translation and reflection symmetries (the three-dimensional modes A at $\mathrm{Re}\approx190$ and B at $\approx260$ are the observed ones).
+
+\textbf{Caveat.} Real wakes are not perfectly well-defined: end effects, vortex dislocations, and spatio-temporal intermittency blur the sequence in long cylinders, and the transition to a genuinely chaotic wake involves many unstable modes at once. ``Likely well-defined'' is a statement of expectation from the oscillator character, not a theorem. Also see the question on routes to chaos (\qref{ch27:chaos}) for the one-dimensional-map illustration of the sequences.
+
+\textbf{What to remember.} Oscillator $\Rightarrow$ autonomous low-dimensional dynamics $\Rightarrow$ reproducible thresholds; amplifier $\Rightarrow$ noise-driven $\Rightarrow$ no sharp threshold.
+\end{qa}
+
+\begin{qa}[PS\#A26]{Why does one expect a well-ordered sequence of bifurcations leading from a limit-cycle oscillator (the global mode) to a low-dimensional strange attractor in a wake flow?}\label{ch27:ps-a26}
+\textbf{Starting point.} After the first (Hopf) bifurcation the flow is a periodic orbit. Its stability is determined by the Floquet multipliers of the return map. As the control parameter (Reynolds number) increases the multipliers move, and instability appears when one crosses the unit circle: (a) at $+1$ (a saddle-node, or a pitchfork when there is a symmetry); (b) at $-1$ (period doubling, a subharmonic with half the frequency); (c) as a complex pair (secondary Hopf or Neimark--Sacker bifurcation, creating a second incommensurate frequency, a motion on a torus). Each is a codimension-one event; near it the dynamics reduce to a low-dimensional \emph{centre manifold} and a normal form, which are known and universal.
+
+\textbf{Why ordered and why few.} Dissipation contracts phase space: in a viscous flow at moderate Reynolds number only a few modes are unstable and the rest are slaved, so successive bifurcations add one dimension at a time. A sequence such as periodic $\to$ two-frequency torus $\to$ chaos follows the Ruelle--Takens--Newhouse picture (the torus with three frequencies is generically unstable to a strange attractor); period-doubling cascades follow Feigenbaum's universality (the ratio $\delta=4.669$, as computed for the logistic map in \qref{ch27:chaos}). The wake of a cylinder is an example in which symmetric structure produces the observed sequence of three-dimensional modes (A, B) before a chaotic state.
+
+\textbf{Limits.} There is no theorem that a given flow follows this route, only that a generic low-dimensional system does. A spatially extended wake has many modes with comparable growth rates, so spatio-temporal chaos can set in before a clean low-dimensional attractor is reached; hysteresis and subcritical steps also occur.
+
+\textbf{What to remember.} Ordered sequence because each step is a generic bifurcation of a low-dimensional system, contracted by dissipation; the expectation can fail in extended systems.
+\end{qa}
+
+\begin{qa}[PS\#A29]{What is the significance of the ray $x/t$ in determining the linear stability of a spatially developing flow? Why does $x/t$ come into the stability analysis at all?}\label{ch27:ps-a29}
+\textbf{Intuition.} Stability in an open flow depends on the observer. A fixed observer, one who moves with the flow and one running upstream see different growth of the same packet, just as a wave on a river looks different from the bank and from a boat. The velocity of the observer relative to the source is $V=x/t$. A packet growing at $\mathrm e^{\sigma(V)t}$ along the ray $x=Vt$: the flow is unstable for the observer $V$ if $\sigma(V)>0$.
+
+\textbf{Why $x/t$.} The impulse response is $G=\frac1{2\pi}\int\mathrm e^{\mathrm i[kx-\omega(k)t]}\mathrm dk=\frac1{2\pi}\int\mathrm e^{\mathrm it[kV-\omega(k)]}\mathrm dk$ with $V=x/t$. For large $t$ the exponent is $t$ times a function of $V$ alone: the dependence on $x$ and $t$ enters through the \emph{similarity variable} $V=x/t$ (the problem has no intrinsic length or time at large $t$, as in a similarity solution). By stationary phase the integral is dominated by $k_s(V)$ with $\omega'(k_s)=V$ (the packet with group velocity $V$ reaches the observer), and
+\[\sigma(V)=\mathrm{Im}\,\omega(k_s)-V\,\mathrm{Im}\,k_s.\]
+Check for the Ginzburg--Landau model, $U=2$, $\gamma=1$, $\mu=0.5$: $k_s=-\mathrm i(U-V)/2\gamma$, giving $\sigma(V)=\mu-(V-U)^2/4\gamma$ ($-0.5,\ 0.25,\ 0.5$ for $V=0,1,2$: confirmed numerically, and equal to the exact growth rate of the exact solution).
+
+\textbf{Consequences.} The edges of the disturbed region are the rays with $\sigma(V)=0$, $V_\pm=U\pm2\sqrt{\gamma\mu}$. Absolute instability: $\sigma(0)>0$ (the observer at rest sees growth). Convective: $\sigma(V)>0$ only for $V>0$ ($V_->0$). It is why a statement of stability needs a frame of reference: $\sigma(0)<0$ and $\max_V\sigma>0$ mean convectively unstable. For this model $\max_V\sigma(V)$ equals the maximum temporal growth rate over real $k$ ($0.5$, reached at $V=2=U$).
+
+\textbf{What to remember.} $x/t$ is the speed of the observer; the growth rate seen along each ray is $\sigma(V)$, and $\sigma(0)$ is the absolute growth rate.
+\end{qa}
+
+\begin{qa}[PS\#A30]{What is the connection between the Ginzburg--Landau equation and fluid dynamics, and how was it established?}\label{ch27:ps-a30}
+\textbf{The equation.} The (complex) Ginzburg--Landau equation is $\partial_tA+U\partial_xA=\mu A+(\gamma_r+\mathrm i\gamma_i)\partial_x^2A-g|A|^2A$ ($g$ complex) for a complex amplitude $A(x,t)$: advection, linear growth, dispersion/diffusion and cubic saturation. It was introduced for superconductivity and phase transitions; in fluid dynamics it is the generic envelope equation near the onset of an instability.
+
+\textbf{How the link is made (the derivation).} (1) Linear part: take the dispersion relation $\omega(k)$ of the unstable wave and expand about the critical wavenumber $k_c$ to second order, $\omega\approx\omega_c+c_g(k-k_c)+\frac12\omega''(k-k_c)^2$ with $\omega''$ complex. A wave packet $A(x,t)\mathrm e^{\mathrm i(k_cx-\omega_ct)}$ has $k-k_c\to-\mathrm i\partial_x$, $\omega-\omega_c\to\mathrm i\partial_t$; hence $\partial_tA=-c_g\partial_xA+\frac{\mathrm i}2\omega''\partial_x^2A+(\text{growth})A$, i.e.\ the linear equation. For $\omega=Uk+\mathrm i(\mu-\gamma k^2)$ it gives $\frac{\mathrm i}{2}\omega''=\gamma$, the model used in the questions on absolute instability. (2) Nonlinear part: a weakly nonlinear (multiple-scale) expansion of the Navier--Stokes equations near the threshold gives the cubic term, with coefficients computed from the Navier--Stokes solution (Stuart and Watson for plane Poiseuille flow, 1960; Newell and Whitehead, and Segel, for convection, 1969; Stewartson and Stuart 1971).
+
+\textbf{Uses.} (i) A solvable model for convective/absolute instability and global modes (Chomaz, Huerre and Redekopp 1988): in a slowly varying $\mu(x)$ the global mode has a frequency from the absolute-instability saddle (see \qref{ch27:note-20250117-3} and \qref{ch27:note-20250117-8}). (ii) The Stuart--Landau equation $\dot A=\sigma A-l|A|^2A$ for the cylinder wake with $\mathrm{Re}_c\approx47$ and Strouhal number about $0.12$ at onset: fit to experiments by Provansal et al.\ (1987). (iii) Pattern formation, phase turbulence and defect dynamics (the Benjamin--Feir instability of a wave train, the question on travelling waves of the complex Ginzburg--Landau equation).
+
+\textbf{What to remember.} The Ginzburg--Landau equation is the universal envelope equation of an instability of a spatially extended system: dispersion relation at second order plus cubic saturation. \textbf{Caveat:} it is valid close to threshold and for slowly varying envelopes.
+\end{qa}
+
+\begin{qa}[PS\#A31]{What is the WKB approximation, how is it derived for $y''+\omega^2n^2(x)y=0$, when does it fail, and how is it used for slowly varying flows?}\label{ch27:ps-a31}
+\textbf{Idea.} WKB (Wentzel, Kramers, Brillouin; also called the geometrical optics or eikonal approximation) approximates solutions of a wave equation with slowly varying coefficients by a local plane wave with slowly changing wavenumber and amplitude.
+
+\textbf{Derivation.} For $y''+\omega^2n^2(x)y=0$ with large $\omega$ (wavelength $\sim1/\omega$ short compared with the length $\sim1$ over which $n$ varies), try $y=A(x)\mathrm e^{\mathrm i\omega S(x)}$. Inserting, $y''=[A''+2\mathrm i\omega A'S'+\mathrm i\omega AS''-\omega^2AS'^2]\mathrm e^{\mathrm i\omega S}$. Order $\omega^2$: $S'^2=n^2$ (the \emph{eikonal} equation, local wavenumber $n$, so $S=\int n\,\mathrm dx$). Order $\omega$: $2A'S'+AS''=0$, i.e.\ $(A^2S')'=0$, so $A\propto n^{-1/2}$ (conservation of wave action flux; the wave slows down and grows in amplitude where $n$ is large). Hence
+\[y\approx n^{-1/2}\cos\Big(\omega\int n\,\mathrm dx\Big),\]
+with relative error $O(1/\omega)$.
+
+\textbf{Check.} $n=1+x$ on $0\le x\le1$, $\omega=10$: comparison with a numerical integration to tight tolerance (\cref{ch27:ps-fig-wkb}). The maximum absolute error over $[0,1]$ is $0.0102$ and it scales as $0.1/\omega$ ($0.0211$ at $\omega=5$, $0.00124$ at $\omega=80$).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch27_ps_wkb}
+\caption{WKB for $y''+\omega^2(1+x)^2y=0$. Left: $\omega=10$, numerical (black), WKB (red dashed) and amplitude envelope $n^{-1/2}$ (blue dotted); the curves are indistinguishable. Right: maximum error of the WKB solution against $\omega$ (black) and the line $0.1/\omega$ (red dashed): the error falls as $1/\omega$, the smallness parameter $\epsilon\sim1/\omega$.}\label{ch27:ps-fig-wkb}
+\end{figure}
+
+\textbf{Failure.} At \emph{turning points} ($n=0$, where the local wavenumber vanishes) the amplitude $n^{-1/2}$ diverges and the expansion breaks down; matching with an Airy function gives connection formulae. It also fails if the medium changes within a wavelength.
+
+\textbf{In stability theory.} For slowly varying flows $\omega=\omega(k;X)$ with $X=\epsilon x$: the local dispersion relation is the eikonal equation. The global mode has the frequency of the local absolute frequency $\omega_0(X)$ evaluated at the complex point $X_s$ where $\mathrm d\omega_0/\mathrm dX=0$ (a saddle in the complex $X$-plane; Chomaz et al., Monkewitz, Huerre and Chomaz 1993), with corrections at relative order $\epsilon^{1/2}$ and $\epsilon$. Example (the Ginzburg--Landau oscillator of the global-mode question): leading order $s=\mu_0-v^2/4\gamma$ gives $0.1$ for $\mu_0=0.3$, with the first correction $-0.103$ the result is $-0.0029$, the verified eigenvalue.
+
+\textbf{What to remember.} WKB $=$ local wave $\mathrm e^{\mathrm i\omega\int n\,\mathrm dx}$ with amplitude from flux conservation; accurate when the medium is slowly varying, fails at turning points.
+\end{qa}
+
+%%CH 23
+\begin{qa}[PS\#A24]{What is deterministic chaos? Define it, distinguish it from randomness, and illustrate it with the logistic map $x_{n+1}=4x_n(1-x_n)$ and the Lyapunov exponent.}\label{ch23:ps-a24}
+\textbf{Definition.} Deterministic chaos is aperiodic, bounded long-time behaviour of a deterministic system (no noise, a fixed rule) that has sensitive dependence on initial conditions: two states that differ initially by an arbitrarily small $\delta_0$ separate exponentially, $\delta(t)\approx\delta_0\mathrm e^{\lambda t}$ with the largest Lyapunov exponent $\lambda>0$, while the motion stays on a bounded set (an attractor, often with fractal structure, a strange attractor).
+
+\textbf{Not randomness.} The rule is exact and the same initial state always gives the same orbit; unpredictability comes from the finite precision of any initial datum, amplified by the exponential separation. (Information-theoretically: chaos produces information at the rate $\sum\lambda^+$, the Kolmogorov--Sinai entropy, from the digits of the initial condition.)
+
+\textbf{Example.} For $r=4$ the logistic map has Lyapunov exponent $\lambda=\ln2=0.693$ per step. Starting from $x_0=0.3$ and $x_0'=0.3+10^{-10}$, the orbits are within $0.1$ for about $30$ steps (computed: the difference first exceeds $0.1$ at step $31$), in accord with the estimate $\ln(0.1/10^{-10})/\ln2=29.9$; after that they are uncorrelated. Reducing the error by $10^3$ (to $10^{-13}$) would only buy $\log_2(10^3)\approx10$ steps: the predictability horizon grows logarithmically with the accuracy of the data.
+
+\textbf{Fluid meaning.} Two weather forecasts or two flow simulations differing by round-off give the same statistics but different instantaneous fields after a few Lyapunov times $1/\lambda$ (for turbulence, of order the Kolmogorov turnover time at the smallest scales, see the questions on predictability in this chapter). The same sensitivity makes averaged properties reproducible and instantaneous ones not.
+
+\textbf{What to remember.} Chaos $=$ determinism $+$ boundedness $+$ exponential sensitivity $\Rightarrow$ practical unpredictability. \textbf{Common mistake:} identifying chaotic with random or with turbulent (low-dimensional chaos can occur in a flow with few active modes).
+\end{qa}
+
+%%CH 28
+\begin{qa}[PS\#A27]{What does baroclinic instability mean? Explain it for a rotating, stably stratified fluid with a horizontal temperature gradient (the Eady problem), give the growth rate and the most unstable wavelength, and explain why it is called ``baroclinic''.}\label{ch28:ps-a27}
+\textbf{Meaning of ``baroclinic''.} In a barotropic fluid density depends on pressure only, and surfaces of constant density and constant pressure coincide; in a baroclinic fluid they are inclined, which produces vorticity through the baroclinic torque $\nabla\rho\times\nabla p/\rho^2$ (the same term as in the vorticity equation). In the atmosphere or ocean, a horizontal temperature gradient in a rotating fluid is in thermal-wind balance with a vertical shear $\Lambda=\mathrm dU/\mathrm dz$, and the isopycnals slope.
+
+\textbf{Mechanism.} The sloping isopycnals store \emph{available potential energy}: light fluid lies beside heavier fluid. A disturbance that lets fluid parcels move along surfaces slanted between the vertical and the isopycnal slope (``sloping convection'') lowers the centre of mass of the system and releases potential energy into the kinetic energy of waves and eddies; the Coriolis force prevents the simple overturning that a non-rotating fluid would do and selects a scale, the deformation radius $L_R=NH/f$. This is the origin of mid-latitude weather systems and of ocean mesoscale eddies.
+
+\textbf{Eady model.} Take rotation $f$, uniform stratification $N$, uniform shear $\Lambda$ between rigid lids at $z=0,H$, with perturbations $\propto\mathrm e^{\mathrm i(Kx-\omega t)}$. The solution gives the growth rate
+\[\sigma=\frac{f\Lambda}{N}\sqrt{\Big(\coth\frac\mu2-\frac\mu2\Big)\Big(\frac\mu2-\tanh\frac\mu2\Big)},\qquad\mu=\frac{NKH}{f}.\]
+It is positive only for $0<\mu<2.399$ (short waves are stable: $\mu/2=\coth\mu/2$ at $\mu=2.3994$), with maximum $\sigma_{\max}=0.3098\,f\Lambda/N$ at $\mu=1.607$ (\cref{ch28:ps-fig-eady}, computed from the formula). The most unstable wavelength is $2\pi/K=2\pi NH/(1.607f)=3.91\,L_R$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.6\textwidth]{ch28_ps_eady}
+\caption{Eady baroclinic instability: scaled growth rate $\sigma N/(f\Lambda)$ against the scaled wavenumber $\mu=NKH/f$ (black solid). Red dot: the maximum $0.310$ at $\mu=1.61$; blue dashed: short-wave cutoff $\mu=2.40$.}\label{ch28:ps-fig-eady}
+\end{figure}
+
+\textbf{Numbers (mid-latitude atmosphere).} $f=10^{-4}$ s$^{-1}$, $N=10^{-2}$ s$^{-1}$, $H=10$ km, a shear of $30$ m/s over $10$ km ($\Lambda=3\times10^{-3}$ s$^{-1}$, Richardson number $N^2/\Lambda^2=11$): $\sigma_{\max}=0.31\times10^{-4}\times3\times10^{-3}/10^{-2}=9.3\times10^{-6}$ s$^{-1}$, an e-folding time of $1.2$ days; $L_R=NH/f=1000$ km and the most unstable wavelength is $3900$ km: the observed size and growth time of cyclones.
+
+\textbf{What to remember.} Baroclinic instability converts available potential energy of tilted isopycnals into eddy energy in a rotating stratified shear flow; it is different from the baroclinic torque as a source of vorticity but has the same root (non-parallel density and pressure gradients). \textbf{Common mistake:} confusing it with Kelvin--Helmholtz instability (which requires a Richardson number below $1/4$ somewhere, whereas Eady waves exist at large $\mathrm{Ri}$).
+\end{qa}

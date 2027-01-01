@@ -1,0 +1,326 @@
+%%CH 20
+\begin{qa}[notebook P18]{For random variables $Q$ and $R$ and constants $a$, $b$, with $\langle\cdot\rangle$ the mean (expectation) and $q\equiv Q-\langle Q\rangle$ the fluctuation of $Q$, verify the relations $\langle a\rangle=a$, $\langle aQ\rangle=a\langle Q\rangle$, $\langle Q+R\rangle=\langle Q\rangle+\langle R\rangle$, $\langle\langle Q\rangle\rangle=\langle Q\rangle$, $\langle\langle Q\rangle\langle R\rangle\rangle=\langle Q\rangle\langle R\rangle$, $\langle\langle Q\rangle R\rangle=\langle Q\rangle\langle R\rangle$, $\langle q\rangle=0$ and $\langle q\langle R\rangle\rangle=0$.}\label{ch20:cp-p18}
+These are the rules of Reynolds averaging used for the mean flow. Everything follows from one fact: the mean $\langle Q\rangle=\int Q\,f\,\dd V$ is a linear operation that returns a \emph{number} (not random), and a number behaves as a constant under a further average.
+
+\emph{Constants and linearity.} A constant has the density of a delta function, so $\langle a\rangle=a\int f\,\dd V=a$ (the density integrates to one). By linearity of the integral, $\langle aQ\rangle=\int aQf\,\dd V=a\langle Q\rangle$ and $\langle Q+R\rangle=\int\!\!\int(Q+R)f_{QR}=\langle Q\rangle+\langle R\rangle$ (each term is integrated against its own marginal density).
+
+\emph{Mean of a mean.} $\langle Q\rangle$ is a constant, so by the first rule $\langle\langle Q\rangle\rangle=\langle Q\rangle$. Likewise $\langle Q\rangle\langle R\rangle$ is a product of two constants, so $\langle\langle Q\rangle\langle R\rangle\rangle=\langle Q\rangle\langle R\rangle$. In $\langle\langle Q\rangle R\rangle$ the number $\langle Q\rangle$ is pulled out by $\langle aQ\rangle=a\langle Q\rangle$ (with $a=\langle Q\rangle$), giving $\langle Q\rangle\langle R\rangle$.
+
+\emph{Fluctuations.} $\langle q\rangle=\langle Q\rangle-\langle\langle Q\rangle\rangle=\langle Q\rangle-\langle Q\rangle=0$. Finally $\langle q\langle R\rangle\rangle=\langle R\rangle\langle q\rangle=0$, again pulling out the constant $\langle R\rangle$. Note that $\langle qr\rangle$ (the covariance) is in general \emph{not} zero.
+
+\textbf{What to remember.} Averaging a quantity that is already an average changes nothing, and the mean of a fluctuation times a mean is zero; this is why the cross terms drop out when the Navier--Stokes equations are averaged. Common mistake: assuming $\langle qr\rangle=0$ as well.
+\end{qa}
+
+\begin{qa}[notebook P19]{Let $U$ be a random variable, $a$ and $b$ constants, and $Q=a+bU$. Show that $\langle Q\rangle=a+b\langle U\rangle$, $\mathrm{var}(Q)=b^2\mathrm{var}(U)$ and the standard deviation obeys $\mathrm{sdev}(Q)=|b|\,\mathrm{sdev}(U)$ (equal to $b\,\mathrm{sdev}(U)$ for $b>0$). Show also that $\mathrm{var}(U)=\langle U^2\rangle-\langle U\rangle^2$, where $\mathrm{var}(U)=\langle(U-\langle U\rangle)^2\rangle$.}\label{ch20:cp-p19}
+\emph{Mean.} By linearity of the average, $\langle Q\rangle=\langle a\rangle+b\langle U\rangle=a+b\langle U\rangle$.
+
+\emph{Variance.} The fluctuation of $Q$ is $Q-\langle Q\rangle=a+bU-a-b\langle U\rangle=b(U-\langle U\rangle)$: the constant $a$ only shifts the distribution and drops out, while $b$ rescales the fluctuation. Therefore
+\[\mathrm{var}(Q)=\langle b^2(U-\langle U\rangle)^2\rangle=b^2\,\mathrm{var}(U),\qquad \mathrm{sdev}(Q)=\sqrt{\mathrm{var}(Q)}=|b|\,\mathrm{sdev}(U).\]
+(The standard deviation is a positive length scale, so a negative $b$ gives $|b|$.)
+
+\emph{Computational formula.} Expand the square, $(U-\langle U\rangle)^2=U^2-2U\langle U\rangle+\langle U\rangle^2$, and average term by term using that $\langle U\rangle$ is a constant:
+\[\mathrm{var}(U)=\langle U^2\rangle-2\langle U\rangle\langle U\rangle+\langle U\rangle^2=\langle U^2\rangle-\langle U\rangle^2.\]
+Since a variance is $\ge0$ this also shows $\langle U^2\rangle\ge\langle U\rangle^2$.
+
+\textbf{What to remember.} Adding a constant does not change the spread, multiplying scales the standard deviation by $|b|$ (e.g. converting m/s to cm/s multiplies $u_{rms}$ by 100). Common mistake: writing $\mathrm{var}(Q)=b\,\mathrm{var}(U)$ or forgetting the absolute value for $b<0$.
+\end{qa}
+
+\begin{qa}[notebook P20]{The standardized moments of a random variable $U$ with mean $\langle U\rangle$ and standard deviation $\sigma_U$ are $\hat\mu_n=\langle(U-\langle U\rangle)^n\rangle/\sigma_U^{\,n}$ (skewness $n=3$, kurtosis $n=4$). Show that $U$ and $Q=a+bU$, with constants $a$ and $b>0$, have identical standardized moments.}\label{ch20:cp-p20}
+For $Q=a+bU$ we have $\langle Q\rangle=a+b\langle U\rangle$, so the fluctuation is $Q-\langle Q\rangle=b\,(U-\langle U\rangle)$ and the standard deviation is $\sigma_Q=b\,\sigma_U$ (for $b>0$). Hence the $n$-th central moment scales as $\langle(Q-\langle Q\rangle)^n\rangle=b^n\langle(U-\langle U\rangle)^n\rangle$ and
+\[\hat\mu_n(Q)=\frac{b^n\langle(U-\langle U\rangle)^n\rangle}{(b\,\sigma_U)^n}=\frac{\langle(U-\langle U\rangle)^n\rangle}{\sigma_U^{\,n}}=\hat\mu_n(U).\]
+The shift $a$ moves the origin and the factor $b$ stretches the axis; dividing by the standard deviation removes both, so the standardized moments are properties of the \emph{shape} of the PDF only. For $b<0$ the odd moments change sign (a mirror image has opposite skewness) while the even ones, such as the kurtosis, are unchanged.
+
+\textbf{What to remember.} Skewness and kurtosis do not depend on the units or the offset of the signal, which is why they can be compared between probes, flows and normalisations. Common mistake: dividing by the variance instead of $\sigma_U^n$.
+\end{qa}
+
+\begin{qa}[notebook P21]{For a random variable $U$ uniformly distributed on the interval $[a,b]$ (density $1/(b-a)$ inside, zero outside), show that $\langle U\rangle=\frac12(a+b)$, $\mathrm{var}(U)=\frac1{12}(b-a)^2$, the standardized third moment (skewness) is $\hat\mu_3=0$ and the standardized fourth moment (kurtosis) is $\hat\mu_4=9/5$.}\label{ch20:cp-p21}
+Write $f(V)=1/(b-a)$ on $[a,b]$. The mean is
+\[\langle U\rangle=\int_a^b\frac{V\,\dd V}{b-a}=\frac{b^2-a^2}{2(b-a)}=\tfrac12(a+b).\]
+Shift to the centre, $x=V-\frac12(a+b)$, so that $x$ is uniform on $[-c,c]$ with half-width $c=\frac12(b-a)$ and density $1/(2c)$. The central moments are
+\[\mu_n=\frac1{2c}\int_{-c}^{c}x^n\,\dd x=\begin{cases}\dfrac{c^n}{n+1},&n\ \text{even},\\[1mm]0,&n\ \text{odd}.\end{cases}\]
+Hence $\mathrm{var}(U)=\mu_2=c^2/3=(b-a)^2/12$. The third central moment vanishes because the density is symmetric, so $\hat\mu_3=0$. The fourth is $\mu_4=c^4/5$, and
+\[\hat\mu_4=\frac{\mu_4}{\mu_2^2}=\frac{c^4/5}{c^4/9}=\frac95=1.8 .\]
+(Check: for $[0,1]$, $\mathrm{var}=1/12=0.0833$.) A kurtosis of $1.8<3$ means the uniform law has no tails at all: light-tailed compared with the Gaussian value $3$.
+
+\textbf{What to remember.} Uniform: variance $(b-a)^2/12$, kurtosis $9/5$, independent of $a,b$ (shape only).
+\end{qa}
+
+\begin{qa}[notebook P22]{The exponential distribution with mean $\lambda>0$ has density $f(V)=\lambda^{-1}\mathrm e^{-V/\lambda}$ for $V\ge0$ and $f=0$ for $V<0$. Show that (1) it is normalized, (2) $\langle U\rangle=\lambda$, (3) $\langle U^n\rangle=n\lambda\langle U^{n-1}\rangle=n!\,\lambda^n$ for integer $n\ge1$, (4) its cumulative distribution is $F(V)=1-\mathrm e^{-V/\lambda}$ for $V>0$ and $F(V)=0$ for $V\le0$, and (5) $\mathrm{Prob}\{U\ge a\lambda\}=\mathrm e^{-a}$ for $a\ge0$.}\label{ch20:cp-p22}
+\emph{(1) Normalization.} $\int_0^\infty\lambda^{-1}\mathrm e^{-V/\lambda}\dd V=\big[-\mathrm e^{-V/\lambda}\big]_0^\infty=1$.
+
+\emph{(3) Moments (this contains (2)).} Integrate by parts, taking $V^n$ as the differentiated factor:
+\[\langle U^n\rangle=\int_0^\infty V^n\lambda^{-1}\mathrm e^{-V/\lambda}\dd V=\Big[-V^n\mathrm e^{-V/\lambda}\Big]_0^\infty+n\int_0^\infty V^{n-1}\mathrm e^{-V/\lambda}\dd V=n\lambda\langle U^{n-1}\rangle ,\]
+because the boundary term vanishes (the exponential beats any power at infinity, and $V^n=0$ at $V=0$ for $n\ge1$) and the last integral equals $\lambda\langle U^{n-1}\rangle$. With $\langle U^0\rangle=1$ (normalization) the recursion gives $\langle U\rangle=\lambda$ and then $\langle U^n\rangle=n\lambda\cdot(n-1)\lambda\cdots1\cdot\lambda=n!\lambda^n$. Thus $\mathrm{var}(U)=2\lambda^2-\lambda^2=\lambda^2$: the standard deviation equals the mean.
+
+\emph{(4) CDF.} For $V\le0$ no probability lies to the left, so $F=0$. For $V>0$, $F(V)=\int_0^V\lambda^{-1}\mathrm e^{-V'/\lambda}\dd V'=1-\mathrm e^{-V/\lambda}$.
+
+\emph{(5) Tail.} $\mathrm{Prob}\{U\ge a\lambda\}=1-F(a\lambda)=\mathrm e^{-a}$, independent of $\lambda$: in units of the mean, the chance of exceeding $1,2,3$ means is $0.368,\ 0.135,\ 0.050$.
+
+\textbf{What to remember.} The exponential law is memoryless; its tail decays as $\mathrm e^{-a}$ with $a$ measured in means.
+\end{qa}
+
+\begin{qa}[notebook P23]{The Gaussian (normal) PDF with zero mean and unit variance is $f(V)=(2\pi)^{-1/2}\mathrm e^{-V^2/2}$, with standardized moments $\hat\mu_n=\langle U^n\rangle$. Consider $\int_{-\infty}^\infty\frac{\mathrm d}{\mathrm dV}\big[V^n f(V)\big]\mathrm dV$ to obtain a recurrence relation for $\hat\mu_n$, and use it to show that the odd moments $\hat\mu_3,\hat\mu_5,\dots$ vanish, that the kurtosis is $\hat\mu_4=3$ and that the superskewness is $\hat\mu_6=15$.}\label{ch20:cp-p23}
+The integral of a total derivative equals the boundary values, $\big[V^nf(V)\big]_{-\infty}^{\infty}=0$, because the Gaussian decays faster than any power grows. Evaluate the same integral by differentiating inside, using $f'(V)=-Vf(V)$:
+\[0=\int_{-\infty}^\infty\big(nV^{n-1}f-V^{n+1}f\big)\dd V=n\langle U^{n-1}\rangle-\langle U^{n+1}\rangle ,\]
+so that
+\[\hat\mu_{n+1}=n\,\hat\mu_{n-1},\qquad \hat\mu_0=1,\ \hat\mu_1=0,\ \hat\mu_2=1\ (\text{zero mean, unit variance}).\]
+\emph{Odd moments.} $\hat\mu_1=0$ gives $\hat\mu_3=2\hat\mu_1=0$, $\hat\mu_5=4\hat\mu_3=0$, and so on: all odd moments vanish (also obvious from the symmetry of $f$).
+
+\emph{Even moments.} $\hat\mu_2=1\cdot\hat\mu_0=1$ (consistent), $\hat\mu_4=3\hat\mu_2=3$, $\hat\mu_6=5\hat\mu_4=15$; in general $\hat\mu_{2k}=(2k-1)!!$ $=1,3,15,105,\dots$
+
+\textbf{What to remember.} The Gaussian has kurtosis $3$ and superskewness $15$; these are the reference values against which the heavy tails of turbulent velocity-gradient PDFs are measured.
+\end{qa}
+
+\begin{qa}[notebook P25]{A positive random variable $Y$ is log-normal if $\ln Y$ is Gaussian. Let $Z\equiv aY^b$ with positive constants $a$ and $b$. Show that $Z$ is also log-normal and that $\mathrm{var}(\ln Z)=b^2\,\mathrm{var}(\ln Y)$.}\label{ch20:cp-p25}
+Take the logarithm of the definition: $\ln Z=\ln a+b\ln Y$. This is an affine function of the Gaussian variable $\ln Y\sim\mathcal N(\mu,\sigma^2)$, and an affine function of a Gaussian variable is Gaussian (this is what the transformation rule for PDFs gives: a Gaussian exponent is mapped to a Gaussian exponent after completing the square). Hence $\ln Z$ is Gaussian, i.e. $Z$ is log-normal, with
+\[\langle\ln Z\rangle=\ln a+b\mu,\qquad \mathrm{var}(\ln Z)=b^2\sigma^2=b^2\,\mathrm{var}(\ln Y),\]
+the variance rule for $Q=\text{const}+bU$ (the constant $\ln a$ does not change the variance). The condition $b>0$ keeps the map monotone; for $b<0$ the same conclusion holds.
+
+Example: if $\ln Y$ has variance $\sigma^2=0.25$ and $Z=Y^2$ ($a=1$, $b=2$) then $\mathrm{var}(\ln Z)=1$: raising to a power widens the log-normal. This is why powers of a log-normal dissipation rate, such as $\varepsilon^{3/4}$ or $\varepsilon^{1/3}$, remain log-normal with a reduced or enlarged width.
+
+\textbf{What to remember.} Log-normal laws are closed under products and powers (in log space, sums and multiples of Gaussians).
+\end{qa}
+
+\begin{qa}[notebook P26]{A random variable $U$ has CDF $F(V)$ and PDF $f(V)$, and $Y=Q(U)$ with $Q$ a monotonically increasing function. Show that the CDF and PDF of $Y$ are $F_Y(y)=F(V)$ and $f_Y(y)=f(V)\,\big(\mathrm dQ/\mathrm dV\big)^{-1}$ evaluated at $y=Q(V)$. Show that for monotonically decreasing $Q$ they become $F_Y(y)=1-F(V)$ and $f_Y(y)=-f(V)\,\big(\mathrm dQ/\mathrm dV\big)^{-1}$, and that both cases can be written $f_Y(y)\,\mathrm dy=f(V)\,\mathrm dV$ with $\mathrm dy=|\mathrm dQ/\mathrm dV|\,\mathrm dV$.}\label{ch20:cp-p26}
+\emph{Increasing $Q$.} The event $\{Y<y\}=\{Q(U)<Q(V)\}$ is identical to $\{U<V\}$ because $Q$ is increasing and invertible ($y=Q(V)$). Hence $F_Y(y)=\mathrm{Prob}\{Y<y\}=\mathrm{Prob}\{U<V\}=F(V)$. Differentiate with respect to $y$ with the chain rule, $\mathrm dV/\mathrm dy=(\mathrm dQ/\mathrm dV)^{-1}$:
+\[f_Y(y)=\frac{\mathrm dF_Y}{\mathrm dy}=f(V)\frac{\mathrm dV}{\mathrm dy}=\frac{f(V)}{\mathrm dQ/\mathrm dV}.\]
+
+\emph{Decreasing $Q$.} Now $Q(U)<Q(V)$ is the event $U>V$, so $F_Y(y)=\mathrm{Prob}\{U>V\}=1-F(V)$ and
+\[f_Y(y)=-f(V)\frac{\mathrm dV}{\mathrm dy}=\frac{-f(V)}{\mathrm dQ/\mathrm dV}.\]
+Since $\mathrm dQ/\mathrm dV<0$ here, the result is again positive, as a density must be.
+
+\emph{Common form.} In both cases $f_Y(y)=f(V)\,|\mathrm dV/\mathrm dy|$, i.e. $f_Y(y)\,\mathrm dy=f(V)\,\mathrm dV$ with $\mathrm dy=|Q'(V)|\mathrm dV$: the probability in a small interval is conserved when the interval is mapped. As in fluid mechanics, a conserved mass is carried by a map and the density thins where the map stretches ($|Q'|>1$).
+
+\textbf{Example.} $U$ uniform on $[0,1]$, $Y=-\ln U$ (decreasing): $f_Y=1\cdot|{\mathrm dV/\mathrm dy}|=\mathrm e^{-y}$, the unit exponential law.
+\end{qa}
+
+\begin{qa}[notebook P27]{The gamma distribution with mean $\mu$ and shape parameter $\alpha$ has the PDF $f(V)=\dfrac{1}{\Gamma(\alpha)}\Big(\dfrac{\alpha}{\mu}\Big)^{\alpha}V^{\alpha-1}\mathrm e^{-\alpha V/\mu}$ for $V>0$. Use the substitution $x=\alpha V/\mu$ to show that the normalized raw moments are $\int_0^\infty(V/\mu)^nf(V)\,\mathrm dV=\Gamma(n+\alpha)/(\alpha^n\Gamma(\alpha))$, which equals $(n+\alpha-1)!/(\alpha^n(\alpha-1)!)$ for integer $n$ and $\alpha$. Verify the result for $n=0,1,2$.}\label{ch20:cp-p27}
+Substituting $V=\mu x/\alpha$, so $\mathrm dV=(\mu/\alpha)\mathrm dx$ and $V/\mu=x/\alpha$:
+\[\int_0^\infty\Big(\frac V\mu\Big)^nf\,\mathrm dV=\frac1{\Gamma(\alpha)}\int_0^\infty\Big(\frac x\alpha\Big)^n\Big(\frac\alpha\mu\Big)^\alpha\Big(\frac{\mu x}{\alpha}\Big)^{\alpha-1}\mathrm e^{-x}\frac\mu\alpha\,\mathrm dx .\]
+All powers of $\mu$ and $\alpha$ coming from the density and the Jacobian cancel ($\alpha^\alpha\mu^{-\alpha}\cdot\mu^{\alpha-1}\alpha^{1-\alpha}\cdot\mu\alpha^{-1}=1$), leaving
+\[\frac1{\alpha^n\Gamma(\alpha)}\int_0^\infty x^{n+\alpha-1}\mathrm e^{-x}\mathrm dx=\frac{\Gamma(n+\alpha)}{\alpha^n\Gamma(\alpha)},\]
+by the definition $\Gamma(s)=\int_0^\infty x^{s-1}\mathrm e^{-x}\mathrm dx$. For integer arguments $\Gamma(m)=(m-1)!$, which gives $(n+\alpha-1)!/(\alpha^n(\alpha-1)!)$.
+
+\emph{Checks.} $n=0$: $\Gamma(\alpha)/\Gamma(\alpha)=1$ (normalization). $n=1$: $\Gamma(\alpha+1)/(\alpha\Gamma(\alpha))=1$, so $\langle U\rangle=\mu$ (the parameter $\mu$ really is the mean). $n=2$: $\Gamma(\alpha+2)/(\alpha^2\Gamma(\alpha))=\alpha(\alpha+1)/\alpha^2=1+1/\alpha$, so $\mathrm{var}(U)=\mu^2/\alpha$. For $\alpha=1$ this is the exponential law (variance $=\mu^2$); large $\alpha$ is nearly Gaussian and narrow.
+\end{qa}
+
+\begin{qa}[notebook P28]{Let $U$ be the outcome of one throw of a fair die, $U=1,2,\dots,6$, each with probability $1/6$. Show that its CDF is $F(V)=\frac16\sum_{n=1}^6H(V-n)$ and its PDF is $f(V)=\frac16\sum_{n=1}^6\delta(V-n)$, where $H$ is the Heaviside step function and $\delta$ the Dirac delta function, and describe (sketch) these distributions.}\label{ch20:cp-p28}
+The CDF is $F(V)=\mathrm{Prob}\{U<V\}$ (the convention $\mathrm{Prob}\{U\le V\}$ differs only at the jump points). Each face $n$ contributes probability $1/6$ to every $V$ beyond $n$, and nothing before it; that is exactly the step function $H(V-n)$ ($=0$ for $V<n$, $=1$ for $V>n$). Summing the six contributions,
+\[F(V)=\frac16\sum_{n=1}^6H(V-n).\]
+The PDF is the derivative of the CDF, and $H'(x)=\delta(x)$, so
+\[f(V)=\frac{\mathrm dF}{\mathrm dV}=\frac16\sum_{n=1}^6\delta(V-n).\]
+\emph{Sketch.} $F$ is a staircase: $0$ for $V\le1$, jumping by $1/6$ at each integer $V=1,\dots,6$ to the heights $\frac16,\frac26,\dots,1$, and constant $1$ above $6$. $f$ is six identical spikes (arrows) of area $1/6$ at $V=1,\dots,6$ and zero elsewhere. Check: $\int f\,\mathrm dV=6\cdot\frac16=1$, mean $\langle U\rangle=\frac16\sum n=3.5$ and $\langle U^2\rangle=91/6$, so $\mathrm{var}(U)=91/6-12.25=35/12=2.92$.
+
+\textbf{What to remember.} A discrete variable has a continuous-looking PDF only if we allow delta functions: the area of each spike is the probability of that value.
+\end{qa}
+
+\begin{qa}[notebook P29]{A scalar $\phi$ is bounded, $\phi_{\min}\le\phi\le\phi_{\max}$, with a given mean $\langle\phi\rangle$. The variance is largest when the PDF is the double delta function $f_\phi(\psi)=p\,\delta(\phi_{\max}-\psi)+(1-p)\,\delta(\phi_{\min}-\psi)$ (all the probability sits at the two bounds). For this PDF show that $p=(\langle\phi\rangle-\phi_{\min})/(\phi_{\max}-\phi_{\min})$ and $\langle\phi'^2\rangle=(\phi_{\max}-\langle\phi\rangle)(\langle\phi\rangle-\phi_{\min})$, where $\phi'=\phi-\langle\phi\rangle$. For $\phi_{\min}=0$, $\phi_{\max}=1$ these are $p=\langle\phi\rangle$ and $\langle\phi'^2\rangle=\langle\phi\rangle(1-\langle\phi\rangle)$.}\label{ch20:cp-p29}
+\emph{Mean fixes $p$.} The mean is $\langle\phi\rangle=p\,\phi_{\max}+(1-p)\phi_{\min}=\phi_{\min}+p(\phi_{\max}-\phi_{\min})$, so
+\[p=\frac{\langle\phi\rangle-\phi_{\min}}{\phi_{\max}-\phi_{\min}},\qquad 1-p=\frac{\phi_{\max}-\langle\phi\rangle}{\phi_{\max}-\phi_{\min}} .\]
+\emph{Variance.} The two possible fluctuations are $\phi_{\max}-\langle\phi\rangle$ (probability $p$) and $\phi_{\min}-\langle\phi\rangle$ (probability $1-p$):
+\[\langle\phi'^2\rangle=p(\phi_{\max}-\langle\phi\rangle)^2+(1-p)(\langle\phi\rangle-\phi_{\min})^2=\frac{(\langle\phi\rangle-\phi_{\min})(\phi_{\max}-\langle\phi\rangle)^2+(\phi_{\max}-\langle\phi\rangle)(\langle\phi\rangle-\phi_{\min})^2}{\phi_{\max}-\phi_{\min}} .\]
+Factoring the common factor $(\langle\phi\rangle-\phi_{\min})(\phi_{\max}-\langle\phi\rangle)$ leaves $[(\phi_{\max}-\langle\phi\rangle)+(\langle\phi\rangle-\phi_{\min})]/(\phi_{\max}-\phi_{\min})=1$, so
+\[\langle\phi'^2\rangle=(\phi_{\max}-\langle\phi\rangle)(\langle\phi\rangle-\phi_{\min}).\]
+With bounds $0$ and $1$: $p=\langle\phi\rangle$ and $\langle\phi'^2\rangle=\langle\phi\rangle(1-\langle\phi\rangle)$. Example: $\langle\phi\rangle=0.3$ gives variance $0.21$ (the largest possible for that mean), i.e. $\phi_{rms}\le0.458$. This is the Bernoulli (unmixed) limit; a mixed scalar field has a smaller variance and the ratio $\langle\phi'^2\rangle/[\langle\phi\rangle(1-\langle\phi\rangle)]$ is an index of unmixedness.
+\end{qa}
+
+\begin{qa}[notebook P31]{For two random variables $U_1,U_2$ the joint CDF is $F_{12}(V_1,V_2)=\mathrm{Prob}\{U_1<V_1,\,U_2<V_2\}$ and the joint PDF is $f_{12}(V_1,V_2)=\partial^2F_{12}/\partial V_1\partial V_2$. Show from these definitions that $f_{12}\ge0$, that $\int\!\!\int f_{12}\,\mathrm dV_1\mathrm dV_2=1$, that $F_{12}(V_1,V_2)=\int_{-\infty}^{V_1}\!\int_{-\infty}^{V_2}f_{12}$, and that the marginal PDF of $U_1$ is $f_1(V_1)=\int f_{12}(V_1,V_2)\,\mathrm dV_2$.}\label{ch20:cp-p31}
+(The four properties are the standard ones: non-negativity, normalization, CDF as the integral of the PDF, and marginals.)
+
+\emph{Non-negativity.} $f_{12}\,\mathrm dV_1\mathrm dV_2$ equals the probability of the small rectangle $[V_1,V_1+\mathrm dV_1]\times[V_2,V_2+\mathrm dV_2]$. By inclusion--exclusion this is $F_{12}(V_1{+}\mathrm dV_1,V_2{+}\mathrm dV_2)-F_{12}(V_1{+}\mathrm dV_1,V_2)-F_{12}(V_1,V_2{+}\mathrm dV_2)+F_{12}(V_1,V_2)$, which is the second mixed difference, i.e. $\partial^2F_{12}/\partial V_1\partial V_2\,\mathrm dV_1\mathrm dV_2$. A probability cannot be negative, so $f_{12}\ge0$.
+
+\emph{CDF from PDF and normalization.} Integrating the definition of $f_{12}$ once in each variable, and using $F_{12}=0$ when either argument is $-\infty$ (an impossible event),
+\[F_{12}(V_1,V_2)=\int_{-\infty}^{V_1}\!\!\int_{-\infty}^{V_2}f_{12}(V_1',V_2')\,\mathrm dV_2'\mathrm dV_1'.\]
+Letting both arguments go to $+\infty$, $F_{12}\to1$ (a certain event), hence $\int\!\!\int f_{12}=1$.
+
+\emph{Marginals.} Letting $V_2\to\infty$ removes the constraint on $U_2$: $F_{12}(V_1,\infty)=\mathrm{Prob}\{U_1<V_1\}=F_1(V_1)$. Differentiating $F_1(V_1)=\int_{-\infty}^{V_1}\!\int_{-\infty}^{\infty}f_{12}\,\mathrm dV_2\mathrm dV_1'$ with respect to $V_1$ gives $f_1(V_1)=\int_{-\infty}^\infty f_{12}(V_1,V_2)\,\mathrm dV_2$: integrating a joint density over the unwanted variable.
+\end{qa}
+
+\begin{qa}[notebook P32]{For a function $R(U_1)$ of the variable $U_1$ alone, show that its mean defined with the joint PDF, $\langle R(U_1)\rangle=\int\!\!\int R(V_1)f_{12}(V_1,V_2)\,\mathrm dV_1\mathrm dV_2$, agrees with its definition through the marginal PDF, $\langle R(U_1)\rangle=\int R(V_1)f_1(V_1)\,\mathrm dV_1$.}\label{ch20:cp-p32}
+The joint-PDF definition integrates over both sample-space variables. The function $R(V_1)$ does not depend on $V_2$, so it can be taken out of the $V_2$ integral:
+\[\int\!\!\int R(V_1)f_{12}\,\mathrm dV_1\mathrm dV_2=\int R(V_1)\Big[\int f_{12}(V_1,V_2)\,\mathrm dV_2\Big]\mathrm dV_1=\int R(V_1)f_1(V_1)\,\mathrm dV_1,\]
+because the bracket is the marginal PDF $f_1(V_1)$ (integrate the joint PDF over the variable that is not wanted). Thus nothing about $U_2$ matters for averages of functions of $U_1$ alone: adding a second variable to the description does not change the statistics of the first.
+
+Example: $R(U_1)=U_1^2$ gives the same $\langle U_1^2\rangle$ whether computed from the joint law of $(u,v)$ or from the one-point law of $u$.
+\end{qa}
+
+\begin{qa}[notebook P34]{Let $U_1$ and $U_3$ be uncorrelated random variables and let $U_2=a+bU_1+cU_3$ with constants $a,b,c$. Show that the correlation coefficient is $\rho_{12}=b\big/\big[b^2+c^2\langle u_3^2\rangle/\langle u_1^2\rangle\big]^{1/2}$, where $u_i$ are the fluctuations of $U_i$. Hence show that $U_1,U_2$ are uncorrelated if $b=0$ and $c\ne0$, perfectly correlated ($\rho_{12}=1$) if $c=0$ and $b>0$, and perfectly negatively correlated ($\rho_{12}=-1$) if $c=0$ and $b<0$.}\label{ch20:cp-p34}
+The correlation coefficient is $\rho_{12}=\langle u_1u_2\rangle/(\langle u_1^2\rangle\langle u_2^2\rangle)^{1/2}$ with $u_i=U_i-\langle U_i\rangle$. The fluctuation of $U_2$ is $u_2=b\,u_1+c\,u_3$ (the constant $a$ drops out). Then, using $\langle u_1u_3\rangle=0$,
+\[\langle u_1u_2\rangle=b\langle u_1^2\rangle+c\langle u_1u_3\rangle=b\langle u_1^2\rangle,\qquad \langle u_2^2\rangle=b^2\langle u_1^2\rangle+c^2\langle u_3^2\rangle .\]
+Therefore
+\[\rho_{12}=\frac{b\langle u_1^2\rangle}{\langle u_1^2\rangle^{1/2}\big(b^2\langle u_1^2\rangle+c^2\langle u_3^2\rangle\big)^{1/2}}=\frac{b}{\big[b^2+c^2\langle u_3^2\rangle/\langle u_1^2\rangle\big]^{1/2}} .\]
+(The numerator keeps the sign of $b$; the denominator is the positive root.)
+
+\emph{Special cases.} If $b=0$, $c\ne0$: $\rho_{12}=0$, since $U_2$ is built only from the unrelated $U_3$. If $c=0$: $\rho_{12}=b/\sqrt{b^2}=b/|b|$, which is $+1$ for $b>0$ and $-1$ for $b<0$: an exactly linear relation is perfect (anti)correlation.
+
+\emph{Numbers.} $b=2$, $c=1$, $\langle u_1^2\rangle=2.25$, $\langle u_3^2\rangle=4$: $\rho_{12}=2/\sqrt{4+4/2.25}=0.832$ (a Monte Carlo sample of $10^6$ points gave $0.832$). The coefficient grows as the noise $c\,U_3$ is made smaller relative to the signal $b\,U_1$.
+\end{qa}
+
+\begin{qa}[notebook P35]{Show that for two random variables $\mathrm{var}(U_1+U_2)=\mathrm{var}(U_1)+\mathrm{var}(U_2)+2\,\mathrm{cov}(U_1,U_2)$, where $\mathrm{cov}(U_1,U_2)=\langle u_1u_2\rangle$ with $u_i=U_i-\langle U_i\rangle$. Hence show that for $N$ independent random variables $\mathrm{var}\big(\sum_{i=1}^NU_i\big)=\sum_{i=1}^N\mathrm{var}(U_i)$.}\label{ch20:cp-p35}
+The fluctuation of the sum is the sum of the fluctuations: $U_1+U_2-\langle U_1+U_2\rangle=u_1+u_2$. Squaring and averaging,
+\[\mathrm{var}(U_1+U_2)=\langle(u_1+u_2)^2\rangle=\langle u_1^2\rangle+\langle u_2^2\rangle+2\langle u_1u_2\rangle=\mathrm{var}(U_1)+\mathrm{var}(U_2)+2\,\mathrm{cov}(U_1,U_2).\]
+For $N$ variables, $\big(\sum_iu_i\big)^2=\sum_i\sum_ju_iu_j$, so
+\[\mathrm{var}\Big(\sum_iU_i\Big)=\sum_i\mathrm{var}(U_i)+\sum_{i\ne j}\mathrm{cov}(U_i,U_j).\]
+Independent variables have $\langle u_iu_j\rangle=\langle u_i\rangle\langle u_j\rangle=0$ for $i\ne j$ (the joint PDF factorizes and each fluctuation has zero mean), so all cross terms vanish and $\mathrm{var}(\sum U_i)=\sum\mathrm{var}(U_i)$. Only uncorrelatedness is actually needed.
+
+Example: $N$ independent copies with the same variance $\sigma^2$ give $\mathrm{var}(\sum U_i)=N\sigma^2$, so the standard deviation of the sum grows as $\sqrt N$ and the mean $\frac1N\sum U_i$ has variance $\sigma^2/N$.
+\end{qa}
+
+\begin{qa}[notebook P36]{Let $U_1$ be a standardized Gaussian random variable (mean $0$, variance $1$) and $U_2=|U_1|$. Sketch the possible values of $(U_1,U_2)$ in the $V_1$--$V_2$ sample space, show that $U_1$ and $U_2$ are uncorrelated, argue that the conditional PDF of $U_2$ given $U_1=V_1$ is $f_{2|1}(V_2|V_1)=\delta(V_2-|V_1|)$, and hence conclude that $U_2$ and $U_1$ are not independent.}\label{ch20:cp-p36}
+\emph{Sample space.} The pair $(U_1,|U_1|)$ can only lie on the graph $V_2=|V_1|$, a ``V'' (two half-lines meeting at the origin, slopes $\mp1$); the rest of the plane has probability zero, so the joint density is concentrated on a curve.
+
+\emph{Uncorrelated.} $\langle U_1\rangle=0$, so $\mathrm{cov}(U_1,U_2)=\langle U_1|U_1|\rangle-\langle U_1\rangle\langle|U_1|\rangle=\langle U_1|U_1|\rangle$. The function $V|V|$ is odd and the Gaussian density is even, so the integral $\int V|V|f(V)\,\mathrm dV$ vanishes: the positive and negative branches cancel. The correlation coefficient is $0$. (A numerical sample of $10^6$ values gave a covariance $3\times10^{-4}$.)
+
+\emph{Dependence.} Once $U_1=V_1$ is given, $U_2$ is no longer random: it equals $|V_1|$ with certainty, i.e. the conditional PDF is a delta function $f_{2|1}(V_2|V_1)=\delta(V_2-|V_1|)$. This depends on $V_1$, whereas independence would require $f_{2|1}$ to equal the marginal PDF $f_2(V_2)$ for every $V_1$. Hence $U_1$ and $U_2$ are strongly dependent, though uncorrelated. (For comparison, the correlation of $U_1^2$ with $|U_1|$ is about $0.94$ in a numerical sample.)
+
+\textbf{What to remember.} Zero correlation measures only the absence of a \emph{linear} relation; independence is much stronger. This is the standard counter-example, and it matters in turbulence: $u'$ and $|u'|$ or $u'^2$ are uncorrelated with $u'$ but certainly not independent.
+\end{qa}
+
+\begin{qa}[notebook P37]{For random variables $U_1,U_2$ the conditional mean of a function $Q$ given $U_1=V_1$ is $\langle Q(U_1,U_2)|V_1\rangle=\int Q(V_1,V_2)\,f_{2|1}(V_2|V_1)\,\mathrm dV_2$, where $f_{2|1}=f_{12}/f_1$ is the conditional PDF. Verify that for any function $R(U_1)$ of $U_1$ alone, $\langle R(U_1)|V_1\rangle=R(V_1)$.}\label{ch20:cp-p37}
+Apply the definition with $Q(U_1,U_2)=R(U_1)$, so $Q(V_1,V_2)=R(V_1)$ does not depend on $V_2$:
+\[\langle R(U_1)|V_1\rangle=\int R(V_1)\,f_{2|1}(V_2|V_1)\,\mathrm dV_2=R(V_1)\int f_{2|1}(V_2|V_1)\,\mathrm dV_2=R(V_1).\]
+The last integral is $\int f_{12}\,\mathrm dV_2/f_1(V_1)=f_1(V_1)/f_1(V_1)=1$, because the conditional PDF is normalized. In words: once we are told that $U_1=V_1$, the value of any function of $U_1$ is known exactly, so its conditional mean is the value itself. In particular $\langle U_1|V_1\rangle=V_1$ and $\langle U_1^2|V_1\rangle=V_1^2$, and the conditional variance of such functions is zero.
+\end{qa}
+
+\begin{qa}[notebook P38]{Show that the unconditional mean of a function $Q(U_1,U_2)$ can be obtained from the conditional mean given $U_1=V_1$, $\langle Q|V_1\rangle=\int Q(V_1,V_2)f_{2|1}(V_2|V_1)\mathrm dV_2$, by $\langle Q(U_1,U_2)\rangle=\int_{-\infty}^\infty\langle Q|V_1\rangle f_1(V_1)\,\mathrm dV_1$.}\label{ch20:cp-p38}
+Write the joint PDF as $f_{12}(V_1,V_2)=f_{2|1}(V_2|V_1)f_1(V_1)$ (definition of the conditional PDF). Then
+\[\langle Q\rangle=\int\!\!\int Q(V_1,V_2)f_{12}\,\mathrm dV_1\mathrm dV_2=\int\Big[\int Q(V_1,V_2)f_{2|1}(V_2|V_1)\,\mathrm dV_2\Big]f_1(V_1)\,\mathrm dV_1=\int\langle Q|V_1\rangle f_1(V_1)\,\mathrm dV_1 ,\]
+where the bracket is exactly the conditional mean. This is the law of total expectation $\langle Q\rangle=\big\langle\langle Q|U_1\rangle\big\rangle$: first average over $U_2$ with $U_1$ frozen, then over $U_1$.
+
+Example: $U_1$ is the sign of the sweep/ejection state with probabilities $0.4,0.6$ and $\langle u|\text{state}\rangle=-1,\ +0.5$ m/s: the overall mean is $0.4(-1)+0.6(0.5)=-0.1$ m/s. This is the principle behind conditional sampling and the conditional averages of turbulence closure.
+\end{qa}
+
+\begin{qa}[notebook P39]{Let $U^{(1)},\dots,U^{(N)}$ be $N$ independent realizations of a random variable $U$ with mean $\langle U\rangle$ and variance $\mathrm{var}(U)$, and let $\langle U\rangle_N=\frac1N\sum_{n=1}^NU^{(n)}$ be their ensemble (sample) average. Show that $\big\langle\langle U\rangle_N^2\big\rangle=\langle U\rangle^2+\mathrm{var}(U)/N$, and hence that $\langle U\rangle_N$ has mean $\langle U\rangle$ and variance $\mathrm{var}(U)/N$.}\label{ch20:cp-p39}
+Square the sum as a double sum: $\langle U\rangle_N^2=N^{-2}\sum_{n}\sum_mU^{(n)}U^{(m)}$. Average term by term. For $n\ne m$ the realizations are independent, so $\langle U^{(n)}U^{(m)}\rangle=\langle U\rangle^2$ ($N(N-1)$ such terms); for $n=m$ it is $\langle U^2\rangle=\langle U\rangle^2+\mathrm{var}(U)$ ($N$ terms). Thus
+\[\big\langle\langle U\rangle_N^2\big\rangle=\frac1{N^2}\Big[N(N-1)\langle U\rangle^2+N\big(\langle U\rangle^2+\mathrm{var}(U)\big)\Big]=\langle U\rangle^2+\frac{\mathrm{var}(U)}N.\]
+By linearity $\langle\langle U\rangle_N\rangle=\langle U\rangle$ (unbiased), so
+\[\mathrm{var}(\langle U\rangle_N)=\big\langle\langle U\rangle_N^2\big\rangle-\langle U\rangle^2=\frac{\mathrm{var}(U)}{N},\qquad \mathrm{sdev}(\langle U\rangle_N)=\frac{\mathrm{sdev}(U)}{\sqrt N}.\]
+Example: to halve the statistical error of an estimated mean one needs $N$ four times larger; $N=100$ independent samples of a velocity with $u_{rms}=1$ m/s give a mean with standard error $0.1$ m/s.
+\end{qa}
+
+\begin{qa}[notebook P40]{Let $\langle U\rangle_N=\frac1N\sum_{n=1}^NU^{(n)}$ be the average of $N$ independent realizations of a random variable $U$ whose kurtosis (standardized fourth moment) is $\hat\mu_4$. Obtain an explicit expression for the kurtosis of $\langle U\rangle_N$ in terms of $N$ and $\hat\mu_4$, and comment on the result in the light of the central-limit theorem.}\label{ch20:cp-p40}
+Let $u^{(n)}=U^{(n)}-\langle U\rangle$ have variance $\sigma^2$ and fourth moment $\mu_4=\hat\mu_4\sigma^4$. The fluctuation of the mean is $S/N$ with $S=\sum_nu^{(n)}$; kurtosis is scale invariant, so the kurtosis of $\langle U\rangle_N$ is $\langle S^4\rangle/\langle S^2\rangle^2$. The fourth power expands to the sum $\sum_{n,m,p,q}\langle u^{(n)}u^{(m)}u^{(p)}u^{(q)}\rangle$. By independence and zero means, only terms in which indices are equal in one group of four or in two pairs survive: $N$ terms of $\mu_4$ and $3N(N-1)$ terms $\sigma^4$ (three ways to pair the indices). Hence
+\[\langle S^4\rangle=N\mu_4+3N(N-1)\sigma^4,\qquad\langle S^2\rangle=N\sigma^2,\]
+\[\hat\mu_4(\langle U\rangle_N)=\frac{N\hat\mu_4+3N(N-1)}{N^2}=3+\frac{\hat\mu_4-3}{N}.\]
+\emph{Comment.} The \emph{excess} kurtosis $\hat\mu_4-3$ of the average decreases as $1/N$ and the kurtosis tends to $3$, the Gaussian value, as the central-limit theorem says; the average of a few samples of a heavy-tailed variable is still non-Gaussian. Example: exponential $U$ ($\hat\mu_4=9$) with $N=10$ gives $3+6/10=3.6$ (a simulation of $4\times10^5$ averages gave $3.62$). For a Gaussian $U$ ($\hat\mu_4=3$) the kurtosis stays $3$ for every $N$.
+\end{qa}
+
+\begin{qa}[notebook P41]{Let $\langle U\rangle_N=\frac1N\sum_{n=1}^NU^{(n)}$ be the average of $N$ independent realizations of $U$ with mean $\langle U\rangle$ and standard deviation $u'$. Show that for large $N$ it can be written $\langle U\rangle_N=\langle U\rangle+N^{-1/2}u'\xi$, where $\xi$ is a standardized Gaussian random variable.}\label{ch20:cp-p41}
+Define the standardized variable $\xi_N\equiv(\langle U\rangle_N-\langle U\rangle)/\mathrm{sdev}(\langle U\rangle_N)$. By the previous results $\langle\langle U\rangle_N\rangle=\langle U\rangle$ and $\mathrm{sdev}(\langle U\rangle_N)=u'/\sqrt N$, so $\xi_N$ has mean $0$ and variance $1$ for every $N$, and
+\[\langle U\rangle_N=\langle U\rangle+N^{-1/2}u'\,\xi_N .\]
+The central-limit theorem states that $\xi_N=\sum_n(U^{(n)}-\langle U\rangle)/(u'\sqrt N)$, a sum of many independent, comparable, finite-variance contributions, tends in distribution to a standardized Gaussian as $N\to\infty$ (e.g. the kurtosis tends to $3$ as $3+(\hat\mu_4-3)/N$, and the skewness as $\hat\mu_3/\sqrt N$). Hence for large $N$ one may replace $\xi_N$ by a standardized Gaussian $\xi$.
+
+Consequence: the error of an estimated mean is Gaussian with standard deviation $u'/\sqrt N$, so a 95\% confidence interval is about $\pm1.96\,u'/\sqrt N$. With $u'=1$ m/s and $N=400$: $\pm0.098$ m/s.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook P42]{Let $\bm U$ be a $D$-dimensional joint-normal (Gaussian) random vector with mean $\bm\mu$ and positive-definite covariance matrix $C=A\Lambda A^{\mathsf T}$, where $A$ is orthogonal (real unitary) and $\Lambda$ is diagonal with positive entries. Show that $\hat{\bm u}\equiv C^{-1/2}(\bm U-\bm\mu)$ is a standardized joint normal: it has zero mean, identity covariance, and joint PDF $\hat f(\hat{\bm V})=(2\pi)^{-D/2}\exp\big(-\frac12\hat{\bm V}^{\mathsf T}\hat{\bm V}\big)$.}\label{ch06:cp-p42}
+The symmetric inverse square root is $C^{-1/2}=A\Lambda^{-1/2}A^{\mathsf T}$ (it exists because all eigenvalues in $\Lambda$ are positive); it is symmetric with $C^{-1/2}CC^{-1/2}=I$.
+
+\emph{Mean and covariance.} By linearity $\langle\hat{\bm u}\rangle=C^{-1/2}(\langle\bm U\rangle-\bm\mu)=0$. The covariance of a linear map $\hat{\bm u}=M(\bm U-\bm\mu)$ is $M\,C\,M^{\mathsf T}$, so with $M=C^{-1/2}$,
+\[\langle\hat{\bm u}\hat{\bm u}^{\mathsf T}\rangle=C^{-1/2}CC^{-1/2}=I .\]
+\emph{Distribution.} A linear function of a joint-normal vector is joint normal, so $\hat{\bm u}$ is joint normal with mean $0$ and covariance $I$. To obtain the PDF, use the transformation rule $\hat f(\hat{\bm V})=f(\bm V)\,|\det(\partial\bm V/\partial\hat{\bm V})|$ with $\bm V=\bm\mu+C^{1/2}\hat{\bm V}$ and Jacobian $\det C^{1/2}=(\det C)^{1/2}$. The given normal PDF is $f(\bm V)=(2\pi)^{-D/2}(\det C)^{-1/2}\exp\big[-\frac12(\bm V-\bm\mu)^{\mathsf T}C^{-1}(\bm V-\bm\mu)\big]$, and $(\bm V-\bm\mu)^{\mathsf T}C^{-1}(\bm V-\bm\mu)=\hat{\bm V}^{\mathsf T}C^{1/2}C^{-1}C^{1/2}\hat{\bm V}=\hat{\bm V}^{\mathsf T}\hat{\bm V}$. The factors $(\det C)^{\mp1/2}$ cancel:
+\[\hat f(\hat{\bm V})=(2\pi)^{-D/2}\exp\big(-\tfrac12\hat{\bm V}^{\mathsf T}\hat{\bm V}\big)=\prod_{i=1}^D\frac{\mathrm e^{-\hat V_i^2/2}}{\sqrt{2\pi}},\]
+a product of $D$ standard normals: the components of $\hat{\bm u}$ are independent (for Gaussians, uncorrelated means independent). Numerically, for $C=\begin{psmallmatrix}4&1.2\\1.2&1\end{psmallmatrix}$ a sample whitened with $C^{-1/2}$ has covariance $\begin{psmallmatrix}1.00&-0.001\\-0.001&1.00\end{psmallmatrix}$.
+
+\textbf{What to remember.} Whitening ($C^{-1/2}$, or $\Lambda^{-1/2}A^{\mathsf T}$) turns any correlated Gaussian cloud into a round unit one; this is the inverse of the construction used to generate correlated Gaussian numbers.
+\end{qa}
+
+\begin{qa}[notebook P43]{A Gaussian random-number generator produces independent standardized Gaussian numbers $\xi^{(1)},\xi^{(2)},\xi^{(3)},\dots$ (mean $0$, variance $1$). How can they be used to generate a $D$-dimensional joint-normal random vector $\bm U$ with a specified mean $\bm\mu$ and covariance matrix $C$? (Hint: the best way uses the Cholesky decomposition $C=LL^{\mathsf T}$ with $L$ lower triangular.)}\label{ch06:cp-p43}
+\emph{Idea.} A vector $\bm\xi=(\xi^{(1)},\dots,\xi^{(D)})^{\mathsf T}$ of independent standard normals is a round Gaussian cloud, with $\langle\bm\xi\rangle=0$ and $\langle\bm\xi\bm\xi^{\mathsf T}\rangle=I$. A linear map $\bm U=\bm\mu+M\bm\xi$ keeps the cloud Gaussian, with mean $\bm\mu$ and covariance $\langle(M\bm\xi)(M\bm\xi)^{\mathsf T}\rangle=MM^{\mathsf T}$. So we need a matrix $M$ with $MM^{\mathsf T}=C$.
+
+\emph{Cholesky choice.} For symmetric positive-definite $C$ the Cholesky factor $L$ (lower triangular, positive diagonal) satisfies $LL^{\mathsf T}=C$, hence
+\[\bm U=\bm\mu+L\bm\xi .\]
+Because $L$ is triangular, component $i$ is built from $\xi^{(1)},\dots,\xi^{(i)}$ only, the cost is about $D^3/3$ operations once and $D^2$ per vector, and for semi-definite $C$ the factorization still works. Other choices, $M=C^{1/2}$ or $M=A\Lambda^{1/2}$ from the eigen-decomposition, also work but are more expensive.
+
+\emph{Algorithm.} (i) Compute $L$ from $C$; (ii) for each sample take the next $D$ numbers from the sequence as $\bm\xi$ and form $\bm\mu+L\bm\xi$; (iii) successive samples use fresh numbers, so they are independent.
+
+\emph{Example.} $\bm\mu=(1,2)^{\mathsf T}$, $C=\begin{psmallmatrix}4&1.2\\1.2&1\end{psmallmatrix}$ gives $L=\begin{psmallmatrix}2&0\\0.6&0.8\end{psmallmatrix}$, i.e. $U_1=1+2\xi^{(1)}$, $U_2=2+0.6\xi^{(1)}+0.8\xi^{(2)}$: variances $4$ and $0.36+0.64=1$, covariance $2\cdot0.6=1.2$. A sample of $10^6$ vectors gave mean $(1.001,2.000)$ and covariance $\begin{psmallmatrix}4.00&1.20\\1.20&1.00\end{psmallmatrix}$. This is how a prescribed Reynolds-stress tensor is imposed on synthetic velocity fluctuations.
+\end{qa}
+
+%%CH 10
+\begin{qa}[notebook P44]{A stationary, differentiable random signal $u(t)$ (for example a velocity component at a point, with zero mean) has time derivatives $\dot u=\mathrm du/\mathrm dt$ and $\ddot u=\mathrm d^2u/\mathrm dt^2$. Show that $u(t)$ and $\dot u(t)$ are uncorrelated, and that $u(t)$ and $\ddot u(t)$ are negatively correlated.}\label{ch10:cp-p44}
+Stationarity means all statistics are independent of $t$, so the time derivative of the mean of any product of signals vanishes: $\mathrm d\langle\cdot\rangle/\mathrm dt=0$.
+
+\emph{$u$ and $\dot u$.} $0=\frac{\mathrm d}{\mathrm dt}\langle u^2\rangle=2\langle u\dot u\rangle$, hence $\langle u\dot u\rangle=0$: the correlation coefficient of the signal with its derivative is zero (the signal is as likely to be rising as falling when it has a given value, as in the Gaussian case below).
+
+\emph{$u$ and $\ddot u$.} Differentiate the vanishing $\langle u\dot u\rangle$: $0=\frac{\mathrm d}{\mathrm dt}\langle u\dot u\rangle=\langle\dot u^2\rangle+\langle u\ddot u\rangle$, so
+\[\langle u\ddot u\rangle=-\langle\dot u^2\rangle<0 ,\]
+negative, since $\langle\dot u^2\rangle>0$ for any non-constant signal. The correlation coefficient is $-\langle\dot u^2\rangle/(u_{rms}\,\ddot u_{rms})<0$. Physically, large positive $u$ occurs at the crest of a wiggle, where the curvature $\ddot u$ is negative.
+
+Example: $u=\sin\omega t$: $\langle u\dot u\rangle=\omega\langle\sin\cos\rangle=0$ and $\langle u\ddot u\rangle=-\omega^2\langle\sin^2\rangle=-\omega^2/2=-\langle\dot u^2\rangle$.
+\end{qa}
+
+\begin{qa}[notebook P45]{For a stationary differentiable random signal $u(t)$ with $\dot u=\mathrm du/\mathrm dt$, $\ddot u=\mathrm d^2u/\mathrm dt^2$, show that $\big\langle u^2\,\mathrm d^3u/\mathrm dt^3\big\rangle=-2\langle u\dot u\ddot u\rangle=\langle\dot u^3\rangle$.}\label{ch10:cp-p45}
+Stationarity gives $\langle\mathrm d(\cdots)/\mathrm dt\rangle=0$ for any product. Use it twice.
+
+\emph{First step.} $0=\big\langle\frac{\mathrm d}{\mathrm dt}(u^2\ddot u)\big\rangle=\langle2u\dot u\ddot u\rangle+\langle u^2\dddot u\rangle$, so $\langle u^2\dddot u\rangle=-2\langle u\dot u\ddot u\rangle$.
+
+\emph{Second step.} $0=\big\langle\frac{\mathrm d}{\mathrm dt}(u\dot u^2)\big\rangle=\langle\dot u^3\rangle+2\langle u\dot u\ddot u\rangle$, so $-2\langle u\dot u\ddot u\rangle=\langle\dot u^3\rangle$.
+
+Combining,
+\[\Big\langle u^2\frac{\mathrm d^3u}{\mathrm dt^3}\Big\rangle=-2\langle u\dot u\ddot u\rangle=\langle\dot u^3\rangle .\]
+This links a third-order correlation involving the third derivative to the skewness of the derivative; for a Gaussian signal both sides vanish. Example: $u=\sin\omega t$: $\langle\dot u^3\rangle=\omega^3\langle\cos^3\rangle=0$ and $\langle u\dot u\ddot u\rangle=-\omega^4\langle\sin^2\cos\rangle=0$, consistent.
+\end{qa}
+
+\begin{qa}[notebook P46]{Let $u(t)$ be a stationary zero-mean random signal with autocovariance $R(s)=\langle u(t)u(t+s)\rangle$. Show that at the origin $s=0$ the derivative $\mathrm dR/\mathrm ds$ is zero and the second derivative $\mathrm d^2R/\mathrm ds^2$ is negative.}\label{ch10:cp-p46}
+Stationarity makes $R$ an even function of $s$: $R(-s)=\langle u(t)u(t-s)\rangle=\langle u(t'+s)u(t')\rangle=R(s)$ (substituting $t'=t-s$). An even, differentiable function has $R'(0)=0$ (slope of a symmetric function at the centre).
+
+Directly: $R'(s)=\langle u(t)\dot u(t+s)\rangle$, so $R'(0)=\langle u\dot u\rangle=\frac12\mathrm d\langle u^2\rangle/\mathrm dt=0$. Differentiating again, $R''(s)=\langle u(t)\ddot u(t+s)\rangle$ and
+\[R''(0)=\langle u\ddot u\rangle=-\langle\dot u^2\rangle<0 ,\]
+using the result that $\langle u\ddot u\rangle=-\langle\dot u^2\rangle$ (from $\mathrm d\langle u\dot u\rangle/\mathrm dt=0$). So $R$ has a smooth \emph{maximum} at $s=0$ with curvature $-\langle\dot u^2\rangle$. This gives $R(s)\approx\langle u^2\rangle-\frac12\langle\dot u^2\rangle s^2$ and defines the Taylor time scale $\tau_T^2=2\langle u^2\rangle/\langle\dot u^2\rangle$. A rough exponential model $\mathrm e^{-|s|/T}$ has a cusp (no derivative) and so cannot describe a differentiable signal.
+\end{qa}
+
+\begin{qa}[notebook P47]{Let $u(t)$ be a stationary differentiable random signal with autocovariance $R(s)=\langle u(t)u(t+s)\rangle$. Show that the autocovariance of its time derivative, $B(s)=\langle\dot u(t)\dot u(t+s)\rangle$, is $B(s)=-\mathrm d^2R(s)/\mathrm ds^2$.}\label{ch10:cp-p47}
+By stationarity, $\langle u(t)\dot u(t+s)\rangle$ depends only on $s$, so its derivative with respect to $t$ is zero. Evaluate that derivative with the product rule (the $t$-derivative acts on $u(t)$ and on $\dot u(t+s)$):
+\[0=\frac{\mathrm d}{\mathrm dt}\langle u(t)\dot u(t+s)\rangle=\langle\dot u(t)\dot u(t+s)\rangle+\langle u(t)\ddot u(t+s)\rangle,\]
+so $B(s)=-\langle u(t)\ddot u(t+s)\rangle$. Now $\langle u(t)\ddot u(t+s)\rangle=\partial_s^2\langle u(t)u(t+s)\rangle=R''(s)$, because $t$ is held fixed when differentiating with respect to $s$. Therefore
+\[B(s)=-R''(s).\]
+Check: at $s=0$, $B(0)=\langle\dot u^2\rangle=-R''(0)$, consistent with the previous exercise. Example: $R=\sigma^2\mathrm e^{-s^2/2\tau^2}$ gives $B=(\sigma^2/\tau^2)(1-s^2/\tau^2)\mathrm e^{-s^2/2\tau^2}$, with $\langle\dot u^2\rangle=\sigma^2/\tau^2$; $B$ becomes negative for $|s|>\tau$.
+\end{qa}
+
+\begin{qa}[notebook P48]{Show that the integral time scale of the time derivative $\dot u(t)$ of a stationary random signal $u(t)$ (whose autocovariance $R(s)$ and its derivative decay to zero at large $s$) is zero.}\label{ch10:cp-p48}
+The integral time scale of $\dot u$ is $\int_0^\infty B(s)\,\mathrm ds/B(0)$ with $B(s)=\langle\dot u(t)\dot u(t+s)\rangle=-R''(s)$ the autocovariance of $\dot u$. The numerator integrates exactly:
+\[\int_0^\infty B\,\mathrm ds=-\int_0^\infty R''\,\mathrm ds=R'(0)-R'(\infty)=0-0=0,\]
+because $R'(0)=0$ ($R$ is even and smooth) and $R'(\infty)=0$ (the correlation, and hence its slope, vanishes for large separations). So the integral time scale is zero. Physically, $B(s)$ has a positive lobe near $s=0$ and negative lobes at larger $s$ (derivatives of a smooth signal tend to reverse), and the areas cancel exactly. In the frequency domain the same statement says the spectrum of $\dot u$, $\omega^2E(\omega)$, is zero at $\omega=0$: $T\propto\lim_{\omega\to0}\omega^2E(\omega)=0$.
+
+\textbf{What to remember.} Differentiation removes the low-frequency content; the derivative has a vanishing integral scale although its variance is finite, which is why gradient signals decorrelate much faster than the velocity.
+\end{qa}
+
+\begin{qa}[notebook P49]{Let $u(t)$ be a stationary random signal with one-sided frequency spectrum $E(\omega)$ defined by $R(s)=\int_0^\infty E(\omega)\cos(\omega s)\,\mathrm d\omega$, where $R$ is its autocovariance. Show that the spectrum of the time derivative $\dot u(t)$ is $\omega^2E(\omega)$.}\label{ch10:cp-p49}
+The spectrum of $\dot u$, $E_{\dot u}(\omega)$, is defined in the same way from its autocovariance $B(s)=\langle\dot u(t)\dot u(t+s)\rangle$. We have shown that $B(s)=-R''(s)$. Differentiating the spectral representation of $R$ twice with respect to $s$ (the $s$-dependence is only in the cosine, $\partial_s^2\cos\omega s=-\omega^2\cos\omega s$):
+\[B(s)=-R''(s)=\int_0^\infty\omega^2E(\omega)\cos(\omega s)\,\mathrm d\omega .\]
+Comparing with $B(s)=\int_0^\infty E_{\dot u}(\omega)\cos(\omega s)\,\mathrm d\omega$ and using uniqueness of the Fourier cosine transform gives
+\[E_{\dot u}(\omega)=\omega^2E(\omega).\]
+Setting $s=0$: $\langle\dot u^2\rangle=\int_0^\infty\omega^2E(\omega)\,\mathrm d\omega$, the same identity that gives the dissipation (velocity-gradient variance) as the second moment of the spectrum. Example: a spectrum falling as $\omega^{-5/3}$ gives $\omega^{1/3}$ for the derivative, which is dominated by the highest frequencies.
+\end{qa}
+
+\begin{qa}[notebook P50]{If $u(t)$ is a stationary zero-mean Gaussian random process, show that the conditional means of its derivatives, given the value $u(t)=v$, are $\langle\dot u(t)|u(t)=v\rangle=0$ and $\langle\ddot u(t)|u(t)=v\rangle=-v\,\langle\dot u^2\rangle/\langle u^2\rangle$.}\label{ch10:cp-p50}
+For a Gaussian process, $u$ and its derivatives are jointly Gaussian. For two jointly Gaussian, zero-mean variables $X$ and $Y$, the conditional mean is linear: $\langle Y|X=v\rangle=\dfrac{\langle XY\rangle}{\langle X^2\rangle}\,v$.
+
+\emph{First derivative.} $\langle u\dot u\rangle=0$ (stationarity), so $\langle\dot u|u=v\rangle=0$: uncorrelated Gaussian variables are independent, so knowing $u$ tells nothing about $\dot u$.
+
+\emph{Second derivative.} $\langle u\ddot u\rangle=-\langle\dot u^2\rangle$ (from the stationarity result of the previous exercises), hence
+\[\langle\ddot u\,|\,u=v\rangle=\frac{\langle u\ddot u\rangle}{\langle u^2\rangle}v=-v\,\frac{\langle\dot u^2\rangle}{\langle u^2\rangle}.\]
+So a high value of the signal is on average at a place of negative curvature (a crest), and the curvature is proportional to the height, with the coefficient $\langle\dot u^2\rangle/\langle u^2\rangle=2/\tau_T^2$, set by the Taylor time scale. Example: for $u_{rms}=1$ and $\dot u_{rms}=3$ s$^{-1}$, at $v=2$ the mean curvature is $-18$ s$^{-2}$.
+\end{qa}
+
+\begin{qa}[notebook P51]{The two-point velocity correlation is $R_{ij}(\bm r,\bm x,t)=\langle u_i(\bm x,t)\,u_j(\bm x+\bm r,t)\rangle$ for the velocity fluctuation $\bm u$ with zero mean. Using the substitution $\bm x'=\bm x+\bm r$, show that $R_{ij}(\bm r,\bm x,t)=R_{ji}(-\bm r,\bm x',t)$, and hence for a statistically homogeneous field (statistics independent of position) $R_{ij}(\bm r,t)=R_{ji}(-\bm r,t)$.}\label{ch10:cp-p51}
+Substitute $\bm x=\bm x'-\bm r$ in the definition:
+\[R_{ij}(\bm r,\bm x,t)=\langle u_i(\bm x'-\bm r,t)\,u_j(\bm x',t)\rangle=\langle u_j(\bm x',t)\,u_i(\bm x'+(-\bm r),t)\rangle,\]
+where the order of the factors is irrelevant. The right-hand side is exactly the definition of $R_{ji}$ with the \emph{first} point at $\bm x'$ and the separation $-\bm r$: $R_{ji}(-\bm r,\bm x',t)$. Thus $R_{ij}(\bm r,\bm x,t)=R_{ji}(-\bm r,\bm x+\bm r,t)$: exchanging the two points exchanges the indices and reverses the separation.
+
+If the field is homogeneous the correlation does not depend on the position of the first point, so $R_{ij}(\bm r,\bm x,t)=R_{ij}(\bm r,t)$ and $R_{ji}(-\bm r,\bm x',t)=R_{ji}(-\bm r,t)$, giving
+\[R_{ij}(\bm r,t)=R_{ji}(-\bm r,t).\]
+Consequence: the diagonal components $R_{ii}$ (no sum) are even in $\bm r$, while the off-diagonal ones are not necessarily symmetric about $\bm r=0$ in a single component (e.g. $R_{12}(\bm r)\ne R_{12}(-\bm r)$ in general, but $R_{12}(\bm r)=R_{21}(-\bm r)$). In isotropic turbulence $R_{ij}$ is even and symmetric in $ij$.
+\end{qa}
+
+\begin{qa}[notebook P52]{The two-point correlation of the velocity fluctuation $\bm u(\bm x,t)$ is $R_{ij}(\bm x,\bm r,t)=\langle u_i(\bm x,t)u_j(\bm x+\bm r,t)\rangle$. If $\bm u$ is divergence-free ($\nabla\cdot\bm u=0$), show that $\partial R_{ij}/\partial r_j=0$ (sum over $j$). Show that if in addition the field is statistically homogeneous, then $\partial R_{ij}(\bm r,t)/\partial r_j=\partial R_{ij}(\bm r,t)/\partial r_i=0$.}\label{ch10:cp-p52}
+\emph{Divergence in the second index.} At fixed $\bm x$, $r_j$ only enters through the second velocity, evaluated at $\bm x'=\bm x+\bm r$, with $\partial/\partial r_j=\partial/\partial x'_j$. The first factor does not depend on $\bm r$ and the average commutes with differentiation:
+\[\frac{\partial}{\partial r_j}R_{ij}=\Big\langle u_i(\bm x,t)\,\frac{\partial u_j}{\partial x_j'}(\bm x+\bm r,t)\Big\rangle=\langle u_i\,\nabla\!\cdot\bm u\rangle=0 .\]
+(The fluctuation is divergence-free whenever the full velocity is incompressible, since the mean velocity is too.)
+
+\emph{Homogeneous case.} Now $R_{ij}$ depends on $\bm r$ only, and the first relation reads $\partial R_{ij}(\bm r)/\partial r_j=0$. For the other index use the symmetry from homogeneity, $R_{ij}(\bm r)=R_{ji}(-\bm r)$. With $\bm s=-\bm r$, $\partial/\partial r_i=-\partial/\partial s_i$, so
+\[\frac{\partial R_{ij}(\bm r)}{\partial r_i}=-\frac{\partial R_{ji}(\bm s)}{\partial s_i}\Big|_{\bm s=-\bm r}=0,\]
+because $\partial R_{ji}/\partial s_i$ is the divergence in the second index of $R_{ji}$, shown to vanish above. Hence both contractions vanish; this is why in isotropic turbulence the correlation tensor $R_{ij}$ is determined by one scalar function (the longitudinal correlation $f(r)$).
+\end{qa}

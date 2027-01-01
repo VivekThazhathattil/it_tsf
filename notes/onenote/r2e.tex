@@ -1,0 +1,644 @@
+%%CH 20
+\begin{qa}[interview; JQ20\#1]{Bertrand's paradox. ``What is the probability that a chord drawn at random in a circle of radius $R$ is longer than the side $\sqrt3R$ of the inscribed equilateral triangle?'' Show that three natural ways of drawing a random chord give $\frac13$, $\frac12$ and $\frac14$, and explain what this says about the phrase ``at random''.}\label{ch20:jq-1}
+\textbf{Idea.} A probability is only defined once the probability space is specified. ``A random chord'' does not say which random variable is uniform, and three reasonable choices lead to three different laws of the chord length. There is no contradiction in mathematics; the question is incomplete, exactly as ``a random velocity vector'' is incomplete until one says whether the direction or the Cartesian components are uniform.
+
+\textbf{The three constructions.} A chord is longer than $\sqrt3R$ exactly when its midpoint lies closer than $R/2$ to the centre.
+\begin{enumerate}
+\item \emph{Random endpoints}: choose two points independently and uniformly on the circle. Fix the first; the chord exceeds $\sqrt3R$ when the second lies on the arc of $120^\circ$ opposite to it, out of $360^\circ$: probability $\frac13$.
+\item \emph{Random radius}: choose a radius at random, then a point on it uniformly in distance $r\in[0,R]$, and draw the chord perpendicular to the radius at that point. The chord is long if $r<R/2$: probability $\frac12$.
+\item \emph{Random midpoint}: choose the midpoint uniformly in the disc. The chord is long if the midpoint lies in the disc of radius $R/2$, which has $\frac14$ of the area: probability $\frac14$.
+\end{enumerate}
+
+\textbf{Why they differ.} The three recipes induce different densities for the distance $r$ of the chord from the centre: recipe 1 gives $f(r)=\frac2{\pi\sqrt{R^2-r^2}}$ (uniform in the angle subtended), recipe 2 gives $f(r)=1/R$ (uniform in $r$), recipe 3 gives $f(r)=2r/R^2$ (uniform in area). The event $\{r<R/2\}$ has probabilities $\frac13,\frac12,\frac14$ respectively.
+
+\textbf{Numerical check.} With $10^6$ chords per recipe I obtained fractions $0.333$, $0.499$ and $0.250$.
+
+\textbf{Is any recipe the ``right'' one?} Jaynes argued that the answer should be invariant under rotations, scalings and translations of the circle, since the problem statement fixes only the circle. Only the random-radius recipe has all three invariances, giving $\frac12$. That is a statement about a symmetry principle (a maximum-entropy-type argument), not a theorem about the word ``random''. In a physical set-up (a probe line crossing a vortex core, a laser sheet cutting a bubble) the physics of the sampling procedure fixes the measure; the mathematics cannot.
+
+\textbf{What to remember.} Always name the random variable that is uniform. Common mistake: concluding that probability theory is inconsistent; it only requires a fully specified sample space and measure.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#2]{Benford's law. In many data sets that spread over several orders of magnitude (river lengths, populations, numbers produced by growth processes) the leading decimal digit $d\in\{1,\dots,9\}$ occurs with probability $\log_{10}(1+1/d)$, so that about $30\%$ of the numbers start with $1$. Where does this law come from, why is it scale invariant, and when does it fail, for example for a Gaussian data set?}\label{ch20:jq-2}
+\textbf{Statement.} For $d=1,\dots,9$ the leading-digit probabilities are $P(d)=\log_{10}(1+1/d)=0.301,\,0.176,\,0.125,\,0.097,\,0.079,\,0.067,\,0.058,\,0.051,\,0.046$.
+
+\textbf{Derivation from scale invariance.} A positive number $x$ has leading digit $d$ exactly when the fractional part $\theta=\log_{10}x-\lfloor\log_{10}x\rfloor$ lies in $[\log_{10}d,\log_{10}(d+1))$. If the data are \emph{spread widely} the fractional part $\theta$ is uniform on $[0,1)$ (a sum of a smooth density over many unit steps of $\log_{10}x$ averages to a constant), so $P(d)=\log_{10}(d+1)-\log_{10}d$. Conversely, suppose the distribution of the leading-digit pattern does not change when all numbers are multiplied by a constant $c$ (a change of units from metres to feet). Multiplication shifts $\theta$ by $\log_{10}c$ modulo $1$, and the only distribution on the circle $[0,1)$ invariant under every shift is the uniform one. So Benford's law is the unit-free law, just as the density $1/x$ is the scale-invariant density of a positive scale parameter (``log-uniform'').
+
+\textbf{Numerical checks.} (i) The leading digits of $2^n$, $n=1,\dots,10^4$, give $0.3010,\,0.1761,\,0.1249,\,0.0970,\dots$ since $n\log_{10}2$ mod $1$ is equidistributed (irrational rotation); (ii) a log-uniform sample over six decades gives $0.3013,\,0.1763,\,0.1245$; (iii) a lognormal sample with $\ln x$ of standard deviation $3$ gives $0.3016,\,0.1760,\,0.1253$, with standard deviation $1$ already only $0.308,\,0.169,\,0.119$; (iv) a Gaussian sample of mean $5000$ and standard deviation $1000$ gives $0.001,\,0.022,\,0.136,\,0.341,\,0.341,\dots$, nothing like Benford.
+
+\textbf{When it fails.} The law needs a distribution spread over several decades in $\log x$: a narrow Gaussian (human heights), assigned numbers (telephone numbers) or bounded ranges do not obey it. A measured velocity is Gaussian with a fixed scale and will not follow it; a quantity built by repeated multiplication (energy at successive cascade steps) will, since $\ln x$ is then a sum of many terms and widens without bound.
+
+\textbf{What to remember.} Benford's law $=$ uniform fractional part of $\log_{10}x$, forced by scale invariance; a dataset that deviates in a ``log-scale'' sense may signal fabricated or narrowly bounded data. Common mistake: expecting it for any large data set.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#3]{The St.\ Petersburg paradox. A fair coin is tossed until the first head, which appears at toss $K$ with probability $2^{-K}$, and the player is paid $2^K$ euros. The expected payoff is infinite. Why is nobody willing to pay more than a few euros to play, and how do bounded bankroll and logarithmic utility resolve the paradox?}\label{ch20:jq-3}
+\textbf{The expectation.} With payoff $2^K$ and $\Pr(K=k)=2^{-k}$ each term of $\E[2^K]=\sum_{k\ge1}2^{-k}2^k=\sum_{k\ge1}1$ equals one, so the series diverges. The expectation exists as $+\infty$, but the distribution is extremely heavy tailed (tail $\Pr(\text{payoff}\ge x)$ of order $1/x$, a Pareto law with tail index $1$ whose mean does not exist as a finite number), so the law of large numbers acts only logarithmically slowly.
+
+\textbf{Typical outcomes.} The median payoff is $4$ and $87.5\%$ of games pay at most $8$ euros (simulated: $0.875$). The average payoff over $n$ plays grows like $\log_2n$: simulated averages were $10.0$ for $n=10^2$, $13.4$ for $n=10^4$ and $21.4$ for $n=10^6$, against $\log_2n=6.6,\,13.3,\,19.9$. So the ``fair'' price depends on the number of plays; a single play has no fair price.
+
+\textbf{Resolution 1: finite bankroll.} If the casino can pay at most $2^L$ euros (for $L=20$, about a million), tosses beyond $L$ pay $2^L$, and the expected payoff is $L+1$: $21$ euros for a million-euro bank, $31$ euros for a billion-euro bank. Every real counterparty is finite.
+
+\textbf{Resolution 2: concave utility (Bernoulli).} Judge payoffs by $u(w)=\ln w$ instead of $w$. Then $\E[\ln 2^K]=\ln2\sum_kk\,2^{-k}=2\ln2$, a finite expected utility corresponding to a certain payment of $\ee^{2\ln2}=4$ euros, the median. Equivalently one maximises the long-run growth rate of wealth, which is the logic behind log-optimal betting.
+
+\textbf{Resolution 3: time average versus ensemble average.} The ensemble mean describes an average over many parallel players; one player's wealth over many plays follows the time average, which is governed by $\E\ln w$.
+
+\textbf{Statistics link.} This is the same difficulty as estimating the mean of a very heavy-tailed quantity (Pareto with $\alpha\le1$) from data: sample means do not stabilise, and rare huge values dominate; see the Cauchy and Pareto questions in this chapter.
+
+\textbf{What to remember.} Infinite expectation $\ne$ large price; finite resources or concave utility give finite values ($21$ euros for a million-euro bank, $4$ euros for log utility).
+\end{qa}
+
+\begin{qa}[interview; JQ20\#4]{P\'olya's theorem. A random walker moves one step at random to a neighbouring lattice site in $d$ dimensions. Why does it return to its starting point with probability $1$ in $d=1$ and $d=2$ but only with probability $0.3405$ in $d=3$, and what does this say about diffusion?}\label{ch20:jq-4}
+\textbf{Setup.} Let $u_n$ be the probability that the walker is at the origin after $n$ steps, and $f$ the probability that it ever returns. Splitting a path at its returns gives the renewal relation $\sum_{n\ge0}u_n=1+f+f^2+\dots=1/(1-f)$ when $f<1$ (the number of visits to the origin is geometric), and the sum diverges exactly when $f=1$. So \emph{recurrence} ($f=1$) holds if and only if $\sum_nu_n=\infty$.
+
+\textbf{Counting.} In $d=1$, $u_{2n}=\binom{2n}{n}2^{-2n}\sim1/\sqrt{\pi n}$, and $\sum n^{-1/2}$ diverges. In $d=2$, $u_{2n}=\left[\binom{2n}{n}2^{-2n}\right]^2\sim1/(\pi n)$ (a rotation by $45^\circ$ turns the 2D walk into two independent 1D walks), and $\sum1/n$ diverges logarithmically. In general the Gaussian local limit gives $u_{2n}\sim n^{-d/2}$, which is summable for $d\ge3$: the walker is \emph{transient}.
+
+\textbf{The value for $d=3$.} The expected number of visits is $G=\sum_nu_n=\int_0^\infty\ee^{-t}\,I_0(t/3)^3\,\dd t=1.51639$ (using $I_0$ the modified Bessel function; each coordinate is an independent continuous-time walk of rate $1/3$), so $f=1-1/G=0.34054$, which I evaluated numerically.
+
+\textbf{Numerical check by direct propagation of the probabilities.} Probability of having returned within $T$ steps: in $d=1$, $0.754$ ($T=10$), $0.920$ ($T=100$), $0.975$ ($T=1000$), slowly approaching $1$ as $1-\sqrt{2/(\pi T)}$; in $d=2$, $0.421,\ 0.583,\ 0.646$ for $T=10,100,400$, creeping to $1$ only logarithmically (the probability of not having returned decays like $\pi/\ln T$ for very large $T$); in $d=3$, $0.253$ ($T=10$) and $0.304$ ($T=60$), saturating at $0.3405$.
+
+\textbf{Meaning.} A diffusing marker in a thin channel or a plane revisits every neighbourhood infinitely often but extremely slowly in $d=2$; in three dimensions a tracer particle drifts away for ever with probability $0.66$. The same dimension criterion governs continuous Brownian motion: in $d=3$ a particle starting at distance $R$ from a small ball of radius $a$ ever touches it only with probability $a/R<1$, while in $d\le2$ it eventually reaches any such ball.
+
+\textbf{What to remember.} Recurrence $\Leftrightarrow\sum u_n=\infty\Leftrightarrow d\le2$. Common mistake: ``returns with probability one in $d=2$, so it returns quickly''; the expected return time is infinite even in $d=1$.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#5]{State the Azuma--Hoeffding inequality for a martingale with bounded differences and the McDiarmid (bounded-differences) inequality for a function of independent variables, and use them to bound the probability that the number of empty bins deviates from its mean when $m=100$ balls are thrown independently and uniformly into $m=100$ bins.}\label{ch20:jq-5}
+\textbf{Azuma--Hoeffding.} Let $M_0,M_1,\dots,M_n$ be a martingale (a sequence whose conditional expected next value equals the current one) with $|M_k-M_{k-1}|\le c_k$. Then $\Pr(M_n-M_0\ge t)\le\exp\bigl(-t^2/(2\sum_kc_k^2)\bigr)$, and the same for the lower tail. For a sum of $n$ independent signs $S_n$, $c_k=1$ and the bound is $\exp(-t^2/2n)$.
+
+\textbf{McDiarmid.} Let $X_1,\dots,X_n$ be independent and $f$ a function such that changing only the $k$-th argument changes $f$ by at most $c_k$. Then $\Pr(f-\E f\ge t)\le\exp\bigl(-2t^2/\sum_kc_k^2\bigr)$. Proof: define the Doob martingale $M_k=\E[f\mid X_1,\dots,X_k]$; its differences are bounded by $c_k$ and the Azuma step (which sharpens to the factor $2$ using the range of $M_k-M_{k-1}$ having length $c_k$) gives the claim.
+
+\textbf{Application.} Let $N$ be the number of empty bins after throwing $n=100$ balls into $m=100$ bins. Then $\E N=m(1-1/m)^n=36.60$. Moving one ball changes $N$ by at most $1$, so $c_k=1$ for the $100$ balls and $\Pr(|N-\E N|\ge t)\le2\exp(-2t^2/100)$: $t=10$ gives $0.27$, $t=15$ gives $0.022$.
+
+\textbf{Check.} In $20\,000$ simulated experiments the mean was $36.59$ with standard deviation $3.14$, and $\Pr(|N-\E N|\ge10)=0.0013$, $\Pr(|N-\E N|\ge15)=0$ (none observed). Both bounds hold, with a large margin because they ignore the variance. The bound is distribution free: no model of $N$ was needed. For the sum of signs with $n=100$, $\Pr(S_n\ge20)=0.0284$ exactly and the bound is $\ee^{-2}=0.135$.
+
+\textbf{Why it matters.} It gives non-asymptotic confidence bands for any smooth statistic of independent samples (histogram counts, an estimated entropy, a kernel-density maximum) with only a Lipschitz-type constant, useful for sample-size planning when the distribution is unknown.
+
+\textbf{What to remember.} Bounded differences $\Rightarrow$ Gaussian-type concentration with variance proxy $\sum c_k^2/4$. Common mistake: using it for dependent variables; independence of the $X_k$ is essential for McDiarmid.
+\end{qa}
+
+\begin{qa}[JQ20\#6]{A sequence of distributions can share all moments yet differ. Show that the lognormal density $f(x)$ (the density of $x=\ee^u$ with $u$ standard normal) and the perturbed density $f(x)\,[1+\sin(2\pi\ln x)]$ have identical moments of every order, and explain what this means for reconstructing a probability density function from measured moments, as done in turbulence from structure functions.}\label{ch20:jq-6}
+\textbf{Claim.} Let $x=\ee^u$ with $u\sim\mathcal N(0,1)$, so $f(x)=\frac1{x\sqrt{2\pi}}\ee^{-(\ln x)^2/2}$ for $x>0$ (the standard lognormal law). Define $g(x)=f(x)\,[1+\varepsilon\sin(2\pi\ln x)]$ with $|\varepsilon|\le1$; it is a nonnegative density.
+
+\textbf{Proof of equal moments.} The $k$-th moment of $g$ differs from that of $f$ by $\varepsilon\int_0^\infty x^kf(x)\sin(2\pi\ln x)\,\dd x=\varepsilon\int_{-\infty}^\infty\ee^{ku}\,\frac{\ee^{-u^2/2}}{\sqrt{2\pi}}\sin(2\pi u)\,\dd u$. Complete the square: $\ee^{ku-u^2/2}=\ee^{k^2/2}\ee^{-(u-k)^2/2}$; shifting $u\to u+k$ turns the integral into $\ee^{k^2/2}\int\frac{\ee^{-u^2/2}}{\sqrt{2\pi}}\sin(2\pi u+2\pi k)\,\dd u=\ee^{k^2/2}\int\frac{\ee^{-u^2/2}}{\sqrt{2\pi}}\sin(2\pi u)\,\dd u=0$ for integer $k$, since $\sin(2\pi u+2\pi k)=\sin 2\pi u$ and the odd integrand integrates to zero. So every integer moment equals $\ee^{k^2/2}$ for both densities: $1,\,1.6487,\,7.3891,\,90.017,\,2980.96,\,268\,337.3$ for $k=1,\dots,5$ (checked by numerical quadrature: the moments of the two densities agree to $10^{-10}$ relative to these values).
+
+\textbf{Meaning.} The moment problem is \emph{indeterminate} for the lognormal: all moments do not fix the law. The cause is the tail $\ee^{-(\ln x)^2/2}$, which decays more slowly than $\ee^{-c\,x^{a}}$ for every $a>0$, in particular more slowly than the borderline $a=\frac12$ of the half-line moment problem (Carleman's condition fails). The densities differ in their non-integer moments. By contrast the Gaussian and any bounded density are determined by their moments.
+
+\textbf{Consequence for data.} Knowing the moments $\E|\delta u|^p$ of velocity increments for $p\le p_{\max}$ (all one can estimate reliably from a finite record) does not pin down the PDF, and in particular the extreme tail, which is carried by the high moments. Fitting a model PDF therefore requires extra assumptions (e.g.\ a lognormal or stretched-exponential form), and two such models can agree on measured moments while differing in rare-event probabilities. Common mistake: believing that agreement of the first four moments (mean, variance, skewness, flatness) establishes the same distribution.
+
+\textbf{What to remember.} Moments determine a law only under growth conditions on the tails (Carleman); the lognormal violates them.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#7]{The inspection (waiting-time) paradox. Bursts at a probe occur as a Poisson process of rate $\lambda=1$ per unit time, so the mean gap between bursts is $1$. If you arrive at an arbitrary time, why is the mean length of the gap in which you arrive $2$ and not $1$, and what is the general formula for any renewal process?}\label{ch20:jq-7}
+\textbf{Idea.} A randomly chosen \emph{time} is more likely to fall into a long gap than a short one: gaps are sampled in proportion to their length (length-biased sampling). This is unavoidable for any observer who arrives at a random time, for example a probe sampled at random instants, or a camera triggered at random moments recording an eddy.
+
+\textbf{Derivation.} Let the gaps $L_i$ be independent and identically distributed with density $f(\ell)$, mean $\mu=\E L$. In a long record of total length $T$ there are about $T/\mu$ gaps and the total time spent inside gaps of length near $\ell$ is $(T/\mu)f(\ell)\ell\,\dd\ell$. So the gap straddling a uniformly random time has density $\ell f(\ell)/\mu$ and mean $\E[L^2]/\E[L]=\mu+\sigma^2/\mu$, where $\sigma^2=\Var L$. It exceeds the mean gap by $\sigma^2/\mu$.
+
+\textbf{Examples (with simulation).} Exponential gaps ($\mu=\sigma=1$): $\E[L^2]/\E L=2$; simulated mean straddling gap $2.000$ against the mean gap $1.000$. Uniform gaps on $(0,2)$ ($\mu=1$, $\sigma^2=\frac13$): $1+\frac13=1.333$, simulated $1.332$. Regular gaps ($\sigma=0$): no bias.
+
+\textbf{Backward and forward parts.} For the exponential case the time since the previous burst and the time to the next burst are each exponential with mean $1$ (memorylessness), independent, which adds up to $2$; for a general renewal process the forward waiting time has mean $\E[L^2]/(2\E L)$, which for exponential gaps is again $1$ and for a periodic process $\mu/2$.
+
+\textbf{Consequences.} (i) Burst durations measured by ``at the sampled instant, how long has the current burst been going on?'' are biased high. (ii) A sampling probe that triggers a measurement at random times oversamples the long calm periods between bursts. (iii) The remedy is weighting each observation by $1/\ell$, or sampling per burst rather than per unit time.
+
+\textbf{What to remember.} Random-time sampling is length-biased: mean observed gap $=\E L^2/\E L=\mu+\sigma^2/\mu\ge\mu$. Common mistake: saying the expected waiting time for a Poisson process is half the mean gap; it is a full mean gap because of memorylessness.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#8]{The two-envelope paradox. Two envelopes contain amounts $x$ and $2x$. You open one and see $a$. The other contains $2a$ or $a/2$; if these are ``equally likely'' its expectation is $\frac54a>a$, so you should always switch, and by symmetry you should also always switch back. Where is the error, and what changes if the amounts are drawn from a proper prior with a finite mean?}\label{ch20:jq-8}
+\textbf{The error.} The statement ``$2a$ and $a/2$ are equally likely given that I see $a$'' is a statement about a \emph{conditional} probability, and it is justified only by a prior on $x$ that is uniform over all positive amounts (an improper prior, not a probability distribution). For any proper prior the conditional probability that you hold the smaller envelope depends on $a$.
+
+\textbf{A concrete proper prior.} Let the smaller amount be $x=2^k$ with probability $(1-q)q^k$, $k=0,1,2,\dots$, with $q=0.4$, so the mean smaller amount is finite and $\E[\text{your amount}]=4.5$. If you see $a=2^k$ with $k\ge1$ it is either the smaller envelope of the pair $(2^k,2^{k+1})$ or the larger of $(2^{k-1},2^k)$; by Bayes
+\[
+\Pr(\text{you hold the smaller}\mid a=2^k)=\frac{q^k}{q^k+q^{k-1}}=\frac q{1+q}=0.2857,
+\]
+not $\frac12$. The expected content of the other envelope is $0.2857\cdot2a+0.7143\cdot\frac a2=0.9286\,a<a$: switching loses $0.071a$ for every $a\ge2$. Only when you see $a=1$ (the smallest possible amount) do you know you hold the smaller envelope, and switching gains exactly $1$. Weighted over all outcomes, the expected gain from switching is $0$ (computed by summation over the prior: $0.000$), as symmetry demands.
+
+\textbf{When the paradox survives.} If the prior has infinite mean, e.g.\ $q=\frac23$ so $\E x=\sum(\frac23)^k2^k=\infty$, then each conditional switching gain is positive for large $a$ ($\Pr(\text{smaller})=0.4$ gives $0.4\cdot2a+0.6\cdot0.5a=1.1a$), yet the unconditional comparison of $\E[A]$ and $\E[B]$ involves $\infty-\infty$ and has no meaning; it is the St.\ Petersburg phenomenon again. A strategy that is genuinely better exists: switch if $a$ is below a random threshold; with positive probability the threshold falls between the two amounts and you gain, otherwise you do not lose.
+
+\textbf{What to remember.} Condition on what you see, with a proper prior; the $50{:}50$ assumption cannot hold for all $a$ at once. Common mistake: applying the expectation formula before specifying where $x$ comes from.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#9]{Why is the Kullback--Leibler divergence a poor measure of the distance between two probability distributions that are shifted copies of each other or have disjoint supports, and how does the Wasserstein (earth mover's) distance behave instead? Compare the two for two Gaussians and for two non-overlapping bumps, for example the PDF of a vortex position at two times.}\label{ch20:jq-9}
+\textbf{Definitions.} For densities $p,q$ the relative entropy is $\D pq=\int p\ln(p/q)\,\dd x$, infinite whenever $p$ puts mass where $q$ is zero. The first Wasserstein distance is $W_1(p,q)=\inf\E|X-Y|$ over all couplings of $X\sim p$ and $Y\sim q$, which in one dimension equals $\int|F_p(x)-F_q(x)|\,\dd x$ ($F$ the cumulative distribution functions). It is the least average distance by which mass must be moved to change $p$ into $q$.
+
+\textbf{Gaussians.} For $p=\mathcal N(0,1)$ and $q=\mathcal N(\Delta,1)$, $\D pq=\Delta^2/2$ and $W_1=\Delta$. Both grow smoothly with the shift: $\Delta=0.5,1,2,5$ gives $\D pq=0.125,\,0.5,\,2,\,12.5$ nats and $W_1=0.5,\,1,\,2,\,5$.
+
+\textbf{Non-overlapping bumps.} Let $p$ be uniform on $[0,0.2]$ and $q$ uniform on $[d,d+0.2]$ with $d>0.2$. Then $\D pq=\infty$ for every $d>0$ (the first bump has mass where $q$ vanishes), the Jensen--Shannon divergence is saturated at $\ln2=0.693$ as soon as the bumps are disjoint ($d\ge0.2$), and neither tells how far apart the bumps are. $W_1$ equals $d$: simulation with $10^5$ samples per bump gave $0.0997,\,0.2995,\,0.5995$ for $d=0.1,0.3,0.6$ ($W_1=d$ for a pure shift, whether or not the bumps overlap). The same happens when the PDFs are estimated from finite samples and the bins of a histogram do not overlap.
+
+\textbf{Consequences.} (i) A divergence that ignores the geometry of the sample space (KL, total variation, Jensen--Shannon, Hellinger) sees only whether mass sits at the same \emph{point}, and cannot tell a bump moved by one grid cell from one moved across the domain. (ii) $W_1$ respects the metric of the underlying space, is finite for singular measures, and has a gradient that points toward the target: this is why it replaced KL/JS in training generative models when real and generated data live on thin sets, and why it is natural for comparing, e.g., a measured and a simulated vortex distribution displaced by a small amount. (iii) The price: $W_1$ is harder to estimate in high dimension and does not satisfy the chain rule or data-processing structure that make KL central in coding.
+
+\textbf{What to remember.} KL measures how differently probability is \emph{assigned}; $W_1$ measures how far probability must be \emph{moved}. Common mistake: using KL between histograms with different supports (it is infinite or driven by empty bins).
+\end{qa}
+
+\begin{qa}[interview; JQ20\#10]{A fair coin is tossed repeatedly. What is the expected number of tosses until the pattern HH first appears, and until HT first appears? Why are the answers $6$ and $4$ although both patterns are equally likely at any given position, and what is Penney's game?}\label{ch20:jq-10}
+\textbf{Answers.} $\E[T_{HH}]=6$ and $\E[T_{HT}]=4$. The mean waiting time for a pattern depends on how the pattern can overlap with itself, not only on its probability $2^{-2}=\frac14$.
+
+\textbf{Derivation by states.} Track how much of the pattern is already matched. For HT: state $0$ (nothing), state $1$ (last toss was H). From $0$: toss H (prob $\frac12$) goes to $1$, toss T stays in $0$, one toss used each time. From $1$: toss T completes the pattern, toss H stays in $1$. With $e_0,e_1$ the expected remaining tosses, $e_1=1+\frac12e_1$, so $e_1=2$, and $e_0=1+\frac12e_1+\frac12e_0$ gives $e_0=2+e_1=4$. For HH: from state $1$, tossing T sends you back to state $0$ (the failed attempt wipes out progress): $e_1=1+\frac12e_0$, $e_0=1+\frac12e_1+\frac12e_0$, hence $e_0=2+e_1=3+\frac12e_0$ and $e_0=6$.
+
+\textbf{Conway's rule.} $\E[T]=\sum_{k}2^k$ over all lengths $k$ for which the first $k$ symbols of the pattern equal its last $k$ symbols (including $k=$ the full length). HH: $k=1,2$: $2+4=6$. HT: only $k=2$: $4$. HHH: $2+4+8=14$; HHT: $8$; HTH: $k=1,3$: $2+8=10$; THTH: $k=2,4$: $4+16=20$; HHHH: $30$. All of these were confirmed by solving the Markov-chain linear systems; for HH I additionally checked $6$ by hand above. A self-overlapping pattern clusters its occurrences, hence waits longer on average between them although the long-run rate is the same.
+
+\textbf{Penney's game.} Two players choose three-toss patterns, and the one that appears first wins. The second player can always pick a pattern that beats the first: for example THH beats HHH with probability $\frac78$, and HHT beats HTH with probability $\frac23$, both values computed by solving the absorbing Markov chain ($0.875$ and $0.667$). The relation ``beats'' is intransitive.
+
+\textbf{Relevance.} Pattern-waiting times are the discrete analogue of waiting for a coherent structure in a symbolic signal (e.g.\ a burst--ejection sequence); the clustering of overlapping events changes both the mean waiting time and the variance of counts.
+
+\textbf{What to remember.} Waiting time $=\sum 2^k$ over the self-overlap lengths. Common mistake: assuming equal probability implies equal waiting time.
+\end{qa}
+
+\begin{qa}[JQ20\#11]{Records in a random sequence. For $n$ independent and identically distributed continuous samples $x_1,\dots,x_n$ (for example daily peak gusts), a record is an entry that exceeds all earlier ones. Show that the expected number of records is the harmonic number $H_n=1+\frac12+\dots+\frac1n\approx\ln n+0.5772$, and find its variance. Why is the probability that the last sample is a record only $1/n$?}\label{ch20:jq-11}
+\textbf{Key observation.} The $k$-th sample is a record when it is the largest among the first $k$. By symmetry (all orderings of continuous i.i.d.\ samples are equally likely) this has probability $1/k$ whatever the distribution. Let $I_k=1$ if sample $k$ is a record. Then $\E I_k=1/k$ and $\E[\text{records}]=\sum_{k=1}^n\frac1k=H_n$.
+
+\textbf{Independence.} Which positions are records is determined by the relative ranks. The relative rank of sample $k$ among the first $k$ is uniform on $\{1,\dots,k\}$ and independent of the ranks of the earlier samples, so the $I_k$ are independent Bernoulli variables with success probability $1/k$. The variance is therefore $\sum_k\frac1k(1-\frac1k)=H_n-\sum_k\frac1{k^2}\to\ln n+0.5772-1.6449+\dots$, close to $H_n-1.6$.
+
+\textbf{Numbers.} $n=10$: $H_{10}=2.93$; $n=100$: $5.19$; $n=1000$: $7.485$ with variance $5.84$; $n=10^4$: $9.79$; $n=10^6$: $14.39$. A simulation with $2\times10^4$ sequences of length $1000$ gave a mean of $7.495$ and a variance of $5.859$.
+
+\textbf{Interpretation.} Records become rare logarithmically: in a $1000$-day series one expects about $7$, of which the first few are trivial; in $10^6$ samples only about $14$. The probability that the last of $n$ samples is a record is $1/n$, exactly the same as that of any given sample being the overall maximum, so a record in the most recent sample is rare ($1/n$) but a few records in a long stationary series are normal: after $n=10^4$ samples about $9.8$ records have occurred. A genuine upward trend would make records much more frequent than $H_n$, which is the statistical basis for claiming non-stationarity from record counts.
+
+\textbf{What to remember.} Number of records $=\sum_kI_k$, $\E=H_n$, distribution free for continuous i.i.d.\ data. Common mistake: assuming records appear at a constant rate; the rate falls like $1/k$.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#12]{Geometry of high dimensions. Why do almost all of the volume of a unit ball in $d=100$ dimensions lie within $1\%$ of its surface, why does a standard Gaussian vector in $\mathbb R^d$ have a norm that is nearly constant, $\approx\sqrt d$, and why are two random directions almost orthogonal? How can one sample uniformly from the sphere or the ball?}\label{ch20:jq-12}
+\textbf{Volume concentration.} The volume of a ball of radius $r$ in $d$ dimensions scales as $r^d$, so the fraction of the unit ball's volume within radius $r<1$ is $r^d$. The fraction in the outer shell $r>0.99$ is $1-0.99^d$: $0.030$ for $d=3$, $0.096$ for $d=10$, $0.634$ for $d=100$ and $0.99996$ for $d=1000$; the shell $r>0.9$ holds $0.27,\,0.65,\,0.99997$ for $d=3,10,100$.
+
+\textbf{Gaussian norm.} For $\bm x\sim\mathcal N(0,I_d)$, $\|\bm x\|^2=\sum x_i^2$ has mean $d$ and variance $2d$, so $\|\bm x\|\approx\sqrt d$ with fluctuations of order $1/\sqrt2$ in absolute size (relative size $1/\sqrt{2d}$). Samples gave mean norm $9.976$ and standard deviation $0.713$ for $d=100$ ($\sqrt d=10$, $1/\sqrt2=0.707$), and $31.65$ and $0.708$ for $d=1000$ ($\sqrt d=31.62$). The mass sits on a thin spherical shell, not near the peak of the density at the origin.
+
+\textbf{Near-orthogonality.} Normalise two independent Gaussian vectors; their inner product (the cosine of the angle) has mean $0$ and standard deviation $1/\sqrt d$: simulated $0.0986$ for $d=100$ and $0.0314$ for $d=1000$ (theory $0.1$, $0.0316$), i.e.\ angles $90^\circ\pm5.7^\circ$ and $90^\circ\pm1.8^\circ$. Random directions in a high-dimensional space are nearly perpendicular, which is why random features, random projections and Monte-Carlo samples in $\mathbb R^d$ behave so differently from intuition in $d=2,3$.
+
+\textbf{Sampling.} Sphere: draw a Gaussian vector and divide by its norm (rotation invariance makes the direction uniform). Ball: multiply a uniform point on the sphere by $U^{1/d}$ with $U$ uniform on $(0,1)$, because the radius has density $\propto r^{d-1}$. Rejection from the enclosing cube is hopeless: its acceptance rate is the ratio of ball and cube volumes, $0.785$ ($d=2$), $0.164$ ($d=5$), $0.0025$ ($d=10$), $2.5\times10^{-8}$ ($d=20$).
+
+\textbf{Relevance.} In a $d$-dimensional state space (snapshots of a flow, many probes) all points are almost equally far from each other, nearest-neighbour distances lose contrast, and a ball of radius $\epsilon$ contains an exponentially small fraction of data: this is the curse of dimensionality seen from the probability side.
+
+\textbf{What to remember.} Volume sits at the surface, a Gaussian lives on the shell $\|\bm x\|\approx\sqrt d$, random directions are orthogonal to within $1/\sqrt d$.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#13]{How large is a six-sigma event? Derive two-sided bounds on the Gaussian tail probability $Q(x)=\Pr(Z>x)$ for $Z\sim\mathcal N(0,1)$ (Mills ratio), compare them with the Chernoff bound, and say what they imply about the probability of a $5\sigma$ or $10\sigma$ excursion of a Gaussian signal.}\label{ch20:jq-13}
+\textbf{Derivation.} With $\varphi(x)=\ee^{-x^2/2}/\sqrt{2\pi}$ and $Q(x)=\int_x^\infty\varphi(t)\,\dd t$. Since $\varphi'(t)=-t\varphi(t)$, for $t\ge x>0$ we have $\varphi(t)\le(t/x)\varphi(t)$ and so $Q(x)\le\frac1x\int_x^\infty t\varphi(t)\,\dd t=\varphi(x)/x$, the upper bound. For the lower bound let $h(t)=t\varphi(t)/(1+t^2)$; differentiating, $h'(t)=\varphi(t)\bigl[2/(1+t^2)^2-1\bigr]\ge-\varphi(t)$, and since $h(\infty)=0$, $h(x)=-\int_x^\infty h'\,\dd t\le\int_x^\infty\varphi\,\dd t=Q(x)$. Together
+\[
+\frac{x}{1+x^2}\,\varphi(x)<Q(x)<\frac{\varphi(x)}x.
+\]
+The ratio of the two bounds is $1+1/x^2\to1$, so $Q(x)\sim\varphi(x)/x$ (the asymptotic Mills ratio).
+
+\textbf{Chernoff bound.} Using the moment generating function $\E\ee^{sZ}=\ee^{s^2/2}$ and optimising $s=x$ gives $Q(x)\le\ee^{-x^2/2}$ (a refined version carries a factor $\frac12$). It has the right exponent but not the $1/(x\sqrt{2\pi})$ prefactor, so it overestimates by a factor that grows linearly with $x$.
+
+\textbf{Numbers (exact values from the error function).} $Q(1)=0.1587$, $Q(2)=0.02275$, $Q(3)=1.350\times10^{-3}$, $Q(4)=3.17\times10^{-5}$, $Q(5)=2.87\times10^{-7}$, $Q(6)=9.87\times10^{-10}$, $Q(8)=6.2\times10^{-16}$, $Q(10)=7.6\times10^{-24}$. The ratio of $Q$ to the upper bound is $0.656,\,0.843,\,0.914,\,0.947,\,0.964,\,0.974$ for $x=1,\dots,6$. A six-sigma event has probability about $10^{-9}$ per sample (one in $1.0\times10^9$ one-sided, two-sided $2\times10^{-9}$).
+
+\textbf{Relevance to turbulence data.} Velocity components are nearly Gaussian, but velocity \emph{gradients} and increments are not: their flatness exceeds $3$ and $5\sigma$ to $10\sigma$ excursions occur with probabilities many orders of magnitude above the Gaussian values ($2.9\times10^{-7}$ at $5\sigma$, $7.6\times10^{-24}$ at $10\sigma$). Counting how often a signal exceeds, say, $8\sigma$ is therefore a sensitive test of non-Gaussianity (intermittency): a single $8\sigma$ event in $10^6$ samples would already contradict a Gaussian model by a factor $10^{9}$.
+
+\textbf{What to remember.} $Q(x)\approx\varphi(x)/x$ with two-sided bounds accurate to the factor $1+1/x^2$. Common mistake: using $\ee^{-x^2/2}$ as the tail probability; the bound lacks the $1/(x\sqrt{2\pi})$ factor.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#14]{How can one turn a biased coin with unknown probability of heads $p$ into perfectly fair random bits, as in von Neumann's trick, and how efficient can any such procedure be? Compare the yield of von Neumann's scheme with the Shannon entropy bound for $p=0.3$, and explain how Peres' iteration approaches the bound.}\label{ch20:jq-14}
+\textbf{Von Neumann's trick.} Toss the coin twice. If the outcomes are HT output $0$, if TH output $1$, if HH or TT discard both and repeat. Because $\Pr(HT)=pq=\Pr(TH)$ with $q=1-p$, the output bit is exactly fair for any $p$, and successive outputs are independent because disjoint pairs of tosses are independent. The method does not need to know $p$.
+
+\textbf{Yield.} A pair yields an output with probability $2pq$, so the expected number of output bits per \emph{toss} is $pq$. For $p=0.3$: $0.21$; for $p=\frac12$: $0.25$ (not $0.5$). A simulation of $2\times10^6$ tosses gave $0.2096$.
+
+\textbf{Upper bound.} Each output bit carries one bit of entropy and each toss at most $H(p)=-p\log_2p-q\log_2q$ bits, so no procedure can produce more than $H(p)$ fair bits per toss on average; $H(0.3)=0.8813$. Von Neumann thus wastes information: it throws away HH/TT pairs, and also the information in whether a pair was equal.
+
+\textbf{Peres' improvement.} Feed three streams recursively through the same procedure: (i) the von Neumann outputs; (ii) the sequence of $\text{XOR}$ values of each pair ($1$ if the pair differed) which is itself a biased sequence, with probability of ones $2pq$; (iii) the sequence of the symbols from pairs that were equal (HH $\to$ H, TT $\to$ T), whose bias is $p^2/(p^2+q^2)$. Applying the procedure again to (ii) and (iii) and concatenating all fair outputs recovers the discarded information. Implemented recursively on $2\times10^6$ tosses of the $p=0.3$ coin it yielded $0.869$ bits per toss, within $1.4\%$ of the bound $0.881$, with output mean $0.4998$ and lag-1 correlation $0.0015$ (fair and uncorrelated within sampling error). Peres' scheme attains $H(p)$ asymptotically for long inputs.
+
+\textbf{Why it matters.} It illustrates that entropy is the exchange rate between a biased source and fair bits (Shannon's source-coding view run backwards), and that extracting randomness from an imperfect physical source (a noisy sensor, a turbulent signal) needs no model of its bias, only independence of the tosses. For a correlated source, independence fails and pairing alone does not give fair bits.
+
+\textbf{What to remember.} Von Neumann: yield $pq$ bits per toss, exactly fair, bias-free. Bound: $H(p)$. Common mistake: using it on a source with memory.
+\end{qa}
+
+\begin{qa}[interview; JQ20\#15]{Counts of turbulent bursts per window of fixed length have mean $4$ but variance $12$, far larger than a Poisson law allows. What is overdispersion, how does a Gamma-distributed burst rate turn the Poisson law into a negative binomial law, and how would you test and quantify it with the Fano factor?}\label{ch20:jq-15}
+\textbf{Poisson benchmark.} If events are independent at a constant rate, the count $N$ in a window has a Poisson law with $\Var N=\E N$. The ratio $\Var N/\E N$ is the Fano factor, equal to $1$ for Poisson. A Fano factor above $1$ (overdispersion) means clustering, as when bursts come in packets or the rate itself fluctuates; below $1$ (underdispersion) means regularity, as in periodic shedding.
+
+\textbf{Mixture mechanism.} Suppose the rate $\Lambda$ varies from window to window with a Gamma density of shape $r$ and mean $\mu$ (variance $\mu^2/r$) and, given $\Lambda$, $N$ is Poisson. The law of total variance gives $\Var N=\E\Lambda+\Var\Lambda=\mu+\mu^2/r$ and so the Fano factor is $1+\mu/r$. The marginal law of $N$ is the negative binomial
+\[
+\Pr(N=n)=\binom{n+r-1}{n}\,\Bigl(\frac r{r+\mu}\Bigr)^r\Bigl(\frac\mu{r+\mu}\Bigr)^n .
+\]
+It tends to the Poisson law as $r\to\infty$ (no rate fluctuations).
+
+\textbf{Numbers.} For $\mu=4$ and $r=2$: variance $4+16/2=12$, Fano factor $3$, matching the data above; a simulation of $10^6$ windows gave mean $3.995$, variance $11.97$, Fano factor $2.996$. The probability of an empty window is $\bigl(\frac r{r+\mu}\bigr)^r=\frac19=0.111$ (simulated $0.111$) against the Poisson value $\ee^{-4}=0.0183$; the probability of $12$ or more bursts is $0.0385$ against the Poisson $0.00092$, forty times smaller. A Poisson model grossly underestimates both quiet windows and extreme windows.
+
+\textbf{Testing.} For $m$ windows with counts $n_i$ and sample mean $\bar n$, the dispersion statistic $\sum_i(n_i-\bar n)^2/\bar n$ is approximately $\chi^2$ with $m-1$ degrees of freedom under the Poisson hypothesis. With $m=50$ simulated windows it was $156.6$ against a $\chi^2_{49}$ mean of $49$, $p=4\times10^{-13}$. Estimate $r$ by the method of moments: $\hat r=\bar n^2/(s^2-\bar n)$ ($=16/8=2$).
+
+\textbf{Interpretation.} Overdispersion is the signature of intermittency, where the local activity itself fluctuates; the Gamma mixing is a simple stand-in for a fluctuating dissipation rate, and it makes counts at different windows positively correlated through the common slowly varying rate.
+
+\textbf{What to remember.} Poisson $\Rightarrow$ Fano $=1$; Gamma-mixed Poisson $\Rightarrow$ negative binomial, Fano $=1+\mu/r$. Common mistake: fitting a Poisson to clustered counts and quoting error bars $\sqrt N$.
+\end{qa}
+
+%%CH 22
+\begin{qa}[interview; JQ22\#1]{Three groups of $10$ measurements each (for example the mean wall shear stress measured on three different surface textures) have sample means $1.65$, $2.58$ and $2.95$. How does one-way analysis of variance (ANOVA) decide whether the three true means are equal, how is the $F$ statistic built from the between-group and within-group sums of squares, and why is it wrong to run all pairwise $t$-tests instead?}\label{ch22:jq-1}
+\textbf{Idea.} If the three groups share one true mean, the spread of the group means around the overall mean must be of the size expected from the within-group noise alone. ANOVA compares these two variance estimates; a ratio much larger than $1$ signals a real difference.
+
+\textbf{Construction.} Let there be $k$ groups, group $j$ with $n_j$ observations $x_{ji}$ and mean $\bar x_j$, overall mean $\bar x$, $N=\sum n_j$ in total. The total sum of squares splits exactly, $\sum_{j,i}(x_{ji}-\bar x)^2=\underbrace{\sum_jn_j(\bar x_j-\bar x)^2}_{SS_B}+\underbrace{\sum_{j,i}(x_{ji}-\bar x_j)^2}_{SS_W}$ (cross terms vanish because deviations from a group mean sum to zero in each group). Under the null hypothesis and equal Gaussian noise of variance $\sigma^2$, $SS_W/\sigma^2\sim\chi^2_{N-k}$ and $SS_B/\sigma^2\sim\chi^2_{k-1}$, independent, so
+\[
+F=\frac{SS_B/(k-1)}{SS_W/(N-k)}\sim F_{k-1,\,N-k}.
+\]
+The denominator estimates $\sigma^2$ always; the numerator estimates $\sigma^2$ only under the null and exceeds it otherwise.
+
+\textbf{Numbers.} For the simulated data behind the quoted means: $SS_B=9.03$, $SS_W=35.80$, so $F=(9.03/2)/(35.80/27)=3.41$ with $2$ and $27$ degrees of freedom and $p=0.048$ (matching a library routine); the effect size $\eta^2=SS_B/(SS_B+SS_W)=0.20$, i.e.\ $20\%$ of the variance is between textures. The null is rejected at $5\%$, but only barely.
+
+\textbf{Why not three $t$-tests?} Each test at level $0.05$ has a $5\%$ false-alarm chance, and the chance that at least one of three independent-ish tests fires under the null is about $1-0.95^3=14\%$. ANOVA is a single omnibus test with the correct level. After a significant $F$, follow up with pairwise comparisons that control the family error: here the unadjusted $p$-values for groups $1$ vs $2$, $1$ vs $3$ and $2$ vs $3$ are $0.105$, $0.015$ and $0.474$; with a Bonferroni factor $3$ only group $1$ vs $3$ remains significant ($0.044$). Tukey's range test is the standard refinement.
+
+\textbf{Assumptions.} Independent observations, Gaussian errors, equal variances; ANOVA is robust to mild non-Gaussianity but not to correlated data, which is common in time series (see the effective sample size questions of this chapter).
+
+\textbf{What to remember.} $F=$ between-group mean square over within-group mean square. Common mistake: concluding from a significant $F$ which group is different; $F$ only says that not all means are equal.
+\end{qa}
+
+\begin{qa}[JQ22\#2]{A flow is observed in two regimes (A and B) and a sensor reading is classified low, medium or high. The counts are $30,10,10$ for regime A and $20,25,25$ for regime B. How does the chi-square test of independence decide whether the reading depends on the regime, how are expected counts and the number of degrees of freedom obtained, and what changes for a small $2\times2$ table with counts $(8,2;3,7)$, where Fisher's exact test is preferred?}\label{ch22:jq-2}
+\textbf{Idea.} If the reading were independent of the regime, the number of observations in cell $(i,j)$ would be about the row total times the column total divided by the grand total. The chi-square statistic measures the distance of the observed table from this independence table.
+
+\textbf{Construction.} With row totals $R_i$, column totals $C_j$ and grand total $n$, the expected count is $E_{ij}=R_iC_j/n$ and
+\[
+\chi^2=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}},\qquad \text{degrees of freedom}=(r-1)(c-1),
+\]
+because the marginal totals are fixed by the data, leaving $(r-1)(c-1)$ free cells. Under independence $\chi^2$ is approximately $\chi^2_{(r-1)(c-1)}$ when all expected counts are at least about $5$.
+
+\textbf{Numbers.} Row totals $50$ and $70$, column totals $50,35,35$, $n=120$. Expected counts: regime A $20.8,\,14.6,\,14.6$; regime B $29.2,\,20.4,\,20.4$. Then $\chi^2=11.85$ with $2$ degrees of freedom, $p=0.0027$: the reading depends on the regime. The effect size is Cramér's $V=\sqrt{\chi^2/(n\min(r-1,c-1))}=0.31$ (a moderate association; the $p$-value alone says only that the association is unlikely to be zero).
+
+\textbf{Small table.} For $\bigl(\begin{smallmatrix}8&2\\3&7\end{smallmatrix}\bigr)$ the expected counts are $5.5$ and $4.5$, so the $\chi^2$ approximation is shaky: without correction $\chi^2=5.05$, $p=0.025$; with Yates' continuity correction $3.23$, $p=0.072$; Fisher's exact test, which computes the hypergeometric probability of all tables with the same margins at least as extreme, gives $p=0.070$ with sample odds ratio $(8\cdot7)/(2\cdot3)=9.33$. The uncorrected test is anti-conservative here and flips the conclusion at the $5\%$ level.
+
+\textbf{Pitfalls.} Counts, not percentages, must be used. The observations must be independent (a time series of regime labels violates this). A significant association is not a causal statement.
+
+\textbf{What to remember.} $E_{ij}=R_iC_j/n$, $\chi^2=\sum(O-E)^2/E$, $(r-1)(c-1)$ degrees of freedom; use Fisher's exact test when any expected count is small.
+\end{qa}
+
+\begin{qa}[interview; JQ22\#3]{What is a 100-year return level, how is it estimated from $50$ annual maxima using the extreme value (Gumbel) distribution, and why is the uncertainty so large? Use as an example the daily peak of a signal with an exponential tail (for instance dissipation spikes or wind gusts) of unit scale, $365$ days per year.}\label{ch22:jq-3}
+\textbf{Return level.} The $T$-year return level $x_T$ is the value exceeded by the annual maximum with probability $1/T$ in any one year; it is the $1-1/T$ quantile of the annual maximum. The chance of seeing at least one such event in $m$ years is $1-(1-1/T)^m$: for $T=100$ it is $26\%$ over $30$ years and $63\%$ over $100$ years, not $100\%$ and not $1\%$.
+
+\textbf{Why Gumbel.} If $M_n$ is the maximum of $n$ independent samples from a parent distribution with an exponential tail, $\Pr(X>x)=\ee^{-x}$, then $\Pr(M_n\le x)=(1-\ee^{-x})^n\to\exp(-\ee^{-(x-\ln n)})$, a Gumbel law with location $\mu=\ln n$ and scale $\beta=1$ (the Fisher--Tippett--Gnedenko theorem says the limit is always Gumbel, Fr\'echet or Weibull, unified as the GEV law). Its mean is $\mu+0.5772\,\beta$ and its standard deviation $\pi\beta/\sqrt6=1.28\beta$. For $n=365$: simulated annual maxima had mean $6.476$ (theory $\ln365+0.5772=6.477$) and standard deviation $1.287$ (theory $1.283$).
+
+\textbf{Return level formula.} Solving $\exp(-\ee^{-(x-\mu)/\beta})=1-1/T$ gives $x_T=\mu-\beta\ln[-\ln(1-1/T)]\approx\mu+\beta\ln T$. For the example: $x_{10}=8.15$, $x_{100}=10.50$, $x_{1000}=12.81$, each step of a factor $10$ in $T$ adding $\beta\ln10=2.30$.
+
+\textbf{Estimation uncertainty.} From one simulated $50$-year record the maximum-likelihood Gumbel fit gave $\hat\mu=5.83$, $\hat\beta=1.16$, hence $\hat x_{100}=11.16$ against the true $10.50$ ($+6\%$), and a bootstrap $95\%$ interval of $[9.94,\,12.39]$. A free-shape GEV fit gave shape $0.02$ (close to Gumbel) and $\hat x_{100}=10.96$. The interval is wide because $x_{100}$ extrapolates two times beyond the record length, and it depends on the scale $\hat\beta$ times $\ln T$, so errors in $\beta$ are amplified.
+
+\textbf{Practical notes.} Extrapolating to $T\gg$ record length needs a model for the tail (Gumbel vs. a heavier Fr\'echet tail changes $x_{1000}$ enormously). The peaks-over-threshold method uses more data than block maxima. Non-stationarity (trends) invalidates $T$-year statements.
+
+\textbf{What to remember.} $x_T=\mu+\beta\ln T$ for exponential-tailed parents; uncertainty grows with $T$. Common mistake: ``a 100-year event cannot happen twice in $100$ years''.
+\end{qa}
+
+\begin{qa}[interview; JQ22\#4]{Derive the bias--variance decomposition of the expected squared prediction error of a regression estimator at a point $x_0$, and illustrate it numerically for $k$-nearest-neighbour regression of $y=\sin2\pi x+0.3\eta$ with $n=40$ training points, for $k=1,5,15,40$ neighbours.}\label{ch22:jq-4}
+\textbf{Setting.} A new observation is $y_0=f(x_0)+\varepsilon$ with noise $\varepsilon$ of mean $0$ and variance $\sigma^2$, independent of the training data from which the estimator $\hat f(x_0)$ is built; $\hat f(x_0)$ is random because the training set is.
+
+\textbf{Derivation.} Write $\bar f=\E\hat f(x_0)$ (expectation over training sets). Add and subtract:
+$y_0-\hat f=\varepsilon+(f-\bar f)+(\bar f-\hat f)$. Squaring, taking expectations, the cross terms vanish because $\varepsilon$ is independent of everything and $\E(\bar f-\hat f)=0$, leaving
+\[
+\E(y_0-\hat f)^2=\sigma^2+\underbrace{(\bar f-f)^2}_{\text{bias}^2}+\underbrace{\E(\hat f-\bar f)^2}_{\text{variance}} .
+\]
+The irreducible noise $\sigma^2$ cannot be removed; the other two terms are traded against each other by model flexibility.
+
+\textbf{kNN example at $x_0=0.25$ where $f=1$.} The estimate is the average of the $k$ nearest responses. Its variance is about $\sigma^2/k$, its bias is the average of $f$ over the neighbourhood minus $f(x_0)$ and grows with the neighbourhood width $\approx k/n$. From $20\,000$ simulated training sets ($\sigma^2=0.09$):
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+$k$ & bias$^2$ & variance & $\sigma^2$ & sum & direct MSE\\\hline
+1 & 0.00005 & 0.0900 & 0.09 & 0.180 & 0.181\\
+5 & 0.0016 & 0.0192 & 0.09 & 0.111 & 0.109\\
+15 & 0.0567 & 0.0163 & 0.09 & 0.163 & 0.163\\
+40 & 1.0010 & 0.0147 & 0.09 & 1.106 & 1.109
+\end{tabular}
+\end{center}
+
+The decomposition reproduces the directly measured error to within sampling error. $k=1$ interpolates the noise (variance $=\sigma^2$, no bias); $k=40$ averages the whole domain, so the estimate is $\approx\E f=0$ and the squared bias is $1$; the optimum is near $k=5$.
+
+\textbf{Remarks.} (i) The bias and variance depend on $x_0$; averaging over $x_0$ gives the integrated version. (ii) For classification with $0/1$ loss the decomposition is not additive in this simple form. (iii) The decomposition is for squared loss; in modern over-parameterised models the test error can fall again beyond the interpolation threshold (double descent), which does not contradict the identity but shows that variance need not rise monotonically with parameter count.
+
+\textbf{What to remember.} Expected squared error $=$ noise $+$ bias$^2$ $+$ variance. Common mistake: believing a more flexible model always has lower error because its bias is lower.
+\end{qa}
+
+\begin{qa}[interview; JQ22\#5]{In a regression $y=a+bx+\varepsilon$ the noise standard deviation grows with $x$ (heteroscedasticity), as for a wall-bounded quantity whose fluctuation rises with distance from the wall. What goes wrong with ordinary least squares, what do weighted least squares and heteroscedasticity-robust (sandwich) standard errors do, and how large are the effects in a simulation with $40$ points?}\label{ch22:jq-5}
+\textbf{What ordinary least squares (OLS) still does.} The OLS slope remains unbiased, as that needs only $\E[\varepsilon|x]=0$, but it is no longer the minimum-variance linear estimator, and the textbook standard error $\sqrt{s^2(X^\top X)^{-1}_{bb}}$ assumes a common noise variance, so it is incorrect, in a direction that depends on how the variance correlates with $x$ (too small if noise is largest where leverage is highest, as here).
+
+\textbf{Weighted least squares (WLS).} If $\Var(\varepsilon_i)=\sigma_i^2$ is known up to a constant, minimise $\sum_iw_i(y_i-a-bx_i)^2$ with $w_i=1/\sigma_i^2$: each point counts in proportion to its reliability. This is the Gauss--Markov best linear unbiased estimator; it is the same as OLS on the rescaled data $y_i/\sigma_i$, $x_i/\sigma_i$.
+
+\textbf{Sandwich variance.} When the variance form is unknown, keep the OLS estimate $\hat\beta$ and replace the variance estimate by $(X^\top X)^{-1}\bigl(\sum_i\hat e_i^2\,\bm x_i\bm x_i^\top\bigr)(X^\top X)^{-1}$, with $\hat e_i$ the OLS residuals (White's estimator, with finite-sample corrections HC1 to HC3). It is consistent for any form of heteroscedasticity but is noisy for small samples.
+
+\textbf{Simulation} ($x$ equally spaced on $[0.5,3]$, true slope $1$, noise standard deviation $0.4\,x$, $20\,000$ replications, $95\%$ confidence intervals from the $t$ distribution with $38$ degrees of freedom):
+\begin{itemize}
+\item OLS slope: standard deviation of the estimates $0.171$; the average textbook standard error is $0.161$ (underestimates by $6\%$), the average sandwich standard error $0.166$; coverage of nominal $95\%$ intervals: textbook $93.8\%$, sandwich (HC1) $93.7\%$, so with only $40$ points the sandwich estimator does not improve coverage here.
+\item WLS with weights $1/x^2$: standard deviation $0.127$, i.e.\ $26\%$ smaller; the variance of OLS is $1.8$ times larger. Coverage $95.2\%$.
+\end{itemize}
+So the main loss from ignoring heteroscedasticity in this mild example is efficiency, not validity; with stronger variance trends or with leverage correlated with noise the invalidity of the textbook standard error grows.
+
+\textbf{Diagnostics.} Plot residuals against fitted values (funnel shape), and test with Breusch--Pagan or White's test; consider a variance-stabilising transform (logarithm), or model the variance explicitly.
+
+\textbf{What to remember.} OLS: unbiased but inefficient with wrong standard errors; WLS: efficient if weights are right; sandwich: valid standard errors without a variance model. Common mistake: weighting by a function of the fitted \emph{response}, which biases the fit.
+\end{qa}
+
+\begin{qa}[interview; JQ22\#6]{Why does quasi-Monte Carlo integration with a scrambled Sobol low-discrepancy sequence converge faster than ordinary Monte Carlo, what rate can one expect, and when does the advantage disappear? Test on $\int_{[0,1]^5}\ee^{x_1+\dots+x_5}\,\dd\bm x=(\ee-1)^5$.}\label{ch22:jq-6}
+\textbf{Ordinary Monte Carlo.} The average of $f$ over $N$ independent uniform points has error with standard deviation $\sigma_f/\sqrt N$ whatever the dimension; the rate $N^{-1/2}$ comes from the randomness of the points, which leave random clusters and gaps.
+
+\textbf{Low-discrepancy points.} A Sobol sequence is deterministic and fills the cube evenly: its discrepancy (largest deviation of the fraction of points in any box from the volume of the box) is $O((\ln N)^d/N)$. By the Koksma--Hlawka inequality, the integration error is bounded by the discrepancy times the variation of $f$ in the sense of Hardy and Krause. For a smooth integrand the error then falls near $N^{-1}$ up to logarithms; randomised (scrambled) versions give unbiased estimates, allow error estimates from independent replications and, for smooth $f$, can reach $N^{-3/2}$ in rms error.
+
+\textbf{Test.} Exact value $(\ee-1)^5=14.979$, standard deviation of the integrand $10.41$. Root-mean-square error from $30$ independent replications:
+
+\begin{center}\small
+\begin{tabular}{rrr}
+$N$ & Monte Carlo & scrambled Sobol\\\hline
+256 & 0.633 & 0.0255\\
+1024 & 0.292 & 0.0045\\
+4096 & 0.141 & 0.00083\\
+16384 & 0.090 & 0.00011\\
+65536 & 0.046 & 0.000014
+\end{tabular}
+\end{center}
+Monte Carlo falls by $13.9$ over a factor $256$ in $N$ (slope $-0.48$, i.e.\ $N^{-1/2}$); Sobol falls by $1790$ (slope $-1.35$). At $N=65\,536$ the Sobol error is $3000$ times smaller, equivalent to a Monte Carlo sample $10^7$ times larger.
+
+\textbf{When the advantage fades.} (i) Nonsmooth integrands (discontinuities, shocks, indicator functions of rare events): the rate drops toward $N^{-1/2}$ to $N^{-3/4}$. (ii) High dimension with all variables equally important: the $(\ln N)^d$ factor delays the benefit until $N$ is astronomically large, but many practical integrands have low \emph{effective} dimension (a few dominant directions) and still profit. (iii) Sobol points should be used in blocks of size $2^m$ to preserve their balance. (iv) Do not mix with Markov-chain sampling without special constructions.
+
+\textbf{Uses.} Sampling inputs for uncertainty quantification of a flow solver, initial-condition ensembles, estimating expectations in model-based design. Latin hypercube sampling is a simpler stratified alternative with a smaller gain.
+
+\textbf{What to remember.} Random points: $N^{-1/2}$; low-discrepancy points: nearly $N^{-1}$ for smooth integrands of moderate effective dimension. Common mistake: expecting it to help for a discontinuous indicator function in $20$ dimensions.
+\end{qa}
+
+\begin{qa}[interview; JQ22\#7]{Two probe signals are strongly correlated (correlation coefficient $0.9$). Why is the Euclidean distance misleading for detecting an outlier among pairs of readings, and how does the Mahalanobis distance fix this? Work out the Mahalanobis distance of the points $(1,1)$ and $(1,-1)$, state its distribution for Gaussian data, and give the threshold for flagging a point in $d=2$, $10$ and $100$ dimensions.}\label{ch22:jq-7}
+\textbf{Idea.} Euclidean distance treats all directions alike. When two measured quantities move together, an excursion along the common direction is routine, while the same size of excursion against it is exceptional. The Mahalanobis distance measures distances in units of the standard deviation \emph{in the direction of the displacement}.
+
+\textbf{Definition.} For data with mean $\bm\mu$ and covariance matrix $\Sigma$, $D^2(\bm x)=(\bm x-\bm\mu)^\top\Sigma^{-1}(\bm x-\bm\mu)$. It is the Euclidean distance after whitening, $\bm z=\Sigma^{-1/2}(\bm x-\bm\mu)$, which turns the correlated cloud into a unit-variance isotropic one, so $D^2=\|\bm z\|^2$. For Gaussian data $D^2\sim\chi^2_d$ ($d$ the dimension) because it is a sum of $d$ squared independent standard normal variables. Its mean is $d$ and its variance $2d$.
+
+\textbf{Example.} Unit variances, correlation $\rho=0.9$: $D^2=(x^2-2\rho xy+y^2)/(1-\rho^2)$.
+\begin{itemize}
+\item $(1,1)$ lies along the correlation: $D^2=(1-1.8+1)/0.19=1.05$, probability of exceeding it $0.59$: a perfectly typical point.
+\item $(1,-1)$ against it: $D^2=(1+1.8+1)/0.19=20$, tail probability $\ee^{-10}=4.5\times10^{-5}$ ($\chi^2_2$ has survival function $\ee^{-D^2/2}$): an extreme outlier.
+\end{itemize}
+Both have the same Euclidean norm $\sqrt2=1.41$. A Euclidean threshold of radius $3$ was exceeded by $3.1\%$ of the Gaussian pairs while the Mahalanobis threshold $D^2>9.21$ (the $1\%$ point of $\chi^2_2$) flagged $1.02\%$ of $10^6$ simulated points, as designed.
+
+\textbf{Thresholds.} The $99\%$ point of $\chi^2_d$ is $9.21$ for $d=2$, $23.2$ for $d=10$ and $135.8$ for $d=100$; equivalently flag when $D>3.03,\ 4.82,\ 11.65$. The typical $D$ grows like $\sqrt d$, so a fixed ``3 sigma'' rule is wrong in high dimension.
+
+\textbf{Cautions.} (i) The mean and covariance must be estimated robustly (outliers inflate the covariance and hide themselves; use the minimum covariance determinant). (ii) With $N$ samples in $d$ dimensions the covariance estimate is singular for $N\le d$, and noisy unless $N\gg d$; shrinkage or a low-rank (POD) projection is used. (iii) It assumes an ellipsoidal cloud.
+
+\textbf{What to remember.} $D^2=(\bm x-\bm\mu)^\top\Sigma^{-1}(\bm x-\bm\mu)$, $\chi^2_d$ for Gaussian data. Common mistake: using the Euclidean distance on correlated or unequally scaled variables.
+\end{qa}
+
+\begin{qa}[JQ22\#8]{The Pearson correlation coefficient of $n=30$ paired samples is $r=0.6$. Why is the naive interval $r\pm1.96(1-r^2)/\sqrt n$ inaccurate, how does the Fisher $z$ transform $z=\operatorname{artanh}r$ give a better confidence interval, and what is the smallest $|r|$ that is significantly different from zero for $n=30$?}\label{ch22:jq-8}
+\textbf{The problem.} The sampling distribution of $r$ is skewed when the true correlation $\rho$ is large, since $r$ cannot exceed $1$: the standard deviation of $r$ shrinks as $|\rho|\to1$ and the distribution has a long tail toward zero. A symmetric normal interval centred on $r$ ignores this.
+
+\textbf{Fisher's transformation.} For bivariate Gaussian data, $z=\operatorname{artanh}r=\frac12\ln\frac{1+r}{1-r}$ is approximately normal with mean $\operatorname{artanh}\rho$ and variance $1/(n-3)$, nearly independent of $\rho$ (a variance-stabilising transformation). Build the interval on the $z$ scale and map back with $\tanh$.
+
+\textbf{Numbers.} $z=\operatorname{artanh}0.6=0.693$, standard error $1/\sqrt{27}=0.192$, so the interval for $z$ is $0.693\pm0.377=[0.316,\,1.070]$ and for $\rho$: $[\tanh0.316,\tanh1.070]=[0.306,\,0.790]$, asymmetric about $0.6$ with the longer arm toward $0$. The naive formula gives $0.6\pm1.96\cdot0.64/5.48=[0.37,\,0.83]$, shifted toward $1$ (and impossible beyond $1$ for larger $r$).
+
+\textbf{Coverage check.} In $20\,000$ simulated samples of $30$ pairs from a Gaussian with $\rho=0.6$, the Fisher interval contained $\rho$ in $95.06\%$ of the cases, the naive one in $91.6\%$.
+
+\textbf{Testing $\rho=0$.} Under $\rho=0$ the statistic $t=r\sqrt{(n-2)/(1-r^2)}$ has a Student $t$ law with $n-2$ degrees of freedom. The $5\%$ two-sided critical value for $n=30$ is $t_{28}=2.048$, equivalent to $|r|>t/\sqrt{t^2+n-2}=0.361$. So $r=0.6$ is significant ($p<0.001$), while $r=0.3$ is not.
+
+\textbf{Caveats.} (i) The result assumes independent pairs from a bivariate Gaussian. Time series are autocorrelated, so the effective $n$ must replace $n$ (otherwise $r$ looks far more significant than it is). (ii) A significant correlation says nothing about causality or about nonlinear dependence. (iii) For heavy-tailed data use Spearman or Kendall rank correlations with a bootstrap.
+
+\textbf{What to remember.} Work on the $z$ scale with variance $1/(n-3)$ and transform back. Common mistake: symmetric interval around $r$.
+\end{qa}
+
+\begin{qa}[interview; JQ22\#9]{For a one-parameter model, state the likelihood-ratio, Wald and score tests of $H_0:\theta=\theta_0$, show that they are asymptotically equivalent, and compare them on the example of $n=10$ time windows with a total of $36$ bursts (Poisson counts) tested against a burst rate $\lambda_0=2.5$ per window, including their size for small samples and their behaviour under reparameterisation.}\label{ch22:jq-9}
+\textbf{The three statistics.} Let $\ell(\theta)$ be the log-likelihood, $\hat\theta$ the maximum-likelihood estimate and $I(\theta)$ the Fisher information of the full sample. Then
+\[
+\text{LR}=2[\ell(\hat\theta)-\ell(\theta_0)],\quad\text{Wald}=(\hat\theta-\theta_0)^2\,I(\hat\theta),\quad\text{Score}=\frac{\ell'(\theta_0)^2}{I(\theta_0)}.
+\]
+Under $H_0$ all three converge to $\chi^2_1$. The reason is the quadratic expansion of $\ell$ around $\hat\theta$: $\ell(\theta_0)\approx\ell(\hat\theta)-\frac12I(\hat\theta-\theta_0)^2$ and $\ell'(\theta_0)\approx I(\hat\theta-\theta_0)$. They differ in what they need: LR needs both fits, Wald only the unrestricted fit, Score only the null model (convenient for adding a term to a model).
+
+\textbf{Example.} Poisson counts with total $S=36$ over $n=10$ windows: $\hat\lambda=3.6$, $I(\lambda)=n/\lambda$. Then LR $=2n[\hat\lambda\ln(\hat\lambda/\lambda_0)-(\hat\lambda-\lambda_0)]=4.25$ ($p=0.039$), Wald $=n(\hat\lambda-\lambda_0)^2/\hat\lambda=3.36$ ($p=0.067$), Score $=n(\hat\lambda-\lambda_0)^2/\lambda_0=4.84$ ($p=0.028$); the exact Poisson two-sided $p$-value is $0.045$. The three differ in the second digit and straddle the $5\%$ line: Wald does not reject, LR and Score do. For a clearly deviating total $S=8$ ($\hat\lambda=0.8$) the statistics are LR $=15.8$, Wald $=36.1$, Score $=11.6$: all reject, yet they differ by a factor of three, a reminder that only their limit distribution, not their values, coincide.
+
+\textbf{Size in small samples} (simulated rejection rates at nominal $5\%$ under $H_0$): for $n=5$, $\lambda_0=1$: Wald $13.0\%$, Score $3.9\%$, LR $7.2\%$; for $n=20$: Wald $5.2\%$, Score $5.6\%$, LR $4.3\%$. Wald is the worst for small samples because it uses the variance estimate at $\hat\lambda$, which is unstable when counts are small.
+
+\textbf{Reparameterisation.} LR is invariant to a smooth reparameterisation; Wald is not. Testing $\theta=\ln\lambda$ against $\ln2.5$ the Wald statistic becomes $n\hat\lambda(\ln\hat\lambda-\ln\lambda_0)^2=4.79$ ($p=0.029$) instead of $3.36$: the same hypothesis and the same data give different conclusions, depending on the parameter used. Score is invariant to the parameterisation as well, and so is LR.
+
+\textbf{Practical advice.} Prefer LR (or exact tests) for small samples and for confidence intervals (profile likelihood); use Wald for quick standard errors; use Score for screening many candidate additions or when fitting the full model is expensive.
+
+\textbf{What to remember.} Three tests, one limit distribution: $\chi^2_1$; finite-sample differences are real. Common mistake: trusting Wald intervals near parameter boundaries or for strongly nonlinear parametrisations.
+\end{qa}
+
+\begin{qa}[interview; JQ22\#10]{Among $100$ sensor positions each with a true effect $\theta_i\sim\mathcal N(0,1)$ measured with independent noise of variance $1$, you select the position whose measured effect is largest. Why is its measured value an overestimate of its true effect (the winner's curse or selection bias), by how much in this example, and how do shrinkage and sample splitting correct it?}\label{ch22:jq-10}
+\textbf{Mechanism.} The maximum of many noisy measurements is likely to be a case where the noise happened to be large and positive, as well as the true effect being large. Selecting by the observed value therefore selects on the noise, and the conditional mean of the noise given selection is positive. This is regression to the mean applied to a data-driven choice, and it is the reason why ``the best of many'' results fail to replicate (the effect also appears when choosing the best of many turbulence models on a single case, or the best hyperparameter in a validation set).
+
+\textbf{Quantitative model.} Observed $y_i=\theta_i+\epsilon_i$ with $\theta_i\sim\mathcal N(0,\tau^2)$ and $\epsilon_i\sim\mathcal N(0,s^2)$; here $\tau=s=1$. Marginally $y_i\sim\mathcal N(0,\tau^2+s^2)=\mathcal N(0,2)$, and the posterior mean of the true effect is the shrunk value $\E[\theta_i|y_i]=\dfrac{\tau^2}{\tau^2+s^2}\,y_i=\tfrac12y_i$.
+
+\textbf{Numbers.} The maximum of $100$ draws of $\mathcal N(0,2)$ is about $3.3$ by the quantile approximation $\sqrt2\,\Phi^{-1}(1-1/100)$, and in $20\,000$ simulations the selected observed effect averaged $3.54$, while its true effect averaged $1.77$: the measured value overstates the truth by a factor $2.0$, exactly the factor $1/0.5$ predicted by the posterior mean ($3.54/2=1.77$).
+
+\textbf{Remedies.} (i) \emph{Shrinkage}: replace $y_i$ by its posterior (empirical Bayes) mean using the fitted $\tau^2$, which here halves the selected value. (ii) \emph{Sample splitting}: select on one half of the data and estimate on the other, so that the second noise realisation is independent of the selection; the second-half estimate is then unbiased for the selected true effect. (iii) \emph{Replication} or conditional inference (account for the selection event). (iv) Penalise by the number of candidates, e.g.\ a Bonferroni-type correction for the number of choices.
+
+\textbf{Link to earlier ideas.} It is the same selection effect as multiple testing (many tests, report the smallest $p$), and the same cause as optimism in the training error of the best model chosen on a validation set.
+
+\textbf{What to remember.} Selecting the winner biases it upward by an amount that grows with the number of candidates and the noise-to-signal ratio $s^2/\tau^2$. Common mistake: quoting the selected measurement as an unbiased estimate of the effect.
+\end{qa}
+
+\begin{qa}[JQ22\#11]{The shape parameter $k$ of a Gamma distribution (a model for positive quantities such as burst durations or dissipation rate) can be estimated by the method of moments or by maximum likelihood. How is each estimator defined, why is the maximum-likelihood estimator more efficient, and how much more efficient is it for $k=2$ and $n=100$ samples?}\label{ch22:jq-11}
+\textbf{Model.} The Gamma density with shape $k$ and scale $\theta$ is $f(x)=x^{k-1}\ee^{-x/\theta}/(\Gamma(k)\theta^k)$ for $x>0$, with mean $k\theta$ and variance $k\theta^2$. The skewness is $2/\sqrt k$.
+
+\textbf{Method of moments.} Equate the sample mean $\bar x$ and sample variance $s^2$ to $k\theta$ and $k\theta^2$: $\hat k_{\text{MoM}}=\bar x^2/s^2$, $\hat\theta=s^2/\bar x$. It is closed form and robust to coding mistakes, but uses only the first two moments and therefore wastes information in the shape of the density.
+
+\textbf{Maximum likelihood.} The log-likelihood is $\ell=(k-1)\sum\ln x_i-\sum x_i/\theta-nk\ln\theta-n\ln\Gamma(k)$. Setting $\partial\ell/\partial\theta=0$ gives $\hat\theta=\bar x/k$; substituting into $\partial\ell/\partial k=0$ gives the equation $\ln k-\psi(k)=\ln\bar x-\overline{\ln x}$ where $\psi$ is the digamma function and the right side is nonnegative by Jensen's inequality (and is $\approx 1/(2k)$ for large $k$). The left side is monotone in $k$, so a bracketing root finder solves it reliably. The estimator uses the geometric mean, i.e.\ it is sensitive to the distribution at small $x$.
+
+\textbf{Efficiency.} The maximum-likelihood estimator reaches the Cram\'er--Rao bound asymptotically. For unknown $\theta$ the asymptotic variance of $\hat k$ is $k/[n(k\psi'(k)-1)]$ with $\psi'$ the trigamma function; for $k=2$: $\psi'(2)=0.645$, variance $2/[100(1.290-1)]=0.069$ (standard deviation $0.26$). A simulation of $4000$ samples of size $100$ gave: moment estimator mean $2.088$, standard deviation $0.351$; maximum likelihood mean $2.056$, standard deviation $0.275$. The moment estimator has a variance $1.63$ times larger, equivalent to needing $63\%$ more data for the same precision; both are slightly biased upward at $n=100$.
+
+\textbf{When moments are acceptable.} For large shape (nearly Gaussian) the two nearly agree; for small $k$ (strongly skewed, heavy lower tail) the moment estimator is noticeably worse. The moment estimate also provides a good starting value for the maximum-likelihood iteration.
+
+\textbf{What to remember.} Method of moments is simple but inefficient; maximum likelihood is asymptotically optimal. Common mistake: using the sample variance of heavy-tailed data in $\bar x^2/s^2$, which has enormous variance when the fourth moment is large.
+\end{qa}
+
+%%CH 23
+\begin{qa}[interview; JQ23\#1]{How are all three Lyapunov exponents of the Lorenz system $\dot x=\sigma(y-x)$, $\dot y=x(\rho-z)-y$, $\dot z=xy-\beta z$ ($\sigma=10$, $\rho=28$, $\beta=8/3$) computed numerically with repeated QR (Gram--Schmidt) re-orthogonalisation, how is the Kaplan--Yorke dimension of the attractor obtained from them, and what checks tell you the numbers are right?}\label{ch23:jq-1}
+\textbf{Idea.} The largest exponent comes from following one infinitesimal displacement: it grows exponentially and rotates toward the most unstable direction. To see the others, follow \emph{three} displacements at once and keep them separated: the volume of the parallelepiped they span grows like $\ee^{(\lambda_1+\lambda_2+\lambda_3)t}$, the area of the first two like $\ee^{(\lambda_1+\lambda_2)t}$, and so on. Repeated orthogonalisation extracts each growth rate.
+
+\textbf{Algorithm.} Integrate the state $\bm u$ together with the tangent matrix $Q$ obeying $\dot Q=J(\bm u)Q$, where $J$ is the Jacobian of the right-hand side (for Lorenz, $J=\begin{pmatrix}-\sigma&\sigma&0\\\rho-z&-1&-x\\y&x&-\beta\end{pmatrix}$). Every short interval $\tau$ (here $10$ steps of $\Delta t=0.005$) decompose $Q=Q'R$ with $Q'$ orthogonal and $R$ upper triangular, replace $Q\leftarrow Q'$ and accumulate $\ln|R_{ii}|$. After total time $T$: $\lambda_i=\frac1T\sum\ln|R_{ii}|$. The diagonal entries are the stretching factors of the successive orthogonal directions, as in a Gram--Schmidt step.
+
+\textbf{Result} ($T=2000$ time units, fourth-order Runge--Kutta, after a transient of $20$): $\lambda=(0.906,\,-0.002,\,-14.570)$. Checks: (i) the sum equals the average divergence of the flow, $\nabla\!\cdot\!\bm F=-(\sigma+1+\beta)=-13.667$ (found $-13.6667$ to $5$ digits), a constant for Lorenz; (ii) one exponent must vanish for a trajectory that is not a fixed point (the direction along the flow), found $-0.002$; (iii) the largest exponent agrees with the commonly quoted $0.906$. The Lyapunov time is $1/\lambda_1=1.10$ time units.
+
+\textbf{Kaplan--Yorke dimension.} Order $\lambda_1\ge\lambda_2\ge\lambda_3$ and let $j$ be the largest index with $\lambda_1+\dots+\lambda_j\ge0$. Then $D_{KY}=j+\frac{\sum_{i\le j}\lambda_i}{|\lambda_{j+1}|}$. Here $j=2$ and
+\[
+D_{KY}=2+\frac{0.906-0.002}{14.570}=2.062 .
+\]
+The conjecture (proved in some classes of systems) is that this equals the information dimension. The attractor is a thin fractal sheet: slightly more than a surface, with $14.6$ units per time of contraction across the sheet against $0.9$ along it.
+
+\textbf{Pitfalls.} Orthogonalising too rarely lets the vectors collapse onto the leading direction (round-off then ruins $\lambda_2,\lambda_3$); too often costs time without harm. Use a transient long enough to reach the attractor. The method assumes that the Jacobian is known; from a scalar time series one uses local fits instead.
+
+\textbf{What to remember.} Exponents $=$ average log stretching of QR factors; sum $=$ mean divergence; $D_{KY}=2+(\lambda_1+\lambda_2)/|\lambda_3|=2.06$ for Lorenz.
+\end{qa}
+
+\begin{qa}[interview; JQ23\#2]{A probe signal is classified at each time as low or high, and the flow is assumed to switch between a laminar and a turbulent state according to a hidden Markov chain. Explain the forward algorithm that gives the likelihood of the observed record and the probability of being turbulent now, and the Viterbi algorithm for the most probable state sequence, using a worked example with eight observations.}\label{ch23:jq-2}
+\textbf{Model.} Hidden state $s_t\in\{L,T\}$ (laminar, turbulent) follows a Markov chain with transition probabilities $A_{LL}=0.95$, $A_{LT}=0.05$, $A_{TL}=0.10$, $A_{TT}=0.90$ (stationary distribution $(\frac23,\frac13)$ solved from $\pi=\pi A$). The observation $o_t\in\{\text{low},\text{high}\}$ depends only on the current state: $\Pr(\text{high}|L)=0.1$, $\Pr(\text{high}|T)=0.7$. Initial distribution $(0.5,0.5)$. Observed record: low, low, high, high, high, low, high, high.
+
+\textbf{Forward algorithm.} Define $\alpha_t(s)=\Pr(o_1,\dots,o_t,\,s_t=s)$. Recursion: $\alpha_1(s)=\pi_s\,B_s(o_1)$ and $\alpha_{t+1}(s)=\bigl[\sum_{s'}\alpha_t(s')A_{s's}\bigr]B_s(o_{t+1})$. The likelihood of the record is $\sum_s\alpha_T(s)$. The brute-force sum over $2^8=256$ paths is replaced by $O(T\,S^2)$ operations ($S$ states): dynamic programming exploits that the future depends on the past only through the current state. Normalising $\alpha_t$ at each step (to avoid underflow in long records) turns it into the \emph{filtered} distribution $\Pr(s_t|o_1,\dots,o_t)$ and the logarithms of the normalisers add up to the log-likelihood.
+
+\textbf{Numbers.} The likelihood is $2.084\times10^{-3}$ (log-likelihood $-6.1735$), identical to the brute-force sum over all $256$ paths. The filtered probability of turbulence at the eight times is $0.250,\ 0.106,\ 0.533,\ 0.876,\ 0.964,\ 0.690,\ 0.925,\ 0.973$: after two lows the belief is low ($0.11$), a first high raises it to $0.53$, three successive highs to $0.96$, a single low only reduces it to $0.69$ since turbulence is persistent. Using also future data (forward--backward smoothing) the probabilities become $0.56,\,0.64,\,0.94,\,0.99,\,0.99,\,0.96,\,0.98,\,0.97$: the early samples are re-interpreted in the light of the later highs.
+
+\textbf{Viterbi.} Replace the sum by a maximum, $\delta_{t+1}(s)=\max_{s'}[\delta_t(s')A_{s's}]B_s(o_{t+1})$, record the arg-max, and backtrack from the best final state. The most probable path here is $T$ at all eight times, with probability $1.085\times10^{-3}$ (about half of the total likelihood). It is not the sequence of individually most probable states in general, but it coincides here with the smoothed estimate; also, it need not look like the filtered estimate, which at times $1$ and $2$ favours $L$.
+
+\textbf{Training.} If $A$ and $B$ are unknown, the Baum--Welch algorithm (the EM algorithm using forward--backward probabilities) maximises the likelihood.
+
+\textbf{What to remember.} Forward: likelihood and filter in $O(TS^2)$; Viterbi: best path. Common mistake: taking the sequence of per-time most likely states as the most likely sequence.
+\end{qa}
+
+\begin{qa}[interview; JQ23\#3]{A flow variable moves in a double-well potential $V(x)=x^4/4-x^2/2$ with noise, $\dd x=-V'(x)\,\dd t+\sqrt{2D}\,\dd W$ (an overdamped Langevin equation; $D$ is the noise strength). State the Fokker--Planck equation and its stationary solution, derive the Kramers escape rate, and compare it with the exact mean first-passage time for $D=0.05,\,0.08,\,0.12$.}\label{ch23:jq-3}
+\textbf{Fokker--Planck equation.} The probability density $p(x,t)$ obeys $\partial_tp=\partial_x\bigl(V'(x)\,p+D\,\partial_xp\bigr)$, a continuity equation with probability current $J=-V'p-D\,\partial_xp$. The stationary solution with zero current is the Boltzmann form $p_s(x)\propto\ee^{-V(x)/D}$ ($D$ plays the role of $k_BT$): the system is mostly near the minima $x=\pm1$ and the density at the saddle $x=0$ is smaller by $\ee^{-\Delta V/D}$ with barrier height $\Delta V=V(0)-V(\pm1)=\frac14$.
+
+\textbf{Mean first-passage time.} For a particle starting at $a=-1$ and ending at the barrier top $b=0$, with reflection at $-\infty$,
+\[
+\tau(a\to b)=\frac1D\int_a^b\dd y\,\ee^{V(y)/D}\int_{-\infty}^y\dd z\,\ee^{-V(z)/D}.
+\]
+Because from the top the particle goes either way with probability $\frac12$, the mean time to \emph{cross over} is $2\tau$ and the transition rate is $1/(2\tau)$.
+
+\textbf{Kramers' formula.} For $\Delta V\gg D$ the inner integral is dominated by the well, $\int\ee^{-V/D}\approx\ee^{-V(a)/D}\sqrt{2\pi D/V''(a)}$, and the outer integral by the barrier top, $\int\ee^{V/D}\approx\ee^{V(b)/D}\sqrt{2\pi D/|V''(b)|}/2$. This gives the rate
+\[
+r_K=\frac{\sqrt{V''(a)\,|V''(b)|}}{2\pi}\,\ee^{-\Delta V/D}=\frac{\sqrt2}{2\pi}\,\ee^{-1/(4D)}=0.225\,\ee^{-1/(4D)},
+\]
+since $V''(\pm1)=2$ and $V''(0)=-1$. The rate is an Arrhenius law: exponential in barrier over noise, with a prefactor from the curvatures at the well and the saddle.
+
+\textbf{Numerical comparison} (the double integral evaluated by quadrature):
+
+\begin{center}\small
+\begin{tabular}{rrrr}
+$D$ & $2\tau$ (exact) & $1/r_K$ & $2\tau\,r_K$\\\hline
+0.05 & 724 & 659 & 1.10\\
+0.08 & 115 & 101 & 1.14\\
+0.12 & 40.2 & 35.7 & 1.13
+\end{tabular}
+\end{center}
+Kramers' formula is correct to the leading order in $D/\Delta V$ and here underestimates the escape time by $10$--$14\%$ (these are not small noise values: $D/\Delta V=0.2$ to $0.5$); the discrepancy shrinks as $D\to0$ only slowly, a first correction of order $D/\Delta V$. A direct Euler--Maruyama simulation of $400$ trajectories at $D=0.12$ ($\Delta t=0.005$) gave a mean first-passage time to the top of $21.2\pm1.0$ against $20.1$ from the quadrature (consistent within about one standard error, with some discretisation bias).
+
+\textbf{Relevance.} Bistable flows (wake switching, large-scale reversals of a turbulent circulation, jet flapping modes) with fluctuating forcing show exponentially long, Poisson-distributed dwell times whose mean depends exponentially on barrier over noise, so small changes of noise level change the switching rate by orders of magnitude. For inertial (underdamped) dynamics the prefactor changes (Kramers turnover) but not the exponent.
+
+\textbf{What to remember.} Stationary density $\ee^{-V/D}$; rate $=\frac{\omega_a\omega_b}{2\pi}\ee^{-\Delta V/D}$. Common mistake: using the time to reach the barrier top as the time to switch wells (off by a factor $2$).
+\end{qa}
+
+\begin{qa}[interview; JQ23\#4]{What is topological entropy, how does it differ from the Kolmogorov--Sinai entropy and the Lyapunov exponent, and how can it be computed for the logistic map $x\mapsto rx(1-x)$ by counting the monotone pieces (laps) of the iterates? Give the values at $r=4$, at $r=3.8$ and at the onset $r=1+\sqrt8$ of the period-three window.}\label{ch23:jq-4}
+\textbf{Definition.} Topological entropy $h_{\rm top}$ is the exponential growth rate of the number of distinguishable orbit segments: if $N(n,\epsilon)$ is the maximal number of orbits of length $n$ that can be told apart at resolution $\epsilon$, then $h_{\rm top}=\lim_{\epsilon\to0}\limsup_n\frac1n\ln N(n,\epsilon)$. It counts all orbit types equally, regardless of how often they are visited. The Kolmogorov--Sinai entropy $h_\mu$ weights orbits by an invariant probability measure $\mu$ (typical orbits only), and the variational principle states $h_{\rm top}=\sup_\mu h_\mu$ over all invariant measures. For a one-dimensional map with an absolutely continuous invariant measure, Pesin's formula gives $h_\mu=\lambda$ (the Lyapunov exponent). So always $\lambda\le h_{\rm top}$.
+
+\textbf{Counting laps.} For a piecewise-monotone interval map the number of laps (maximal monotone pieces) $\ell_n$ of $f^n$ satisfies $h_{\rm top}=\lim\frac1n\ln\ell_n$ (Misiurewicz--Szlenk). Each lap corresponds to a distinguishable itinerary, so the count measures the same thing as $N(n,\epsilon)$.
+
+\textbf{Numbers} (laps counted numerically for $f^n$, $n=1,\dots,10$, on a grid of $4\times10^6$ points):
+\begin{itemize}
+\item $r=4$: $\ell_n=2,4,8,16,\dots,1024$, growth $\ln2=0.693$ at every $n$, so $h_{\rm top}=\ln2$ (the full shift on two symbols, the conjugacy to the tent map), and $\lambda=\ln2=0.693$ as well: the map is as chaotic as its symbolic dynamics allows.
+\item $r=3.8$: $\ell_n=2,4,8,14,24,40,66,108,174,280$; the growth rate has fallen to $0.48$ by $n=10$ (still drifting slowly), so $h_{\rm top}$ is about $0.48$ (a finite-$n$ estimate; the limit needs larger $n$) while the measured $\lambda=0.432$: strictly $\lambda<h_{\rm top}$ since the typical orbits do not explore all itineraries equally.
+\item $r=1+\sqrt8=3.8284$ (tangent bifurcation producing the stable period-3 orbit): $\ell_n=\dots,108,176,286$, ratios tending to the golden ratio $1.618$, so $h_{\rm top}=\ln\frac{1+\sqrt5}2=0.481$ (the Markov-graph matrix $\begin{pmatrix}0&1\\1&1\end{pmatrix}$ has this largest eigenvalue; counts give $0.487$ at $n=10$), whereas $\lambda\approx0$ (found $-1.6\times10^{-5}$). Chaotic orbits exist (Li--Yorke: period three implies chaos) but form a repelling Cantor set (a chaotic saddle) that attracts no typical initial condition, which is why typical orbits see $\lambda=0$ while $h_{\rm top}>0$.
+\end{itemize}
+
+\textbf{Smale horseshoe link.} Stretching and folding a square so that it crosses itself twice gives a map conjugate to the two-symbol shift on an invariant Cantor set, $h_{\rm top}=\ln2$; transversal homoclinic intersections force such horseshoes, which is why positive $h_{\rm top}$ is the signature of chaos in the topological sense.
+
+\textbf{What to remember.} $\lambda\le h_{\rm top}$; $h_{\rm top}=\ln2$ at $r=4$; at the period-three onset $h_{\rm top}=\ln\varphi=0.48$ with $\lambda=0$. Common mistake: equating topological entropy with the Lyapunov exponent.
+\end{qa}
+
+\begin{qa}[interview; JQ23\#5]{How can a smooth, regular, laminar two-dimensional flow stir a fluid chaotically (chaotic advection)? Explain why a steady two-dimensional flow cannot, why a time-periodic one can, and quantify it with an alternating sine-shear map: how many points are chaotic and how fast do nearby fluid elements separate for amplitudes $a=0.05$ to $1$?}\label{ch23:jq-5}
+\textbf{Why a steady 2D flow cannot.} A particle in a steady incompressible 2D flow follows $\dot x=\partial_y\psi$, $\dot y=-\partial_x\psi$ with stream function $\psi(x,y)$; this is a Hamiltonian system with one degree of freedom, and $\psi$ is conserved along every path. Paths are closed curves or lines of constant $\psi$: integrable, no exponential separation, so mixing relies on slow molecular diffusion across streamlines. A steady 3D flow, or a time-dependent 2D one, has the effective $1\frac12$ or more degrees of freedom required for chaos (Aref 1984). The velocity field is laminar and smooth, but the \emph{particle paths} are chaotic, as for the Lorenz equations.
+
+\textbf{Model.} Alternating sine flow (an idealisation of a periodically switched shear): during the first half-period each fluid element is displaced in $x$ by $a\sin2\pi y$, during the second half in $y$ by $a\sin2\pi x'$ with $x'$ the new $x$, on the doubly periodic unit square:
+\[
+x'=x+a\sin2\pi y,\qquad y'=y+a\sin2\pi x'\quad(\bmod1).
+\]
+Each half-step is a shear, so the map is area preserving (determinant $1$), which is what incompressibility demands. $a$ is the displacement amplitude per half period relative to the cell size.
+
+\textbf{Numerics.} I iterated the tangent map along with $3600$ starting points on a uniform grid for $800$ periods and computed the finite-time Lyapunov exponent $\lambda$ (per period) of each:
+
+\begin{center}\small
+\begin{tabular}{rrr}
+$a$ & fraction with $\lambda>0.05$ & mean $\lambda$\\\hline
+0.05 & 0 & 0.005\\
+0.10 & 0 & 0.006\\
+0.15 & 0.02 & 0.009\\
+0.25 & 0.32 & 0.095\\
+0.50 & 0.93 & 1.04\\
+1.00 & 1.00 & 2.34
+\end{tabular}
+\end{center}
+At small amplitude the flow is nearly integrable (invariant curves survive, as in the KAM theorem); chaotic seas appear around $a\approx0.15$ and merge as $a$ grows; for $a=1$ every sampled point is chaotic, with stretching rate $2.3$ per period ($e^{2.3}\approx10$ in length). At intermediate $a$ the regular islands persist inside the chaotic sea and fluid inside them is not mixed.
+
+\textbf{Consequences.} Chaotic advection produces exponential growth of material lines and hence exponentially thin scalar striations, so that molecular diffusion finishes the job on a time $\propto\ln\mathrm{Pe}$ (Peclet number) rather than $\propto\mathrm{Pe}$; this is the principle of micro-mixers and of the stirring by stirred-tank impellers at low Reynolds number. The caveat of this model is that it is a kinematic map, not a solution of the Navier--Stokes equations; the exponents depend on the form of the flow.
+
+\textbf{What to remember.} Smooth flow $\ne$ regular particle paths; time dependence turns the 2D advection into a chaotic Hamiltonian system. Common mistake: attributing low-Reynolds-number mixing to turbulence.
+\end{qa}
+
+\begin{qa}[interview; JQ23\#6]{A self-excited oscillation, such as vortex shedding behind a cylinder, is forced at a frequency close to its own. Explain mode locking and Arnold tongues with the sine circle map $\theta_{n+1}=\theta_n+\Omega-\frac K{2\pi}\sin2\pi\theta_n$: how is the winding number defined, how wide is the $1{:}1$ locking region, what is the devil's staircase and what happens for $K>1$?}\label{ch23:jq-6}
+\textbf{Idea.} Two oscillators with a frequency ratio $\Omega$ (bare winding number) coupled with strength $K$: for weak coupling the ratio is irrational and the motion is quasi-periodic on a torus; for a range of $\Omega$ around every rational $p/q$ the coupling pulls the system into exact $p{:}q$ synchrony (lock-in). In a cylinder wake forced by transverse oscillation, lock-in around a forcing frequency equal to the shedding frequency widens with forcing amplitude.
+
+\textbf{Winding number.} $W=\lim_{n\to\infty}(\theta_n-\theta_0)/n$ computed on the lift (no reduction modulo $1$): the mean advance of the phase per iteration. It is rational ($p/q$) when the orbit locks onto a periodic cycle and irrational when quasi-periodic.
+
+\textbf{Width of the $1{:}1$ (here $0{:}1$) tongue.} A fixed point $\theta^*$ requires $\Omega=\frac K{2\pi}\sin2\pi\theta^*$, which has a solution iff $|\Omega|\le K/2\pi$; it is stable when $|1-K\cos2\pi\theta^*|<1$, which holds on the branch with $\cos2\pi\theta^*>0$. So the tongue is $|\Omega|\le K/2\pi$, and its width $K/\pi$ grows linearly with coupling. Numerically I found $W=0$ for $|\Omega|\le0.0795$ at $K=0.5$ (theory $0.0796$) and for $|\Omega|\le0.1591$ at $K=1$ (theory $0.1592$). All tongues widen with $K$ and sharply expand from the rational points (wedges in the $(\Omega,K)$ plane: Arnold tongues).
+
+\textbf{Devil's staircase.} The plot of $W(\Omega)$ at fixed $K$ is a monotone staircase with a plateau at every rational. At $K=1$ (critical, the map is just invertible) the plateaus cover a set of full measure, and the complement (quasi-periodic $\Omega$) is a Cantor set of dimension about $0.87$ (Jensen, Bak and Bohr). A crude plateau count with $q\le12$ gave the locked fraction $0.21$ for $K=0.5$ and $0.62$ for $K=1$ (increasing toward $1$ as larger $q$ are included; it is a lower bound by this construction).
+
+\textbf{Beyond $K=1$.} The map is no longer invertible (it folds), tongues overlap, the staircase loses its monotonicity and chaos appears between the tongues. This is the circle-map version of the quasi-periodic route to chaos, of the kind studied in experiments on forced convection and forced wakes.
+
+\textbf{What to remember.} Locking region $|\Omega-p/q|\lesssim$ (width growing with $K$); at $K=1$ locked frequencies fill almost all parameter space. Common mistake: expecting locking only exactly at $\Omega=p/q$.
+\end{qa}
+
+\begin{qa}[JQ23\#7]{What is type-I intermittency (Pomeau--Manneville), why do long nearly regular (laminar) phases interrupted by chaotic bursts appear just before a saddle-node bifurcation, and why does the mean laminar length scale like $\epsilon^{-1/2}$? Verify with the logistic map just below the period-three window at $r=1+\sqrt8$.}\label{ch23:jq-7}
+\textbf{Mechanism.} At a saddle-node (tangent) bifurcation a stable and an unstable periodic orbit are born. Just before it ($\epsilon=r_c-r>0$ small) no orbit exists, but the map passes very close to the diagonal where they will appear: a narrow channel in which the dynamics is almost frozen. Orbits enter the channel, crawl through it in a long, nearly periodic laminar phase, leave, wander chaotically (the burst) and are reinjected.
+
+\textbf{Scaling.} Near the tangency the relevant iterate (the third iterate of the logistic map near the period-three point) is locally $x_{n+1}=x_n+\epsilon+c\,x_n^2$. Treating $n$ as continuous, $\dd x/\dd n=\epsilon+cx^2$, so the number of iterations to cross the channel from $-x_0$ to $+x_0$ is
+\[
+\int_{-x_0}^{x_0}\frac{\dd x}{\epsilon+cx^2}=\frac2{\sqrt{c\epsilon}}\arctan\Bigl(x_0\sqrt{c/\epsilon}\Bigr)\to\frac\pi{\sqrt{c\epsilon}}\quad(\epsilon\to0).
+\]
+The laminar length therefore diverges as $\epsilon^{-1/2}$ (for uniform reinjection) and the burst frequency vanishes as $\epsilon^{1/2}$; the prefactor depends on $c$ and the reinjection.
+
+\textbf{Numerical test.} The logistic map at $r=r_c-\epsilon$ with $r_c=1+\sqrt8=3.828427$, $3\times10^6$ iterations per $\epsilon$; laminar phases were defined as maximal runs with $|x_{n+3}-x_n|<0.03$:
+
+\begin{center}\small
+\begin{tabular}{rrr}
+$\epsilon$ & mean laminar length (iterations) & number of phases\\\hline
+$10^{-2}$ & 2.4 & 205\,768\\
+$3\times10^{-3}$ & 4.9 & 179\,240\\
+$10^{-3}$ & 8.2 & 153\,728\\
+$3\times10^{-4}$ & 13.5 & 122\,526\\
+$10^{-4}$ & 22.5 & 90\,025
+\end{tabular}
+\end{center}
+A straight-line fit of $\ln(\text{length})$ versus $\ln\epsilon$ gives the exponent $-0.477$, against the predicted $-0.5$; the threshold $0.03$ and the finite $\epsilon$ range explain the small difference.
+
+\textbf{Diagnosis from data.} A laminar-phase length histogram with a tail set by $\epsilon$, the mean length growing like $\epsilon^{-1/2}$ and a return map hugging the diagonal are the signatures. Type-III and type-II intermittencies (subcritical period-doubling and Hopf) give different exponents. In wall-bounded flows intermittency between laminar and turbulent patches is spatiotemporal and is not generally of Pomeau--Manneville type, so the analogy should be used with care.
+
+\textbf{What to remember.} Mean laminar length $\sim\epsilon^{-1/2}$ at a tangent bifurcation; the logistic-map test gives exponent $-0.48$. Common mistake: expecting exponential rather than power-law divergence of laminar durations.
+\end{qa}
+
+\begin{qa}[interview; JQ23\#8]{How can one predict analytically that a periodically forced Duffing oscillator $\ddot x=x-x^3+\varepsilon(\gamma\cos\omega t-\delta\dot x)$ will behave chaotically? Derive the Melnikov function for the homoclinic orbit of the unperturbed oscillator, find the threshold $\gamma/\delta$ for its simple zeros and state exactly what the criterion does and does not prove.}\label{ch23:jq-8}
+\textbf{Unperturbed system} ($\varepsilon=0$): a particle in the double-well potential $V=-x^2/2+x^4/4$ with a saddle at the origin. It has a homoclinic orbit leaving and returning to the saddle, $x_0(t)=\sqrt2\,\mathrm{sech}\,t$, $\dot x_0=-\sqrt2\,\mathrm{sech}\,t\tanh t$.
+
+\textbf{Idea.} For small $\varepsilon$ the stable and unstable manifolds of the saddle (curves in the Poincar\'e section) are displaced slightly from each other; the Melnikov function $M(t_0)$ measures, to first order in $\varepsilon$, their signed separation at the point of the unperturbed homoclinic orbit labelled by the phase $t_0$ of the forcing. If $M$ has a simple zero, the manifolds cross transversally and a horseshoe (hence chaotic invariant set) exists.
+
+\textbf{Derivation.} $M(t_0)=\int_{-\infty}^\infty\dot x_0(t)\,\bigl[\gamma\cos\omega(t+t_0)-\delta\dot x_0(t)\bigr]\,\dd t$ (the force perturbation projected on the direction normal to the orbit). The damping part is $-\delta\int\dot x_0^2\,\dd t=-\frac43\delta$ (checked numerically: $1.3333$). The forcing part: since $\dot x_0$ is odd, only $\sin\omega t$ contributes, $\gamma\,(-\sin\omega t_0)\int\dot x_0\sin\omega t\,\dd t$, with magnitude $\gamma A(\omega)$ where $A(\omega)=\sqrt2\pi\omega\,\mathrm{sech}(\pi\omega/2)$ (verified by quadrature at $\omega=0.5,1,2$: $1.677,\,1.771,\,0.767$). Hence
+\[
+M(t_0)=-\tfrac43\delta+\gamma A(\omega)\,\sin\omega t_0\quad(\text{up to the sign convention of }t_0).
+\]
+
+\textbf{Threshold.} Simple zeros of $M$ exist iff $\gamma A>\frac43\delta$, i.e.
+\[
+\frac\gamma\delta>\frac{4\cosh(\pi\omega/2)}{3\sqrt2\,\pi\,\omega}=\;0.795\ (\omega=0.5),\ 0.753\ (\omega=1),\ 1.739\ (\omega=2).
+\]
+Damping fights chaos, forcing promotes it, and the threshold is lowest near $\omega\approx1$ among the three values computed (the homoclinic orbit has time scale $1$ in these units, so forcing near that frequency couples best).
+
+\textbf{What it proves.} For $\varepsilon$ small enough, transversal intersections of the manifolds, hence a Smale horseshoe and sensitive dependence on initial conditions, in a Cantor set. \textbf{What it does not prove:} (i) that the chaotic set is attracting (the observed motion may be transient chaos which ends on one of the periodic attractors); (ii) the behaviour at finite $\varepsilon$ (the criterion is first order, the true onset may differ); (iii) positive Lyapunov exponent of typical orbits. I did not run a simulation of the forced oscillator here, so the numerical statement is limited to verifying the Melnikov integrals.
+
+\textbf{Relation to fluids.} The same calculation proves chaotic advection near a perturbed separatrix (a vortex cell with a heteroclinic connection perturbed by a time-periodic travelling wave), where the stochastic layer around the separatrix is the first region of mixing.
+
+\textbf{What to remember.} $M(t_0)=-\frac43\delta+\gamma\sqrt2\pi\omega\,\mathrm{sech}(\pi\omega/2)\sin\omega t_0$; chaos threshold $\gamma/\delta\gtrsim0.75$ at $\omega=1$ is first-order in $\varepsilon$.
+\end{qa}
+
+\begin{qa}[interview; JQ23\#9]{What is reservoir computing (an echo state network), how is it trained, and how long can it forecast a chaotic signal such as the Lorenz $x,y,z$ time series? Report the valid prediction time in Lyapunov times for a reservoir of $1000$ units trained on $30\,000$ samples and explain how sensitive the result is to the hyperparameters.}\label{ch23:jq-9}
+\textbf{Idea.} A recurrent neural network (the reservoir) with fixed random weights is driven by the signal; its internal state $\bm r_t\in\mathbb R^N$ becomes a rich nonlinear memory of the past input. Only a linear readout $W_{\rm out}$ is trained, by regularised linear regression, so training is a single linear solve, with no back-propagation through time.
+
+\textbf{Equations.} $\bm r_{t+1}=\tanh(W\bm r_t+W_{\rm in}\bm u_t+\bm b)$ with a sparse random matrix $W$ rescaled to a chosen spectral radius $\rho$ (below about $1$ the network has the \emph{echo-state property}: the state forgets the initial condition) and a random input matrix $W_{\rm in}$ of scale $\sigma$. Train $\hat{\bm u}_{t+1}=W_{\rm out}\bm r_{t+1}$ to match the next sample by ridge regression, $W_{\rm out}=Y R^\top(RR^\top+\beta I)^{-1}$ (rows of $R$ are the collected states, discarding a washout). To forecast, feed the prediction back as input (closed loop), so the network becomes an autonomous dynamical system that has learned to mimic the data's dynamics.
+
+\textbf{Experiment.} Lorenz data ($\sigma=10,\rho=28,\beta=8/3$, step $0.02$, normalised to unit variance), $N=1000$, $\rho=0.9$, connectivity $2\%$, input scale $0.1$, bias scale $0.1$, ridge $\beta=10^{-6}$, trained on $30\,000$ samples ($600$ time units, about $660$ Lyapunov times, $\lambda_1^{-1}=1.10$). Forecast from $20$ different starts; the forecast is valid until the error norm exceeds $0.4$ of the rms radius of the attractor. Result: median valid time $7.3$ Lyapunov times (quartiles $6.7$ and $8.0$). Variants: training-input noise $10^{-3}$ with ridge $10^{-4}$: median $5.8$; noise $10^{-2}$: $4.3$; $\rho=1.0$, input scale $0.3$, density $1\%$, noise $10^{-3}$: $6.3$; $\rho=0.6$, input $0.2$, ridge $10^{-8}$, noise $10^{-3}$: $6.1$. A first, poorly chosen configuration ($N=500$, $\rho=0.4$, no bias term) forecast only about $1.1$--$1.2$ Lyapunov times (judged with a stricter tolerance of $0.2$ of the attractor radius), so the result depends strongly on hyperparameters and on the bias term.
+
+\textbf{Meaning of the horizon.} Because of chaos, any error grows like $\ee^{\lambda_1t}$, so a forecast error of initial size $\epsilon_0$ reaches tolerance $\Delta$ after $\lambda_1^{-1}\ln(\Delta/\epsilon_0)$: reaching $7$ Lyapunov times means the effective error per step is $\sim\ee^{-7}\approx10^{-3}$ of the tolerance. The attractor's long-term climate (the shape of the attractor, the Lyapunov exponent) can be reproduced much longer than the trajectory.
+
+\textbf{Caveats.} Results are for a single random reservoir realisation; the norm threshold affects the horizon; noise-free data and a known state were used, so applications to noisy, partially observed flows need delay inputs or noise injection; and the network has no proof of reproducing the invariant measure.
+
+\textbf{What to remember.} Fixed random recurrent layer $+$ linear ridge readout; closed-loop forecasts of Lorenz stay valid for roughly $5$--$7$ Lyapunov times in this experiment. Common mistake: judging the method by one trial or without a bias term and washout.
+\end{qa}
+
+\begin{qa}[interview; JQ23\#10]{Explain the OGY method for stabilising an unstable periodic orbit of a chaotic system by tiny parameter perturbations. Derive the control law for a fixed point of the logistic map $x_{n+1}=rx_n(1-x_n)$ at $r_0=3.8$, find the size of the control window for a maximum parameter change $|\delta r|\le0.1$, and test how long one waits for capture and how much noise the control tolerates.}\label{ch23:jq-10}
+\textbf{Idea.} A chaotic attractor contains infinitely many unstable periodic orbits, and the trajectory visits the neighbourhood of each one repeatedly. When the orbit comes close to the target orbit, a small parameter change moves the stable manifold's location so that the next iterate lands on the target's stable direction; then the dynamics carries it in. The system itself does the work: the control is small because it only has to nudge the state onto the stable manifold.
+
+\textbf{Linear control law.} For the fixed point $x^*=1-1/r_0=0.7368$ of the logistic map expand around $(x^*,r_0)$: $x_{n+1}-x^*\approx f'(x^*)(x_n-x^*)+g\,\delta r_n$, with $f'(x^*)=2-r_0=-1.8$ and $g=\partial f/\partial r=x^*(1-x^*)=0.1939$. Choosing $\delta r_n=-\frac{f'}{g}(x_n-x^*)=9.28\,(x_n-x^*)$ makes $x_{n+1}=x^*$ in one step to first order. The rule is applied only if $|\delta r_n|\le\delta r_{\max}=0.1$, i.e.\ inside a window $|x_n-x^*|<\delta r_{\max}g/|f'|=0.0108$; otherwise $\delta r=0$ and the chaos continues until the orbit falls into the window.
+
+\textbf{Waiting time.} The uncontrolled orbit is in the window a fraction $0.0284$ of the time (so $1/0.0284=35$ steps between visits), but captures arrive in clusters because the repelling fixed point (multiplier $-1.8$) keeps an orbit near $x^*$ for a few steps, so the mean time to the first capture from a random start is longer: $63.6$ steps (median $37.5$, maximum $440$ in $200$ runs).
+
+\textbf{Noise.} Adding Gaussian dynamical noise of standard deviation $\varsigma$ at each step: for $\varsigma=10^{-4}$ and $10^{-3}$ the controlled orbit never left the window in $20\,000$ steps; for $\varsigma=10^{-2}$ (comparable to the window half-width $0.011$) control fails and the orbit sat outside the window $95\%$ of the time after the first capture. The tolerable noise is therefore a fraction of the window size (of order $\delta r_{\max}$ times sensitivity $g$).
+
+\textbf{Extensions.} For higher-dimensional systems the same idea uses the local Jacobian and the stable and unstable directions (the OGY formula projects the displacement $\bm\xi_n$ from the orbit on the unstable direction with the contravariant eigenvector $\bm f_u$ and uses $\delta r_n\propto-\frac{\lambda_u}{\lambda_u-1}\frac{\bm f_u\cdot\bm\xi_n}{\bm f_u\cdot\partial_r\bm x^*}$, where $\lambda_u$ is the unstable multiplier and $\partial_r\bm x^*$ the shift of the orbit with the parameter; for the one-dimensional example this gives a gain of the same magnitude, $9.28$, as the law derived above); delay coordinates allow control from a scalar signal; ``targeting'' reduces the waiting time; and the method has been demonstrated in magnetoelastic ribbons and lasers. It controls only orbits that the system visits and needs good estimates of $f'$ and $g$, so structural changes (drifting parameters) require adaptation.
+
+\textbf{What to remember.} Control law $\delta r=-\frac{f'}{g}(x-x^*)$ in a window; costs almost no energy but needs patience for capture and noise below the window size. Common mistake: expecting the method to stabilise orbits quickly from arbitrary starts or to be robust to large noise.
+\end{qa}
+
+\begin{qa}[JQ23\#11]{Particles enter a control volume at a mean rate $\lambda=4$ per unit time and each leaves at rate $\mu=1$ independently. Write the master equation for the number $n$ of particles inside, show that its stationary law is Poisson with mean $\lambda/\mu$, that the correlation of $n(t)$ decays as $\ee^{-\mu t}$, and explain why batch arrivals produce a larger variance than the mean (Fano factor above $1$).}\label{ch23:jq-11}
+\textbf{Master equation.} Let $p_n(t)$ be the probability of $n$ particles. Arrival ($n\to n+1$ at rate $\lambda$) and departure ($n\to n-1$ at rate $\mu n$, since each of the $n$ particles leaves independently) give
+\[
+\dot p_n=\lambda\,p_{n-1}+\mu(n+1)\,p_{n+1}-(\lambda+\mu n)\,p_n .
+\]
+This is gain minus loss for each state, the discrete version of the Fokker--Planck equation.
+
+\textbf{Stationary solution.} In a birth--death chain with arrivals only to the next level, the stationary state satisfies detailed balance: the net flux between $n$ and $n+1$ vanishes, $\lambda p_n=\mu(n+1)p_{n+1}$. Iterating, $p_n=p_0(\lambda/\mu)^n/n!$, and normalising gives the Poisson law $p_n=\ee^{-\lambda/\mu}(\lambda/\mu)^n/n!$, with mean and variance both equal to $\lambda/\mu=4$. Numerically, I truncated the chain at $n=60$ and found the null vector of the generator matrix: mean $4.000$, variance $4.000$, maximum deviation from the Poisson probabilities $10^{-15}$, detailed-balance violation $4\times10^{-15}$.
+
+\textbf{Relaxation and correlation.} The mean obeys $\dot{\langle n\rangle}=\lambda-\mu\langle n\rangle$, relaxing as $\ee^{-\mu t}$, and the stationary autocorrelation of $n(t)$ is $\ee^{-\mu|t|}$ (each particle present at time $0$ is still present at time $t$ with probability $\ee^{-\mu t}$): the spectrum of the generator has the slowest nonzero eigenvalue $-\mu=-1.000$ (numerical $-1.0000$). In a Gillespie simulation (exact stochastic sampling, $20\,000$ time units) the autocorrelation at lags $1,2,3$ was $0.359,\,0.126,\,0.041$ against $\ee^{-1}=0.368$, $0.135$, $0.050$ (sampling error of the order $0.01$).
+
+\textbf{Batch arrivals.} If arrivals come in batches (a packet of $m$ particles together, with geometrically distributed batch size of mean $m_1=2$ and second moment $m_2=6$, batch rate $\lambda_b=2$ so that the mean arrival rate is still $4$), the mean stays $\lambda_bm_1/\mu=4$ but the variance becomes $\lambda_b(m_2+m_1)/(2\mu)=8$ (numerical solution: $8.000$), a Fano factor $(m_2+m_1)/(2m_1)=2$. The clustering of arrivals increases the variance although the mean flux is unchanged; the departures remain independent. (It parallels the negative-binomial overdispersion of burst counts.)
+
+\textbf{Uses.} The immigration--death process is the simplest model of particle or bubble numbers in a sampling volume, of packet occupancy in a queue ($M/M/\infty$) and of molecule numbers in a reaction (birth--death with a constant production rate); the departure from Poisson statistics measured through the Fano factor reveals correlated arrivals.
+
+\textbf{What to remember.} Master equation $=$ gain/loss balance; $\lambda$ arrivals and $\mu n$ departures give Poisson$(\lambda/\mu)$ with correlation time $1/\mu$. Common mistake: assuming Poisson statistics when arrivals are clustered.
+\end{qa}
+

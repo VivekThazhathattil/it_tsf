@@ -1,0 +1,181 @@
+%%CH 24
+\begin{qa}[notebook P600]{Three vectors $\bm a,\bm b,\bm c$ in three-dimensional space are coplanar when they all lie in one plane through a common point. Using the Levi-Civita symbol $\epsilon_{ijk}$ ($+1$ for $(ijk)=(123),(231),(312)$, $-1$ for $(132),(213),(321)$, $0$ if two indices coincide) and the summation convention, show that $\bm a,\bm b,\bm c$ are coplanar if and only if $\epsilon_{ijk}a_ib_jc_k=0$.}\label{ch24:cp-p600}
+\textbf{Idea.} The expression $\epsilon_{ijk}a_ib_jc_k$ is the volume of the parallelepiped spanned by the three vectors (in fluid terms: the volume of a small material element with edges $\bm a,\bm b,\bm c$). If the three edges lie in one plane the element is flat and has no volume.
+
+\textbf{Step 1: it is the scalar triple product.} The cross product has components $(\bm b\times\bm c)_i=\epsilon_{ijk}b_jc_k$, so $\bm a\cdot(\bm b\times\bm c)=a_i\epsilon_{ijk}b_jc_k=\epsilon_{ijk}a_ib_jc_k$. Writing out the six non-zero terms,
+\[\epsilon_{ijk}a_ib_jc_k=a_1(b_2c_3-b_3c_2)+a_2(b_3c_1-b_1c_3)+a_3(b_1c_2-b_2c_1)=\det\begin{pmatrix}a_1&a_2&a_3\\b_1&b_2&b_3\\c_1&c_2&c_3\end{pmatrix}.\]
+
+\textbf{Step 2: geometry.} $\bm b\times\bm c$ is a vector perpendicular to the plane containing $\bm b$ and $\bm c$ (if $\bm b\parallel\bm c$ it is zero). The dot product with $\bm a$ vanishes if and only if $\bm a$ is perpendicular to that normal, that is, if $\bm a$ lies in the plane of $\bm b$ and $\bm c$ (or $\bm b\times\bm c=\bm0$, when the three vectors are trivially coplanar). Equivalently the determinant is zero exactly when one row is a linear combination of the others, i.e. $\bm a,\bm b,\bm c$ are linearly dependent, which is coplanarity.
+
+\textbf{Check.} $\bm a=(1,2,3)$, $\bm b=(2,1,0)$, $\bm c=(4,5,6)=2\bm a+\bm b$: the determinant is $1(6-0)-2(12-0)+3(10-4)=6-24+18=0$, coplanar. For the unit vectors $\bm e_1,\bm e_2,\bm e_3$ it is $+1$ (a unit cube).
+
+\textbf{What to remember.} $\epsilon_{ijk}a_ib_jc_k=\bm a\cdot(\bm b\times\bm c)=\det[\bm a,\bm b,\bm c]=$ signed volume; zero means coplanar (linearly dependent).
+\end{qa}
+
+\begin{qa}[notebook P601]{With the Kronecker delta $\delta_{ij}$ ($1$ if $i=j$, else $0$) and the Levi-Civita symbol $\epsilon_{ijk}$ ($+1$ for even permutations of $123$, $-1$ for odd, $0$ if an index repeats), indices running over $1,2,3$ and repeated indices summed, prove that $\delta_{ij}\delta_{ij}=3$, $\epsilon_{pqi}\epsilon_{pqj}=2\delta_{ij}$ and $\epsilon_{pqr}\epsilon_{pqr}=6$.}\label{ch24:cp-p601}
+\textbf{(a) $\delta_{ij}\delta_{ij}=3$.} Summing over $j$ first, $\delta_{ij}\delta_{ij}=\delta_{ii}$ (the delta replaces $j$ by $i$), and $\delta_{ii}=\delta_{11}+\delta_{22}+\delta_{33}=3$. It is the trace of the identity matrix.
+
+\textbf{(b) $\epsilon_{pqi}\epsilon_{pqj}=2\delta_{ij}$.} Take $i=j=1$. The sum over $p,q$ of $\epsilon_{pq1}^2$ has only two non-zero terms, $(p,q)=(2,3)$ and $(3,2)$, each equal to $(\pm1)^2=1$, so the sum is $2$. The same holds for $i=j=2,3$ by symmetry. For $i\neq j$, say $i=1,j=2$: $\epsilon_{pq1}\neq0$ needs $\{p,q\}=\{2,3\}$ while $\epsilon_{pq2}\neq0$ needs $\{p,q\}=\{1,3\}$; both cannot hold, so every term vanishes. Hence the result is $2$ for $i=j$ and $0$ otherwise: $2\delta_{ij}$. (The same follows from the general identity $\epsilon_{ijk}\epsilon_{imn}=\delta_{jm}\delta_{kn}-\delta_{jn}\delta_{km}$ with one further contraction.)
+
+\textbf{(c) $\epsilon_{pqr}\epsilon_{pqr}=6$.} Rename $r\to i$ in (b) and set $j=i$ (contract): $\epsilon_{pqi}\epsilon_{pqi}=2\delta_{ii}=2\times3=6$. Directly: there are $3!=6$ permutations of $(1,2,3)$ and each contributes $(\pm1)^2=1$.
+
+\textbf{What to remember.} $\delta_{ii}=3$ and $\epsilon_{pqi}\epsilon_{pqj}=2\delta_{ij}$ are the two contractions used constantly when manipulating vorticity and strain-rate expressions in index notation.
+\end{qa}
+
+\begin{qa}[notebook P602]{Rotate the Cartesian axes $x_j$ into new orthogonal axes $x'_i$ with the direction-cosine matrix $C$, where $C_{ij}$ is the cosine of the angle between the new axis $x'_i$ and the old axis $x_j$, so that coordinates and vector components transform as $x'_i=C_{ij}x_j$. Show that $C\cdot C^{\mathsf T}=C^{\mathsf T}\cdot C=\delta$, where $\delta$ is the matrix of the Kronecker delta (an orthogonal matrix).}\label{ch24:cp-p602}
+\textbf{Rows of $C$ are the new unit vectors.} Let $\bm e_j$ and $\bm e'_i$ be the unit vectors along the old and new axes. The component of $\bm e'_i$ along $\bm e_j$ is $\bm e'_i\cdot\bm e_j=\cos(x'_i,x_j)=C_{ij}$, so $\bm e'_i=C_{ij}\bm e_j$: row $i$ of $C$ lists the components of $\bm e'_i$ in the old frame.
+
+\textbf{$C\,C^{\mathsf T}=\delta$.} The new axes are orthonormal: $\bm e'_i\cdot\bm e'_k=\delta_{ik}$. Insert $\bm e'_i=C_{ij}\bm e_j$ and $\bm e'_k=C_{kl}\bm e_l$ and use $\bm e_j\cdot\bm e_l=\delta_{jl}$:
+\[\delta_{ik}=C_{ij}C_{kl}\,\delta_{jl}=C_{ij}C_{kj}=(C\,C^{\mathsf T})_{ik}.\]
+
+\textbf{$C^{\mathsf T}C=\delta$.} The old axes are orthonormal too and can be expanded in the new ones: $\bm e_j=(\bm e_j\cdot\bm e'_i)\bm e'_i=C_{ij}\bm e'_i$. Then $\delta_{jl}=\bm e_j\cdot\bm e_l=C_{ij}C_{kl}\delta_{ik}=C_{ij}C_{il}=(C^{\mathsf T}C)_{jl}$. (Alternatively, for a square matrix a right inverse is also a left inverse, so $C^{-1}=C^{\mathsf T}$.)
+
+\textbf{Meaning and check.} $C^{-1}=C^{\mathsf T}$, so the inverse transformation is $x_j=C_{ij}x'_i$, and lengths are preserved, $x'_ix'_i=C_{ij}C_{ik}x_jx_k=x_jx_j$. Example: rotation by $\theta$ about $x_3$, $C=\begin{pmatrix}\cos\theta&\sin\theta&0\\-\sin\theta&\cos\theta&0\\0&0&1\end{pmatrix}$; row 1 times row 1 gives $\cos^2\theta+\sin^2\theta=1$ and row 1 times row 2 gives $-\cos\theta\sin\theta+\sin\theta\cos\theta=0$. Also $\det C=\pm1$.
+\end{qa}
+
+\begin{qa}[notebook P603]{A second-order Cartesian tensor $A$ with components $A_{ij}$ transforms under a rotation of axes as $A'_{ij}=C_{ia}C_{jb}A_{ab}$, where $C$ is the orthogonal direction-cosine matrix ($C_{ia}C_{ja}=\delta_{ij}$). Show that $I_1=A_{ii}$, $I_2=$ the sum of the three principal $2\times2$ minors of $A$, i.e.\ $A_{11}A_{22}-A_{12}A_{21}+A_{22}A_{33}-A_{23}A_{32}+A_{11}A_{33}-A_{13}A_{31}$, and $I_3=\det A$ are unchanged by the rotation, and verify the expressions of $I_2$ and $I_3$ in terms of the traces $A_{ii}$, $A_{ij}A_{ji}$, $A_{ij}A_{jk}A_{ki}$.}\label{ch24:cp-p603}
+\textbf{Idea.} Invariants are the numbers all observers agree on (they are the coefficients of the characteristic polynomial, so they fix the eigenvalues). For the velocity-gradient tensor they are the quantities used in the classification of local flow topology.
+
+\textbf{$I_1$.} $A'_{ii}=C_{ia}C_{ib}A_{ab}=\delta_{ab}A_{ab}=A_{aa}$, using orthogonality $C_{ia}C_{ib}=\delta_{ab}$.
+
+\textbf{Traces of powers.} $A'_{ij}A'_{ji}=C_{ia}C_{jb}A_{ab}\,C_{jc}C_{id}A_{cd}=\delta_{ad}\delta_{bc}A_{ab}A_{cd}=A_{ab}A_{ba}$. The same cancellation of neighbouring $C$ factors works for any chain: $A'_{ij}A'_{jk}A'_{ki}=A_{ab}A_{bc}A_{ca}$, and in general every fully contracted product $A_{ij}A_{jk}\cdots A_{mi}$ is invariant.
+
+\textbf{$I_2$.} Expand $\tfrac12[I_1^2-A_{ij}A_{ji}]=\tfrac12[(\sum_iA_{ii})^2-\sum_{ij}A_{ij}A_{ji}]$. The diagonal terms $A_{ii}^2$ cancel, leaving $\tfrac12\big[2\sum_{i<j}A_{ii}A_{jj}-2\sum_{i<j}A_{ij}A_{ji}\big]=\sum_{i<j}(A_{ii}A_{jj}-A_{ij}A_{ji})$, which are the three minors of the definition. The right-hand side is built from invariants, so $I_2$ is invariant.
+
+\textbf{$I_3$.} Directly, $\det A'=\det C\,\det A\,\det C^{\mathsf T}=(\det C)^2\det A=\det A$ since $\det C=\pm1$. In terms of traces, the Cayley--Hamilton theorem $A^3-I_1A^2+I_2A-I_3\delta=0$ has trace $A_{ij}A_{jk}A_{ki}-I_1A_{ij}A_{ji}+I_2A_{ii}-3I_3=0$, so
+\[I_3=\tfrac13\big[A_{ij}A_{jk}A_{ki}-I_1A_{ij}A_{ji}+I_2A_{ii}\big].\]
+(The factor $\tfrac13$ is needed: without it the bracket equals $3I_3$.)
+
+\textbf{Check.} For a random $3\times3$ matrix ($\det=-1.848$) the bracket divided by 3 gave $-1.848$ and the bracket alone $-5.544$; after rotation by $0.6$ rad about $x_3$ the trace and determinant changed by less than $10^{-15}$.
+
+\textbf{What to remember.} Contractions of $A$ with itself are rotation invariant; the three independent ones are $\mathrm{tr}A$, $\mathrm{tr}A^2$, $\mathrm{tr}A^3$ or equivalently $I_1,I_2,I_3$.
+\end{qa}
+
+\begin{qa}[notebook P604]{If $u_i$ and $v_i$ are the components of two vectors, which transform under a rotation of axes as $u'_i=C_{ia}u_a$ and $v'_i=C_{ib}v_b$ with $C$ the orthogonal direction-cosine matrix, show that the nine products $u_iv_j$ obey the second-order transformation rule $A'_{ij}=C_{ia}C_{jb}A_{ab}$ and therefore form a second-order tensor.}\label{ch24:cp-p604}
+\textbf{Proof.} A second-order tensor is, by definition, an array of nine numbers that transforms with one factor $C$ per index. Form the products in the new frame and insert the vector rules:
+\[u'_iv'_j=(C_{ia}u_a)(C_{jb}v_b)=C_{ia}C_{jb}\,(u_av_b).\]
+Setting $A_{ab}=u_av_b$ gives exactly $A'_{ij}=C_{ia}C_{jb}A_{ab}$, which is the required rule. The ordinary numbers $C_{ia}$ can be moved freely through the product, which is what makes it work. So $u_iv_j$ (the dyadic or outer product $\bm u\bm v$) is a tensor; it is in general neither symmetric nor antisymmetric, and the velocity gradient $\partial_ju_i$ and the momentum flux $\rho u_iu_j$ are tensors of this type.
+
+\textbf{Numerical check.} Rotate axes by $90^\circ$ about $x_3$ ($x'_1=x_2$, $x'_2=-x_1$) and take $\bm u=(1,0,0)$, $\bm v=(0,1,0)$, so that the only non-zero product is $u_1v_2=1$. In the new frame $\bm u'=(0,-1,0)$, $\bm v'=(1,0,0)$, hence $u'_2v'_1=-1$ and all other products are zero. The rule gives $A'_{21}=C_{2a}C_{1b}A_{ab}=(-1)(1)A_{12}=-1$, in agreement.
+
+\textbf{What to remember.} Products of tensor components transform like the tensor of the product's rank; this is why $u_iu_j$ and $\partial_ju_i$ can be treated as tensors in rotated frames.
+\end{qa}
+
+\begin{qa}[notebook P605]{Show that the Kronecker delta $\delta_{ij}$ ($1$ if $i=j$, $0$ otherwise) is an isotropic second-order tensor: its components are the same, $\delta'_{ij}=\delta_{ij}$, in every rotated Cartesian coordinate system, where components of a second-order tensor transform as $A'_{ij}=C_{ia}C_{jb}A_{ab}$ with $C$ the orthogonal direction-cosine matrix.}\label{ch24:cp-p605}
+\textbf{Proof.} Apply the transformation rule to $A_{ab}=\delta_{ab}$:
+\[\delta'_{ij}=C_{ia}C_{jb}\,\delta_{ab}=C_{ia}C_{ja}.\]
+The delta has replaced $b$ by $a$. The remaining sum $C_{ia}C_{ja}=(C\,C^{\mathsf T})_{ij}$ equals $\delta_{ij}$ because $C$ is orthogonal (the rows of $C$ are the orthonormal unit vectors of the new axes, so the dot product of rows $i$ and $j$ is $\delta_{ij}$). Hence $\delta'_{ij}=\delta_{ij}$ for every rotation (and reflection) of the axes.
+
+\textbf{Meaning.} ``Isotropic'' means that the components do not depend on the orientation of the axes: no direction is singled out. This is why the isotropic part of the stress, $-p\delta_{ij}$, looks the same to all observers; one can show that every isotropic second-order tensor is a multiple $\lambda\delta_{ij}$.
+
+\textbf{Check.} With the $\theta=0.7$ rotation about $x_3$, $C\,C^{\mathsf T}$ computed numerically equals the identity to round-off.
+\end{qa}
+
+\begin{qa}[notebook P606]{Starting from the integral definition of the gradient of a scalar field, $\nabla\phi=\lim_{V\to0}\frac1V\oint_S\phi\,\bm n\,\mathrm dS$ (with $S$ the closed surface bounding the small volume $V$ and $\bm n$ its outward unit normal), derive the expression of $\nabla\phi$ in cylindrical polar coordinates $(r,\theta,z)$ with unit vectors $\bm e_r,\bm e_\theta,\bm e_z$.}\label{ch24:cp-p606}
+\textbf{Control volume.} Take the small cell $r<r'<r+\mathrm dr$, $\theta<\theta'<\theta+\mathrm d\theta$, $z<z'<z+\mathrm dz$, with volume $V=r\,\mathrm dr\,\mathrm d\theta\,\mathrm dz$. Its six faces have outward normals $\mp\bm e_r$ (areas $r\,\mathrm d\theta\,\mathrm dz$ at $r$ and $(r+\mathrm dr)\mathrm d\theta\,\mathrm dz$ at $r+\mathrm dr$), $\mp\bm e_\theta$ (area $\mathrm dr\,\mathrm dz$) and $\mp\bm e_z$ (area $r\,\mathrm dr\,\mathrm d\theta$). The only subtlety is that the unit vectors depend on the position: $\partial\bm e_\theta/\partial\theta=-\bm e_r$, $\partial\bm e_r/\partial\theta=\bm e_\theta$.
+
+\textbf{$r$ faces.} $\phi\bm n\,\mathrm dS$ summed: $\bm e_r\big[\big(\phi+\partial_r\phi\,\mathrm dr\big)(r+\mathrm dr)-\phi r\big]\mathrm d\theta\,\mathrm dz=\bm e_r\big[\phi+r\partial_r\phi\big]\mathrm dr\,\mathrm d\theta\,\mathrm dz$ (dropping higher orders).
+
+\textbf{$\theta$ faces.} The normal on the face at $\theta+\mathrm d\theta$ is $\bm e_\theta(\theta+\mathrm d\theta)=\bm e_\theta-\bm e_r\mathrm d\theta$ and on the face at $\theta$ it is $-\bm e_\theta$. Sum: $\big[(\phi+\partial_\theta\phi\,\mathrm d\theta)(\bm e_\theta-\bm e_r\mathrm d\theta)-\phi\bm e_\theta\big]\mathrm dr\,\mathrm dz=\big[\partial_\theta\phi\,\bm e_\theta-\phi\bm e_r\big]\mathrm dr\,\mathrm d\theta\,\mathrm dz$. The term $-\phi\bm e_r$ exactly cancels the $+\phi\bm e_r$ found on the $r$ faces: this is the effect of the curvature of the coordinate lines, and forgetting it is the classic mistake.
+
+\textbf{$z$ faces.} $\bm e_z\,\partial_z\phi\,\mathrm dz\;r\,\mathrm dr\,\mathrm d\theta$.
+
+\textbf{Result.} Adding and dividing by $V=r\,\mathrm dr\,\mathrm d\theta\,\mathrm dz$:
+\[\nabla\phi=\bm e_r\frac{\partial\phi}{\partial r}+\bm e_\theta\frac1r\frac{\partial\phi}{\partial\theta}+\bm e_z\frac{\partial\phi}{\partial z}.\]
+Check: for $\phi=r\cos\theta=x$ the formula gives $\cos\theta\,\bm e_r-\sin\theta\,\bm e_\theta=\bm e_x$, correct.
+\end{qa}
+
+\begin{qa}[notebook P607]{Starting from the integral definition of the divergence of a vector field, $\nabla\!\cdot\bm u=\lim_{V\to0}\frac1V\oint_S\bm u\cdot\bm n\,\mathrm dS$, derive the expression of $\nabla\!\cdot\bm u$ in spherical polar coordinates $(r,\theta,\varphi)$, where $\theta$ is the polar angle from the $z$ axis and $\varphi$ the azimuth, for $\bm u=u_r\bm e_r+u_\theta\bm e_\theta+u_\varphi\bm e_\varphi$.}\label{ch24:cp-p607}
+\textbf{Control volume.} Take the cell $r<r'<r+\mathrm dr$, $\theta<\theta'<\theta+\mathrm d\theta$, $\varphi<\varphi'<\varphi+\mathrm d\varphi$. Its edges have lengths $\mathrm dr$, $r\,\mathrm d\theta$ and $r\sin\theta\,\mathrm d\varphi$, so $V=r^2\sin\theta\,\mathrm dr\,\mathrm d\theta\,\mathrm d\varphi$. For the divergence only the normal component of $\bm u$ on each face matters, so the variation of the unit vectors is not needed; what matters is that the face areas vary from one face to its opposite.
+
+\textbf{$r$ faces.} Area $r^2\sin\theta\,\mathrm d\theta\,\mathrm d\varphi$ at radius $r$, outward flux through the pair: $\big[(r^2u_r)_{r+\mathrm dr}-(r^2u_r)_r\big]\sin\theta\,\mathrm d\theta\,\mathrm d\varphi=\partial_r(r^2u_r)\sin\theta\,\mathrm dr\,\mathrm d\theta\,\mathrm d\varphi$.
+
+\textbf{$\theta$ faces.} Area $r\sin\theta\,\mathrm dr\,\mathrm d\varphi$, which depends on $\theta$, so the flux difference is $\partial_\theta(u_\theta\sin\theta)\,r\,\mathrm dr\,\mathrm d\theta\,\mathrm d\varphi$.
+
+\textbf{$\varphi$ faces.} Area $r\,\mathrm dr\,\mathrm d\theta$, independent of $\varphi$: $\partial_\varphi u_\varphi\;r\,\mathrm dr\,\mathrm d\theta\,\mathrm d\varphi$.
+
+\textbf{Result.} Summing and dividing by $V$:
+\[\nabla\!\cdot\bm u=\frac1{r^2}\frac{\partial(r^2u_r)}{\partial r}+\frac1{r\sin\theta}\frac{\partial(u_\theta\sin\theta)}{\partial\theta}+\frac1{r\sin\theta}\frac{\partial u_\varphi}{\partial\varphi}.\]
+Check: the point-source flow $u_r=Q/(4\pi r^2)$, $u_\theta=u_\varphi=0$ gives $r^2u_r=$ const, so $\nabla\!\cdot\bm u=0$ away from the origin, as it must be for an incompressible source flow.
+\end{qa}
+
+\begin{qa}[notebook P608]{Prove that the divergence of the curl of any (continuously differentiable) vector field $\bm u$ is zero, $\nabla\!\cdot(\nabla\times\bm u)=0$, in any coordinate system, using the vector integral theorems (Gauss's divergence theorem and Stokes' theorem).}\label{ch24:cp-p608}
+\textbf{Idea.} The vorticity $\bm\omega=\nabla\times\bm u$ has no sources: vortex lines cannot begin or end in the fluid (they close or end on boundaries). The integral argument shows this without any coordinates.
+
+\textbf{Proof.} Take an arbitrary volume $V$ with closed surface $S$. By Gauss's theorem $\int_V\nabla\!\cdot(\nabla\times\bm u)\,\mathrm dV=\oint_S(\nabla\times\bm u)\cdot\bm n\,\mathrm dS$. Cut $S$ by a closed curve $C$ into two caps $S_1$ and $S_2$. Stokes' theorem on each cap, with the orientation of $C$ fixed by the outward normal $\bm n$ of that cap, gives $\int_{S_1}(\nabla\times\bm u)\cdot\bm n\,\mathrm dS=\oint_C\bm u\cdot\mathrm d\bm l$ and $\int_{S_2}(\nabla\times\bm u)\cdot\bm n\,\mathrm dS=-\oint_C\bm u\cdot\mathrm d\bm l$, because the same curve is traversed in opposite senses relative to the two outward normals. Their sum is zero: the flux of vorticity through any closed surface vanishes. Hence $\int_V\nabla\!\cdot(\nabla\times\bm u)\,\mathrm dV=0$ for every volume $V$, and since the integrand is continuous it must vanish at every point. Gauss's and Stokes' theorems and the vanishing of the integrals do not refer to a coordinate system, so the result is coordinate-independent.
+
+\textbf{Check in Cartesian components.} $\partial_i(\epsilon_{ijk}\partial_ju_k)=\epsilon_{ijk}\partial_i\partial_ju_k=0$: antisymmetric in $(i,j)$ times symmetric (mixed derivatives commute). Example $\bm u=(xy,yz,zx)$: $\nabla\times\bm u=(-y,-z,-x)$ and $\nabla\!\cdot(-y,-z,-x)=0$.
+\end{qa}
+
+\begin{qa}[notebook P612]{A velocity field has components $u=ay$, $v=w=0$ (with $a$ a constant), a simple shear. Compute the circulation $\Gamma=\oint\bm u\cdot\mathrm d\bm l$ around the circle of radius $r=1$ centred at the origin in the $xy$-plane (traversed anticlockwise) directly, and check the result using Stokes' theorem.}\label{ch24:cp-p612}
+\textbf{Direct integration.} Parametrise the circle by $x=\cos\theta$, $y=\sin\theta$, $0\le\theta\le2\pi$, so $\mathrm d\bm l=(-\sin\theta,\cos\theta)\,\mathrm d\theta$ and on the circle $\bm u=(a\sin\theta,0)$. Then $\bm u\cdot\mathrm d\bm l=-a\sin^2\theta\,\mathrm d\theta$ and
+\[\Gamma=-a\int_0^{2\pi}\sin^2\theta\,\mathrm d\theta=-a\pi.\]
+
+\textbf{Stokes' theorem.} $\Gamma=\iint\omega_z\,\mathrm dA$ with $\omega_z=\partial_xv-\partial_yu=0-a=-a$, uniform. The enclosed area is $\pi r^2=\pi$, so $\Gamma=-a\pi$. The two agree.
+
+\textbf{Interpretation.} A simple shear has uniform vorticity $-a$ (for $a>0$ the fluid element rotates clockwise: the faster upper fluid drags the top of an element forward relative to its bottom), and the circulation is that vorticity times the enclosed area, even though all streamlines are straight lines.
+\end{qa}
+
+\begin{qa}[notebook P613]{In plane Couette flow a viscous fluid fills the gap between two flat plates a distance $b$ apart; the lower plate is at rest, the upper plate at $y=b$ moves at speed $U$ in its own plane, and at steady state $u=Uy/b$, $v=w=0$. Find the rate of linear strain, the rate of shear strain and the vorticity, and show that the stream function is $\psi=Uy^2/(2b)+\text{const}$.}\label{ch24:cp-p613}
+\textbf{Velocity gradients.} The only non-zero derivative is $\partial u/\partial y=U/b$ (uniform).
+
+\textbf{Linear strain.} The diagonal elements of the rate-of-strain tensor $e_{ij}=\tfrac12(\partial_ju_i+\partial_iu_j)$ are $e_{xx}=\partial u/\partial x=0$, $e_{yy}=\partial v/\partial y=0$, $e_{zz}=0$: no fluid line element is stretched, and the flow is incompressible ($\nabla\!\cdot\bm u=0$).
+
+\textbf{Shear strain.} $e_{xy}=\tfrac12(\partial u/\partial y+\partial v/\partial x)=U/(2b)$. This is the tensor component; the rate of shear strain in the engineering sense, the rate of decrease of the angle between two initially perpendicular lines, is $\partial u/\partial y+\partial v/\partial x=U/b$, twice $e_{xy}$.
+
+\textbf{Vorticity.} $\omega_z=\partial v/\partial x-\partial u/\partial y=-U/b$: a fluid element rotates clockwise at the angular velocity $\omega_z/2=-U/(2b)$, and half of the velocity gradient is rotation and half is strain.
+
+\textbf{Stream function.} Require $u=\partial\psi/\partial y$, $v=-\partial\psi/\partial x$. From $v=0$, $\psi$ is a function of $y$ only; integrating $u=Uy/b$ gives $\psi=Uy^2/(2b)+\text{const}$. Check: $-\nabla^2\psi=-U/b=\omega_z$. The streamlines $y=$ const are straight lines parallel to the plates, and the volume flux per unit width between the plates is $\psi(b)-\psi(0)=Ub/2$.
+
+\textbf{What to remember.} In simple shear, strain rate and rotation rate have equal magnitude $U/(2b)$; the viscous stress is $\mu\,\partial u/\partial y=\mu U/b$.
+\end{qa}
+
+\begin{qa}[notebook P615]{An unsteady plane flow has velocity components $u=x/(1+t)$, $v=2y/(2+t)$. Find and describe the path lines (the trajectories of fluid particles that are at $(x_0,y_0)$ at $t=0$) and the streamlines (the curves everywhere tangent to the velocity at a fixed time), and say whether they coincide.}\label{ch24:cp-p615}
+\textbf{Path lines.} Solve $\mathrm dx/\mathrm dt=x/(1+t)$, $\mathrm dy/\mathrm dt=2y/(2+t)$ for a particle. Separating variables, $\ln x=\ln(1+t)+c_1$, so $x=x_0(1+t)$ (since $x=x_0$ at $t=0$). Likewise $\ln y=2\ln(2+t)+c_2$, so $y=C_2(2+t)^2$ and $y_0=4C_2$, giving $y=y_0(2+t)^2/4$. The path lines in parametric form are
+\[x=x_0(1+t),\qquad y=\frac{y_0}{4}(2+t)^2.\]
+Eliminating $t$: $1+t=x/x_0$, so $2+t=1+x/x_0$ and the path of the particle is the parabola $y=\dfrac{y_0}{4}\Big(1+\dfrac{x}{x_0}\Big)^2$.
+
+\textbf{Streamlines.} At a fixed time $t$ solve $\mathrm dy/\mathrm dx=v/u=\dfrac{2(1+t)}{2+t}\dfrac yx$. At fixed $t$ the factor $m(t)=2(1+t)/(2+t)$ is a constant, so $\mathrm dy/y=m\,\mathrm dx/x$ and
+\[y=C\,x^{2(1+t)/(2+t)}.\]
+The exponent is $1$ at $t=0$ (straight lines through the origin) and grows towards $2$ as $t\to\infty$ (parabolas): the streamline pattern itself changes in time.
+
+\textbf{Comparison.} They do not coincide because the flow is unsteady. Example: the particle released at $(1,1)$ is at $(2,2.25)$ at $t=1$ and $(3,4)$ at $t=2$ (all on the path line $y=(1+x)^2/4$), whereas the streamline through $(1,1)$ at $t=0$ is the straight line $y=x$, which passes through $(2,2)$, not $(2,2.25)$. (The two curves have the same slope at $(1,1)$ at $t=0$, as they must.)
+
+\textbf{What to remember.} Path lines integrate $\mathrm d\bm x/\mathrm dt=\bm u(\bm x,t)$ following a particle with $t$ varying; streamlines freeze $t$. They coincide only in steady flow.
+\end{qa}
+
+%%CH 25
+\begin{qa}[notebook P610]{A steady two-dimensional flow has velocity components $u=y$, $v=x$. Show that the streamlines are the rectangular hyperbolas $x^2-y^2=\text{const}$, describe the flow pattern, and show that it is irrotational and represents flow in a $90^\circ$ corner.}\label{ch25:cp-p610}
+\textbf{Streamlines.} They satisfy $\mathrm dy/\mathrm dx=v/u=x/y$, i.e. $y\,\mathrm dy=x\,\mathrm dx$, so $y^2/2-x^2/2=$ const, i.e. $x^2-y^2=$ const. Equivalently the stream function ($u=\partial_y\psi$, $v=-\partial_x\psi$) is $\psi=\tfrac12(y^2-x^2)$ (check: $\partial_y\psi=y$, $-\partial_x\psi=x$), and streamlines are the level sets of $\psi$.
+
+\textbf{Irrotational.} $\omega_z=\partial_xv-\partial_yu=1-1=0$, and $\nabla\!\cdot\bm u=0+0=0$. The velocity potential is $\phi=xy$ ($\partial_x\phi=y$, $\partial_y\phi=x$).
+
+\textbf{Pattern.} The curve $\psi=0$ is the pair of straight lines $y=\pm x$, themselves streamlines. Take the wedge $|y|<x$ bounded by these lines (opening angle $90^\circ$) and regard the lines as solid walls: on the wall $y=-x$ the velocity $(-x,x)$ points towards the origin, on the wall $y=x$ the velocity $(x,x)$ points away from it, and at the origin the velocity vanishes. Fluid therefore enters along one wall, turns around the corner and leaves along the other; the origin is a stagnation point, and the streamlines $x^2-y^2=c>0$ are hyperbola branches hugging the walls and bending around the corner. The speed is $|\bm u|=\sqrt{x^2+y^2}$, the distance from the corner, so it grows linearly away from it. The walls are streamlines, so there is no flow through them and the (inviscid) wall condition $\bm u\cdot\bm n=0$ holds. In polar coordinates $\phi=xy=\tfrac12r^2\sin2\theta$, the corner-flow potential $\propto r^{\pi/\alpha}$ for a wedge of angle $\alpha=\pi/2$. Rotating the axes by $45^\circ$ turns the field into the stagnation-point flow $u'=\epsilon x'$, $v'=-\epsilon y'$ with $\epsilon=1$.
+
+\textbf{What to remember.} $\psi=\tfrac12(y^2-x^2)$ and $\phi=xy$ are orthogonal families of hyperbolas; $\psi=0$ gives the walls.
+\end{qa}
+
+\begin{qa}[notebook P611]{In a steady axisymmetric flow of a compressible fluid of density $\rho$, with cylindrical coordinates $(R,\varphi,x)$ and velocity components $u_R,u_x$, continuity reads $\partial_R(\rho Ru_R)+\partial_x(\rho Ru_x)=0$. Show how a stream function can be defined so that this equation is satisfied automatically, and say what the stream function measures.}\label{ch25:cp-p611}
+\textbf{Idea.} The equation says that the two-component vector $(\rho Ru_x,\rho Ru_R)$ has zero divergence in the $(x,R)$ plane. A zero-divergence two-dimensional field is the curl of a scalar potential: this is exactly the stream-function construction, now applied to the mass flux weighted by $R$.
+
+\textbf{Definition.} Define $\psi(R,x)$ by
+\[\rho Ru_R=\frac{\partial\psi}{\partial x},\qquad\rho Ru_x=-\frac{\partial\psi}{\partial R},\qquad\text{i.e. }u_R=\frac1{\rho R}\frac{\partial\psi}{\partial x},\;u_x=-\frac1{\rho R}\frac{\partial\psi}{\partial R}.\]
+Substituting into continuity: $\partial_R(\partial_x\psi)+\partial_x(-\partial_R\psi)=\psi_{Rx}-\psi_{xR}=0$ for any smooth $\psi$, because mixed derivatives commute. Conversely, if continuity holds, the form $\mathrm d\psi=\rho R\,(u_R\,\mathrm dx-u_x\,\mathrm dR)$ is an exact differential, so $\psi$ exists (up to a constant).
+
+\textbf{Meaning.} $\mathrm d\psi=0$ along $\mathrm dR/u_R=\mathrm dx/u_x$, so $\psi=$ const are the streamlines (surfaces of revolution). The mass flow through the annular ring between two streamlines $\psi_1,\psi_2$ is $\dot m=\int\rho u_x\,2\pi R\,\mathrm dR=2\pi|\psi_2-\psi_1|$. For constant density this is the Stokes stream function (up to the factor $\rho$): $u_R=\frac1R\partial_x\psi$, $u_x=-\frac1R\partial_R\psi$. Example: uniform stream $u_x=U$, $u_R=0$, constant $\rho$ gives $\psi=-\rho UR^2/2$, and the mass flow inside radius $R$ is $\rho U\pi R^2$, as expected.
+
+\textbf{What to remember.} The factor $R$ (and $\rho$) are inserted so that the equation becomes a perfect differential; the stream function is then $1/2\pi$ times the mass flow rate.
+\end{qa}
+
+\begin{qa}[notebook P616]{A Rankine vortex rotates as a solid body inside the radius $r=R$ and is irrotational outside it, with tangential velocity $u_\theta=U$ at $r=R$. Determine the stream function $\psi(r)$, with $u_r=\frac1r\partial\psi/\partial\theta$ and $u_\theta=-\partial\psi/\partial r$, for both regions (taking $\psi=0$ at the centre).}\label{ch25:cp-p616}
+\textbf{Velocity.} Inside ($r\le R$) solid-body rotation $u_\theta=\Omega r$ with $\Omega R=U$ gives $u_\theta=Ur/R$; outside ($r\ge R$) an irrotational (free) vortex $u_\theta=\Gamma/(2\pi r)$ with $\Gamma/(2\pi R)=U$ gives $u_\theta=UR/r$. The two match at $r=R$, so $u_\theta$ is continuous.
+
+\textbf{Stream function.} The flow is purely circular, $u_r=0$, so $\psi=\psi(r)$ and $u_\theta=-\mathrm d\psi/\mathrm dr$.
+Inside: $\mathrm d\psi/\mathrm dr=-Ur/R$, so $\psi=-\dfrac{Ur^2}{2R}+C_1$; set $\psi(0)=0$, $C_1=0$.
+Outside: $\mathrm d\psi/\mathrm dr=-UR/r$, so $\psi=-UR\ln r+C_2$. Continuity of $\psi$ at $r=R$ requires $-UR/2=-UR\ln R+C_2$, hence $C_2=UR\ln R-UR/2$. Altogether
+\[\psi=\begin{cases}-\dfrac{U r^2}{2R},&r\le R,\\[2mm]-UR\Big[\ln\dfrac rR+\dfrac12\Big],&r\ge R.\end{cases}\]
+
+\textbf{Checks.} At $r=R$ both expressions give $-UR/2$, and both derivatives give $u_\theta=U$. The vorticity from $\omega_z=-\nabla^2\psi$: inside $-\frac1r\frac{\mathrm d}{\mathrm dr}(r\psi')=2U/R=2\Omega$, outside $0$. Streamlines are circles $r=$ const, and $\psi$ is minimal (most negative) at large $r$ in the outer region, decreasing logarithmically with no bound.
+
+\textbf{What to remember.} $\psi$ is parabolic in the core and logarithmic outside; the logarithm reflects the $1/r$ tail of the free vortex.
+\end{qa}

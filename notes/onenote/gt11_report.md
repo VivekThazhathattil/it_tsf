@@ -1,0 +1,72 @@
+# gt11 report (S23 search/navigation, S24 visualisation/computation, S25 advanced topics). File: notes/onenote/gt11.tex
+48 questions: S23: 11 (ch35: GT23#1-5, ch36: GT23#6-11), S24: 15 (ch36: #1-12,#14,#15; ch35: #13), S25: 22 (all ch36; GNN/embedding items in ch36 because ch34 has no graph-ML section). Interview-tagged: 14. Figures (scripts/fig_gt11_*.py, helper code and data in scripts/gt11_work/): ch36_gt_kleinberg, ch36_gt_matrix, ch36_gt_tutte, ch36_gt_sample, ch36_gt_energy, ch36_gt_simpcontagion, ch36_gt_barcode.
+Caveats: MATLAB not run (GT24#12 lists the documented interface); graph-tool not installed (no measurement, stated); `pip install python-igraph` was run to benchmark igraph (adds a package to the user's Python).
+## S23
+- 23.1 navigation/routing | ch35:gt-23-1, ch36:gt-23-7, ch36:gt-23-11
+- 23.2 shortest-path algorithms | ch35:gt-23-1, ch35:gt-23-3, ch35:gt-23-5 (DUP-partial ch35:shortest)
+- 23.3 BFS/DFS | ch35:gt-23-4 (DUP-partial ch35:bfs)
+- 23.4 Dijkstra | ch35:gt-23-5 (DUP-partial ch35:shortest)
+- 23.5 Bellman-Ford | ch35:gt-23-3 (DUP-partial ch35:shortest)
+- 23.6 Floyd-Warshall | ch35:gt-23-3, ch35:gt-23-5 (DUP-partial ch35:shortest)
+- 23.7 A* | ch35:gt-23-2
+- 23.8 distributed search | ch36:gt-23-6
+- 23.9 greedy routing | ch36:gt-23-7
+- 23.10 decentralized navigation | ch36:gt-23-7, ch36:gt-23-8
+- 23.11 small-world search | ch36:gt-23-8
+- 23.12 web search/PageRank | ch36:gt-23-9 (DUP ch35:pagerank, ch36:pagerank, ch36:gt-8-7 for PageRank itself)
+- 23.13 information retrieval | ch36:gt-23-9
+- 23.14 accessibility/reachability | ch36:gt-23-10
+- 23.15 search efficiency | ch36:gt-23-11
+## S24
+- 24.1 fundamentals | ch36:gt-24-1
+- 24.2 node-link | ch36:gt-24-1
+- 24.3 adjacency matrix | ch36:gt-24-1
+- 24.4 force-directed | ch36:gt-24-2 (DUP-partial ch36:layout)
+- 24.5 spring embedding | ch36:gt-24-2
+- 24.6 spectral layouts | ch36:gt-24-3
+- 24.7 hierarchical | ch36:gt-24-4
+- 24.8 circular/radial | ch36:gt-24-4
+- 24.9 spatial | ch36:gt-24-5
+- 24.10 community-based | ch36:gt-24-6
+- 24.11 weighted/directed edges | ch36:gt-24-5
+- 24.12 large-scale | ch36:gt-24-7 (+ch36:gt-24-14)
+- 24.13 filtering/aggregation | ch36:gt-24-7
+- 24.14 sampling | ch36:gt-24-8
+- 24.15 sparsification | ch36:gt-24-9
+- 24.16 data formats | ch36:gt-24-10
+- 24.17 NetworkX | ch36:gt-24-11
+- 24.18 igraph | ch36:gt-24-11
+- 24.19 graph-tool | ch36:gt-24-11 (no measurement, qualitative only)
+- 24.20 Gephi | ch36:gt-24-12 + DUP ch36:layout, ch36:note-20240927-1/3/4/5/6
+- 24.21 Pajek | ch36:gt-24-10, ch36:gt-24-12
+- 24.22 MATLAB | ch36:gt-24-12 (not executed)
+- 24.23 Python network analysis | ch36:gt-24-11
+- 24.24 complexity | ch35:gt-24-13 (DUP-partial ch35:complexity)
+- 24.25 memory/scalability | ch36:gt-24-14 (DUP-partial ch36:gt-6-11)
+- 24.26 reproducibility | ch36:gt-24-15
+## S25
+- 25.1 controllability | ch36:gt-25-1
+- 25.2 structural controllability | ch36:gt-25-2 (+DUP ch36:gt-28-24)
+- 25.3 directed controllability | ch36:gt-25-2 (+DUP ch36:gt-28-24)
+- 25.4 minimum driver nodes | ch36:gt-25-2
+- 25.5 multilayer controllability | ch36:gt-25-3
+- 25.6 observability | ch36:gt-25-4
+- 25.7 synchronization and control | ch36:gt-25-5 (DUP-partial ch36:msf)
+- 25.8 network optimisation | ch36:gt-25-6
+- 25.9 network formation games | ch36:gt-25-7, ch36:gt-25-8
+- 25.10 evolutionary game theory | ch36:gt-25-9
+- 25.11 game dynamics and cooperation | ch36:gt-25-9, ch36:gt-25-10
+- 25.12 network economics | ch36:gt-25-11
+- 25.13 financial contagion | ch36:gt-25-12
+- 25.14 interconnected infrastructure | ch36:gt-25-13 (DUP-partial ch36:gt-20-13)
+- 25.15 network information theory | DUP ch18:cutset-general, ch18:maxflow
+- 25.16 network coding | DUP ch18:butterfly, ch18:linearnc
+- 25.17 higher-order dynamics | ch36:gt-25-14
+- 25.18 topological data analysis | ch36:gt-25-15
+- 25.19 persistent homology | ch36:gt-25-16
+- 25.20 simplicial complexes/homological measures | ch36:gt-25-17 (DUP-partial ch36:higher, ch36:gt-19-6)
+- 25.21 graph neural networks | ch36:gt-25-18 (DUP-partial ch35:gcn, ch35:oversmooth, ch35:wl, ch35:gtrans)
+- 25.22 ML on graphs | ch36:gt-25-19
+- 25.23 graph embeddings | ch36:gt-25-20
+- 25.24 representation learning | ch36:gt-25-20, ch36:gt-25-21
+- 25.25 explainability | ch36:gt-25-22

@@ -1,0 +1,28 @@
+\frontmatter
+\begin{titlepage}\centering\vspace*{2.2cm}
+{\Huge\bfseries Information Theory\\[4pt] \& Turbulent Shear Flows\par}\vspace{8pt}
+{\Large Annotated lecture notes, rebuilt as a question-driven study guide\par}\vspace{1.2cm}
+\begin{tikzpicture}[scale=0.95]
+\fill[blue!6] (-6.2,-2.3) rectangle (6.2,2.3);
+\foreach \i in {0,...,11}{\draw[blue!50!black,thick,->,>=Stealth] ({-5.5+\i*0.2},{0.9*sin(\i*50)}) .. controls +(0.5,{0.6*cos(\i*35)}) and +(-0.5,{-0.6*sin(\i*30)}) .. ({-3.6+\i*0.55},{1.5*cos(\i*47)});}
+\node[draw=black,fill=white,rounded corners,align=center,font=\bfseries\small] at (3.6,0.9) {$H(X)=-\sum_x p(x)\log p(x)$};
+\node[draw=black,fill=white,rounded corners,align=center,font=\bfseries\small] at (3.6,-0.2) {$C=\max_{P_X}I(X;Y)$};
+\node[draw=black,fill=white,rounded corners,align=center,font=\bfseries\small] at (3.6,-1.3) {$E(\kappa)=C_K\varepsilon^{2/3}\kappa^{-5/3}$};
+\end{tikzpicture}\vfill
+{\large Part I: Information theory (source coding, hypothesis testing, channels, Gaussian channels, rate distortion)\\
+Part II: Information-theory problem sets with worked solutions\\
+Part III: Turbulent shear flows (RANS, free shear and wall-bounded flows, turbulence modelling, DNS/LES)\par}
+\vspace{1.2cm}{\large Rebuilt from the original lecture notes (Jan--Apr 2025)\par}\vspace{1cm}\end{titlepage}
+\chapter*{All the Questions at a Glance}\addcontentsline{toc}{chapter}{All the Questions at a Glance}
+Every question of the original notes, in order, grouped by chapter. Entries are clickable and give the page of the answer; the tag in square brackets inside each answer box is the identifier of the question in the original notes (date\,\#number).
+\ifdefined\fastmode\textit{(question list skipped in fast mode)}\else\begin{multicols}{2}\printquestions\end{multicols}\fi
+\tableofcontents
+\chapter*{How to use this book}\addcontentsline{toc}{chapter}{How to use this book}
+\textbf{Structure.} Cheatsheets first (one landscape spread each for Information Theory and for Turbulent Shear Flows), then the chapters, which follow the order of the original lectures. Each chapter opens with a \emph{Chapter at a glance} box; each question is a blue bar followed by its answer.
+\textbf{Boxes.}
+\begin{itemize}
+\item \colorbox{cdef!15}{Definition}, \colorbox{cthm!12}{Theorem/Lemma}, \colorbox{cex!15}{Example}, \colorbox{cint!15}{Intuition}, \colorbox{black!10}{Key result};
+\item \colorbox{red!10}{Common pitfall}: typical traps; \colorbox{ccor!12}{Correction to the original notes}: a place where the notes were wrong and what is right (full list in the appendix).
+\end{itemize}
+\textbf{Conventions.} Information theory: $\log=\log_2$ (bits) unless $\ln$ is written. Turbulence: $U_i$ mean, $u_i'$ fluctuation, $\langle\cdot\rangle$ or overbar for averaging; $\Re$ is the Reynolds number. All figures were generated from scripts in \texttt{scripts/} (provenance is embedded in each PDF); see \texttt{instructions.md}.
+\mainmatter

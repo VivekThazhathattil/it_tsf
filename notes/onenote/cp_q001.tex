@@ -1,0 +1,160 @@
+%%CH 39
+\begin{qa}[notebook Q1]{A first-order ordinary differential equation is written $\dfrac{dy}{dx}=f(x,y)$ for an unknown function $y(x)$. What does it mean for it to be separable, what is the precise condition on $f(x,y)$, and how do you solve a separable equation? Give one separable and one non-separable example.}\label{ch39:cp-q1}
+\textbf{Definition.} The equation is \emph{separable} if the right-hand side factorises into a function of $x$ alone times a function of $y$ alone:
+\[ f(x,y)=g(x)\,h(y). \]
+Then $y$ and $x$ can be moved to opposite sides, as in a flow where the speed at a point is a product of a ``position'' factor and a ``state'' factor.
+
+\textbf{Solution method.} Where $h(y)\neq0$, divide by $h$ and multiply by $dx$:
+\[ \frac{dy}{h(y)}=g(x)\,dx\quad\Longrightarrow\quad \int\frac{dy}{h(y)}=\int g(x)\,dx+C, \]
+an implicit solution. Points with $h(y^*)=0$ give constant solutions $y=y^*$ that must be checked separately.
+
+\textbf{Equivalent test.} For $f(x,y)\ne0$, separability means the ratio $f(x,y)/f(x_0,y)$ does not depend on $y$ (for any fixed $x_0$), equivalently $f(x,y)/f(x,y_0)$ does not depend on $x$; another form is $\partial_x\partial_y\ln|f|=0$ where $f\neq0$.
+
+\textbf{Examples.} $dy/dx=xy$ is separable with $g=x$, $h=y$: $dy/y=x\,dx$, so $\ln|y|=x^2/2+C$, i.e.\ $y=C'\ee^{x^2/2}$ (this includes $y=0$ by allowing $C'=0$). In contrast $dy/dx=x+y$ is not separable: $f(x,y)/f(x_0,y)=(x+y)/(x_0+y)$ depends on $y$, so no factorisation $g(x)h(y)$ exists (it is linear and is solved with an integrating factor instead).
+
+\textbf{What to remember.} Separable means $f=g(x)h(y)$, a product, not a sum.
+\end{qa}
+
+\begin{qa}[notebook Q2]{For a general second-order ordinary differential equation $F(x,y,y',y'')=0$, in what sense can it be called separable, and how are the two common separable forms $y''=f(y,y')$ (no explicit $x$) and $y''=f(x)\,g(y')$ (no explicit $y$) reduced to first-order equations that can be integrated?}\label{ch39:cp-q2}
+There is no single universal definition for second-order equations; the word is used for equations that reduce, by introducing $p=y'$, to a first-order separable equation followed by one more direct integration. Two standard cases follow.
+
+\textbf{Case 1: $x$ absent, $y''=f(y,y')$.} Take $p$ as a function of $y$: $p(y)=dy/dx$. By the chain rule
+\[ y''=\frac{dp}{dx}=\frac{dp}{dy}\frac{dy}{dx}=p\frac{dp}{dy}, \]
+so the equation becomes the first-order equation $p\,dp/dy=f(y,p)$. When $f$ depends on $y$ only, $f=f(y)$, it is separable: $p\,dp=f(y)\,dy$, so $\tfrac12p^2=\int f\,dy+C_1$ (an energy integral: for $y''=-V'(y)$ it is $\tfrac12y'^2+V=C_1$). Then $dy/dx=p(y)$ is separable again and gives $x$ as an integral in $y$. If $f=\phi(y)\psi(p)$ the same step gives $p\,dp/\psi(p)=\phi(y)dy$.
+
+\textbf{Case 2: $y$ absent, $y''=f(x)g(y')$.} Put $p=y'(x)$. Then $dp/dx=f(x)g(p)$, which is separable: $\int dp/g(p)=\int f(x)\,dx+C_1$. Solve for $p(x)$, then integrate once more, $y=\int p\,dx+C_2$.
+
+\textbf{Example.} $y''=y'$ ($x$ and $y$ absent): $p=y'$, $dp/dx=p$, $p=C_1\ee^{x}$, $y=C_1\ee^x+C_2$.
+
+\textbf{What to remember.} The result has two constants of integration; one from each reduction step. Constant solutions $p=0$ lost when dividing by $g(p)$ must be checked.
+\end{qa}
+
+\begin{qa}[notebook Q3]{When solving $dy/dx=f(x)h(y)$ by dividing both sides by $h(y)$ to separate the variables, what assumption is being made and which solutions can be lost? Illustrate with $dy/dx=y(1-y)$, and explain in words what ``equilibrium'' and ``invariant set'' mean here.}\label{ch39:cp-q3}
+\textbf{Assumption.} Writing $dy/h(y)=f(x)\,dx$ divides by $h(y)$, so it assumes $h(y)\neq0$ along the solution.
+
+\textbf{Lost solutions.} If $h(y^*)=0$ for some constant $y^*$, then $y(x)\equiv y^*$ satisfies $dy/dx=0=f(x)h(y^*)$, so it is a genuine solution of the original equation, but it cannot appear in the divided form, whose left side $1/h(y)$ is undefined there. These constant solutions are the \emph{equilibria} (fixed points) of the equation, and they must be checked separately; sometimes they are contained in the general family for a special value of the constant, sometimes not.
+
+\textbf{Example.} $dy/dx=y(1-y)$: dividing by $y(1-y)$ assumes $y\neq0,1$. After partial fractions, $\ln|y/(1-y)|=x+C$, i.e.\ $y=1/(1+A\ee^{-x})$ with $A\neq0$. The family never equals $0$ for finite $A$, and equals $1$ only in the limit $A=0$; the solution $y\equiv0$ is lost (it corresponds to $A=\infty$), and $y\equiv1$ is recovered only at $A=0$. Both are solutions of the original equation: $0=0\cdot1$ and $0=1\cdot0$.
+
+\textbf{Words.} Think of $x$ as time and $y$ as the state of a one-dimensional system; the right-hand side is the velocity. At a zero of $h$ the velocity vanishes, so a trajectory that starts there stays there forever: the single point $\{y^*\}$ is an \emph{invariant set} (trajectories starting in it never leave it). In systems with several variables such invariant sets can be curves or surfaces (invariant manifolds), but in the scalar case they are just the points $y^*$. Uniqueness (Lipschitz $h$) guarantees other solutions cannot touch these lines.
+
+\textbf{What to remember.} Always list the roots of $h(y)$ and test them as solutions after separating.
+\end{qa}
+
+\begin{qa}[notebook Q4]{After integrating a separable ordinary differential equation you obtain an implicit solution $F(x,y)=C$. Under what conditions can you guarantee that this defines an explicit function $y=\varphi(x)$ locally, near a point $(x_0,y_0)$ on the curve? Illustrate with the circle $x^2+y^2=1$.}\label{ch39:cp-q4}
+The tool is the \emph{implicit function theorem}. Suppose $F(x_0,y_0)=C$, $F$ is continuously differentiable in a neighbourhood of $(x_0,y_0)$, and
+\[ \frac{\partial F}{\partial y}(x_0,y_0)\neq0. \]
+Then there is an interval around $x_0$ and a unique continuously differentiable function $y=\varphi(x)$ on it with $F(x,\varphi(x))=C$ and $\varphi(x_0)=y_0$. Differentiating $F(x,\varphi(x))=C$ gives $F_x+F_y\varphi'=0$, so
+\[ \varphi'(x)=-\frac{F_x}{F_y}. \]
+The condition has a geometric meaning: $F_y\neq0$ means the level curve $F=C$ does not have a vertical tangent there (the gradient is not horizontal), so the curve is locally a graph over the $x$-axis. If $F_y=0$ the curve may turn back, fold, or have several branches over the same $x$, and no single-valued $\varphi$ exists. (If instead $F_x\ne0$ one can solve locally for $x$ as a function of $y$.)
+
+\textbf{Example.} $F=x^2+y^2=1$ has $F_y=2y$. Where $y\neq0$ we get locally $y=\pm\sqrt{1-x^2}$ (sign chosen by the sign of $y_0$), a unique smooth branch. At $(\pm1,0)$, $F_y=0$ and the circle has a vertical tangent: just inside $|x|<1$ there are two values of $y$ and no single-valued function through that point. The condition is sufficient, not necessary (for example $F=y^3-x$ has $F_y=0$ at $y=0$ yet $y=x^{1/3}$ is a continuous explicit solution, although not differentiable there).
+
+\textbf{What to remember.} Explicit solvability needs $F_y\neq0$ at the point; it is a local statement, valid only on a neighbourhood.
+\end{qa}
+
+\begin{qa}[notebook Q5]{Solve the ordinary differential equation $\dfrac{dy}{dx}=\dfrac{1+y^2}{1+x^2}$ and decide, with justification, whether it has a singular solution (a solution not contained in the general one-parameter family).}\label{ch39:cp-q5}
+\textbf{Separate and integrate.} The equation is separable:
+\[ \frac{dy}{1+y^2}=\frac{dx}{1+x^2}\ \Longrightarrow\ \arctan y=\arctan x+C. \]
+\textbf{Explicit form.} Take the tangent of both sides and use $\tan(A+B)=\dfrac{\tan A+\tan B}{1-\tan A\tan B}$ with $k=\tan C$:
+\[ y(x)=\tan(\arctan x+C)=\frac{x+k}{1-kx},\qquad k\in\mathbb R. \]
+The curves are defined on the intervals where $kx\neq1$ (each is a Mobius transformation, with a pole at $x=1/k$ if $k\neq0$). The limit $k\to\infty$ ($C=\pi/2$) gives $y=-1/x$, which also satisfies the equation, as one checks: $y'=1/x^2$ and $(1+1/x^2)/(1+x^2)=1/x^2$. So the family is best written $y=(x+k)/(1-kx)$ together with its limit $y=-1/x$; this one-parameter family is the whole solution set, and $y=-1/x$ is a member (a limit of the family), not a singular solution.
+
+\textbf{Singular solutions.} They arise (i) from division by an expression that can vanish, or (ii) where uniqueness fails. Here the division was by $1+y^2$, which is $\ge1$ for all real $y$, so no constant solution $y^*$ is lost: a constant solution would need $1+y^{*2}=0$, impossible. Also the right side is smooth, with $\partial f/\partial y=2y/(1+x^2)$ continuous for all $(x,y)$, so the Picard--Lindelof theorem gives a unique solution through every point and two curves can never cross or touch: nothing can branch off. Hence \emph{there is no singular solution}. (Complex roots $y=\pm i$ are constant solutions but not real.)
+
+\textbf{Check.} Sympy confirmed that $(x+k)/(1-kx)$ and $-1/x$ both satisfy the equation exactly.
+\end{qa}
+
+\begin{qa}[notebook Q6]{How is a separable equation $dy/dx=g(x)h(y)$ connected to the concept of an exact differential equation $M\,dx+N\,dy=0$ (one for which $M_y=N_x$)? Can every separable equation be written as exact?}\label{ch39:cp-q6}
+\textbf{Rewriting.} Move everything to one side in differential form,
+\[ -g(x)\,dx+\frac{1}{h(y)}\,dy=0,\qquad M=-g(x),\quad N=\frac1{h(y)}. \]
+\textbf{Exactness test.} An equation $M\,dx+N\,dy=0$ is exact when $\partial M/\partial y=\partial N/\partial x$, because then there is a potential $F(x,y)$ with $F_x=M$, $F_y=N$ and the equation says $dF=0$, i.e.\ $F=\text{const}$. Here $M$ depends on $x$ only, so $\partial M/\partial y=0$; $N$ depends on $y$ only, so $\partial N/\partial x=0$. The two are equal, so the equation is exact wherever $h(y)\neq0$ (and $g,h$ are continuous).
+
+\textbf{Potential.} Integrating,
+\[ F(x,y)=-\int g(x)\,dx+\int\frac{dy}{h(y)}, \]
+and $F=C$ is exactly the separated solution $\int dy/h=\int g\,dx+C$. Intuitively, in a separable equation the differential form splits into an $x$-part and a $y$-part, and each part is automatically a total differential of a function of one variable.
+
+\textbf{Answer to the question.} Yes, every separable equation is exact in the form above, on any region where $h(y)\neq0$ (where $1/h$ is defined and continuous). It is not exact in general if $h$ has zeros: the equilibria $y=y^*$ with $h(y^*)=0$ are not covered, because $N=1/h$ blows up there; they must be treated separately, or the equation may be written as $h(y)\,(\dots)$ in the multiplied form $-g(x)h(y)\,dx+dy=0$, which is \emph{not} exact in general (this form has $M_y=-g h'\neq N_x=0$), and $1/h(y)$ is its integrating factor. Conversely, not every exact equation is separable.
+
+\textbf{What to remember.} Separable equations are the simplest exact equations, with $1/h(y)$ as the integrating factor of $dy-g(x)h(y)\,dx=0$.
+\end{qa}
+
+\begin{qa}[notebook Q7]{The logistic equation $\dfrac{dP}{dt}=rP\left(1-\dfrac PK\right)$ with growth rate $r>0$ and carrying capacity $K>0$ is separable. Solve it by partial fractions, and identify all equilibrium solutions and their stability.}\label{ch39:cp-q7}
+\textbf{Separate.} Using $1-P/K=(K-P)/K$,
+\[ \frac{K\,dP}{P(K-P)}=r\,dt. \]
+\textbf{Partial fractions.} Write $\dfrac{K}{P(K-P)}=\dfrac AP+\dfrac B{K-P}$; then $K=A(K-P)+BP$. Setting $P=0$ gives $A=1$; setting $P=K$ gives $B=1$. So
+\[ \Big(\frac1P+\frac1{K-P}\Big)dP=r\,dt. \]
+\textbf{Integrate.} Since $\int dP/(K-P)=-\ln|K-P|$,
+\[ \ln\Big|\frac{P}{K-P}\Big|=rt+C\ \Longrightarrow\ \frac{P}{K-P}=C_1\ee^{rt}\ (C_1\ne 0). \]
+Solving for $P$: $P(1+C_1\ee^{rt})=KC_1\ee^{rt}$, and with $A=1/C_1$,
+\[ P(t)=\frac{K}{1+A\,\ee^{-rt}},\qquad A=\frac{K-P(0)}{P(0)}. \]
+\textbf{Equilibria.} Setting $dP/dt=0$ gives $P^*=0$ and $P^*=K$. They were excluded by the division ($P\neq0,K$) but are solutions. $P\equiv K$ is the member $A=0$ of the family; $P\equiv0$ corresponds to $A=\infty$.
+
+\textbf{Stability.} The slope of the right side at an equilibrium is $f'(P)=r(1-2P/K)$: $f'(0)=r>0$ (unstable, extinction repels), $f'(K)=-r<0$ (stable, saturation attracts). For $0<P(0)<K$ the growth is initially exponential, $P\approx P(0)\ee^{rt}$, then saturates as $P\to K$ with the inflection at $P=K/2$. For $P(0)>K$ the solution decays to $K$ ($A<0$ but $A>-\ee^{rt}$ for all $t\ge0$). (Check: the formula satisfies the equation exactly, verified symbolically.)
+\end{qa}
+
+\begin{qa}[notebook Q8]{Consider the initial value problem $dy/dx=y^{1/3}$, $y(0)=0$. Show that it has infinitely many solutions, and explain why this does not contradict the existence and uniqueness (Picard--Lindelof) theorem.}\label{ch39:cp-q8}
+\textbf{One solution.} $y\equiv0$ satisfies the equation and the initial condition.
+
+\textbf{Other solutions.} For $y\neq0$ separate: $y^{-1/3}dy=dx$, so $\tfrac32y^{2/3}=x-a$, i.e.\ $y=\pm\big(\tfrac23(x-a)\big)^{3/2}$ for $x\ge a$. For any $a\ge0$ define
+\[ y_a(x)=\begin{cases}0,&x\le a,\\ \Big(\tfrac23(x-a)\Big)^{3/2},&x>a.\end{cases} \]
+At $x=a$ the value is $0$ and the derivative from the right is $\tfrac32\cdot\tfrac23\big(\tfrac23(x-a)\big)^{1/2}\to0$, matching the zero derivative from the left, so $y_a$ is continuously differentiable. For $x>a$: $y_a'=\big(\tfrac23(x-a)\big)^{1/2}=(y_a)^{1/3}$ since $y_a^{1/3}=\big(\tfrac23(x-a)\big)^{1/2}$. For $x\le a$ both sides vanish. So every $y_a$ solves the IVP with $y_a(0)=0$ (also, with the minus sign, one can leave the origin downward): a continuum of solutions, indexed by the departure time $a$.
+
+\textbf{Why this is consistent with the theorem.} Picard--Lindelof guarantees existence if $f(x,y)=y^{1/3}$ is continuous (Peano gives existence), and \emph{uniqueness} if $f$ is also Lipschitz in $y$ near the initial point, i.e.\ $|f(y_1)-f(y_2)|\le L|y_1-y_2|$. Here $f'(y)=\tfrac13y^{-2/3}\to\infty$ as $y\to0$, so $f$ is continuous but not Lipschitz at $y=0$: no finite $L$ works near $y=0$ (take $y_2=0$: $|y_1|^{1/3}/|y_1|\to\infty$). The hypothesis for uniqueness fails exactly at the initial value, so uniqueness is not claimed.
+
+\textbf{Interpretation.} The ``restoring'' force $y^{1/3}$ is too weak near $y=0$ (it decays slower than linearly, so the origin is reached or left in finite time): the system may sit at equilibrium for any duration and then peel away. Since $y^{1/3}$ is a nonlinear term with infinite slope at $0$, non-uniqueness appears; with $f=y^p$, $p\ge1$, uniqueness holds.
+\end{qa}
+
+\begin{qa}[notebook Q9]{Two well-mixed compartments are separated by a membrane. Their concentrations are $c_1(t)$ and $c_2(t)$, and the flux across the membrane from compartment 1 to 2 is proportional to the concentration difference, $J=k(c_1-c_2)$ with $k>0$. Assuming equal compartment volumes and that the total amount is conserved, set up and solve the ordinary differential equation for $c_1(t)$ with $c_1(0)=c_{1,0}$.}\label{ch39:cp-q9}
+\textbf{Balance laws.} With equal volumes (normalised so the rate constant is $k$), whatever leaves compartment 1 enters compartment 2:
+\[ \frac{dc_1}{dt}=-k(c_1-c_2),\qquad \frac{dc_2}{dt}=+k(c_1-c_2). \]
+\textbf{Conservation.} Adding the equations gives $d(c_1+c_2)/dt=0$, so $c_1+c_2=M$, a constant (the total, equal to $c_{1,0}+c_{2,0}$). Eliminate $c_2=M-c_1$:
+\[ \frac{dc_1}{dt}=-k\,(2c_1-M)\ \Longrightarrow\ \frac{dc_1}{dt}+2k\,c_1=kM. \]
+\textbf{Solve.} This is linear (and also separable). The integrating factor is $\ee^{2kt}$, so
+\[ \frac{d}{dt}\big(c_1\ee^{2kt}\big)=kM\,\ee^{2kt}\ \Rightarrow\ c_1\ee^{2kt}=\frac M2\ee^{2kt}+C. \]
+With $c_1(0)=c_{1,0}$, $C=c_{1,0}-M/2$:
+\[ c_1(t)=\frac M2+\Big(c_{1,0}-\frac M2\Big)\ee^{-2kt},\qquad c_2(t)=\frac M2-\Big(c_{1,0}-\frac M2\Big)\ee^{-2kt}. \]
+\textbf{Meaning.} The difference $c_1-c_2=(2c_{1,0}-M)\ee^{-2kt}$ decays exponentially with rate $2k$ (time scale $1/(2k)$), and both concentrations relax to the uniform value $M/2$, the stable equilibrium line $c_1=c_2$. (Symbolic check: $\dot c_1+k(2c_1-M)=0$ exactly.)
+\end{qa}
+
+\begin{qa}[notebook Q10]{Derive the integrating factor $\mu(x)=\ee^{\int P(x)\,dx}$ for the linear first-order equation $y'+P(x)y=Q(x)$ from first principles, and explain why multiplying the equation by $\mu(x)$ makes it solvable.}\label{ch39:cp-q10}
+\textbf{Goal.} We look for a function $\mu(x)\neq0$ such that, after multiplying by $\mu$, the left side becomes an exact derivative:
+\[ \mu y'+\mu P\,y=\frac{d}{dx}(\mu y). \]
+\textbf{Derive the condition.} By the product rule, $\dfrac{d}{dx}(\mu y)=\mu y'+\mu' y$. Comparing, the two expressions agree for every $y$ exactly when
+\[ \mu'=P(x)\,\mu. \]
+\textbf{Solve for $\mu$.} This is separable: $d\mu/\mu=P\,dx$, so $\ln|\mu|=\int P\,dx+C$ and
+\[ \mu(x)=C\,\ee^{\int P(x)dx}. \]
+Any nonzero constant factor multiplies the whole equation and cancels, so take $C=1$, $\mu=\ee^{\int P\,dx}$.
+
+\textbf{Why it works.} With this $\mu$ the equation becomes
+\[ \frac{d}{dx}\big(\mu y\big)=\mu Q, \]
+which is integrated directly: $\mu(x)y(x)=\int\mu Q\,dx+C$, so $y=\mu^{-1}\big(\int\mu Q\,dx+C\big)$. The factor turns a problem with $y$ and $y'$ both present into one where only the single combination $\mu y$ is differentiated.
+
+\textbf{Differential-form view.} The form $(Py-Q)\,dx+dy=0$ is not exact, since $\partial_y(Py-Q)=P\neq\partial_x1=0$; multiplied by $\mu(x)$ it is $\mu(Py-Q)\,dx+\mu\,dy$, with $\partial_y=\mu P$ and $\partial_x\mu=\mu'$, which agree exactly when $\mu'=P\mu$: the same condition. In physical terms, if $P$ is a damping rate, $\mu$ is the accumulated growth factor $\ee^{\int P}$ that undoes the decay, so $\mu y$ changes only through the forcing.
+\end{qa}
+
+\begin{qa}[notebook Q11]{What is the standard form of a linear first-order ordinary differential equation for $y(x)$? What makes an equation ``linear in $y$'', and what is an example of a nonlinear first-order equation that looks similar but is not linear?}\label{ch39:cp-q11}
+\textbf{Standard form.}
+\[ \frac{dy}{dx}+P(x)\,y=Q(x), \]
+with $P,Q$ given functions of $x$ only. More generally $a_1(x)y'+a_0(x)y=b(x)$ (divide by $a_1\neq0$ to reach the standard form).
+
+\textbf{What linear means.} The unknown $y$ and its derivative $y'$ appear only to the first power, are not multiplied together, and are not inside any nonlinear function; the coefficients may depend on $x$ arbitrarily. Equivalently, the operator $L[y]=y'+P(x)y$ is linear:
+\[ L[c_1y_1+c_2y_2]=c_1L[y_1]+c_2L[y_2]. \]
+Consequences: solutions of the homogeneous equation $y'+Py=0$ can be added and scaled (superposition); the general solution is a particular solution plus $C\ee^{-\int P}$; and the equation is solved by an integrating factor.
+
+\textbf{Terms that destroy linearity:} $y^2$, $\sin y$, $y\,y'$, $(y')^2$, $\ee^{y}$.
+
+\textbf{Look-alike nonlinear example.} $y'+P(x)y^2=Q(x)$ (Riccati-type when $Q\neq0$; with $Q=0$ it is Bernoulli). It differs from the linear equation only by the exponent of $y$, but the superposition fails: if $y_1,y_2$ solve $y'+Py^2=0$, then $(y_1+y_2)'+P(y_1+y_2)^2=2Py_1y_2\neq0$. Nonlinear equations can show finite-time blow-up (for example $y'=y^2$ gives $y=1/(c-x)$), multiple equilibria and bifurcations, none of which occur for linear first-order equations (whose solutions exist wherever $P$, $Q$ are continuous).
+\end{qa}
+
+\begin{qa}[notebook Q12]{Solve the initial value problem $y'+\dfrac2x\,y=x^2$ with $y(1)=0$ and state the interval of validity of the solution.}\label{ch39:cp-q12}
+\textbf{Integrating factor.} With $P(x)=2/x$,
+\[ \mu(x)=\exp\Big(\int\frac2x\,dx\Big)=\exp(2\ln|x|)=x^2. \]
+\textbf{Multiply and integrate.} Multiplying by $x^2$ gives $x^2y'+2xy=x^4$, and the left side is $\dfrac{d}{dx}(x^2y)$. So
+\[ x^2y=\frac{x^5}5+C\ \Longrightarrow\ y=\frac{x^3}5+\frac C{x^2}. \]
+\textbf{Initial condition.} $y(1)=0$ gives $0=\frac15+C$, so $C=-\frac15$ and
+\[ y(x)=\frac{x^3}5-\frac1{5x^2}=\frac{x^5-1}{5x^2}. \]
+Check: $y'=\frac{3x^2}5+\frac2{5x^3}$ and $\frac2xy=\frac{2x^2}5-\frac2{5x^3}$; the sum is $x^2$, and $y(1)=0$ (also verified symbolically).
+
+\textbf{Interval of validity.} The coefficient $2/x$ is continuous except at $x=0$, so the theorem for linear equations gives a solution on any interval containing the initial point $x=1$ where $P$ and $Q$ are continuous. The largest such interval is $(0,\infty)$. The formula $y=(x^5-1)/(5x^2)$ blows up as $x\to0^+$ (it tends to $-\infty$), so it cannot be continued through $x=0$ as a solution of this problem.
+\end{qa}

@@ -1,0 +1,198 @@
+%%CH 39
+\begin{qa}[notebook Q25]{Solve the initial value problem $(y\,\ee^{xy}+2x)\,dx+(x\,\ee^{xy}+2y)\,dy=0$ with $y(0)=1$, by first testing whether the equation is exact and then constructing a potential function $F(x,y)$.}\label{ch39:cp-q25}
+Write the equation as $M\,dx+N\,dy=0$ with $M=y\,\ee^{xy}+2x$ and $N=x\,\ee^{xy}+2y$.
+
+\textbf{Exactness test.} The equation is exact if $M_y=N_x$. Here $M_y=\ee^{xy}+xy\,\ee^{xy}$ and $N_x=\ee^{xy}+xy\,\ee^{xy}$, which agree, so a potential $F$ exists with $F_x=M$, $F_y=N$.
+
+\textbf{Build $F$.} Integrate $F_x=M$ in $x$ at fixed $y$, remembering that the ``constant'' may depend on $y$:
+\[ F=\int (y\,\ee^{xy}+2x)\,dx=\ee^{xy}+x^2+g(y). \]
+Differentiate in $y$ and compare with $N$: $F_y=x\,\ee^{xy}+g'(y)$ must equal $x\,\ee^{xy}+2y$, so $g'(y)=2y$ and $g=y^2$ (the additive constant is absorbed in $C$). Hence $F=\ee^{xy}+x^2+y^2$.
+
+\textbf{Solution.} Because the equation says $dF=0$, solutions lie on level curves $F(x,y)=C$. The condition $y(0)=1$ gives $C=\ee^{0}+0+1=2$, so
+\[ \ee^{xy}+x^2+y^2=2 \]
+(implicit; it cannot be solved for $y$ in closed form). In flow language, $F$ is like a stream function: the solution curve through $(0,1)$ is the contour $F=2$.
+
+\emph{Check:} differentiating $F=\ee^{xy}+x^2+y^2$ gives back $M$ and $N$ exactly (verified symbolically).
+\end{qa}
+
+\begin{qa}[notebook Q26]{To solve an exact equation $M\,dx+N\,dy=0$ one integrates $F_x=M$ with respect to $x$, which leaves an unknown function $g(y)$, and then fixes $g$ by comparing $F_y$ with $N$. What are the two common errors made in determining $g(y)$, and how can they be avoided?}\label{ch39:cp-q26}
+\textbf{Setting.} Integrating $F_x=M$ in $x$ at fixed $y$ gives $F=\int M\,dx+g(y)$. The term $g(y)$ is needed because $\partial_x g(y)=0$: any function of $y$ alone is invisible to $F_x$.
+
+\textbf{Error 1: dropping $g(y)$.} Writing $F=\int M\,dx$ only. For example, from $F_x=2xy$ the general antiderivative is $x^2y+g(y)$, not $x^2y$. Without $g$ the potential may be unable to reproduce $N$ (if $N=x^2+2y$, then $F_y=x^2\ne N$). \emph{Remedy:} always write $+g(y)$ immediately after integrating in $x$ (and $+h(x)$ if you integrate $N$ in $y$ instead).
+
+\textbf{Error 2: mishandling the comparison.} After differentiating, $F_y=\dfrac{\partial}{\partial y}\!\int M\,dx+g'(y)$. Typical slips are forgetting the $g'(y)$ term, or setting $g(y)$ (rather than $g'(y)$) equal to the leftover expression and so skipping the integration. The correct sequence is
+\[ g'(y)=N-\frac{\partial}{\partial y}\!\int M\,dx,\qquad g(y)=\int g'(y)\,dy. \]
+Example: $F=x^2y+g(y)$ and $N=x^2+2y$ give $F_y=x^2+g'(y)$, so $g'=2y$ and $g=y^2$ (not $g=2y$, whose derivative is $2$). A useful check is that the right-hand side for $g'$ must depend on $y$ only; if $x$ survives, the equation was not exact (or an algebra error was made). \emph{Remedy:} after finding $F$, differentiate it in both variables and confirm $F_x=M$, $F_y=N$.
+
+\textbf{Remember:} integrating in one variable fixes $F$ only up to an arbitrary function of the other variable; the second equation determines that function.
+\end{qa}
+
+\begin{qa}[notebook Q27]{The equation $(x+y^2)\,dx-2xy\,dy=0$ is not exact. Find an integrating factor $\mu(x)$ that depends on $x$ only, multiply the equation by it so that it becomes exact, and solve it.}\label{ch39:cp-q27}
+Here $M=x+y^2$ and $N=-2xy$, so $M_y=2y$ while $N_x=-2y$; they differ, so the equation is not exact.
+
+\textbf{Finding $\mu(x)$.} We want $(\mu M)_y=(\mu N)_x$, i.e. $\mu M_y=\mu'N+\mu N_x$. This gives $\mu'/\mu=(M_y-N_x)/N$, which can be solved if the right side depends on $x$ only. Here
+\[ \frac{M_y-N_x}{N}=\frac{2y+2y}{-2xy}=-\frac2x, \]
+a function of $x$ alone. Hence $\mu'/\mu=-2/x$ and $\mu=x^{-2}$.
+
+\textbf{Exact equation.} Multiplying gives $\left(\dfrac1x+\dfrac{y^2}{x^2}\right)dx-\dfrac{2y}{x}\,dy=0$. Now $\tilde M_y=2y/x^2$ and $\tilde N_x=2y/x^2$: exact.
+
+\textbf{Potential.} From $F_x=\tilde M$: $F=\ln|x|-\dfrac{y^2}{x}+g(y)$. Then $F_y=-2y/x+g'(y)$ must equal $\tilde N=-2y/x$, so $g'=0$.
+
+\textbf{Solution.} The level curves are
+\[ \ln|x|-\frac{y^2}{x}=C,\qquad x\ne0, \]
+equivalently $y^2=x\ln|x|-Cx$. Multiplying by $\mu$ changes the differential form but not its solution curves (apart from curves where $\mu$ is singular, here $x=0$, which is excluded).
+
+\emph{Check:} implicit differentiation of the result reproduces $dy/dx=(x+y^2)/(2xy)$.
+\end{qa}
+
+\begin{qa}[notebook Q28]{How is an exact differential equation $M\,dx+N\,dy=0$ related to line integrals and path independence in multivariable calculus? State precisely the theorem that gives the equivalent conditions, including the domain assumption.}\label{ch39:cp-q28}
+\textbf{Link.} Define the vector field $\mathbf V=(M,N)$ and $d\mathbf r=(dx,dy)$. Then $M\,dx+N\,dy=\mathbf V\cdot d\mathbf r$. The equation is \emph{exact} when this form equals $dF$ for some scalar potential $F(x,y)$, i.e. $\mathbf V=\nabla F$ ($\mathbf V$ is a conservative field, like a velocity field that is the gradient of a potential in potential flow). Solution curves are the level sets $F=C$, since $dF=0$ along them.
+
+\textbf{Path independence.} If $\mathbf V=\nabla F$, then for any curve $\Gamma$ from $A$ to $B$
+\[ \int_\Gamma M\,dx+N\,dy=\int_\Gamma \nabla F\cdot d\mathbf r=F(B)-F(A), \]
+because the integrand is the exact differential of $F(\mathbf r(s))$ along the path. The value depends on the endpoints only.
+
+\textbf{Theorem.} Let $M,N$ be continuously differentiable on a \emph{simply connected} open region $D\subset\mathbb R^2$ (no holes). The following are equivalent:
+(1) $M\,dx+N\,dy$ is exact, i.e. $\exists F$ with $dF=M\,dx+N\,dy$;
+(2) $\int_\Gamma M\,dx+N\,dy$ is independent of the path in $D$;
+(3) $\oint_\Gamma M\,dx+N\,dy=0$ for every closed curve $\Gamma\subset D$;
+(4) $M_y=N_x$ throughout $D$.
+
+\textbf{Why (4) is the curl condition.} In two dimensions $\nabla\times\mathbf V\cdot\hat z=N_x-M_y$, so exactness is irrotationality. (4) $\Rightarrow$ (3) follows from Green's theorem, $\oint M\,dx+N\,dy=\iint (N_x-M_y)\,dA=0$, which needs the region enclosed by $\Gamma$ to lie in $D$; this is where simple connectivity enters.
+
+\textbf{Counterexample without it.} On the punctured plane, $M=-y/(x^2+y^2)$, $N=x/(x^2+y^2)$ satisfy $M_y=N_x$ everywhere, yet $\oint M\,dx+N\,dy=2\pi$ around the origin: the point vortex, irrotational but with circulation. So $M_y=N_x$ gives only \emph{local} exactness on a multiply connected domain.
+\end{qa}
+
+\begin{qa}[notebook Q29]{The solution of an exact equation $M\,dx+N\,dy=0$ is given implicitly by a level curve $F(x,y)=C$ with $F_x=M$, $F_y=N$. Under what condition can one locally write $y=\varphi(x)$ explicitly, what happens when $F_y=0$, and what does the family of level curves look like near a singular point where $\nabla F=\mathbf 0$?}\label{ch39:cp-q29}
+\textbf{Explicit solution.} Let $F(x_0,y_0)=C$ with $F$ continuously differentiable. If $F_y(x_0,y_0)=N(x_0,y_0)\ne0$, the implicit function theorem gives a unique $C^1$ function $y=\varphi(x)$ near $x_0$ with $F(x,\varphi(x))=C$. Differentiating, $F_x+F_y\varphi'=0$, so $\varphi'=-F_x/F_y=-M/N$, which is the original ODE; the slope is finite.
+
+\textbf{If $F_y=0$ but $F_x\ne0$.} The same theorem lets one solve $x=\psi(y)$ instead; the level curve has a vertical tangent there and $y(x)$ is not a function (it turns back). The curve is still a smooth curve with tangent perpendicular to $\nabla F$.
+
+\textbf{Singular points, $\nabla F=\mathbf 0$ (i.e. $M=N=0$).} The slope $-M/N$ is the indeterminate $0/0$ and the implicit function theorem gives no information. The local picture is set by the Hessian $H=\begin{pmatrix}F_{xx}&F_{xy}\\F_{xy}&F_{yy}\end{pmatrix}$, since $F\approx F_0+\tfrac12\,\boldsymbol\xi^{\!\top}H\boldsymbol\xi$ with $\boldsymbol\xi=(x-x_0,y-y_0)$:
+\begin{itemize}
+\item $H$ definite (e.g. $F=x^2+y^2$): the point is a local extremum, level curves are closed ellipse-like loops around it (a ``centre'', like closed streamlines);
+\item $H$ indefinite (e.g. $F=x^2-y^2$): a saddle; the level $F=F_0$ consists of two lines crossing at the point, nearby levels are hyperbolas, and solution curves meet transversally (like streamlines at a stagnation point);
+\item $H$ singular: higher-order terms decide (cusps, tangential crossings).
+\end{itemize}
+Thus the solution is not unique through a singular point: several branches pass through it, and the ODE $dy/dx=-M/N$ cannot be written there as an explicit first-order equation.
+\end{qa}
+
+\begin{qa}[notebook Q30]{A Bernoulli equation is $y'+P(x)y=Q(x)y^n$ with $n\ne0,1$. Derive from first principles the substitution $v=y^{1-n}$ that makes it linear, and argue that essentially no other substitution $v=f(y)$ does the job.}\label{ch39:cp-q30}
+\textbf{Where the nonlinearity sits.} Divide by $y^n$ (for $y\ne0$):
+\[ y^{-n}y'+P(x)\,y^{1-n}=Q(x). \]
+The right side is linear in whatever we call the unknown. The only obstruction is that both terms on the left are nonlinear in $y$; we look for $v=f(y)$ making them linear in $v$.
+
+\textbf{Derivative term.} By the chain rule $v'=f'(y)\,y'$. To turn the first term $y^{-n}y'$ into a multiple of $v'$ we need $f'(y)\propto y^{-n}$, so
+\[ f(y)=\int y^{-n}\,dy=\frac{y^{1-n}}{1-n}\ (n\ne1),\quad\text{i.e. } v\propto y^{1-n}\ (\text{plus a constant}). \]
+Constant factors do not matter, so take $v=y^{1-n}$.
+
+\textbf{Algebraic term.} The same choice makes the second term $y^{1-n}=v$, linear. Since $v'=(1-n)y^{-n}y'$,
+\[ \frac{v'}{1-n}+P\,v=Q\ \Longrightarrow\ v'+(1-n)P(x)\,v=(1-n)Q(x), \]
+a linear first-order equation, solvable with the integrating factor $\exp\!\big((1-n)\!\int P\,dx\big)$.
+
+\textbf{Uniqueness.} Requiring the derivative term to become $v'$ forces $f'\propto y^{-n}$, hence $f=a\,y^{1-n}+b$ with constants $a,b$; an additive constant only shifts $v$ and turns the equation into a linear one with a different (but equivalent) forcing. So $v=y^{1-n}$ is unique up to affine rescaling. Geometrically it is the change of variable that removes the power-law amplitude dependence of the growth term.
+
+\textbf{Remember:} the exponent in the substitution is $1-n$, which comes from integrating $y^{-n}$.
+\end{qa}
+
+\begin{qa}[notebook Q31]{What happens in the Bernoulli equation $y'+P(x)y=Q(x)y^n$ for $n=0$ and for $n=1$? Why are these two values excluded from the Bernoulli treatment, and what type of equation does each become?}\label{ch39:cp-q31}
+Both values make the right side linear in $y$, so no special substitution is needed; the equation is already of a simpler standard type.
+
+\textbf{Case $n=0$.} $y^0=1$, so
+\[ y'+P(x)y=Q(x), \]
+the standard \emph{linear non-homogeneous} first-order equation. With integrating factor $\mu=\ee^{\int P\,dx}$, $(\mu y)'=\mu Q$ and
+\[ y=\ee^{-\int P\,dx}\Big(\int Q\,\ee^{\int P\,dx}\,dx+C\Big). \]
+The ``nonlinear'' term is just a forcing independent of $y$. The Bernoulli substitution would give $v=y^{1-0}=y$, i.e. nothing new.
+
+\textbf{Case $n=1$.} The right side is $Q(x)\,y$, so
+\[ y'+\big(P(x)-Q(x)\big)y=0, \]
+a linear \emph{homogeneous} equation, also separable: $\ln|y|=-\int(P-Q)\,dx+c$, so $y=C\,\ee^{-\int (P-Q)\,dx}$ (including $C=0$). The Bernoulli substitution is degenerate here: $v=y^{0}=1$ is a constant and carries no information about $y$ (the factor $1-n$ in $v'=(1-n)y^{-n}y'$ vanishes).
+
+\textbf{Summary.} For $n\ne0,1$ the equation is genuinely nonlinear and the power substitution linearises it; at $n=0$ and $n=1$ it is already linear, so the substitution is either unnecessary ($n=0$) or breaks down ($n=1$). Note also that for $n=0$ the solution $y\equiv0$ is generally not a solution (unless $Q\equiv0$), unlike the $n>0$ case.
+\end{qa}
+
+\begin{qa}[notebook Q32]{Solve the initial value problem $y'-y=x\,y^2$, $y(0)=-1$. Identify any solution lost by the method used and state the interval on which the solution to the initial value problem is valid.}\label{ch39:cp-q32}
+\textbf{Type.} This is a Bernoulli equation $y'+Py=Qy^n$ with $P=-1$, $Q=x$, $n=2$. Dividing by $y^2$ ($y\ne0$):
+$y^{-2}y'-y^{-1}=x$.
+
+\textbf{Substitution.} Let $v=y^{-1}$, so $v'=-y^{-2}y'$. Then $-v'-v=x$, i.e. $v'+v=-x$, linear.
+
+\textbf{Integrating factor.} $\mu=\ee^{x}$: $(\ee^{x}v)'=-x\,\ee^{x}$. Integrating by parts, $\ee^{x}v=-(x-1)\ee^{x}+C$, so
+\[ v=1-x+C\ee^{-x},\qquad y=\frac1{1-x+C\ee^{-x}}. \]
+
+\textbf{Initial condition.} $y(0)=1/(1+C)=-1$ gives $C=-2$:
+\[ y(x)=\frac{1}{1-x-2\ee^{-x}}. \]
+
+\textbf{Interval of validity.} The solution exists as long as the denominator $D(x)=1-x-2\ee^{-x}$ does not vanish. $D'(x)=-1+2\ee^{-x}$ vanishes at $x=\ln2$, where $D$ has its maximum $D(\ln2)=1-\ln2-1=-\ln2<0$. So $D<0$ for all real $x$: the denominator never vanishes, and the solution is valid and smooth on the whole real line, $(-\infty,\infty)$ (it is negative everywhere, with $y\approx-1/x\to0^-$ as $x\to+\infty$ and $y\approx-\ee^{x}/2\to0^-$ as $x\to-\infty$).
+
+\textbf{Lost solution.} Division by $y^2$ discarded $y\equiv0$, which does satisfy the original equation ($0-0=x\cdot0$). It is an equilibrium, not obtained from the family for any finite $C$ (it is the limit $C\to\infty$), and it does not satisfy $y(0)=-1$.
+
+\emph{Correction to the source:} the source claims two real roots of $D$ near $-0.463$ and $1.678$ and a finite interval; the maximum argument shows there are none (checked numerically).
+\end{qa}
+
+\begin{qa}[notebook Q33]{When the Bernoulli equation $y'+P(x)y=Q(x)y^n$ is divided by $y^n$, what solution may be discarded? How should one account for it systematically, and in what situations is the discarded solution physically important?}\label{ch39:cp-q33}
+\textbf{What is lost.} Dividing by $y^n$ assumes $y\ne0$, so the constant solution $y\equiv0$ is removed. More generally the reduced equation holds only on intervals where $y\ne0$, so solutions touching zero need separate care.
+
+\textbf{Is $y\equiv0$ really a solution?} Substitute into the original equation: $0+P\cdot0=Q\cdot0^{n}$.
+\begin{itemize}
+\item For $n>0$, $0^n=0$, so $y\equiv0$ is a solution (an equilibrium).
+\item For $n<0$, $y^n=1/y^{|n|}$ is undefined at $y=0$, so $y\equiv0$ is not admissible.
+\end{itemize}
+(For $0<n<1$ the equation $y'=y^n$ even violates uniqueness at $y=0$, since $y^n$ is not Lipschitz there; solutions can leave zero. The substitution $v=y^{1-n}$ is then not differentiable at $y=0$ either.)
+
+\textbf{Systematic procedure.} Before dividing, test $y\equiv0$ in the original equation and record it if it works. Then divide, substitute $v=y^{1-n}$, solve the linear equation, and state the final answer as ``$y\equiv0$ together with the family $y=v^{1/(1-n)}$'', together with the intervals where $v\ne0$. Check also whether $y\equiv0$ is a limit of the family (e.g. as $C\to\infty$) or genuinely separate.
+
+\textbf{Why it matters physically.} $y=0$ is typically the base or rest state: zero population (extinction) in growth models, zero concentration in kinetics, zero disturbance amplitude in a stability problem (the laminar base flow about which perturbations grow). Whether it is stable or unstable is often the whole question, so losing it loses the physics.
+
+\textbf{Remember:} division by an expression that can vanish removes the solutions on which it vanishes; always check them first.
+\end{qa}
+
+\begin{qa}[notebook Q34]{Solve the logistic equation $y'=ry(1-y/K)$ with constants $r,K>0$ by treating it as a Bernoulli equation, and show that the result coincides with the solution obtained by direct separation of variables.}\label{ch39:cp-q34}
+\textbf{Bernoulli form.} Expand: $y'-ry=-\dfrac rK\,y^2$, so $P=-r$, $Q=-r/K$, $n=2$.
+
+\textbf{Linearise.} For $y\ne0$ put $v=1/y$, $v'=-y'/y^2$. Dividing by $y^2$: $y'/y^2-r/y=-r/K$ becomes $-v'-rv=-r/K$, i.e.
+\[ v'+rv=\frac rK. \]
+With integrating factor $\ee^{rx}$: $(\ee^{rx}v)'=\frac rK\ee^{rx}$, so $\ee^{rx}v=\frac1K\ee^{rx}+C$ and $v=\frac1K+C\ee^{-rx}$. Then
+\[ y=\frac{1}{1/K+C\ee^{-rx}}=\frac{K}{1+A\ee^{-rx}},\qquad A=CK. \]
+For $y(0)=y_0\ne0$: $A=(K-y_0)/y_0$.
+
+\textbf{Equilibria.} $y\equiv0$ was lost by dividing by $y^2$ and must be added; $y\equiv K$ is the member $A=0$.
+
+\textbf{Direct separation.} $\dfrac{dy}{y(1-y/K)}=r\,dx$ and $\dfrac1{y(1-y/K)}=\dfrac1y+\dfrac1{K-y}$, so $\ln|y|-\ln|K-y|=rx+c$, i.e. $\dfrac y{K-y}=B\ee^{rx}$ and
+\[ y=\frac{KB\ee^{rx}}{1+B\ee^{rx}}=\frac{K}{1+B^{-1}\ee^{-rx}}. \]
+This is the Bernoulli answer with $A=B^{-1}$. Both methods encode the same phase line: $y=0$ unstable, $y=K$ stable (for $r>0$); for $0<y_0<K$ the solution rises monotonically (S-shaped) to $K$, and for $y_0>K$ it falls monotonically to $K$. For $y_0<0$ one has $A=K/y_0-1<-1$ and the solution is negative and blows up to $-\infty$ at the finite point $x=\frac1r\ln(-A)>0$, so the formula is physically meaningful only for $y_0\ge0$.
+
+\emph{Check:} the closed form was verified symbolically to satisfy the ODE.
+\end{qa}
+
+\begin{qa}[notebook Q35]{After the substitution $v=y^{1-n}$ in the Bernoulli equation $y'+P(x)y=Q(x)y^n$, a student writes the linear equation as $v'+P(x)v=Q(x)$. Is this correct? What is the correct transformed equation, and what goes wrong if the mistake is made?}\label{ch39:cp-q35}
+\textbf{No.} Divide the original equation by $y^n$: $y^{-n}y'+P\,y^{1-n}=Q$. The chain rule gives
+\[ v'=\frac{d}{dx}\,y^{1-n}=(1-n)\,y^{-n}y',\qquad\text{so}\qquad y^{-n}y'=\frac{v'}{1-n}. \]
+Substituting, $\dfrac{v'}{1-n}+P\,v=Q$, and multiplying by $1-n$,
+\[ v'+(1-n)P(x)\,v=(1-n)Q(x). \]
+Both coefficients carry the factor $1-n$; the student's version omits the chain-rule factor.
+
+\textbf{Consequence.} The integrating factor must be $\exp\big((1-n)\int P\,dx\big)$, not $\exp\big(\int P\,dx\big)$, and the forcing is $(1-n)Q$. The student therefore solves a different linear equation, obtains a wrong $v$ (wrong exponential rate and wrong particular solution) and hence a wrong $y=v^{1/(1-n)}$. Example: for $y'-y=xy^2$ ($n=2$) the correct equation is $v'+v=-x$ (rate $+1$); the wrong one would be $v'-v=x$ (rate $-1$), giving growth instead of decay of the homogeneous part.
+
+\textbf{Remember:} the factor $1-n$ comes from differentiating $y^{1-n}$; derive $v'$ explicitly each time rather than quoting a formula. A quick check is $n=2$, $P=-1$, where the sign of the damping flips.
+\end{qa}
+
+\begin{qa}[notebook Q36]{Solve $x\,y'+y=x^4y^3$ for $x\ne0$. Reduce it carefully to standard Bernoulli form first, then apply the substitution $v=y^{1-n}$, and state the complete family of solutions including any lost by dividing.}\label{ch39:cp-q36}
+\textbf{Standard form.} Divide by $x$: $y'+\dfrac1x\,y=x^3y^3$, so $P=1/x$, $Q=x^3$, $n=3$.
+
+\textbf{Substitution.} For $y\ne0$ divide by $y^3$: $y^{-3}y'+\dfrac1x\,y^{-2}=x^3$. Let $v=y^{-2}$, so $v'=-2y^{-3}y'$ and $y^{-3}y'=-v'/2$:
+\[ -\tfrac12v'+\tfrac1xv=x^3\ \Longrightarrow\ v'-\frac2xv=-2x^3, \]
+which agrees with $v'+(1-n)Pv=(1-n)Q$ for $n=3$.
+
+\textbf{Solve the linear equation.} Integrating factor $\mu=\exp\big(-\int 2/x\,dx\big)=x^{-2}$ (on an interval not containing $0$): $(x^{-2}v)'=-2x$, so $x^{-2}v=-x^2+C$ and
+\[ v=Cx^2-x^4=x^2(C-x^2). \]
+
+\textbf{Back to $y$.} $y^{-2}=v$ requires $v>0$, hence $C>0$ and $0<|x|<\sqrt C$:
+\[ y=\pm\frac{1}{|x|\sqrt{C-x^2}}. \]
+
+\textbf{Lost solution.} Dividing by $y^3$ removed $y\equiv0$, which satisfies the original equation. So the complete solution set is $y\equiv0$ together with the family above, on intervals contained in $0<x<\sqrt C$ or $-\sqrt C<x<0$.
+
+\textbf{Behaviour.} The solutions blow up where $v\to0$, namely as $x\to0$ and as $|x|\to\sqrt C$; $x=0$ is a singular point of the standardised equation, so no solution crosses it.
+
+\emph{Check:} $y=1/(x\sqrt{C-x^2})$ satisfies $xy'+y=x^4y^3$ (verified symbolically).
+\end{qa}

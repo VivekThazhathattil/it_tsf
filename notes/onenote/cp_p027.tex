@@ -1,0 +1,222 @@
+%%CH 24
+\begin{qa}[notebook P618]{A velocity field has components $u=2xy^2+2xz^2$, $v=x^2y$, $w=x^2z$. For the fluid inside the sphere $x^2+y^2+z^2=a^2$ verify Gauss' theorem $\int_V\nabla\!\cdot\bm u\,\mathrm dV=\oint_S\bm u\cdot\bm n\,\mathrm dA$ by evaluating the volume integral and the surface integral separately.}\label{ch24:cp-p618}
+\textbf{Idea.} Gauss' theorem says the net outflow through a closed surface equals the total source strength ($\nabla\!\cdot\bm u$) inside. We compute both sides independently and compare.
+
+\textbf{Volume integral.} The divergence is $\partial_xu+\partial_yv+\partial_zw=(2y^2+2z^2)+x^2+x^2=2(x^2+y^2+z^2)=2r^2$, with $r$ the distance from the origin. In spherical coordinates $\mathrm dV=r^2\sin\theta\,\mathrm dr\,\mathrm d\theta\,\mathrm d\varphi$ ($\theta$ is the polar angle, $\varphi$ the azimuth), so
+\[\int_V\nabla\!\cdot\bm u\,\mathrm dV=2\int_0^ar^4\mathrm dr\int_0^\pi\sin\theta\,\mathrm d\theta\int_0^{2\pi}\mathrm d\varphi=2\cdot\frac{a^5}{5}\cdot2\cdot2\pi=\frac{8\pi a^5}{5}.\]
+
+\textbf{Surface integral.} On the sphere the outward unit normal is $\bm n=(x,y,z)/a$, so $\bm u\cdot\bm n=(xu+yv+zw)/a$. Now $xu+yv+zw=2x^2y^2+2x^2z^2+x^2y^2+x^2z^2=3x^2(y^2+z^2)$, and on the surface $y^2+z^2=a^2-x^2$. With $x=a\sin\theta\cos\varphi$ and $\mathrm dA=a^2\sin\theta\,\mathrm d\theta\,\mathrm d\varphi$,
+\[\oint_S\bm u\cdot\bm n\,\mathrm dA=\frac3a\int_0^\pi\!\!\int_0^{2\pi}x^2(a^2-x^2)\,a^2\sin\theta\,\mathrm d\varphi\,\mathrm d\theta=3a^5\Big[\int\!\!\int\sin^3\theta\cos^2\varphi-\int\!\!\int\sin^5\theta\cos^4\varphi\Big].\]
+The needed integrals are $\int_0^\pi\sin^3\theta\,\mathrm d\theta=4/3$, $\int_0^{2\pi}\cos^2\varphi\,\mathrm d\varphi=\pi$, $\int_0^\pi\sin^5\theta\,\mathrm d\theta=16/15$, $\int_0^{2\pi}\cos^4\varphi\,\mathrm d\varphi=3\pi/4$. Hence
+\[\oint_S\bm u\cdot\bm n\,\mathrm dA=3a^5\Big(\frac{4\pi}{3}-\frac{16}{15}\cdot\frac{3\pi}{4}\Big)=3a^5\Big(\frac{4\pi}3-\frac{4\pi}5\Big)=3a^5\cdot\frac{8\pi}{15}=\frac{8\pi a^5}{5}.\]
+
+\textbf{Result.} Both sides equal $8\pi a^5/5$, so Gauss' theorem holds. (A numerical quadrature of both integrals for $a=1.3$ gives $18.6632$ for each.) \textbf{Remember:} a common slip is to drop the Jacobian factor $a^2\sin\theta$ of the surface element or to forget that $y^2+z^2=a^2-x^2$ only on the surface.
+\end{qa}
+
+\begin{qa}[notebook P624]{A one-dimensional unsteady flow has velocity $\bm u=(u(x,t),0,0)$ and a density that depends only on time, $\rho=\rho_0(2-\cos\omega t)$ with $\rho_0,\omega$ constants. Use mass conservation to find $u(x,t)$ if $u(0,t)=U$ for all $t$.}\label{ch24:cp-p624}
+\textbf{Idea.} Mass conservation in differential form is $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$. If the density is uniform in space but changes in time, the fluid must be expanding or contracting uniformly, which fixes $\partial u/\partial x$.
+
+\textbf{Step 1.} With $v=w=0$ and $\rho$ independent of $x$, the continuity equation reads $\partial\rho/\partial t+\rho\,\partial u/\partial x=0$.
+
+\textbf{Step 2.} Differentiating the density, $\partial\rho/\partial t=\rho_0\omega\sin\omega t$. Therefore
+\[\frac{\partial u}{\partial x}=-\frac1\rho\frac{\partial\rho}{\partial t}=-\frac{\omega\sin\omega t}{2-\cos\omega t}.\]
+The right side is independent of $x$, so $u$ is linear in $x$.
+
+\textbf{Step 3.} Integrate in $x$ at fixed $t$: $u(x,t)=-\dfrac{\omega\sin\omega t}{2-\cos\omega t}\,x+C(t)$. The condition $u(0,t)=U$ gives $C(t)=U$, so
+\[\boxed{u(x,t)=U-\frac{\omega x\sin\omega t}{2-\cos\omega t}}.\]
+Check: $\partial_t\rho+\rho\,\partial_xu=\rho_0\omega\sin\omega t-\rho_0(2-\cos\omega t)\frac{\omega\sin\omega t}{2-\cos\omega t}=0$ (confirmed also by finite differences). Physically, when the density is rising ($\sin\omega t>0$) the fluid is compressed towards $x=0$ (velocity decreases with $x$), and it expands when the density falls. \textbf{Remember:} density that depends on $t$ alone is not incompressible flow, because $\nabla\!\cdot\bm u=-\rho^{-1}\mathrm D\rho/\mathrm Dt\neq0$.
+\end{qa}
+
+\begin{qa}[notebook P625]{Derive the differential continuity equation $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$ starting from the integral statement of conservation of mass for a \emph{material} volume $V(t)$ (a blob of fluid that always contains the same fluid particles), using the Reynolds transport theorem rather than a fixed control volume.}\label{ch24:cp-p625}
+\textbf{Idea.} A material volume is bounded by fluid particles, so no mass crosses its surface: its mass cannot change, $\dfrac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\,\mathrm dV=0$. The only work is to differentiate an integral whose domain deforms with the flow.
+
+\textbf{Step 1: rate of change of a material volume element.} Follow a small material element with volume $\mathrm dV$. Its edges stretch at the rates given by the velocity differences across it, so in time $\mathrm dt$ its volume changes by $\mathrm dV\,(\partial_xu+\partial_yv+\partial_zw)\mathrm dt$. Hence $\dfrac{\mathrm D(\mathrm dV)}{\mathrm Dt}=(\nabla\!\cdot\bm u)\,\mathrm dV$: the divergence is the fractional rate of volume change.
+
+\textbf{Step 2: transport theorem.} For any property per unit volume $\rho$, since the domain is made of material elements,
+\[\frac{\mathrm d}{\mathrm dt}\int_{V(t)}\rho\,\mathrm dV=\int_{V(t)}\Big[\frac{\mathrm D\rho}{\mathrm Dt}+\rho\,\nabla\!\cdot\bm u\Big]\mathrm dV=\int_{V(t)}\Big[\frac{\partial\rho}{\partial t}+\nabla\!\cdot(\rho\bm u)\Big]\mathrm dV,\]
+where the last equality uses $\mathrm D\rho/\mathrm Dt=\partial_t\rho+\bm u\cdot\nabla\rho$ and $\nabla\!\cdot(\rho\bm u)=\bm u\cdot\nabla\rho+\rho\nabla\!\cdot\bm u$.
+
+\textbf{Step 3: localise.} Setting the left side to zero, $\int_{V(t)}[\partial_t\rho+\nabla\!\cdot(\rho\bm u)]\mathrm dV=0$ for every material volume. Since the volume is arbitrary and the integrand is continuous, the integrand must vanish pointwise:
+\[\frac{\partial\rho}{\partial t}+\nabla\!\cdot(\rho\bm u)=0\qquad\Longleftrightarrow\qquad\frac{\mathrm D\rho}{\mathrm Dt}+\rho\nabla\!\cdot\bm u=0.\]
+Incompressible flow ($\mathrm D\rho/\mathrm Dt=0$) is then exactly $\nabla\!\cdot\bm u=0$. \textbf{Remember:} the fixed-volume derivation needs a flux through the surface and Gauss' theorem; the material-volume derivation needs the transport theorem instead, and both give the same equation.
+\end{qa}
+
+\begin{qa}[notebook P626]{In the integral form of angular momentum conservation for a fluid volume $V$ with surface $A$, the torque about the origin of the surface forces is $\oint\epsilon_{ijk}x_j\tau_{mk}n_m\,\mathrm dA$ ($\tau_{mk}$ is the stress tensor, $\bm n$ the outward normal, $\epsilon_{ijk}$ the Levi-Civita symbol). Using Gauss' theorem and the linear-momentum equation, show that conservation of angular momentum (with no body couples) requires $\epsilon_{ijk}\tau_{jk}=0$, i.e.\ that the stress tensor is symmetric, $\tau_{ij}=\tau_{ji}$.}\label{ch24:cp-p626}
+\textbf{Idea.} Angular momentum is linear momentum weighted by position. Because the linear momentum equation already holds, subtracting ``$\bm x\times$ momentum equation'' from the angular momentum equation leaves only the part that cannot be explained by forces acting at the centre of the element, namely a stress-induced couple that must vanish.
+
+\textbf{Step 1: surface torque as a volume integral.} The torque of the surface forces about $O$ is $\oint\epsilon_{ijk}x_j\tau_{mk}n_m\,\mathrm dA$. Gauss' theorem converts the surface integral to $\int_V\epsilon_{ijk}\,\partial_m(x_j\tau_{mk})\,\mathrm dV$. Differentiating the product and using $\partial x_j/\partial x_m=\delta_{jm}$ gives
+\[\int_V\epsilon_{ijk}\Big(\delta_{jm}\tau_{mk}+x_j\frac{\partial\tau_{mk}}{\partial x_m}\Big)\mathrm dV=\int_V\Big(\epsilon_{ijk}\tau_{jk}+\epsilon_{ijk}x_j\frac{\partial\tau_{mk}}{\partial x_m}\Big)\mathrm dV.\]
+The second term is $\int_V\bm x\times(\nabla\!\cdot\bm\tau)\,\mathrm dV$, the torque of the force density $\nabla\!\cdot\bm\tau$ acting at each point.
+
+\textbf{Step 2: subtract the linear momentum equation.} The angular momentum balance is: rate of change of $\int\bm x\times\rho\bm u\,\mathrm dV$ equals the momentum flux of angular momentum through the surface, plus the surface torque, plus the body-force torque $\int\bm x\times\rho\bm g\,\mathrm dV$. Using continuity, the left side and flux term combine into $\int\bm x\times\rho\,\mathrm D\bm u/\mathrm Dt\,\mathrm dV$. The linear momentum equation, $\rho\,\mathrm Du_k/\mathrm Dt=\rho g_k+\partial\tau_{mk}/\partial x_m$, says that in the cross product with $\bm x$ the inertia, body-force and $\nabla\!\cdot\bm\tau$ terms cancel exactly. What is left is
+\[0=\int_V\epsilon_{ijk}\tau_{jk}\,\mathrm dV.\]
+
+\textbf{Step 3: localise.} The volume $V$ is arbitrary, so $\epsilon_{ijk}\tau_{jk}=0$ at every point. Writing the three components, $i=1$: $\tau_{23}-\tau_{32}=0$; $i=2$: $\tau_{31}-\tau_{13}=0$; $i=3$: $\tau_{12}-\tau_{21}=0$. Hence $\tau_{ij}=\tau_{ji}$ and the six independent stresses remain.
+
+\textbf{Remember:} symmetry holds only when no distributed body couples or couple stresses (micropolar fluids, magnetised fluids with spin) act; the argument is the same as the small-cube moment balance but needs no limit $\ell\to0$.
+\end{qa}
+
+\begin{qa}[notebook P627]{Derive the equation of motion $\rho\,\mathrm Du_i/\mathrm Dt=\rho g_i+\partial\tau_{ij}/\partial x_j$ (with $\rho$ the density, $u_i$ the velocity, $g_i$ the gravitational acceleration and $\tau_{ij}$ the stress tensor) starting from the integral statement of momentum conservation for a \emph{fixed} region $V$ with surface $A$ and outward normal $\bm n$, rather than for a material volume.}\label{ch24:cp-p627}
+\textbf{Idea.} For a fixed region, momentum changes because of (i) the momentum carried across the boundary by the flow and (ii) the forces acting on the fluid inside, surface and body forces.
+
+\textbf{Step 1: integral statement.} The $i$-th component of momentum in $V$ is $\int_V\rho u_i\,\mathrm dV$. The statement is
+\[\frac{\mathrm d}{\mathrm dt}\int_V\rho u_i\,\mathrm dV=-\oint_A\rho u_iu_jn_j\,\mathrm dA+\oint_A\tau_{ij}n_j\,\mathrm dA+\int_V\rho g_i\,\mathrm dV.\]
+The first term on the right is the net influx of momentum ($\rho u_jn_j$ is the outgoing mass flux, carrying momentum $u_i$ per unit mass; the minus sign turns outflow into loss), the second is the surface force (traction $\tau_{ij}n_j$), the third the body force.
+
+\textbf{Step 2: volume integrals.} Because $V$ is fixed, the time derivative passes inside the integral. Gauss' theorem converts the two surface integrals, giving
+\[\int_V\Big[\frac{\partial(\rho u_i)}{\partial t}+\frac{\partial(\rho u_iu_j)}{\partial x_j}-\rho g_i-\frac{\partial\tau_{ij}}{\partial x_j}\Big]\mathrm dV=0.\]
+
+\textbf{Step 3: localise.} $V$ is arbitrary and the integrand is continuous, so the bracket is zero everywhere:
+\[\frac{\partial(\rho u_i)}{\partial t}+\frac{\partial(\rho u_iu_j)}{\partial x_j}=\rho g_i+\frac{\partial\tau_{ij}}{\partial x_j}\quad\text{(conservative form).}\]
+
+\textbf{Step 4: to the non-conservative form.} Expand the derivatives: $u_i\big[\partial_t\rho+\partial_j(\rho u_j)\big]+\rho\big[\partial_tu_i+u_j\partial_ju_i\big]$. The first bracket vanishes by continuity, and the second is $\mathrm Du_i/\mathrm Dt$. So $\rho\,\mathrm Du_i/\mathrm Dt=\rho g_i+\partial\tau_{ij}/\partial x_j$, as required. \textbf{Remember:} the convective flux term of the fixed region is what turns $\partial_t$ into the material derivative $\mathrm D/\mathrm Dt$, once continuity is used.
+\end{qa}
+
+\begin{qa}[notebook P628]{For a Newtonian fluid with strain-rate tensor $e_{ij}=\tfrac12(\partial_ju_i+\partial_iu_j)$ and viscosity $\mu$, the viscous dissipation per unit volume is $\Phi=2\mu e_{ij}e_{ij}-\tfrac23\mu(e_{kk})^2$. Show that it can be written in the second form $\Phi=2\mu\big(e_{ij}-\tfrac13\delta_{ij}e_{kk}\big)\big(e_{ij}-\tfrac13\delta_{ij}e_{kk}\big)$, where $\delta_{ij}$ is the Kronecker delta.}\label{ch24:cp-p628}
+\textbf{Idea.} The second form says that dissipation is a positive-definite quadratic form in the \emph{deviatoric} (trace-free) strain rate $e_{ij}-\tfrac13\delta_{ij}e_{kk}$. Pure compression or expansion ($e_{ij}\propto\delta_{ij}$) dissipates nothing in this form (when the bulk viscosity is neglected, the Stokes hypothesis).
+
+\textbf{Where the first form comes from.} The viscous stress is $\tau_{ij}=2\mu(e_{ij}-\tfrac13\delta_{ij}e_{kk})$ and the rate of deformation work converted to heat is $\Phi=\tau_{ij}e_{ij}$ (because $\tau_{ij}$ is symmetric, only the symmetric part of the velocity gradient contributes). Then $\Phi=2\mu e_{ij}e_{ij}-\tfrac23\mu\delta_{ij}e_{ij}e_{kk}=2\mu e_{ij}e_{ij}-\tfrac23\mu(e_{kk})^2$, using $\delta_{ij}e_{ij}=e_{kk}$.
+
+\textbf{Completing the square.} Expand the second form:
+\[2\mu\Big(e_{ij}e_{ij}-\tfrac23\delta_{ij}e_{ij}e_{kk}+\tfrac19\delta_{ij}\delta_{ij}(e_{kk})^2\Big).\]
+Using $\delta_{ij}e_{ij}=e_{kk}$ and $\delta_{ij}\delta_{ij}=\delta_{ii}=3$, this becomes
+\[2\mu\Big(e_{ij}e_{ij}-\tfrac23(e_{kk})^2+\tfrac13(e_{kk})^2\Big)=2\mu e_{ij}e_{ij}-\tfrac23\mu(e_{kk})^2,\]
+which is the first form. The two forms are therefore identical. Since the second is $2\mu$ times a sum of squares, $\Phi\ge0$ for $\mu>0$: viscosity can only turn kinetic energy into heat. (Numerical check with a random symmetric tensor: both forms give $2.1988$.) \textbf{Remember:} $\delta_{ii}=3$ in three dimensions; in $d$ dimensions the trace-free combination would use $1/d$.
+\end{qa}
+
+\begin{qa}[notebook P629]{A rectangular open tank of liquid is mounted on wheels and given a constant horizontal acceleration $a$. When the liquid has settled to a steady state in the tank (no motion relative to the tank), show that the free surface makes an angle $\theta$ with the horizontal given by $\tan\theta=a/g$, where $g$ is the gravitational acceleration.}\label{ch24:cp-p629}
+\textbf{Idea.} In the tank frame the liquid is at rest, so it is in hydrostatic balance, but the frame accelerates, which adds an inertial (``fictitious'') force $-a$ per unit mass. The liquid sees an effective gravity that is tilted, and the free surface must be perpendicular to it. (The same reason a bubble in a spirit level moves forward when you accelerate.)
+
+\textbf{Step 1: momentum balance.} Let $x$ point in the direction of the acceleration and $z$ vertically upward. A liquid particle at rest in the tank has acceleration $a$ in the $x$-direction, so Newton's law per unit mass gives $-\dfrac1\rho\nabla p+\bm g=\bm a$, i.e.
+\[\frac{\partial p}{\partial x}=-\rho a,\qquad\frac{\partial p}{\partial z}=-\rho g.\]
+Pressure is higher towards the rear (where the tank pushes the liquid forward) and increases with depth.
+
+\textbf{Step 2: pressure field.} Integrating, $p=p_0-\rho a x-\rho g z$ with $p_0$ a constant.
+
+\textbf{Step 3: free surface.} The free surface is an isobar at atmospheric pressure, $p=p_{\rm atm}$. Along it $\mathrm dp=-\rho a\,\mathrm dx-\rho g\,\mathrm dz=0$, so
+\[\frac{\mathrm dz}{\mathrm dx}=-\frac ag.\]
+The surface is a plane tilted with magnitude of slope $a/g$: the liquid piles up at the rear and drops at the front, and $\tan\theta=a/g$. Equivalently, the surface is perpendicular to the effective gravity $\bm g-\bm a$, which has magnitude $\sqrt{g^2+a^2}$ and makes the angle $\theta$ with the vertical. \textbf{Remember:} for $a=0.1g$ the tilt is $\theta=\arctan0.1\approx5.7^\circ$; the pressure in the liquid also follows the effective gravity, $p=p_{\rm atm}+\rho\sqrt{g^2+a^2}\,d$ with $d$ the distance measured below the surface perpendicular to it.
+\end{qa}
+
+\begin{qa}[notebook P630]{A jet of water of diameter $8$ cm and speed $25$ m/s strikes a large stationary flat plate normally. Find the force needed to hold the plate, and compare the average pressure on the plate with the stagnation pressure $\tfrac12\rho U^2$ of the jet when the plate has $20$ times the area of the jet.}\label{ch24:cp-p630}
+\textbf{Idea.} Use the momentum equation for a control volume around the plate. The water arrives with momentum $\rho U$ per unit volume normal to the plate and leaves parallel to it, so all of its normal momentum is destroyed by the force on the plate.
+
+\textbf{Step 1: mass flux.} The jet area is $A=\pi(0.04\ \mathrm m)^2=5.03\times10^{-3}$ m$^2$ and the volume flux $UA=0.1257$ m$^3$/s, so the mass flux is $\dot m=\rho UA=125.7$ kg/s (with $\rho=1000$ kg/m$^3$).
+
+\textbf{Step 2: force.} Take the control volume around the stationary plate; the jet and the spreading sheet are at atmospheric pressure, so only the plate force $F$ acts in the normal direction. Normal momentum in is $\dot mU$ and normal momentum out is zero, so the force of the plate on the fluid is $-\dot mU$ and the force needed to hold the plate is
+\[F=\rho AU^2=1000\times5.03\times10^{-3}\times625\approx3.14\times10^3\ \text{N}.\]
+
+\textbf{Step 3: pressure comparison.} The stagnation pressure (Bernoulli along the central streamline) is $p_0=\tfrac12\rho U^2=\tfrac12\times1000\times625=3.125\times10^5$ Pa. If the plate has area $20A$, the average gauge pressure on it is $F/(20A)=\rho U^2/20=3.125\times10^4$ Pa. Hence
+\[\frac{\bar p}{p_0}=\frac{\rho U^2/20}{\rho U^2/2}=\frac1{10}.\]
+The average pressure is one tenth of the stagnation pressure, which makes sense: only the central part of the plate, near the jet, feels pressure close to $p_0$; far out the pressure falls to atmospheric as the water spreads into a thin sheet. \textbf{Remember:} the force is twice $\tfrac12\rho U^2A$ (the stagnation pressure on the jet area) because the momentum flux is $\rho U^2A$, not $\tfrac12\rho U^2A$.
+\end{qa}
+
+\begin{qa}[notebook P631]{Show that the thrust of a stationary rocket motor is $F=\rho AU^2+A(p-p_{\rm atm})$, where $p_{\rm atm}$ is the atmospheric pressure and $p$, $\rho$, $A$, $U$ are the pressure, density, area and velocity of the fluid at the nozzle exit.}\label{ch24:cp-p631}
+\textbf{Idea.} Apply the steady momentum equation to a control volume that encloses the motor, cut through the nozzle exit plane. Thrust is the force the motor must be held with (the reaction of the momentum flux plus the pressure imbalance at the exit).
+
+\textbf{Step 1: control volume.} Choose a fixed control volume that surrounds the motor (held on a test stand) and cuts the exhaust jet at the exit plane, of area $A$, where the gas has uniform pressure $p$, density $\rho$ and velocity $U$. The flow is steady. Only the exhaust crosses the surface of the control volume (the propellant is stored inside, or enters with negligible momentum).
+
+\textbf{Step 2: forces.} Let $x$ point along the exhaust. Ambient pressure acting on a closed surface integrates to zero, so we may subtract $p_{\rm atm}$ everywhere and use gauge pressure; the gauge pressure $p-p_{\rm atm}$ is then nonzero only on the exit plane, where it pushes inward on the control volume, i.e.\ with force $-A(p-p_{\rm atm})$ along $x$. The test stand holds the motor against its thrust, with a force $F_s$ along $+x$ (the motor is pushed towards $-x$, opposite to the exhaust).
+
+\textbf{Step 3: momentum balance.} Momentum leaves the control volume at the rate (mass flux $\rho UA$) $\times$ (velocity $U$) $=\rho AU^2$ along $x$, and none enters. For steady flow, the sum of the forces equals this net outflow of momentum:
+\[F_s-A(p-p_{\rm atm})=\rho AU^2\ \Longrightarrow\ F=F_s=\rho AU^2+A(p-p_{\rm atm}).\]
+The thrust is the force with which the stand must hold the motor, so the thrust is $F=F_s$.
+
+\textbf{Interpretation.} The first term is the momentum thrust; the second is the pressure thrust, which vanishes when the nozzle is ``perfectly expanded'' ($p=p_{\rm atm}$) and can be negative for an over-expanded nozzle. \textbf{Remember:} use gauge pressure on a closed control surface, so the ambient pressure never has to be integrated around the motor.
+\end{qa}
+
+\begin{qa}[notebook P632]{An aeroplane propeller moves at speed $U_1$. In the frame of the propeller the air approaches at $U_1$ and, because the propeller accelerates it, leaves far downstream at $U_2>U_1$. Treat the propeller as a disk of area $A$ across which the pressure jumps by $\Delta p=F/A$, with incompressible air of density $\rho$. Show that (a) the thrust is $F=\tfrac12\rho A(U_2^2-U_1^2)$ and (b) the speed of the air at the disk is the average $U=\tfrac12(U_1+U_2)$.}\label{ch24:cp-p632}
+\textbf{Idea.} This is the actuator-disk model. Bernoulli's equation cannot be used across the disk (energy is added there) but can be used separately upstream and downstream of it, and mass and momentum balances link the two.
+
+\textbf{Step 1: Bernoulli on each side.} Far upstream the pressure is $p_\infty$ and speed $U_1$; just upstream of the disk the pressure is $p_-$ and speed $U$. Far downstream the pressure is again $p_\infty$ and speed $U_2$; just downstream the pressure is $p_+$ and speed $U$ (velocity is continuous across the thin disk by mass conservation, because the area is the same). Then
+\[p_\infty+\tfrac12\rho U_1^2=p_-+\tfrac12\rho U^2,\qquad p_++\tfrac12\rho U^2=p_\infty+\tfrac12\rho U_2^2.\]
+Subtracting the first from the second gives the pressure jump
+\[\Delta p=p_+-p_-=\tfrac12\rho(U_2^2-U_1^2).\]
+
+\textbf{Step 2: thrust.} The force on the fluid is $\Delta p\,A$, so $F=\Delta p\,A=\tfrac12\rho A(U_2^2-U_1^2)$. This is (a).
+
+\textbf{Step 3: momentum theorem.} Take a stream tube through the disk. The mass flux is $\rho AU$ and its velocity increases from $U_1$ to $U_2$ with the pressure on the lateral sides and at the far ends equal to $p_\infty$, so the thrust is also $F=\rho AU(U_2-U_1)$.
+
+\textbf{Step 4: the disk speed.} Equating the two expressions for $F$:
+\[\rho AU(U_2-U_1)=\tfrac12\rho A(U_2-U_1)(U_2+U_1)\ \Longrightarrow\ U=\tfrac12(U_1+U_2).\]
+This is (b): half of the speed-up occurs ahead of the propeller and half behind it. \textbf{Remember:} the same argument gives the ideal (Froude) efficiency $U_1/U=2U_1/(U_1+U_2)$, which approaches $1$ when $U_2\to U_1$, i.e.\ many propeller blades moving a large mass of air slowly are more efficient than a small one accelerating it a lot.
+\end{qa}
+
+\begin{qa}[notebook P633]{A hemispherical vessel of radius $R$ (open at the top, curved side down) has a small rounded orifice of area $A$ at its lowest point. Water drains out through the orifice. Show that the time needed for the level to fall from a height $h_1$ to $h_2$ above the orifice is $t=\dfrac{2\pi}{A\sqrt{2g}}\Big[\tfrac23R\big(h_1^{3/2}-h_2^{3/2}\big)-\tfrac15\big(h_1^{5/2}-h_2^{5/2}\big)\Big]$.}\label{ch24:cp-p633}
+\textbf{Idea.} Combine Torricelli's law for the exit speed with mass conservation of the vessel, where the free-surface area changes with the water level.
+
+\textbf{Step 1: exit speed.} Bernoulli's equation between the surface (at rest to good approximation, pressure atmospheric) and the orifice (atmospheric jet) gives the speed $v=\sqrt{2gh}$ with $h$ the height of the surface above the orifice. The outflow rate is $Av$ (the orifice is rounded, so no vena-contracta correction is needed).
+
+\textbf{Step 2: surface area.} Measure $h$ up from the bottom of the hemisphere. The surface is a circle of radius $r$ with $r^2=R^2-(R-h)^2=2Rh-h^2$, so its area is $S(h)=\pi(2Rh-h^2)$.
+
+\textbf{Step 3: mass balance.} The volume decreases at the rate of outflow: $S(h)\,\mathrm dh/\mathrm dt=-A\sqrt{2gh}$. Separating variables,
+\[\mathrm dt=-\frac{\pi(2Rh-h^2)}{A\sqrt{2g}\,\sqrt h}\,\mathrm dh=-\frac{\pi}{A\sqrt{2g}}\big(2Rh^{1/2}-h^{3/2}\big)\mathrm dh.\]
+
+\textbf{Step 4: integrate} from $h_1$ at $t=0$ to $h_2$ at time $t$ (note $h_2<h_1$):
+\[t=\frac{\pi}{A\sqrt{2g}}\Big[\tfrac{4R}{3}\big(h_1^{3/2}-h_2^{3/2}\big)-\tfrac25\big(h_1^{5/2}-h_2^{5/2}\big)\Big]=\frac{2\pi}{A\sqrt{2g}}\Big[\tfrac23R\big(h_1^{3/2}-h_2^{3/2}\big)-\tfrac15\big(h_1^{5/2}-h_2^{5/2}\big)\Big].\]
+Check with numbers: $R=0.5$ m, $A=10^{-4}$ m$^2$, $h_1=0.4$ m, $h_2=0.1$ m gives $t=768.55$ s, identical to a numerical integration of the ODE. \textbf{Remember:} $h$ is the height above the orifice, not the depth below the rim; the formula assumes quasi-steady Torricelli flow, valid because the surface area is much larger than $A$.
+\end{qa}
+
+%%CH 25
+\begin{qa}[notebook P617]{Take a small plane polar fluid element with sides $\mathrm dr$ and $r\,\mathrm d\theta$ (radial velocity $u_r$, tangential velocity $u_\theta$). By evaluating the right-hand side of Stokes' theorem $\int\bm\omega\cdot\mathrm d\bm A=\oint\bm u\cdot\mathrm d\bm s$, show that the axial component of vorticity is $\omega_z=\dfrac1r\dfrac{\partial}{\partial r}(ru_\theta)-\dfrac1r\dfrac{\partial u_r}{\partial\theta}$, and find in the same way the components $\omega_r$ and $\omega_\theta$ in cylindrical coordinates $(r,\theta,z)$.}\label{ch25:cp-p617}
+\textbf{Idea.} Stokes' theorem says that the circulation round a small loop equals the vorticity component normal to the loop times its area. Compute the circulation round a small curvilinear box, divide by its area, and let the box shrink.
+
+\textbf{Step 1: $\omega_z$ (loop in the $r$--$\theta$ plane).} The element lies between $r$ and $r+\mathrm dr$ and between $\theta$ and $\theta+\mathrm d\theta$; its area is $r\,\mathrm dr\,\mathrm d\theta$ to leading order. Go counterclockwise (the normal is $\bm e_z$): out along the side at $\theta$ (length $\mathrm dr$, velocity $u_r$), along the outer arc (length $(r+\mathrm dr)\mathrm d\theta$, velocity $u_\theta$), back along the side at $\theta+\mathrm d\theta$, and in along the inner arc. Then
+\[\oint\bm u\cdot\mathrm d\bm s=u_r(r,\theta)\mathrm dr+u_\theta(r+\mathrm dr,\theta)(r+\mathrm dr)\mathrm d\theta-u_r(r,\theta+\mathrm d\theta)\mathrm dr-u_\theta(r,\theta)\,r\,\mathrm d\theta.\]
+Taylor expansion gives $(ru_\theta)(r+\mathrm dr)-(ru_\theta)(r)=\partial_r(ru_\theta)\mathrm dr$ and $u_r(\theta+\mathrm d\theta)-u_r(\theta)=\partial_\theta u_r\,\mathrm d\theta$, so
+\[\oint\bm u\cdot\mathrm d\bm s=\Big[\frac{\partial(ru_\theta)}{\partial r}-\frac{\partial u_r}{\partial\theta}\Big]\mathrm dr\,\mathrm d\theta=\omega_z\,r\,\mathrm dr\,\mathrm d\theta\ \Longrightarrow\ \omega_z=\frac1r\Big[\frac{\partial(ru_\theta)}{\partial r}-\frac{\partial u_r}{\partial\theta}\Big].\]
+The factor $r$ in the area and the $r$ inside the derivative come from the growth of arc length with radius.
+
+\textbf{Step 2: $\omega_r$ (loop at fixed $r$ in the $\theta$--$z$ surface).} The element has sides $r\,\mathrm d\theta$ and $\mathrm dz$, area $r\,\mathrm d\theta\,\mathrm dz$, normal $\bm e_r$ (the triple $(\bm e_\theta,\bm e_z,\bm e_r)$ is right-handed). Going along $\theta$ at $z$, along $z$ at $\theta+\mathrm d\theta$, back along $\theta$ at $z+\mathrm dz$ and down along $z$ at $\theta$:
+\[\oint\bm u\cdot\mathrm d\bm s=u_\theta r\,\mathrm d\theta+u_z(\theta+\mathrm d\theta)\mathrm dz-u_\theta(z+\mathrm dz)r\,\mathrm d\theta-u_z(\theta)\mathrm dz=\Big(\frac{\partial u_z}{\partial\theta}-r\frac{\partial u_\theta}{\partial z}\Big)\mathrm d\theta\,\mathrm dz.\]
+Dividing by the area: $\omega_r=\dfrac1r\dfrac{\partial u_z}{\partial\theta}-\dfrac{\partial u_\theta}{\partial z}$.
+
+\textbf{Step 3: $\omega_\theta$ (loop at fixed $\theta$ in the $r$--$z$ plane).} Sides $\mathrm dr$ and $\mathrm dz$, area $\mathrm dr\,\mathrm dz$, normal $\bm e_\theta$ (the triple $(\bm e_z,\bm e_r,\bm e_\theta)$ is right-handed). Going along $z$ at $r$, along $r$ at $z+\mathrm dz$, back along $z$ at $r+\mathrm dr$ and in along $r$ at $z$:
+\[\oint\bm u\cdot\mathrm d\bm s=u_z(r)\mathrm dz+u_r(z+\mathrm dz)\mathrm dr-u_z(r+\mathrm dr)\mathrm dz-u_r(z)\mathrm dr=\Big(\frac{\partial u_r}{\partial z}-\frac{\partial u_z}{\partial r}\Big)\mathrm dr\,\mathrm dz,\]
+so $\omega_\theta=\dfrac{\partial u_r}{\partial z}-\dfrac{\partial u_z}{\partial r}$. In summary
+\[\bm\omega=\Big(\frac1r\frac{\partial u_z}{\partial\theta}-\frac{\partial u_\theta}{\partial z}\Big)\bm e_r+\Big(\frac{\partial u_r}{\partial z}-\frac{\partial u_z}{\partial r}\Big)\bm e_\theta+\frac1r\Big(\frac{\partial(ru_\theta)}{\partial r}-\frac{\partial u_r}{\partial\theta}\Big)\bm e_z.\]
+\textbf{Remember:} only $\omega_z$ carries the factor $r$ inside the derivative; in $\omega_r$ the quantity $u_\theta$ is differentiated with respect to $z$ at fixed $r$, so $\partial_z(ru_\theta)/r$ is $\partial_zu_\theta$, with no extra $r$.
+\end{qa}
+
+\begin{qa}[notebook P619]{Show that the vorticity field $\bm\omega=\nabla\times\bm u$ of any smooth flow is divergence free, $\nabla\!\cdot\bm\omega=0$, and explain what this implies for vortex lines.}\label{ch25:cp-p619}
+\textbf{Idea.} The divergence of a curl is always zero. The reason is the symmetry of second derivatives.
+
+\textbf{Proof in components.} With $\bm\omega=(\partial_yw-\partial_zv,\ \partial_zu-\partial_xw,\ \partial_xv-\partial_yu)$,
+\[\nabla\!\cdot\bm\omega=\partial_x(\partial_yw-\partial_zv)+\partial_y(\partial_zu-\partial_xw)+\partial_z(\partial_xv-\partial_yu)=0,\]
+because the six second derivatives cancel in pairs ($\partial_x\partial_yw$ with $-\partial_y\partial_xw$, and so on), which is allowed for continuous second derivatives.
+
+\textbf{Proof in index notation.} $\nabla\!\cdot\bm\omega=\partial_i(\epsilon_{ijk}\partial_ju_k)=\epsilon_{ijk}\partial_i\partial_ju_k$. The Levi-Civita symbol $\epsilon_{ijk}$ changes sign under the exchange $i\leftrightarrow j$, while $\partial_i\partial_j$ is symmetric. A sum of an antisymmetric quantity times a symmetric one vanishes.
+
+\textbf{Meaning.} By Gauss' theorem, $\oint\bm\omega\cdot\bm n\,\mathrm dA=\int\nabla\!\cdot\bm\omega\,\mathrm dV=0$ for every closed surface: as much vorticity flux enters as leaves. Hence vortex lines cannot begin or end in the fluid. They are closed loops, extend to infinity or end at boundaries, and the circulation $\Gamma=\int\bm\omega\cdot\mathrm d\bm A$ is the same at all cross-sections of a vortex tube (the first Helmholtz theorem). It also makes the vorticity equation consistent: the divergence of $\bm\omega$ stays zero if it is zero initially. \textbf{Remember:} the proof uses no property of the flow other than smoothness, so it holds for viscous, compressible and unsteady flow alike.
+\end{qa}
+
+\begin{qa}[notebook P620]{A plane flow has velocity components $u=3x+y$, $v=2x-3y$. Show that the circulation around the circle $(x-1)^2+(y-6)^2=4$ (traversed counterclockwise) is $4\pi$.}\label{ch25:cp-p620}
+\textbf{Idea.} By Stokes' theorem the circulation $\Gamma=\oint\bm u\cdot\mathrm d\bm l$ equals the integral of the vorticity over the enclosed disc. In a plane flow only $\omega_z$ exists.
+
+\textbf{Step 1: vorticity.} $\omega_z=\partial_xv-\partial_yu=2-1=1$ (a constant, because the velocity is linear in $x$ and $y$).
+
+\textbf{Step 2: circulation.} The circle has radius $2$, so the disc area is $4\pi$ and $\Gamma=\omega_z\times4\pi=4\pi$. The position of the centre, $(1,6)$, plays no role, because $\omega_z$ is uniform.
+
+\textbf{Check by the line integral.} Parametrise $x=1+2\cos t$, $y=6+2\sin t$. Then $\Gamma=\int_0^{2\pi}[(3x+y)(-2\sin t)+(2x-3y)(2\cos t)]\mathrm dt$ and numerical evaluation gives $12.566=4\pi$. \textbf{Remember:} for a linear velocity field the circulation is uniform vorticity times area for any closed curve, whatever the position of the loop.
+\end{qa}
+
+\begin{qa}[notebook P621]{Consider the solid-body rotation $u_\theta=\omega_0r$, $u_r=0$. Take a polar fluid element with sides $\mathrm dr$ and $r\,\mathrm d\theta$ and verify that the circulation around the element equals the vorticity times the area of the element.}\label{ch25:cp-p621}
+\textbf{Step 1: vorticity.} In polar coordinates $\omega_z=\dfrac1r\Big[\dfrac{\partial(ru_\theta)}{\partial r}-\dfrac{\partial u_r}{\partial\theta}\Big]$. With $ru_\theta=\omega_0r^2$ and $u_r=0$, $\omega_z=\dfrac1r\cdot2\omega_0r=2\omega_0$: uniform, twice the angular velocity of the rotation. The element has area $\mathrm dA=r\,\mathrm dr\,\mathrm d\theta$ (to leading order), so $\omega_z\,\mathrm dA=2\omega_0r\,\mathrm dr\,\mathrm d\theta$.
+
+\textbf{Step 2: circulation round the element.} Go counterclockwise. On the two radial sides $\bm u\cdot\mathrm d\bm s=u_r\mathrm dr=0$, so they contribute nothing. On the outer arc, of length $(r+\mathrm dr)\mathrm d\theta$ traversed in the $+\theta$ direction, the contribution is $+\omega_0(r+\mathrm dr)^2\mathrm d\theta$. On the inner arc, of length $r\,\mathrm d\theta$ traversed in the $-\theta$ direction, it is $-\omega_0r^2\mathrm d\theta$. Therefore
+\[\Gamma=\omega_0\big[(r+\mathrm dr)^2-r^2\big]\mathrm d\theta=\omega_0(2r\,\mathrm dr+\mathrm dr^2)\mathrm d\theta\simeq2\omega_0r\,\mathrm dr\,\mathrm d\theta.\]
+
+\textbf{Step 3: compare.} $\Gamma=2\omega_0r\,\mathrm dr\,\mathrm d\theta=\omega_z\,\mathrm dA$. The result is even exact: the exact area of the annular sector is $\tfrac12[(r+\mathrm dr)^2-r^2]\mathrm d\theta=(r+\tfrac12\mathrm dr)\mathrm dr\,\mathrm d\theta$, so $\omega_z\times\text{area}=\omega_0(2r\,\mathrm dr+\mathrm dr^2)\mathrm d\theta$ equals $\Gamma$ without any neglect, because the vorticity is uniform. Thus circulation equals vorticity times area for solid-body rotation, as Stokes' theorem demands. \textbf{Remember:} the circulation around a circle of radius $r$ in this flow is $2\pi r\cdot\omega_0r=2\omega_0\cdot\pi r^2$, again $\omega_z$ times area.
+\end{qa}
+
+\begin{qa}[notebook P623]{The stream function of a plane flow is defined in vector form by $\bm u=-\bm k\times\nabla\psi$, where $\bm k$ is the unit vector normal to the plane of flow. Verify that this is equivalent to the component relations $u=\partial\psi/\partial y$, $v=-\partial\psi/\partial x$, $w=0$.}\label{ch25:cp-p623}
+\textbf{Step 1: the gradient.} In the plane, $\nabla\psi=\big(\partial_x\psi,\ \partial_y\psi,\ 0\big)=\psi_x\bm i+\psi_y\bm j$ (the stream function does not depend on $z$).
+
+\textbf{Step 2: the cross product.} With $\bm k\times\bm i=\bm j$ and $\bm k\times\bm j=-\bm i$ (right-handed axes $\bm i,\bm j,\bm k$):
+\[\bm k\times\nabla\psi=\psi_x(\bm k\times\bm i)+\psi_y(\bm k\times\bm j)=\psi_x\bm j-\psi_y\bm i.\]
+In determinant form this is $\bm k\times\nabla\psi=(-\partial_y\psi,\ \partial_x\psi,\ 0)$.
+
+\textbf{Step 3: the sign.} Hence $\bm u=-\bm k\times\nabla\psi=(\partial_y\psi,\ -\partial_x\psi,\ 0)$, i.e.\ $u=\partial\psi/\partial y$, $v=-\partial\psi/\partial x$, $w=0$, as required.
+
+\textbf{Consistency.} Then $\nabla\!\cdot\bm u=\partial_x\partial_y\psi-\partial_y\partial_x\psi=0$ automatically, so $\psi$ guarantees incompressibility, and $\bm u\cdot\nabla\psi=\psi_y\psi_x-\psi_x\psi_y=0$ shows that velocity is tangent to the lines $\psi=$ const (streamlines). The vorticity is $\omega_z=\partial_xv-\partial_yu=-\nabla^2\psi$. \textbf{Remember:} sign conventions for $\psi$ differ among books; with this one, $\psi$ increases to the left of the flow direction.
+\end{qa}

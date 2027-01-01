@@ -1,0 +1,380 @@
+\documentclass[11pt,a4paper,openany]{book}
+\input{preamble}
+\input{frontmatter_setup}
+\def\fastmode{1}
+\begin{document}
+\input{frontmatter}
+\input{chapters/cs_it}
+\input{chapters/cs_tsf}
+\part{Part I --- Information Theory}
+\qlistpart{Part I --- Information Theory}
+\include{chapters/ch01_source_coding}
+\include{chapters/ch02_dependent_sources_types}
+\include{chapters/ch03_info_testing}
+\include{chapters/ch04_channels_coding}
+\include{chapters/ch05_converse_feedback_states_gaussian}
+\include{chapters/ch06_gaussian}
+\include{chapters/ch07_awgn_waterfilling_rd}
+\part{Part II --- Information Theory: Problem Sets with Solutions}
+\qlistpart{Part II --- Information Theory: Problem Sets with Solutions}
+\include{chapters/ch08_problems1}
+\include{chapters/ch09_problems_ii}
+\part{Part III --- Turbulent Shear Flows}
+\qlistpart{Part III --- Turbulent Shear Flows}
+\include{chapters/ch10_turbulence_basics_free_shear}
+\include{chapters/ch11_wall_flows}
+\include{chapters/ch12_rans_closures}
+\include{chapters/ch13_kolmogorov_dns}
+\include{chapters/ch14_les_filtering_sgs}
+\include{chapters/ch15_les_numerics_inflow_walls}
+\appendix
+\chapter{Corrections made to the original notes}
+\label{app:corr}
+The following substantive errors in the original handwritten-style notes were corrected while rebuilding them (minor typos are not listed). Tags refer to the original question numbers.
+\section*{Chapter 1}\addcontentsline{toc}{section}{Chapter 1}\begin{itemize}\footnotesize\raggedright\item [20250102\#3] fine in principle, but "2\^{}r $\ge$ \textbar{}A\textbar{}\^{}n" is only needed on sequences of positive probability $\to$ stated explicitly; r = ceil(n log\textbar{}A\textbar{}).
+\item [20250102\#4] error event written with "=" $\to$ must be "$\ne$" (decoded output differs from the source sequence).
+\item [20250102\#8] "log(1/t) convex $\Rightarrow$ entropy concave" $\to$ concavity of H follows from concavity of -t log t (not convexity of log 1/t).
+\item [20250102\#9] phi''(t) = -1/t $\to$ -1/(t ln 2) for base-2 logs.
+\item [20250102\#12] strict vs non-strict inequalities inconsistent with the definition ($\le$ delta) $\to$ made consistent; lower bound on \textbar{}A\textbar{} (1-eta)2\^{}\{n(H-delta)\} was missing; Chebyshev bound added.
+\item [20250102\#13] converse "by Kraft's inequality and standard converse arguments ... Pr(error) $\ge$ Pr(X\^{}n in A) $\to$ 1" is a non-sequitur (Kraft irrelevant; typical set having prob $\to$1 does not imply error $\to$1) $\to$ replaced by the counting argument \textbar{}C\textbar{} $\le$ 2\^{}r, P(x) $\le$ 2\^{}\{-n(H-delta)\} and a proper strong converse.
+\item [20250102\#13] achievability: "r(n,eps)/n $\le$ H+delta" needs the +1/n from the ceiling; error probability written with "=".
+\item [20250107\#14] rate bound lacked division by n (r(n,eps)/n $\le$ H+delta+1/n); converse needs eps+eta\textless{}1 (choose eta=(1-eps)/2) $\to$ stated.
+\item [20250107\#15] AEP convergence is a.s. (SLLN) not only in probability; "relative entropy measures inefficiency of assuming Q when true is P" kept (redundancy), proof given in \#36.
+\item [20250107\#16] the theorem needs P $\ll$ Q (else D=infinity); added full proof; added consistency check Q=uniform recovering Shannon's theorem. "Information spectrum" name replaced by Stein's lemma.
+\item [20250107\#18] variable-length scheme: expected length bound limsup $\le$ H+delta requires eps\_n $\to$ 0 (AEP), not a fixed eps; atypical length n(log\textbar{}A\textbar{}+1) unnecessarily large (ceil(n log\textbar{}A\textbar{}) suffices).
+\item [20250107\#19] D(P\textbar{}\textbar{}Q) defined as a sum over the typical set only $\to$ sum must be over supp(P); "geometric interpretation of squared distance" is only local (chi-square quadratic form), D is not symmetric and has no triangle inequality; "equality iff P=Q a.e." clarified.
+\item [20250107\#20] tangent inequality applied with t=P/Q and "ln(P/Q) = -ln t" (wrong sign) $\to$ must use t=Q/P; final line "1 - Q(supp P) - 1 $\ge$ 0" $\to$ sum\_\{supp P\}(P-Q) = 1 - Q(supp P) $\ge$ 0.
+\item [20250109\#21] part 1 argument "(1/n) log\textbar{}A\^{}n\textbar{} $\le$ log\textbar{}A\textbar{} + 1/n" is not what proves H $\le$ log\textbar{}A\textbar{}; needs the trivial zero-error code ceil(n log\textbar{}A\textbar{}) bits, hence r(n,eps)/n $\le$ log\textbar{}A\textbar{} + 1/n.
+\item [20250109\#23] P(k)=C/(k (log k)\^{}2): use ln for the convergence argument (integral test) and show explicitly why H diverges (terms $\ge$ C/(ln2 k ln k)).
+\item [20250109\#28] proof used "conditioning reduces entropy" before it was proved (done in \#29 via D$\ge$0) $\to$ reordered; proof of H(X\textbar{}Y)$\le$H(X) given independently.
+\item [20250109\#30] claimed code \{0,01,011\} is ambiguous on "011" $\to$ it is uniquely decodable (just not instantaneous); ambiguous example is \{0,01,10\}.
+\item [20250109\#31] non-singular defined as "x = y $\Rightarrow$ C(x) = C(y)" (vacuous) $\to$ must be x $\ne$ y $\Rightarrow$ C(x) $\ne$ C(y).
+\item [20250116\#34] Huffman example: codewords b:000, c:001 and E[L]=2.6 are wrong (b,c merge to a node at depth 2; the listed code has Kraft sum 3/4, not even complete) $\to$ b=00,c=01,a=10,d=110,e=111, E[L]=2.2 bits (H=2.122). Tie-breaking alternatives also have E[L]=2.2 (variance 0.16 vs 1.36).
+\item [20250116\#35] Kraft necessity proof contained the meaningless identity sum\_\{i=1\}\^{}\{Lmax\} 2\^{}\{-Lmax\}=1 and sufficiency ("leftmost available leaves") was asserted without proof $\to$ cumulative-sum construction with dyadic intervals; McMillan extension to UD codes added.
+\item [20250116\#37] "Shannon-Fano-Elias" stated with l=ceil(log 1/p) and sorted p $\to$ that is the Shannon code; SFE (midpoint of cumulative interval) needs l=ceil(log 1/p)+1 and gives E[L]\textless{}H+2; also "$\le$" should be "\textless{}" (E L \textless{} H+1).
+\item [20250116\#38] showed only that Shannon lengths satisfy Kraft (the sufficiency half), not that Kraft "comes out of SFE" $\to$ reworded accordingly.
+\item [20250116\#39] "l(a) $\ge$ log 1/P(a) for every code" is false symbol by symbol (e.g. (1/3,1/3,1/3) has optimal lengths 1,2,2); true only for the Shannon code and on average (E L $\ge$ H).
+\item [20250116\#43] example 2 ("2\^{}n other strings", total 2\^{}n+1 \textgreater{} 2\^{}n possible strings; not consistent across n, hence not a stochastic process) $\to$ consistent mixture P(x\^{}n)=1/2 1\{x=0\^{}n\}+1/2 2\^{}\{-n\}. Example 1: AEP does hold there (kept, with comment that ergodicity is sufficient, not necessary).
+\item [20250116\#44] H(X\^{}n)=(n+2)/2 is only approximate; exact value for the consistent law derived (error O(n 2\^{}\{-n\})); added that r(n,eps)/n $\to$ 1 or 0 depending on eps\textless{}1/2 or \textgreater{}1/2 (strong converse fails).
+\item [20250116\#47] attribution: a.s. convergence is Breiman (1957); McMillan (1953) proved L\^{}1 convergence; Shannon (1948) Markov case.
+\item [20250116\#42] AEP for dependent sources: entropy rate H must be a limit (lim (1/n)H(X\^{}n)), conditions: stationary AND ergodic (needed for the first bullet; not for the algebra of the other two).
+\end{itemize}
+\section*{Chapter 2}\addcontentsline{toc}{section}{Chapter 2}\begin{itemize}\footnotesize\raggedright\item [20250121\#52] W\_\{m,n\}=(1/n)log(Q\_m/P) "$\to$0 in L1 as n$\ge$m$\to$infinity" and Y\_\{m,n\}=H\_m-H\_n$\to$0 $\to$ for fixed m, E W\_\{m,n\} $\to$ H-H\_m $\ne$ 0; the correct statement is limsup\_n E\textbar{}W\_\{m,n\}\textbar{} $\le$ H\_m - H (via E W\^{}+ $\le$ log e/(e n)), which is small only after m is taken large; the proof is reassembled with Markov's inequality (convergence in probability only; a.s. needs Breiman).
+\item [20250121\#52] "\textbar{}log u\textbar{} $\le$ 2au - log u" cited without justification $\to$ \textbar{}w\textbar{} = 2w\^{}+ - w together with ln u $\le$ u/e gives E W\^{}+ $\le$ log e/(e n).
+\item [20250121\#54] reference "R. E. Barron" $\to$ A. R. Barron, Ann. Probab. 13 (1985); countable alphabets require H(X\_1)\textless{}infinity (Chung 1961), L1 convergence tied to that.
+\item [20250121\#56] "log\textbar{}T\_tau\textbar{} $\le$ nH(tau) + n O(log n / n)" (Stirling, sign unclear) $\to$ log\textbar{}T\_tau\textbar{} $\le$ nH(tau) exactly (and $\ge$ nH(tau) - \textbar{}A\textbar{} log(n+1)); Stirling only gives the sharper n H - (\textbar{}A\textbar{}-1)/2 log n + O(1).
+\item [20250123\#57] code length "(\textbar{}A\textbar{}-1)log(n+1)+nH(tau)+o(n)" $\to$ ... + \textbar{}A\textbar{} (ceilings), no o(n) term needed; "the last inequality uses conditioning reduces entropy" $\to$ it is Jensen (concavity of H); added true redundancy (\textbar{}A\textbar{}-1)/2 log n + O(1), numerically verified, which meets Rissanen's bound (the bound used in the notes is loose by a factor 2 in the log n term).
+\item [20250123\#60] bound (n+1)\^{}\textbar{}A\textbar{} $\to$ sharper (n+1)\^{}(\textbar{}A\textbar{}-1) and exact C(n+\textbar{}A\textbar{}-1,\textbar{}A\textbar{}-1).
+\item [20250123\#64] lower bound via "Stirling approximately" plus pigeonhole ("there exists some tau with \textbar{}A\^{}n(tau)\textbar{} $\ge$ \textbar{}A\textbar{}\^{}n/(n+1)\^{}\textbar{}A\textbar{}") $\to$ only proves existence for some tau; replaced by the rigorous argument that T(tau) is the most probable class under tau\^{}n (ratio $\ge$ 1 via m!/l! $\ge$ l\^{}(m-l)), valid for every tau.
+\item [20250123\#66] D = min over \{H(tau)\textgreater{}r\} $\to$ must be over the closed set \{H(tau)$\ge$r\} for the minimum to exist; D\textgreater{}0 iff H(P)\textless{}r. Added numerical example (D*=0.0151 bit for Bern(0.1), r=0.6), showing the exponent is tiny near r=H(P). "Efficient" in the notes refers to rate, not complexity (enumeration is exponential).
+\item [20250128\#67] error event written phi(f(x\^{}n)) = x\^{}n $\to$ must be $\ne$ ; M\_n=2\^{}\{nR\} must be ceil'd to an integer; error bound written out: E\_F[e] $\le$ P(X not in A) + \textbar{}A\_delta\textbar{}/M\_n.
+\item [20250128\#68] properties 2,3 of optimal codes were stated in a different order and "trim the longest codeword" needed the sibling argument made explicit; Kraft converse (existence of prefix code) and the uniquely-decodable (McMillan) extension were missing $\to$ added with proofs.
+\item [20250128\#69] swapping argument claimed "strictly reduces" expected length (false for tied probabilities; only non-increase holds) and the induction skipped the merging identity E L\_C = E L\_C' + p\_\{n-1\}+p\_n $\to$ rewritten with the identity and an optimal code having the two least likely symbols as siblings.
+\item [20250128\#70] result attributed to "Sanov (or strong converse of Stein)": it is Stein's lemma (requires P0 $\ll$ P1, any eps in (0,1)); added full proof (achievability, strong converse by LLN, weak converse via DPI) and a numerical check of finite-n exponent.
+\item [20250128\#74] Claim D(P\_Y\textbar{}\textbar{}Q\_Y) $\le$ D(P\_\{Y\textbar{}X\}\textbar{}\textbar{}Q\_\{Y\textbar{}X\}\textbar{}P\_X) for arbitrary joint laws P\_XY, Q\_XY $\to$ FALSE unless Q\_X=P\_X (counterexample: Y=X, P\_X=Bern(.5), Q\_X=Bern(.1): rhs 0, lhs 0.737 bit); the "proof" (E log R $\ge$ 0 "by Gibbs", R a likelihood ratio) is not an argument $\to$ proved by the two chain-rule expansions; E log R = D(P\_\{X\textbar{}Y\}\textbar{}\textbar{}Q\_\{X\textbar{}Y\}\textbar{}P\_Y) when Q\_X=P\_X.
+\item [20250128\#75] "conditional KL is a convex combination preserving the convexity structure" (vague) $\to$ precise statements: joint convexity via log-sum, conditional divergence linear in P\_X and convex in the pair of channels, and the mixture inequality equals the previous DPI.
+\item [20250204\#79] "X in X, Y in Y, where X = Y in general" $\to$ X $\ne$ Y in general (channels, unlike Markov chains, change alphabet); the two DPI settings (same channel/different inputs vs same input/different channels) were conflated $\to$ separated with example (BSC(.1) vs BSC(.2), uniform input).
+\item [20250204\#81] equality "iff the channel is sufficiently informative about X" $\to$ iff P\_\{X\textbar{}Y\}=Q\_\{X\textbar{}Y\} P\_Y-a.s., i.e. Y sufficient for the pair \{P\_X,Q\_X\}; depends on the pair, not on the channel alone; examples given.
+\item [20250204\#82] "entropy increases with time" stated for the general chain $\to$ only for doubly stochastic P (uniform equilibrium); in general D(nu\_k\textbar{}\textbar{}Pi) decreases (free energy), H(X\_k) need not be monotone (counterexample: Ehrenfest urn from uniform start); "D$\to$0" requires irreducible+aperiodic.
+\item [20250204\#83] "threshold filtering ... around 7 shuffles" $\to$ the phenomenon is called the cutoff phenomenon; after 7 riffle shuffles of 52 cards TV = 0.334 (not \~{}0): exact values computed from the Bayer-Diaconis formula (TV: 1,1,1,1,.924,.614,.334,.167,.085,.043,.022,.011; D(P\_k\textbar{}\textbar{}U) in bits 27.3 at k=4, 0.52 at k=7).
+\item [20250208\#86] convention "term treated as infinity if p\textgreater{}0,q=0" $\to$ correct convention is p f'(infinity) (finite for TV and Hellinger).
+\item [20250208\#87] Jensen-Shannon generator f(t)=t log t-(t+1)log((1+t)/2)+log 2 with D\_JS=(1/2)D(P\textbar{}\textbar{}M)+(1/2)D(Q\textbar{}\textbar{}M) $\to$ f(1)=log2$\ne$0 and factor 1/2 missing; correct f(t)=(1/2)[t log t-(1+t)log((1+t)/2)].
+\item [20250208\#88] "D\_f=0 iff P=Q" for every convex f with f(1)=0, and tacit P$\ll$Q $\to$ needs f strictly convex at 1 (counterexample f=0) and the case P not$\ll$ Q handled with f'(infinity).
+\item [20250204\#84] equality-condition sentence "all x\_i equal or f affine" for strictly convex f $\to$ only the first alternative can occur (kept minor).
+\item [20250204\#85] checked: "equality iff P=Q on supp P" is correct (forces Q(supp P)=1); proof completed with equality discussion and Pinsker added.
+\item [20250128\#72] log-sum inequality recalled but not needed; identity D(P\textbar{}\textbar{}prod Q\_i)=D(P\textbar{}\textbar{}prod P\_i)+sum D(P\_i\textbar{}\textbar{}Q\_i) stated exactly (the notes only wrote the inequality).
+\item [20250116\#51] property 3 interpreted as "given more information we can compress better" $\to$ it concerns coding longer blocks under the correct joint law; stationarity needed for monotonicity.
+\end{itemize}
+\section*{Chapter 3}\addcontentsline{toc}{section}{Chapter 3}\begin{itemize}\footnotesize\raggedright\item [20250211\#94] notes said changing higher-order terms of f (keeping f(1)=0, convex) leaves D\_f invariant $\to$ false; only affine terms c(t-1) are harmless; adding c(t-1)\^{}2 adds c*chi\^{}2 (figure ch03\_fgen).
+\item [20250211\#95] f(t)=(t\^{}\{alpha-1\}-1)/(alpha(alpha-1)) is not convex for all alpha $\to$ correct generator is (t\^{}alpha-1-alpha(t-1))/(alpha(alpha-1)), f''=t\^{}\{alpha-2\}\textgreater{}0 for every real alpha; alpha$\to$1 limit only exists with the -alpha(t-1) term.
+\item [20250211\#95] "flip the sign of ln\_alpha to make it concave" $\to$ ln\_alpha is already concave and increasing for alpha\textgreater{}0; flipping would make it convex.
+\item [20250211\#97] Wald limit written as 1/D(P1\textbar{}\textbar{}P0) for both i $\to$ must be 1/D(P\_i\textbar{}\textbar{}P\_\{1-i\}); statement is a true limit (liminf from converse, limsup from SPRT).
+\item [20250208\#92] Chain "Pe$\le$2\^{}\{-TD\} $\Rightarrow$ 2\^{}\{-TD\}$\le$delta $\Rightarrow$ T$\ge$log(1/delta)/D" is logically invalid (upper bound on error gives sufficiency, not necessity; fixed-n exponent is Chernoff C\textless{}D, not D) $\to$ necessary condition comes from the DPI: T*D $\ge$ (1-2delta)log((1-delta)/delta).
+\item [20250211\#98] SPRT bound E0[T]$\le$log(1/eps)/D omitted the overshoot $\to$ E0[T]$\le$(log(1/eps)+M)/D, M=max\textbar{}log P1/P0\textbar{}. Converse constants c1,c2,c3 merged into clean bound D $\ge$ (1-eps)log(1/eps)-1. Wald's identity (not "optimal stopping theorem") is what is used; chain-rule step: conditional term vanishes since Y is a function of X\^{}T.
+\item [20250213\#100] C(P0,P1)=min\_lambda log sum P0\^{}\{1-lambda\}P1\^{}lambda has wrong sign $\to$ C=-min\_lambda log Z(lambda) (Z$\le$1 so notes' value was $\le$0).
+\item [20250218\#108,\#109] C=min\_\{0$\le$lambda$\le$1\} D(P\_lambda\textbar{}\textbar{}P0) $\to$ wrong (min is 0 at lambda=0); C=D(P\_\{lambda*\}\textbar{}\textbar{}P0) at the balancing lambda* (equivalently -log Z(lambda*)).
+\item [20250213\#103,\#104] type-class bounds stated as 2\^{}\{-nD\} $\le$ P(T) $\le$ (n+1)\^{}\{\textbar{}A\textbar{}\}2\^{}\{-nD\} $\to$ correct: (n+1)\^{}\{-\textbar{}A\textbar{}\}2\^{}\{-nD\} $\le$ P(T) $\le$ 2\^{}\{-nD\}.
+\item [20250213\#102] pointwise inequality (1\_D-1\_D*)(P1-P0)$\ge$0 "by Neyman-Pearson" $\to$ sign is $\le$0 and it is elementary; gives alpha+beta$\ge$alpha*+beta*.
+\item [20250213\#103] alpha+beta$\ge$min(alpha*,beta*) (weak) $\to$ alpha+beta$\ge$alpha*+beta*$\ge$max; claim lim (1/n)log alpha* = lim (1/n)log (alpha*)\^{}2 is false (second is twice the first).
+\item [20250218\#106] continuity of D(.\textbar{}\textbar{}P0) needs only P0 full support (notes also required P1); without it D is only lower semicontinuous.
+\item [20250218\#107] "types are dense so P(n) in T\_n cap E exists" glossed over the boundary issue $\to$ approach P* from the interior of E (P\_t=(1-t)P*+tP1) before rounding to types.
+\item [20250218\#109] "Chernoff information gives a universal lower bound e\^{}\{-nC\}" $\to$ it is the exact exponent of the optimal Bayes error.
+\item [20250222\#112] "information radius = Jensen-Shannon divergence" conflated: JSD = min\_Q sum\_i Pi\_i D(P\_i\textbar{}\textbar{}Q) (weights given) = I(X;Y); information radius = min\_Q max\_i D(P\_i\textbar{}\textbar{}Q) = max\_Pi I(X;Y).
+\item [20250222\#114,\#115] sub-normalisation of tilde-Q (Kraft, integer lengths) was linked to redundancy I(X;Y) $\to$ unrelated; the mixture Q itself is a proper pmf, non-i.i.d.; I(X;Y) is the minimum, not a consequence of a bad choice of Q.
+\item [20250208\#93] pixels are not i.i.d.; i.i.d. T bound is optimistic; adaptive pixel choice gives log(1/delta)/D\_max (chain rule).
+\item [20250218\#110] roles in Stein lemma for independence test made explicit: exponent of alpha\_n (false dependence) is D(P\_XY\textbar{}\textbar{}P\_XP\_Y) with beta\_n bounded.
+\item Out-of-slice remark for ch04 (\#117): notes claim "min max $\le$ max min"; the general inequality is max min $\le$ min max (equality by the minimax theorem).
+\end{itemize}
+\section*{Chapter 4}\addcontentsline{toc}{section}{Chapter 4}\begin{itemize}\footnotesize\raggedright\item [20250222\#117] "min max $\le$ max min" and "the second mover has the advantage in max min" $\to$ always max\_pi min\_Q $\le$ min\_Q max\_pi (weak duality); in min\_Q max\_pi the compressor moves first so the adversary has the advantage; equality by the minimax theorem, common value = max I(X;Y) = C (information radius = capacity).
+\item [20250222\#119] "convex function composed with a linear map is concave" $\to$ false (it is convex); concavity of I in pi follows from H(Y) concave minus H(Y\textbar{}X) linear, or I = min\_Q D(P\textbar{}Q\textbar{}pi) (min of linear functions), or linear minus convex.
+\item [20250222\#122] "I(X;Z) = I(X;Z\textbar{}Y) + I(X;Y)" $\to$ not an identity; correct: I(X;Y)+I(X;Z\textbar{}Y) = I(X;Y,Z) = I(X;Z)+I(X;Y\textbar{}Z).
+\item [20250227\#125] I(theta;theta\_hat) = 1/2 log(1 + n/(1+sigma\^{}2)) $\to$ 1/2 log(1 + n/(1+n sigma\^{}2)) (noise variance of T is 1/n, so total 1/n+sigma\^{}2); prior theta\~{}N(0,1) must be stated for the mutual information to make sense.
+\item [20250227\#126] cut-set expression presented as "best known achievable rate" of the relay channel $\to$ it is the upper (cut-set) bound; decode-forward/compress-forward have different terms; "no single-letter expression for ISI channel" refined: capacity is a limit of n-letter quantities but computable (water-filling) for Gaussian ISI; Han-Kobayashi is an inner bound.
+\item [20250227\#131] hypothesis of I(X\^{}n;Y\^{}n) $\le$ sum I(X\_i;Y\_i) stated garbled $\to$ needs only memorylessness of the channel (any input law); equality iff Y\_i independent.
+\item [20250227\#142] error exponent E\_r = 1 - H2(delta) - 1/2 log(delta(1-delta)) $\to$ D(1/2\textbar{}\textbar{}delta) = -1 - 1/2 log(delta(1-delta)) (0.737 bit at delta=0.1, not 2.27); also (n+1)\^{}\{\textbar{}A\textbar{}\} $\to$ n+1 types for binary strings.
+\item [20250304\#154] "C$\ge$0 because M\_n $\ge$ 2\^{}\{0.4n\} grows exponentially" is circular $\to$ C$\ge$0 because R=0 is trivially achievable (M\_n=1); C\textgreater{}0 iff some P\_X gives I\textgreater{}0.
+\item [20250304\#155] proof of closedness of achievable rates mixed up index n (blocklength) with index of the rate sequence $\to$ choose one k with R\_k $\ge$ R - eta/2 and use its codes.
+\item [20250304\#157] "C is concave in P\_X", "supremum of concave functions is concave", "concavity gives a unique P\_X*" $\to$ C is a number; sup of concave functions need not be concave (inf is); concavity gives uniqueness of the optimal output law P\_Y* only.
+\item [20250304\#160] converse step I(X\^{}n;Y\^{}n) = sum I(X\_i;Y\_i) $\to$ only "$\le$" holds for a memoryless channel with dependent (code-induced) inputs.
+\item [20250304\#161] "P\_\{e,w\}(c\_n) is the same for all w" for a fixed codebook $\to$ only the codebook-ensemble expectation is symmetric.
+\item [20250304\#164] concavity invoked to show the maximum is attained $\to$ continuity + compactness suffice.
+\item [20250227\#144] "Bits per channel use = log M / n $\to$ 0" in BEC-with-feedback remark conflated fixed-M with variable-length ARQ; clarified (rate 1-eps via variable length, or fixed length with LLN).
+\item [20250304\#152] interpretation fixed: error criterion (avg vs max) irrelevant by expurgation; input distribution is the optimisation variable in C.
+\end{itemize}
+\section*{Chapter 5}\addcontentsline{toc}{section}{Chapter 5}\begin{itemize}\footnotesize\raggedright\item [20250306\#167] "cone"/"head of a cone" for the noise set $\to$ it is a confusion *ball* of \~{}2\^{}\{nH(Y\textbar{}X)\} typical outputs; the packing count M$\le$2\^{}\{nI\} is a heuristic (exponent only), and Hamming-type disjoint-ball packing (min distance 2n*delta) is a different, stricter worst-case notion.
+\item [20250306\#168] "H(W\textbar{}W\^{})$\to$0 in the limit of vanishing error" asserted without justification $\to$ follows from Fano: H(W\textbar{}W\^{})$\le$1+Pe log M. Also the bound is log M\_n/n $\le$ (C+1/n)/(1-Pe), not simply log M\_n$\le$nC; I(X\^{}n;Y\^{}n)$\le$sum I(X\_i;Y\_i) needs a memoryless channel *without feedback*.
+\item [20250306\#170] "m=1" $\to$ m$\ne$1; the wrong-codeword pair is distributed as the product P\_X x P\_Y (Q), so the exponent is D(P\_XY\textbar{}\textbar{}P\_X P\_Y)=I(X;Y) (shown explicitly via counting); the vague "set typical wrt some other joint Q\_XY" removed.
+\item [20250306\#174] Value 1/2 log 5 attributed to "an earlier symmetric channel with disjoint confusion sets" $\to$ it is the zero-error capacity of the *same* pentagon channel (Shannon/Lovasz); explicit 2-use code (i,2i mod 5) given. C=log5-1=1.322 confirmed.
+\item [20250306\#175] "by symmetry the uniform input maximises I" (circular) $\to$ direct proof: H(Y\textbar{}X)=H(Z) for all P\_X, H(Y)$\le$log r with equality for uniform X.
+\item [20250306\#177] Conclusion "maximised when all X\_i are iid and independent of the feedback" is not an argument $\to$ each term I(X\_i;Y\_i)$\le$C for every input law since (X\_i,Y\_i) has conditional law P\_\{Y\textbar{}X\}. Added the warning that I(X\^{}n;Y\^{}n)$\le$sum I(X\_i;Y\_i) cannot be used with feedback.
+\item [20250311\#182] Achievability stated for H(V)$\le$C $\to$ needs strict H\textless{}C (the theorem is silent at H=C); converse gives H$\le$C. Also "P(V\^{}=V)$\to$0" lost the not-equal sign.
+\item [20250311\#189] eta=(C-H)/2 makes H+eta=C-eta, so the claimed strict 2\^{}\{n(H+eta)\}\textless{}2\^{}\{n(C-eta)\} fails $\to$ eta=(C-H)/3. Maximal error is needed (source indices not uniform), cross-referenced to \#190. Converse used H(V\^{}n)=nH+o(n); exact inequality H(V\^{}n)$\ge$nH (stationary) is used instead. Total error "eps/2+eps/2" typography fixed.
+\item [20250311\#190] Expurgation retained (threshold sqrt(eps)); added the standard threshold-2eps variant (loses one bit); requires eps\textless{}1.
+\item [20250312\#191] Example 1/2/3 and "CSIT $\to$ dirty paper coding": DPC (Costa) is the Gaussian instance of Gelfand-Pinsker (CSIT, non-causal); added numerical Jensen example (CSIR 0.519 vs no-CSI 0.378 bit).
+\item [20250312\#193] Message set size M\_n written as depending on the random count n*tau(r;S\^{}n) $\to$ message set must be fixed in advance: use n\_r\^{}-=ceil(n(P\_S(r)-delta)) positions per state; product (not sum) of sub-codes. Error bound 2\textbar{}S\textbar{}eps kept; the notes' remark that causal state knowledge suffices added.
+\item [20250313\#194] Converse: "X\^{}n=f(Y\^{}n,S\^{}n)" $\to$ X\^{}n=f(W,S\^{}n) (no feedback); the step conditioning on X\^{}n is an *equality*, not "$\le$"; final line lacks the factor 1/n (R$\le$max I). Remark C\_CSI$\ge$C\_CSIR kept. Volume table (CSIT column mixing X and U; inconsistent CSIR entries) rebuilt in terms of rates.
+\item [20250313\#195] Cardinality bound max\{\textbar{}A\textbar{},\textbar{}B\textbar{},\textbar{}S\textbar{}\} $\to$ \textbar{}U\textbar{}$\le$min\{\textbar{}A\textbar{}\textbar{}S\textbar{},\textbar{}B\textbar{}+\textbar{}S\textbar{}-1\} (El Gamal-Kim). Costa formula R(alpha) derived/checked numerically; achieves 1/2 log(1+P/N) independent of Q.
+\item [20250325\#196] "Universality: worst-case noise" made precise: Gaussian noise minimises I for a Gaussian input at fixed variance, so capacity $\ge$ 1/2 log(1+P/sigma\^{}2) for any noise of that variance.
+\item [20250325\#199] C=W log(1+P/N0W) with "sigma\^{}2=N0 W": clarified that N0/2 is the two-sided PSD and the notes' sigma\^{}2 in the denominator of \#205 is N0.
+\item [20250325\#203] Dense grid "P\{-1,...,1\}" $\to$ amplitude scale sqrt(P) (power constraint is on x\^{}2); N \~{} 2 sqrt(P)/delta.
+\item [20250325\#208] The "16/32 bit" argument kept but quantified: cost is 6.02 dB per extra bit (P \~{} 3*4\^{}b sigma\^{}2 for spacing 6 sigma).
+\item [20250325\#210] Constraint written "sum X\_i $\le$ P\^{}2" (squares lost / amplitude notation) $\to$ sum x\_i\^{}2 $\le$ nP, per codeword; averaged constraint gives the same capacity.
+\item [20250325\#215] Muddled comparison $\to$ peak \textbar{}x\textbar{}$\le$A implies power $\le$A\^{}2; (2A,0,0,0) satisfies power A\^{}2 but not peak A.
+\item [20250325\#216] Claimed C\_peak $\to$ C\_power for A\^{}2/sigma\^{}2\textgreater{}\textgreater{}1 and "significantly less" for small A/sigma $\to$ reversed: equal to first order at LOW SNR (A/sigma=0.5: 0.16 vs 0.161 bit; Blahut-Arimoto), about 1.05 bit below at high SNR (P=A\^{}2; 0.25 bit if compared at equal actual power A\^{}2/3). High-SNR value log2(2A/(sqrt(2 pi e) sigma)) kept.
+\item [20250325\#217] "which maximises capacity for Gaussian input" ill-posed $\to$ power constraint gives larger capacity; Gaussian input admissible/optimal only under power constraint.
+\item [20250325\#220] "all codewords lie within the sphere" $\to$ they concentrate near its surface (volume fraction 1-(1-eps)\^{}n); added Maxwell-Poincare link.
+\end{itemize}
+\section*{Chapter 6}\addcontentsline{toc}{section}{Chapter 6}\begin{itemize}\footnotesize\raggedright\item [20250325\#222/\#223] shell thickness "epsilon becomes smaller as n increases" $\to$ absolute thickness of \textbar{}\textbar{}Z\textbar{}\textbar{} tends to the constant sigma/sqrt(2) (checked numerically: 0.603, 0.698, 0.706 sigma for n=1,10,100); only the relative thickness \~{}1/sqrt(2n) vanishes.
+\item [20250325\#224] "in low dimensions Gaussian noise may show directional bias" $\to$ iid Gaussian noise is isotropic in every dimension; direction uniform on S\^{}\{n-1\} and independent of length for all n.
+\item [20250325\#230] achievability definition (one code with Pe$\le$eps and rate$\ge$R-eta) $\to$ sequence of codes with Pe$\to$0 and rate $\to$ R.
+\item [20250325\#229] summation index i $\to$ w (typo).
+\item [20250325\#233] "M\_n grows exponentially with P" $\to$ log M\_n grows only logarithmically in P; M\_n exponential in n. Sphere-packing is a heuristic upper bound; rigorous version via Gaussian isoperimetry or Fano converse.
+\item [20250325\#234] vague input-space argument made precise via posterior variance P sigma\^{}2/(P+sigma\^{}2); it is consistency (I symmetric), not a second proof.
+\item [20250325\#240] Cantor CDF "not differentiable at many points" $\to$ differentiable a.e. with derivative 0, so F $\ne$ integral of F'.
+\item [20250325\#241] "differential spaces" in game theory remark removed (nonstandard/unsupported).
+\item [20250327\#251/\#252] "independent gaussian" guess/proof $\to$ holds for arbitrary positive-definite K (determinant form); proof clarified.
+\item [20250327\#254] "Case 2: mu = 0" $\to$ mu $\ne$ 0; requirement K positive definite added.
+\item [20250327\#255] D(P\textbar{}\textbar{}Q) $\le$ D([P]\textbar{}\textbar{}[Q]) $\to$ reversed: D([P]\_A\textbar{}\textbar{}[Q]\_A) $\le$ D(P\textbar{}\textbar{}Q) (data processing); hence the supremum definition.
+\item [20250327\#256] absolute continuity P$\ll$Q needed for density form; D=infinity otherwise.
+\item [20250327\#258] chain rule printed as product $\to$ sum; I=h-h only when the h's are finite.
+\item [20250327\#259] converse stopped at I(W;What) bound, omitting Fano (needed to connect to rate and Pe$\to$0); dropped factors 1/2 and n in displays; second-moment (not variance) version of max-entropy used for Y\_i.
+\item [20250401\#260/\#261] "50\% of components may exceed P", "power constraint holds in expectation" $\to$ it is the per-codeword sum \textbar{}\textbar{}x\textbar{}\textbar{}\^{}2/n that concentrates at P' \textless{} P (LLN); with P'=P about half of the codewords would violate the constraint (CLT).
+\item [20250401\#262] joint typical set defined without marginal conditions $\to$ Lemma 2 needs all three conditions; expurgation threshold "lambda\textgreater{}eps" $\to$ discard worst half (lambda \textgreater{} 2 x average error), which also removes codewords violating the power constraint.
+\item [20250401\#264] basis function sqrt(2) cos(.) W sinc(W(t-m/W)) has norm\^{}2 W $\to$ correct unit-norm function is sqrt(2W) cos(.) sinc(W(t-m/W)); "bandwidth 2W" is the two-sided passband width; sign convention x1 psi1 - x2 psi2 used consistently (notes mix + and -).
+\item [20250401\#267] energy "2(x1\^{}2+x2\^{}2)W" $\to$ x1\^{}2+x2\^{}2 with a normalised basis (notes' later result agrees); SNR per real dimension P/(N0 W) confirmed.
+\end{itemize}
+\section*{Chapter 7}\addcontentsline{toc}{section}{Chapter 7}\begin{itemize}\footnotesize\raggedright\item [20250402\#282] Singular K: notes said noise-free output coordinates (lambda\_i=0) satisfy y\_i=0 a.s. and can be discarded $\to$ they are y\_i=x\_i, a noiseless channel (infinite capacity); discarding them loses the best channels.
+\item [20250402\#286] Whitening filter written as H\^{}\{-1\} and H$\approx$H/H\_Z $\to$ correct whitener is S\_Z\^{}\{-1/2\} (spectral factor of the noise PSD); dividing by H (zero forcing) leaves noise PSD S\_Z/\textbar{}H\textbar{}\^{}2, still coloured.
+\item [20250402\#284] Multipath called "an example of coloured-noise vector Gaussian channel" $\to$ it is a linear channel with memory (filter on the signal); it maps to coloured noise only after equalisation (effective noise S\_Z/\textbar{}H\textbar{}\^{}2). Flat-fading condition clarified (tau\_max $\ll$ symbol period).
+\item [20250402\#291] Final capacity formula C=(1/2pi) int max(0, 1/2 log(P(w)/S\_Z(w))) dw $\to$ integrand must be 1/2 log(1+P(w)/S\_Z(w)) with P=(nu-S\_Z)\^{}+, i.e. 1/2 log\^{}+(nu/S\_Z).
+\item [20250402\#289] Szego theorem attributed to "1955" and hypotheses (PSD for all n) mixed up $\to$ Szego (1915/20), Kac-Murdock-Szego 1953 form; hypotheses: real symmetric absolutely summable r\_k; K\_n PSD for all n is equivalent to S$\ge$0 and is not needed for the theorem; eigenvalues lie in [min S, max S].
+\item [20250402\#288] "Capacity per block via Szego" sketch lacked a correct converse; replaced by the n-letter formula C=lim C\_m/m (information stable Gaussian channels), plus guard-interval achievability. Units (nats vs bits) clarified.
+\item [20250402\#283] "Noise concentrates along the semi-major axis" $\to$ variance (energy) is largest along the major axis; samples are not confined there; high-dimensional mass is in a thin shell z\^{}T K\^{}-1 z \~{} d; signal should be placed along minor axes.
+\item [20250402\#280] Perturbation argument: constant factor 1/2 and direction of inequality made explicit (equal marginal return log e /(2(sigma\^{}2+P)) on all active channels); notation clash lambda (water level vs multiplier vs eigenvalue) resolved by using nu for the water level.
+\item [20250402\#274] Notes' E\_b/N0 "P/2W over N0/2 $\to$ 0" fragment clarified: E\_b/N0 = gamma/eta = (2\^{}eta-1)/eta at capacity; value at eta=10 is 20.1 dB (checked).
+\item [20250402\#273] Shape claim for C(W): proved monotonic increase via f(x)=ln(1+x)/x decreasing; half-capacity bandwidth x=2.51, 90\% at x=0.230 (numerics).
+\item [20250402\#270] "Doubling W doubles C" holds only at fixed SNR; at fixed P C(W) saturates at (P/N0) log2 e.
+\item [20250402\#271] "SNR=2\^{}n-1 gives n bits" $\to$ n bit/s/Hz; one extra bit/s/Hz needs gamma'=2 gamma+1 (+3.01 dB at high SNR).
+\item [20250402\#276/277] Parallel channel power constraint written per channel (E X\_k\^{}2$\le$P\_k) $\to$ joint budget sum P\_k$\le$P; vector channel power constraint is total over d coordinates.
+\item [20250408\#296] Closedness proof rewritten (slack bookkeeping eta/2, tau/2); region convex $\Rightarrow$ R(D) convex (epigraph).
+\item [20250408\#297] Time-sharing proof: codes of different lengths must be matched to a common length (repetition) and rounding n1=lambda n handled; rate/distortion slack terms made explicit.
+\item [20250409\#301] "Infimum of a convex function over a convex set is convex" is false in general; correct argument: distortion is linear in the channel, mutual information is convex in the channel for fixed P\_X (joint convexity of D), hence S(D) convex. Distortion under the mixture is equal (not just $\le$) to the mixture.
+\item [20250408\#299] Feasibility check for the test channel "p\textless{}1 $\Rightarrow$ r\textless{}1" is insufficient: r=(p-D)/(1-2D)\textless{}1 iff p+D\textless{}1. Lower-bound step I$\ge$H(p)-H(P(X$\ne$Y)) $\ge$ H(p)-H(D) needs H monotone on [0,1/2] (omitted). Convention changed to p$\le$1/2 (D\_max=p), equivalent to the notes' p\textgreater{}1/2 with 1-p.
+\item [20250408\#300] Converse: (i) H(Y\^{}n)$\ge$I(X\^{}n;Y\^{}n) is not "data processing", it is H(Y\^{}n\textbar{}X\^{}n)$\ge$0; (ii) "outputs Y\_i are i.i.d." is false -- sum I(X\_i;Y\_i) $\le$ I(X\^{}n;Y\^{}n) follows from independence of the sources X\_i plus conditioning reduces entropy; (iii) convexity proof of S(D) circular/incorrect (see \#301). Continuity of S at D needed to let tau$\to$0.
+\item [20250409\#302] Achievability: (a) elementary inequality had wrong hypothesis (u$\le$v); correct (1-xy)\^{}M $\le$ 1-x+exp(-yM), x,y in [0,1] (proved via convexity); (b) rate condition written "R\_n $\le$ I+4tau" while M$\ge$2\^{}\{n(I+4tau)\} $\Rightarrow$ R\_n $\ge$ I+4tau; (c) distortion on the failure event ($\le$ d\_max) and de-randomisation of the codebook were missing; (d) the key estimate P\_Y(y)$\ge$P\_\{Y\textbar{}X\}(y\textbar{}x)2\^{}\{-n(I+3tau)\} for jointly typical pairs is derived explicitly.
+\item [20250409\#303] MAC high-SNR approximation "1/2 log(1+P1+P2) \~{} 1/2 log P2 + log P1" is wrong $\to$ \~{} 1/2 log(P1+P2). Finite-blocklength bounds "(M\_n-1)\^{}\{-n\}" garbled $\to$ replaced by Feinstein/Verdu-Han information-spectrum bounds and the normal approximation R*=C-sqrt(V/n)Q\^{}\{-1\}(eps)+O(log n/n); polar-code notation (n used for both exponent and length) disentangled (N=2\^{}m).
+\item [20250408\#295] "Achievable" definition: remarked that "exists some n" is equivalent to the usual definition because codes can be repeated.
+\item [20250402\#269] Duplicate of \#268: kept as concise statement with units; noted that N0/2 is the two-sided PSD.
+\end{itemize}
+\section*{Chapter 8}\addcontentsline{toc}{section}{Chapter 8}\begin{itemize}\footnotesize\raggedright\item [Assignment-1.\#304] "a\_n \textless{} a+eps for all n" $\to$ only "eventually" is needed/true in applications; (vi) the forward direction needs a single N valid for all n$\ge$N (monotonicity of inf/sup tails), made explicit.
+\item [Assignment-1.5\#308] lower AEP bound (1-eps)2\^{}\{n(H-eps)\} = 0.9*2\^{}\{21.774\} = 3.23e6, not 3.74e6; \textbar{}B\_delta\textbar{} = 16777216+ceil(0.053768/1.46081e-8)=16777216+3680673 = 20457889 (notes 20457907, rounding of probabilities); \textbar{}A cap B\textbar{} = 16708810+3680673 = 20389483 (notes 20389501); probability of intersection 0.870638 confirmed.
+\item [Assignment-2.1\#309] proof of lim (1/n) log s\_Q = -D: notes' lower bound used P(B cap A) $\ge$ 1-2eps (needs eps\textless{}1/2) and had a wrong-sign exponent 2\^{}\{n(D+eps)\}; replaced by a clean proof with vanishing eta\_n=P(A\^{}c) valid for all eps in (0,1); need P$\ll$Q (D finite).
+\item [Assignment-2.4\#312] instantaneous $\Rightarrow$ uniquely decodable: the claim that both parsings have the same number of codewords (k=m) is unnecessary and its justification was incomplete; replaced by cancel-common-prefix argument with the empty-remainder case.
+\item [Assignment-2.5\#313] "H(X)=H(g(X)) iff g invertible" is wrong as stated; correct: iff g is injective on supp(P\_X) (g need not be invertible/surjective on all of A or B).
+\item [Assignment-2.9\#317] (c) notes: H(Z)=H(X)+H(Y) iff independent and one is constant $\to$ wrong; correct: iff X,Y independent and (x,y)$\to$x+y injective on supp X x supp Y (e.g. X uniform\{0,1\}, Y uniform\{0,2\}: H(Z)=2).
+\item [Assignment-2.10\#318] remark on third sum is irrelevant (non-negative); kept only divergence of sum 1/(n log n); A = 0.918 (base 2).
+\item [Assignment-3.5\#323] statement is about entropy RATES (H(Y\^{}n)$\le$H(X\^{}n)); (b) H(Z)$\le$H(X).
+\item [Assignment-4.3\#331] hint a!b! $\ge$ (a+b)! 2\^{}\{-(a+b)\} is true but does not give C(2k,k)$\ge$C(2k,l); used unimodality (equivalently (k+j)!(k-j)! $\ge$ k!k!).
+\item [Assignment-4.4\#332] same hint is not what is needed; the right tool is m!/l! $\ge$ l\^{}\{m-l\}.
+\item [Assignment-4.7\#335] (b) "a stationary distribution of a doubly stochastic P is uniform" is false in general (P=I); uniform is a stationary distribution, and the only one if P is irreducible.
+\item [Assignment-4.10\#338], [Assignment-6.1\#347] problems print "=" where "$\ne$" is meant (checked on page image); solved accordingly (6.1: examples with D\textgreater{}sum and D\textless{}sum).
+\item [Assignment-6.3\#349] I(X;Y;Z) ambiguous: I(X;Y,Z)$\ge$I(X;Y) true; co-information I(X;Y)-I(X;Y\textbar{}Z) $\ge$ I(X;Y) false (XOR counterexample).
+\item [Assignment-7.1\#357] notes' "Pr\{...\}=1" statements are only limits $\to$1 (WLLN); on A the bounds are deterministic; marginal conditions are redundant up to constants; A must exclude pairs with P=0; explicit epsilon given.
+\item [Assignment-7.2\#358] max vs average error: Markov-inequality expurgation needs error factor 2 (eps/2 vs eps) for fixed-eps capacities; for vanishing-error capacity equality holds exactly.
+\item [Assignment-1.4\#307] Chebyshev bound 0.0406 vs exact 1.67e-3 (checked numerically).
+\item [Assignment-6.8\#354] (d) ratio is $\ge$1 (requires H(X,Y)\textgreater{}0); (c) strict in general.
+\end{itemize}
+\section*{Chapter 9}\addcontentsline{toc}{section}{Chapter 9}\begin{itemize}\footnotesize\raggedright\item [Assignment-7.10\#366] notes' "lim C(eps)/eps = e\^{}-1" is true only in nats $\to$ in bits it is log2(e)/e = 0.531; also added the exact C = ln(1+eps(1-eps)\^{}((1-eps)/eps)) and a rigorous uniform O(eps\^{}2) expansion.
+\item [Assignment-7.4\#360, 7.5\#361, 7.6\#362, 7.7\#363, 7.9\#365] source had only the statement (no solution): solved (C=log2(5/2); zero-error code (i,2i) with rate 0.5 log2 5; Hamming (7,4) perfect code C=4 bits; averaging proof of Perron-Frobenius growth; C0(BSC)=0).
+\item [Assignment-7.8\#364] no solution in notes: N\_n=N\_\{n-1\}+N\_\{n-2\}, C=log2(phi)=0.694 bit/unit time, verified by max-entropy p\_dot=1/phi, p\_dash=1/phi\^{}2.
+\item [Assignment-8.1\#367] part (c) final line wrote 2\^{}\{nh(X)n?\} (missing minus) $\to$ 2\^{}\{n(h-?)\}; part (a) had a muddled inequality-reversal passage, cleaned up; assumptions (finite h, E\textbar{}log f\textbar{}\textless{}inf) stated.
+\item [Assignment-8.2\#368] final Laplace expression garbled ("ln 2e?") $\to$ ln(2e/?) = 1 - ln(?/2) nats.
+\item [Assignment-8.5\#371, 8.6\#372, 8.7\#373, 8.8\#374, 8.10\#376, 9.5\#381] statements only or minimal solutions; 8.7: both inequalities are true (KKT + compensation identity); 8.6: proof of the second inequality supplied (LMMSE argument).
+\item [Assignment-9.2\#378] notes wrote Psi\_\{X+Y\}=Psi\_X+Psi\_Y (sum of characteristic functions) $\to$ independent sums MULTIPLY characteristic functions; also the optimal law is for the INPUT X (mass mu/(lambda+mu) at 0 + Exp(lambda+mu)), not for Y; non-negativity of the input must be assumed; units (ln vs log) made consistent.
+\item [Assignment-9.3\#379] chain-rule proof kept (it was right, typos fixed); added numerical example for on-off fading.
+\item [Assignment-9.4\#380] notes gave threshold P \textgreater{} sigma1\^{}2 - sigma2\^{}2 $\to$ with the total power constraint 2P the threshold is 2P = sigma1\^{}2 - sigma2\^{}2, i.e. P* = (sigma1\^{}2 - sigma2\^{}2)/2.
+\item [Assignment-9.5\#381] solution implicitly assumed the same X on both paths (X1=X2=X); made explicit; it is the same channel as 9.1 (Y1+Y2 sufficient statistic).
+\item [Assignment-9.6\#382] notes gave no solution for the cost-weighted water-filling: derived P\_i=(nu/beta\_i - N\_i)\^{}+, threshold beta*=\textbar{}beta1 N1 - beta2 N2\textbar{} = 1, optimum P1=5.5, P2=2.25, C=1.295 bit.
+\item [Assignment-9.7\#383] no solution: K singular (Z3=Z1+Z2), C=infinity.
+\item [Assignment-9.8\#384] no solution: Fano + Jensen-split argument (the per-codeword average constraint allows front-loading energy, so the naive sum bound with equal P\_i is not enough).
+\item [Assignment-9.9\#385] no solution: C = infinity (Z=0 atom is detectable because Z* is continuous).
+\item [Assignment-9.10\#386] no solution: I = h\_b(p)/a, C = 1/a (BEC equivalent with erasure prob (a-1)/a).
+\item [Assignment-10.2\#388] convexity proof had an invalid step mixing H(X\textbar{}Y) and H(Y\textbar{}X) ("I $\le$ H(X) - [lambda H(Y1\textbar{}X)+...]") $\to$ proper argument: linearity of distortion in channel + convexity of I(P\_X, W) in W (joint convexity of KL); assumption d$\ge$0 not needed for monotonicity.
+\item [Assignment-10.1\#387] proof reorganised (D* = min\_y E d(X,y) defined explicitly, R(D*)=0, R\textgreater{}0 below D*), same idea as notes.
+\item [Assignment-10.3\#389] fine; added dB/bit gaps (1.62 dB, 0.27 bit) and uniqueness (log-concavity) justification for symmetric optimum.
+\item [Assignment-10.5\#391] notes claimed f''(y)=+m\^{}2x\^{}2 e\^{}\{-mxy\} (convex) $\to$ f''=-m\^{}2x\^{}2 e\^{}\{-mxy\} (concave); conclusion unchanged since a concave function nonnegative at the endpoints is nonnegative inside. Added the convexity-based proof for integer m.
+\item [Assignment-10.6\#392] formula verified (R(D)=1-(1/2+D)h\_b(2D/(1+2D)), D$\le$1/2); optimal q=2D justified by monotonicity of I.
+\item [Assignment-10.7\#393] both forms of I verified numerically equivalent; added a more compact form.
+\item [Assignment-10.9\#395] result verified by brute-force minimisation; constraints on q stated clearly (the notes' inequality chain was hard to follow).
+\item [Assignment-10.10\#396] added the exact identity E\_Q log X - D(Q\textbar{}\textbar{}P) = log E\_P X - D(Q\textbar{}\textbar{}Q*).
+\end{itemize}
+\section*{Chapter 10}\addcontentsline{toc}{section}{Chapter 10}\begin{itemize}\footnotesize\raggedright\item [20250103\#1] "many orders of magnitude" $\to$ factor 16 at Re=5e4, 28 at 1e5, \~{}180 at 1e6, \~{}1300 at 1e7 (Colebrook smooth); "laminar flow is unstable at high Re" $\to$ Hagen-Poiseuille flow is linearly stable for all Re; transition is by finite-amplitude disturbances (threshold \~{}2000 up to 1e5 depending on disturbance level).
+\item [20250106\#4] "Regions of turbulent flow need not be turbulent" was garbled $\to$ turbulent flow domains contain irrotational regions bounded by the TNTI; vortex stretching absent in 2D.
+\item [20250103\#3] "dissipation larger at small scales balances production" $\to$ nu S(l)\^{}2 grows to eps at l=eta (all dissipation at eta); energy flux through every inertial scale is eps.
+\item [20250106\#10-12] ergodicity: stationarity is necessary, not sufficient (need decaying autocorrelation); added convergence rate Var = 2 T\_I sigma\^{}2/T.
+\item [20250108\#21] "7 unknowns" $\to$ 10 unknowns (3 U\_i, P, 6 stresses) vs 4 equations; Fourier/linear example replaced (linear equations close because averaging commutes with linear operators).
+\item [20250108\#23] "truly turbulent flow has no off-diagonal correlation; they come from coherent structures" $\to$ wrong: isotropic turbulence has zero shear stress but any turbulence with mean shear must have \textless{}u'v'\textgreater{} $\ne$ 0 (production -\textless{}u'v'\textgreater{}dU/dy $\ge$ 0); coherent structures are the spatial manifestation, not the cause.
+\item [20250110\#25] "shear velocity U\_s" $\to$ velocity difference (shear/friction velocity means u\_tau).
+\item [20250110\#26] delta\_omega = Omega\_max \textbar{}U\_s\textbar{} $\to$ delta\_omega = \textbar{}U\_s\textbar{}/Omega\_max; profile tanh(y/(2 delta\_omega)) $\to$ tanh(2y/delta\_omega); Omega(y)=(U1-U2)/(4 delta\_omega) sech\^{}2 $\to$ (DeltaU/delta\_omega) sech\^{}2(2y/delta\_omega); "Omega = Omega\_max/2 at y=+-delta\_omega" $\to$ \textbar{}y\textbar{}=0.44 delta\_omega; added delta\_\{10-90\}=1.0986 delta\_omega.
+\item [20250113\#29] condition "Re grows faster than delta/L\^{}2" (dimensionally inconsistent) $\to$ viscous/convective = L/(delta Re\_delta) $\ll$ 1.
+\item [20250113\#30] "u\_rms \~{} Us delta/L" with both Reynolds-stress terms retained $\to$ u\_rms \~{} Us (delta/L)\^{}\{1/2\}; d\textless{}u'\^{}2\textgreater{}/dx and dP/dx are O(delta/L) smaller and are dropped at leading order.
+\item [20250115\#32] "V dU/dy \~{} Us\^{}2/delta" $\to$ Us\^{}2/x (still $\ll$ U0 Us/x).
+\item [20250115\#33] (U-U0)(dU/dx+dV/dy)=0 justified "since U=U0 outside" $\to$ it is continuity everywhere; "V=0 outside the wake" $\to$ V $\ne$ 0 (entrainment), only V(U-U0) $\to$ 0 is needed. Exponent notation (n,m) swapped between \#32 and \#33 in notes; unified.
+\item [20250115\#34] garbled exponent table $\to$ standard values: plane wake (-1/2,1/2), round wake (-2/3,1/3), mixing layer (0,1), plane jet (-1/2,1), round jet (-1,1); Re\_delta \~{} x\^{}\{n+m\}; round wake Re\_delta \~{} x\^{}\{-1/3\} (derived, not just quoted).
+\item [20250117\#35] role-of-wall bullet dropped (out of scope); KH wavelength lambda \~{} 7 delta\_omega, omega\_i \~{} 0.19 Us/delta\_omega (Michalke).
+\item [20250117\#36] speculative statements on helical modes / "strong boundary layer dynamics" replaced by the TNTI / viscous-superlayer reading; (picture itself not visible to me).
+\item [20250117\#38] "Wigner instability" $\to$ Widnall; ring accumulation of circulation limited by the formation number L/d \~{} 4.
+\item [20250117\#39] added compressibility/density caveats of rocket plumes (Mach number, shocks).
+\item [20250117\#41] "merging transition" at Re \~{} 1e4 $\to$ shear-layer merging (end of potential core, x\~{}6d) happens at all Re; the Re\~{}1e4 threshold is the mixing transition (Dimotakis). Authors' rationale not verified.
+\item [20250117\#42] table column beta ("profile shape / spreading coefficient") $\to$ B\_u, the centreline decay constant in U\_j/U\_c=(x-x0)/(B\_u d); added momentum-integral consistency check B\_u S = (8 I\_2)\^{}\{-1/2\}.
+\item [20250120\#43] sech\^{}2 profile is the laminar plane-jet (Bickley) solution; round laminar/constant-nu\_T jet is [1+(sqrt2-1) xi\^{}2]\^{}-2; turbulent round jet is closest to a Gaussian in the tails.
+\item [20250120\#44] V/Uc described as positive hump $\to$ 0: continuity gives V\textgreater{}0 for xi\textless{}1.34 and V\textless{}0 (inflow, V \~{} -S I1 / xi) outside; derived formula V/Uc = S[xi f - (1/xi) int\_0\^{}xi s f ds].
+\item [20250120\#47] entrainment attributed to jet-induced low pressure / adverse pressure gradients $\to$ pressure drop is a consequence (Bernoulli, \~{}1e-4 rho Uc\^{}2); entrainment is engulfment+nibbling at the TNTI; plunging-jet remarks removed (different problem).
+\item [20250120\#48] "Spalding (1961), Q/Q0 = 0.32 x/D" $\to$ Ricou \& Spalding (1961): mdot\_e/mdot\_0 = 0.32 (x/d) (rho\_a/rho\_j)\^{}\{1/2\}; density factor added and derived by dimensional analysis.
+\item Tag note: the source tag "(\#31)" has no date; it sits between 20250113\#30 and 20250115\#32 and is labelled 20250113\textbackslash{}\#31.
+\end{itemize}
+\section*{Chapter 11}\addcontentsline{toc}{section}{Chapter 11}\begin{itemize}\footnotesize\raggedright\item [20250120\#50] "mean KE flux decays due to conversion into internal energy" $\to$ mean KE is transferred to TKE by production P=-\textless{}u'v'\textgreater{}dU/dr, then dissipated by eps; direct mean-flow dissipation is O(1/Re). Also J=const holds for mean momentum only to \~{}10\% (normal stresses/pressure contribute to the exactly conserved flux); worked example gives J/J0=0.86 with B=5.8,S=0.094 (Gaussian profile).
+\item [20250120\#53] "Width b $\ll$ Length L" $\to$ b \textgreater{}\textgreater{} h and L \textgreater{}\textgreater{} h.
+\item [20250120\#54] centreline velocity U0=U(y=0) $\to$ U(y=delta) (wall at y=0).
+\item [20250120\#55] laminar/turbulent thresholds quoted without definition of Re $\to$ distinguish linear-stability value (Re=U0*delta/nu=5772) from subcritical transition (\~{}1300-3000, convention dependent; could not verify which convention the notes use).
+\item [20250120\#56] "\textless{}v'v'$\ge$0 in wall-normal direction" $\to$ \textless{}v'\^{}2\textgreater{} nonzero in interior, zero only at wall (\~{}y\^{}4); dP/dx independent of y follows.
+\item [20250122\#60] laminar channel u=(1/2mu)(dP/dx)(h\^{}2-z\^{}2) $\to$ sign: u=-(1/2mu)(dP/dx)(h\^{}2-z\^{}2) (dP/dx\textless{}0); h is half height here but h=2delta elsewhere.
+\item [20250122\#66] only "u'=0 hence u'v'=0" $\to$ continuity gives v'\~{}y\^{}2, u'\~{}y, so \textless{}u'v'\textgreater{}\~{}y\^{}3.
+\item [20250122\#68] explanation of steep turbulent wall gradient was backwards/confused $\to$ gradient is steep because the flat turbulent core forces the whole velocity drop into a thin layer; tau\_w=rho u\_tau\^{}2 \textgreater{}\textgreater{} laminar 3 mu U\_b/delta.
+\item [20250122\#69] "viscous sublayer is where viscosity and turbulence compete" $\to$ buffer layer (5\textless{}y+\textless{}30); the sublayer is viscous-dominated.
+\item [20250122\#71] "u+=y+ follows from dimensional analysis" $\to$ dimensional analysis gives only u+=f(y+); the linear form needs the constant-stress argument (Reynolds stress \~{}y\^{}3).
+\item [20250122\#74] reason for thinning of sublayer $\to$ u\_tau \~{} U\_b\^{}\{7/8\} (Cf\~{}Re\^{}-1/4); delta\_nu/delta=1/Re\_tau \~{} Re\_b\^{}\{-7/8\}.
+\item [20250122\#76] Lie-group derivation "proves"/"exact solution" $\to$ log law is an invariant solution under scaling+translation (Oberlack); kappa not fixed; not a proof.
+\item [20250122\#77] tau\_w=delta dP/dx and u\_tau=sqrt(delta/rho dP/dx) $\to$ missing minus sign: tau\_w=-delta dP/dx.
+\item [20250124\#78] matching relation garbled $\to$ U0+ = (1/kappa) ln Re\_tau + B + A; U0+ values tabulated.
+\item [20250127\#79] "turbulence does not reduce gradients in free shear flows" $\to$ it does (spreading, centreline decay); free shear flows differ by having one length scale and self-similarity.
+\item [20250127\#80] "profile has constant dependence on viscosity" $\to$ U+ depends only on y+ (inner scaling).
+\item [20250127\#82] "max u/u\_tau in [20,25], plateau in outer region" $\to$ maximum at centreline/edge, U0+=ln(Re\_tau)/kappa+B+A grows logarithmically (18 at Re\_tau=180, 26 at 5200); no plateau.
+\item [20250127\#83] "inner region strongly Re dependent" $\to$ only when plotted vs y/delta; universal vs y+.
+\item [20250127\#84] pipe Re defined with R vs D; kappa=0.436,B=6.13 attributed to Zagarola-Smits, later fit kappa=0.421 (McKeon) noted.
+\item [20250127\#85] Prandtl law: stated sqrt(f) Re clearly; derived from log law (coefficient 2 \textless{}$\to$ kappa=0.407); numeric values 0.0309, 0.0180, 0.0116 at Re=1e4,1e5,1e6 verified; Newton derivative given.
+\item [20250127\#86] "delta* = mass flow deficit" $\to$ volume-flux deficit (incompressible); added H, Blasius values delta*=1.721, theta=0.664, H=2.59 (computed), 1/7-power H=1.29.
+\item [20250203\#87] table "laminar: slow dissipation" $\to$ not generally true; absence of cascade.
+\item [20250203\#89] tr(tau\^{}R)=-2 rho k; added positive semi-definiteness (realizability) which the notes omit; second invariant written as 1/2[(tr)\^{}2-tr(.\^{}2)].
+\item [20250203\#90] "\textless{}u\_iu\_j$\ge$0 for i=j" $\to$ i $\ne$ j; "u'\^{}2=v'\^{}2 in shear flows" $\to$ not equal.
+\item [20250203\#91] Boussinesq written with signs of rho\textless{}u\_iu\_j\textgreater{} for tau=-rho\textless{}u\_iu\_j\textgreater{} $\to$ tau\_ij=-(2/3)rho k delta\_ij + 2 rho nu\_T S\_ij.
+\item [20250203\#95] P$\approx$P+(2/3)k dimensionally inconsistent $\to$ P+(2/3)rho k (or kinematic pressure).
+\item [20250203\#98] b\_ij \~{} -nu\_t(dU\_i/dx\_j+dU\_j/dx\_i) $\to$ b\_ij=-(nu\_T/2k)(...)=-(nu\_T/k)S\_ij (dimensionless); nu\_t needs constant C\_mu.
+\item [20250203\#100] rho DE/Dt + rho div T inconsistent $\to$ DE/Dt + div T = -2 nu S\_ij S\_ij with E per unit mass.
+\item [20250205\#101] sign of pressure work in T: -U\_iP/rho $\to$ +U\_iP/rho; third term of T is viscous transport, not dissipation; mean-KE equation separated from total-energy equation. Channel integral: int(P+eps\_bar)dy = u\_tau\^{}2 U\_b; direct mean-flow dissipation share in model 0.58/0.51/0.37 at Re\_tau=180/395/5200.
+\item [20250205\#102] derivation left as "..." in notes $\to$ done in full; T' written explicitly.
+\item [20250205\#103] "mean-flow dissipation much smaller than fluctuating" $\to$ true locally away from walls; integrated over wall flows it is 40-50\% at moderate Re\_tau.
+\item [20250205\#104] isotropic part contributes nothing because S\_ii=0 (incompressibility); stated reason added.
+\item Figures: jet \textless{}u'v'\textgreater{}/Uc\^{}2 computed from similarity (peak 0.020 at xi=0.7); jet normal stresses and Lumley log-layer point are schematic/approximate; all wall-flow profiles are mixing-length model curves (not DNS).
+\end{itemize}
+\section*{Chapter 12}\addcontentsline{toc}{section}{Chapter 12}\begin{itemize}\footnotesize\raggedright\item [20250207\#105] Reynolds-stress transport term written as +d/dxk(nu d\textless{}uiuj\textgreater{}/dxk + C\_ijk) on RHS $\to$ flux enters as -d/dxk T\_kij (sign); pressure-strain lacked 1/rho.
+\item [20250207\#106] "small-scale energy negligible?" answer conflated closure with intermittency $\to$ rewritten: dissipation is small-scale dominated, quasi-normal closure fails (negative spectra), flatness \textgreater{}\textgreater{} 3.
+\item [20250207\#109] top-hat nu\_hat(eta)=nu0 (eta$\le$1), 0 outside is a poor model; Gaussian profile implies nu\_hat=S(1-2\^{}-eta\^{}2)/(4 ln\^{}2 2 eta\^{}2); constant-nu\_t (Schlichting) gives nu\_hat=S/(2*4(sqrt2-1)) \~{}0.028 (notes' 0.025 same ballpark).
+\item [20250210\#111] claim that nu\_T "models dissipation of kinetic energy" $\to$ nu\_T drains mean flow energy (=production); dissipation is eps.
+\item [20250210\#112] S=(2SijSij)\^{}(1/2), Omega=(2OmegaijOmegaij)\^{}(1/2): square roots missing in notes; "direction of largest gradient" statement is wrong (scalar invariants).
+\item [20250210\#113] "external region: no turbulence because no velocity gradients" $\to$ region outside BL is irrotational; proper wall-layer subdivision (sublayer/buffer/log/outer) added; Baldwin-Lomax is inner/outer layer inside the BL.
+\item [20250210\#114] tr\textless{}uiuj$\ge$m k with model-dependent m $\to$ m=2 exactly.
+\item [20250210\#115, \#137] nu\_T=l\_m k\^{}(1/2) lacks constant: nu\_t=Cmu\^{}(1/4) l k\^{}(1/2); eps=Cmu\^{}(3/4)k\^{}(3/2)/l.
+\item [20250212\#118] pressure Poisson equation lacked the rapid (mean shear) term and the mean subtraction; "velocity fluctuations decay exponentially vs pressure algebraically" is overstated (Biot-Savart: velocity also algebraic); eps vs pseudo-dissipation mixed up.
+\item [20250212\#121] omega eq. destruction term sign wrong; omega=eps/k with nu\_t=k/omega inconsistent (Cmu factor; Wilcox omega=eps/(beta* k)); "k-omega equivalent to k-eps" only with the cross-diffusion term 2nu\_t/(sigma k) grad k.grad omega (derived).
+\item [20250214\#130] SST: shear-stress limiter nu\_t=a1 k/max(a1 omega, S F2) missing; k-eq not identical (blended sigma\_k, limited P).
+\item [20250214\#133] k-omega "automatically enforces realizability", "avoids singularity" (omega is singular at wall) and "works well for transitional flows" are wrong/overstated.
+\item [20250214\#134] question about favourable gradient answered with adverse gradient and claimed k-eps better $\to$ reversed: k-omega/SST better in APG; k-eps overpredicts shear stress, delays separation. Boussinesq in simple shear gives equal normal stresses (2k/3).
+\item [20250214\#135] "production P\_ij does not change total TKE, only redistributes" $\to$ wrong: trace P\_ii=2P; redistribution is the (traceless) pressure-strain term.
+\item [20250214\#138] SA diffusion called "anisotropic" $\to$ isotropic but non-conservative (cb2 term); working variable is nu\_tilde with nu\_t=nu\_tilde f\_v1; c\_w1 derived from log law.
+\item [20250214\#128] "For Pr=1 ... For Pr=1 they differ" typo $\to$ Pr $\ne$ 1.
+\item [20250217\#139] unidentified "EAR cell" model; flagged, not guessed; secondary-flow explanation added (streamwise vorticity equation).
+\item [20250217\#143] Taylor expansion correct (du/dt\textbar{}0=-(A\^{}2k/2)sin 2kx); added exact Fubini series with sign (-1)\^{}(n+1) (verified numerically) and shock time 1/(Ak).
+\end{itemize}
+\section*{Chapter 13}\addcontentsline{toc}{section}{Chapter 13}\begin{itemize}\footnotesize\raggedright\item [20250219\#144] "u du/dx generates new frequencies", shock only mentioned qualitatively $\to$ modes are wavenumbers; derived u\_t, u\_tt (3k appears at O(t\^{}2)), exact Fubini series u=2A sum (-1)\^{}(n+1) J\_n(n sigma)/(n sigma) sin(nkx), shock time t\_s=1/(kA) (verified numerically against characteristics).
+\item [20250219\#146] "diffusion makes the spectrum occupy larger and larger wavenumber extents"; heat equation "molecular viscosity" $\to$ diffusion only damps (factor exp(-nu k\^{}2 t)) and narrows the spectrum; broadening comes from nonlinearity/sharp initial data; nu is diffusivity.
+\item [20250219\#148] Rayleigh criterion stated as "instability \textless{}$\to$ int p'q' dt \textgreater{} 0" $\to$ positive Rayleigh index (volume and cycle integral) is necessary for acoustic energy gain, instability needs gain \textgreater{} acoustic losses; spring-mass analogy replaced by constraint-force (rigid pendulum tension) analogy; added Poisson equation for p.
+\item [20250221\#151] "nu proportional to 1/Re ... viscous terms decay" $\to$ only at fixed U,L; viscous terms are small relative to inertia at large scales but remain (singular perturbation, boundary layers, eta).
+\item [20250221\#153] hypothesis conditions "l $\ll$ l0" $\to$ equilibrium range is l \textless{} l\_EI \~{} l0/6; first hypothesis = universality + local isotropy, depends on nu and eps.
+\item [20250221\#154/\#156] inertial/dissipation boundaries: added l\_DI \~{} 60 eta, l\_EI \~{} l0/6; "no structures below eta" $\to$ field is smooth below eta, spectrum decays exponentially, not absent.
+\item [20250221\#156] "large dissipation $\Rightarrow$ large vorticity" $\to$ only true on average in homogeneous turbulence (eps = nu \textless{}omega\^{}2\textgreater{}), not pointwise; added exact omega\_rms = 1/tau\_eta.
+\item [20250226\#163] lambda = sqrt(15 nu k/eps) $\to$ lambda\_g = sqrt(10 nu k/eps) (15 goes with u'\^{}2, 15*(2/3)=10); lambda\_f = sqrt(20 nu k/eps); "no production term" meaningless since lambda is derived from k and eps.
+\item [20250226\#165] L = (1/2k) int E/kappa dkappa $\to$ L11 = (3 pi /4k) int E/kappa dkappa (derived via E11(0)); notes' version off by 3pi/2. Added L11 \~{} 0.43-0.45 k\^{}(3/2)/eps (checked with model spectrum). Integrals int f(dr-vector) $\to$ scalar dr.
+\item [20250303\#168] Reynolds stress written Re\_tau (clash with friction Reynolds number) $\to$ \textless{}u\_i' u\_j'\textgreater{}; stationarity AND ergodicity AND homogeneity distinctions added.
+\item [20250303\#175] "Taylor scale slightly larger than Kolmogorov (few tens eta)" $\to$ lambda\_g/eta = 15\^{}(1/4) Re\_lambda\^{}(1/2) (=20 at Re\_lambda=100, 62 at 1000); not a dissipative/eddy size; TNTI statement softened.
+\item [20250305\#178] Taylor hypothesis condition: validity requires u'/U small (\textless{}\~{}0.1-0.2) AND eddy lifetime \textgreater{}\textgreater{} l/U; local convection velocity; added relations L=U T, kappa1=2 pi f/U and error demo (random-sweeping model, labelled as model).
+\item [20250305\#180] finite difference (30),(31): d2f/dr2 \~{} +2[R(0)-R(dr)]/dr\^{}2 (positive, un-normalised) $\to$ f''(0) \~{} -2[1-f(dr)]/dr\^{}2 (negative); eq. (28)-(29) read lambda\^{}2 = -2/f''(0); lambda\_g=lambda\_f/sqrt2 now proved from g=f+r f'/2.
+\item [20250305\#177] "transverse decays faster" now explained kinematically: g=f+r f'/2, L22=L11/2.
+\item [20250305\#183] eps=2 nu s\_ij s\_ij = nu (du\_i/dx\_j + du\_j/dx\_i)\^{}2 $\to$ = (nu/2)(...)\^{}2 = nu \textless{}du\_i/dx\_j du\_i/dx\_j\textgreater{} (homogeneous). Also FT of du/dt $\to$ du/dx.
+\item [20250305\#184] power-law "derivation" presented as proof $\to$ dimensional analysis only fixes exponents given the K2 assumption (E could contain f(kappa L, kappa eta)).
+\item [20250307\#187] "difficulty \~{} (L/delta)\^{}d x rejection rate" (undefined) $\to$ N\_uniform=(L/delta)\^{}d, N\_adapt \~{} (L/delta)(L/Delta)\^{}(d-1); "stiffness" claim qualified (viscous limit only).
+\item [20250307\#188] Table of grid points misaligned (flows/Re/points) $\to$ Re=1e4,1e6,1e8: N\^{}3 = 1e9, 10\^{}13.5, 1e18; "supercomputers barely reach Re\~{}1e6" $\to$ HIT 12288\^{}3 (Re\_lambda\~{}1300), channel Re\_tau=5200 achieved; wall-bounded scalings (Choi-Moin).
+\item [20250307\#189] Viscous time-step limit Delta t \~{} Delta x\^{}2 \~{} Re\^{}(-3/2), "viscous constraint dominates", steps \~{} Re\^{}(3/2), cost \~{} Re\^{}(15/4), "1e11 ops" $\to$ in units l0,u0 the limit is Delta x\^{}2 Re/2 \~{} Re\^{}(-1/2) (weaker than CFL \~{} Re\^{}(-3/4)); CFL binds; steps \~{} Re\^{}(3/4); cost \~{} Re\^{}3 (=1e18 point-updates at Re=1e6). Implicit wall-normal viscous treatment explained for channels.
+\item [20250307\#190] "grad u = 0" for periodic DNS $\to$ mean velocity gradient zero (fluctuations have gradients); infinitely-fast chemistry is a feature of early reacting-flow DNS, not DNS in general.
+\item [20250307\#191] "FFT O(N log N) vs finite difference O(N\^{}2)" $\to$ FD derivative is O(N); the O(N\^{}2) comparison is dense spectral matrix / direct convolution. Nonlinear convolution formula (kappa . u(p)) u(q) verified correct (since p . u(p)=0). Forcing formula given explicitly.
+\item [20250310\#194] RANS duct/compressor anecdote kept as reported by the notes; flagged as not independently verified; added general failure classes.
+\item [20250310\#195] "Pi(kc)=int\_kc\^{}inf T\textgreater{}0" kept (correct: Pi=-int\_0\^{}kc T); "backscatter \~{}10-20 \% of forward, caused by vortex stretching, table by E\_sgs/E\_res" $\to$ heuristic/unsupported: locally negative SGS dissipation at a sizeable fraction (\~{}1/3) of points, net forward; "universal range kappa \textgreater{}\textgreater{} kc but $\ll$ kappa\_eta" $\to$ must be 1/l\_EI $\ll$ kappa $\ll$ 1/l\_DI with the cut-off inside it.
+\end{itemize}
+\section*{Chapter 14}\addcontentsline{toc}{section}{Chapter 14}\begin{itemize}\footnotesize\raggedright\item [20250312\#199] first channel LES "24x24x24 grid" $\to$ Deardorff (1970) used about 7e3 points (24x14x20, from memory, unchecked); the first LES was Smagorinsky (1963, meteorology); first DNS = Orszag \& Patterson 1972 (32\^{}3 periodic).
+\item [20250312\#203] two-point moving average presented as a low-pass filter $\to$ its transfer function cos(k dx) is negative for k dx in (pi/2, 3pi/2) (phase inversion, -1 at Nyquist): not a proper low-pass filter.
+\item [20250312\#203/\#236] Gaussian written as exp(-x\^{}2/2 sigma\^{}2) with transform exp(-k\^{}2 sigma\^{}2) (and unnormalised) $\to$ transform is exp(-k\^{}2 sigma\^{}2/2); with variance Delta\^{}2/12, G\^{}hat = exp(-k\^{}2 Delta\^{}2/24).
+\item [20250312\#204] "narrow Gaussian suppresses large scales / broad one captures fine scales" $\to$ backwards: narrow kernel in x = broad G\^{}hat = more small scales kept; wide kernel removes more.
+\item [20250314\#206] eq. (56) written u\_t + f(u) = 0 $\to$ u\_t + d f/dx = 0; also lost overbars (f(u-bar) vs filtered f(u)).
+\item [20250314\#208] R = u.grad u - ubar.grad ubar $\to$ needs overbar on first term; eddy-viscosity model nu u\_xx $\to$ conservative form d/dx(nu\_e du/dx); claim "higher Re $\Rightarrow$ smaller SGS energy fraction $\Rightarrow$ better model" $\to$ at fixed Delta/L the SGS energy fraction is Re-independent (tail \~{} kc\^{}\{-2/3\}); higher Re only widens the inertial range (universality, DNS cost grows).
+\item [20250314\#209] 1-D Smagorinsky nu = C Delta \textbar{}u\_x\textbar{} (dimension of velocity) $\to$ nu = (Cs Delta)\^{}2 \textbar{}u\_x\textbar{}; "sink nu u u\_xx" is only sign-definite after integration by parts (-nu u\_x\^{}2).
+\item [20250317\#219,\#220,\#221] SGS model tau = +2 nu S $\to$ tau\^{}d = -2 nu\_T S (sign); "-tau S negative-definite" $\to$ dissipation Pi = -tau S $\ge$ 0 and enters the resolved-KE budget with a minus; "\textbar{}S\_ij\textbar{} = S\_ij S\_ij" $\to$ \textbar{}S\textbar{} = sqrt(2 S\_ij S\_ij); "tau\_ij = nu S\_ij S\_ij" meaningless (that is the dissipation).
+\item [20250310\#197] claim energy pile-up cause: correct in notes; added that truncated Galerkin systems conserve energy and thermalise (equipartition).
+\item [20250310\#196] "E(k) depends on model" made precise: eddy viscosity gives Pi$\ge$0 everywhere (no backscatter) and acts on all resolved k (no cusp).
+\item [20250317\#222] streaks stated to be in the logarithmic layer $\to$ they belong to viscous/buffer layer (y+ \textless{} \~{}40-50); log layer has hairpin packets, superstructures.
+\item [20250317\#223] wall damping applied to nu\_T directly $\to$ Van Driest damps the length (nu\_T carries f\_d\^{}2, giving y\^{}2, not y\^{}3); Piomelli form gives y\^{}3; WALE y\^{}3 checked numerically (slope 2.96).
+\item [20250319\#232] "for k1 \textgreater{}\textgreater{} k2 sum creates even smaller scales driving energy into dissipation range" $\to$ k1+k2 \~{} k1, little transfer (non-local triad, sweeping); "sum = forward, difference = backscatter" oversimplified: each interaction creates both, direction set by phases.
+\item [20250319\#229] similarity-model formula lacked coefficient/hat structure; clarified L\_ij (Germano resolved stress) vs Leonard term, C\_L \~{} 1.
+\item [20250319\#234] the grid-based (200\^{}3/400\^{}3/1000\^{}3) story is not the Domaradzki-Saiki velocity-estimation model; presented separately, with real model described.
+\item [20250321\#237] "only meaningful where G\^{}hat(k)=0" $\to$ G\^{}hat(k) $\ne$ 0; for a sharp filter the deconvolution is trivial (u* = u-bar).
+\item [20250321\#235] Neumann series convergence condition stated (0 \textless{} G\^{}hat \textless{} 2); Q\_N G\^{}hat = 1-(1-G\^{}hat)\^{}\{N+1\}; truncation bounds \textbar{}Q\_N\textbar{} $\le$ N+1 (so the "exp(k\^{}2 sigma\^{}2) blow-up" applies only to the exact inverse).
+\item [20250312\#198] nu\_T scaling with Delta made explicit: nu\_T \~{} 0.097 eps\^{}\{1/3\} Delta\^{}\{4/3\} (Lilly).
+\item [20250317\#224] Germano identity written without the test-filter on tau; fixed: L\_ij = T\_ij - filt(tau\_ij); added Lilly's least-squares formula and clipping.
+\item Numerics added (own computations): Lilly constant 0.173; 80\% resolved energy needs kc L \~{} 35 (Pope model spectrum); Burgers a-priori/a-posteriori numbers quoted in the text come from scripts/fig14\_burgers.py.
+\end{itemize}
+\section*{Chapter 15}\addcontentsline{toc}{section}{Chapter 15}\begin{itemize}\footnotesize\raggedright\item [20250322\#252] FD2 "accurate up to \~{}1/3 Nyquist" $\to$ 1\% error only below 0.08 k\_Nyq, 5\% below 0.18 k\_Nyq (1/3 Nyquist gives 17\% error in the derivative).
+\item [20250322\#254] 4th-order Pade coefficients beta\_\{-1\}=+3/4h, beta\_\{+1\}=-3/4h (and matrix B) have the wrong sign $\to$ beta\_\{-1\}=-3/4h, beta\_\{+1\}=+3/4h (the scheme as written gives -f'). Also alpha=1/4 is 4th order (tridiagonal), not "spectral-like"; 6th order needs alpha=1/3, a=14/9, b=1/9.
+\item [20250322\#251] "k\_mod = k" listed as property of FD schemes $\to$ it holds only for the exact/spectral derivative; the error shows as dispersion (Re) and dissipation (Im).
+\item [20250322\#245] "u*\_\{n+1\}=Q G u*\_\{n+1\}" stated as equality $\to$ only QG \~{} I; (I-QG)u* is the implicit SGS model.
+\item [20250322\#243] ADM regularisation term "+(1/X)(I-G)u" $\to$ must be a sink, -chi (I - Q G) u (Stolz-Adams relaxation); sign and operator were wrong.
+\item [20250322\#246] Implicit schemes "stable because the solve introduces damping" $\to$ only L-stable schemes (backward Euler, BDF2) damp; Crank-Nicolson is A-stable but neutral; implicit stability is for linear problems; first-order implicit steps destroy resolved turbulence in LES.
+\item [20250322\#247] Answer confused explicit/implicit time integration with explicit/implicit (grid) filtering; SGS force enters as -d\_j tau\_ij, not "+tau".
+\item [20250324\#263] Smagorinsky constant: notes say fixed C\_s may fit channel but fail HIT $\to$ C\_s\~{}0.17 is derived for HIT (Lilly); channel needs \~{}0.065-0.1 plus wall damping. \textbar{}S\textbar{} = sqrt(2 S\_ij S\_ij) (root lost).
+\item [20250324\#262,264] Dynamic model / cusp: added exact Germano identity, Lilly least squares; cusp constant 34.5 (Chollet-Lesieur).
+\item [20250324\#273] "Plotted" curve explanation: curving-away is spreading deficit due to resolution loss / sponge / confinement (not a physical feature); figure is model illustration only.
+\item [20250324\#270] B\_u: relation to spreading rate derived, B\_u=0.589/S (Gaussian profile): 5.9 \textless{}$\to$ S=0.1.
+\item [20250326\#275] Irrelevant steady-state / d2/dx2=0 argument removed; convective BC needs outflow (U\_c\textgreater{}0), no backflow.
+\item [20250326\#276] Convective BC is NOT non-reflecting for acoustics: R=(U\_c-c)/(U\_c+c) (82\% at U\_c/c=0.1); characteristic (NSCBC) conditions needed.
+\item [20250326\#277] "large du/dx near walls" $\to$ dU/dy; added k, eps, omega from Ti, l; nu\_T=nu at inflow corresponds to Ti \~{}0.1\%.
+\item [20250326\#278] "turbulent boundary layer with/without FST" $\to$ laminar BL; added bypass-transition correlations (Abu-Ghannam-Shaw, Mayle).
+\item [20250326\#288] "u'v' \~{} -nu dU/dy" is wrong in all regions $\to$ total stress nu dU/dy - u'v' = u\_tau\^{}2 (1-y/h); sublayer viscous, log layer Reynolds.
+\item [20250328\#292] Dx+=50, Dz+=15, Dy+=1 are wall-resolved LES values, not DNS (DNS \~{}10, 5, \textless{}1).
+\item [20250328\#294] "u\_rms+ \~{} 2.5 constant in log layer" $\to$ not constant (attached eddies: B1 - A1 ln(y/delta)); near-wall u\_rms+ \~{} 0.4 y+ (not y+); E\~{}S\^{}2 k\^{}-3 is not the accepted shear-range law (k\^{}-1, k\^{}-7/3).
+\item [20250328\#297] "spanwise spacing roughly the same as DNS" $\to$ LES dz+ 15-30 vs DNS \~{}5.
+\item [20250328\#299] Self-contradictory sentence "RANS shows separation like DNS/LES... but may not separate" resolved: RANS may miss/misplace separation.
+\item [20250328\#300] Separation criterion "dU/dy=0 when dP/dx \textgreater{} 3 rho nu\^{}2 d\^{}3Ue/dx\^{}3/U" not reproducible (garbled); replaced by wall relation nu U\_yy = (1/rho) dP/dx and Falkner-Skan beta\_sep=-0.1988 (verified numerically) + Goldstein singularity.
+\item [20250328\#301] "RANS over the separation region as well" contradicts the example; RANS in attached regions, LES in separated region. Added DES $\to$ Smagorinsky constant 0.094 derivation.
+\item [20250328\#303] Damkohler regimes mis-assigned; "Delta \~{} 5 delta\_L" $\to$ thickened flame F delta\_L \~{} 5 Delta; omega\_t = omega/F (not F omega/F).
+\item [20250324\#269] No data/figure in notes; reproduced diagnostic with forced Burgers turbulence (labelled as such).
+\item [20250324\#266,268,271,272,274,267] "Plotted" items rebuilt: model/analytic figures; no original data used.
+\end{itemize}
+\end{document}

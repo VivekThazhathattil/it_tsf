@@ -1,0 +1,96 @@
+%%CH 10
+\begin{qa}[notebook Q1847]{How does the integral length scale $L$ (the size of the energy-containing eddies) grow with downstream distance $x$ in a turbulent plane jet, a plane wake and a plane mixing layer, in decaying grid turbulence, and what is it in channel flow? In particular, why does $L$ grow linearly in a jet but only like $x^{1/2}$ in a wake?}\label{ch10:cp-q1847}
+\textbf{Idea.} In free shear flows the largest eddies fill the flow, so $L\sim\delta(x)$, the local width. The question is therefore how $\delta$ grows, and that follows from a conserved momentum quantity plus an entrainment (spreading) law.
+
+\textbf{Jet.} The momentum flux $J=\rho\int U^2\,\mathrm dy\sim\rho U_s^2\delta$ is constant ($U_s$ is the centreline excess velocity). The large eddies turn over with velocity $\sim U_s$ and the jet itself is convected at $\sim U_s$, so the ratio (entrainment velocity)/(convection velocity) is a fixed number: $\mathrm d\delta/\mathrm dx\sim U_s/U_s=\text{const}$. Hence $\delta\propto x$, $L\propto x$, $U_s\propto x^{-1/2}$.
+
+\textbf{Wake.} The momentum deficit $\Theta=\rho\int U(U_0-U)\,\mathrm dy\approx\rho U_0U_s\delta$ is constant ($U_0$ is the free-stream speed, $U_s\ll U_0$ the centreline deficit; it is not $U_s^2\delta$, which is the jet quantity: for a wake the conserved quantity is linear in $U_s$). The eddies still move at $\sim U_s$, but the wake is convected at $U_0\gg U_s$, so $\mathrm d\delta/\mathrm dx\sim U_s/U_0\propto1/\delta$. Then $\delta\,\mathrm d\delta/\mathrm dx=\text{const}$ gives $\delta\propto x^{1/2}$, $U_s\propto x^{-1/2}$. For the axisymmetric wake $\delta^2\delta'=\text{const}$ gives $\delta\propto x^{1/3}$ (checked symbolically), and for the axisymmetric jet $\delta\propto x$.
+
+\textbf{Mixing layer.} No conserved momentum scale, a single velocity difference $\Delta U$ sets $\mathrm d\delta/\mathrm dx\approx\text{const}$, so $L\propto x$; Kelvin--Helmholtz rollers and pairing keep $L$ a sizable fraction of $\delta$.
+
+\textbf{Grid turbulence} (no mean shear, no boundary). With $k\sim t^{-n}$ and $\varepsilon\sim k^{3/2}/L=-\mathrm dk/\mathrm dt$ one finds $L\sim t^{1-n/2}$, $t=(x-x_0)/U$; for $n\approx1.2$--$1.4$ this gives $L\propto(x-x_0)^{0.3\text{--}0.4}$ (Saffman $n=6/5$: $2/5$; Batchelor $n=10/7$: $2/7$).
+
+\textbf{Channel or boundary layer.} $L=O(h)$ or $O(\delta)$ in the outer region, fixed by the geometry; $L_x\gg L_y,L_z$ because streamwise structures are long.
+
+\textbf{What to remember.} Jet: eddy speed $\sim$ convection speed, so the spreading angle is constant; wake: eddy speed $\ll$ convection speed, so the angle shrinks and $\delta\propto x^{1/2}$.
+\end{qa}
+
+%%CH 13
+\begin{qa}[notebook Q1844]{Describe the main ways of determining the integral length scale $L$ of a turbulent flow from data: (i) integrating the longitudinal autocorrelation function, (ii) from the energy spectrum, (iii) from multi-dimensional spatial correlations. What are the advantages and limitations of each?}\label{ch13:cp-q1844}
+All three estimate the size of the energy-containing eddies; in ideal homogeneous isotropic turbulence they agree, in practice they do not.
+
+\textbf{(i) Autocorrelation.} With $f(r)=\langle u'(x)u'(x+r)\rangle/\langle u'^2\rangle$ the longitudinal scale is $L_{11}=\int_0^\infty f(r)\,\mathrm dr$. A hot wire gives $u'(t)$; Taylor's frozen-turbulence hypothesis converts lag to distance, $r=U\tau$ ($U$ the mean speed). Simple and direct, but the tail of $f$ is noisy and the upper limit must be chosen: the integral to the first zero crossing biases $L$ low, to a fixed lag biases it by the omitted tail, and the hypothesis fails at high turbulence intensity or strong shear.
+
+\textbf{(ii) Spectrum.} Because $f$ and the one-dimensional spectrum $E_{11}$ are a cosine-transform pair, $L_{11}=\frac{\pi}{2u'^2}E_{11}(k_1\!\to\!0)$, or from the three-dimensional spectrum $L_{11}=\frac{3\pi}{4}\int_0^\infty\frac{E(k)}{k}\mathrm dk\big/\int_0^\infty E\,\mathrm dk$. It weights low wavenumbers, so it needs a record much longer than $L$ (a periodic DNS box truncates the largest scales); the low-$k$ end of one periodogram has $100\%$ scatter and needs averaging.
+
+\textbf{(iii) Spatial correlations.} Use $R_{ii}(r_i)$ along each direction $i$ (PIV, DNS fields) to get $L_x,L_y,L_z$ and the transverse scales; essential for anisotropic flows, but needs many independent fields, and walls and finite fields cut the correlation.
+
+\textbf{Numerical check.} Synthetic Gaussian signal with $f=\mathrm e^{-r/L}$ (true $L_{11}=L$), $100$ realisations: integral to the first zero crossing gives $0.77\pm0.34$ for record length $20L$ and $1.05\pm0.25$ for $200L$; integral to the fixed lag $3L$ gives $0.62\pm0.34$ and $0.94\pm0.15$. Both improve with record length; the short-record bias comes from subtracting the sample mean.
+
+\textbf{What to remember.} Record length of at least $\sim100L$ matters more than the method; always state the definition used, since $L_{11}$, $L_{22}$ and $k^{3/2}/\varepsilon$ differ by $O(1)$ factors.
+\end{qa}
+
+\begin{qa}[notebook Q1852]{What is the inertial subrange of turbulence? Define it in terms of length scales and wavenumbers, give the spectral energy equation that shows why transfer dominates there, and state the assumptions (high Reynolds number, local isotropy, statistical equilibrium, negligible direct viscous and forcing effects) under which it exists.}\label{ch13:cp-q1852}
+\textbf{Definition.} The inertial subrange is the range of scales $\ell$ (wavenumbers $\kappa\sim1/\ell$) with $\eta\ll\ell\ll L$, where $L$ is the integral scale and $\eta=(\nu^3/\varepsilon)^{1/4}$ the Kolmogorov scale: eddies are much smaller than the energy-containing ones and much bigger than the ones viscosity dissipates. Pope's conventional boundaries are $\ell_{EI}\approx L/6$ and $\ell_{DI}\approx60\eta$.
+
+\textbf{Spectral balance.} For homogeneous turbulence with energy spectrum $E(\kappa)$, nonlinear transfer $T(\kappa)$ and forcing $F(\kappa)$,
+\[\partial_tE=T(\kappa)-2\nu\kappa^2E+F(\kappa),\qquad\Pi(\kappa)=-\int_0^\kappa T\,\mathrm d\kappa',\]
+where $\Pi$ is the energy flux through $\kappa$. Forcing acts only at $\kappa\sim1/L$, so $F=0$ in the range. Viscosity is negligible because the fraction of the dissipation below $\kappa$ is $2.25(\kappa\eta)^{4/3}$ for $E=1.5\varepsilon^{2/3}\kappa^{-5/3}$, which is $10\%$ at $\kappa\eta=0.1$ and only $0.02\%$ at $\kappa=1/L$ for $L/\eta=10^3$ (computed). In statistical equilibrium $\partial_tE=0$, hence $T=0$, i.e.\ $\Pi(\kappa)=\varepsilon$ is constant: every eddy passes on all the energy it receives, with none created or destroyed (writing $\partial_tE\approx T$ instead would not give a constant flux).
+
+\textbf{Assumptions.} (a) $\Re$ large enough that $\ell_{EI}>\ell_{DI}$, i.e.\ $L/\eta>360$, which with $L/\eta\sim\Re_L^{3/4}$ needs $\Re_L\gtrsim2.6\times10^3$ for even a narrow range; a decade needs much more. (b) Local isotropy: repeated nonlinear interaction erases the directional memory of the large scales. (c) Stationarity or slow change compared with the eddy time. (d) Interactions local in scale.
+
+\textbf{Result.} Only $\varepsilon$ and $\kappa$ are left, so $E=C\varepsilon^{2/3}\kappa^{-5/3}$.
+
+\textbf{What to remember.} ``Inertial'' means that viscosity and forcing are absent, not that dissipation is absent downstream: the flux $\varepsilon$ is just in transit.
+\end{qa}
+
+%%CH 29
+\begin{qa}[notebook Q1836]{How does intermittency (violent, spatially sparse bursts of velocity gradient and dissipation) change the meaning of the Taylor microscale $\lambda=\big(u'^2/\langle(\partial u/\partial x)^2\rangle\big)^{1/2}$ and of the Taylor-scale Reynolds number $\Re_\lambda=u'\lambda/\nu$ ($u'$ the rms velocity, $\nu$ the viscosity)?}\label{ch29:cp-q1836}
+\textbf{What $\lambda$ and $\Re_\lambda$ contain.} Both are built from second moments only: for isotropic turbulence $\langle\varepsilon\rangle=15\nu\langle(\partial u/\partial x)^2\rangle=15\nu u'^2/\lambda^2$, so $\lambda^2=15\nu u'^2/\langle\varepsilon\rangle$. They are fixed by the mean dissipation and say nothing about how $\varepsilon(\bm x,t)$ is distributed. Intermittency does not shift $\lambda$ (the claim that bursts ``reduce $\lambda$'' confuses a definition with an effect); it reduces what $\lambda$ and $\Re_\lambda$ can tell us.
+
+\textbf{Local scales.} Define $\eta_{loc}=(\nu^3/\varepsilon_{loc})^{1/4}$. In a burst with $\varepsilon_{loc}=10\langle\varepsilon\rangle$, $\eta_{loc}=0.56\,\eta$. Illustration with a log-normal $\varepsilon$ of unit mean and $\ln\varepsilon$ of standard deviation $1.5$ (an assumed value, typical order for high $\Re_\lambda$): $1.1\%$ of the volume has $\varepsilon>10\langle\varepsilon\rangle$, which carries $22\%$ of the dissipation, and half of the dissipation sits in only $6.7\%$ of the volume ($\varepsilon>3.1\langle\varepsilon\rangle$). So $\lambda$ is a statistical average over very uneven structures, not an eddy size.
+
+\textbf{Higher moments.} Intermittency lives in fourth and higher moments, e.g.\ the flatness $F=\langle(\partial_xu)^4\rangle/\langle(\partial_xu)^2\rangle^2$ (equal to $3$ for a Gaussian), which grows with $\Re_\lambda$ to values of order $10$ at high $\Re_\lambda$, and in the structure-function exponents $\zeta_p\neq p/3$ for large $p$. Two flows with equal $\Re_\lambda$ can differ in these, and $\Re_\lambda$ alone does not predict them.
+
+\textbf{Consequences.} The scale range $L/\eta\sim\Re_\lambda^{3/2}$ (with order-one prefactor) is a mean-based estimate; the smallest active scales are smaller than the mean $\eta$, so DNS adequate for second-order statistics ($\kappa_{max}\eta\approx1.5$) is marginal for gradient moments and high-order structure functions.
+
+\textbf{What to remember.} $\Re_\lambda$ measures mean scale separation; intermittency is about fluctuations around that mean.
+\end{qa}
+
+\begin{qa}[notebook Q1840]{What role does the integral length scale $L$ play in the energy cascade, and why do eddies of size $\sim L$ carry most of the turbulent kinetic energy even though the dissipation happens at the much smaller Kolmogorov scale?}\label{ch29:cp-q1840}
+\textbf{Role in the cascade.} The large eddies, size $L$ and velocity $u'$, are fed by the mean shear or by the forcing and turn over in $\tau_L=L/u'$. In that time they pass on their kinetic energy $\sim u'^2$, so the energy flux into the cascade is $\varepsilon\sim u'^2/\tau_L=u'^3/L$. At $\Re_L=u'L/\nu\gg1$ viscosity does not act on them, so they only hand energy down, and in steady state that flux equals the dissipation at the small scales. $L$ therefore sets the rate, but not the place, of dissipation.
+
+\textbf{Why most energy sits at $\kappa\sim1/L$.} Energy per unit wavenumber is $E(\kappa)$ and $k=\int_0^\infty E\,\mathrm d\kappa$. A model with $E=A\kappa^2$ below the peak $\kappa_0$ and $E=C\varepsilon^{2/3}\kappa^{-5/3}$ above it ($C=1.5$, continuous at $\kappa_0$) gives
+\[k=A\kappa_0^3\Big(\tfrac13+\tfrac32\Big),\qquad\frac{\int_{\kappa_0}^\infty E}{k}=0.82,\qquad\frac{\int_{10\kappa_0}^\infty E}{k}=0.18,\]
+and matching with $L=k^{3/2}/\varepsilon$ gives $\kappa_0L=4.6$. So $82\%$ of the energy is at $\kappa\gtrsim\kappa_0$ in this model but only $18\%$ beyond $10\kappa_0$: the energy is concentrated within a decade around $1/L$, because the integral of $\kappa^{-5/3}$ converges at large $\kappa$ like $\kappa^{-2/3}$ and $E\propto\kappa^2$ is small below the peak. Eddy velocity at scale $\ell$ is $u_\ell\sim(\varepsilon\ell)^{1/3}$, so small eddies are slow, $u_\ell^2/u'^2\sim(\ell/L)^{2/3}$.
+
+\textbf{Dissipation is the opposite.} Dissipation weights $\kappa^2E$, so it comes from $\kappa\sim1/\eta$. Below $\kappa_0$ the fraction of dissipation is only $\approx1.5C(\kappa_0\eta)^{4/3}=0.17\%$ at $L/\eta=10^3$ (computed).
+
+\textbf{What to remember.} Energy $\sim u^2$ is held by big slow-turnover eddies; dissipation $\sim\nu(u/\ell)^2$ by small ones; $\varepsilon\sim u'^3/L$ links the two.
+\end{qa}
+
+\begin{qa}[notebook Q1846]{The integral length scale $L=\int_0^\infty f(r)\,\mathrm dr$ ($f$ the normalised longitudinal velocity correlation) is defined for homogeneous, isotropic, stationary turbulence. Where does the concept break down in wall-bounded flows, anisotropic turbulence (rotating, stratified) and in non-stationary or inhomogeneous flows, and how is $L$ generalised there?}\label{ch29:cp-q1846}
+\textbf{Why the definition needs the assumptions.} $L$ is a single number only if the two-point correlation depends on the separation $r$ alone and not on direction, position or time. If $R_{ij}=R_{ij}(\bm x,\bm r,t)$ the integral is no longer unique.
+
+\textbf{Wall-bounded flows.} Statistics vary with distance $y$ from the wall, so there is no homogeneity across the layer: the correlation of the point at height $y$ is taken with $y$ fixed and $L(y)$ is a local scale. Near the wall $L$ grows with $y$ (attached eddies, $L\propto y$ in the log layer) and in the outer region $L=O(\delta)$ (boundary-layer thickness, channel half-height or pipe radius), set by the geometry. Structures are very elongated ($L_x\gg L_y,L_z$; streaks, very-large-scale motions of order ten $\delta$ in length), and correlations along $x$ may decay so slowly that the integral is poorly converged or ambiguous.
+
+\textbf{Anisotropic turbulence.} Directional scales are used, $L_{ij}^{(k)}=\int_0^\infty R_{ij}(r_k)/R_{ij}(0)\,\mathrm dr_k$, one for each component and direction. In strongly stratified turbulence vertical motion is suppressed to $L_v\sim U/N$ ($N$ the buoyancy frequency, $U$ the velocity scale) while $L_h\gg L_v$; rotation gives columns aligned with the rotation axis.
+
+\textbf{Non-stationary or inhomogeneous flows.} The scale becomes $L(t)$ or $L(x)$: in decaying grid turbulence $L\propto t^{1-n/2}$ (Saffman $2/5$, Batchelor $2/7$), in jets and wakes $L\propto\delta(x)$. If correlations do not decay monotonically (large structures, finite domain) the integral may be truncated at the first zero or undefined.
+
+\textbf{Generalisations.} Directional or tensorial integral scales; local scales $L(x)$, $L(t)$; $L=k^{3/2}/\varepsilon$, which needs no correlation integral; the spectral-peak scale $1/\kappa_p$; outer scales from structure functions.
+
+\textbf{What to remember.} Outside homogeneous isotropic turbulence ask ``which component, which direction, where, when'', and always state the definition used.
+\end{qa}
+
+\begin{qa}[notebook Q1850]{The eddy turnover time of the large eddies is $\tau=L/u'$ ($L$ the integral scale, $u'$ the rms velocity). Why is it the natural time scale of turbulence, how does it enter turbulence closures such as eddy-viscosity and $k$--$\varepsilon$ models, and how does it decide whether rapid distortion theory (RDT) applies?}\label{ch29:cp-q1850}
+\textbf{Meaning.} A large eddy carries fluid over its own size in $\tau=L/u'$. The nonlinear term of the Navier--Stokes equations scales as $u'\partial_xu'\sim u'^2/L$ against the local acceleration $u'/\tau$, so $1/\tau$ is the rate of nonlinear interaction. Energy leaves the eddy in about one $\tau$: $\varepsilon\sim u'^2/\tau=u'^3/L$. In the inertial range eddies of size $\ell$ turn over faster, $\tau_\ell\sim\varepsilon^{-1/3}\ell^{2/3}$, so $\tau$ is the slowest time of the cascade.
+
+\textbf{Closures.} With $k\sim u'^2$ and $\varepsilon\sim k^{3/2}/L$ one gets $\tau\sim k/\varepsilon$, the time scale used by the $k$--$\varepsilon$ model, and the eddy viscosity $\nu_t\sim u'L\sim k\tau=C_\mu k^2/\varepsilon$: turbulence transports momentum like a medium with memory time $\tau$. Turbulent fluxes are well modelled by a gradient law only if the mean flow changes slowly compared with $\tau$.
+
+\textbf{The shear parameter.} Let $S$ be the mean strain or shear rate. The dimensionless $S\tau=Sk/\varepsilon$ compares the mean distortion rate with the nonlinear rate. In local equilibrium (production $-\overline{uv}\,S=\varepsilon$) with $\nu_t=C_\mu k^2/\varepsilon$ one finds $\varepsilon=\nu_tS^2$, i.e.\ $Sk/\varepsilon=1/\sqrt{C_\mu}=3.3$ for $C_\mu=0.09$ (an order-one value, as in the logarithmic layer): neither limit holds, which is why neither RDT nor equilibrium closures are exact.
+
+\textbf{RDT.} If $S\tau\gg1$ (distortion much faster than the eddy turnover) the nonlinear term $u_j'\partial_ju_i'$ can be dropped and the fluctuations obey the linear equations of the mean flow, which are solved exactly. Conversely, for $S\tau\ll1$ the turbulence relaxes locally and equilibrium closures apply. Example: grid turbulence with $u'=0.02$ m/s, $L=0.05$ m has $\tau=2.5$ s; in a contraction with ratio $9$ passed in $0.5$ s the strain rate is $\ln9/0.5=4.4$ s$^{-1}$, so $S\tau\approx11$, and RDT is appropriate (the total strain must also stay moderate, else nonlinearity returns).
+
+\textbf{What to remember.} $\tau=L/u'=k/\varepsilon$ is the clock of turbulence; compare any imposed time scale with it before choosing equilibrium closure or linear theory.
+\end{qa}

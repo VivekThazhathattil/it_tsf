@@ -1,0 +1,390 @@
+%%CH 20
+\begin{qa}[E2-202 PS1.1]{For a sequence of sets (events) $A_1,A_2,\dots$ in a sample space $\Omega$, put $B_n=A_1\cap\dots\cap A_n$ and $B=\bigcap_{i\ge1}A_i$, and in the same way $C_n=A_1\cup\dots\cup A_n$ and $C=\bigcup_{i\ge1}A_i$. Say in plain language what it means for an outcome $\omega$ to belong to $B_n$, to $B$, to $C_n$ and to $C$, and in what sense $B=\lim_nB_n$ and $C=\lim_nC_n$.}\label{ch20:ep-ps1-1}
+\textbf{Plain-language meaning.} Think of $A_i$ as the event ``probe $i$ records an exceedance'' and of $\omega$ as one experimental run.
+\begin{itemize}
+\item $\omega\in B_n$ means $\omega$ lies in \emph{every one} of the first $n$ sets: all of the first $n$ probes saw the exceedance.
+\item $\omega\in B=\bigcap_{i\ge1}A_i$ means $\omega\in A_i$ for \emph{every} $i=1,2,\dots$ without exception: all probes, forever.
+\item $\omega\in C_n$ means $\omega$ lies in \emph{at least one} of $A_1,\dots,A_n$: some probe among the first $n$ saw it.
+\item $\omega\in C=\bigcup_{i\ge1}A_i$ means $\omega\in A_i$ for \emph{at least one} index $i$ (somewhere in the infinite list).
+\end{itemize}
+\textbf{Why these are limits.} Adding a set to an intersection can only remove points, so $B_1\supseteq B_2\supseteq\cdots$ is a decreasing sequence. An outcome is in $B$ exactly when it is in $B_n$ for every $n$, i.e.\ when it is never removed: $B=\bigcap_nB_n$, which is what one calls the limit of a decreasing sequence of sets. Likewise $C_1\subseteq C_2\subseteq\cdots$ increases, because adding a set can only add points; $\omega\in C$ exactly when it has been added at some stage $n$, so $C=\bigcup_nC_n=\lim_nC_n$.
+
+\textbf{Example.} Take $\Omega=[0,1]$ and $A_i=[0,1/i)$. Then $B_n=[0,1/n)$ shrinks and $B=\{0\}$ (only $0$ is below every $1/i$), while $C_n=A_1=[0,1)$ for all $n$ (the sets are nested), so $C=[0,1)$. Note that $B$ is a nonempty set of probability $0$: the limit of the sets exists even though each $B_n$ has positive measure $1/n$ and the limit has measure $0=\lim 1/n$, consistent with continuity of probability from above.
+
+\textbf{What to remember.} ``Intersection'' is ``for all'', ``union'' is ``there exists''; monotone sequences of sets have an unambiguous limit.
+\end{qa}
+
+\begin{qa}[E2-202 PS1.2]{Prove de Morgan's laws for countably many sets $A_1,A_2,\dots$ in a sample space $\Omega$, namely $\big(\bigcup_iA_i\big)^c=\bigcap_iA_i^c$ and $\big(\bigcap_iA_i\big)^c=\bigcup_iA_i^c$ (the superscript $c$ is the complement in $\Omega$). Do they also hold for families indexed by an arbitrary, possibly uncountable, set?}\label{ch20:ep-ps1-2}
+\textbf{Proof of the first law} (by showing each side is contained in the other). Let $\omega\in\big(\bigcup_iA_i\big)^c$. Then $\omega$ is not in the union, which means it is in \emph{no} $A_i$; so for every $i$, $\omega\in A_i^c$, i.e.\ $\omega\in\bigcap_iA_i^c$. Conversely, if $\omega\in\bigcap_iA_i^c$ then $\omega\notin A_i$ for every $i$, hence $\omega$ is not in the union, i.e.\ $\omega\in\big(\bigcup_iA_i\big)^c$. The two sets have the same elements, so they are equal.
+
+\textbf{Second law.} Either repeat the argument: $\omega\in\big(\bigcap_iA_i\big)^c$ means ``it is false that $\omega$ is in all $A_i$'', i.e.\ $\omega\notin A_i$ for \emph{at least one} $i$, i.e.\ $\omega\in\bigcup_iA_i^c$; each step is an equivalence. Or derive it from the first law applied to the sets $A_i^c$: $\big(\bigcup_iA_i^c\big)^c=\bigcap_i(A_i^c)^c=\bigcap_iA_i$; taking complements of both sides gives $\bigcup_iA_i^c=\big(\bigcap_iA_i\big)^c$.
+
+\textbf{Arbitrary index sets.} Yes. The proof used only the logical statements ``not (there exists $i$ with $\omega\in A_i$)'' $\Leftrightarrow$ ``for all $i$, $\omega\notin A_i$'' and ``not (for all $i$ \dots)'' $\Leftrightarrow$ ``there exists $i$ with not \dots''. These negation rules of quantifiers do not care whether the index set $I$ is finite, countable or uncountable, so $\big(\bigcup_{i\in I}A_i\big)^c=\bigcap_{i\in I}A_i^c$ and $\big(\bigcap_{i\in I}A_i\big)^c=\bigcup_{i\in I}A_i^c$ for every index set $I$. (Countability matters elsewhere: a $\sigma$-algebra is only required to be closed under \emph{countable} unions, and de Morgan then gives closure under countable intersections.)
+\end{qa}
+
+\begin{qa}[E2-202 PS1.7]{A fair coin is tossed forever, giving the outcome sequence $w=(w_1,w_2,\dots)$ with $w_i\in\{0,1\}$ (1 = heads). The sequence is modelled by a point $\omega$ drawn uniformly from $[0,1]$ with $w_i$ the $i$-th binary digit of $\omega$, i.e.\ $\omega=\sum_{i\ge1}w_i2^{-i}$. What is the probability of the single sequence $1,0,0,0,\dots$ (a one followed by zeros only)? Which subset of $[0,1]$ is the event $\{w_i=1\}$, and what is its total length?}\label{ch20:ep-ps1-7}
+\textbf{The single sequence.} The sequence $1000\dots$ is the binary expansion of $\omega=1\cdot2^{-1}=1/2$. In the uniform model the probability of a set is its length, and the set $\{1/2\}$ is a single point of length $0$. So the probability is $0$. (The same point has a second expansion $0111\dots$; the ambiguity affects only the countably many dyadic rationals, a set of length $0$, so it does not change any probability.) The same argument shows that \emph{every} particular infinite sequence has probability $0$, in agreement with $P(w_1,\dots,w_n\text{ prescribed})=2^{-n}\to0$.
+
+\textbf{The event $\{w_i=1\}$.} The first digit is $1$ iff $\omega\in[1/2,1]$. The second digit is $1$ iff $\omega\in[1/4,1/2)\cup[3/4,1]$. In general $w_i=1$ iff $\omega$ lies in one of the $2^{i-1}$ intervals
+\begin{equation}\Big[\tfrac{2j-1}{2^i},\tfrac{j}{2^{i-1}}\Big),\qquad j=1,\dots,2^{i-1},\end{equation}
+(the second half of each of the $2^{i-1}$ dyadic intervals of length $2^{-(i-1)}$). Each has length $2^{-i}$ and the intervals are disjoint, so the total length is $2^{i-1}\cdot2^{-i}=\tfrac12$.
+
+\textbf{Interpretation.} The length $1/2$ is the probability that toss $i$ shows heads, exactly what a fair coin should give. The model turns ``infinitely many fair coin tosses'' into ``a uniform point in an interval'', and events about finitely many tosses become finite unions of intervals. A probability-zero outcome such as $1000\dots$ is possible but ``unobservably unlikely'', just as the probability that a continuous velocity sample equals exactly $0.3$ m/s is zero.
+\end{qa}
+
+\begin{qa}[E2-202 PS1.8]{Let $\mathbb N=\{1,2,3,\dots\}$. A set is called finite if it is empty or is the range (set of values) of a function defined on $\{1,\dots,n\}$ for some $n$, and countable if it is empty or is the range of a function defined on $\mathbb N$. Show that the whole numbers $\{0,1,2,\dots\}$, the integers $\mathbb Z$, the even numbers and the odd numbers are countable, and that every subset of a countable set is countable.}\label{ch20:ep-ps1-8}
+\textbf{Listing the sets.} A set is countable if we can ``list'' it, possibly with repetitions, as $f(1),f(2),f(3),\dots$.
+\begin{itemize}
+\item Whole numbers: $f(n)=n-1$ lists $0,1,2,\dots$.
+\item Even numbers: $f(n)=2n$; odd numbers: $f(n)=2n-1$.
+\item Integers: $f(1)=0$, $f(2k)=k$, $f(2k+1)=-k$ for $k\ge1$ lists $0,1,-1,2,-2,3,-3,\dots$, which covers every integer exactly once (zigzagging outward is what makes the two-sided set countable).
+\end{itemize}
+\textbf{Finite sets are countable.} If $A$ is the range of $f$ on $\{1,\dots,n\}$, extend $f$ to $\mathbb N$ by $f(k)=f(n)$ for $k>n$; the range is unchanged. So the definition ``countable'' includes finite sets, and a subset of a finite set is covered by the argument below.
+
+\textbf{Subsets.} Let $A=\{f(1),f(2),\dots\}$ and $B\subseteq A$. If $B=\emptyset$ it is countable by definition. Otherwise pick any element $b_0\in B$ and define
+\begin{equation}g(n)=\begin{cases}f(n),&f(n)\in B,\\ b_0,&f(n)\notin B.\end{cases}\end{equation}
+Every value of $g$ is in $B$. Conversely each $b\in B\subseteq A$ equals $f(n)$ for some $n$, and then $g(n)=b$. So the range of $g$ is exactly $B$, and $B$ is countable. In words: go through the list of $A$, keep the entries that belong to $B$ and, in place of every discarded entry, repeat a fixed element of $B$.
+\end{qa}
+
+\begin{qa}[E2-202 PS1.9]{Using the convention that a set is countable if it is empty or the range of a function on $\mathbb N=\{1,2,\dots\}$, prove: (a) if $A$ is countable, so is the set $E$ of all finite sequences $(a_1,\dots,a_k)$, $k\ge0$, with entries in $A$; (b) the rationals $\mathbb Q$ are countable; (c) a countable union of countable sets is countable; (d) the set of infinite binary sequences $\{0,1\}^{\mathbb N}$ is not countable; (e) $[0,1]$ is not countable, hence neither is $\mathbb R$.}\label{ch20:ep-ps1-9}
+\textbf{Tool: injections.} A nonempty $A$ is countable iff there is an \emph{injective} map $\iota:A\to\mathbb N$. ($\Rightarrow$) if $A=\{f(1),f(2),\dots\}$, put $\iota(a)=\min\{n:f(n)=a\}$, which differs for different $a$. ($\Leftarrow$) $\iota(A)\subseteq\mathbb N$ is countable by the subset result, and inverting $\iota$ on its image lists $A$.
+
+\textbf{(a)} Let $\iota:A\to\mathbb N$ be injective and let $p_1=2,p_2=3,p_3=5,\dots$ be the primes. Map the sequence $(a_1,\dots,a_k)$ to $p_1^{\iota(a_1)}p_2^{\iota(a_2)}\cdots p_k^{\iota(a_k)}$ (empty sequence $\mapsto1$). All exponents are $\ge1$, so the number of distinct primes that divide the result is $k$ and the exponents give back $\iota(a_i)$, hence $a_i$: unique factorisation makes the map injective, so $E$ is countable.
+
+\textbf{(b)} Each rational is $p/q$ with $p\in\mathbb Z$, $q\in\mathbb N$ in lowest terms; $p/q\mapsto(p,q)$ is an injection of $\mathbb Q$ into the finite sequences over the countable set $\mathbb Z$, countable by (a), because $\mathbb Z$ is countable (list it as $0,1,-1,2,-2,\dots$).
+
+\textbf{(c)} Let $A_i=\{f_i(1),f_i(2),\dots\}$ for $i\in\mathbb N$ (a countable family of nonempty countable sets; empty ones contribute nothing). Then $\bigcup_iA_i$ is the range of $(i,j)\mapsto f_i(j)$ on $\mathbb N\times\mathbb N$. The map $(i,j)\mapsto2^{i-1}(2j-1)$ is a bijection $\mathbb N\times\mathbb N\to\mathbb N$ (every positive integer is a power of two times an odd number, uniquely), so composing gives a function on $\mathbb N$ with range $\bigcup_iA_i$.
+
+\textbf{(d) Cantor's diagonal argument.} Suppose the infinite binary sequences could be listed as $s^1,s^2,\dots$ with $s^n=(s^n_1,s^n_2,\dots)$. Define $t=(t_1,t_2,\dots)$ by $t_n=1-s^n_n$. Then $t$ differs from $s^n$ in position $n$ for every $n$, so $t$ is not in the list, a contradiction.
+
+\textbf{(e)} The map $s\mapsto\sum_{i\ge1}2s_i3^{-i}$ sends a binary sequence to a number in $[0,1]$ whose ternary expansion uses only the digits $0$ and $2$. Such an expansion is unique (digit $1$ never occurs, so there is no ambiguity such as $0.0222\ldots_3=0.1_3$), so the map is injective. If $[0,1]$ were countable, the image of $\{0,1\}^{\mathbb N}$, being a subset, would be countable, and then so would $\{0,1\}^{\mathbb N}$ (invert the injection), contradicting (d). Since $[0,1]\subseteq\mathbb R$ and subsets of countable sets are countable, $\mathbb R$ is not countable either.
+\end{qa}
+
+\begin{qa}[E2-202 PS1.10]{Two events $A$ and $B$ on a probability space have $\Pr(A)=3/4$ and $\Pr(B)=1/3$. What are the smallest and the largest possible values of $\Pr(A\cap B)$, and are both extremes attained?}\label{ch20:ep-ps1-10}
+\textbf{Upper bound.} $A\cap B\subseteq B$ and $A\cap B\subseteq A$, so $\Pr(A\cap B)\le\min\{\Pr A,\Pr B\}=\min\{3/4,1/3\}=1/3$. Equality holds when $B\subseteq A$, which is possible since $1/3\le3/4$ (for instance $\Omega=[0,1]$ with the uniform law, $A=[0,3/4]$, $B=[0,1/3]$).
+
+\textbf{Lower bound.} Inclusion--exclusion gives $\Pr(A\cap B)=\Pr A+\Pr B-\Pr(A\cup B)$ and $\Pr(A\cup B)\le1$, so
+\begin{equation}\Pr(A\cap B)\ge\Pr A+\Pr B-1=\tfrac34+\tfrac13-1=\tfrac1{12}.\end{equation}
+The bound is attained when $A\cup B=\Omega$ up to null sets (the two events together fill the space): $A=[0,3/4]$ and $B=[2/3,1]$ (length $1/3$), which overlap in $[2/3,3/4]$, of length $1/12$.
+
+\textbf{Answer.} $1/12\le\Pr(A\cap B)\le1/3$, and both ends occur. In general $\max\{0,\Pr A+\Pr B-1\}\le\Pr(A\cap B)\le\min\{\Pr A,\Pr B\}$ (the Fr\'echet bounds); the event probabilities alone do not determine the joint probability, you need the dependence structure.
+\end{qa}
+
+\begin{qa}[E2-202 PS2.3]{For a real sequence $a_1,a_2,\dots$ define $\limsup_na_n=\inf_{n\ge0}\sup_{m\ge n}a_m$ (a value in $[-\infty,\infty]$) and write $a_n\le_nb_n$ for ``$a_n\le b_n$ for all sufficiently large $n$''. (i) If $a_n\le_na+\varepsilon$ for every $\varepsilon>0$, show that $\limsup_na_n\le a$. (ii) If $a=\limsup_na_n$ is finite, show that for every $\varepsilon>0$ the inequality $a_n>a-\varepsilon$ holds for infinitely many $n$.}\label{ch20:ep-ps2-3}
+\textbf{Picture.} $s_n=\sup_{m\ge n}a_m$ is the ``worst case from $n$ onwards''; it can only decrease as $n$ grows, and $\limsup a_n=\inf_ns_n=\lim_ns_n$ is the level the tail of the sequence keeps reaching.
+
+\textbf{(i)} Fix $\varepsilon>0$. By hypothesis there is $N$ with $a_m\le a+\varepsilon$ for all $m\ge N$. Then $s_N=\sup_{m\ge N}a_m\le a+\varepsilon$, and since the infimum over $n$ is at most the value at $n=N$,
+\begin{equation}\limsup_na_n\le s_N\le a+\varepsilon.\end{equation}
+This holds for every $\varepsilon>0$, so $\limsup_na_n\le a$.
+
+\textbf{(ii)} Suppose, for contradiction, that for some $\varepsilon>0$ the inequality $a_n>a-\varepsilon$ held only finitely often. Then there is $N$ with $a_m\le a-\varepsilon$ for all $m\ge N$, so $s_N\le a-\varepsilon$ and $\limsup_na_n\le a-\varepsilon<a$, contradicting $\limsup_na_n=a$. Hence $a_n>a-\varepsilon$ infinitely often.
+
+\textbf{The converse of (i)} is also true and completes the characterisation: if $a=\limsup a_n<\infty$ and $\varepsilon>0$, then $\inf_ns_n<a+\varepsilon$ gives some $N$ with $s_N<a+\varepsilon$, i.e.\ $a_n\le_na+\varepsilon$. So $\limsup a_n$ is the unique number $a$ such that eventually $a_n\le a+\varepsilon$ and infinitely often $a_n>a-\varepsilon$, for every $\varepsilon>0$.
+\end{qa}
+
+\begin{qa}[E2-202 PS2.4]{Let $a_n$ and $b_n$ be real sequences with $a_n\le b_n$ for all sufficiently large $n$. Show that $\limsup_na_n\le\limsup_nb_n$, where $\limsup_na_n=\inf_{n}\sup_{m\ge n}a_m$.}\label{ch20:ep-ps2-4}
+By hypothesis there is $N$ such that $a_m\le b_m$ for all $m\ge N$. Write $s_n(a)=\sup_{m\ge n}a_m$ and $s_n(b)=\sup_{m\ge n}b_m$.
+
+\textbf{Step 1: compare the tails.} For $n\ge N$ every term $a_m$ with $m\ge n$ is at most the corresponding $b_m\le s_n(b)$. So $s_n(b)$ is an upper bound for all the $a_m$, $m\ge n$, hence $s_n(a)\le s_n(b)$ for all $n\ge N$.
+
+\textbf{Step 2: pass to the infimum.} Both $s_n(a)$ and $s_n(b)$ are non-increasing in $n$ (taking a sup over a smaller set), so their infima over all $n$ equal the infima over $n\ge N$. Therefore
+\begin{equation}\limsup_na_n=\inf_{n\ge N}s_n(a)\le\inf_{n\ge N}s_n(b)=\limsup_nb_n.\end{equation}
+The inequality of infima follows because each term of the first family is bounded by the corresponding term of the second, and the infimum of the smaller family is at most each of its members.
+
+\textbf{Remark.} Only the tail matters: changing finitely many terms of a sequence never changes its $\limsup$ (or $\liminf$). The same argument, with sups replaced by infs, gives $\liminf a_n\le\liminf b_n$.
+\end{qa}
+
+\begin{qa}[E2-202 PS2.5]{For a real sequence $a_n$ define $\liminf_na_n=\sup_{n\ge0}\inf_{m\ge n}a_m$. State and prove the statements for the $\liminf$ that correspond to the following facts about $\limsup_na_n=\inf_n\sup_{m\ge n}a_m$: (i) if $a_n\le a+\varepsilon$ for all large $n$, for every $\varepsilon>0$, then $\limsup a_n\le a$; (ii) if $a=\limsup a_n$ is finite then $a_n>a-\varepsilon$ infinitely often for every $\varepsilon>0$; (iii) $a_n\le b_n$ for large $n$ implies $\limsup a_n\le\limsup b_n$.}\label{ch20:ep-ps2-5}
+\textbf{Mirror trick.} Since $\inf_{m\ge n}a_m=-\sup_{m\ge n}(-a_m)$, we have $\liminf_na_n=-\limsup_n(-a_n)$. Each statement for $\limsup$ applied to $-a_n$ gives one for $\liminf$; the direct proofs are equally short.
+
+\textbf{(i$'$)} If for every $\varepsilon>0$ we have $a_n\ge a-\varepsilon$ for all large $n$, then $\liminf a_n\ge a$. \emph{Proof.} Given $\varepsilon$ pick $N$ with $a_m\ge a-\varepsilon$ for $m\ge N$. Then $\inf_{m\ge N}a_m\ge a-\varepsilon$ and $\liminf a_n=\sup_n\inf_{m\ge n}a_m\ge\inf_{m\ge N}a_m\ge a-\varepsilon$. Let $\varepsilon\downarrow0$.
+
+\textbf{(ii$'$)} If $a=\liminf a_n$ is finite then for every $\varepsilon>0$ the inequality $a_n<a+\varepsilon$ holds infinitely often. \emph{Proof.} If not, $a_m\ge a+\varepsilon$ for all $m\ge N$, so $\inf_{m\ge N}a_m\ge a+\varepsilon$ and $\liminf a_n\ge a+\varepsilon>a$, a contradiction.
+
+\textbf{(iii$'$)} If $a_n\le b_n$ for all large $n$ then $\liminf a_n\le\liminf b_n$. \emph{Proof.} For $m\ge N$, $\inf_{k\ge m}a_k\le\inf_{k\ge m}b_k$ (for each $j\ge m$, $\inf_{k\ge m}a_k\le a_j\le b_j$, so the left side is a lower bound of all $b_j$, $j\ge m$); take the sup over $m\ge N$, which equals the sup over all $m$ because the sequences of infima are non-decreasing.
+
+\textbf{Converse of (i$'$).} If $a=\liminf a_n$ is finite and $\varepsilon>0$, then $a_n\ge a-\varepsilon$ eventually (because $\sup_n\inf_{m\ge n}a_m>a-\varepsilon$ means some tail has infimum $>a-\varepsilon$). Thus $\liminf a_n$ is the number $a$ such that, for every $\varepsilon>0$, eventually $a_n\ge a-\varepsilon$ and infinitely often $a_n<a+\varepsilon$.
+\end{qa}
+
+\begin{qa}[E2-202 PS2.6]{Show that for every real sequence $a_n$ the lower limit does not exceed the upper limit, $\liminf_na_n\le\limsup_na_n$, where $\liminf_na_n=\sup_n\inf_{m\ge n}a_m$ and $\limsup_na_n=\inf_n\sup_{m\ge n}a_m$.}\label{ch20:ep-ps2-6}
+Write $i_n=\inf_{m\ge n}a_m$ and $s_k=\sup_{m\ge k}a_m$, so the claim is $\sup_ni_n\le\inf_ks_k$.
+
+\textbf{Key step: compare $i_n$ and $s_k$ for \emph{different} indices.} Fix any $n$ and $k$ and let $r=\max(n,k)$. The single term $a_r$ belongs to both tails ($r\ge n$ and $r\ge k$). A term of a set is at least the infimum and at most the supremum of that set, so
+\begin{equation}i_n=\inf_{m\ge n}a_m\le a_r\le\sup_{m\ge k}a_m=s_k.\end{equation}
+Thus \emph{every} $i_n$ is a lower bound for \emph{every} $s_k$.
+
+\textbf{Conclusion.} For fixed $k$, $s_k$ is an upper bound of all $i_n$, so $\sup_ni_n\le s_k$. This holds for every $k$, so $\sup_ni_n$ is a lower bound for all $s_k$ and therefore $\sup_ni_n\le\inf_ks_k$, i.e.\ $\liminf a_n\le\limsup a_n$.
+
+\textbf{Common mistake.} Comparing only $i_n\le s_n$ for the same $n$ is not enough: the supremum of a family of numbers that is $\le$ the corresponding members of another family is not in general $\le$ the infimum of that family; the point above is that $i_n\le s_k$ holds for all pairs.
+\end{qa}
+
+\begin{qa}[E2-202 PS2.7]{(a) Show that for a real sequence $a_n$ and a finite number $a$, $\liminf_na_n=\limsup_na_n=a$ holds if and only if for every $\varepsilon>0$ there is $N$ such that $|a_n-a|\le\varepsilon$ for all $n\ge N$ (so, when they agree, the $\liminf$ and $\limsup$ equal the ordinary limit). (b) Let $a_n,a$ be real functions on a sample space $\Omega$ and put $E_n(\varepsilon)=\{\omega:|a_n(\omega)-a(\omega)|\ge\varepsilon\}$. Write the event $\{\omega:a_n(\omega)\to a(\omega)\}$ using only intersections, unions and complements of the sets $E_n(\varepsilon)$.}\label{ch20:ep-ps2-7}
+\textbf{(a) $\Rightarrow$.} Let $\liminf a_n=\limsup a_n=a$ and $\varepsilon>0$. Since $\limsup a_n=a<a+\varepsilon$, some tail supremum satisfies $\sup_{m\ge N_1}a_m<a+\varepsilon$, so $a_n\le a+\varepsilon$ for $n\ge N_1$. Since $\liminf a_n=a>a-\varepsilon$, some tail infimum satisfies $\inf_{m\ge N_2}a_m>a-\varepsilon$, so $a_n\ge a-\varepsilon$ for $n\ge N_2$. With $N=\max(N_1,N_2)$: $|a_n-a|\le\varepsilon$ for $n\ge N$.
+
+\textbf{$\Leftarrow$.} If for each $\varepsilon$ eventually $a-\varepsilon\le a_n\le a+\varepsilon$, then the eventual upper bound gives $\limsup a_n\le a+\varepsilon$ and the eventual lower bound gives $\liminf a_n\ge a-\varepsilon$ (the two ``eventually'' facts proved earlier for $\limsup/\liminf$). Letting $\varepsilon\downarrow0$: $a\le\liminf a_n\le\limsup a_n\le a$ (the middle inequality is $\liminf\le\limsup$), so all are equal to $a$.
+
+\textbf{(b) Convergence as a set.} $a_n(\omega)\to a(\omega)$ means: for every $\varepsilon>0$ there is $N$ such that for all $n\ge N$, $|a_n(\omega)-a(\omega)|<\varepsilon$, i.e.\ $\omega\notin E_n(\varepsilon)$ (using $\ge$ versus $>$ makes no difference as $\varepsilon$ ranges over all positive numbers). Translating ``for all'' to $\bigcap$, ``there exists'' to $\bigcup$:
+\begin{equation}\{a_n\to a\}=\bigcap_{\varepsilon>0}\ \bigcup_{N\ge1}\ \bigcap_{n\ge N}E_n(\varepsilon)^c .\end{equation}
+It suffices to let $\varepsilon$ run over $1/k$, $k\in\mathbb N$, since $\varepsilon$ can be shrunk; then only countable unions and intersections occur, so the set is an event whenever each $E_n(\varepsilon)$ is. By de Morgan the complement is
+\begin{equation}\{a_n\not\to a\}=\bigcup_{k\ge1}\ \bigcap_{N\ge1}\ \bigcup_{n\ge N}E_n(1/k)=\bigcup_{k\ge1}\limsup_nE_n(1/k),\end{equation}
+the set of outcomes for which, for some $k$, the deviation exceeds $1/k$ infinitely often. This is the starting point of proofs of almost-sure convergence via the Borel--Cantelli lemma.
+\end{qa}
+
+\begin{qa}[E2-202 PS3.1]{A fair coin is tossed forever, the outcome sequence $w=(w_1,w_2,\dots)$ is represented by a uniform point $\omega\in[0,1]$ whose binary digits are $w_i$, and $A_i=\{w_i=1\}$ is the event ``toss $i$ is heads''. For the tosses $i_1=1$ and $i_2=3$, find the set $A_1\cap A_3$ as a union of intervals, compute its length, and conclude that $A_1$ and $A_3$ are independent.}\label{ch20:ep-ps3-1}
+\textbf{The sets.} In this model $\omega=\sum_iw_i2^{-i}$ and probabilities are lengths. The first digit is $1$ iff $\omega\in[1/2,1]$, so $A_1=[1/2,1]$. The third digit is $1$ iff $\omega$ lies in the second half of one of the four dyadic intervals of length $1/4$:
+\begin{equation}A_3=\big[\tfrac18,\tfrac28\big)\cup\big[\tfrac38,\tfrac48\big)\cup\big[\tfrac58,\tfrac68\big)\cup\big[\tfrac78,1\big),\end{equation}
+of total length $4\cdot\tfrac18=\tfrac12$.
+
+\textbf{Intersection.} Only the last two intervals lie in $A_1=[1/2,1]$:
+\begin{equation}A_1\cap A_3=\big[\tfrac58,\tfrac68\big)\cup\big[\tfrac78,1\big),\end{equation}
+two disjoint intervals of length $1/8$ each, so $\Pr(A_1\cap A_3)=\tfrac14$ (the same as the claimed $(1/2)^n$ with $n=2$ prescribed tosses).
+
+\textbf{Independence.} $\Pr(A_1)\Pr(A_3)=\tfrac12\cdot\tfrac12=\tfrac14=\Pr(A_1\cap A_3)$, so $A_1$ and $A_3$ are independent. The reason in general: for tosses $i_1<\dots<i_n$ the event that all of them are heads consists of $2^{i_n-n}$ disjoint intervals of length $2^{-i_n}$ (the other $i_n-n$ digits among the first $i_n$ are free), total length $2^{-n}=\prod_j\Pr(A_{i_j})$; hence all the $A_i$ are mutually independent and the uniform-interval model really is a fair-coin sequence.
+\end{qa}
+
+\begin{qa}[E2-202 PS4.1]{Let $X_1$ and $X_2$ be independent exponential random variables with the same rate $\lambda>0$ (density $\lambda\ee^{-\lambda x}$ for $x\ge0$). Find the distributions of $Y=\min\{X_1,X_2\}$ and of $Z=X_1+X_2$.}\label{ch20:ep-ps4-1}
+\textbf{Minimum.} $Y>t$ exactly when both $X_1>t$ and $X_2>t$. By independence and $\Pr(X_i>t)=\ee^{-\lambda t}$,
+\begin{equation}\Pr(Y>t)=\ee^{-\lambda t}\cdot\ee^{-\lambda t}=\ee^{-2\lambda t},\qquad t\ge0.\end{equation}
+So $Y$ is exponential with rate $2\lambda$ and mean $1/(2\lambda)$. (Physically: with two independent clocks, the first ring comes twice as fast. In general, the minimum of independent exponentials has rate equal to the sum of the rates.)
+
+\textbf{Sum.} The density of a sum of independent variables is the convolution of the densities. For $z>0$ the first variable must satisfy $0\le x\le z$:
+\begin{equation}f_Z(z)=\int_0^z\lambda\ee^{-\lambda x}\,\lambda\ee^{-\lambda(z-x)}\,\dd x=\lambda^2\ee^{-\lambda z}\int_0^z\dd x=\lambda^2z\ee^{-\lambda z},\qquad z>0.\end{equation}
+This is the Gamma (Erlang) density with shape $2$ and rate $\lambda$; its mean is $2/\lambda$ and variance $2/\lambda^2$. (Equivalently the characteristic function is $\big(\lambda/(\lambda-\ii t)\big)^2$, the square of that of one exponential.) A quick Monte Carlo with $10^6$ samples reproduces $\E Y=1/(2\lambda)$ and $\Var Z=2/\lambda^2$.
+\end{qa}
+
+\begin{qa}[E2-202 PS4.2]{The characteristic function of a real random variable $X$ is $\varphi_X(t)=\E[\ee^{\ii tX}]$ (for a random vector, $\varphi_X(\bm t)=\E[\ee^{\ii\bm t^{\mathsf T}X}]$). (a) Express the characteristic functions of $U=X+\mu$ and $V=aX$ ($\mu,a$ constants) through $\varphi_X$. (b) For independent $X$ and $Y$, express that of $Z=X+Y$. (c) Compute the characteristic functions of an exponential variable with rate $\lambda$, of a standard normal $N(0,1)$, of a $d$-dimensional $N(0,I_d)$ and of a $d$-dimensional $N(0,K)$ with covariance matrix $K$.}\label{ch20:ep-ps4-2}
+\textbf{(a)} $\varphi_U(t)=\E[\ee^{\ii t(X+\mu)}]=\ee^{\ii t\mu}\varphi_X(t)$ and $\varphi_V(t)=\E[\ee^{\ii t\,aX}]=\varphi_X(at)$: a shift multiplies by a phase, a rescaling rescales the argument.
+
+\textbf{(b)} For independent $X,Y$ the expectation of the product $\ee^{\ii tX}\ee^{\ii tY}$ factorises: $\varphi_Z(t)=\varphi_X(t)\varphi_Y(t)$. Sums of independent variables become products, which is why characteristic functions are the natural tool for sums (and for the central limit theorem).
+
+\textbf{(c) Exponential.} $\varphi(t)=\int_0^\infty\lambda\ee^{-\lambda x}\ee^{\ii tx}\dd x=\lambda\int_0^\infty\ee^{-(\lambda-\ii t)x}\dd x=\dfrac{\lambda}{\lambda-\ii t}$ (the exponential decays since $\lambda>0$).
+
+\textbf{Standard normal.} $\varphi(t)=\int\frac{1}{\sqrt{2\pi}}\ee^{-x^2/2}\ee^{\ii tx}\dd x$. Differentiate under the integral: $\varphi'(t)=\int\ii x\,\frac{\ee^{-x^2/2}}{\sqrt{2\pi}}\ee^{\ii tx}\dd x$. Integrating by parts with $x\ee^{-x^2/2}=-\frac{\dd}{\dd x}\ee^{-x^2/2}$ (boundary terms vanish) gives $\varphi'(t)=-t\varphi(t)$, and with $\varphi(0)=1$ this yields $\varphi(t)=\ee^{-t^2/2}$.
+
+\textbf{$N(0,I_d)$.} The components are independent standard normals, so by (b) the characteristic function is the product $\prod_j\ee^{-t_j^2/2}=\ee^{-\|\bm t\|^2/2}$.
+
+\textbf{$N(0,K)$.} Write $K=AA^{\mathsf T}$ (e.g.\ Cholesky) and $X=AW$ with $W\sim N(0,I_d)$, whose covariance is $AA^{\mathsf T}=K$. Then $\bm t^{\mathsf T}X=(A^{\mathsf T}\bm t)^{\mathsf T}W$ and
+\begin{equation}\varphi_X(\bm t)=\varphi_W(A^{\mathsf T}\bm t)=\ee^{-\|A^{\mathsf T}\bm t\|^2/2}=\ee^{-\frac12\bm t^{\mathsf T}K\bm t}.\end{equation}
+With mean $\bm\mu$ an extra factor $\ee^{\ii\bm t^{\mathsf T}\bm\mu}$ appears by (a). The Gaussian characteristic function is again Gaussian, and being determined by the mean and $K$ only, it shows that a Gaussian vector is completely described by its first two moments.
+\end{qa}
+
+\begin{qa}[E2-202 PS4.3]{Let $X$ be a jointly Gaussian random vector in $\mathbb R^d$ with mean $\bm\mu$ and positive-definite covariance matrix $K$. (a) What is the distribution of $Y=CX$ for a constant full-rank $m\times d$ matrix $C$ ($m\le d$)? (b) For $d=2$, $\bm\mu=0$ and $K=I$, what is the distribution of $Z=X_1^2+X_2^2$? What changes for general $\bm\mu$ and $K$?}\label{ch20:ep-ps4-3}
+\textbf{(a)} A linear map of a Gaussian vector is Gaussian: use the characteristic function. For $\bm s\in\mathbb R^m$,
+\begin{equation}\varphi_Y(\bm s)=\E[\ee^{\ii\bm s^{\mathsf T}CX}]=\varphi_X(C^{\mathsf T}\bm s)=\exp\!\Big(\ii\bm s^{\mathsf T}C\bm\mu-\tfrac12\bm s^{\mathsf T}CKC^{\mathsf T}\bm s\Big),\end{equation}
+which is the characteristic function of $N(C\bm\mu,\,CKC^{\mathsf T})$. Because $C$ has full row rank and $K$ is positive definite, $CKC^{\mathsf T}$ is positive definite (for $\bm s\neq0$, $C^{\mathsf T}\bm s\ne0$ so $\bm s^{\mathsf T}CKC^{\mathsf T}\bm s>0$), so $Y$ has an ordinary density. Mean and covariance are just the linear-map rules $C\bm\mu$ and $CKC^{\mathsf T}$; Gaussianity is the nontrivial part.
+
+\textbf{(b)} Here $X_1,X_2$ are independent standard normals, so the joint density is $\frac1{2\pi}\ee^{-(x_1^2+x_2^2)/2}$. In polar coordinates $r^2=x_1^2+x_2^2=Z$ the area element is $r\,\dd r\,\dd\theta$, so
+\begin{equation}\Pr(Z>z)=\int_0^{2\pi}\!\!\int_{\sqrt z}^\infty\frac{1}{2\pi}\ee^{-r^2/2}r\,\dd r\,\dd\theta=\ee^{-z/2}.\end{equation}
+So $Z$ is exponential with rate $1/2$, density $\tfrac12\ee^{-z/2}$, mean $2$; this is the chi-square law with $2$ degrees of freedom. (Numerical check: $\Pr(Z>3)=\ee^{-1.5}=0.2231$; simulation gives $0.2230$.)
+
+\textbf{General case.} For $K=I$ but $\bm\mu\ne0$, $Z$ is non-central chi-square with $2$ degrees of freedom and non-centrality $\|\bm\mu\|^2$. For general $K$, diagonalise $K=Q\Lambda Q^{\mathsf T}$: $Z$ becomes $\sum_j\lambda_jW_j^2$ with $W_j$ independent unit-variance normals (shifted by the mean), a weighted sum of (non-central) chi-squares; it is chi-square only when the eigenvalues are equal.
+\end{qa}
+
+\begin{qa}[E2-202 PS4.4]{Let $X$ and $Y$ be jointly Gaussian with zero means, unit variances and correlation coefficient $\rho$, $|\rho|<1$. Write their covariance matrix $K$ and find the joint density of $(U,V)=(X+Y,\,X-Y)$. Are $U$ and $V$ independent?}\label{ch20:ep-ps4-4}
+\textbf{Covariance matrix.} $K=\begin{pmatrix}1&\rho\\ \rho&1\end{pmatrix}$, $\det K=1-\rho^2$, and the joint density is
+\begin{equation}f_{X,Y}(x,y)=\frac{1}{2\pi\sqrt{1-\rho^2}}\exp\!\Big(-\frac{x^2-2\rho xy+y^2}{2(1-\rho^2)}\Big).\end{equation}
+
+\textbf{Transformation.} $(U,V)$ is a linear function of $(X,Y)$ with inverse $x=(u+v)/2$, $y=(u-v)/2$ and Jacobian determinant of $(x,y)$ with respect to $(u,v)$ equal to $-1/2$, so $f_{U,V}(u,v)=\tfrac12f_{X,Y}(x(u,v),y(u,v))$. Substituting,
+\begin{equation}x^2-2\rho xy+y^2=\frac{u^2+v^2}{2}-\rho\,\frac{u^2-v^2}{2}=\frac{(1-\rho)u^2+(1+\rho)v^2}{2},\end{equation}
+and dividing by $2(1-\rho^2)$ the exponent becomes $-\dfrac{u^2}{4(1+\rho)}-\dfrac{v^2}{4(1-\rho)}$. Hence
+\begin{equation}f_{U,V}(u,v)=\frac{1}{4\pi\sqrt{1-\rho^2}}\exp\!\Big(-\frac{u^2}{4(1+\rho)}-\frac{v^2}{4(1-\rho)}\Big).\end{equation}
+
+\textbf{Independence.} The density factorises, $f_{U,V}=f_U f_V$ with $U\sim N(0,2(1+\rho))$ and $V\sim N(0,2(1-\rho))$ (the normalisations multiply to $\frac{1}{\sqrt{4\pi(1+\rho)}}\frac1{\sqrt{4\pi(1-\rho)}}=\frac1{4\pi\sqrt{1-\rho^2}}$). Equivalently $\mathrm{Cov}(U,V)=\Var X-\Var Y=0$ and, for jointly Gaussian variables, zero covariance means independence. A simulation with $\rho=0.6$ gives $\Var U=3.20$, $\Var V=0.80$, $\mathrm{Cov}(U,V)\approx0$.
+\end{qa}
+
+\begin{qa}[E2-202 PS4.5]{Three numbers $X_1,X_2,X_3$ are drawn independently and uniformly from $[0,1]$. What is the probability that they can be the side lengths of a triangle?}\label{ch20:ep-ps4-5}
+\textbf{Condition.} Three positive numbers are the sides of a (non-degenerate) triangle iff each is smaller than the sum of the other two. Let $A_i$ be the ``bad'' event that $X_i\ge X_j+X_k$ (with $\{i,j,k\}=\{1,2,3\}$). The triple fails to form a triangle iff at least one $A_i$ occurs.
+
+\textbf{The bad events do not overlap.} If $A_1$ and $A_2$ both occurred, then $X_1\ge X_2+X_3$ and $X_2\ge X_1+X_3$, adding gives $0\ge2X_3$, so $X_3=0$, which has probability $0$. So the $A_i$ are disjoint up to null sets and $\Pr(\text{no triangle})=3\Pr(A_3)$ by symmetry.
+
+\textbf{One bad event.} $\Pr(A_3)$ is the volume of $\{(x_1,x_2,x_3)\in[0,1]^3:x_1+x_2\le x_3\}$. For fixed $x_3$ the pair $(x_1,x_2)$ ranges over a right triangle of legs $x_3$ (note $x_3\le1$ so the unit square is not cut off), with area $x_3^2/2$. Therefore
+\begin{equation}\Pr(A_3)=\int_0^1\frac{x_3^2}{2}\,\dd x_3=\frac16.\end{equation}
+
+\textbf{Result.}
+\begin{equation}\Pr(\text{triangle})=1-3\cdot\tfrac16=\tfrac12 .\end{equation}
+A Monte Carlo experiment with $2\times10^6$ triples gives $0.5004$, and symbolic integration gives exactly $1/2$. (Equivalent view: the longest side must be shorter than the sum of the other two.)
+\end{qa}
+
+\begin{qa}[E2-202 PS4.6]{Let $X$ be a random variable with $0\le X\le1$ and let $0\le a<1$. Show that $\Pr(X\ge a)\ge\dfrac{\E[X]-a}{1-a}$.}\label{ch20:ep-ps4-6}
+\textbf{Idea.} Bound $X$ above by a two-level step function, then take the expectation. When $X<a$ replace $X$ by $a$; when $X\ge a$ replace it by its largest possible value $1$. Thus pointwise
+\begin{equation}X\le a\,\mathbf 1_{\{X<a\}}+1\cdot\mathbf 1_{\{X\ge a\}},\end{equation}
+which holds because on $\{X<a\}$ the left side is $<a$ and on $\{X\ge a\}$ it is $\le1$.
+
+\textbf{Take expectations.} Put $p=\Pr(X\ge a)$. Expectation is monotone and linear, and $\E[\mathbf 1_B]=\Pr(B)$, so
+\begin{equation}\E X\le a(1-p)+p=a+p(1-a).\end{equation}
+Rearranging (divide by $1-a>0$),
+\begin{equation}p=\Pr(X\ge a)\ge\frac{\E X-a}{1-a}.\end{equation}
+
+\textbf{Remarks.} The bound is informative only when $\E X>a$: a bounded variable with a large mean must exceed a level just below the mean with non-trivial probability. It is essentially sharp: a variable taking only the values $a-\eta$ and $1$ (with $\eta\downarrow0$) comes arbitrarily close to equality. Compared with Markov's inequality, which bounds the probability from above using $X\ge0$, this is a lower bound that uses the upper bound $X\le1$ (Paley--Zygmund-type reasoning).
+\end{qa}
+
+\begin{qa}[E2-202 PS5.1]{Give an example of a random variable $X$ whose expectation $\E[X]$ is finite but whose second moment $\E[X^2]$ is infinite. What does this say about the variance and the finiteness of moments?}\label{ch20:ep-ps5-1}
+\textbf{Example (Pareto tail).} Let $X$ have density $f(x)=\tfrac32x^{-5/2}$ for $x\ge1$ and $0$ otherwise. It is a density: $\int_1^\infty\tfrac32x^{-5/2}\dd x=\big[-x^{-3/2}\big]_1^\infty=1$.
+
+\textbf{First moment is finite.}
+\begin{equation}\E X=\int_1^\infty x\cdot\tfrac32x^{-5/2}\dd x=\tfrac32\int_1^\infty x^{-3/2}\dd x=\tfrac32\cdot2=3.\end{equation}
+
+\textbf{Second moment is infinite.}
+\begin{equation}\E X^2=\tfrac32\int_1^\infty x^{2}x^{-5/2}\dd x=\tfrac32\int_1^\infty x^{-1/2}\dd x=\tfrac32\big[2\sqrt x\big]_1^\infty=\infty.\end{equation}
+So the variance $\E X^2-(\E X)^2$ is infinite, even though the mean exists. (A discrete version: $\Pr(X=k)=c\,k^{-5/2}$, $k=1,2,\dots$.)
+
+\textbf{General lesson.} For a power-law tail $\Pr(X>x)\sim x^{-\alpha}$ the moment $\E X^p$ is finite iff $p<\alpha$; here $\alpha=3/2$, so only moments of order $<3/2$ exist. Finite higher moments imply finite lower ones ($\E|X|\le\sqrt{\E X^2}$ by Cauchy--Schwarz), never the reverse. In turbulence terms, a PDF with very heavy tails can have a well-defined mean but a variance that never converges when estimated from data.
+\end{qa}
+
+\begin{qa}[E2-202 PS5.2]{A random variable $X$ is called simple if $X(\omega)=\sum_{i=1}^mx_i\mathbf 1_{A_i}(\omega)$ for a finite partition $A_1,\dots,A_m$ of the sample space $\Omega$ into events (canonical form if the $x_i$ are distinct). (a) Show that $aX+bY$ is simple for simple $X,Y$ and reals $a,b$, and give its canonical form. (b) For $n\ge1$ and $r\ge0$ let $d_n(r)=\lfloor2^nr\rfloor/2^n$ if $r<n$ and $d_n(r)=n$ if $r\ge n$; describe its graph compared with $f(r)=r$. (c) Show $d_n\le d_{n+1}$ and $d_n(r)\to r$ for each $r\ge0$. (d) For $f_n(r)=\lfloor nr\rfloor/n$ for $r<n$ and $=n$ for $r\ge n$ show that $f_2\le f_3$ fails, and say why powers of two work. (e) For $X\ge0$ show that $X$ is a random variable iff $X$ is the pointwise limit of an increasing sequence of simple random variables. (f) How does $\E X:=\lim\E d_n(X)$ fit with the monotone convergence theorem?}\label{ch20:ep-ps5-2}
+\textbf{(a)} Let $X=\sum_ix_i\mathbf 1_{A_i}$, $Y=\sum_jy_j\mathbf 1_{B_j}$. The sets $A_i\cap B_j$ form a finite partition (the common refinement), and on $A_i\cap B_j$ the variable $aX+bY$ equals $ax_i+by_j$. So $aX+bY=\sum_{i,j}(ax_i+by_j)\mathbf 1_{A_i\cap B_j}$ is simple. Canonical form: for each distinct value $c$ in $\{ax_i+by_j\}$ merge the cells with that value, $C_c=\bigcup_{(i,j):\,ax_i+by_j=c}A_i\cap B_j$, and write $\sum_cc\,\mathbf 1_{C_c}$.
+
+\textbf{(b)} $d_n$ is a staircase: on each interval $[(k-1)/2^n,k/2^n)$, $k\le n2^n$, it equals the left end point, and it equals $n$ for $r\ge n$. It lies on or below the line $f(r)=r$ and is within $2^{-n}$ of it for $r<n$.
+
+\textbf{(c)} For $r<n$: $d_n(r)$ is the largest multiple of $2^{-n}$ that is $\le r$. Every multiple of $2^{-n}$ is also a multiple of $2^{-(n+1)}$, so that point is among the candidates for $d_{n+1}(r)$, which picks the largest multiple of $2^{-(n+1)}\le r$: thus $d_n(r)\le d_{n+1}(r)$. For $n\le r<n+1$: $d_n(r)=n\le d_{n+1}(r)$ because $n$ is a multiple of $2^{-(n+1)}$ not exceeding $r$; for $r\ge n+1$: $n<n+1$. Convergence: once $n>r$, $0\le r-d_n(r)<2^{-n}\to0$.
+
+\textbf{(d)} Take $r=1/2$: $f_2(1/2)=\lfloor1\rfloor/2=1/2$ but $f_3(1/2)=\lfloor1.5\rfloor/3=1/3$, so $f_2>f_3$ there. The grids $\{k/2\}$ and $\{k/3\}$ are not nested. Dyadic grids $\{k/2^n\}\subset\{k/2^{n+1}\}$ are nested, which is exactly what makes the approximation monotone.
+
+\textbf{(e)} If $X\ge0$ is a random variable, $d_n(X)$ takes finitely many values and $\{d_n(X)=(k-1)/2^n\}=\{(k-1)/2^n\le X<k/2^n\}$ is an event, so $d_n(X)$ is simple; by (c) it increases to $X$. Conversely, simple variables are measurable (finite combinations of indicators of events) and a pointwise limit of measurable functions is measurable, since $\{X>c\}=\bigcup_m\bigcup_N\bigcap_{n\ge N}\{X_n>c+1/m\}$.
+
+\textbf{(f)} For simple $Z=\sum z_i\mathbf 1_{A_i}$ define $\E Z=\sum z_i\Pr(A_i)$. Because $d_n(X)$ increases, $\E d_n(X)$ is a non-decreasing sequence of numbers and its limit exists in $[0,\infty]$; this defines $\E X$. If $X_n\uparrow X$ is \emph{any} other increasing sequence of simple variables, the monotone convergence theorem (applied to the nonnegative sequence) says $\E X_n\to\E X$ with the same value, so the definition does not depend on the chosen approximating sequence. Check: $X$ uniform on $[0,1)$ gives $\E d_n(X)=\sum_{k=1}^{2^n}\frac{k-1}{2^n}2^{-n}=\frac{2^n-1}{2^{n+1}}\to\frac12$.
+\end{qa}
+
+\begin{qa}[E2-202 PS5.4]{Let $Y$ be a random variable with a finite expectation, and let $X_1\le X_2\le\cdots$ be random variables with $X_n\ge Y$ for all $n$ and $X_n\to X$ pointwise (monotonically increasing). Show that $\E[X_n]\to\E[X]$, where the value $+\infty$ is allowed.}\label{ch20:ep-ps5-4}
+\textbf{Reduce to the non-negative case.} The monotone convergence theorem (MCT) says: if $0\le W_1\le W_2\le\cdots$ and $W_n\to W$ then $\E W_n\to\E W$ (possibly $+\infty$). Define $W_n=X_n-Y\ge0$. These increase with $n$ (since $X_n$ does) and converge pointwise to $W=X-Y\ge0$ (here $X\ge Y$ and $X$ may take the value $+\infty$).
+
+\textbf{Apply MCT.} $\E W_n\uparrow\E W$.
+
+\textbf{Return to $X_n$.} Since $Y$ is integrable and $W_n\ge0$, expectations are additive: $\E X_n=\E W_n+\E Y$. This is legitimate: $X_n=W_n+Y$ with $\E Y$ finite, so $\E X_n$ is well defined in $(-\infty,\infty]$ (its negative part is at most $Y^-$, which is integrable). Also $X\ge Y$ gives $\E X^-\le\E Y^-<\infty$, so $\E X$ exists in $(-\infty,\infty]$, and likewise $\E X=\E W+\E Y$. Hence
+\begin{equation}\E X_n=\E W_n+\E Y\ \longrightarrow\ \E W+\E Y=\E X.\end{equation}
+
+\textbf{Why $\E Y>-\infty$ matters.} It guarantees that adding and subtracting $Y$ is not an $\infty-\infty$ operation. Counterexample without it: let $U$ be uniform on $(0,1)$, $Y=-1/U$ (so $\E Y=-\infty$) and $X_n=Y\,\mathbf 1_{\{U<1/n\}}$. Then $X_n\ge Y$, $X_n$ increases to $X=0$, yet $\E X_n=-\infty$ for every $n$ while $\E X=0$: the conclusion fails.
+\end{qa}
+
+\begin{qa}[E2-202 PS5.5]{An integer-valued random variable $Z$ has $\Pr(Z=k)=C/(1+k^2)$ for $k\in\mathbb Z$, where $C$ is the normalising constant. Put $Z_n=Z\,\mathbf 1_{\{|Z|\le n\}}$. (a) What is $\E[Z_n]$? (b) Does $\lim_n\E[Z_n]$ exist? (c) Does $\E[Z]$ exist? (d) What is $\E|Z|$? (e) Why is $\lim_n\E|Z_n|=\E|Z|$?}\label{ch20:ep-ps5-5}
+\textbf{Normalisation.} $\sum_{k\in\mathbb Z}\frac{1}{1+k^2}=\pi\coth\pi\approx3.1533$, so $C=1/(\pi\coth\pi)\approx0.3171$ (checked numerically). We use the law $C/(1+k^2)$; for the alternative $C'/(1+|k|)^2$ the same conclusions hold with the same arguments.
+
+\textbf{(a)} $Z_n$ equals $Z$ when $|Z|\le n$ and $0$ otherwise, so $\E Z_n=C\sum_{|k|\le n}\frac{k}{1+k^2}=0$, because the summand is odd in $k$ and the range is symmetric.
+
+\textbf{(b)} Yes: $\E Z_n=0$ for all $n$, so the limit is $0$.
+
+\textbf{(c)} No. The expectation of a signed variable is defined as $\E Z=\E Z^+-\E Z^-$, which requires at least one of $\E Z^\pm$ to be finite. Here $\E Z^+=C\sum_{k\ge1}\frac{k}{1+k^2}\ge C\sum_{k\ge1}\frac1{2k}=\infty$ (since $1+k^2\le2k^2$), and by symmetry $\E Z^-=\infty$. This is the undefined form $\infty-\infty$. The symmetric truncation limit $\lim\E Z_n=0$ is a principal-value-type limit, \emph{not} the expectation: truncating asymmetrically (say at $-n$ and $2n$) would give another limit ($\to C\ln2$).
+
+\textbf{(d)} $\E|Z|=2C\sum_{k\ge1}\frac{k}{1+k^2}=\infty$, a logarithmically divergent series.
+
+\textbf{(e)} $|Z_n|=|Z|\mathbf 1_{\{|Z|\le n\}}$ is non-negative and increases with $n$ to $|Z|$. By the monotone convergence theorem $\E|Z_n|\uparrow\E|Z|=\infty$. Explicitly $\E|Z_n|=2C\sum_{k\le n}\frac{k}{1+k^2}\approx2C\ln n\to\infty$. The contrast with (a)--(c) is the point: monotone convergence needs non-negativity; the signed truncations $Z_n$ are not monotone and no convergence theorem applies to them.
+\end{qa}
+
+\begin{qa}[E2-202 PS5.6]{Let $Y_n$ be random variables converging to $0$ in probability, i.e.\ $\Pr(|Y_n|>\varepsilon)\to0$ for every $\varepsilon>0$. Show that $\int_0^1\Pr(|Y_n|>t)\,\dd t\to0$.}\label{ch20:ep-ps5-6}
+\textbf{Direct proof.} Fix $\varepsilon\in(0,1)$ and split the integral at $t=\varepsilon$:
+\begin{equation}\int_0^1\Pr(|Y_n|>t)\dd t=\int_0^\varepsilon\Pr(|Y_n|>t)\dd t+\int_\varepsilon^1\Pr(|Y_n|>t)\dd t.\end{equation}
+In the first part the integrand is at most $1$, so it contributes at most $\varepsilon$. In the second part $t\ge\varepsilon$ implies $\{|Y_n|>t\}\subseteq\{|Y_n|>\varepsilon\}$, so the integrand is at most $\Pr(|Y_n|>\varepsilon)$ and the part is at most $\Pr(|Y_n|>\varepsilon)$ (the interval has length $<1$). Therefore
+\begin{equation}0\le\int_0^1\Pr(|Y_n|>t)\dd t\le\varepsilon+\Pr(|Y_n|>\varepsilon)\xrightarrow[n\to\infty]{}\varepsilon.\end{equation}
+Thus the limsup is at most $\varepsilon$ for every $\varepsilon>0$, so the limit is $0$.
+
+\textbf{Probabilistic reading.} Let $T\sim U[0,1]$ be independent of all $Y_n$. Then $\int_0^1\Pr(|Y_n|>t)\dd t=\Pr(|Y_n|>T)$ (Fubini), the probability that $|Y_n|$ exceeds a random threshold. Equivalently it equals $\E[\min(|Y_n|,1)]$. The result says convergence in probability implies convergence of $\E\min(|Y_n|,1)$, i.e.\ convergence in probability is the same as convergence in the metric $d(X,Y)=\E\min(|X-Y|,1)$, and the truncation at $1$ is what makes it work without any moment assumption.
+\end{qa}
+
+\begin{qa}[E2-202 PS5.10]{Decide whether the following sequences converge to $0$ in probability and whether they converge to $0$ almost surely. (a) $X_n$ independent binary variables with $\Pr(X_n=1)=1/n$ and $\Pr(X_n=0)=1-1/n$. (b) $Y_n$ binary variables, not necessarily independent, with $\Pr(Y_n=1)=1/n^2$.}\label{ch20:ep-ps5-10}
+\textbf{Tools.} Convergence in probability to $0$: $\Pr(|X_n|>\varepsilon)\to0$ for each $\varepsilon>0$. Almost-sure convergence: $\Pr(X_n\to0)=1$. For events $E_n$: (first Borel--Cantelli) if $\sum_n\Pr(E_n)<\infty$ then $\Pr(E_n\text{ infinitely often})=0$ with no independence needed; (second Borel--Cantelli) if the $E_n$ are independent and $\sum_n\Pr(E_n)=\infty$ then $\Pr(E_n\text{ infinitely often})=1$.
+
+\textbf{(a) In probability: yes.} For $0<\varepsilon<1$, $\Pr(|X_n|>\varepsilon)=\Pr(X_n=1)=1/n\to0$.
+
+\textbf{Almost surely: no.} The events $\{X_n=1\}$ are independent and $\sum_n\frac1n=\infty$, so by the second Borel--Cantelli lemma $X_n=1$ infinitely often with probability $1$. A $0/1$ sequence with infinitely many $1$'s cannot converge to $0$. So $\Pr(X_n\to0)=0$ (the sequence does not converge at all, since it also equals $0$ infinitely often). Typical realisation: rarer and rarer spikes that never stop.
+
+\textbf{(b) Almost surely: yes.} $\sum_n\Pr(Y_n=1)=\sum_n1/n^2=\pi^2/6<\infty$, so by the first Borel--Cantelli lemma, with probability $1$ only finitely many $Y_n$ equal $1$; hence $Y_n=0$ for all large $n$ and $Y_n\to0$ a.s. Dependence among the $Y_n$ is irrelevant because the first lemma needs none.
+
+\textbf{In probability: yes}, since almost-sure convergence implies convergence in probability (or directly $\Pr(|Y_n|>\varepsilon)=1/n^2\to0$).
+
+\textbf{Moral.} Convergence in probability is strictly weaker than almost-sure convergence: (a) is the standard counterexample, while summable tail probabilities as in (b) upgrade it.
+\end{qa}
+
+\begin{qa}[E2-202 PS6.1]{A fair coin is tossed $10^6$ times. Use the central limit theorem to approximate the probability that the number of heads exceeds $500\,500$, in terms of the standard normal distribution function $\Phi$.}\label{ch20:ep-ps6-1}
+\textbf{Set-up.} The number of heads $S=\sum_{i=1}^{n}\xi_i$ with $n=10^6$ and $\xi_i$ i.i.d.\ Bernoulli$(1/2)$ (value $1$ for heads) has mean $n/2=500\,000$ and variance $n\cdot\frac12\cdot\frac12=250\,000$, i.e.\ standard deviation $\sigma_S=500$.
+
+\textbf{CLT step.} The central limit theorem says $(S-500\,000)/500$ is approximately standard normal. The event $\{S>500\,500\}$ is $\{(S-500\,000)/500>1\}$, so
+\begin{equation}\Pr(S>500\,500)\approx1-\Phi(1)=0.1587 .\end{equation}
+
+\textbf{Refinement (continuity correction).} $S$ is an integer, so $S>500\,500$ means $S\ge500\,501$, i.e.\ the normal threshold should be the half-integer $500\,500.5$: $\Pr\approx1-\Phi(1.001)=0.1584$. The exact binomial tail computed with \texttt{scipy.stats.binom} is $0.15841$, so the corrected value is correct to five digits, and the plain CLT value $0.1587$ is already accurate to three. (An excess of $500$ heads is a one-sigma event, as the standard deviation of the head count is $500$.)
+\end{qa}
+
+\begin{qa}[E2-202 PS6.2]{State the Lyapunov central limit theorem: for independent $X_k$ with $\E X_k=0$, $\Var X_k=\sigma_k^2$, $\E|X_k|^3<\infty$ and $s_n^2=\sum_{k\le n}\sigma_k^2$, if $s_n^{-3}\sum_{k\le n}\E|X_k|^3\to0$ then $s_n^{-1}\sum_{k\le n}X_k\to N(0,1)$ in distribution. Use it to show that for independent $Y_k$ taking the values $\pm1$ with probability $1/2$ each, $\frac{\sqrt3}{n^{3/2}}\sum_{k=1}^nkY_k\to N(0,1)$ in distribution.}\label{ch20:ep-ps6-2}
+\textbf{Why the theorem is needed.} The summands $kY_k$ are independent but not identically distributed (they grow with $k$), so the ordinary CLT does not apply; the Lyapunov condition says no single summand carries a non-negligible share of the total.
+
+\textbf{Apply it with $X_k=kY_k$.} $\E X_k=0$, $\sigma_k^2=k^2$, $\E|X_k|^3=k^3$. Then
+\begin{equation}s_n^2=\sum_{k=1}^nk^2=\frac{n(n+1)(2n+1)}{6}\sim\frac{n^3}{3},\qquad\sum_{k=1}^n\E|X_k|^3=\sum_{k=1}^nk^3=\Big(\frac{n(n+1)}2\Big)^2\sim\frac{n^4}{4}.\end{equation}
+\textbf{Lyapunov ratio.}
+\begin{equation}\frac{1}{s_n^3}\sum_{k\le n}\E|X_k|^3\sim\frac{n^4/4}{(n^3/3)^{3/2}}=\frac{3^{3/2}}{4}\,n^{-1/2}\longrightarrow0 .\end{equation}
+So $\frac1{s_n}\sum_kkY_k\to N(0,1)$ in distribution.
+
+\textbf{Replace $s_n$ by its asymptotic form.} $\frac{\sqrt3}{n^{3/2}}=\frac{c_n}{s_n}$ with $c_n=\sqrt3\,s_n/n^{3/2}\to1$. If $T_n\to N(0,1)$ in distribution and $c_n\to1$ then $c_nT_n\to N(0,1)$ (Slutsky's lemma, or because multiplying by a factor tending to $1$ changes the distribution function by $o(1)$). Therefore $\frac{\sqrt3}{n^{3/2}}\sum_{k=1}^nkY_k\to N(0,1)$.
+
+\textbf{Check.} $\Var\big(\sum kY_k\big)\cdot3/n^3=\frac{(n+1)(2n+1)}{2n^2}\to1$, and a simulation with $n=2000$ gives sample variance $0.987$ and a Kolmogorov--Smirnov test against $N(0,1)$ that does not reject.
+\end{qa}
+
+\begin{qa}[E2-202 PS6.4]{Let $(X_1,X_2)$ be jointly Gaussian with zero means, unit variances and correlation coefficient $\rho$, $|\rho|<1$. Compute the conditional density of $X_1$ given $X_2=x_2$ and interpret it. The event $\{X_2=x_2\}$ has probability zero: in what sense is the conditioning defined?}\label{ch20:ep-ps6-4}
+\textbf{Computation.} The joint density is $f(x_1,x_2)=\frac1{2\pi\sqrt{1-\rho^2}}\exp\!\big(-\frac{x_1^2-2\rho x_1x_2+x_2^2}{2(1-\rho^2)}\big)$ and $X_2\sim N(0,1)$ has density $\phi(x_2)=\frac1{\sqrt{2\pi}}\ee^{-x_2^2/2}$. Complete the square: $x_1^2-2\rho x_1x_2+x_2^2=(x_1-\rho x_2)^2+(1-\rho^2)x_2^2$. Therefore
+\begin{equation}f_{X_1|X_2}(x_1|x_2)=\frac{f(x_1,x_2)}{\phi(x_2)}=\frac1{\sqrt{2\pi(1-\rho^2)}}\exp\!\Big(-\frac{(x_1-\rho x_2)^2}{2(1-\rho^2)}\Big),\end{equation}
+that is, $X_1\,|\,X_2=x_2\ \sim\ N(\rho x_2,\,1-\rho^2)$.
+
+\textbf{Interpretation.} The best prediction of $X_1$ from $X_2$ is the regression line $\E[X_1|X_2=x_2]=\rho x_2$, and the remaining uncertainty $1-\rho^2$ does not depend on the observed value; it is smaller than the unconditional variance $1$ by the fraction $\rho^2$ explained by $X_2$. Equivalently $X_1=\rho X_2+\sqrt{1-\rho^2}\,W$ with $W\sim N(0,1)$ independent of $X_2$: the part of $X_1$ that $X_2$ fixes plus an independent remainder. As $|\rho|\to1$ the conditional law collapses to a point, as $\rho\to0$ nothing is learned.
+
+\textbf{What conditioning on a null event means.} $\Pr(X_2=x_2)=0$, so the elementary definition $\Pr(A\cap B)/\Pr(B)$ fails. The conditional density is defined as the density function that makes $\Pr(X_1\in A,\,X_2\in B)=\int_B\phi(x_2)\int_Af_{X_1|X_2}\,\dd x_1\,\dd x_2$ for all sets $A,B$ (a regular conditional distribution, unique up to null sets of $x_2$). Concretely, it is the limit of conditioning on a thin strip: $\Pr(X_1\in A\mid x_2<X_2<x_2+\delta)\to\int_Af_{X_1|X_2}(x_1|x_2)\dd x_1$ as $\delta\to0$, because $f$ is continuous in $x_2$. The next questions show that the answer depends on \emph{how} the null event is approached.
+\end{qa}
+
+\begin{qa}[E2-202 PS6.5]{Let $X_1,X_2$ be independent exponential variables with the same rate $\lambda>0$ and put $Y_1=X_1+X_2$, $Y_2=X_1/X_2$. Show that the joint density of $(Y_1,Y_2)$ is $f_{Y_1,Y_2}(y_1,y_2)=\lambda^2y_1\ee^{-\lambda y_1}\cdot\dfrac1{(1+y_2)^2}$ for $y_1,y_2>0$, and deduce the marginal densities, whether $Y_1$ and $Y_2$ are independent, and the conditional density $f_{Y_1|Y_2}$.}\label{ch20:ep-ps6-5}
+\textbf{Change of variables.} The joint density of $(X_1,X_2)$ is $\lambda^2\ee^{-\lambda(x_1+x_2)}$ on $x_1,x_2>0$. Solve for the old variables: from $y_1=x_1+x_2$ and $y_2=x_1/x_2$ we get $x_2=\dfrac{y_1}{1+y_2}$, $x_1=\dfrac{y_1y_2}{1+y_2}$. The Jacobian matrix has entries $\partial x_1/\partial y_1=\frac{y_2}{1+y_2}$, $\partial x_1/\partial y_2=\frac{y_1}{(1+y_2)^2}$, $\partial x_2/\partial y_1=\frac1{1+y_2}$, $\partial x_2/\partial y_2=-\frac{y_1}{(1+y_2)^2}$, and its determinant is
+\begin{equation}-\frac{y_1y_2}{(1+y_2)^3}-\frac{y_1}{(1+y_2)^3}=-\frac{y_1}{(1+y_2)^2},\qquad|J|=\frac{y_1}{(1+y_2)^2}.\end{equation}
+Since $x_1+x_2=y_1$ the exponent is just $-\lambda y_1$, and the map sends $\{x_1,x_2>0\}$ onto $\{y_1,y_2>0\}$ one-to-one, so
+\begin{equation}f_{Y_1,Y_2}(y_1,y_2)=\lambda^2\ee^{-\lambda y_1}\,\frac{y_1}{(1+y_2)^2}=\big[\lambda^2y_1\ee^{-\lambda y_1}\big]\cdot\Big[\frac1{(1+y_2)^2}\Big].\end{equation}
+(Verified symbolically.)
+
+\textbf{Marginals and independence.} The density is a product of a function of $y_1$ and a function of $y_2$ on a product region, so $Y_1,Y_2$ are independent. Each factor integrates to $1$ ($\int_0^\infty\lambda^2y\ee^{-\lambda y}\dd y=1$ and $\int_0^\infty(1+y)^{-2}\dd y=1$), so they are the marginals: $Y_1\sim$ Gamma(shape $2$, rate $\lambda$) (the Erlang law of the sum) and $f_{Y_2}(y)=1/(1+y)^2$ (a heavy-tailed law with infinite mean, independent of $\lambda$: the ratio is scale-free).
+
+\textbf{Conditional density.} By independence $f_{Y_1|Y_2}(y_1|y_2)=f_{Y_1}(y_1)=\lambda^2y_1\ee^{-\lambda y_1}$ for every $y_2$: knowing the ratio of the two waiting times says nothing about their total.
+\end{qa}
+
+\begin{qa}[E2-202 PS6.6]{Let $X_1,X_2$ be independent exponential variables with rate $\lambda>0$ and put $Y_1=X_1+X_2$, $Y_3=X_1-X_2$. Show that the joint density is $f_{Y_1,Y_3}(y_1,y_3)=\frac{\lambda^2}{2}\ee^{-\lambda y_1}$ on the region $y_1>|y_3|$, and deduce the marginal densities, and the conditional density $f_{Y_1|Y_3}$.}\label{ch20:ep-ps6-6}
+\textbf{Change of variables.} Inverting: $x_1=\frac{y_1+y_3}{2}$, $x_2=\frac{y_1-y_3}{2}$. The Jacobian matrix is $\begin{pmatrix}1/2&1/2\\1/2&-1/2\end{pmatrix}$ with determinant $-\tfrac12$, so $|J|=\tfrac12$. The conditions $x_1>0$, $x_2>0$ translate to $y_1>-y_3$ and $y_1>y_3$, i.e.\ $y_1>|y_3|$. Since $\ee^{-\lambda(x_1+x_2)}=\ee^{-\lambda y_1}$,
+\begin{equation}f_{Y_1,Y_3}(y_1,y_3)=\lambda^2\ee^{-\lambda y_1}\cdot\tfrac12=\tfrac{\lambda^2}{2}\ee^{-\lambda y_1},\qquad y_1>|y_3|.\end{equation}
+
+\textbf{Marginals.} For $Y_1$ integrate $y_3$ over $(-y_1,y_1)$, length $2y_1$: $f_{Y_1}(y_1)=\lambda^2y_1\ee^{-\lambda y_1}$ (the Erlang law again). For $Y_3$ integrate over $y_1>|y_3|$:
+\begin{equation}f_{Y_3}(y_3)=\frac{\lambda^2}{2}\int_{|y_3|}^\infty\ee^{-\lambda y_1}\dd y_1=\frac\lambda2\ee^{-\lambda|y_3|},\end{equation}
+the Laplace (double-exponential) density: the difference of two i.i.d.\ exponentials is symmetric.
+
+\textbf{Dependence and conditional density.} The support $y_1>|y_3|$ is not a product set, so $Y_1,Y_3$ are dependent (obviously $Y_1\ge|Y_3|$). Dividing,
+\begin{equation}f_{Y_1|Y_3}(y_1|y_3)=\frac{(\lambda^2/2)\ee^{-\lambda y_1}}{(\lambda/2)\ee^{-\lambda|y_3|}}=\lambda\,\ee^{-\lambda(y_1-|y_3|)},\qquad y_1>|y_3|:\end{equation}
+given $Y_3=y_3$ the sum $Y_1$ equals $|y_3|$ plus a fresh exponential with rate $\lambda$ (memorylessness of the exponential).
+\end{qa}
+
+\begin{qa}[E2-202 PS6.7]{Two independent exponential variables $X_1,X_2$ with rate $\lambda$ have sum $Y_1=X_1+X_2$, ratio $Y_2=X_1/X_2$ and difference $Y_3=X_1-X_2$. Using their joint densities $f_{Y_1,Y_2}(y_1,y_2)=\lambda^2y_1\ee^{-\lambda y_1}(1+y_2)^{-2}$ and $f_{Y_1,Y_3}(y_1,y_3)=\frac{\lambda^2}2\ee^{-\lambda y_1}$ on $y_1>|y_3|$, compute $f_{Y_1|Y_2}(y_1\,|\,y_2=1)$ and $f_{Y_1|Y_3}(y_1\,|\,y_3=0)$. Both describe the law of $X_1+X_2$ given ``$X_1=X_2$''; why do they differ?}\label{ch20:ep-ps6-7}
+\textbf{The two conditional densities.} For the ratio, $Y_1$ and $Y_2$ are independent (the density factorises), so conditioning on $Y_2=1$ changes nothing:
+\begin{equation}f_{Y_1|Y_2}(y_1|1)=\lambda^2y_1\ee^{-\lambda y_1},\qquad y_1>0\quad(\text{Gamma}(2,\lambda),\ \text{mean }2/\lambda).\end{equation}
+For the difference, the conditional density derived from the joint law is $\lambda\ee^{-\lambda(y_1-|y_3|)}$; at $y_3=0$,
+\begin{equation}f_{Y_1|Y_3}(y_1|0)=\lambda\ee^{-\lambda y_1},\qquad y_1>0\quad(\text{exponential},\ \text{mean }1/\lambda).\end{equation}
+Both are ``the law of $X_1+X_2$ given that $X_1=X_2$'', yet one has mean $2/\lambda$ and the other $1/\lambda$.
+
+\textbf{Why (Borel--Kolmogorov paradox).} The event $\{X_1=X_2\}$ has probability zero, and a conditional density given a null event is only defined as a limit along a family of fatter events shrinking to it, which depends on the family.
+\begin{itemize}
+\item Conditioning on $\{y_2\in(1-\delta,1+\delta)\}$ selects a thin \emph{wedge} around the line $x_1=x_2$ in the $(x_1,x_2)$ plane whose width grows in proportion to the distance $y_1$ from the origin. Points far from the origin are over-represented by a factor proportional to $y_1$, and the exponential density multiplied by $y_1$ is the Gamma$(2,\lambda)$ density.
+\item Conditioning on $\{y_3\in(-\delta,\delta)\}$ selects a \emph{strip} of constant width around the same line, so the points are weighted just by the underlying density $\lambda^2\ee^{-\lambda y_1}$ and the law is exponential.
+\end{itemize}
+The same line, different limiting neighbourhoods, different answers. The lesson is that a conditional density is only meaningful together with the random variable being conditioned on ($Y_2=X_1/X_2$ or $Y_3=X_1-X_2$), not just with the event; conditional expectations and densities are defined with respect to a $\sigma$-algebra or a variable, not a single null event. (Compare with the analogous ambiguity of ``a point on a sphere'' in latitude--longitude coordinates.)
+\end{qa}
+
+\begin{qa}[E2-202 PS9.3]{Prove the renewal--reward theorem. Pairs $(X_n,R_n)$, $n\ge1$, are i.i.d.: $X_n>0$ is the length of the $n$th cycle, with mean $\mu=\E X<\infty$, and $R_n$ is the reward earned in cycle $n$ (it may depend on $X_n$), with $\E|R|<\infty$. Let $N(t)=\max\{n:X_1+\dots+X_n\le t\}$ be the number of completed cycles by time $t$ and $R(t)=\sum_{n\le N(t)}R_n$ the total reward. Show that $R(t)/t\to\E R/\E X$ almost surely and $\E R(t)/t\to\E R/\E X$.}\label{ch20:ep-ps9-3}
+Write $S_n=X_1+\dots+X_n$ for the renewal times and $r=\E R/\mu$.
+
+\textbf{Step 1: $N(t)/t\to1/\mu$ almost surely.} $N(t)\to\infty$ a.s.\ because every $X_n$ is finite. By definition $S_{N(t)}\le t<S_{N(t)+1}$, so
+\begin{equation}\frac{S_{N(t)}}{N(t)}\le\frac t{N(t)}<\frac{S_{N(t)+1}}{N(t)+1}\cdot\frac{N(t)+1}{N(t)}.\end{equation}
+By the strong law $S_n/n\to\mu$ a.s., and $N(t)\to\infty$, so both outer terms tend to $\mu$; hence $t/N(t)\to\mu$.
+
+\textbf{Step 2: almost-sure convergence of the reward.} $\dfrac{R(t)}t=\dfrac{1}{N(t)}\sum_{n\le N(t)}R_n\cdot\dfrac{N(t)}{t}$. By the strong law $\frac1n\sum_{k\le n}R_k\to\E R$ a.s.; since $N(t)\to\infty$ the first factor tends to $\E R$, the second to $1/\mu$. So $R(t)/t\to\E R/\mu$ a.s.
+
+\textbf{Step 3: convergence of expectations; first split $R=R^+-R^-$.} Both $\E R^\pm<\infty$ and the cycles' pairs $(X_n,R_n^\pm)$ are i.i.d., so it suffices to prove $\E R^\pm(t)/t\to\E R^\pm/\mu$ for non-negative rewards; then subtract. So let $R\ge0$.
+
+\emph{Upper bound.} $N(t)+1$ is a stopping time for the cycles: $\{N(t)+1=n\}=\{S_{n-1}\le t<S_n\}$ is determined by the first $n$ pairs. (It has finite mean, standard for $X>0$.) By Wald's identity, with $m(t)=\E N(t)$,
+\begin{equation}\E R(t)\le\E\sum_{n\le N(t)+1}R_n=\E R\,(m(t)+1).\end{equation}
+Also $m(t)/t$ has $\limsup\le1/\mu$: for the truncated cycles $X_n\wedge c$, whose number of renewals $N_c(t)\ge N(t)$, Wald gives $\E S_{N_c(t)+1}^{(c)}=\mu_c(m_c(t)+1)\le t+c$ ($\mu_c=\E X\wedge c$), so $m(t)\le m_c(t)\le(t+c)/\mu_c-1$; let $t\to\infty$ and then $c\to\infty$ ($\mu_c\uparrow\mu$). Hence $\limsup\E R(t)/t\le\E R/\mu$.
+
+\emph{Lower bound.} $R(t)/t\ge0$ and $R(t)/t\to\E R/\mu$ a.s., so by Fatou's lemma $\liminf\E[R(t)/t]\ge\E[\lim R(t)/t]=\E R/\mu$.
+
+Combining, $\E R(t)/t\to\E R/\mu$. A numerical check (exponential cycles of mean $2$, reward $\sqrt{X}$) gives $R(t)/t=0.6270$ against $\E R/\E X=0.6270$.
+
+\textbf{What to remember.} Long-run reward rate = expected reward per cycle divided by expected cycle length; the strong law gives the a.s.\ statement, Wald plus Fatou the statement on expectations (the nuisance is the incomplete last cycle, which is why one cannot just take expectations of the a.s.\ limit).
+\end{qa}

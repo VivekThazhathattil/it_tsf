@@ -1,0 +1,45 @@
+from figstyle import *
+from scipy.stats import norm
+h=lambda x:np.where((x>0)&(x<1),-x*np.log2(np.clip(x,1e-300,1))-(1-x)*np.log2(np.clip(1-x,1e-300,1)),0.0)
+fig,ax=plt.subplots(figsize=(5.2,3.3));D=np.linspace(0,0.5,1001)
+for p,c,l in ((0.5,'r','-'),(0.3,'b','--'),(0.1,'k','-.')):
+    R=np.where(D<p,h(p)-h(D),0.0);ax.plot(D,R,color=c,ls=l,label=rf'$p={p}$')
+    ax.plot(p,0,marker='o',color=c,ms=4)
+ax.set_xlim(0,0.5);ax.set_ylim(0,1);ax.set_xlabel('Hamming distortion $D$');ax.set_ylabel(r'$R(D)$ [bit/symbol]');ax.legend(title='source Bern($p$)',title_fontsize=8)
+ax.set_xticks([0,.1,.2,.3,.4,.5]);ax.set_xticklabels(['0.0','0.1','0.2','0.3','0.4','0.5']);ax.set_yticks([0,.25,.5,.75,1]);ax.set_yticklabels(['0.00','0.25','0.50','0.75','1.00'])
+save(fig,'ch07_rd_binary',params=dict(p=[0.5,0.3,0.1]))
+# Gaussian R(D) and time-sharing
+fig,axs=plt.subplots(1,2,figsize=(6.4,3.0));d=np.linspace(0.02,1,300)
+axs[0].plot(d,0.5*np.log2(1/d),'r-');axs[0].set_xlim(0,1);axs[0].set_ylim(0,2.8);axs[0].set_xlabel(r'$D/\sigma^2$');axs[0].set_ylabel(r'$R(D)$ [bit/sample]')
+axs[0].set_xticks([0,.25,.5,.75,1]);axs[0].set_xticklabels(['0.00','0.25','0.50','0.75','1.00']);axs[0].set_yticks([0,1,2]);axs[0].set_yticklabels(['0.0','1.0','2.0']);axs[0].set_ylim(0,2.5)
+axs[0].annotate(r'$-6.02$ dB/bit',xy=(0.25,1),xytext=(0.45,1.6),arrowprops=dict(arrowstyle='->',lw=.6))
+Rb=lambda D:0.5*np.log2(1/D)
+D1,D2=0.1,0.6;lam=0.5
+x=np.linspace(0.05,0.9,300);axs[1].plot(x,Rb(x),'r-',label=r'$R(D)$')
+axs[1].plot([D1,D2],[Rb(D1),Rb(D2)],'ko--',ms=4,label='time-sharing chord')
+Dm=lam*D1+(1-lam)*D2;axs[1].plot(Dm,Rb(Dm),'rs',ms=5);axs[1].plot(Dm,lam*Rb(D1)+(1-lam)*Rb(D2),'ks',ms=5)
+axs[1].fill_between(x,Rb(x),2.5,color='0.92');axs[1].text(0.35,2.0,'achievable',ha='center')
+axs[1].set_xlim(0,1);axs[1].set_ylim(0,2.5);axs[1].set_xlabel(r'$D/\sigma^2$');axs[1].set_ylabel('$R$ [bit/sample]');axs[1].legend(loc='lower left',fontsize=8)
+axs[1].set_xticks([0,.25,.5,.75,1]);axs[1].set_xticklabels(['0.00','0.25','0.50','0.75','1.00']);axs[1].set_yticks([0,1,2]);axs[1].set_yticklabels(['0.0','1.0','2.0'])
+fig.tight_layout();save(fig,'ch07_rd_gauss_conv',params=dict(D1=D1,D2=D2))
+# MAC
+P1,P2=10.,3.;C=lambda x:0.5*np.log2(1+x)
+fig,ax=plt.subplots(figsize=(4.6,4.0))
+a,b,s=C(P1),C(P2),C(P1+P2);c1=C(P1/(1+P2));c2=C(P2/(1+P1))
+poly=np.array([[0,0],[a,0],[a,s-a],[s-b,b],[0,b]]);ax.fill(poly[:,0],poly[:,1],color='0.9',ec='r',lw=1.4)
+ax.plot([0,s],[s,0],'k:',lw=1);ax.plot([a,s-b],[s-a,b],'r-',lw=1.4)
+al=np.linspace(0.005,0.995,300);ax.plot(al*C(P1/al),(1-al)*C(P2/(1-al)),'b--',lw=1.2)
+ax.plot(P1/(P1+P2)*C(P1+P2),P2/(P1+P2)*C(P1+P2),'bs',ms=4)
+ax.plot([a,s-b],[s-a,b],'ko',ms=4)
+ax.text(a+0.04,s-a+0.05,'A',fontsize=9);ax.text(s-b+0.04,b+0.05,'B',fontsize=9);ax.text(0.45,0.45,'capacity\nregion',fontsize=8,ha='center')
+ax.set_aspect('equal');ax.set_xlim(0,2.4);ax.set_ylim(0,2.4);ax.set_xlabel(r'$R_1$ [bit/use]');ax.set_ylabel(r'$R_2$ [bit/use]')
+ax.set_xticks([0,0.5,1,1.5,2,2.4]) ;ax.set_yticks([0,0.5,1,1.5,2,2.4]);ax.set_xticklabels(['0.0','0.5','1.0','1.5','2.0','2.4']);ax.set_yticklabels(['0.0','0.5','1.0','1.5','2.0','2.4'])
+save(fig,'ch07_mac',params=dict(P1=P1,P2=P2));print('MAC',a,b,s,c1,c2,'A',a,s-a,'B',s-b,b)
+# finite blocklength BSC
+p=0.11;Cb=1-h(p);V=p*(1-p)*np.log2((1-p)/p)**2;n=np.logspace(1.3,3.7,200)
+fig,ax=plt.subplots(figsize=(5.2,3.3))
+for e,c,l in ((1e-2,'r','-'),(1e-4,'b','--'),(1e-6,'k','-.')):
+    ax.semilogx(n,Cb-np.sqrt(V/n)*norm.isf(e)+np.log2(n)/(2*n),color=c,ls=l,label=rf'$\epsilon=10^{{{int(np.log10(e))}}}$')
+ax.axhline(Cb,color='g',ls=':',label=r'capacity $C$');ax.set_xlim(20,5000);ax.set_ylim(0,0.55);ax.set_xlabel('blocklength $n$');ax.set_ylabel(r'$R^*(n,\epsilon)$ [bit/use]');ax.legend(loc='lower right');ax.set_yticks([0,.1,.2,.3,.4,.5]);ax.set_yticklabels(['0.00','0.10','0.20','0.30','0.40','0.50'])
+save(fig,'ch07_finite_blocklength',params=dict(p=p,C=float(Cb),V=float(V)))
+print('C',Cb,'V',V,'n for 90% C at 1e-3:',V*(norm.isf(1e-3)/(0.1*Cb))**2,'R(n=1000,1e-3)',Cb-np.sqrt(V/1000)*norm.isf(1e-3)+np.log2(1000)/2000)

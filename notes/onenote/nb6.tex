@@ -1,0 +1,809 @@
+%%CH 2
+\begin{qa}[20241104\#3]{For a time-homogeneous Markov chain $X_0,X_1,\dots$ on a countable state space and a fixed state $j$, what is the difference between the conditional probability $\Pr(X_1\ne j,\dots,X_n\ne j\mid X_0\ne j)$ and the joint probability $\Pr(X_0\ne j,X_1\ne j,\dots,X_n\ne j)$, and can the two be equal?}\label{ch02:note-20241104-3}
+\textbf{Intuition.} Think of a tracer particle that may be captured by a trap at state $j$. The first number asks: given that the particle starts outside the trap, how likely is it to avoid the trap for $n$ steps? The second asks: how likely is it that the particle starts outside the trap \emph{and} avoids it. The second contains the extra requirement that the start is outside.
+
+\textbf{Derivation.} By the definition of conditional probability, with $A=\{X_0\ne j\}$ and $B=\{X_1\ne j,\dots,X_n\ne j\}$,
+\begin{equation}\Pr(A\cap B)=\Pr(A)\,\Pr(B\mid A).\end{equation}
+Hence the joint probability equals the conditional one times $\Pr(X_0\ne j)=1-\mu_j$, where $\mu$ is the law of $X_0$. They are equal exactly when $\Pr(A)=1$ (the chain surely starts outside $j$) or when $\Pr(B\mid A)=0$. Both are $\le1$ and the joint is never larger than the conditional.
+
+\textbf{Worked example.} Take three states $\{0,1,2\}$ with $j=0$ and transition matrix with rows $(0.5,0.3,0.2)$, $(0.4,0.4,0.2)$, $(0.1,0.3,0.6)$, and initial law $\mu=(0.2,0.5,0.3)$. Conditioned on $X_0\ne0$ the start is $(0.5,0.3)/0.8=(0.625,0.375)$ on states $\{1,2\}$. Staying off state 0 for one step has probability $0.625(0.4+0.2)+0.375(0.3+0.6)=0.7125$, so $\Pr(X_1\ne0\mid X_0\ne0)=0.7125$, while $\Pr(X_0\ne0,X_1\ne0)=0.8\times0.7125=0.57$. They differ by the factor $0.8$.
+
+\textbf{What to remember.} Conditioning on an event normalises probability to that event; the joint keeps the probability of the event as a factor. \textbf{Common mistake:} in first-passage computations ($f_{jj}$, hitting times) the chain is started \emph{at} $j$ or at a given state, so the conditional form is the right one; using the joint silently multiplies by $\Pr(X_0\ne j)$.
+\end{qa}
+
+\begin{qa}[20241104\#4]{A discrete-time Markov chain is usually defined on a state space that is finite or countably infinite. Can a Markov process have an uncountable state space, and what does the phrase ``uncountably finite'' mean?}\label{ch02:note-20241104-4}
+\textbf{Clarifying the phrase.} ``Uncountably finite'' is a contradiction: every finite set is countable (its elements can be listed). A state space is either finite, countably infinite (denumerable, like $\mathbb Z$) or uncountable (like $\mathbb R$ or $\mathbb R^3$).
+
+\textbf{Answer.} A \emph{discrete-time Markov chain (DTMC)} with a transition matrix $P=(p_{ij})$ needs countable states, because a matrix has countably many rows and each row must be a probability vector with $\sum_jp_{ij}=1$. A general \emph{Markov process} may live on an uncountable space, but the matrix is replaced by a transition kernel $P(x,\mathrm dy)$: a probability measure in $y$ for every $x$. Sums become integrals.
+
+\textbf{Worked example.} The autoregressive process $X_{n+1}=aX_n+W_n$ with $|a|<1$ and $W_n\sim\mathcal N(0,\sigma^2)$ i.i.d.\ is a Markov chain on $\mathbb R$ with kernel density $p(x,y)=(2\pi\sigma^2)^{-1/2}\exp[-(y-ax)^2/2\sigma^2]$. For $a=0.9$, $\sigma=1$ the invariant law is Gaussian with variance $\sigma^2/(1-a^2)=5.26$. Such a process (a discretised Ornstein--Uhlenbeck velocity of a particle in turbulence) has \emph{no} transition matrix, and the notions ``communicating class'' and $p_{jj}$ must be replaced by statements about sets of positive measure (Harris recurrence).
+
+\textbf{What to remember.} Matrix-based theory (classes, $f_{jj}$) is for countable states; uncountable states need kernels and measure theory.
+\end{qa}
+
+\begin{qa}[20241104\#5]{For a time-homogeneous Markov chain with countable state space, let $f_{jj}$ be the probability that, starting from state $j$, the chain returns to $j$ at some later time. Why does $f_{jj}=1$ imply that $j$ is recurrent, meaning that the chain visits $j$ infinitely often with probability one?}\label{ch02:note-20241104-5}
+\textbf{Intuition.} Each return to $j$ is a fresh start: like a pendulum that is released again from the same position each time it passes the same point, the future after a return is independent of the past and statistically identical to the original. If the first return is certain, so is the second, and so on forever.
+
+\textbf{Argument.} Let $T$ be the first return time and $N$ the number of visits to $j$ after time $0$. Because $T$ is a stopping time (the event $\{T=m\}$ is decided by $X_0,\dots,X_m$) the \emph{strong Markov property} and time-homogeneity say that after $T$ the chain restarts from $j$ with the same law. Hence $\Pr(N\ge k)=f_{jj}^{\,k}$ by induction: the $k$-th return needs $k$ independent successful returns. With $f_{jj}=1$, $\Pr(N\ge k)=1$ for all $k$, so $N=\infty$ almost surely. If $f_{jj}<1$ then $\Pr(N=\infty)=\lim f_{jj}^k=0$ and $\E N=\sum_kf_{jj}^k=f_{jj}/(1-f_{jj})<\infty$ (transient).
+
+\textbf{Worked example.} A random walk on $\mathbb Z$ steps $+1$ w.p.\ $p=0.6$ and $-1$ w.p.\ $q=0.4$. Its return probability is $f_{00}=1-|p-q|=0.8$. Then the expected number of returns is $0.8/0.2=4$, so with the initial visit $5$ visits in all, which agrees with $\sum_np_{00}^{(2n)}=(1-4pq)^{-1/2}=5.0$. For $p=q=\tfrac12$, $f_{00}=1$ and the walk returns infinitely often.
+
+\textbf{What to remember.} $f_{jj}=1$ $\Leftrightarrow$ recurrent $\Leftrightarrow\sum_np_{jj}^{(n)}=\infty$. The key tools are time-homogeneity and the strong Markov property.
+\end{qa}
+
+\begin{qa}[20241113\#2]{For a time-\emph{in}homogeneous discrete-time Markov chain (transition probabilities that depend on the time step), does the condition that the return probability to a state $j$ is one still imply that the chain is recurrent?}\label{ch02:note-20241113-2}
+\textbf{Answer in one sentence.} No: the argument ``after a return the chain restarts from the same situation'' needs time-homogeneity; with time-dependent transition probabilities the restart happens at a different time with a different future law.
+
+\textbf{Counterexample.} Take states $\{j,k,z\}$. At time $0$ the chain is at $j$ and moves to $k$ with probability $1$; at time $1$ it moves from $k$ back to $j$ with probability $1$; at time $2$ it moves from $j$ to the trap $z$ with probability $1$ and stays there. Starting at $j$ at time $0$ the return probability is $1$ (the return happens at time $2$), yet $j$ is visited only at times $0$ and $2$: finitely often. The return probability is itself time-dependent, $f_{jj}(n)$ for a start at time $n$; here $f_{jj}(0)=1$ but $f_{jj}(2)=0$.
+
+\textbf{What survives.} If $f_{jj}(n)=1$ for \emph{every} starting time $n$ (and the future after each time is again a Markov chain with those probabilities) then infinitely many returns follow, because each return is followed by another certain return. But the clean one-number criterion $f_{jj}=1$ belongs to the homogeneous case.
+
+\textbf{What to remember.} Recurrence criteria are statements about a time-invariant kernel; for time-varying chains check the whole sequence of return probabilities.
+\end{qa}
+
+\begin{qa}[20241113\#3]{For a Markov chain started at state $j$, the first return time $T_j$ to $j$ is allowed to be infinite. Is saying that the expected return time is infinite the same as saying that the chain never returns to $j$?}\label{ch02:note-20241113-3}
+\textbf{Two different statements.} ``$T_j=\infty$'' means the chain \emph{never} returns; its probability is $1-f_{jj}$. ``$\E T_j=\infty$'' is a statement about the average, and can hold even though $T_j<\infty$ with probability one.
+
+\textbf{Derivation.} $\E T_j=\sum_{n}n\Pr(T_j=n)+\infty\cdot\Pr(T_j=\infty)$. If $f_{jj}<1$ the second term makes $\E T_j=\infty$ (transient state). If $f_{jj}=1$ the expected value is the finite or infinite sum $\sum_nn\Pr(T_j=n)$; when it is finite the state is \emph{positive recurrent}, when it is infinite, \emph{null recurrent}.
+
+\textbf{Worked example.} For the symmetric simple random walk, $\Pr(T_0>2n)=\binom{2n}{n}4^{-n}\approx1/\sqrt{\pi n}$. Numerically: $n=10$: $0.176$; $n=100$: $0.0563$; $n=1000$: $0.0178$; $n=10^4$: $0.00564$. The probability of not having returned tends to $0$, so return is certain ($f_{00}=1$, the walk never ``fails to return''), but it decays only like $n^{-1/2}$, so $\sum_n\Pr(T>n)$ diverges: $\E T_0=\infty$. Typical returns are quick, but rare very long excursions dominate the mean, much like the heavy-tailed sizes of intermittent bursts in a turbulent signal.
+
+\textbf{What to remember.} $\Pr(T=\infty)>0$ means \emph{never returns} (transient); $\Pr(T<\infty)=1$ with $\E T=\infty$ means \emph{returns for sure but takes infinite time on average} (null recurrent).
+\end{qa}
+
+\begin{qa}[20241113\#4]{In a Markov chain on states, if the one-step self-transition probability $p_{jj}=0$ for a state $j$, is the state $j$ necessarily transient?}\label{ch02:note-20241113-4}
+\textbf{Answer.} No. $p_{jj}$ is only the probability of returning \emph{in exactly one step}; transience is about returning \emph{ever}, $f_{jj}=\sum_{n\ge1}f_{jj}^{(n)}<1$. A state with $p_{jj}=0$ can return in two or more steps.
+
+\textbf{Two examples with the same $p_{jj}=0$.} (i) Two states $j\leftrightarrow k$ with $p_{jk}=p_{kj}=1$: the chain alternates $j,k,j,k,\dots$, so $f_{jj}=1$: recurrent (with period $2$). (ii) $p_{jk}=1$, from $k$ go back to $j$ w.p.\ $\tfrac12$ and to an absorbing state $z$ w.p.\ $\tfrac12$: then $f_{jj}=\tfrac12<1$, transient, and the expected number of visits to $j$ (counting the start) is $1/(1-f_{jj})=2$.
+
+\textbf{Conversely} $p_{jj}=1$ (absorbing) is recurrent, and $0<p_{jj}<1$ can be either.
+
+\textbf{What to remember.} Classify by $f_{jj}$ (or $\sum_np_{jj}^{(n)}$), never by the one-step entry alone.
+\end{qa}
+
+\begin{qa}[20241104\#6]{What is a time-homogeneous Markov process (chain), and what are some real-life examples?}\label{ch02:note-20241104-6}
+\textbf{Definition.} A sequence $X_0,X_1,\dots$ is a Markov chain if $\Pr(X_{n+1}=y\mid X_n=x,X_{n-1},\dots,X_0)=\Pr(X_{n+1}=y\mid X_n=x)$: the future depends on the past only through the present. It is \emph{time-homogeneous} if in addition this transition probability $p_{xy}$ does not depend on $n$. The ``rules of the game'' are fixed in time, as in an autonomous differential equation $\dot x=F(x)$, versus a non-autonomous $\dot x=F(x,t)$.
+
+\textbf{Consequences.} The $n$-step probabilities are matrix powers $P^n$ and the law at time $n$ is $\mu P^n$, with no extra time bookkeeping.
+
+\textbf{Worked example (intermittency).} A probe signal is labelled turbulent ($1$) or non-turbulent ($0$) every sampling interval. Suppose $P=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix}$ (rows: from 0 and from 1). Then $P^2=\begin{pmatrix}0.83&0.17\\0.34&0.66\end{pmatrix}$ and the long-run fractions are $(2/3,1/3)$, since $(2/3,1/3)P=(2/3,1/3)$. The eigenvalues are $1$ and $0.7$, so memory decays like $0.7^n$.
+
+\textbf{Real-life examples.} Board games with dice (snakes and ladders), a random walk of a tracer between grid cells, a queue length at a server (Markov if arrivals and service are memoryless), PageRank web surfing, the Ehrenfest urn model of molecules in two halves of a box, and the weather described as ``wet/dry''. A \emph{non}-homogeneous example is rain with seasonally varying probabilities: $p$ depends on the month.
+
+\textbf{What to remember.} Markov = no memory beyond the present state; homogeneous = the transition rule does not change in time.
+\end{qa}
+
+\begin{qa}[interview; 20241104\#8]{What is the relationship between time-homogeneous Markov chains and stationary processes, and what useful properties does a stationary Markov chain have?}\label{ch02:note-20241104-8}
+\textbf{Crisp answer.} Homogeneity is a property of the \emph{dynamics} (the transition rule does not change). Stationarity is a property of the \emph{statistics} (the joint law of $(X_n,\dots,X_{n+m})$ does not change when shifted in time). A homogeneous chain is stationary iff its initial law $\mu$ is invariant, $\mu=\mu P$. Neither implies the other in general.
+
+\textbf{Details.} If $X_0\sim\pi$ with $\pi P=\pi$ then $X_n\sim\pi$ for all $n$, and finite-dimensional laws are shift-invariant, because they are built from $\pi$ and $P$ only. If $X_0$ is not $\pi$ the chain is homogeneous but \emph{not} stationary until it relaxes. Conversely, a stationary process need not be Markov (e.g.\ a fluctuating velocity record with long memory), and a Markov chain with time-varying $P$ can have constant marginals yet is not homogeneous.
+
+\textbf{Worked example.} With $P=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix}$ and $\pi=(2/3,1/3)$: starting at state 0 for sure the law is $(1,0)$, $(0.9,0.1)$, $(0.83,0.17),\dots$, not constant, so the chain is not stationary; starting from $\pi$ it is.
+
+\textbf{Properties of stationary chains.} (i) Entropy rate $\mathcal H=-\sum_{i,j}\pi_ip_{ij}\log_2p_{ij}=\tfrac23h_b(0.1)+\tfrac13h_b(0.2)=0.553$ bits/sample in this example. (ii) If irreducible, the ergodic theorem: time averages equal $\pi$-averages. (iii) The autocorrelation decays as the powers of the second eigenvalue ($0.7^n$ here). (iv) The time-reversed chain has transition probabilities $\pi_jp_{ji}/\pi_i$; it equals the original iff \emph{detailed balance} $\pi_ip_{ij}=\pi_jp_{ji}$ holds (every two-state chain satisfies it). (v) The asymptotic equipartition property of source coding applies.
+
+\textbf{What to remember.} Stationary Markov $=$ homogeneous $+$ started in (or relaxed to) the invariant law.
+\end{qa}
+
+\begin{qa}[20241114\#3]{What does it mean for a Markov chain to be irreducible, and how can irreducibility be checked?}\label{ch02:note-20241114-3}
+\textbf{Meaning.} State $i$ \emph{leads to} $j$ if $p_{ij}^{(n)}>0$ for some $n\ge1$. Two states \emph{communicate} if each leads to the other. The chain is \emph{irreducible} if every pair of states communicates: from any state one can reach any other, in some number of steps, with positive probability. Fluid picture: a tracer in a container with no one-way valves or permanently sealed compartments.
+
+\textbf{Check.} Draw the directed graph with an arrow $i\to j$ whenever $p_{ij}>0$; the chain is irreducible iff the graph is strongly connected. For an $N$-state finite chain, equivalently $(I+P)^{N-1}$ has all entries positive.
+
+\textbf{Worked example.} $P_1=\begin{pmatrix}0.5&0.5&0\\0.3&0.3&0.4\\0&1&0\end{pmatrix}$: $1\to2\to3\to2\to1$, strongly connected: irreducible. $P_2=\begin{pmatrix}0.5&0.5&0\\0&0.5&0.5\\0&0&1\end{pmatrix}$: state 3 is absorbing and states 1, 2 cannot be reached from it: reducible, with classes $\{1\},\{2\},\{3\}$.
+
+\textbf{What to remember.} Irreducible means a single communicating class; it implies all states are of the same type (all recurrent or all transient) and, for finite chains, a unique invariant law.
+\end{qa}
+
+\begin{qa}[20241114\#1]{Why does an irreducible time-homogeneous Markov chain have only a closed communicating class, and is a closed class always recurrent?}\label{ch02:note-20241114-1}
+\textbf{Closed class.} A communicating class $C$ is \emph{closed} if the chain can never leave it: $p_{ij}=0$ for $i\in C$, $j\notin C$. If the chain is irreducible, there is only one class and it is the whole state space $\mathcal S$; there is no state outside it, so nothing to leave. Hence the single class is trivially closed.
+
+\textbf{Is closed the same as recurrent?} Finite closed classes are recurrent: a finite closed class cannot be left, so some state is visited infinitely often and, by class solidarity, all are. For infinite state spaces, closed is not enough: the biased random walk on $\mathbb Z$ ($p=0.6$) is irreducible (one closed class) but \emph{transient}, as its return probability is $f_{00}=0.8<1$.
+
+\textbf{General chains.} A chain with several classes can have transient classes, which are \emph{not} closed (the chain leaks out and never returns), and recurrent classes, which are closed. So the sentence ``only closed classes'' is the special feature of irreducible chains.
+
+\textbf{What to remember.} Irreducible $\Rightarrow$ one closed class; finite $+$ irreducible $\Rightarrow$ recurrent; infinite irreducible chains can still be transient or null recurrent.
+\end{qa}
+
+\begin{qa}[20241114\#2]{What does it mean to say that a communicating class of a Markov chain ``fades away'' in time?}\label{ch02:note-20241114-2}
+\textbf{Meaning.} This phrase describes a \emph{transient class}: the probability of finding the chain in it tends to zero, $\Pr(X_n\in C)\to0$. The chain eventually leaves for good, as dye leaks out of a vessel with an open outlet and is never recovered.
+
+\textbf{Derivation.} Let $C$ be a finite transient class and $Q$ the sub-matrix of $P$ restricted to $C$. Then $\Pr(X_n\in C\mid X_0=i)=(Q^n\mathbf 1)_i$. Because probability leaks out, the spectral radius of $Q$ is $<1$, and $Q^n\to0$ geometrically.
+
+\textbf{Worked example.} Two states $\{1,2\}$ each leaving to an outside absorbing state w.p.\ $0.2$ per step (and moving within $C$ otherwise): $\Pr(X_n\in C)=0.8^n$, giving $0.107$ at $n=10$ and $0.0115$ at $n=20$. The expected number of steps spent in $C$ is $\sum_n0.8^n=5$.
+
+\textbf{What to remember.} A recurrent class never fades away (the chain remains inside it forever); a transient class fades with probability one.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241104\#1]{What is a defective (improper) probability distribution, that is, a function $f(n)\ge0$ on the integers whose total mass is less than one?}\label{ch20:note-20241104-1}
+\textbf{Intuition.} A defective distribution is a probability budget that has not been fully spent on the values you listed: the missing mass sits at ``infinity'' or ``never''. Think of a particle released in a pipe: $f(n)$ is the probability it exits at time $n$, but with some probability it is trapped forever and never exits.
+
+\textbf{Definition.} A defective distribution on $\{1,2,\dots\}$ is a sequence $f(n)\ge0$ with $\sum_{n\ge1}f(n)=1-\delta$, $0<\delta\le1$. The missing mass $\delta$ is the probability of the extra outcome $\infty$. It is the law of a random time $T$ with $\Pr(T=n)=f(n)$ and $\Pr(T=\infty)=\delta$. If $\delta=0$ the distribution is called proper.
+
+\textbf{Worked example 1.} $f(n)=0.3\cdot0.5^{n-1}$: $\sum_nf(n)=0.3/(1-0.5)=0.6$, so $\delta=0.4$: with probability $0.4$ the event never happens.
+
+\textbf{Worked example 2 (first passage).} A random walk starts at $1$ and steps $+1$ w.p.\ $p=0.6$ and $-1$ w.p.\ $0.4$. The first time $T$ it hits $0$ has $\Pr(T<\infty)=q/p=2/3$ (the probability of ever reaching one step to the left of the start for upward drift), so $T$ is defective with $\delta=1/3$; a simulation of $4000$ walks truncated at $2000$ steps gave $0.675$. For the symmetric walk $q/p=1$ and $T$ is proper (though with infinite mean).
+
+\textbf{Consequences.} Moments are computed over the proper part: $\E[T\mid T<\infty]=\sum nf(n)/(1-\delta)$, while $\E T=\infty$. A defective $f$ has no entropy in the usual sense unless the point mass at $\infty$ is added.
+
+\textbf{What to remember.} Defective $\Leftrightarrow$ total mass $<1$ $\Leftrightarrow$ the random time can be infinite with positive probability, as for the hitting time of a transient state.
+\end{qa}
+
+\begin{qa}[20241104\#2]{When is a random time $T$, a random variable taking values in $\{0,1,2,\dots\}\cup\{\infty\}$, called not proper?}\label{ch20:note-20241104-2}
+\textbf{Definition.} A random time is \emph{proper} (also called honest or almost surely finite) if $\Pr(T<\infty)=1$. It is \emph{not proper} if $\Pr(T=\infty)>0$, which is exactly the statement that its distribution is defective.
+
+\textbf{Why it matters.} Many theorems need a proper time: the strong Markov property is used ``at time $T$'', which does not exist on the event $\{T=\infty\}$; the optional stopping theorem needs $T<\infty$; and quantities like $X_T$ are only defined where $T<\infty$.
+
+\textbf{Worked example.} Let $T$ be the first return time to $0$ of the random walk with up-probability $p=0.6$. Then $\Pr(T<\infty)=1-|p-q|=0.8$ and $\Pr(T=\infty)=0.2$: not proper. For $p=\tfrac12$, $\Pr(T<\infty)=1$: proper (although $\E T=\infty$; proper does not mean finite mean).
+
+\textbf{What to remember.} Test properness by computing $\Pr(T<\infty)=\sum_nf(n)$; if $<1$ the time is improper and the corresponding state is transient.
+\end{qa}
+
+\begin{qa}[20241114\#4]{What does it mean for a set to be denumerable, and why is the state space of a discrete-time Markov chain said to be denumerable?}\label{ch20:note-20241114-4}
+\textbf{Definition.} A set is \emph{denumerable} (countably infinite) if its elements can be put in one-to-one correspondence with the natural numbers $\{1,2,3,\dots\}$, i.e.\ listed as $s_1,s_2,\dots$ with no element missed. Examples: $\mathbb N$, $\mathbb Z$ (list $0,1,-1,2,-2,\dots$), the rationals $\mathbb Q$. Not denumerable: the interval $[0,1]$ and $\mathbb R$ (Cantor's diagonal argument: any list of real numbers misses one whose $k$-th digit differs from the $k$-th digit of the $k$-th number).
+
+\textbf{Why Markov chains use it.} The transition probabilities form a matrix $(p_{ij})$ with a row and a column per state, and probabilities of events are sums $\sum_jp_{ij}$; countable additivity makes these sums meaningful exactly because the states can be listed. ``Countable'' includes finite sets; ``denumerable'' stresses the infinite case, such as the queue length in $\{0,1,2,\dots\}$ or the position of a walker on $\mathbb Z$.
+
+\textbf{Worked example.} A walker on $\mathbb Z$ has state space $\mathbb Z$, denumerable; the matrix has infinitely many rows, yet each row has only two non-zero entries and sums to $1$.
+
+\textbf{What to remember.} Denumerable $=$ countably infinite; a DTMC state space is finite or denumerable.
+\end{qa}
+
+\begin{qa}[20241114\#5]{Why must a random time $T$ be a random variable, and what does it mean for $T$ to be a measurable function on the probability space?}\label{ch20:note-20241114-5}
+\textbf{Intuition.} We want to ask ``what is the probability that the event happens at time $n$?'', which is $\Pr(T=n)$. The probability measure only assigns numbers to \emph{events} (measurable sets), so $\{T=n\}$ must be an event.
+
+\textbf{Definition.} On a probability space $(\Omega,\mathcal F,\Pr)$, a map $T:\Omega\to\{0,1,\dots\}\cup\{\infty\}$ is a random variable (a measurable function) if $\{\omega:T(\omega)=n\}\in\mathcal F$ for every $n$ (this suffices for integer values; for real values require $\{T\le t\}\in\mathcal F$ for all $t$). Then $\Pr(T=n)$, $\Pr(T\le n)$ and $\E T$ are defined.
+
+\textbf{Worked example.} For a chain with $\mathcal F=\sigma(X_0,X_1,\dots)$ let $T=\min\{n:X_n=j\}$ be the first hitting time. Then $\{T=n\}=\{X_0\ne j,\dots,X_{n-1}\ne j,X_n=j\}$, an intersection of events about the chain, so it belongs to $\mathcal F$: $T$ is measurable. A pathological non-measurable time can be built only with the axiom of choice and does not occur in applications.
+
+\textbf{What to remember.} Measurability just means ``the statement $T=n$ is a legitimate event''; everything defined through the chain (hitting, return, last-exit times) is measurable.
+\end{qa}
+
+\begin{qa}[20241115\#1]{Why is a random time with the property that the decision ``$T=n$'' is determined by the observations $X_0,\dots,X_n$ called a stopping time?}\label{ch20:note-20241115-1}
+\textbf{Intuition.} Imagine a gambler who must decide, \emph{using only what has happened so far}, when to quit. A rule such as ``quit at the first time my capital reaches $4$'' is implementable: at each time you look and decide. A rule ``quit at the time my capital is at its maximum'' is not, because it needs knowledge of the future.
+
+\textbf{Definition.} With the filtration $\mathcal F_n=\sigma(X_0,\dots,X_n)$ (the information available at time $n$), $T$ is a stopping time if $\{T=n\}\in\mathcal F_n$ for all $n$. The name comes from the gambling/sequential-analysis interpretation: $T$ is a legitimate time to \emph{stop} a process that is being observed in real time.
+
+\textbf{Worked example.} A random-walk path $0,1,2,1,2,3,2$ (times $0,\dots,6$). $T=\min\{n:X_n\ge3\}=5$ is a stopping time: whether $T=5$ is known at time $5$. $L=\arg\max_{n\le6}X_n=5$ gives the same number on this path, but to know $L=5$ one must see $X_6=2$ and that no later value (up to time 6) is larger: the event $\{L=5\}$ is not in $\mathcal F_5$. $L$ is not a stopping time.
+
+\textbf{What to remember.} Stopping time = non-anticipating random time: $\{T=n\}$ depends only on the past and present. Hitting times are stopping times; last-exit times and times of maxima are not.
+\end{qa}
+
+\begin{qa}[interview; 20241115\#2]{Why does a Markov chain keep the Markov property when observed at a random time that is a stopping time (the strong Markov property), but not at an arbitrary random time?}\label{ch20:note-20241115-2}
+\textbf{Crisp answer.} The ordinary Markov property restarts the chain from any \emph{fixed} time. A stopping time is decided only from the past, so conditioning on $\{T=m\}$ is just conditioning on information up to time $m$, and the fixed-time property applies on each such piece. Pieces are then added up over $m$. If the time looks into the future, the conditioning also reveals the future and the restart fails.
+
+\textbf{Derivation.} Let $T$ be a stopping time, $A\in\mathcal F_T$ (an event known by time $T$). On $\{T=m\}$,
+\begin{equation}\Pr(X_{T+1}=y,A,T=m,X_T=x)=\Pr(X_{m+1}=y\mid X_m=x)\Pr(A,T=m,X_m=x),\end{equation}
+since $A\cap\{T=m\}\in\mathcal F_m$ and the ordinary Markov property holds at the fixed time $m$. For a homogeneous chain the factor is $p_{xy}$ for every $m$. Summing over $m$ gives $\Pr(X_{T+1}=y\mid A,X_T=x,T<\infty)=p_{xy}$.
+
+\textbf{Counterexample for a non-stopping time.} Take the chain with $p_{00}=0.5$, $p_{01}=0.5$ and state $1$ absorbing. Let $L$ be the \emph{last} visit time to $0$. Then $X_{L+1}=1$ with probability $1$, but the true transition probability out of $0$ is $\Pr(X_{n+1}=1\mid X_n=0)=0.5$. The time $L$ peeks into the future (``never return''), so the restart is not statistically identical.
+
+\textbf{Follow-up.} \emph{Where is it used?} In $\Pr(N\ge k)=f_{jj}^k$ (return times), gambler's ruin and first-passage computations, and in the restart at renewal times.
+\end{qa}
+
+\begin{qa}[20241104\#27]{What is the Radon--Nikodym derivative of one probability measure with respect to another, and why is it useful?}\label{ch20:note-20241104-27}
+\textbf{Intuition.} If $\Pr$ and $\mathrm Q$ are two ways of distributing mass over the same space, the Radon--Nikodym derivative $\mathrm d\Pr/\mathrm dQ$ is the ratio of local mass densities, a likelihood ratio. It tells how much heavier $\Pr$ is than $\mathrm Q$ at each point, like the ratio of two density fields of the same fluid in two states.
+
+\textbf{Statement.} If $\Pr$ is absolutely continuous with respect to $\mathrm Q$ ($\mathrm Q(A)=0\Rightarrow\Pr(A)=0$), there is a non-negative function $Z=\mathrm d\Pr/\mathrm dQ$ with
+\begin{equation}\Pr(A)=\int_AZ\,\mathrm dQ,\qquad\E_{\Pr}[g]=\E_{Q}[Zg].\end{equation}
+For densities $p,q$ with respect to Lebesgue measure, $Z=p/q$. Relative entropy is $D(\Pr\|\mathrm Q)=\E_{\Pr}\ln Z$, so the derivative is what the KL divergence integrates.
+
+\textbf{Worked example (importance sampling).} Let $\mathrm Q=\mathcal N(0,1)$ and suppose we want $\Pr_Q(X>3)=1.35\times10^{-3}$. Sample $Y\sim\mathcal N(3,1)$ instead and weight by $\mathrm dQ/\mathrm dP'=\exp(-3y+4.5)$. With $10^6$ samples this gave $1.347\times10^{-3}$ (standard error $2.5\times10^{-6}$) while naive sampling from $\mathcal N(0,1)$ gave $1.394\times10^{-3}$, about $20$ times noisier. For shift $m=1$ between unit-variance Gaussians, $\mathrm d\Pr/\mathrm dQ=\exp(mx-m^2/2)$ and $D=m^2/2=0.5$ nats.
+
+\textbf{What to remember.} Radon--Nikodym derivative = density ratio; it exists iff absolute continuity holds (the measures must not put mass on sets the other regards as impossible). \textbf{Common mistake:} using it for measures that are mutually singular (e.g.\ Gaussian measures with different variances on path space).
+\end{qa}
+
+\begin{qa}[interview; 20241104\#36]{What is the Cauchy distribution with location $x_0$ and scale $\gamma$, which moments does it have, what does it look like, and why is it called pathological?}\label{ch20:note-20241104-36}
+\textbf{Crisp answer.} The Cauchy (Lorentz) distribution has density $f(x)=\dfrac{1}{\pi\gamma\,[1+((x-x_0)/\gamma)^2]}$. It is bell-shaped like a Gaussian but with tails decaying as $x^{-2}$, which is so heavy that the mean and variance do not exist. Its parameters are the median $x_0$ and the half-width $\gamma$ at half-maximum.
+
+\textbf{Properties.} CDF $F(x)=\tfrac12+\tfrac1\pi\arctan\frac{x-x_0}\gamma$; quartiles $x_0\pm\gamma$; characteristic function $\ee^{\ii x_0t-\gamma|t|}$. The mean integral $\int|x|f\,\mathrm dx$ diverges logarithmically, so $\E X$ does not exist (the symmetric principal value $0$ is not the mean), and $\E X^2=\infty$. Only fractional moments $\E|X|^p$ with $p<1$ exist. The differential entropy is $\ln(4\pi\gamma)$ nats ($2.53$ for $\gamma=1$). The graph is called the ``witch of Agnesi''.
+
+\textbf{Where it occurs.} (i) The $x$-intercept of a ray from the point $(x_0,\gamma)$ at a uniformly distributed angle (see the next question). (ii) The ratio of two independent zero-mean Gaussians: if $U,V\sim\mathcal N(0,\sigma^2)$ i.i.d.\ then $U/V\sim$ Cauchy$(0,1)$, which is why a ratio of two fluctuating velocity components has heavy tails when the denominator can be near zero. (iii) Resonance line shapes (Lorentzian).
+
+\textbf{Worked example.} $\Pr(|X|>10)=\tfrac2\pi\arctan(0.1)=0.0635$ for $\gamma=1$, versus $1.5\times10^{-23}$ for a unit Gaussian. Outliers of $10\gamma$ are routine.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch20_note_cauchy}
+\caption{Left: standard Cauchy density against a Gaussian with unit standard deviation and against a Gaussian with the same quartiles ($\sigma=1.483$); the Cauchy peak is narrower yet its far tails are far higher. Right: running average of samples versus the number of samples (logarithmic axis): the Gaussian average settles on zero, but the two Cauchy averages keep jumping whenever a huge sample arrives, never converging.}\label{ch20:note-cauchy-fig}\end{figure}
+
+\textbf{Follow-up.} \emph{Can you average Cauchy data?} Averaging does not help (next questions); use the median or fit the location with maximum likelihood.
+\end{qa}
+
+\begin{qa}[20241112\#3]{If rays leave a point source at height $h$ above a line with uniformly distributed angles $\theta\in(-\pi/2,\pi/2)$ measured from the perpendicular, why are their intersections with the line not uniformly distributed, and why do they follow a Cauchy distribution?}\label{ch20:note-20241112-3}
+\textbf{Intuition.} Equal angles are not equal lengths. A ray at angle $\theta$ hits the line at $x=h\tan\theta$. Near $\theta=0$ the line is nearly perpendicular to the rays, so a small step in angle moves the hit point by $h\,\mathrm d\theta$; near $\theta=\pm\pi/2$ the rays graze the line and the same small step in angle moves the hit point far away. A fan of equally spaced rays therefore crowds the hit points near the centre and spreads them thinly far out.
+
+\textbf{Derivation (change of variables).} $\Pr(X\le x)=\Pr(\tan\theta\le x/h)=\Pr(\theta\le\arctan(x/h))=\tfrac12+\tfrac1\pi\arctan(x/h)$ for $\theta$ uniform on $(-\pi/2,\pi/2)$. Differentiating, $f(x)=\dfrac{h}{\pi(h^2+x^2)}$, the Cauchy density with $\gamma=h$. A uniform density would need $x$ to be proportional to $\theta$.
+
+\textbf{Worked example.} Half of the rays (those with $|\theta|<45^\circ$) land within $|x|<h$. To catch $93.65\%$ of the rays one needs $|x|<10h$ ($\Pr(|X|<10h)=1-\tfrac2\pi\arctan0.1$). On a screen $[-L,L]$ with uniform hits the same intervals would capture $h/L$ and $10h/L$ of the rays.
+
+\textbf{What to remember.} A uniform law on a angle transformed through $\tan$ is Cauchy: the Jacobian $\mathrm d\theta/\mathrm dx=h/(h^2+x^2)$ is the density.
+\end{qa}
+
+\begin{qa}[interview; 20241112\#2]{Why does the Cauchy distribution not satisfy the central limit theorem, that is, why does the mean of $n$ independent Cauchy variables not become Gaussian and not concentrate?}\label{ch20:note-20241112-2}
+\textbf{Crisp answer.} The CLT needs a finite variance; the Cauchy law has none. In fact the sample mean of $n$ i.i.d.\ standard Cauchy variables is again exactly standard Cauchy for every $n$, so averaging gives no improvement at all.
+
+\textbf{Derivation.} The characteristic function of one variable is $\varphi(t)=\E\ee^{\ii tX}=\ee^{-|t|}$. For the mean $\bar X_n=\frac1n\sum X_k$ of independent variables,
+\begin{equation}\varphi_{\bar X_n}(t)=\varphi(t/n)^n=\left(\ee^{-|t|/n}\right)^n=\ee^{-|t|},\end{equation}
+the same function; by uniqueness of the characteristic function, $\bar X_n$ has the same law as $X_1$. The Gaussian limit of the CLT would require $\sqrt n(\bar X_n-m)$ to settle with scale $\sigma$ fixed; here even $\bar X_n$ itself has fixed scale, so $\sqrt n\bar X_n$ blows up. Stable laws: Cauchy is the stable law of index $\alpha=1$; Gaussian is $\alpha=2$.
+
+\textbf{Worked example.} A simulation with $2000$ repeats gives the interquartile range of the sample mean: Cauchy $n=1$: $1.93$, $n=100$: $2.02$, $n=10^4$: $1.97$ (theory $2\gamma=2$); Gaussian: $1.35$, $0.130$, $0.0137$, shrinking like $1/\sqrt n$.
+
+\textbf{What to remember.} Heavy tails with infinite variance break the CLT and the law of large numbers; use the median or a trimmed estimator for such data. \textbf{Common mistake:} thinking the mean of more data is always more accurate.
+\end{qa}
+
+\begin{qa}[20241112\#1]{What are fractional moments $\E|X|^p$ of a probability distribution for non-integer $p$, and what do they mean?}\label{ch20:note-20241112-1}
+\textbf{Definition.} For a real $p>0$ the $p$-th absolute moment is $\E|X|^p=\int|x|^pf(x)\,\mathrm dx$. Integer $p$ gives the familiar moments, while for fractional $p$ (e.g.\ $\tfrac12$) the quantity is a ``size'' measure that weights large values less than the variance does. $\E|X|^p$ exists iff the integral converges; for a power-law tail $f\sim|x|^{-1-\alpha}$ it exists iff $p<\alpha$.
+
+\textbf{Why useful.} For heavy-tailed laws where integer moments diverge, low fractional moments still exist and characterise the law (e.g.\ the stable laws), and $\E|X|^p$ as a function of $p$ is the Mellin transform of the density. In turbulence, structure functions $\E|\delta u|^p$ are exactly fractional moments of the velocity increment.
+
+\textbf{Worked example.} For the standard Cauchy law ($\alpha=1$): $\E|X|^p=1/\cos(\pi p/2)$ for $0<p<1$. At $p=\tfrac12$, $1/\cos(\pi/4)=1.4142$; numerical integration of $\int_0^\infty2x^{1/2}/[\pi(1+x^2)]\,\mathrm dx$ gives $1.4142$. At $p=0.9$: $6.39$, blowing up as $p\to1$; at $p\ge1$ the moment is infinite. For a unit Gaussian, $\E|X|^{1/2}=2^{1/4}\Gamma(3/4)/\sqrt\pi=0.822$.
+
+\textbf{What to remember.} Fractional moments exist when the tail is lighter than $|x|^{-1-p}$; they interpolate between integer moments and are the natural tool for heavy-tailed data.
+\end{qa}
+
+\begin{qa}[20241111\#1]{What is special about a symmetric positive-definite matrix, for example a covariance matrix or a quadratic form $\bm x^{\mathsf T}A\bm x$?}\label{ch20:note-20241111-1}
+\textbf{Definition.} A real symmetric $n\times n$ matrix $A$ is positive definite if $\bm x^{\mathsf T}A\bm x>0$ for every non-zero $\bm x$ (positive semi-definite if $\ge0$). Think of $\bm x^{\mathsf T}A\bm x$ as an energy: positive definite means every non-zero state has positive energy, like a potential well with a unique bottom.
+
+\textbf{Equivalent statements.} (i) All eigenvalues are positive. (ii) There is a Cholesky factorisation $A=LL^{\mathsf T}$ with $L$ lower triangular with positive diagonal. (iii) All leading principal minors are positive. (iv) The level sets $\bm x^{\mathsf T}A\bm x=c$ are ellipsoids with semi-axes $\sqrt{c/\lambda_i}$ along eigenvectors. (v) $A$ is invertible, with $A^{-1}$ also positive definite.
+
+\textbf{Why it matters.} Covariance matrices are positive semi-definite ($\mathrm{Var}(\bm a^{\mathsf T}X)=\bm a^{\mathsf T}K\bm a\ge0$); the Gaussian density $\exp(-\tfrac12\bm x^{\mathsf T}K^{-1}\bm x)$ is normalisable only if $K$ is positive definite; Hessians at minima are positive definite; viscous dissipation $2\mu S_{ij}S_{ij}\ge0$ is a positive semi-definite quadratic form of the strain rate; and a symmetric system $A\bm x=\bm b$ can be solved by Cholesky or conjugate gradients.
+
+\textbf{Worked example.} $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ has eigenvalues $1$ and $3$: positive definite; Cholesky factor $L=\begin{pmatrix}1.414&0\\0.707&1.225\end{pmatrix}$. $B=\begin{pmatrix}1&2\\2&1\end{pmatrix}$ has eigenvalues $3$ and $-1$: indefinite ($\bm x=(1,-1)$ gives $-2$), so it is not a valid covariance.
+
+\textbf{What to remember.} Positive definite $\Leftrightarrow$ all eigenvalues $>0$ $\Leftrightarrow$ positive energy for every direction.
+\end{qa}
+
+\begin{qa}[20241111\#2]{What is meant by actuarial science, and why do heavy-tailed distributions play such a large role in it?}\label{ch20:note-20241111-2}
+\textbf{Definition.} Actuarial science is the discipline that uses probability and statistics to quantify financial risk in insurance and pensions: how large will total claims be, how much premium covers them, and how much capital keeps the probability of ruin small.
+
+\textbf{Core model.} Claims arrive as a (homogeneous) Poisson process of rate $\lambda$, each of random size $X_i$ i.i.d.; aggregate claims over a year are $S=\sum_{i=1}^{N}X_i$. Then $\E S=\lambda\E X$ and $\mathrm{Var}\,S=\lambda\E X^2$. The tail of the claim-size law decides the capital needed; for non-life insurance and reinsurance, sizes are well modelled by heavy-tailed laws (Pareto, Burr, lognormal).
+
+\textbf{Worked example.} $\lambda=3$ claims per year with Pareto sizes ($x_m=5$, $\alpha=3$; units arbitrary): $\E X=\alpha x_m/(\alpha-1)=7.5$, $\E X^2=\alpha x_m^2/(\alpha-2)=75$. Then $\E S=22.5$ and $\mathrm{Var}\,S=225$, standard deviation $15$, two-thirds of the mean: the risk is dominated by single big claims.
+
+\textbf{Analogy.} Designing a structure for the ``$100$-year flood'' or gust is the same problem as pricing a catastrophe: extreme-value tails matter, not the mean.
+
+\textbf{What to remember.} Actuarial models = random claim counts $\times$ heavy-tailed sizes; the tail index controls which moments (and which premiums) exist.
+\end{qa}
+
+\begin{qa}[20241111\#3]{What is the logistic distribution, what does it mean to say it is morphologically similar to the Gaussian distribution, and how does it differ from the Gaussian?}\label{ch20:note-20241111-3}
+\textbf{Definition.} The logistic law with location $\mu$ and scale $s$ has CDF $F(x)=1/(1+\ee^{-(x-\mu)/s})$, the sigmoid function used in logistic regression, and density $f(x)=\dfrac{\ee^{-(x-\mu)/s}}{s(1+\ee^{-(x-\mu)/s})^2}$. Its mean is $\mu$, its variance $s^2\pi^2/3$ and its excess kurtosis $1.2$. Differential entropy: $\ln s+2$ nats.
+
+\textbf{Morphological similarity.} ``Morphological'' is used informally: same \emph{shape} class (symmetric, unimodal, bell-shaped, all moments finite) rather than the same formula. Matching variances ($s=\sigma\sqrt3/\pi=0.551\sigma$), the two CDFs stay within $0.023$ of each other everywhere (maximum difference computed numerically), and the central densities are $0.453/\sigma$ versus $0.399/\sigma$.
+
+\textbf{Difference: tails.} The logistic density decays like $\ee^{-|x|/s}$ (exponentially) whereas the Gaussian decays like $\ee^{-x^2/2\sigma^2}$. For unit variance the one-sided exceedance probabilities are
+
+\begin{center}\begin{tabular}{lcccc}\toprule$x/\sigma$&2&3&4&5\\\midrule Gaussian&$0.0228$&$1.35\times10^{-3}$&$3.17\times10^{-5}$&$2.87\times10^{-7}$\\logistic&$0.0259$&$4.31\times10^{-3}$&$7.06\times10^{-4}$&$1.15\times10^{-4}$\\\bottomrule\end{tabular}\end{center}
+so at $4\sigma$ the logistic law is $22$ times heavier than the Gaussian.
+
+\textbf{What to remember.} Logistic $\approx$ Gaussian in the bulk, but with exponential rather than Gaussian tails; its CDF is available in closed form, which is why it is used in regression and growth models.
+\end{qa}
+
+\begin{qa}[20241111\#10]{Is there a way to make the tails of a Gaussian distribution heavier, and what are the standard constructions?}\label{ch20:note-20241111-10}
+\textbf{Idea.} The Gaussian is the law with the thinnest tails among the commonly used bell shapes. Heavier tails arise whenever the variance itself fluctuates, like a turbulence record in which the local intensity varies between quiet and violent patches (intermittency).
+
+\textbf{Constructions.} (i) \emph{Scale mixtures}: $X=\sigma_{\!R}Z$ with $Z\sim\mathcal N(0,1)$ and $\sigma_R$ random. A two-component mixture, $\mathcal N(0,1)$ w.p.\ $0.9$ and $\mathcal N(0,9)$ w.p.\ $0.1$, has variance $1.8$ and kurtosis $E X^4/(EX^2)^2=3(0.9+0.1\cdot81)/1.8^2=8.33$ (Gaussian: $3$); $\Pr(|X|>4)=0.0183$ versus $6.3\times10^{-5}$ for a unit Gaussian. (ii) \emph{Student $t$} with $\nu$ degrees of freedom: a Gaussian whose variance is inverse-gamma distributed; polynomial tails $|x|^{-\nu-1}$; with $\nu=3$ scaled to unit variance the one-sided $\Pr(X>4)=3.1\times10^{-3}$. (iii) \emph{Generalised normal} $\propto\exp(-|x/a|^\beta)$ with $\beta<2$ ($\beta=1$ is the Laplace law, exponential tails). (iv) Cauchy as the extreme $\nu=1$.
+
+\textbf{Worked check.} Mixture: $\E X^2=0.9\cdot1+0.1\cdot9=1.8$, $\E X^4=3(0.9\cdot1+0.1\cdot81)=3\times9=27$, kurtosis $27/3.24=8.33$.
+
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch20_note_tails}
+\caption{Two-sided exceedance probability $\Pr(|X|>x)$ on logarithmic axes for several unit-scale laws. A steeper fall means lighter tails: the Gaussian collapses beyond $x\approx6$, the logistic falls as a straight line on a semi-logarithmic plot (exponential tail), while the Student $t_3$, Cauchy and Pareto laws decay as power laws, i.e.\ as straight lines on this log-log plot.}\label{ch20:note-tails-fig}\end{figure}
+
+\textbf{What to remember.} Heavy tails $=$ random variance (mixtures); a high kurtosis in a PDF is the signature of intermittency.
+\end{qa}
+
+\begin{qa}[20241111\#4]{What is the Pareto distribution, why are there several types (I to IV), and how are they related?}\label{ch20:note-20241111-4}
+\textbf{Type I.} The classical Pareto law has survival function $\Pr(X>x)=(x_m/x)^\alpha$ for $x\ge x_m>0$: a pure power-law tail with index $\alpha>0$ and minimum $x_m$.
+
+\textbf{Hierarchy (Arnold's families).} They are successive generalisations, adding parameters for a location shift $\mu$, a scale $\sigma$ and an inequality parameter $\gamma$:
+\begin{itemize}
+\item Type IV: $\Pr(X>x)=\bigl[1+((x-\mu)/\sigma)^{1/\gamma}\bigr]^{-\alpha}$, $x>\mu$.
+\item Type III: $\alpha=1$ in type IV.
+\item Type II (Lomax): $\gamma=1$ in type IV, $\Pr(X>x)=[1+(x-\mu)/\sigma]^{-\alpha}$.
+\item Type I: $\gamma=1$ and $\mu=\sigma$ in type IV, equal to $(x/\sigma)^{-\alpha}$, i.e.\ $x_m=\sigma$.
+\end{itemize}
+They exist because real data (incomes, claim sizes, file sizes) follow a power law only far out in the tail; the extra parameters bend the body of the distribution (Lomax starts at $\mu$ with a finite density, types III/IV let the density rise and fall like a lognormal) while the tail stays Pareto with exponent $\alpha/\gamma$ for type IV.
+
+\textbf{Worked example.} Type I with $x_m=1$, $\alpha=1.5$: $\Pr(X>10)=10^{-1.5}=0.0316$; the mean $\alpha x_m/(\alpha-1)=3$ exists, the variance does not ($\alpha\le2$). The tail index $\alpha$ tells how many moments exist ($r<\alpha$).
+
+\textbf{What to remember.} Types I to IV are a nested hierarchy (Arnold, \emph{Pareto Distributions}); all have power-law tails.
+\end{qa}
+
+\begin{qa}[20241111\#5]{What is the Burr distribution and how is it related to the Pareto family?}\label{ch20:note-20241111-5}
+\textbf{Definition.} The Burr (type XII) law with scale $s$ and shape parameters $c,k>0$ has survival function $\Pr(X>x)=\bigl[1+(x/s)^c\bigr]^{-k}$, $x>0$. It equals the Pareto type IV law with $\mu=0$, $\sigma=s$, $c=1/\gamma$, $\alpha=k$, hence it is also a three-parameter generalisation of Lomax ($c=1$).
+
+\textbf{Tail and moments.} For large $x$, $\Pr(X>x)\sim(x/s)^{-ck}$, a power law of index $ck$; moments of order $r$ exist iff $r<ck$. It is popular in actuarial and income modelling because one family can model both a rise-and-fall body and a heavy tail.
+
+\textbf{Worked example.} $s=1$, $c=2$, $k=1.5$: the tail index is $3$. Median: $(1+m^2)^{-1.5}=\tfrac12\Rightarrow m=\sqrt{2^{2/3}-1}=0.766$. Mean $=sk\,B(k-1/c,1+1/c)=1.5\,B(1,1.5)=1.5/1.5=1.0$; numerical integration of the survival function gives $1.0$ and the variance is $1.0$, both finite as $2<3$; the third moment diverges.
+
+\textbf{What to remember.} Burr $=$ Pareto IV with $\mu=0$; two shape parameters control the body ($c$) and tail ($ck$).
+\end{qa}
+
+\begin{qa}[interview; 20241111\#11]{Why does the Pareto power-law distribution appear whenever the size of something is considered, such as insurance claims, meteor sizes or file sizes on the internet?}\label{ch20:note-20241111-11}
+\textbf{Crisp answer.} Because sizes are produced by multiplicative processes and have no preferred scale. A power law is the only distribution that looks the same at every scale; and an exponentially distributed quantity that is exponentiated is a Pareto variable.
+
+\textbf{Scale invariance.} Require that the ratio $\Pr(X>\lambda x)/\Pr(X>x)=g(\lambda)$ does not depend on $x$ (no characteristic size). Then $S(\lambda x)=g(\lambda)S(x)$, which has the solution $S(x)=Cx^{-\alpha}$ with $g(\lambda)=\lambda^{-\alpha}$.
+
+\textbf{Multiplicative growth with random stopping.} If $\ln X$ is exponentially distributed with rate $\alpha$, $\Pr(X>x)=\Pr(\ln X>\ln x)=x^{-\alpha}$. This happens, for example, when a quantity grows exponentially, $X=X_0\ee^{rt}$, and the observation time $t$ is random and approximately exponential (age of a settlement, time since an event). Fragmentation cascades and wealth models with multiplicative noise give the same result.
+
+\textbf{Worked example.} Index $\alpha=1.5$, $x_m=1$: $\Pr(X>10)=0.032$, the mean is $3$, the variance infinite. Among $n=10^4$ samples the largest is typically of order $n^{1/\alpha}=464$, i.e.\ $155$ times the mean; a single event dominates the total.
+
+\textbf{Follow-up.} \emph{Is a straight line on log-log paper proof?} No: lognormal and other laws mimic it over a decade or two; use the Hill estimator or a goodness-of-fit test.
+
+\textbf{What to remember.} No scale $\Rightarrow$ power law; multiplicative growth observed at a random time $\Rightarrow$ Pareto.
+\end{qa}
+
+\begin{qa}[20241111\#6]{What is a homogeneous Poisson process of rate $\lambda$, and how are the number of events in an interval distributed?}\label{ch20:note-20241111-6}
+\textbf{Definition.} A counting process $N(t)$ (number of events in $[0,t]$) with $N(0)=0$ is a homogeneous Poisson process of rate $\lambda$ if (i) increments over disjoint intervals are independent and (ii) $N(t+s)-N(t)\sim\mathrm{Poisson}(\lambda s)$ regardless of $t$ (homogeneous means the rate is constant in time). Events are ``completely random'': like droplets or bubbles passing a probe independently of each other.
+
+\textbf{Properties.} $\Pr(N(s)=k)=\ee^{-\lambda s}(\lambda s)^k/k!$, mean and variance both $\lambda s$; in a tiny interval $\mathrm dt$ an event occurs with probability $\lambda\,\mathrm dt$ and two events with probability $o(\mathrm dt)$.
+
+\textbf{Worked example.} A probe counts bubbles at $\lambda=50$ per second. In $0.1$ s the mean count is $5$ and $\Pr(N=5)=\ee^{-5}5^5/5!=0.1755$; $\Pr(N=0)=\ee^{-5}=0.0067$.
+
+\textbf{What to remember.} Constant rate $+$ independent increments $\Rightarrow$ Poisson counts; equivalently, i.i.d.\ exponential gaps (next question).
+\end{qa}
+
+\begin{qa}[interview; 20241111\#7]{Why are the inter-arrival times of a homogeneous Poisson process of rate $\lambda$ exponentially distributed?}\label{ch20:note-20241111-7}
+\textbf{Crisp answer.} The waiting time $T$ until the next event is longer than $t$ exactly when there are no events in $[0,t]$, and that probability is the Poisson probability of zero events. So $\Pr(T>t)=\ee^{-\lambda t}$, an exponential law; the independence of increments makes consecutive gaps independent.
+
+\textbf{Derivation.} $\Pr(T>t)=\Pr(N(t)=0)=\ee^{-\lambda t}(\lambda t)^0/0!=\ee^{-\lambda t}$, so the density is $f_T(t)=\lambda\ee^{-\lambda t}$ with mean $1/\lambda$ and variance $1/\lambda^2$. Equivalent derivation from first principles: divide $[0,t]$ into $m$ small intervals, each containing an event with probability $\lambda t/m$ independently; no event in all of them has probability $(1-\lambda t/m)^m\to\ee^{-\lambda t}$.
+
+\textbf{Memorylessness.} $\Pr(T>t+s\mid T>t)=\ee^{-\lambda s}$: the time already waited tells nothing about the time still to wait. Only the exponential law has this property among continuous laws.
+
+\textbf{Worked example.} Bubbles at $\lambda=50\,\mathrm s^{-1}$: mean gap $20$ ms, $\Pr(T>50\,\text{ms})=\ee^{-2.5}=0.082$, and $\Pr(T>100\,\text{ms})=\ee^{-5}=0.0067$.
+
+\textbf{Follow-up.} \emph{Why do gaps look clustered in a Poisson process?} The exponential density is largest at $0$, so short gaps are common; randomness looks clustered to the eye.
+\end{qa}
+
+\begin{qa}[20241111\#12]{Why does the multivariate gamma distribution not have a unique density, and does the gamma distribution have a differential entropy?}\label{ch20:note-20241111-12}
+\textbf{The premise is partly wrong.} The \emph{univariate} gamma law with shape $k$ and scale $\theta$ does have a closed-form differential entropy: $h=k+\ln\theta+\ln\Gamma(k)+(1-k)\psi(k)$ nats, where $\psi$ is the digamma function; for $k=2$, $\theta=1$: $h=2-(1-0.5772)=1.577$ (checked numerically). What is missing is a \emph{unique multivariate} version.
+
+\textbf{Why not unique.} Specifying that each component has a gamma marginal does not determine the joint law (Sklar's theorem: marginals plus a dependence structure, a copula). Many constructions give gamma marginals with different dependence: Cheriyan--Ramabhadran (common additive component), Kibble/Moran--Downton (Gaussian-process based), Wishart-based, Dirichlet normalisation. For a Gaussian the marginals plus correlations define the joint law by \emph{definition} of ``multivariate Gaussian''; there is no such definition for gamma.
+
+\textbf{Consequence for entropy.} The joint entropy is $h(X_1,X_2)=h(X_1)+h(X_2)-I(X_1;X_2)$, so it depends on the dependence. Example: $X_1=Y_0+Y_1$, $X_2=Y_0+Y_2$ with $Y_0,Y_1,Y_2$ i.i.d.\ exponential(1): both marginals are gamma$(2,1)$, correlation $0.5$, joint density $\ee^{-x_1-x_2}(\ee^{\min(x_1,x_2)}-1)$; numerical integration gives $I(X_1;X_2)=0.154$ nats (a Gaussian pair with $\rho=0.5$ has $0.144$). The independent pair with the same marginals has $I=0$ and $h=2\times1.577=3.154$, while the correlated pair has $h=3.154-0.154=3.000$ nats.
+
+\textbf{What to remember.} Marginals do not fix the joint law; entropy of a multivariate model includes the mutual information of the chosen dependence.
+\end{qa}
+
+%%CH 22
+\begin{qa}[interview; 20241108\#1]{What is simulated annealing as an optimisation method for minimising a function (an ``energy'') $E(x)$ with many local minima, and why is it called annealing?}\label{ch22:note-20241108-1}
+\textbf{Crisp answer.} Simulated annealing is a random search that proposes small moves and accepts uphill moves with probability $\ee^{-\Delta E/T}$, where the ``temperature'' $T$ is slowly lowered. At high $T$ it explores freely and can climb out of local minima; as $T\to0$ it settles in a deep minimum. The name comes from metallurgical annealing: a metal heated and cooled \emph{slowly} reaches a low-energy crystalline state, while quenching traps defects (local minima).
+
+\textbf{Algorithm.} From the current point $x$ propose $y$ (for example $x$ plus Gaussian noise). Let $\Delta E=E(y)-E(x)$. Accept $y$ if $\Delta E\le0$; otherwise accept it with probability $\ee^{-\Delta E/T_k}$ (Metropolis rule). Then lower $T_k$ (for example $T_k=T_0\alpha^k$, $\alpha<1$). At fixed $T$ the chain has the Gibbs (Boltzmann) stationary law $\pi_T(x)\propto\ee^{-E(x)/T}$, which concentrates on the global minima as $T\to0$.
+
+\textbf{Worked example.} $E(x)=0.05x^2+\sin3x+0.5\sin7x$ on $[-10,10]$ has many local minima, the global minimum $E=-1.377$ at $x=1.565$. Starting at $x=8$ with step standard deviation $0.5$, annealing with $T_k=2\cdot0.9985^k+10^{-3}$ for $6000$ steps ended within $0.3$ of the global minimum in $70\%$ of $200$ runs, while the same walk at fixed $T=10^{-3}$ (a quench, accepting essentially only downhill moves) did so in $49.5\%$.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch22_note_sa}
+\caption{Left: the energy landscape with the final point of a quench (blue square) and sampled positions of an annealing run (red dots). Right: the position versus iteration for one annealing run, which wanders widely at the start (high temperature) and freezes in the global well, and for one quench started at $x=8$, which stays in a local well until a rare uphill step.}\label{ch22:note-sa-fig}\end{figure}
+
+\textbf{What to remember.} SA $=$ Metropolis sampling $+$ slowly decreasing temperature. \textbf{Common mistake:} using a geometric schedule and expecting a guarantee; the guarantee needs very slow (logarithmic) cooling (next question).
+\end{qa}
+
+\begin{qa}[20241108\#2]{Under what choice of cooling schedule can simulated annealing guarantee convergence to a globally optimal solution?}\label{ch22:note-20241108-2}
+\textbf{Intuition.} At temperature $T$ the Metropolis chain relaxes to the Boltzmann law $\pi_T\propto\ee^{-E/T}$. If $T$ falls slowly enough that the chain stays close to $\pi_{T}$ at every stage, then the final law is $\pi_{T\to0}$, supported on the global minima. If $T$ falls too fast, the chain freezes in whichever well it was in.
+
+\textbf{Why $\pi_T$ concentrates.} For three states with energies $0$ (global), $1$ (local) and $3$: $\pi_T\propto(1,\ee^{-1/T},\ee^{-3/T})$. At $T=1$ (normalised) $(0.71,0.26,0.035)$; at $T=0.3$: $(0.96,0.034,0.00004)$; at $T=0.1$: $(1.00,4.5\times10^{-5},\dots)$. The probability of the global minimum tends to one.
+
+\textbf{Guarantee.} For a finite state space with symmetric proposals, the chain with the logarithmic schedule $T_k=c/\ln(k+k_0)$ converges in probability to the set of global minima if and only if $c\ge d^*$, where $d^*$ is the depth of the deepest local (non-global) minimum, i.e.\ the largest energy barrier that must be climbed to escape a non-global well (Hajek 1988; the sufficiency of a logarithmic schedule for image restoration was shown by Geman and Geman 1984). In the toy chain above with a barrier state of energy $3$ separating the local minimum (energy $1$) from the global one, $d^*=3-1=2$ if the local minimum is reached only through the barrier.
+
+\textbf{Practical cost.} $T_k=c/\ln k$ is extremely slow: to go from $T=1$ to $T=0.1$ with $c=1$ needs $\ln k$ to go from $1$ to $10$, i.e.\ $k$ from $2.7$ to $2.2\times10^4$, and to $T=0.05$, $k=5\times10^8$. Real implementations use faster geometric schedules and give up the guarantee.
+
+\textbf{What to remember.} Global convergence guarantee $\Leftrightarrow$ logarithmic cooling with constant at least the critical depth $d^*$; geometric cooling is a heuristic.
+\end{qa}
+
+%%CH 23
+\begin{qa}[20241113\#1]{How is multivariate (conditional) transfer entropy between many time series estimated in the IDTxl toolbox, and what role does JIDT play?}\label{ch23:note-20241113-1}
+\textbf{Intuition.} Bivariate transfer entropy from $X$ to $Z$ asks whether the past of $X$ helps predict $Z$ beyond $Z$'s own past. With many series this confuses a direct link with an indirect one ($X\to Y\to Z$) and with common drivers. The multivariate version asks the same question \emph{conditioned on all the other relevant sources}, like testing whether an upstream probe influences a downstream probe once the middle probe is accounted for.
+
+\textbf{Algorithm (as implemented in IDTxl).} For a target $Z_t$ the candidate set is all lagged variables $X^{(i)}_{t-\ell}$ ($\ell=1,\dots,\ell_{\max}$) of every process, including $Z$ itself. (1) \emph{Forward selection}: repeatedly add the candidate with the largest conditional mutual information $I(Z_t;\text{candidate}\mid\text{already selected})$, accepting it only if it passes a statistical test (a permutation surrogate test of that conditional MI). (2) \emph{Pruning}: for each selected variable, test its conditional MI given all the others and remove it if not significant. (3) The multivariate TE from a source is the conditional MI between all its selected lagged variables and $Z_t$ given the rest of the selected set; its significance is tested against surrogates. The conditional MI values are computed by an estimator, such as a linear-Gaussian estimator or the Kraskov--St\"ogbauer--Grassberger nearest-neighbour estimator for non-linear dependence, and these estimators are provided by the Java toolkit JIDT, which IDTxl calls (as the user already noted, JIDT is one of its dependencies).
+
+\textbf{Worked example (Gaussian estimator, my own computation).} Let $X$ be white noise, $Y_t=0.8X_{t-1}+0.6\xi_t$ and $Z_t=0.8Y_{t-1}+0.6\eta_t$: the chain $X\to Y\to Z$. With $2\times10^5$ samples and a history of $2$ lags, the bivariate TE $X\to Z$ is $0.265$ nats, spurious, because $X$ drives $Y$. Conditioned on the past of $Y$ the TE $X\to Z$ is $1.4\times10^{-6}\approx0$. Conversely the TE $Y\to Z$ is $0.512$ nats bivariate but $0.248$ nats conditioned on $X$; the direct link survives, the redundant information is removed.
+
+\textbf{What to remember.} Multivariate TE $=$ conditional mutual information given a greedily selected, tested set of parents, which removes indirect links; JIDT supplies the estimators.
+\end{qa}
+
+%%CH 24
+\begin{qa}[20241104\#21]{How does multiplication generalise to higher-order tensors, and how can such products be represented algorithmically?}\label{ch24:note-20241104-21}
+\textbf{Intuition.} A tensor of order $n$ is a table with $n$ indices $T_{i_1\dots i_n}$ (scalar: order $0$, vector: $1$, matrix or stress tensor: $2$). ``Multiplication'' is always a combination of two operations: the \emph{outer product}, which multiplies components and raises the order, and \emph{contraction}, which sums over a repeated index and lowers the order by two.
+
+\textbf{Definitions.} Outer product: $(\bm a\otimes\bm b)_{ij}=a_ib_j$ (order $1+1=2$). Single contraction of tensors of orders $m$ and $n$: $C_{\dots}=\sum_kA_{\dots k}B_{k\dots}$ has order $m+n-2$; for two matrices it is the matrix product $(AB)_{ij}=\sum_kA_{ik}B_{kj}$. Double contraction: $A:B=\sum_{ij}A_{ij}B_{ij}$ (a scalar for two second-order tensors). Algorithmically one writes the index pattern and sums over repeated indices (Einstein convention), for example with \texttt{einsum('ij,ij->',A,B)}; the cost is the product of the dimensions of all distinct indices, $N^{m+n-1}$ for a single contraction in $N$ dimensions.
+
+\textbf{Worked example.} In a simple shear $u=\gamma y$ with $\gamma=100\,\mathrm s^{-1}$ the strain-rate tensor has $S_{xy}=S_{yx}=50$ and the viscous stress $\tau_{ij}=2\mu S_{ij}$ has $\tau_{xy}=2\cdot10^{-3}\cdot50=0.1$ Pa for water ($\mu=10^{-3}$ Pa\,s). The dissipation rate per volume is the double contraction $\tau_{ij}S_{ij}=2\mu S:S=2\cdot10^{-3}\cdot(2\cdot50^2)=10\ \mathrm W/m^3$, equal to $\mu\gamma^2=10$.
+
+\textbf{What to remember.} Tensor products $=$ outer product $+$ summation over repeated indices; the order of the result is $m+n-2\times$(number of contractions).
+\end{qa}
+
+\begin{qa}[20241104\#22]{How is the transpose of a tensor defined, for second-order and for higher-order tensors?}\label{ch24:note-20241104-22}
+\textbf{Second order.} $(A^{\mathsf T})_{ij}=A_{ji}$: swap the two indices. Properties: $(AB)^{\mathsf T}=B^{\mathsf T}A^{\mathsf T}$, and $A=\frac12(A+A^{\mathsf T})+\frac12(A-A^{\mathsf T})$ splits into a symmetric and an antisymmetric part.
+
+\textbf{Higher order.} A tensor of order $n\ge3$ has several possible index swaps, so ``the'' transpose is not defined without stating which indices are exchanged: one defines the transpose with respect to a pair $(p,q)$, swapping index positions $p$ and $q$, or more generally a permutation $\pi$ of the indices, $(T^\pi)_{i_1\dots i_n}=T_{i_{\pi(1)}\dots i_{\pi(n)}}$. A tensor is symmetric in $(p,q)$ if the swap leaves it unchanged (like the symmetric Reynolds-stress or the Levi-Civita symbol, which is totally antisymmetric).
+
+\textbf{Worked example (fluid mechanics).} With the velocity-gradient tensor $A_{ij}=\partial u_i/\partial x_j$ of a shear $u=\gamma y$: $A$ has the single non-zero entry $A_{xy}=\gamma=100$. Then $A^{\mathsf T}$ has $A^{\mathsf T}_{yx}=100$, the strain rate $S=\frac12(A+A^{\mathsf T})$ has $S_{xy}=S_{yx}=50$ and the rotation rate $W=\frac12(A-A^{\mathsf T})$ has $W_{xy}=50$, $W_{yx}=-50$. Notice the convention: some books define the gradient as $\partial u_j/\partial x_i$, which exchanges $A$ and $A^{\mathsf T}$.
+
+\textbf{What to remember.} Transpose $=$ permute indices; for orders above two always state which indices are swapped.
+\end{qa}
+
+\begin{qa}[20241104\#23]{Why is the linear transformation $\bm v'=A\bm v$, where the matrix $A$ satisfies $A^{-1}=A^{\mathsf T}$, called a rotation (more precisely an orthogonal transformation) that does no scaling?}\label{ch24:note-20241104-23}
+\textbf{Derivation.} Compute the squared length of $\bm v'$: $|\bm v'|^2=(A\bm v)^{\mathsf T}(A\bm v)=\bm v^{\mathsf T}A^{\mathsf T}A\bm v=\bm v^{\mathsf T}\bm v=|\bm v|^2$, using $A^{\mathsf T}A=A^{-1}A=I$. So lengths are preserved. Inner products too: $(A\bm a)\cdot(A\bm b)=\bm a^{\mathsf T}A^{\mathsf T}A\bm b=\bm a\cdot\bm b$, so angles are preserved. A map preserving all lengths and angles is a rigid motion about the origin: no stretching (no scaling), no shearing.
+
+\textbf{Rotation or reflection.} Taking determinants of $A^{\mathsf T}A=I$ gives $(\det A)^2=1$: $\det A=+1$ is a proper rotation, $\det A=-1$ a rotation combined with a reflection. Strictly, ``rotation'' means $\det A=+1$.
+
+\textbf{Worked example.} $A=\begin{pmatrix}\cos30^\circ&-\sin30^\circ\\\sin30^\circ&\cos30^\circ\end{pmatrix}$ and $\bm v=(3,4)$: $\bm v'=(0.598,4.964)$, and $|\bm v'|=5=|\bm v|$. When the coordinate axes are rotated by such an $A$, a second-order tensor such as the Reynolds stress transforms as $T'=ATA^{\mathsf T}$, which keeps its eigenvalues (the principal stresses) unchanged.
+
+\textbf{What to remember.} $A^{\mathsf T}A=I$ $\Leftrightarrow$ the transformation preserves lengths and angles.
+\end{qa}
+
+\begin{qa}[interview; 20241104\#24]{Why must the determinant $|A-\lambda I|$ vanish for the eigenvalue equation $(A-\lambda I)\bm x=\bm 0$ to have a non-trivial solution $\bm x\neq\bm0$, and why can an eigenvector never be the zero vector?}\label{ch24:note-20241104-24}
+\textbf{Crisp answer.} A square matrix $B$ maps a non-zero vector to zero only if $B$ squashes some direction, i.e.\ if it is singular, and a matrix is singular iff its determinant is zero. Here $B=A-\lambda I$, so non-trivial solutions require $\det(A-\lambda I)=0$.
+
+\textbf{Argument.} If $\det B\ne0$ then $B^{-1}$ exists and $B\bm x=\bm0\Rightarrow\bm x=B^{-1}\bm 0=\bm0$: only the trivial solution. If $\det B=0$ the columns of $B$ are linearly dependent, so there is a non-zero combination of the columns equal to zero, that is, a non-zero $\bm x$ with $B\bm x=\bm0$. By the rank--nullity theorem, a singular matrix has a null space of dimension at least $1$, so non-zero solutions certainly exist (this answers the question of whether only trivial solutions could remain once $\det=0$: no, the null space is non-trivial by construction). The zero vector solves the equation for every $\lambda$, so it is excluded from the definition of an eigenvector; an eigenvector is a non-zero element of the null space.
+
+\textbf{Worked example.} $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$: $\det(A-\lambda I)=(2-\lambda)^2-1=0\Rightarrow\lambda=1,3$. For $\lambda=3$: $(A-3I)=\begin{pmatrix}-1&1\\1&-1\end{pmatrix}$ is singular, null space spanned by $(1,1)$. A fluid example: the velocity-gradient matrix of simple shear $A=\begin{pmatrix}0&100\\0&0\end{pmatrix}$ has the characteristic polynomial $\lambda^2=0$; $\lambda=0$ (twice) but the null space of $A$ is only one-dimensional, $(1,0)$: a defective matrix with a repeated eigenvalue and a single eigenvector direction.
+
+\textbf{What to remember.} $\det(A-\lambda I)=0$ $\Leftrightarrow$ $A-\lambda I$ singular $\Leftrightarrow$ non-zero null vectors exist.
+\end{qa}
+
+\begin{qa}[20241104\#25]{What does the gradient of a velocity vector field $\bm u(\bm x)$ mean mathematically and physically?}\label{ch24:note-20241104-25}
+\textbf{Mathematically.} The gradient is the second-order tensor $A_{ij}=\partial u_i/\partial x_j$ (convention: row $=$ velocity component, column $=$ derivative direction). It is the Jacobian, the best linear approximation: $u_i(\bm x+\mathrm d\bm x)\approx u_i(\bm x)+A_{ij}\mathrm dx_j$.
+
+\textbf{Physically.} $A\,\mathrm d\bm x$ is the relative velocity of two fluid particles a small distance $\mathrm d\bm x$ apart. Split $A=S+W$ with $S=\frac12(A+A^{\mathsf T})$ and $W=\frac12(A-A^{\mathsf T})$: $S$ describes the stretching and shearing deformation (its trace $=\nabla\cdot\bm u$ is the volume expansion rate) and $W$ a rigid rotation at angular velocity $\frac12\bm\omega$ with $\bm\omega=\nabla\times\bm u$.
+
+\textbf{Worked example.} (i) Simple shear $u=\gamma y$, $v=0$ ($\gamma=100\,\mathrm s^{-1}$): $A_{xy}=100$, $S_{xy}=S_{yx}=50$, $W_{xy}=50$, $\omega_z=\partial v/\partial x-\partial u/\partial y=-100\ \mathrm s^{-1}$: deformation and rotation in equal measure. (ii) Solid-body rotation $\bm u=\Omega(-y,x)$: $A=\begin{pmatrix}0&-\Omega\\\Omega&0\end{pmatrix}$, $S=0$, $\omega_z=2\Omega$: pure rotation with no deformation.
+
+\textbf{What to remember.} $\nabla\bm u$ describes the local linear flow: strain (deforms), rotation (spins), trace (expands).
+\end{qa}
+
+\begin{qa}[20241104\#26]{What is the physical meaning of the divergence of a second-order tensor such as the stress tensor $\sigma_{ij}$?}\label{ch24:note-20241104-26}
+\textbf{Definition.} $(\nabla\cdot\sigma)_i=\partial\sigma_{ij}/\partial x_j$, a vector field.
+
+\textbf{Meaning.} Here $\sigma_{ij}$ is the $i$-th component of the force per area exerted on a surface with normal in direction $j$. For a tiny box, the force on the face at $x_j+\mathrm dx_j$ minus that on the opposite face is $\partial_j\sigma_{ij}\,\mathrm dx_j$ per unit face area; summing over faces and dividing by the volume, $\partial_j\sigma_{ij}$ is the \emph{net force per unit volume} exerted on the fluid element by the stresses of its neighbours. That is why $\rho\,\mathrm D u_i/\mathrm Dt=\partial_j\sigma_{ij}+\rho g_i$.
+
+\textbf{Examples.} Pressure: $\sigma=-pI\Rightarrow\nabla\cdot\sigma=-\nabla p$. Viscous incompressible: $\nabla\cdot\sigma=\mu\nabla^2\bm u$. Reynolds stress: $\nabla\cdot(-\rho\overline{u_i'u_j'})$ is the force per volume exerted by turbulence on the mean flow.
+
+\textbf{Worked example.} In a channel flow $u=U_0(1-y^2/h^2)$, with $U_0=0.1$ m/s, $h=0.01$ m, $\mu=10^{-3}$ Pa\,s: $\sigma_{xy}=\mu\,\mathrm du/\mathrm dy$, so the net viscous force per volume is $\mu u''=-2\mu U_0/h^2=-2\ \mathrm N/m^3$, balanced by the pressure-gradient force $+2$ N/m$^3$ (a pressure drop of $2$ Pa per metre).
+
+\textbf{What to remember.} Divergence of the stress tensor $=$ net surface force per unit volume.
+\end{qa}
+
+\begin{qa}[20241104\#16]{Why does the viscous (molecular diffusion) term appear in the Navier--Stokes momentum equation, and does a diffusion of momentum from concentrated regions really dissipate kinetic energy?}\label{ch24:note-20241104-16}
+\textbf{Two different conserved quantities.} Diffusion of momentum does not change the total momentum (the term $\nu\nabla^2\bm u$ integrates to a boundary flux). But \emph{kinetic energy} $\frac12u^2$ is a convex function of velocity, so smoothing the velocity field lowers it.
+
+\textbf{Derivation.} Multiply the momentum equation by $u_i$: the viscous part $u_i\partial_j\tau_{ij}=\partial_j(u_i\tau_{ij})-\tau_{ij}\partial_ju_i$. The first term is a spatial \emph{transport} (diffusion) of energy, which integrates to a boundary term; the second, $-\tau_{ij}\partial_ju_i=-2\mu S_{ij}S_{ij}\le0$ for incompressible flow, is a \emph{sink}: dissipation. So the viscous term does both: redistribute energy in space and drain it into internal energy (heat).
+
+\textbf{Worked example.} Two equal-mass layers moving with velocities $+1$ and $-1$ m/s mix by diffusion into a uniform fluid at rest: momentum $0\to0$ conserved; kinetic energy per unit mass $\tfrac12(1^2+1^2)/2=0.5\to0$ J/kg: $0.5$ J/kg has gone into heat. The averaged variable equals the average (momentum); the average of the square (energy) fell by the variance.
+
+\textbf{What to remember.} The viscous term is not a source: it conserves momentum, smooths gradients and converts kinetic into thermal energy at rate $2\mu S:S$.
+\end{qa}
+
+\begin{qa}[20241104\#20]{How does a larger viscous shear stress imply more dissipation of kinetic energy into heat?}\label{ch24:note-20241104-20}
+\textbf{Intuition.} Dissipation is the \emph{work} done by the viscous stress as the fluid is deformed, like the heat from rubbing one's hands: force times relative speed. It depends on the stress and the strain rate together.
+
+\textbf{Derivation.} The rate of work per volume by viscous stresses on the deformation is $\Phi=\tau_{ij}\partial_ju_i=2\mu S_{ij}S_{ij}$ for a Newtonian fluid $\tau_{ij}=2\mu S_{ij}$. It is a sum of squares, hence $\ge0$: the work is irreversibly converted to heat (second law). For simple shear $\Phi=\tau_{xy}\gamma=\mu\gamma^2$. For fixed $\mu$, larger stress means larger shear rate and, quadratically, more heating; at fixed shear rate, larger viscosity gives more.
+
+\textbf{Worked example.} Water ($\mu=10^{-3}$ Pa\,s) sheared between plates $1$ mm apart moving at $1$ m/s: $\gamma=1000\ \mathrm s^{-1}$, $\tau=1$ Pa, $\Phi=\tau\gamma=1000\ \mathrm W/m^3$; heating rate $\Phi/(\rho c_p)=1000/(4.18\times10^6)=2.4\times10^{-4}$ K/s. For an oil with $\mu=0.1$ Pa\,s the same shear gives $10^5$ W/m$^3$.
+
+\textbf{Caution.} In turbulence $\mu$ is small but gradients become huge at small scales, so the product stays finite and independent of $\mu$: $\varepsilon=\nu\overline{(\partial u)^2}$ is set by the large-scale flow.
+
+\textbf{What to remember.} Dissipation $=$ stress $\times$ strain rate $=2\mu S:S$.
+\end{qa}
+
+%%CH 7
+\begin{qa}[20241106\#2]{What is a translation-invariant (shift-invariant) linear operator, and what are examples?}\label{ch07:note-20241106-2}
+\textbf{Definition.} A linear operator $L$ acting on functions (or sequences) is translation-invariant if it commutes with the shift $(\tau_af)(x)=f(x-a)$, i.e.\ $L(\tau_af)=\tau_a(Lf)$ for all $a$: the response to a shifted input is the shifted response. In a flow, the rules do not depend on where you stand.
+
+\textbf{Structure theorem.} Such an operator is a convolution, $(Lf)(x)=\int g(x-x')f(x')\,\mathrm dx'$, and complex exponentials $\ee^{\ii kx}$ are its eigenfunctions, $L\ee^{\ii kx}=\hat g(k)\ee^{\ii kx}$: if $f=\ee^{\ii kx}$ then $(Lf)(x)=\int g(s)\ee^{\ii k(x-s)}\mathrm ds=\hat g(k)\ee^{\ii kx}$. So the Fourier transform diagonalises every such operator. On a periodic grid of $n$ points the matrices are circulant.
+
+\textbf{Examples.} Derivatives $\partial_x$ (eigenvalue $\ii k$), the Laplacian ($-k^2$), moving-average and box filters (the LES filter), the heat semigroup $\ee^{\nu t\partial_x^2}$, a linear measurement filter. \emph{Not} translation-invariant: multiplication by $x$, or a derivative with variable coefficients $a(x)\partial_x$.
+
+\textbf{Worked example.} Second derivative $-\partial_x^2$ acting on $\sin(3x)$ gives $9\sin3x$: eigenvalue $k^2=9$.
+
+\textbf{What to remember.} Translation-invariant $=$ convolution $=$ diagonal in Fourier space.
+\end{qa}
+
+\begin{qa}[20241106\#3]{Show that every circulant matrix, one whose rows are cyclic shifts of its first row, is diagonalised by the discrete Fourier basis.}\label{ch07:note-20241106-3}
+\textbf{Setting.} An $n\times n$ circulant matrix $C$ has entries $C_{jk}=c_{(j-k)\bmod n}$ (each column is the previous one shifted down cyclically). Let $\omega=\ee^{2\pi\ii/n}$ and consider the Fourier vectors $\bm f_m$ with components $(\bm f_m)_k=\omega^{mk}/\sqrt n$, $m=0,\dots,n-1$.
+
+\textbf{Proof.} Apply $C$ to $\bm f_m$: $(C\bm f_m)_j=\sum_{k}c_{(j-k)\bmod n}\omega^{mk}/\sqrt n$. Substituting $l=(j-k)\bmod n$ (every residue is hit exactly once, and $\omega^{mk}=\omega^{m(j-l)}$ because $\omega^n=1$):
+\begin{equation}(C\bm f_m)_j=\frac{\omega^{mj}}{\sqrt n}\sum_{l=0}^{n-1}c_l\,\omega^{-ml}=\lambda_m(\bm f_m)_j,\qquad\lambda_m=\sum_lc_l\,\omega^{-ml}.\end{equation}
+So $\bm f_m$ is an eigenvector with eigenvalue $\lambda_m$ equal to the discrete Fourier transform of the first column $c_l$. The vectors $\bm f_m$ are orthonormal, so $C=F\Lambda F^{\mathsf H}$ with $F$ the unitary Fourier matrix.
+
+\textbf{Worked example.} $n=8$, first column $c=(2,-1,0,0,0,0,0,-1)$ (the periodic second-difference matrix). Then $\lambda_m=2-2\cos(2\pi m/8)=0,\,0.586,\,2,\,3.414,\,4,\,3.414,\,2,\,0.586$, equal to the numerically computed eigenvalues of $C$ ($0$, then $0.586\times2$, $2\times2$, $3.414\times2$, $4$).
+
+\textbf{What to remember.} Circulant $\Rightarrow$ eigenvectors are Fourier modes, eigenvalues are the DFT of the first column: matrix products and inversion become pointwise operations in Fourier space.
+\end{qa}
+
+\begin{qa}[20241106\#4]{What is a practical application of circulant matrices, for example in solving a periodic differential equation?}\label{ch07:note-20241106-4}
+\textbf{Application.} Solving a periodic Poisson equation $-u''=f$ by finite differences on a periodic grid of $n$ points: the discrete operator is the circulant matrix $C$ with first column $(2,-1,0,\dots,0,-1)/h^2$ ($h$ the grid spacing). The system $C\bm u=\bm f$ is solved in $O(n\log n)$ operations by the fast Fourier transform: $\hat u_m=\hat f_m/\lambda_m$, with $\lambda_m=(2-2\cos(2\pi m/n))/h^2$ and $u=\mathrm{IFFT}(\hat u)$. The zero mode $m=0$ has $\lambda_0=0$, so $\hat f_0=0$ (zero mean) is required and the constant in $u$ is free.
+
+\textbf{Worked example.} $n=8$, $h=1$, $f_k=\sin(2\pi k/8)+0.5\cos(4\pi k/8)$. The FFT gives $\hat u_1=\hat f_1/0.586$, $\hat u_2=\hat f_2/2$ and so on, producing $u=(0.25,1.207,1.457,1.207,0.25,-1.207,-1.957,-1.207)$; the residual $C\bm u-\bm f$ is zero to machine precision.
+
+\textbf{Other uses.} Spectral solvers in periodic DNS boxes, convolution (filtering, moving averages) via FFT, the circulant embedding method to generate stationary Gaussian random fields, and the approximation of large Toeplitz covariance matrices by circulants (the Szeg\H{o} theorem).
+
+\textbf{What to remember.} Periodic, translation-invariant problems $\Leftrightarrow$ circulant matrices $\Leftrightarrow$ FFT solves.
+\end{qa}
+
+%%CH 13
+\begin{qa}[interview; 20241108\#5]{In turbulence, the kinetic energy of the mean flow is extracted by turbulence at the large scales and then passes to smaller and smaller scales. Why does the mean-flow energy first enter the large scales, and why can it not be transferred to the small scales directly?}\label{ch13:note-20241108-5}
+\textbf{Crisp answer.} The mean flow is smooth and varies over the large scale $L$; it exchanges energy with the fluctuations through the production term $P=-\overline{u_i'u_j'}\,\partial U_i/\partial x_j$, which couples the mean gradient to Reynolds stresses carried by eddies of size comparable to $L$. Nonlinear interactions are local in scale, so energy passes to smaller eddies in steps rather than jumping from $L$ to the Kolmogorov scale $\eta$.
+
+\textbf{Details.} (i) The product of a smooth mean gradient and fluctuations of wavenumber $\kappa\gg1/L$ has almost no coupling: the $\kappa$-dependent forcing from a smooth field is exponentially small (the Fourier transform of a smooth function decays quickly). (ii) The nonlinear term $\bm u\cdot\nabla\bm u$ transfers energy through triads of wavenumbers $\bm k+\bm p+\bm q=0$; the dominant triads involve wavenumbers of comparable magnitude (locality), so the flux passes through successive octaves. (iii) In the inertial range the time to pass one octave is the eddy turnover time at that scale.
+
+\textbf{Worked example.} Re $=10^4$: the range of scales $L/\eta=\mathrm{Re}^{3/4}=1000$ contains $\log_2(1000)=10$ octaves. A direct jump would skip $10$ steps; the cascade covers them in a total time of about $2.7$ large-eddy turnover times (see the question on eddy lifetimes).
+
+\textbf{Follow-up.} \emph{Is the picture exact?} Locality is well supported but not rigorous; some interaction between scales far apart exists (sweeping) without carrying significant net energy flux.
+\end{qa}
+
+\begin{qa}[interview; 20241108\#6]{Why should the kinetic energy of large eddies pass to smaller eddies in the first place, rather than staying in the large eddies or going to still larger scales?}\label{ch13:note-20241108-6}
+\textbf{Crisp answer.} A large eddy at high Reynolds number has negligible viscous damping on its own turnover time, $\ell^2/\nu\gg\ell/u$, yet it is unstable to the nonlinear advection and stretching by its neighbours, which breaks it into smaller eddies. In three dimensions vortex stretching builds small scales, and energy follows. The fluid cannot keep the energy in the large eddies without dissipating it, so it ends in the small scales where viscosity acts.
+
+\textbf{Reasoning.} (i) \emph{Why not stay:} viscosity at scale $\ell$ acts in a time $\ell^2/\nu$; for $\ell=0.1$ m, $\nu=1.5\times10^{-5}$ m$^2$/s: $667$ s, versus a turnover $\ell/u=0.1$ s for $u=1$ m/s: the ratio is $\mathrm{Re}_\ell=6667$. The eddy would be destroyed by inertial interactions $6667$ times before viscosity could act. (ii) \emph{Why forward in 3D:} vortex stretching amplifies vorticity and shrinks the cross-section, moving energy to larger wavenumbers; in 2D there is no stretching and (conserving enstrophy as well) energy goes to larger scales. (iii) \emph{Why dissipation at the end:} dissipation is $\nu\overline{(\partial u)^2}$, weighted to the highest wavenumbers, so only the smallest eddies dissipate.
+
+\textbf{What to remember.} Large eddies are inviscid on their timescale, hence unstable; the cascade is the route to the scales where dissipation works.
+\end{qa}
+
+\begin{qa}[20241108\#7]{What is the relationship between the kinetic energy of the mean flow and the energy in the largest turbulent scales?}\label{ch13:note-20241108-7}
+\textbf{Relationship.} They are distinct energy reservoirs linked by the production term. The mean-flow kinetic energy per mass is $K=\frac12U_iU_i$, the turbulent kinetic energy is $k=\frac12\overline{u_i'u_i'}$. Energy moves from $K$ to $k$ at the rate $P=-\overline{u_i'u_j'}\,\partial U_i/\partial x_j$ per unit mass (appearing with opposite signs in the two budgets), and the largest turbulent eddies, whose size is set by the mean-flow geometry, carry most of $k$; they pass it on to the cascade at rate $\varepsilon\approx P$ in a balance.
+
+\textbf{Sizes.} The reservoirs are usually of very different magnitude: if $u'\approx0.05\,U$ (a typical order in a boundary layer or channel), $k=\frac32u'^2=3.75\times10^{-3}U^2$ against $K=0.5U^2$, a ratio of $0.0075$. The mean flow is a big reservoir; turbulence is a small reservoir with fast throughput: the throughput time $k/\varepsilon$ is of order the large-eddy turnover time.
+
+\textbf{Worked example.} A boundary layer of thickness $\delta=0.05$ m, $U=10$ m/s, $u_\tau=0.4$ m/s: $P\sim u_\tau^2U/\delta=0.16\times10/0.05=32\ \mathrm{m^2/s^3}$, whereas $K/(\delta/U)=50/0.005=10^4\ \mathrm{m^2/s^3}$, giving $P/(K\,U/\delta)=32/10^4\approx0.3\%$: the turbulence drains only a tiny fraction of the mean-flow energy per time $\delta/U$, but this is the entire energy supply of the turbulence.
+
+\textbf{What to remember.} Mean flow $\to$ (production) $\to$ large eddies $\to$ (cascade) $\to$ small eddies $\to$ heat.
+\end{qa}
+
+\begin{qa}[20241108\#8]{Why are velocity gradients larger at smaller scales of a turbulent flow?}\label{ch13:note-20241108-8}
+\textbf{Reasoning.} The velocity difference across a distance $\ell$ in the inertial range scales as $\delta u(\ell)\sim(\varepsilon\ell)^{1/3}$ (Kolmogorov), so the gradient estimate $\delta u/\ell\sim\varepsilon^{1/3}\ell^{-2/3}$ grows as $\ell$ decreases: velocity differences shrink with scale, but more slowly than the length itself. The velocity difference falls as $\ell^{1/3}$ while the distance falls as $\ell^{1}$, so the ratio rises.
+
+\textbf{Spectral view.} The mean-square gradient is $\int\kappa^2E(\kappa)\,\mathrm d\kappa$; with $E\sim\kappa^{-5/3}$ the integrand $\kappa^{1/3}$ increases with $\kappa$ until the viscous cutoff at $\kappa\sim1/\eta$, where the integral is dominated.
+
+\textbf{Worked example.} $\nu=1.5\times10^{-5}$ m$^2$/s, $\varepsilon=1$ m$^2$/s$^3$, large eddies $\ell_0=1$ m and $u_0=(\varepsilon\ell_0)^{1/3}=1$ m/s: $\eta=(\nu^3/\varepsilon)^{1/4}=2.4\times10^{-4}$ m, velocity scale $(\nu\varepsilon)^{1/4}=0.062$ m/s, so the gradient at $\eta$ is $258\ \mathrm s^{-1}$; at $\ell_0$ it is $u_0/\ell_0=1\ \mathrm s^{-1}$. The ratio is $(\ell_0/\eta)^{2/3}=\mathrm{Re}^{1/2}=258$, with $\mathrm{Re}=u_0\ell_0/\nu=6.7\times10^4$. Also $\nu(258)^2=1.0=\varepsilon$.
+
+\textbf{What to remember.} Gradients $\sim\varepsilon^{1/3}\ell^{-2/3}$ increase toward small scales up to $(\varepsilon/\nu)^{1/2}$ at the Kolmogorov scale.
+\end{qa}
+
+\begin{qa}[20241109\#1]{Do eddies remain coherent regions of the flow, localised in a region of size $L$, only for about one eddy turnover time or for much longer?}\label{ch13:note-20241109-1}
+\textbf{Answer.} In the cascade picture an eddy of size $\ell$ and velocity $u(\ell)$ is a coherent object for about its turnover time $\tau(\ell)=\ell/u(\ell)$, after which it has been strained and broken by others. It is not a persistent object (unlike a vortex ring in still fluid).
+
+\textbf{Numbers.} In the inertial range $\tau(\ell)\sim\varepsilon^{-1/3}\ell^{2/3}$, so each halving of the size reduces the turnover time by $2^{-2/3}=0.63$. Passing from $\ell_0$ down to $\eta$ takes a time $\tau_0\sum_n0.63^n=\tau_0/(1-0.63)=2.7\,\tau_0$, finite and dominated by the largest eddies.
+
+\textbf{Caveats.} Coherent structures (vortex tubes, streaks) can persist several turnover times in some flows, and in an Eulerian measurement at a fixed point small eddies are advected by large ones (sweeping), so the observed correlation time is shorter than $\tau(\ell)$.
+
+\textbf{What to remember.} Eddy lifetime $\approx$ turnover time $\ell/u$; the whole cascade takes only a few large-eddy turnover times.
+\end{qa}
+
+\begin{qa}[20241109\#2]{When a larger eddy breaks into several smaller eddies, what is conserved in the process?}\label{ch13:note-20241109-2}
+\textbf{Conserved by the inviscid dynamics.} Total kinetic energy (the nonlinear term only redistributes it among scales), linear and angular momentum, circulation of material loops (Kelvin's theorem) and, in three dimensions, helicity. The viscous term then removes energy at the smallest scales. Enstrophy is \emph{not} conserved in 3D (stretching increases it).
+
+\textbf{In the cascade.} The conserved quantity that matters is the \emph{flux}: in the inertial range the energy per unit time passing each scale is $\varepsilon\approx u(\ell)^2/\tau(\ell)$, independent of $\ell$. Energy per eddy decreases with scale ($u^2\sim\ell^{2/3}$) but the rate of passing it on is the same. Going from $\ell$ to $\ell/2$: $u^2$ drops by $2^{-2/3}=0.63$ and the turnover time by $2^{-2/3}=0.63$, so the ratio is unchanged.
+
+\textbf{Worked example.} $\ell_0=0.1$ m, $u_0=1$ m/s: $\varepsilon\sim u_0^3/\ell_0=10\ \mathrm{m^2/s^3}$; at $\ell=0.0125$ m (three halvings) $u=0.5$ m/s, $\tau=0.025$ s and $u^2/\tau=10$ again.
+
+\textbf{What to remember.} Break-up conserves energy (until viscosity acts), momentum and circulation; the cascade conserves the energy flux $\varepsilon$.
+\end{qa}
+
+\begin{qa}[20241109\#3]{In a compressible flow, where there is no incompressibility constraint, how is the size of the smaller eddies constrained when a large eddy breaks into smaller ones, since they need not fill space as completely?}\label{ch13:note-20241109-3}
+\textbf{First correction.} Incompressibility does not make eddies fill space. Even in incompressible turbulence the small-scale structures are intermittent (vortex tubes and sheets occupying a small fraction of the volume); incompressibility only says that a fluid blob keeps its volume.
+
+\textbf{Compressible case.} What constrains the breakup is conservation of mass, momentum and total energy (kinetic plus internal), and the kinematics of nonlinear advection which still produces smaller scales. In addition there are acoustic and dilatational modes, shocklets and density variations, so the cascade has solenoidal and compressive parts; the solenoidal part at low Mach number follows the same $\kappa^{-5/3}$ law, while shock-dominated compressive fields tend to have a steeper $\kappa^{-2}$ spectrum like Burgers turbulence.
+
+\textbf{Space-filling fraction.} The $\beta$-model quantifies non-space-filling: at each step the active eddies occupy a fraction $\beta<1$; the fractal dimension is $D=3+\log_2\beta$. For $D=2.8$ the sixth-order structure-function exponent is $\zeta_6=6/3+(3-D)(1-6/3)=1.8$ against $2$ for K41.
+
+\textbf{What to remember.} Break-up sizes are not constrained by space filling; they are set by the turnover-time cascade and conservation laws, and intermittency exists in both compressible and incompressible flow.
+\end{qa}
+
+\begin{qa}[interview; 20241109\#4]{Why is the local Reynolds number $\mathrm{Re}_\ell=u(\ell)\ell/\nu$ of an eddy of size $\ell$ and velocity $u(\ell)$ larger for larger eddies, and could the velocity of larger eddies be so much smaller that $\mathrm{Re}_\ell$ is smaller than for small eddies?}\label{ch13:note-20241109-4}
+\textbf{Crisp answer.} In the inertial range $u(\ell)\sim(\varepsilon\ell)^{1/3}$, so $u$ \emph{increases} with $\ell$ (large eddies are faster), and $\mathrm{Re}_\ell=\varepsilon^{1/3}\ell^{4/3}/\nu$ grows as $\ell^{4/3}$. For $\mathrm{Re}_\ell$ to be smaller for large eddies, $u(\ell)$ would have to fall faster than $\ell^{-1}$ as $\ell$ grows, which does not occur: the velocity difference increases with separation.
+
+\textbf{Exact form.} Defining the Kolmogorov scale by $\mathrm{Re}_\eta=1$, $\mathrm{Re}_\ell=(\ell/\eta)^{4/3}$.
+
+\textbf{Worked example.} $\ell/\eta=1000$ gives $\mathrm{Re}_\ell=10^4$, while $\ell/\eta=10$ gives $21.5$. Below $\eta$ the flow is smooth, $u\propto\ell$, so $\mathrm{Re}_\ell\propto\ell^2$ falls even faster.
+
+\textbf{What to remember.} $\mathrm{Re}_\ell\sim\ell^{4/3}$ in the inertial range: large eddies are inertial, small ones viscous.
+\end{qa}
+
+\begin{qa}[20241109\#5]{At the Kolmogorov scale the local Reynolds number is one, so inertial and viscous forces are comparable and perturbations are damped. Why does this damping amount to dissipation of kinetic energy?}\label{ch13:note-20241109-5}
+\textbf{Reasoning.} Damping by viscosity is not a loss of motion into nothing: the viscous term does work against the deformation, converting kinetic into internal energy at rate $2\mu S_{ij}S_{ij}\ge0$ per volume. At $\eta$ the velocity gradient is large enough that this conversion rate per mass, $\nu(u_\eta/\eta)^2$, equals the energy arriving from the cascade, $\varepsilon$.
+
+\textbf{Check.} With $u_\eta=(\nu\varepsilon)^{1/4}$, $\eta=(\nu^3/\varepsilon)^{1/4}$: $u_\eta/\eta=(\varepsilon/\nu)^{1/2}$, so $\nu(u_\eta/\eta)^2=\varepsilon$. With $\nu=1.5\times10^{-5}$, $\varepsilon=1$: $u_\eta=0.0622$, $\eta=2.4\times10^{-4}$, $u_\eta/\eta=258\ \mathrm s^{-1}$ and $\nu(258)^2=1.00$ in agreement with $\varepsilon$.
+
+\textbf{Timescale.} The viscous damping time at $\eta$ is $\tau_\eta=(\nu/\varepsilon)^{1/2}=3.9$ ms, equal to the eddy turnover time at that scale. So the eddies lose their kinetic energy in about one turnover; the energy that the cascade supplies is converted to heat at the same rate.
+
+\textbf{What to remember.} Damping $=$ viscous work $=$ dissipation: at $\mathrm{Re}_\eta=1$, supply $\varepsilon$ from above equals viscous conversion $\nu(u_\eta/\eta)^2$.
+\end{qa}
+
+%%CH 25
+\begin{qa}[20241104\#12]{In the K\'arm\'an vortex street behind a circular cylinder of diameter $D$ in a stream of speed $U$, what does the peak of the Fourier spectrum of a velocity signal at the shedding frequency $f$ tell us about the flow?}\label{ch25:note-20241104-12}
+\textbf{What the peak gives.} (i) The \emph{location} $f$ gives the Strouhal number $\mathrm{St}=fD/U$, i.e.\ the shedding rhythm; for $\mathrm{St}\approx0.2$, $D=0.02$ m and $U=1$ m/s the frequency would be $f=\mathrm{St}\,U/D=10$ Hz. (ii) The \emph{height} (area under the peak) is the variance of the periodic component: a periodic signal $a\sin(2\pi ft)$ has variance $a^2/2$; the peak area therefore measures the strength of shedding at the probe position, e.g.\ a cross-stream amplitude $a=0.3$ m/s corresponds to $0.045\ \mathrm{m^2/s^2}$. (iii) The \emph{width} measures phase jitter: a perfectly regular oscillation gives a line as narrow as the frequency resolution $1/T$ for record length $T$; a broadened peak means irregular shedding (turbulence, three-dimensionality). (iv) Harmonics at $2f$ in the streamwise component, with cross-stream at $f$, reflect the street's symmetry (alternate shedding).
+
+\textbf{Worked example.} A record of $T=20$ s sampled at $200$ Hz gives resolution $0.05$ Hz; a $10$ Hz line is resolved to $0.5\%$. The vortex spacing along the street is $U_c/f$ with $U_c$ the convection speed of the vortices (less than $U$), so with $f=10$ Hz the spacing is of order $0.08$ m for $U_c\approx0.8$ m/s.
+
+\textbf{What to remember.} The peak position gives the frequency scale, its area the energy of coherent shedding, its width the regularity.
+\end{qa}
+
+\begin{qa}[20241104\#13]{For the flow past a circular cylinder of diameter $D$ and free-stream speed $U$, which time scale is appropriate before vortex shedding starts, is it simply $D/U$, and why do we use $1/f$ with $f$ the shedding frequency once the K\'arm\'an street exists?}\label{ch25:note-20241104-13}
+\textbf{Answer.} $D/U$ is the \emph{advective} time scale built from the only dimensional parameters; it is the natural unit of time but not unique. The shedding frequency satisfies $fD/U=\mathrm{St}\approx0.2$ over a wide range of Reynolds numbers, so $1/f=D/(\mathrm{St}\,U)\approx5D/U$: the same order of magnitude but five times longer, and $1/f$ is the true period of the dominant dynamics.
+
+\textbf{When they differ.} (i) At low Reynolds number the viscous time $D^2/\nu=(D/U)\mathrm{Re}$ dominates over $D/U$ (for $\mathrm{Re}=10$ it is ten times larger). (ii) Near the onset of shedding (the steady wake becomes unstable at a Reynolds number of order $50$) the oscillation grows with a rate $\sigma\propto(\mathrm{Re}-\mathrm{Re}_c)$, so the time to develop, $1/\sigma$, diverges at onset (critical slowing down) and is far longer than $D/U$. (iii) In the steady-wake regime there is no periodicity, so $D/U$ is the only natural unit and $1/f$ is undefined. (iv) For large $\mathrm{Re}$ the Strouhal number stays near $0.2$, so the two scales remain within a factor of order $5$.
+
+\textbf{Practical rule.} Use $D/U$ for non-dimensionalisation, estimates, and CFL time steps; use $1/f$ when studying the periodic dynamics (spectral resolution, sampling, phase averaging); there is no sharp changeover, and one is chosen according to the process of interest. They are of the same order only because $\mathrm{St}=O(0.1)$ and cannot be proven in advance by dimensional analysis alone; $\mathrm{St}$ is a measured function of $\mathrm{Re}$.
+
+\textbf{Worked numbers.} $D=0.02$ m, $U=1$ m/s: $D/U=0.02$ s, $1/f=0.1$ s.
+
+\textbf{What to remember.} $D/U$ is the convective scale; the physical period is $1/f=D/(\mathrm{St}\,U)$, five times longer; neither scale is right near onset or at very low $\mathrm{Re}$.
+\end{qa}
+
+\begin{qa}[interview; 20241104\#17]{Why does vortex stretching require the vorticity vector to have a component along the stretching direction of the strain-rate tensor, and what is the effect of perfect alignment, in terms of increasing or sustaining vorticity?}\label{ch25:note-20241104-17}
+\textbf{Crisp answer.} The vorticity equation in incompressible flow is $\mathrm D\bm\omega/\mathrm Dt=S\bm\omega+\nu\nabla^2\bm\omega$ (the rotation part of $\nabla\bm u$ drops out of $(\bm\omega\cdot\nabla)\bm u$). The strain tensor $S$ has real eigenvalues $\alpha_1\ge\alpha_2\ge\alpha_3$ with $\sum\alpha_i=0$. Only the component of $\bm\omega$ along an eigen-direction with positive $\alpha$ is amplified (as $\ee^{\alpha t}$); components along negative eigenvalues decay. Without a component along a stretching direction there is nothing to amplify.
+
+\textbf{Physical reason.} A vortex tube conserves circulation $\Gamma=\omega A$ (Kelvin) and volume. Stretching the tube lengthwise by a factor $s$ reduces its cross-section $A$ by $1/s$ at fixed volume, so $\omega$ rises by $s$ (a spinning skater pulling in her arms). Compression along the axis would reduce $\omega$.
+
+\textbf{Perfect alignment.} If $\bm\omega=\omega_0\bm e_1$ with $S\bm e_1=\alpha\bm e_1$, $\alpha>0$: $\omega(t)=\omega_0\ee^{\alpha t}$, exponential growth. For $\alpha=10\ \mathrm s^{-1}$, the vorticity grows by $\ee^{3}=20$ in $0.3$ s. Growth is stopped by viscosity: the steady Burgers vortex has $\omega_{\max}=\Gamma\alpha/(4\pi\nu)$ and core radius $2\sqrt{\nu/\alpha}$. For $\Gamma=0.1\ \mathrm{m^2/s}$, $\alpha=10\ \mathrm s^{-1}$, $\nu=1.5\times10^{-5}\ \mathrm{m^2/s}$: $\omega_{\max}=5305\ \mathrm s^{-1}$, core radius $2.4$ mm. So stretching feeds vorticity, viscosity limits it, and the balance sustains intense thin vortex tubes. In two dimensions $\bm\omega\perp$ the plane of the strain, so the stretching term vanishes.
+
+\textbf{Follow-up.} \emph{Does vorticity align with the stretching direction in turbulence?} Statistically it aligns with the intermediate strain eigenvector, not the most stretching one; this is an empirical finding.
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241104\#10]{In what sense does turbulence exhibit emergent behaviour?}\label{ch29:note-20241104-10}
+\textbf{Meaning.} A behaviour is emergent if it exists at the collective level and is not evident from the individual components. A molecule has no pressure or viscosity; a Fourier mode of the velocity field has no cascade. In turbulence, the interaction of an enormous number of modes through the nonlinear term produces collective statistical laws that no single mode or term displays.
+
+\textbf{Examples.} (i) The $\kappa^{-5/3}$ spectrum and the exact $4/5$ law arise in flows of very different geometry, forcing and fluid, so the universal small-scale statistics emerge independently of the details. (ii) Coherent structures such as vortex tubes, streaks, and the logarithmic velocity profile arise spontaneously. (iii) Irreversibility: the equations are time-reversible without viscosity, yet the energy flux is forward. (iv) The effective eddy viscosity $\nu_t\sim u'\ell$ is a collective property, orders of magnitude larger than $\nu$.
+
+\textbf{Counting.} The number of active degrees of freedom grows as $\mathrm{Re}^{9/4}$: $10^9$ for $\mathrm{Re}=10^4$. No single degree of freedom controls the flow; statistics of the ensemble do.
+
+\textbf{What to remember.} Emergence here means robust statistical laws (cascade, scaling, eddy viscosity) arising from the many-mode nonlinear dynamics.
+\end{qa}
+
+\begin{qa}[20241104\#14]{In the two-dimensional vorticity equation, besides the vortex-stretching term in the three-dimensional equation, are there other terms that can create or sustain vorticity fluctuations?}\label{ch29:note-20241104-14}
+\textbf{Equations.} Incompressible 3D: $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$. In 2D the scalar $\omega$ satisfies $\partial_t\omega+\bm u\cdot\nabla\omega=\nu\nabla^2\omega+F_\omega$, where $F_\omega$ is the curl of an external force.
+
+\textbf{Terms.} Advection only moves vorticity (and transports it between locations; it conserves every function of $\omega$ along trajectories); viscous diffusion smooths and reduces extremes. So in the constant-density 2D equation vorticity is a conserved material quantity with only diffusion and \emph{external forcing} as net sources, and the forcing $F_\omega$ is what sustains fluctuations. With variable density the \emph{baroclinic torque} $\nabla\rho\times\nabla p/\rho^2$ is a genuine source even in 2D; at walls no-slip boundaries inject vorticity (a vorticity flux $\nu\partial\omega/\partial n$); and rotation and stratification add other terms in geophysical flow.
+
+\textbf{Worked example.} The Taylor--Green vortex $\omega\propto\ee^{-2\nu k^2 t}$ with $\nu=10^{-3}$, $k=1$ decays with an e-folding time of $1/(2\nu)=500$ time units; without forcing it dies away.
+
+\textbf{What to remember.} In 2D constant density flow the maximum of vorticity cannot be increased by the flow itself; only forcing (or baroclinicity, boundaries) can sustain it.
+\end{qa}
+
+\begin{qa}[interview; 20241104\#15]{Can turbulence exist and be sustained in two dimensions, given that there is no vortex stretching, and if we keep supplying energy will a two-dimensional flow remain turbulent?}\label{ch29:note-20241104-15}
+\textbf{Crisp answer.} Yes. Two-dimensional turbulence exists (soap films, thin atmospheric and oceanic layers, strongly rotating or stratified flows), and it is sustained by forcing. The lack of vortex stretching removes the forward energy cascade, but it does not remove turbulence: energy goes to larger scales (inverse cascade) and enstrophy goes to smaller scales (forward enstrophy cascade). The statement that turbulence cannot be sustained in 2D because stretching is missing is therefore not correct; what fails is the three-dimensional mechanism of dissipating energy at small scales.
+
+\textbf{Reasoning (Fj\o rtoft and Kraichnan).} 2D incompressible flow conserves both energy $E$ and enstrophy $Z$. If energy moved to high wavenumber, $Z\sim\kappa^2E$ would increase; conservation forbids that, so energy must move to low wavenumbers while enstrophy moves to high. With forcing at $\kappa_f$ one expects $E(\kappa)\sim\varepsilon^{2/3}\kappa^{-5/3}$ below $\kappa_f$ and $E(\kappa)\sim\eta^{2/3}\kappa^{-3}$ above (Kraichnan 1967).
+
+\textbf{Time scale.} Inverse cascade eddies have turnover times $\tau(\ell)\sim\varepsilon^{-1/3}\ell^{2/3}$; for energy injection rate $\varepsilon=10^{-3}$ and $\ell=2\pi$ (units arbitrary) $\tau=10\times3.4=34$ units. Without a large-scale friction the energy keeps piling up at the box scale (condensate); with friction a statistically steady state exists.
+
+\textbf{Follow-up.} \emph{What does vortex stretching do in 3D that is missing?} It provides a continuous way to dissipate: it moves energy to scales where viscosity removes it.
+\end{qa}
+
+%%CH 31
+\begin{qa}[20241104\#11]{Is diffusion inherently a molecular process, and can the rapid mixing of a turbulent flow be put into the category of diffusion?}\label{ch31:note-20241104-11}
+\textbf{Answer.} Molecular diffusion is the random thermal motion of molecules which smooths gradients; it is slow, with diffusivity $D$ (about $10^{-9}$ m$^2$/s for a dye in water). Turbulent mixing is \emph{not} diffusion in the molecular sense: it is advection by eddies that stirs, stretches and folds the fluid, making thin filaments and large interface areas; molecular diffusion then finishes the mixing across the thin layers. The word ``turbulent diffusion'' is a model: the gradient-diffusion hypothesis $-\overline{u'c'}=D_t\,\partial\bar c/\partial x$ with $D_t\sim u'\ell$, valid when the scale of the mean gradient is larger than the eddies (Taylor dispersion for long times).
+
+\textbf{Worked example.} Dye over $L=0.1$ m. Molecular only: $L^2/D=10^{-2}/10^{-9}=10^7$ s $\approx116$ days. Turbulent with $u'=0.01$ m/s, $\ell=0.01$ m: $D_t\approx10^{-4}$ m$^2$/s and $L^2/D_t=100$ s: five orders of magnitude faster.
+
+\textbf{What to remember.} Turbulent ``diffusion'' is stirring by eddies, not molecular, but acts diffusion-like on the mean; the molecular step is still needed to remove the last gradients.
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241104\#28]{In principal component analysis (PCA) of $N$ snapshots of an $M$-component data vector, which symmetric matrix is involved, and what is the eigenfunction (eigenvector) basis it produces?}\label{ch32:note-20241104-28}
+\textbf{Intuition.} PCA finds the orthogonal directions along which a cloud of data varies the most, like the principal axes of an ellipsoidal blob of tracer particles; the first direction is the longest axis.
+
+\textbf{Construction.} Remove the mean from each component and collect the data in the $N\times M$ matrix $X$. The symmetric positive semi-definite \emph{covariance matrix} is $C=X^{\mathsf T}X/(N-1)$ ($M\times M$). Its eigen-decomposition $C=V\Lambda V^{\mathsf T}$ with $V$ orthogonal gives the eigenvectors $\bm v_i$ (the principal directions, or for fields the modes, ``eigenfunctions'' after discretisation) and the eigenvalues $\lambda_i\ge0$, the variances along them. The projection $a_i=X\bm v_i$ gives uncorrelated components with $\mathrm{Var}\,a_i=\lambda_i$, and the first $r$ eigenvectors capture the largest possible variance among all $r$-dimensional subspaces. Equivalently, the singular value decomposition $X=U\Sigma V^{\mathsf T}$ has $\lambda_i=\sigma_i^2/(N-1)$; this is how it is computed and what is called proper orthogonal decomposition (POD) of flow snapshots.
+
+\textbf{Worked example.} For $C=\begin{pmatrix}4&2\\2&3\end{pmatrix}$: $\lambda=3.5\pm\sqrt{0.25+4}=5.56,\,1.44$; the first principal axis is at angle $\tfrac12\arctan\frac{2\cdot2}{4-3}=38.0^\circ$ from the first axis; it explains $5.56/7=79.4\%$ of the total variance, which is the trace $4+3=7$.
+
+\textbf{What to remember.} PCA $=$ eigen-decomposition of the symmetric covariance matrix; eigenvectors are orthogonal modes, eigenvalues the variance each carries.
+\end{qa}
+
+\begin{qa}[interview; 20241104\#29]{What is the Karhunen--Lo\`eve (Kosambi--Karhunen--Lo\`eve) expansion of a random process $u(t)$ on an interval, and how does it differ from principal component analysis?}\label{ch32:note-20241104-29}
+\textbf{Crisp answer.} The KL expansion writes a random function as $u(t)=\bar u(t)+\sum_k\sqrt{\lambda_k}\,\xi_k\,\phi_k(t)$ where $\phi_k$ and $\lambda_k$ are eigenfunctions and eigenvalues of the covariance kernel and $\xi_k$ are uncorrelated unit-variance random coefficients. It is PCA for a continuous index: PCA diagonalises a covariance \emph{matrix} estimated from data, KL diagonalises the covariance \emph{operator} of the process.
+
+\textbf{Derivation.} Let $R(s,t)=\E[(u(s)-\bar u(s))(u(t)-\bar u(t))]$, symmetric and positive semi-definite. Mercer's theorem gives $R(s,t)=\sum_k\lambda_k\phi_k(s)\phi_k(t)$ where
+\begin{equation}\int_0^TR(s,t)\phi_k(t)\,\mathrm dt=\lambda_k\phi_k(s),\qquad\int\phi_j\phi_k=\delta_{jk}.\end{equation}
+Define $\xi_k=\lambda_k^{-1/2}\int(u-\bar u)\phi_k\,\mathrm dt$; then $\E\xi_j\xi_k=\delta_{jk}$ and the series converges in mean square. Truncation after $K$ terms has the smallest mean-square error among all $K$-term orthogonal expansions, error $=\sum_{k>K}\lambda_k$. For a Gaussian process the $\xi_k$ are independent $\mathcal N(0,1)$.
+
+\textbf{Differences from PCA.} (i) PCA is a finite-dimensional estimate from $N$ samples (sampling error; at most $N-1$ non-zero eigenvalues); KL is the exact statement about a known process. (ii) PCA's index is a list of components, KL's a continuum, and the eigenproblem is an integral equation. (iii) With uniform quadrature weights PCA of discretised fields converges to KL as the grid is refined.
+
+\textbf{Worked example.} Brownian motion on $[0,1]$, $R=\min(s,t)$: $\phi_k=\sqrt2\sin((k-\tfrac12)\pi t)$, $\lambda_k=1/[(k-\tfrac12)^2\pi^2]$; total variance $\int R(t,t)\mathrm dt=\tfrac12=\sum\lambda_k$. First mode carries $\lambda_1/0.5=81.1\%$, two modes $90.1\%$, three $93.3\%$, five $96.0\%$ (checked against a numerical eigenvalue computation on a $500$-point grid).
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch32_note_kl}
+\caption{Left: the first three Karhunen--Lo\`eve eigenfunctions of Brownian motion on $[0,1]$, $\phi_k=\sqrt2\sin((k-\frac12)\pi t)$. Right: cumulative fraction of the total variance retained when the first $K$ modes are kept; a few modes already capture most of the variance.}\label{ch32:note-kl-fig}\end{figure}
+
+\textbf{Follow-up.} \emph{Why use KL for uncertainty quantification?} It turns a random field into a few independent random variables $\xi_k$ that are the germs of a polynomial-chaos expansion.
+\end{qa}
+
+\begin{qa}[20241111\#14]{What are the special properties of the eigenfunctions and eigenvalues of the Karhunen--Lo\`eve expansion, and how are they determined numerically or analytically?}\label{ch32:note-20241111-14}
+\textbf{Properties.} For a covariance kernel $R(s,t)$ that is symmetric, continuous and positive semi-definite: (i) the eigenvalues are real, non-negative and can be ordered $\lambda_1\ge\lambda_2\ge\dots\to0$; (ii) the eigenfunctions are orthonormal in $L^2$ and complete on the range of the operator; (iii) $\sum_k\lambda_k=\int R(t,t)\mathrm dt$ (total variance, trace); (iv) the coefficients are uncorrelated; (v) truncation is optimal in mean-square error.
+
+\textbf{Determination.} Solve the Fredholm integral equation $\int R(s,t)\phi(t)\mathrm dt=\lambda\phi(s)$. Analytically for a few kernels (Brownian motion above). Numerically (Nystr\"om): choose quadrature nodes $t_i$ and weights $w_i$ and solve the matrix eigenproblem $\sum_jR(t_i,t_j)w_j\phi_j=\lambda\phi_i$ (symmetrised with $W^{1/2}RW^{1/2}$ so that a symmetric solver can be used).
+
+\textbf{Worked example.} The exponential kernel $R(s,t)=\ee^{-|s-t|}$ on $[0,1]$, $500$ midpoint nodes: $\lambda=0.7388,\,0.1380,\,0.0451,\,0.0213,\,0.0123,\dots$ with sum $1.000$ (the trace $=\int R(t,t)\mathrm dt=1$); the first mode holds $73.9\%$ of the variance and five modes $95.6\%$.
+
+\textbf{What to remember.} KL eigenvalues are the variances of independent modes; the trace identity is a useful check of a numerical solution.
+\end{qa}
+
+\begin{qa}[20241104\#30]{How are the orthogonal polynomials used as basis functions in polynomial chaos obtained for a given probability distribution of the input variable $\xi$?}\label{ch32:note-20241104-30}
+\textbf{Idea.} The basis polynomials $\Psi_k(\xi)$ must be orthogonal with respect to the probability density $\rho$ of the input: $\E[\Psi_j\Psi_k]=\int\Psi_j\Psi_k\rho\,\mathrm d\xi=h_k\delta_{jk}$. Then the expansion coefficients of an output $Y$ are simple projections.
+
+\textbf{Construction (Gram--Schmidt).} Start from the monomials $1,\xi,\xi^2,\dots$ and orthogonalise with the inner product $\langle f,g\rangle=\E[fg]$: $\Psi_0=1$, $\Psi_1=\xi-\E\xi$, $\Psi_2=\xi^2-\frac{\langle\xi^2,\Psi_1\rangle}{\langle\Psi_1,\Psi_1\rangle}\Psi_1-\frac{\langle\xi^2,\Psi_0\rangle}{\langle\Psi_0,\Psi_0\rangle}\Psi_0$, and so on. For a general density one can equivalently use the three-term recurrence $\Psi_{k+1}=(\xi-a_k)\Psi_k-b_k\Psi_{k-1}$, with coefficients computed from the moments (Stieltjes procedure).
+
+\textbf{Standard families.} Gaussian $\to$ Hermite; uniform $\to$ Legendre; gamma $\to$ Laguerre; beta $\to$ Jacobi. \emph{Worked example, Gaussian:} $\E\xi^2=1$ gives $\Psi_2=\xi^2-1$ with norm $\E(\xi^2-1)^2=3-2+1=2=2!$, and $\Psi_3=\xi^3-3\xi$ with norm $6=3!$ (verified numerically by Gauss quadrature). \emph{Uniform on $[-1,1]$:} $\Psi_2=(3\xi^2-1)/2$ with norm $1/5=1/(2\cdot2+1)$.
+
+\textbf{What to remember.} The basis is generated by Gram--Schmidt in the weight given by the input density (or by moment-based recurrences for arbitrary densities).
+\end{qa}
+
+\begin{qa}[20241104\#31]{In a polynomial chaos expansion $Y=\sum_ky_k\Psi_k(\xi)$, what does the variable $\xi$ represent, is it the same as an element $\omega$ of the sample space, and where does the sample space enter?}\label{ch32:note-20241104-31}
+\textbf{Answer.} $\xi$ is a (standard) random variable chosen to represent the uncertainty, called the \emph{germ}. It is a function of the sample-space element, $\xi=\xi(\omega)$, so the sample space enters through it: $Y(\omega)=\sum_ky_k\Psi_k(\xi(\omega))$. The orthogonality is with respect to the law of $\xi$ not to $\Pr$ on $\Omega$, because $\int f(\xi(\omega))\mathrm d\Pr(\omega)=\int f(z)\rho(z)\mathrm dz$ (change of variables).
+
+\textbf{Same $\Omega$, different germs.} Take $\Omega=[0,1]$ with uniform $\omega$. If $\xi=\Phi^{-1}(\omega)$ it is standard Gaussian and the Hermite polynomials apply; if $\xi=2\omega-1$ it is uniform on $[-1,1]$ and the Legendre polynomials apply.
+
+\textbf{Worked example.} $Y(\omega)=\omega^2$ with $\xi=2\omega-1$: $Y=\frac14(1+\xi)^2=\frac13+\frac12P_1(\xi)+\frac16P_2(\xi)$ using $\xi^2=(2P_2+1)/3$. Mean $=1/3=\E\omega^2$; variance $=\frac14\cdot\frac13+\frac1{36}\cdot\frac15=0.0889=\E\omega^4-(\E\omega^2)^2=\frac15-\frac19=\frac4{45}$.
+
+\textbf{What to remember.} $\xi$ is the random variable that carries the uncertainty ($\omega\mapsto\xi(\omega)$); the polynomials are functions of $\xi$ orthogonal under its density.
+\end{qa}
+
+\begin{qa}[20241104\#32]{If two random variables are each represented by a polynomial chaos expansion, can the transfer entropy between them be written purely in terms of the expansion coefficients?}\label{ch32:note-20241104-32}
+\textbf{Short answer.} Only partly. Transfer entropy is a functional of probability \emph{densities} (logarithms of conditional densities), whereas a chaos expansion represents the \emph{map} $\xi\mapsto X$. Closed forms exist when the expansion is linear in Gaussian germs, and a one-dimensional quadrature formula exists for entropies of monotone maps; in general one must sample the surrogate or invert the map to get densities. This is my own derivation, not a literature claim.
+
+\textbf{Gaussian case (exact from coefficients).} If all variables are linear in independent standard Gaussian germs, $X_a=\sum_ka_{ik}\xi_k$, covariances follow from the coefficients: $\mathrm{Cov}(X_a,X_b)=\sum_ka_{ak}b_{bk}$ (orthogonality of the basis), and transfer entropy $I(A;C\mid B)=\frac12\ln\frac{\mathrm{Var}(A\mid B)}{\mathrm{Var}(A\mid B,C)}$. Example: $b=\xi_1$, $c=0.6\xi_1+0.8\xi_2$, $a=0.5b+0.5c+0.7\xi_3=0.8\xi_1+0.4\xi_2+0.7\xi_3$. Then $\mathrm{Var}(a)=1.29$, $\mathrm{Var}(a\mid b)=1.29-0.64=0.65$ and $\mathrm{Var}(a\mid b,c)=0.49$, so $\mathrm{TE}=\frac12\ln(0.65/0.49)=0.141$ nats.
+
+\textbf{Non-Gaussian, one variable.} If $X=g(\xi)$ with $g$ monotone and $\xi$ with density $\rho$, then $h(X)=h(\xi)+\E\ln|g'(\xi)|$ where $g'$ comes from the coefficients, $g'=\sum_kx_k\Psi_k'$. Test: $X=\ee^{0.5\xi}$ (the lognormal): $h=\frac12\ln(2\pi\ee)+\ln0.5=0.7258$ nats, matching the lognormal formula $0.5+\frac12\ln(2\pi\cdot0.25)=0.7258$.
+
+\textbf{General.} For joint densities of several variables use samples of $\xi$ pushed through the cheap polynomial surrogate and a nearest-neighbour estimator, or invert the map.
+
+\textbf{What to remember.} Moment-level quantities follow exactly from coefficients; entropy-level quantities need densities.
+\end{qa}
+
+\begin{qa}[20241104\#33]{What is the Cameron--Martin theorem, and how does it relate to the polynomial chaos expansion?}\label{ch32:note-20241104-33}
+\textbf{Two results carry the name (Cameron and Martin, 1940s).}
+
+\textbf{(1) Shift theorem.} Let $W$ be Brownian motion with Wiener measure on $[0,1]$ and $h$ a deterministic function. Shifting the path, $W+h$, gives a measure equivalent to Wiener measure iff $h$ is in the Cameron--Martin space ($h(0)=0$, $h'\in L^2$). Then the Radon--Nikodym derivative is
+\begin{equation}\frac{\mathrm d\mathrm P_{W+h}}{\mathrm d\mathrm P_W}=\exp\Bigl(\int_0^1h'\,\mathrm dW-\tfrac12\int_0^1h'^2\,\mathrm dt\Bigr).\end{equation}
+For $h(t)=t$: the factor is $\exp(W(1)-\tfrac12)$ whose expectation is $1$ since $W(1)\sim\mathcal N(0,1)$. This is the ancestor of Girsanov's theorem.
+
+\textbf{(2) Hermite expansion.} Every functional of the Brownian path with finite second moment has an expansion in Wiener--Hermite polynomials of the Gaussian variables $\xi_k=\int\phi_k\,\mathrm dW$ (obtained from the Karhunen--Lo\`eve modes), converging in the mean-square sense. This is what justifies Hermite polynomial chaos (Wiener's homogeneous chaos): a random quantity that is an $L^2$ functional of Gaussian inputs can be approximated arbitrarily well by Hermite polynomials of those inputs.
+
+\textbf{Worked example.} $Y=\ee^{0.5\xi}$, $\xi\sim\mathcal N(0,1)$: coefficients $y_k=0.5^k\ee^{0.125}/k!=1.133,\,0.567,\,0.142,\,0.0236,\dots$ and the truncation error after $N$ terms (mean-square) is $0.3647$ ($N=0$), $0.0437$, $0.00356$, $2.2\times10^{-4}$, $1.1\times10^{-5}$.
+
+\textbf{What to remember.} (1) tells when two Gaussian measures are equivalent, (2) guarantees convergence of the Hermite chaos for finite-variance outputs.
+\end{qa}
+
+\begin{qa}[20241104\#34]{What does it mean that a sequence $Y_N$ converges to a random variable (a functional of random inputs) $Y$ in the $L^2$ sense, what is an $L^2$ functional, and why does $L^2$ convergence imply that the second moment is finite?}\label{ch32:note-20241104-34}
+\textbf{Definitions.} A random variable $Y$ is \emph{square integrable} ($L^2$) if $\E Y^2<\infty$; an \emph{$L^2$ functional} of random inputs is a quantity $Y=G(\xi)$ (e.g.\ a flow output depending on uncertain inputs) with $\E G(\xi)^2<\infty$. $Y_N\to Y$ in $L^2$ (mean-square convergence) means $\|Y_N-Y\|^2=\E(Y_N-Y)^2\to0$. This convergence is a statement about distance in the Hilbert space $L^2$, not about pointwise values for every outcome.
+
+\textbf{Why finite second moment.} If $Y_N\in L^2$ and $\E(Y_N-Y)^2<\infty$, Minkowski's inequality gives $\|Y\|\le\|Y_N\|+\|Y-Y_N\|<\infty$. Conversely the limit of a polynomial-chaos series of square-integrable partial sums is square integrable, and $\E Y^2=\sum_ky_k^2\E\Psi_k^2$ (Parseval). If $Y$ lacks a second moment (a Cauchy variable), the squared error $\E(Y_N-Y)^2$ is infinite for every $N$, so no polynomial approximation converges in $L^2$.
+
+\textbf{Worked example.} $Y=\ee^{0.5\xi}$: $\mathrm{Var}\,Y=\ee^{0.25}(\ee^{0.25}-1)=0.3647$, and the Parseval sum $\sum_{k\ge1}y_k^2k!$ reproduces it ($0.3210+0.0401+0.0033+\dots$).
+
+\textbf{What to remember.} $L^2$ convergence $=$ mean-square error $\to0$, and requires finite variance of the limit.
+\end{qa}
+
+\begin{qa}[20241105\#1]{What is the Wiener--Askey scheme for generalised polynomial chaos, and why does the choice of polynomial family have to match the input distribution?}\label{ch32:note-20241105-1}
+\textbf{Scheme.} Wiener's original chaos uses Hermite polynomials for Gaussian inputs. The generalised polynomial chaos of Xiu and Karniadakis (2002) uses the Askey scheme of hypergeometric orthogonal polynomials, choosing the family whose weight function equals the input density: Gaussian $\leftrightarrow$ Hermite, gamma $\leftrightarrow$ Laguerre, beta $\leftrightarrow$ Jacobi, uniform $\leftrightarrow$ Legendre; for discrete inputs Poisson $\leftrightarrow$ Charlier, binomial $\leftrightarrow$ Krawtchouk, negative binomial $\leftrightarrow$ Meixner, hypergeometric $\leftrightarrow$ Hahn.
+
+\textbf{Why match.} A matched basis is orthogonal under the input density, so coefficients are simple projections, and the output is often represented by a very low-degree polynomial, with convergence that is fast (exponential for smooth outputs).
+
+\textbf{Worked examples (computed).} (i) Uniform input $\xi\in[-1,1]$, $Y=\ee^\xi$: the mean-square truncation error with Legendre polynomials of degree $N=0,\dots,6$ is $0.432$, $0.0263$, $7.2\times10^{-4}$, $1.1\times10^{-5}$, $1.1\times10^{-7}$, $7.6\times10^{-10}$, $3.9\times10^{-12}$. (ii) Exponentially distributed input $E$ ($\mathrm{gamma}$ with shape $1$) and $Y=E$: the Laguerre basis represents it exactly with degree $1$. Forcing a Hermite basis onto the same quantity, by writing $E=-\ln(1-\Phi(g))$ with $g$ Gaussian, gives errors $0.184$ ($N=1$), $6.8\times10^{-3}$, $1.6\times10^{-4}$, and $1.4\times10^{-8}$ only at $N=10$: it works but needs much higher degree.
+
+\textbf{What to remember.} Choose the Askey family matching the input law; otherwise convergence is slower.
+\end{qa}
+
+\begin{qa}[interview; 20241104\#37]{What does Galerkin projection do in general, for an equation $\mathcal Lu=f$ with an unknown function $u$?}\label{ch32:note-20241104-37}
+\textbf{Crisp answer.} Choose a finite set of trial functions $\varphi_1,\dots,\varphi_n$ and write $u\approx\sum a_k\varphi_k$. The residual $r=\mathcal Lu_n-f$ cannot be zero, so demand instead that it be orthogonal to the same set of functions: $\langle r,\varphi_j\rangle=0$ for $j=1,\dots,n$. This turns the differential equation into $n$ algebraic equations for the $a_k$. It selects the best approximation in the sense that no residual component is left in the approximation space.
+
+\textbf{Variants.} Trial and test functions equal: Bubnov--Galerkin; different: Petrov--Galerkin. Choices of basis give spectral methods (Fourier or Chebyshev), finite elements (hat functions), POD--Galerkin reduced models for flows (modes from data), and stochastic Galerkin (polynomial chaos).
+
+\textbf{Worked example.} $-u''=1$ on $(0,1)$, $u(0)=u(1)=0$, exact $u=x(1-x)/2$, $u(\tfrac12)=0.125$. With $u_n=\sum a_k\sin k\pi x$ the Galerkin conditions give $a_k=4/(k^3\pi^3)$ for odd $k$ (zero for even $k$). One mode: $u(\tfrac12)=0.1290$ (3.2\% error); two modes ($k=1,3$): $0.1242$ ($0.6\%$); three: $0.1253$ ($0.2\%$).
+
+\textbf{Follow-up.} \emph{Is Galerkin the same as least squares?} Only for symmetric positive definite problems with the energy inner product is it the best approximation in the energy norm; in general it enforces orthogonality of the residual.
+\end{qa}
+
+\begin{qa}[20241105\#2]{How does trilinear interpolation of a field known on a regular three-dimensional grid work (for example to evaluate a simulated velocity field at a particle position)?}\label{ch32:note-20241105-2}
+\textbf{Note.} The question names a specific code (``MultiSolv'') whose internals are not known; the answer below is the standard trilinear method.
+
+\textbf{Method.} The point lies in a cell with eight corner values $f_{ijk}$ ($i,j,k\in\{0,1\}$). With local coordinates $(x,y,z)\in[0,1]^3$ inside the cell, $f=\sum_{ijk}f_{ijk}\,w_xw_yw_z$ with $w_x=x$ if $i=1$ and $1-x$ if $i=0$, and similarly for $y,z$. Equivalent to three successive linear interpolations: along $x$ on four edges, then along $y$, then along $z$.
+
+\textbf{Properties.} The result is continuous across cells but has jumps in the gradient, exact for functions linear in each variable, second-order accurate (error $O(h^2)$), and bounded by the corner values (no overshoot). It does not conserve divergence-free constraint; for incompressible flows use higher-order or divergence-preserving interpolation.
+
+\textbf{Worked example.} Corner values $f_{000}=1,f_{100}=2,f_{010}=3,f_{110}=5,f_{001}=4,f_{101}=6,f_{011}=7,f_{111}=10$ at $(x,y,z)=(0.25,0.5,0.75)$. Interpolating along $x$ gives the four values $1.25,3.5,4.5,7.75$; along $y$: $2.375$ and $6.125$; along $z$: $0.25\cdot2.375+0.75\cdot6.125=5.1875$ (the same value from the weight sum).
+
+\textbf{What to remember.} Trilinear $=$ weighted average of the 8 corners with product weights; cheap, second-order, not smooth.
+\end{qa}

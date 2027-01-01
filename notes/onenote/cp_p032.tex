@@ -1,0 +1,181 @@
+%%CH 10
+\begin{qa}[notebook P704]{A turbulent wake behind a body (free-stream speed $U_\infty$, centreline speed $U_e$, wake width $\delta(x)$ at distance $x$ downstream) and a turbulent shear layer between two streams of speeds $U_1>U_2$ (width $\delta(x)$) both become self-preserving far downstream, meaning their mean-velocity profiles have the same shape when scaled by a local velocity and width. Use dimensional reasoning, together with momentum conservation for the wake, to show that $U_\infty-U_e\sim x^{-1/2}$ and $\delta\sim x^{1/2}$ for the wake, and $U_1-U_2=\text{const}$, $\delta\sim x$ for the shear layer.}\label{ch10:cp-p704}
+\textbf{Idea.} Self-preservation means that only two scales are needed at each station: a velocity scale (the velocity defect $\Delta U=U_\infty-U_e$ for the wake, the velocity difference $\Delta U=U_1-U_2$ for the shear layer) and a width $\delta(x)$. Far downstream the flow forgets the details of the body, so what is left must be fixed by the quantities that stay constant along $x$, and by how fast turbulence mixes the layer into the outside fluid.
+
+\textbf{Growth rate of the width.} The turbulent velocity fluctuations are of the order of the velocity scale, $u'\sim\Delta U$ (this is what self-preservation of the turbulence statistics means). Fluid is entrained from outside at a speed of order $u'$, so the width grows as the layer is carried downstream by the convection speed $U_c$ (about $U_\infty$ for a wake, about $(U_1+U_2)/2$ for a shear layer):
+\begin{equation}U_c\,\frac{\mathrm d\delta}{\mathrm dx}\sim\Delta U.\end{equation}
+(Equivalently, an eddy viscosity $\nu_T\sim\Delta U\,\delta$ makes the diffusion time $\delta^2/\nu_T\sim\delta/\Delta U$.)
+
+\textbf{Shear layer.} The only dimensional parameters are $U_1$, $U_2$ and $x$; there is no length scale built into the problem and no force that would make $\Delta U$ decay (the pressure is uniform and the two streams keep their speeds far from the layer). Hence $\Delta U=U_1-U_2=\text{const}$, and the width law gives $\mathrm d\delta/\mathrm dx\sim\Delta U/U_c=\text{const}$, so $\delta\sim x$: a linear spreading cone, the familiar mixing layer.
+
+\textbf{Wake.} Here the body leaves a conserved momentum deficit (equal to its drag $D'$ per unit span for a plane wake): for $\Delta U\ll U_\infty$ the deficit is
+\begin{equation}D'/\rho=\int(U_\infty-U)\,U\,\mathrm dy\simeq U_\infty\,\Delta U\,\delta\times\text{const}=\text{const}\quad\Rightarrow\quad\Delta U\sim\frac1\delta.\end{equation}
+Insert in the width law with $U_c\approx U_\infty$: $U_\infty\,\mathrm d\delta/\mathrm dx\sim\Delta U\sim 1/\delta$, so $\delta\,\mathrm d\delta\sim\mathrm dx/U_\infty$ times a constant, i.e.\ $\delta^2\sim x$ and
+\begin{equation}\delta\sim x^{1/2},\qquad U_\infty-U_e\sim\delta^{-1}\sim x^{-1/2}.\end{equation}
+(Dimensionally, the body enters only through $D'/\rho$ with units m$^3$/s$^2$; with $U_\infty$ and $x$ the only other parameters, the combination $\Delta U\,\delta\,U_\infty\propto D'/\rho$ is the one consistent with that, and $\delta/\sqrt{xD'/(\rho U_\infty^2)}$ is then a pure number.)
+
+\textbf{Check.} In a wake the Reynolds number $\Delta U\,\delta/\nu\sim x^0$ is constant, as $\Delta U\,\delta\sim\text{const}$; in the shear layer it grows like $x$. \textbf{What to remember.} Wake: the product $\Delta U\,\delta$ is fixed by the drag, so the defect decays and the width grows like $x^{1/2}$ (a parabolic wake). Shear layer: nothing fixes a length scale, so growth is linear and $\Delta U$ stays constant. The round jet (momentum flux conserved, $\Delta U\,\delta^2$ constant, $\delta\sim x$) is the third classical case.
+\end{qa}
+
+%%CH 31
+\begin{qa}[notebook P702]{Estimate the Monin--Obukhov (Obukhov) length of the atmospheric surface layer when the surface stress is $\tau_w=0.1$ N/m$^2$ and the upward surface heat flux is $H=200$ W/m$^2$. Take air density $\rho=1.2$ kg/m$^3$, specific heat $c_p=1005$ J/(kg K), mean potential temperature $\theta=300$ K, $g=9.81$ m/s$^2$ and von K\'arm\'an constant $\kappa=0.4$.}\label{ch31:cp-p702}
+\textbf{Definition.} The Obukhov length is $L=-u_*^3\theta/(\kappa g\,Q_H)$ with the friction velocity $u_*=\sqrt{\tau_w/\rho}$ and the kinematic surface heat flux $Q_H=\overline{w'\theta'}_s=H/(\rho c_p)$ (units K\,m/s). $|L|$ is the height at which buoyant production of turbulent kinetic energy equals shear production; the sign of $L$ is that of stability ($L<0$ for heating from below).
+
+\textbf{Step 1, friction velocity.} $u_*=\sqrt{0.1/1.2}=0.289$ m/s, so $u_*^3=0.0241$ m$^3$/s$^3$.
+
+\textbf{Step 2, kinematic heat flux.} A heat flux in W/m$^2$ is converted to K\,m/s by dividing by $\rho c_p$: $Q_H=200/(1.2\times1005)=0.166$ K\,m/s.
+
+\textbf{Step 3.}
+\begin{equation}L=-\frac{0.0241\times300}{0.4\times9.81\times0.166}\simeq-11\ \text{m}.\end{equation}
+\textbf{Interpretation.} $L\approx-11$ m is negative: the surface layer is unstable (daytime convection). Below about $11$ m shear still dominates, above it buoyancy dominates, so that for a sensor at $z=10$ m the stability parameter $\zeta=z/L\approx-0.9$ and the neutral log-law is no longer accurate. \textbf{Common mistake:} forgetting to convert W/m$^2$ to kinematic units, or using the sign of the heat flux opposite to the convention (here upward flux gives $L<0$).
+\end{qa}
+
+\begin{qa}[notebook P703]{Particles issue from a point source into a turbulent flow and spread in one dimension. Their velocity has a Gaussian Lagrangian autocorrelation function $r(\tau)=\mathrm e^{-\tau^2/t_c^2}$ ($t_c$ a constant). Integrate $r$ from $\tau=0$ to $\infty$ to find the integral time scale $T$ in terms of $t_c$, and then use Taylor's dispersion theory to estimate the eddy diffusivity for $t/T\gg1$ if the rms velocity fluctuation is $1$ m/s and $t_c=1$ s.}\label{ch31:cp-p703}
+\textbf{Integral time scale.} By definition $T=\int_0^\infty r(\tau)\,\mathrm d\tau=\int_0^\infty\mathrm e^{-\tau^2/t_c^2}\mathrm d\tau$. With $s=\tau/t_c$ this is $t_c\int_0^\infty\mathrm e^{-s^2}\mathrm ds=t_c\sqrt\pi/2$, so
+\begin{equation}T=\frac{\sqrt\pi}{2}\,t_c\simeq0.886\,t_c .\end{equation}
+\textbf{Taylor's theory.} A particle's displacement is $X=\int_0^tu(s)\,\mathrm ds$ with $u$ its (zero-mean, stationary) velocity of variance $u'^2$. Squaring and averaging gives
+\begin{equation}\overline{X^2}=2u'^2\int_0^t(t-\tau)\,r(\tau)\,\mathrm d\tau .\end{equation}
+(The double integral of $r(|s-s'|)$ over the square counts each lag $\tau$ with the weight $t-\tau$.) For $t\ll T$, $r\approx1$ and $\overline{X^2}=u'^2t^2$ (ballistic spreading). For $t\gg T$, $r$ has decayed to zero before $\tau$ reaches $t$, the integral tends to $t\int_0^\infty r\,\mathrm d\tau-\int_0^\infty\tau r\,\mathrm d\tau\approx tT$, so
+\begin{equation}\overline{X^2}\simeq2u'^2T\,t\equiv2K\,t,\qquad K=u'^2T=\frac{\sqrt\pi}{2}\,u'^2t_c .\end{equation}
+The spreading then has the form of molecular diffusion with the eddy diffusivity $K$.
+
+\textbf{Numbers.} $K=(1\ \text{m/s})^2\times0.886\ \text{s}=0.89$ m$^2$/s. (Molecular diffusivities of gases in air are $\sim10^{-5}$ m$^2$/s, so turbulent mixing is $\sim10^5$ times faster.) After $t=10$ s ($t/T\approx11$) the particle cloud has rms width $\sqrt{2Kt}\approx4.2$ m. The correlation function was checked numerically: $\int_0^\infty\mathrm e^{-s^2}\mathrm ds=0.8862$.
+
+\textbf{What to remember.} The diffusivity is velocity variance times integral time, $K=u'^2T$; only the area under $r(\tau)$ matters, not its shape (an exponential with the same area would give the same $K$ at large times, but a different approach to it).
+\end{qa}
+
+%%CH 28
+\begin{qa}[notebook P705]{In steady isentropic duct flow of an ideal gas (ratio of specific heats $\gamma$) the critical area $A^*$ is the area at which the same mass flow would be sonic ($M=1$), and starred quantities refer to that sonic state. Show that at a section of actual area $A$ and Mach number $M$ the area ratio is $A/A^*=\frac1M\big[\frac{2}{\gamma+1}\big(1+\frac{\gamma-1}{2}M^2\big)\big]^{(\gamma+1)/(2(\gamma-1))}$, writing $A/A^*$ as a product of density, temperature and velocity ratios and using the isentropic relations.}\label{ch28:cp-p705}
+\textbf{Step 1, mass conservation.} In steady flow $\rho uA=\rho^*u^*A^*$, and at the sonic state $u^*=c^*$ (sound speed). So $A/A^*=\rho^*c^*/(\rho u)$.
+
+\textbf{Step 2, split into stagnation ratios.} Insert the stagnation density $\rho_0$ (the same everywhere in isentropic flow) and the local sound speed $c$:
+\begin{equation}\frac A{A^*}=\frac{\rho^*}{\rho_0}\,\frac{\rho_0}{\rho}\,\frac{c^*}{c}\,\frac cu=\frac{\rho^*}{\rho_0}\,\frac{\rho_0}{\rho}\,\sqrt{\frac{T^*}{T_0}\frac{T_0}{T}}\;\frac1M ,\end{equation}
+because $c\propto\sqrt T$ and $u/c=M$ (this is the hint's chain).
+
+\textbf{Step 3, isentropic relations.} Let $\varphi=1+\frac{\gamma-1}2M^2$. Then $T_0/T=\varphi$, $\rho_0/\rho=\varphi^{1/(\gamma-1)}$ and, at $M=1$, $T^*/T_0=2/(\gamma+1)$, $\rho^*/\rho_0=[2/(\gamma+1)]^{1/(\gamma-1)}$. Writing $\Phi=2\varphi/(\gamma+1)$:
+\begin{equation}\frac A{A^*}=\frac1M\,\Phi^{1/(\gamma-1)}\,\Phi^{1/2}=\frac1M\left[\frac2{\gamma+1}\Big(1+\frac{\gamma-1}2M^2\Big)\right]^{\frac{\gamma+1}{2(\gamma-1)}} .\end{equation}
+\textbf{Check.} For $\gamma=1.4$ the exponent is $3$: $M=1$ gives $1$ (minimum), $M=0.5$ gives $1.340$, $M=2$ gives $1.688$, $M=3$ gives $4.235$. There are two Mach numbers (one subsonic, one supersonic) for each $A/A^*>1$. \textbf{What to remember.} $A^*$ is a reference area (the throat if the flow is choked there), and the relation contains no friction or shock: it holds only along an isentropic stretch.
+\end{qa}
+
+\begin{qa}[notebook P706]{The entropy rise across a steady normal shock in an ideal gas of ratio of specific heats $\gamma$ and upstream Mach number $M_1$ is $\Delta s/c_v=\ln\{[\frac{2\gamma M_1^2-(\gamma-1)}{\gamma+1}][\frac{(\gamma-1)M_1^2+2}{(\gamma+1)M_1^2}]^\gamma\}$. Show that for a weak shock, $M_1^2-1\ll1$, this reduces to $\Delta s/c_v\simeq\frac{2\gamma(\gamma-1)}{3(\gamma+1)^2}(M_1^2-1)^3$, i.e.\ is of third order in the shock strength.}\label{ch28:cp-p706}
+\textbf{Step 1, the two brackets.} Let $m=M_1^2-1\ll1$. The first bracket is the pressure ratio $p_2/p_1=1+\varepsilon_1$ with $\varepsilon_1=\dfrac{2\gamma m}{\gamma+1}=\gamma a\,m$, where $a=2/(\gamma+1)$. The second is the density ratio $\rho_1/\rho_2=[(\gamma-1)M_1^2+2]/[(\gamma+1)M_1^2]=1+\varepsilon_2$; since $(\gamma+1)M_1^2-[(\gamma-1)M_1^2+2]=2m$, we get $\varepsilon_2=-\dfrac{a\,m}{1+m}=-a(m-m^2+m^3-\dots)$. Both are small, so
+\begin{equation}\frac{\Delta s}{c_v}=\ln(1+\varepsilon_1)+\gamma\ln(1+\varepsilon_2).\end{equation}
+\textbf{Step 2, series.} Use $\ln(1+\varepsilon)=\varepsilon-\varepsilon^2/2+\varepsilon^3/3-\dots$ and collect powers of $m$.\\
+\emph{Order $m$:} $\gamma a m-\gamma a m=0$ (the entropy rise has no first-order term).\\
+\emph{Order $m^2$:} $\gamma a m^2$ (from $\gamma\varepsilon_2$) $-\tfrac12(\gamma^2a^2+\gamma a^2)m^2=\gamma a m^2-\gamma a m^2=0$, using $(\gamma+1)a=2$.\\
+\emph{Order $m^3$:} the terms are $-\gamma a$ (from $\gamma\varepsilon_2$), $+\gamma a^2$ (from $-\gamma\varepsilon_2^2/2$, whose $m^3$ part is $-\tfrac12\gamma a^2(-2m^3)$), and $\tfrac13(\gamma^3-\gamma)a^3$ (cubic terms). Their sum is $\gamma a\big[-1+a+\tfrac{(\gamma^2-1)a^2}{3}\big]=\gamma a\Big[\dfrac{1-\gamma}{\gamma+1}+\dfrac{4(\gamma-1)}{3(\gamma+1)}\Big]=\dfrac{2\gamma}{\gamma+1}\cdot\dfrac{\gamma-1}{3(\gamma+1)}$.
+
+\textbf{Result.}
+\begin{equation}\frac{\Delta s}{c_v}\simeq\frac{2\gamma(\gamma-1)}{3(\gamma+1)^2}\,(M_1^2-1)^3 ,\end{equation}
+(the hint's form: the factor multiplying $(M_1^2-1)^3$ would depend on $M_1$, and one sets $M_1=1$ in it). For air this coefficient is $0.0648$. A sympy series expansion confirms the $m^3$ coefficient symbolically, and numerically the formula is exact to $7\%$ at $M_1=1.02$ and $15\%$ at $M_1=1.05$ (error $\propto m$); at $M_1=1.1$ it overestimates by $40\%$.
+
+\textbf{Meaning.} The loss of stagnation pressure (proportional to $\Delta s$) is cubic in shock strength, so weak shocks are almost isentropic: a sound wave is the limit of vanishing shock strength with zero entropy production, and compression by a train of weak shocks (as in supersonic inlets) costs much less than one strong shock. \textbf{Common mistake:} stopping at second order, where the terms cancel exactly.
+\end{qa}
+
+\begin{qa}[notebook P707]{Steady adiabatic flow of an ideal gas leaves a large reservoir in which the stagnation temperature is $T_0$ (specific heat at constant pressure $c_p$). Show that the greatest speed it can reach is $u_{\max}=\sqrt{2c_pT_0}$, and find the corresponding temperature and Mach number. Evaluate it for air at $T_0=300$ K.}\label{ch28:cp-p707}
+\textbf{Energy equation.} For steady adiabatic flow the stagnation enthalpy is the same everywhere along a streamline: $c_pT+\tfrac12u^2=c_pT_0$. Solving for the speed,
+\begin{equation}u=\sqrt{2c_p(T_0-T)} .\end{equation}
+Since an ideal gas cannot have a negative temperature, $u$ is largest at the smallest possible temperature $T=0$, which gives $u_{\max}=\sqrt{2c_pT_0}$: all the thermal enthalpy of the reservoir has been converted into kinetic energy.
+
+\textbf{Corresponding $T$ and $M$.} $T_{\min}=0$. The sound speed is $c=\sqrt{\gamma RT}\to0$, so $M=u/c\to\infty$; equivalently $T_0/T=1+\frac{\gamma-1}2M^2\to\infty$. Hence the maximum speed is approached asymptotically (at infinite Mach number, zero pressure and density) and corresponds to expansion into a vacuum.
+
+\textbf{Numbers.} For air $c_p=1005$ J/(kg\,K), $T_0=300$ K: $u_{\max}=\sqrt{2\times1005\times300}=777$ m/s. In terms of the stagnation sound speed $c_0=\sqrt{\gamma RT_0}=347$ m/s, $u_{\max}/c_0=\sqrt{2/(\gamma-1)}=2.24$. For comparison, the speed at the throat (sonic) is only $c^*=c_0\sqrt{2/(\gamma+1)}=317$ m/s. \textbf{What to remember.} The velocity cannot exceed $\sqrt{2c_pT_0}$ however high the Mach number; in practice real gases liquefy long before $T\to0$.
+\end{qa}
+
+\begin{qa}[notebook P708]{Air ($\gamma=1.4$, $R=287$ J/(kg\,K), $c_p=1005$ J/(kg\,K)) flows adiabatically through a duct. At section 1 the speed, temperature and pressure are $u_1=250$ m/s, $T_1=300$ K, $p_1=200$ kPa, and at section 2 the speed and pressure are $u_2=300$ m/s, $p_2=150$ kPa. Find the loss of stagnation pressure between the sections and the entropy increase per unit mass.}\label{ch28:cp-p708}
+\textbf{Step 1, stagnation and static temperature.} In adiabatic flow $T_0=T+u^2/2c_p$ is conserved: $T_{01}=300+250^2/2010=331.1$ K $=T_{02}$. So $T_2=331.1-300^2/2010=286.3$ K.
+
+\textbf{Step 2, Mach numbers.} $c_1=\sqrt{1.4\cdot287\cdot300}=347.2$ m/s, $M_1=0.720$; $c_2=\sqrt{1.4\cdot287\cdot286.3}=339.2$ m/s, $M_2=0.884$.
+
+\textbf{Step 3, stagnation pressures.} Stagnation pressure is the pressure reached by an isentropic deceleration to rest, $p_0=p(1+0.2M^2)^{3.5}$:
+\begin{equation}p_{01}=200\,(1.1037)^{3.5}=282.5\ \text{kPa},\qquad p_{02}=150\,(1.1564)^{3.5}=249.5\ \text{kPa}.\end{equation}
+The loss is $p_{01}-p_{02}=33.0$ kPa (about $12\%$ of $p_{01}$). The stated value ``nearly $34.2$ kPa'' is not reproduced exactly; the result is insensitive to $c_p$ (changing $c_p$ from $1000$ to $1005$ moves it by $0.03$ kPa), so the difference of about $3.5\%$ is probably due to rounding of the Mach numbers or table values in the original answer.
+
+\textbf{Step 4, entropy.} For ideal gas with $T_{01}=T_{02}$, $\Delta s=s_2-s_1=R\ln(p_{01}/p_{02})=287\ln(282.5/249.5)=35.7$ J/(kg\,K). Check by the direct formula $\Delta s=c_p\ln(T_2/T_1)-R\ln(p_2/p_1)=1005\ln(0.9544)-287\ln(0.75)=-46.9+82.6=35.7$ J/(kg\,K), the same.
+
+\textbf{What to remember.} Friction in an adiabatic duct conserves stagnation temperature but reduces stagnation pressure; the loss of $p_0$ is a direct measure of entropy production, $\Delta s=R\ln(p_{01}/p_{02})$.
+\end{qa}
+
+\begin{qa}[notebook P709]{A shock wave produced by an explosion moves through still air at standard atmospheric conditions ($p_1=101.3$ kPa, $T_1=288$ K, $\gamma=1.4$, $R=287$ J/(kg\,K)). The pressure just behind the shock is $700$ kPa. Estimate the speed of the shock and the speed of the air behind it.}\label{ch28:cp-p709}
+\textbf{Idea.} In the frame moving with the shock this is a steady normal shock with upstream Mach number $M_1=U_s/c_1$ ($U_s$ the shock speed into the still air), so the normal-shock jump relations apply and the pressure ratio fixes $M_1$.
+
+\textbf{Step 1, Mach number.} $p_2/p_1=\dfrac{2\gamma M_1^2-(\gamma-1)}{\gamma+1}$ gives $M_1^2=\dfrac{(\gamma+1)(p_2/p_1)+(\gamma-1)}{2\gamma}$. With $p_2/p_1=700/101.3=6.91$: $M_1^2=(2.4\times6.91+0.4)/2.8=6.06$, $M_1=2.46$.
+
+\textbf{Step 2, shock speed.} $c_1=\sqrt{1.4\times287\times288}=340.1$ m/s, so $U_s=M_1c_1\approx838$ m/s (about $840$ m/s, $2.5$ times the speed of sound).
+
+\textbf{Step 3, density ratio and gas speed.} $\rho_2/\rho_1=\dfrac{(\gamma+1)M_1^2}{(\gamma-1)M_1^2+2}=3.29$. In the shock frame the gas enters at $U_s$ and leaves at $U_s\rho_1/\rho_2$ (mass conservation). The gas was at rest in the lab, so its lab-frame speed behind the shock, in the direction of the shock motion, is
+\begin{equation}u_2=U_s\Big(1-\frac{\rho_1}{\rho_2}\Big)=838\times(1-0.304)=583\ \text{m/s}.\end{equation}
+\textbf{Check and remarks.} Behind the shock $T_2=T_1(p_2/p_1)(\rho_1/\rho_2)=288\times6.91/3.29=605$ K, strongly heated gas moving at $583$ m/s, which is supersonic relative to its own sound speed $c_2=\sqrt{\gamma RT_2}=493$ m/s ($M=1.18$). The numbers show why blast waves are destructive: the pressure rise is accompanied by a hurricane-strength wind. \textbf{Common mistake:} quoting the shock-frame exit speed $U_s\rho_1/\rho_2=255$ m/s as the air velocity; the gas speed in the ground frame is $U_s-U_s\rho_1/\rho_2$.
+\end{qa}
+
+\begin{qa}[notebook P710]{A wedge of half-angle $50^\circ$ moves through air ($\gamma=1.4$) at supersonic speed. Can the oblique shock ever stay attached to the wedge tip? What if the half-angle is $40^\circ$? Use the fact that an attached oblique shock exists only if the wedge angle does not exceed a maximum deflection angle $\theta_{\max}(M_1)$ that depends on the Mach number.}\label{ch28:cp-p710}
+\textbf{Criterion.} The flow along a wedge turns by the wedge half-angle $\theta$ through an oblique shock; the shock relation $\tan\theta=2\cot\beta\,(M_1^2\sin^2\beta-1)/[M_1^2(\gamma+\cos2\beta)+2]$ has real solutions $\beta$ only for $\theta\le\theta_{\max}(M_1)$. For larger $\theta$ the shock detaches and stands ahead of the wedge as a curved bow shock. So the question becomes: how large is $\theta_{\max}$?
+
+\textbf{$\theta_{\max}$ as a function of $M_1$.} Maximising $\theta(\beta)$ numerically gives $\theta_{\max}=12.1^\circ$ ($M_1=1.5$), $23.0^\circ$ (2), $34.1^\circ$ (3), $41.1^\circ$ (5), $44.4^\circ$ (10), $45.6^\circ$ (100). It increases monotonically with $M_1$ towards the limit $45.58^\circ$ for $\gamma=1.4$ ($M_1\to\infty$).
+
+\textbf{Half-angle $50^\circ$.} This exceeds the largest possible $\theta_{\max}=45.6^\circ$, so at no Mach number is an attached shock possible; the shock is always detached (curved bow shock with a subsonic region at the tip).
+
+\textbf{Half-angle $40^\circ$.} This is below the upper limit, so an attached (weak) shock is possible but only if the Mach number is high enough: solving $\theta_{\max}(M_1)=40^\circ$ gives $M_1\simeq4.45$. For $M_1\gtrsim4.5$ the shock is attached, for lower $M_1$ detached. \textbf{Remark.} The limit $45.6^\circ$ depends on $\gamma$ (larger for smaller $\gamma$); real hypersonic flows have dissociation and so differ. Blunt noses always have detached shocks because $\theta=90^\circ$ at the stagnation line.
+\end{qa}
+
+\begin{qa}[notebook P711]{Air at standard atmospheric conditions flows over a surface at Mach number $M_1=2$ and the surface turns sharply into the flow (a concave corner) by $\theta=20^\circ$. Find the oblique-shock wave angle $\beta$ and the downstream Mach number; then repeat the calculation with the weak-shock assumption (the compression treated as isentropic, with the shock angle from the linearised theory) and judge its accuracy. Take $\gamma=1.4$.}\label{ch28:cp-p711}
+\textbf{Exact solution.} The shock angle solves $\tan\theta=2\cot\beta\,(M_1^2\sin^2\beta-1)/[M_1^2(\gamma+\cos2\beta)+2]$ with $M_1=2$, $\theta=20^\circ$; the weak root is $\beta=53.4^\circ$ (the strong root is the almost normal one and does not occur on a wedge). Then the normal Mach number is $M_{n1}=M_1\sin\beta=1.606$. The normal-shock relations give $p_2/p_1=\frac{2\gamma M_{n1}^2-(\gamma-1)}{\gamma+1}=2.84$, $\rho_2/\rho_1=2.04$, $T_2/T_1=1.39$, $M_{n2}=\sqrt{\frac{(\gamma-1)M_{n1}^2+2}{2\gamma M_{n1}^2-(\gamma-1)}}=0.667$, and the downstream Mach number is $M_2=M_{n2}/\sin(\beta-\theta)=1.21$. The stagnation pressure ratio is $p_{02}/p_{01}=0.893$.
+
+\textbf{Weak-shock approximation.} For a small turn the shock is nearly a Mach wave, so the entropy rise (third order in strength) is neglected and the compression is treated like a Prandtl--Meyer turn in reverse: $\nu(M_2)=\nu(M_1)-\theta$, with $\nu(M)=\sqrt{\frac{\gamma+1}{\gamma-1}}\arctan\sqrt{\frac{\gamma-1}{\gamma+1}(M^2-1)}-\arctan\sqrt{M^2-1}$. $\nu(2)=26.38^\circ$, so $\nu(M_2)=6.38^\circ$ and $M_2=1.308$; the isentropic pressure ratio is $p_2/p_1=[(1+0.2M_1^2)/(1+0.2M_2^2)]^{3.5}=2.79$. The shock angle follows from linearising the exact relation about $\beta=\mu=\arcsin(1/M_1)=30^\circ$: $\beta-\mu\simeq\frac{(\gamma+1)M_1^2}{4(M_1^2-1)}\theta=0.279$ rad $=16.0^\circ$, so $\beta\approx46^\circ$.
+
+\textbf{Accuracy.} Pressure ratio: $2.79$ against $2.84$ ($-1.7\%$, the isentropic approximation misses only the third-order entropy rise). Downstream Mach number: $1.31$ against $1.21$ (an $8\%$ error, because it is sensitive to the neglected stagnation pressure loss). Shock angle: $46^\circ$ against $53.4^\circ$ ($14\%$ error, linearisation poor). A $20^\circ$ turn at $M=2$ ($87\%$ of $\theta_{\max}=23^\circ$) is simply too strong to be ``weak''; the approximation is good for $\theta\lesssim5$--$10^\circ$. \textbf{What to remember.} Weak-shock (Ackeret/Prandtl--Meyer) results are fine for pressure but degrade quickly for Mach number and angle as $\theta\to\theta_{\max}$.
+\end{qa}
+
+\begin{qa}[notebook P712]{A flat plate of chord $b=3$ m is inclined at $\alpha=10^\circ$ to an airstream of Mach number $M_\infty=2$, static pressure $p_\infty=101.3$ kPa and $\gamma=1.4$. Using exact shock and expansion theory (oblique shock on the lower surface, Prandtl--Meyer expansion on the upper surface), find the lift and the wave drag per unit span.}\label{ch28:cp-p712}
+\textbf{Flow picture.} The lower (windward) surface turns the stream by $\alpha=10^\circ$ into the flow: an attached oblique shock. The upper (leeward) surface turns away from the stream by $10^\circ$: a Prandtl--Meyer expansion fan at the leading edge. Pressure is uniform on each side, so only the two pressures are needed.
+
+\textbf{Lower surface.} Solving the $\theta$--$\beta$--$M$ relation for $\theta=10^\circ$, $M=2$ gives $\beta=39.31^\circ$, $M_{n1}=2\sin\beta=1.267$ and $p_l/p_\infty=\frac{2\gamma M_{n1}^2-(\gamma-1)}{\gamma+1}=1.707$.
+
+\textbf{Upper surface.} $\nu(2)=26.38^\circ$; the expansion needs $\nu(M_u)=26.38^\circ+10^\circ=36.38^\circ$, so $M_u=2.385$, and the isentropic relation gives $p_u/p_\infty=[(1+0.2\cdot4)/(1+0.2M_u^2)]^{3.5}=0.548$.
+
+\textbf{Force.} The pressure difference is $p_l-p_u=(1.707-0.548)\times101.3=117.4$ kPa, acting normal to the plate over its length $b$: $N=117.4\times3=352$ kN per metre span. Lift is the component perpendicular to the stream and drag the component along it:
+\begin{equation}L=N\cos\alpha=347\ \text{kN/m},\qquad D=N\sin\alpha=61.2\ \text{kN/m}.\end{equation}
+\textbf{Coefficients and check.} The dynamic pressure is $q=\frac12\gamma p_\infty M_\infty^2=283.7$ kPa, so $C_L=0.408$, $C_D=0.0719$ (based on $q\,b$), and $L/D=\cot\alpha=5.67$. Linear (Ackeret) theory, $C_L=4\alpha/\sqrt{M^2-1}=0.403$ and $C_D=4\alpha^2/\sqrt{M^2-1}=0.070$ (about $343$ and $60$ kN/m), agrees within $2\%$. The drag here is purely wave drag: with no viscosity the only force along the stream comes from the unbalanced shock and expansion pressures. \textbf{Common mistake:} taking the drag as $N$; since the pressure force is normal to the plate it has the components $N\cos\alpha$ and $N\sin\alpha$ only.
+\end{qa}
+
+\begin{qa}[notebook P714]{A perfect gas enters a constant-area duct at Mach number $M_1$ with a given mass flow rate. How large can the total heat addition per unit mass $q$ be (no friction, case a: friction parameter $f=0$) and how large can the friction parameter $f=4C_fL/D$ be (adiabatic walls, case b: $q=0$) before the duct chokes ($M=1$ at the exit)? Give the results as functions of $M_1$ and evaluate them for air, $\gamma=1.4$, at $M_1=0.5$ and at $M_1=2$.}\label{ch28:cp-p714}
+\textbf{Why there is a maximum.} For a given inlet state (a given mass flow) heat addition (Rayleigh flow) and friction (Fanno flow) both drive $M$ towards $1$: from below if $M_1<1$, from above if $M_1>1$. Once $M=1$ is reached at the exit the duct is choked; more $q$ or $f$ would require the inlet conditions (the mass flow) to change.
+
+\textbf{(a) Heat addition, $f=0$ (Rayleigh).} Constant-area momentum conservation gives $p+\rho u^2=p(1+\gamma M^2)=\text{const}$, so $p/p^*=(1+\gamma)/(1+\gamma M^2)$; with mass conservation and the ideal-gas law $T/T^*=M^2(1+\gamma)^2/(1+\gamma M^2)^2$. Multiplying by $T_0/T=1+\frac{\gamma-1}2M^2$ gives the stagnation temperature ratio to the choked state,
+\begin{equation}\frac{T_0}{T_0^*}=\frac{(\gamma+1)M^2\,[2+(\gamma-1)M^2]}{(1+\gamma M^2)^2}.\end{equation}
+Since $q=c_p(T_{02}-T_{01})$, the greatest value (exit sonic) is
+\begin{equation}q_{\max}=c_pT_{01}\Big[\frac{T_0^*}{T_{01}}-1\Big]=c_pT_{01}\Big[\frac{(1+\gamma M_1^2)^2}{(\gamma+1)M_1^2[2+(\gamma-1)M_1^2]}-1\Big].\end{equation}
+\textbf{(b) Friction, $q=0$ (Fanno).} With $T_0$ constant, mass and energy conservation give $\mathrm dM/\mathrm dx=\frac{\gamma M^3[1+\frac{\gamma-1}2M^2]}{2(1-M^2)}\frac{4C_f}D$, which integrated from $M_1$ to $1$ gives
+\begin{equation}f_{\max}=\frac{4C_fL^*}{D}=\frac{1-M_1^2}{\gamma M_1^2}+\frac{\gamma+1}{2\gamma}\ln\frac{(\gamma+1)M_1^2}{2+(\gamma-1)M_1^2}.\end{equation}
+\textbf{Numbers ($\gamma=1.4$).} At $M_1=0.5$: $T_{01}/T_0^*=0.691$ so $q_{\max}=0.446\,c_pT_{01}$ (for $T_{01}=300$ K, $q=134$ kJ/kg), and $f_{\max}=1.069$. At $M_1=2$: $q_{\max}=0.260\,c_pT_{01}$ and $f_{\max}=0.305$. I checked both by numerical integration of the Fanno ODE (it reproduces $1.0691$ and $0.3050$) and by the closed forms above. \textbf{What to remember.} Supersonic flow tolerates much less friction ($0.305$ against $1.07$) because the Mach number cannot cross $1$ either way; the same duct can be much longer subsonically.
+\end{qa}
+
+\begin{qa}[notebook P715]{Use linear (Ackeret) thin-airfoil theory to find the lift and drag of a thin airfoil in a supersonic stream of Mach number $M_\infty>1$ parallel to the $x$-axis, whose upper surface is $y_u=t\sin(\pi x/c)$ for $0\le x\le c$ and whose lower surface is flat, $y_l=0$; the thickness ratio satisfies $t/c\ll1$.}\label{ch28:cp-p715}
+\textbf{Linear theory.} On a surface whose slope is $\mathrm dy/\mathrm dx$ (small), the pressure coefficient $C_p=(p-p_\infty)/(\frac12\rho_\infty U_\infty^2)$ is, from the Prandtl--Meyer/oblique-shock relations at small turning angle $\theta$,
+\begin{equation}C_p=\frac{2\theta}{\sqrt{M_\infty^2-1}},\end{equation}
+with $\theta$ the local turning of the flow towards the surface (positive for compression; waves run only downstream, so no information comes from the other surface or from downstream).
+
+\textbf{Pressures.} Upper surface: $\theta=\mathrm dy_u/\mathrm dx=(\pi t/c)\cos(\pi x/c)$, so $C_{p,u}=\dfrac{2\pi t/c}{\sqrt{M_\infty^2-1}}\cos\dfrac{\pi x}c$ (compression on the front half, expansion on the rear half). Lower surface: $\theta=0$, so $C_{p,l}=0$.
+
+\textbf{Lift.} $C_L=\frac1c\int_0^c(C_{p,l}-C_{p,u})\,\mathrm dx=-\frac{2}{c\sqrt{M^2-1}}\int_0^c y_u'\,\mathrm dx=-\frac{2}{c\sqrt{M^2-1}}[y_u(c)-y_u(0)]=0,$ since $y_u(0)=y_u(c)=0$. Compressive and expansive parts cancel exactly (numerically, $\int_0^1\pi\cos\pi\xi\,\mathrm d\xi=4\times10^{-17}$): no lift at zero angle of attack, like a symmetric airfoil.
+
+\textbf{Drag.} The horizontal component of the pressure force on a surface element is $p\,\mathrm dy$; with $p=p_\infty+C_p q_\infty$ the uniform $p_\infty$ integrates to zero around the closed profile, so
+\begin{equation}C_D=\frac1c\int_0^cC_{p,u}\,y_u'\,\mathrm dx=\frac{2}{c\sqrt{M_\infty^2-1}}\int_0^c(y_u')^2\mathrm dx=\frac{2}{\sqrt{M_\infty^2-1}}\frac{\pi^2t^2}{c^2}\cdot\frac12=\frac{\pi^2(t/c)^2}{\sqrt{M_\infty^2-1}}.\end{equation}
+(The integral is $\int_0^c\cos^2(\pi x/c)\,\mathrm dx=c/2$.) Drag per span is $D=C_D\,\frac12\rho_\infty U_\infty^2\,c$.
+
+\textbf{Numbers and interpretation.} For $M_\infty=2$, $t/c=0.05$: $C_D=\pi^2(0.0025)/1.732=0.0142$ (and $\pi^2/\sqrt3=5.698$ per unit $(t/c)^2$, confirmed by numerical quadrature). Here the drag is entirely \emph{wave drag}: without viscosity and without lift, a thick body in supersonic flow still has drag because the shock on the front exceeds the suction on the rear. It grows as $(t/c)^2$ and falls like $1/\sqrt{M^2-1}$. \textbf{What to remember.} Ackeret theory: pressure follows the local slope, lift $\propto$ angle of attack, wave drag $\propto$ (angle)$^2$.
+\end{qa}
+
+\begin{qa}[notebook P716]{Consider a thin ``pill-box'' control volume across a shock, with its two end faces (area $S$) parallel to the shock, one on side 1 and one on side 2, and flow from side 1 to side 2. Let $\mathbf n$ be the unit normal pointing from side 1 to side 2 and $\mathbf t$ a unit tangent. Write the momentum balance for the box, let the box thickness (and hence the shock thickness) shrink to zero, neglect viscous stresses on the end faces outside the shock structure, and show that the $\mathbf n$-component gives $p_1+\rho_1u_{n1}^2=p_2+\rho_2u_{n2}^2$ while the $\mathbf t$-component shows that the tangential velocity is continuous across the shock.}\label{ch28:cp-p716}
+\textbf{Balance.} Steady momentum balance for the fixed box: the momentum flux leaving minus entering equals the force on the surface,
+\begin{equation}\oint\rho\mathbf u\,(\mathbf u\cdot\mathbf n_{\rm out})\,\mathrm dS=-\oint p\,\mathbf n_{\rm out}\,\mathrm dS+\oint\boldsymbol\tau\cdot\mathbf n_{\rm out}\,\mathrm dS .\end{equation}
+The unsteady term is proportional to the volume $S\times$thickness and vanishes as the thickness goes to zero; so do the side-wall contributions (their area $\to0$) and the viscous stress terms on the end faces, which lie outside the shock structure where gradients vanish. Only the two end faces remain. The outward normal is $-\mathbf n$ on face 1 and $+\mathbf n$ on face 2, so dividing by $S$:
+\begin{equation}\rho_2\mathbf u_2(\mathbf u_2\cdot\mathbf n)-\rho_1\mathbf u_1(\mathbf u_1\cdot\mathbf n)=-(p_2-p_1)\,\mathbf n .\end{equation}
+\textbf{Mass flux.} Mass conservation for the same box gives $\rho_1u_{n1}=\rho_2u_{n2}\equiv m$ (the mass flux through the shock, $u_n=\mathbf u\cdot\mathbf n$).
+
+\textbf{Normal component.} Dot with $\mathbf n$: $m(u_{n2}-u_{n1})=-(p_2-p_1)$, i.e.
+\begin{equation}p_1+\rho_1u_{n1}^2=p_2+\rho_2u_{n2}^2,\end{equation}
+the normal momentum jump condition: the sum of pressure and momentum flux is the same on both sides.
+
+\textbf{Tangential component.} Dot with $\mathbf t$: $\mathbf n\cdot\mathbf t=0$, so the pressure term drops out and $m\,(\mathbf u_2\cdot\mathbf t-\mathbf u_1\cdot\mathbf t)=0$. For a shock that gas passes through, $m\neq0$, hence $\mathbf u\cdot\mathbf t$ is continuous: nothing along the shock can change the tangential speed, because pressure acts only normal to it. (If $m=0$ the surface is a contact or vortex sheet and the tangential velocity may jump.) \textbf{Consequence.} Only the normal velocity component changes: an oblique shock acts as a normal shock seen by an observer moving along it, which is how oblique shocks are analysed with the normal-shock tables at $M_{n1}=M_1\sin\beta$.
+\end{qa}

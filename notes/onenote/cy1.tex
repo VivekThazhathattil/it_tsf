@@ -1,0 +1,253 @@
+%%CH 23
+\begin{qa}[CY\#9]{In a flow whose dynamics is split into modes (for example spanwise Fourier modes of a cylinder wake), is the mode that carries the most kinetic energy also the mode that is the strongest source of information transfer, with the transfer measured by transfer entropy (the reduction of uncertainty about the future of a signal $Y$ gained by knowing the past of a signal $X$, in addition to the past of $Y$ itself)?}\label{ch23:cy-9}
+\textbf{Intuition.} No, not in general. Energy says how loud a mode is; transfer entropy says how much of the future of another mode it predicts. A loud mode that is just spinning on its own (a large-amplitude oscillation that the others do not feel) is like a big flywheel next to a machine that is not connected to it: lots of energy, no transmission. A tiny trigger, such as a small pressure fluctuation that sets off a shear-layer roll-up, can steer a much bigger response. The information carried is set by the \emph{coupling relative to the unexplained noise}, not by the amplitude of the source.
+
+\textbf{Mathematics.} For jointly Gaussian signals the transfer entropy from $X$ to $Y$ with one-step memory is
+\[
+T_{X\to Y}=\tfrac12\ln\frac{\sigma^2_{Y|Y_{\rm past}}}{\sigma^2_{Y|Y_{\rm past},X_{\rm past}}},
+\]
+the log-ratio of the prediction-error variance of $Y_{t+1}$ using only the past of $Y$ to the one using also the past of $X$. If $X$ is rescaled by a constant $a$ (a change of units, or a factor $a^2$ in energy), the regression coefficient on $X$ scales as $1/a$ and the two variances do not change, so $T_{X\to Y}$ is exactly invariant: the energy of $X$ cancels. What survives is the fraction of the variance of $Y_{t+1}$ that is explained by $X_t$ and not by $Y_t$.
+
+\textbf{Worked numerical check} (script \texttt{scripts/cy1\_te\_check.py}, $2\times10^5$ samples of a linear autoregressive pair, $Y_{t+1}=0.5Y_t+cX_t+0.3\eta_t$). (i) A very energetic but uncoupled driver ($c=0$, $\mathrm{var}\,X=5.2$, $\mathrm{var}\,Y=0.12$): $T_{X\to Y}=0.0000$ nat. (ii) A weak driver ($\mathrm{var}\,X=0.013$, $\mathrm{var}\,Y=0.53$, $c=3$): $T_{X\to Y}=0.2145$ nat. (iii) The same link with $X$ made $10^4$ times more energetic and $c$ reduced by the same factor to keep the physical link unchanged: $0.2151$, $0.2154$, $0.2142$ nat, constant within sampling error. So the least energetic driver can be the strongest transmitter and the most energetic one the weakest. The reverse direction was $0.0000$ in all cases, so the measure also gives direction.
+
+\textbf{When the two do correlate.} In many fluid problems a mode must have some energy to act on the rest, and nonlinear interactions (triads $\hat u_{k_1}\hat u_{k_2}\to\hat u_{k_1+k_2}$) transfer energy between modes with a strength proportional to the amplitudes, so energetic modes frequently drive many others. But transfer entropy is a statement about \emph{predictability}, it is dimensionless, and it is sensitive to the noise level of the target: a quiet target mode (small noise) is easy to steer, so even small drivers show up. Also a mode that is energetic only because it is a deterministic periodic signal (shedding at $f_s$) carries almost no \emph{new} information in the sense of the past of the target already containing it, so it can have a small transfer entropy to modes that are phase-locked to it, until a conditioning on the target's own past is done carefully.
+
+\textbf{What to remember.} Energy ranks modes by amplitude, transfer entropy ranks them by predictive influence; the two rankings can disagree completely. Common mistake: reading a large energy of a mode as a large causal role, or a small energy as unimportant. What a given paper found for its Fourier modes cannot be inferred from this general argument.
+\end{qa}
+
+\begin{qa}[CY\#11]{Suppose an analysis of a cylinder wake (diameter $D$, free-stream speed $U$, Reynolds number $\Re=UD/\nu$) concludes that the spanwise mode B (the short-wavelength, about $0.8D$, three-dimensional instability of the wake vortex street) plays a significant role in the flow. What can one do with that conclusion, in modelling, simulation, control and measurement?}\label{ch23:cy-11}
+\textbf{Intuition.} A conclusion of the form ``mode B matters'' is a statement about which part of the flow one cannot throw away. It is the answer to: what must be kept in a model, resolved in a grid, measured by a sensor, or targeted by an actuator. It is like finding out that a bridge failure is driven by one particular vibration frequency: the finding tells the engineer where to put the damper and which modes to compute.
+
+\textbf{Concrete uses.}
+\begin{enumerate}
+\item \emph{Reduced-order models.} If a few modes (the $2$D shedding mode, mode B, and the mean flow) carry the dynamics, one writes a low-dimensional system for their amplitudes (Landau-type equations, Galerkin projection or data-driven fits) and uses it for prediction. The conclusion tells which Fourier wavenumbers $\beta$ to keep: for mode B $\beta D=2\pi/0.82\approx7.7$.
+\item \emph{Simulation set-up.} The spanwise domain width $L_z$ and the spanwise grid must hold the mode: a box with $L_z$ not a multiple of $0.82D$ distorts it, and the grid must resolve a wavelength of $0.82D$ with a handful of points per wavelength (for instance $10$ points means a spacing $0.08D$, with the shear layers needing much finer). See the derivation of the admissibility condition in the answer on restricting the spanwise domain.
+\item \emph{Control and sensing.} Streamwise vortex pairs of the mode have a known spanwise spacing; a spanwise-wavy actuation or a passive three-dimensional shape of the body with wavelength comparable to the instability is known to modify the shedding, and sensors for estimators should be placed to see the mode (a spanwise array with spacing $<\lambda/2$ by the sampling theorem).
+\item \emph{Information-theoretic use.} If the mode is the strongest source of transfer to the small scales, then a subgrid-scale or closure model should be conditioned on it, and causal links can be used to choose which variables an estimator must include.
+\end{enumerate}
+\textbf{Honesty about sources.} I cannot see the paper behind the question, so I do not know what \emph{it} intends to do with the conclusion; the list above is what such a finding is generally good for. What a specific study may do is to confirm the dominant role of the mode at its own Reynolds number and use it as a design variable.
+
+\textbf{What to remember.} A mode's significance translates into resolution, retention and control decisions. Common mistake: to treat a significance finding as a universal statement; it holds for the geometry, Reynolds number and measure (energy or information) it was derived for.
+\end{qa}
+
+%%CH 27
+\begin{qa}[CY\#2]{Why is the three-dimensional wake instability called mode B (the instability of a circular-cylinder wake with spanwise wavelength of about $0.8D$, $D$ the diameter, that appears for the Reynolds number $\Re=UD/\nu$ above roughly $260$) singled out for study, and what is significant about it?}\label{ch27:cy-2}
+\textbf{Intuition.} A cylinder wake is two-dimensional (the same in every spanwise plane) only for $\Re\lesssim190$. After that, the flow breaks the spanwise translation symmetry, and which three-dimensional structure appears decides the drag, the base pressure, the fluctuating forces and the route to turbulence. Mode B is the one that persists: it is the three-dimensional structure that is still present when the wake has become fully turbulent, while the earlier mode A is replaced.
+
+\textbf{Reasons it is significant.}
+\begin{enumerate}
+\item \emph{Persistence.} Mode A (wavelength about $4D$) is a first-stage structure; in the experiments of Williamson (1996) the fine-scale streamwise vortices of mode B, of spanwise spacing of order $D$, remain visible in the turbulent wake up to high Reynolds numbers. The mode is therefore the template of the small-scale three-dimensionality of the developed wake.
+\item \emph{Smooth (supercritical) onset.} The transition to mode A is hysteretic with a jump in Strouhal number; mode B appears continuously, with a Strouhal curve that is continuous. This makes B much easier to analyse and model (a standard amplitude equation applies).
+\item \emph{A generic mechanism.} B is the manifestation, in the wake, of the hyperbolic (braid) instability of vortex streets and mixing layers (Leweke \& Williamson 1998). It is not particular to the cylinder, which is why the findings carry over to other bluff bodies and shear flows.
+\item \emph{Small scale, large effect.} Its small wavelength puts energy at the scale of the shear-layer thickness, where it interacts with the shear-layer (Kelvin--Helmholtz) vortices and controls the entrainment into the base region.
+\end{enumerate}
+\textbf{Numbers.} Floquet stability analysis of the periodic two-dimensional wake (Barkley \& Henderson 1996) gives mode A at $\Re_c\approx188.5$ with $\lambda\approx3.96D$ and mode B at $\Re_c\approx259$ with $\lambda\approx0.82D$; in terms of the spanwise wavenumber $\beta=2\pi/\lambda$ these are $\beta D=1.59$ and $7.66$.
+
+\textbf{About a specific paper.} Why \emph{that} paper looks at mode B (for example because it persists at $\Re\sim7000$, or because of its information-transfer results) I cannot state without seeing it; the general reasons are those above.
+
+\textbf{What to remember.} Mode B is the persistent, hyperbolic, small-scale mode of the wake and is the natural variable for studying the route to turbulence. Common mistake: assuming mode B is the first three-dimensional instability; mode A comes first.
+\end{qa}
+
+\begin{qa}[CY\#3]{What is mode B instability of the flow past a circular cylinder (diameter $D$, free-stream speed $U$, $\Re=UD/\nu$): what does the three-dimensional flow look like, what are its wavelength, critical Reynolds number and symmetry, and which mechanism produces it?}\label{ch27:cy-3}
+\textbf{Intuition.} Behind the cylinder the flow sheds alternating spanwise vortices (Karman vortex street). Between two consecutive vortices the fluid is stretched along a thin ``braid'' that links them (a saddle region of the flow). Mode B is a small, regularly spaced wave along the span that grows on that braid: pairs of counter-rotating \emph{streamwise} vortices form in the braids, with spacing $\lambda\approx0.8D$ along the span. It is in space a ripple of the street along its axis, like the ripples on a hanging curtain, but of small wavelength.
+
+\textbf{Definition by Floquet analysis.} Take the periodic two-dimensional shedding flow $\bm U_{2D}(x,y,t+T)=\bm U_{2D}(x,y,t)$ (period $T=1/f_s$) as a base state and perturb it with $\bm u'=\mathrm{Re}[\hat{\bm u}(x,y,t)\,\mathrm e^{\mathrm i\beta z}]$. Because the base flow does not depend on $z$, each spanwise wavenumber $\beta$ evolves independently, and
+\[
+\hat{\bm u}(t+T)=\mu(\beta,\Re)\,\hat{\bm u}(t),
+\]
+with $\mu$ the Floquet multiplier. The flow is unstable if $|\mu|>1$. Mode B is the branch with a real $\mu>1$ near $\beta D\approx7.7$ that first crosses $|\mu|=1$ at $\Re_c\approx259$ (Barkley \& Henderson 1996). A real positive multiplier means the pattern repeats with the shedding period: the spanwise structure is \emph{synchronous} with the vortex shedding.
+
+\textbf{Structure and mechanism.} The streamwise vortices sit in the braid regions and are aligned with the strain direction there, in line from one shedding cycle to the next (mode A, in contrast, is staggered). The braid has a stagnation point with a stretching direction and a compressing direction, so it is a hyperbolic flow; vorticity of the primary vortices that is tilted into the stretching direction is amplified by vortex stretching, which makes the instability of the \emph{hyperbolic} (strain-dominated) type, in contrast to the elliptic (rotation-dominated) mechanism of mode A. The reason why the short wavelength of $0.8D$ is selected is the size of the braid and of the shear layer, of the order of the layer thickness. The longer treatment of the hyperbolic mechanism is in the answer on why mode B is called hyperbolic.
+
+\textbf{What to remember.} Mode B: $\lambda\approx0.82D$, $\Re_c\approx259$, synchronous with shedding, streamwise vortex pairs in the braid, hyperbolic mechanism. Common mistake: confusing the spanwise wavelength (set by the instability) with the length $L_z$ of the computational domain or of the body.
+\end{qa}
+
+\begin{qa}[CY\#5]{What kinds of spanwise modes (disturbances varying like $\mathrm e^{\mathrm i\beta z}$ along the cylinder axis $z$) appear in the flow past a circular cylinder, why do they appear, and why is one particular wavelength or frequency selected instead of another?}\label{ch27:cy-5}
+\textbf{Intuition.} The flow, with its straight cylinder, is invariant to translation along the axis. In a system with such a symmetry, perturbations separate into independent sinusoids $\mathrm e^{\mathrm i\beta z}$, each with its own growth rate $\sigma(\beta)$. A three-dimensional mode appears when, for some $\beta$, $\sigma$ crosses zero as $\Re$ is increased. The selection of ``a wavelength'' is the selection of the maximum of $\sigma(\beta)$: nature picks the sinusoid that grows fastest (or first).
+
+\textbf{The spanwise modes.}
+\begin{itemize}
+\item \emph{Mode A:} $\lambda\approx3.96D$ ($\beta D\approx1.6$), $\Re_c\approx188.5$, elliptic instability of the vortex cores (stretched cores with elliptical streamlines resonate with inertial waves), subcritical and hysteretic.
+\item \emph{Mode B:} $\lambda\approx0.82D$ ($\beta D\approx7.7$), $\Re_c\approx259$, hyperbolic instability of the braids.
+\item \emph{Mode QP (quasi-periodic):} a third mode of Floquet analysis, with a complex multiplier pair (so it adds a second frequency, not locked to shedding), wavelength of order $2D$, at higher Reynolds number (of order $380$).
+\item Nonlinear states: mode A$^*$ (Williamson 1996), large-scale vortex dislocations, shear-layer (Kelvin--Helmholtz) three-dimensionality.
+\end{itemize}
+
+\textbf{Why those wavelengths: scaling by the vortex structure.} For vortex-pair-type flows the inviscid growth rate $\sigma(\beta)$ is nonzero only in a band of $\beta$ whose width is fixed by the size of the vortex core (elliptic) or of the braid (hyperbolic); viscosity then adds a damping $\approx-\nu\beta^2$. A long wave (small $\beta$) has little growth because it cannot fit inside a core, and a very short wave is viscously killed. At the lowest Reynolds number where the maximum of $\sigma(\beta)$ reaches zero, a single band opens around $\beta^*$, and that is the selected wavelength. The numbers show the scale separation: $(\beta_B/\beta_A)^2=(7.66/1.59)^2\approx23$, so a mode-B disturbance has $23$ times the viscous damping of a mode-A one at the same $\nu$.
+
+\textbf{About ``frequency''.} Modes A and B both have real Floquet multipliers, so in the laboratory frame their time dependence is exactly the shedding frequency $f_s$ (and its harmonics). There is no independent ``mode frequency'' to choose; what is selected is $\beta$. In the QP mode the extra frequency is selected by the phase of the complex multiplier.
+
+\textbf{What to remember.} Spanwise modes are Fourier modes selected by the maximum of the growth rate $\sigma(\beta)$, with wavelengths tied to the core ($\approx4D$) and braid ($\approx0.8D$) sizes. Common mistake: believing the selected wavelength is set by the cylinder length or by the shedding frequency.
+\end{qa}
+
+\begin{qa}[CY\#6]{Do all cylinder flows develop the same spanwise modes when the two-dimensional (spanwise-uniform) flow first breaks its symmetry, or do the modes depend on the Reynolds number, the shape of the body and the boundary conditions?}\label{ch27:cy-6}
+\textbf{Intuition.} No. The first three-dimensional mode is whichever branch of the growth-rate curve $\sigma(\beta)$ crosses zero first, and that curve depends on the base flow: a different shape, a different end condition or a different noise level moves the curves.
+
+\textbf{What changes the first mode.}
+\begin{itemize}
+\item \emph{Reynolds number.} For the circular cylinder in an unbounded stream the first one is mode A at $\Re\approx188.5$; mode B is stable until $\approx259$. The first mode at the transition time is therefore A, but flows run at larger Re (or started impulsively at $\Re>260$) show B, or both, or the nonlinear competition between them.
+\item \emph{Shape.} For a square cylinder, Floquet studies (Robichaux, Balachandar \& Vanka 1999) find a long-wave mode of the A type at a lower critical Reynolds number ($\approx160$ to $170$, wavelength $\approx5D$) and a shorter-wave mode at about $200$. For a sphere or a ring the symmetry class of the base flow is different and the first bifurcation is not a spanwise one. The wavelength follows the size of the core and braid of the street behind each shape.
+\item \emph{Boundaries and span.} End plates, aspect ratio, tilt and the shape of the free ends produce oblique shedding and cells (Williamson 1989), so that the pattern is not a pure Fourier mode of a translation-invariant flow. In a simulation, the periodic length $L_z$ allows only $\beta=2\pi n/L_z$.
+\item \emph{Disturbances and blockage.} Free-stream turbulence, wavy surfaces and confinement shift the thresholds.
+\end{itemize}
+\textbf{Rule.} Only for the ideal infinite straight circular cylinder in a uniform stream is the sequence A then B universal. That is a statement about the Floquet spectrum of one specific base flow, which should be recomputed for any other.
+
+\textbf{What to remember.} The first three-dimensional mode is a property of the base flow; the numbers quoted ($188.5$, $3.96D$, $259$, $0.82D$) are for the circular cylinder. Common mistake: transferring mode A and B wavelengths to other bluff bodies without recomputing.
+\end{qa}
+
+\begin{qa}[CY\#7]{After the three-dimensional spanwise modes (modes A and B) of a cylinder wake first appear, do they stay at all later times, or do they appear, disappear and reappear? What governs this behaviour, and what happens physically?}\label{ch27:cy-7}
+\textbf{Intuition.} Floquet analysis only describes the \emph{start}, when disturbances are small and add linearly. Once their amplitude is finite, modes interact with each other and with the shedding. The result depends on Re: B persists, A is intermittent.
+
+\textbf{Mathematics: from linear to nonlinear.} Near onset the amplitude $a$ of a mode satisfies a Landau equation $\dot a=\sigma a-g|a|^2a$. If $g>0$ (supercritical, mode B) $a$ saturates at $\sqrt{\sigma/g}$ and stays. If $g<0$ (subcritical, mode A) a higher-order term is needed, the bifurcation is hysteretic, finite-amplitude states exist below $\Re_c$, and the state can jump. With two modes $a_A,a_B$ one has coupled equations $\dot a_A=\sigma_Aa_A-g_{AA}|a_A|^2a_A-g_{AB}|a_B|^2a_A$ and the mirror one; for $g_{AB}g_{BA}>g_{AA}g_{BB}$ the two cannot coexist and the one with the larger initial growth wins. In addition, along the span the amplitude and the phase of the pattern vary slowly, which is described by a Ginzburg--Landau-type equation in $z$.
+
+\textbf{Observed behaviour (Williamson 1992, 1996).}
+\begin{itemize}
+\item In the range between mode A onset and about $\Re\approx230$ to $260$ the wake is intermittent: sections of the span shed in three-dimensional mode A, and others lock into more nearly two-dimensional shedding. The wake shows slow, irregular modulation of the amplitude and vortex dislocations. Mode A is stable only for a limited number of shedding cycles before it is transformed into the large-scale (about $2D$) mode A$^*$ or disrupted by dislocations.
+\item Near $\Re=260$ and beyond, the finer-scale mode B emerges and, as the Reynolds number increases, becomes the persistent form, with a smaller degree of intermittency, up to the turbulent wake.
+\end{itemize}
+\textbf{Why they disappear and reappear.} Dislocations are phase defects of the spanwise pattern (the pattern is locally out of step with its neighbour by a shedding cycle, as described by a Ginzburg--Landau phase singularity); in a defect the three-dimensional amplitude vanishes, and the defect moves, so at a fixed spanwise position the mode appears to switch on and off. A decaying mode A may then be refuelled by the next growth stage. The hysteresis of the subcritical branch maintains intermittency.
+
+\textbf{About information-theoretic uses.} If a spanwise Fourier-mode amplitude is analysed in time, this intermittency makes the series non-stationary, which is a caveat for any estimator that assumes stationarity (transfer entropy, spectra).
+
+\textbf{What to remember.} Mode A is intermittent and mutates into A$^*$ or dislocations; mode B is robust. Common mistake: reading the growth rates of linear theory as a description of the late flow.
+\end{qa}
+
+\begin{qa}[CY\#12]{Is mode B (the short-wavelength three-dimensional wake instability) specific to the circular cylinder, or does it occur in the wakes of bodies of other shape; what changes when the cross-section is square, elliptic, a flat plate or something else?}\label{ch27:cy-12}
+\textbf{Intuition.} Mode B is not a property of the cylinder; it is a property of a \emph{vortex street}. Any wake in which counter-rotating spanwise vortices are shed has, between them, braid regions with a stagnation point and a strain field. That strain field is hyperbolic, and there the same stretching mechanism acts. What depends on the body is the threshold and the wavelength.
+
+\textbf{Evidence and cases.}
+\begin{itemize}
+\item \emph{Generic mechanism.} Leweke \& Williamson (1998) studied the instability of a vortex pair, and the two mechanisms (elliptic for the cores, hyperbolic for the braid) explain the cylinder modes A and B; the same hyperbolic instability is behind the streamwise ribs in plane mixing layers (Bernal \& Roshko 1986 found the streamwise vortices in the braids) and in the wakes of other bluff bodies.
+\item \emph{Square and rectangular cylinders, elliptic cylinders, flat plates normal to the flow.} Floquet and direct numerical studies find A-type and B-type modes, with different critical Reynolds numbers and wavelengths: the square cylinder has $\Re_c$ near $160$ for the long-wave mode (Robichaux et al. 1999), well below the circular value, because the separation is fixed at the corners and the vortices are stronger. The wavelength tracks the geometry of the formation region.
+\item \emph{Sphere, disc, backward-facing step.} The geometry changes the symmetry, so there is no spanwise direction of homogeneity and the instability is not a Floquet mode with $\mathrm e^{\mathrm i\beta z}$ (for a sphere it is azimuthal); backward-facing step flows have a three-dimensional centrifugal mode that is not a street instability at all (Barkley et al. 2002, a stationary mode in the recirculation region).
+\end{itemize}
+\textbf{What to expect when the shape changes.} (i) The existence of a hyperbolic braid instability requires a street with a saddle; (ii) the critical $\Re$ and $\lambda$ shift with the size of the formation region and the circulation of the vortices; (iii) the \emph{type} of the mode can switch, i.e.\ an elliptic and hyperbolic one may exchange in dominance.
+
+\textbf{What to remember.} Mode B is the signature of a hyperbolic braid; look for it in any street-like wake, but expect different numbers. Common mistake: quoting $0.82D$ and $259$ for other shapes.
+\end{qa}
+
+\begin{qa}[CY\#13]{What happens to the three-dimensional instabilities of a bluff-body wake when the spanwise extent $L_z$ of the body (or of the computational domain) is shorter than the wavelength of the instability, for instance $L_z=D$ when mode A has $\lambda\approx4D$?}\label{ch27:cy-13}
+\textbf{Intuition.} A mode cannot develop if its pattern does not fit. If the body has end walls or periodic boundaries closer together than the wavelength, the sinusoid of the right wavelength simply cannot exist (a guitar string of length $L$ can only carry half-wavelengths $2L/n$). Then the three-dimensional state either does not appear (the wake stays two-dimensional beyond $\Re_c$) or appears in a different, shorter form.
+
+\textbf{Case 1, periodic computational box.} Only $\beta=2\pi n/L_z$ exist ($n=1,2,\ldots$), so the instability can appear only if one of these allowed wavenumbers lies in an unstable band. For $L_z=D$: $\beta D=6.28,12.6,\ldots$, so $\lambda=D,0.5D,\ldots$. Mode A ($\beta D=1.59$) is excluded; mode B ($7.66$) is not matched either: the nearest allowed is $6.28$, i.e.\ $\lambda=D$, which is $22\%$ longer than $0.82D$; whether that wavelength is still unstable depends on the width of the band. The result is suppressed three-dimensionality at low Re and a distorted mode B at higher Re, with altered base pressure and force statistics.
+
+\textbf{Case 2, a finite physical cylinder.} The end conditions (end plates, free ends, walls) impose boundary layers that create spanwise flow and oblique or cellular shedding (Williamson 1989); for a body of aspect ratio $L_z/D\lesssim$ a few the wake is a global three-dimensional structure and the shedding frequency, drag and base pressure all depend on $L_z/D$. The notion of a pure spanwise wavelength fades; modes still need space of the order of their wavelength, so a short body shows primarily the end-driven flow.
+
+\textbf{What can be said safely.} With $L_z<\lambda_{\rm mode}$ the dynamics is a different dynamical system: the three-dimensional state of the infinite cylinder is not reproduced. For quantitative statements, a width of at least one wavelength of the relevant mode (about $4D$ for A, about $L_z=n\cdot0.8D$ for B) is needed, and for dislocation dynamics several wavelengths.
+
+\textbf{What to remember.} Domain or body span fixes which wavelengths can exist; if it is shorter than the mode, the mode is suppressed or altered. Common mistake: reading a short-span simulation as evidence that a mode is absent. See the answer on a $1D$ domain for the proof.
+\end{qa}
+
+\begin{qa}[CY\#14]{In a simulation of the flow past a cylinder of diameter $D$ the dominant spanwise instability has wavelength $\lambda=4D$, yet the computational domain is only $L_z=1D$ wide in the spanwise direction. Is there any way of capturing the $4D$ mode in a $1D$ domain? Can this be proved or disproved?}\label{ch27:cy-14}
+\textbf{Intuition.} With periodic spanwise boundary conditions, a $1D$-wide box simply repeats every $1D$. A wave of period $4D$ is not periodic with period $1D$, so it does not exist in the box, exactly as a $4$ m sea wave cannot live in a $1$ m wave tank with periodic ends. The answer is therefore, strictly, no (disproved), with a loophole for the linear stage.
+
+\textbf{Proof (exact periodic box).} Let the box have periodic conditions $\bm u(z+L)=\bm u(z)$. Any admissible field has the Fourier series $\bm u=\sum_n\hat{\bm u}_n\,\mathrm e^{2\pi\mathrm i nz/L}$. The projection of $\mathrm e^{\mathrm i\beta z}$ on the $n$-th box mode is
+\[
+\frac1L\int_0^L\mathrm e^{\mathrm i(\beta-2\pi n/L)z}\,\mathrm dz=\frac{\mathrm e^{\mathrm i(\beta L-2\pi n)}-1}{\mathrm i(\beta L-2\pi n)},
+\]
+which vanishes for every $n$ unless $\beta L/2\pi$ is an integer. For $\lambda=4D$, $\beta=2\pi/4D$ and $L=D$: $\beta L/2\pi=1/4$, not an integer. So the $4D$ wave has no representation in the box: the box restricts the flow to the invariant subspace of $L$-periodic fields (invariant because the Navier--Stokes equations commute with the spanwise translation), and a $4D$-periodic field is outside it. The minimal period of a solution inside the box divides $L$, so it cannot be $4L$.
+
+\textbf{What is allowed.} The admissible wavelengths are $L/n$. Table of the nearest admissible to the two cylinder modes (computed by the script \texttt{scripts/fig\_cy1\_spanwise.py}): for $L=1D$, mode A ($3.96D$) $\to1.0D$ ($75\%$ error), mode B ($0.82D$) $\to1.0D$ ($22\%$ error); for $L=4D$, A $\to4.0D$ ($1.0\%$), B $\to0.80D$ ($2.4\%$), five waves.
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{ch27_cy_spanwise}\caption{Left: spanwise wavenumbers $\beta D=2\pi nD/L$ admitted by a periodic box of width $L=D,2D,4D,8D$ (dots), with the wavenumbers of mode A (dashed line, $1.59$) and mode B (dash-dotted line, $7.66$). Read: a row contains a dot on the dashed line only if $L$ is a multiple of $\lambda_A$. Right: relative error of the nearest admissible wavelength for modes A (solid) and B (dashed) as a function of $L/D$; zeros occur at multiples of $3.96D$ and $0.82D$.}\label{ch27:cy-fig-span}\end{figure}
+
+\textbf{Loopholes.} (a) \emph{Linear Floquet analysis}: because the base state is independent of $z$, a perturbation $\hat{\bm u}\,\mathrm e^{\mathrm i\beta z}$ with any real $\beta$ can be computed in a two-dimensional $(x,y)$ domain with $z$ eliminated analytically: a ``$2.5$D'' computation with three velocity components. It needs no spanwise box at all, and the box width is irrelevant. (b) \emph{Bloch boundary conditions} $\bm u(z+L)=\mathrm e^{\mathrm i\theta}\bm u(z)$ with $\theta=\beta L=\pi/2$ for $L=D$, $\lambda=4D$: for linear perturbations of a $z$-independent base flow, this is exact (Bloch theorem). It is not valid for a nonlinear simulation of a real field, because products of two such modes carry phases $2\theta$ and $0$ and do not fit the same condition. (c) \emph{A box of $L=4D$ with $1$ periodic image} is the minimal true box for the nonlinear saturated mode A; for dislocations (non-uniform in span) many wavelengths are needed.
+
+\textbf{What to remember.} In a periodic box only $\lambda=L/n$ exists; $4D$ cannot be represented in $1D$ for the nonlinear problem, while a linear spanwise-Fourier ($2.5$D) or Bloch computation does give its growth rate. Common mistake: expecting a narrow domain to ``see'' a longer wave through finer resolution; resolution does not alter the periodicity.
+\end{qa}
+
+\begin{qa}[CY\#15]{Why does the dominant three-dimensional instability of a cylinder wake change from mode A (wavelength about $4D$) to mode B (wavelength about $0.8D$) as the Reynolds number $\Re=UD/\nu$ is increased?}\label{ch27:cy-15}
+\textbf{Intuition.} There are two different instabilities, each with its own band of unstable wavenumbers. The one with the longer wavelength has a lower threshold, since viscosity (which damps a sinusoid of wavenumber $\beta$ at rate of order $\nu\beta^2$) hits short waves much harder. As the Reynolds number rises the effective viscosity falls, the short-wave band opens, and its inviscid growth rate (set by the strain of the braid) is larger. Then the mode B takes over.
+
+\textbf{Mathematics, a model of the growth-rate curve.} Write the growth rate of a spanwise mode schematically as $\sigma(\beta)=\sigma_{\rm inv}(\beta)-\kappa\beta^2/\Re$, in units based on $U$ and $D$, with $\kappa$ of order one. The inviscid part $\sigma_{\rm inv}$ is a bump around $\beta^*$ for each mechanism (A near $\beta D\approx1.6$, B near $7.7$), and the second term is viscous damping. The bump becomes unstable when its maximum exceeds the damping at $\beta^*$:
+\[
+\Re>\Re_c\simeq\frac{\kappa\beta^{*2}}{\sigma_{\rm inv}(\beta^*)}.
+\]
+With the measured wavenumbers, $(\beta^*_B/\beta^*_A)^2=(7.66/1.59)^2\approx23$: mode B suffers $23$ times the viscous damping of mode A. Its threshold is nevertheless only $259/188.5\approx1.37$ times higher, so the inviscid growth rate $\sigma_{\rm inv}(\beta^*_B)$ of the braid mechanism must be larger than that of mode A by a factor of about $23/1.37\approx17$ in these units. This is the quantitative content of ``B is strain-driven and strong, but only at high Re''. (The model is a reading aid, not a computed Floquet curve.)
+
+\textbf{Further reasons.} (i) As $\Re$ increases the formation region becomes shorter and the shed vortices more concentrated, increasing the braid strain rate; the cores shrink, so the elliptic resonance condition is satisfied less efficiently (Williamson 1996 and Leweke \& Williamson 1998 discuss this). (ii) Mode A is subcritical: it saturates in a hysteretic way, with dislocation and mode A$^*$ states; mode B is supercritical and sustained. (iii) For $259<\Re$ both are linearly unstable; the nonlinear competition (see the answer on persistence of modes) leaves B as the long-time pattern. Williamson (1996) shows the mode B fine scale to be dominant above about $\Re\approx260$.
+
+\textbf{What to remember.} A to B is a change of which Floquet branch has the largest multiplier; B needs higher Re because of viscous damping of short waves, then wins because of the braid strain. Common mistake: picturing A as turning \emph{into} B; they are distinct modes that coexist and compete.
+\end{qa}
+
+\begin{qa}[CY\#16]{As the Reynolds number is raised beyond the range of mode B in a circular-cylinder wake, do further spanwise instabilities appear as secondary instabilities, or does the wake simply become turbulent?}\label{ch27:cy-16}
+\textbf{Intuition.} Floquet analysis is a clean theory only while the two-dimensional periodic wake is a good base state. Above $\Re\approx260$ the real flow is no longer close to it, so one more linear mode may be found by calculation but the flow itself is already three-dimensional and increasingly disordered. What replaces the sequence of clean modes is a gradual increase of broadband content.
+
+\textbf{What is known.}
+\begin{itemize}
+\item \emph{Floquet calculation.} Beyond A and B, a mode with a complex multiplier pair (quasi-periodic, ``QP'', of wavelength $\sim2D$ and onset of order $\Re\sim380$) is found for the idealised two-dimensional base flow (Barkley \& Henderson 1996; Blackburn, Marques \& Lopez 2005 treat it and the symmetry-related subharmonic mode). Its role in actual wakes is secondary because the real wake is far from the 2D base state there.
+\item \emph{Experiments.} From $\Re\approx260$ to about $1000$ mode B persists and its fine scale gets mixed with additional small-scale streamwise structure (the regime sometimes called the 'transition in the near wake'). Around $\Re\sim1000$ the separated shear layers become unstable (Kelvin--Helmholtz vortices, shear-layer transition regime TrSL, Zdravkovich's classification between $1000$ and $2\times10^5$ in the broad sense). This is not a spanwise Floquet mode of the wake but a local instability of the separated shear layer, whose frequency scales as $f_{SL}/f_s\sim0.095\,\Re^{0.67}$ (Prasad \& Williamson 1997).
+\item \emph{B+.} I cannot confirm a standard result called ``B$^+$''; it may be a term of the specific paper. I would not invent its meaning.
+\end{itemize}
+\textbf{Why no clean further modes.} Each secondary instability needs a periodic or steady state to perturb. Above the threshold of mode B, the state itself is a chaotic superposition, and the stability analysis loses its base. The route is thus: Hopf (Re $\approx47$) $\to$ A ($\approx190$) $\to$ B ($\approx260$) $\to$ QP / shear-layer vortices $\to$ turbulent wake, in which the loss of regularity is progressive.
+
+\textbf{What to remember.} After B, further linear modes exist for the ideal base flow, but the experimental sequence turns into shear-layer transition and turbulence. Common mistake: expecting an endless ladder of discrete spanwise instabilities.
+\end{qa}
+
+\begin{qa}[CY\#17]{When the two-dimensional cylinder wake first becomes three-dimensional, do several spanwise modes (A and B) appear together with one of them dominant, or does only a single mode exist at onset?}\label{ch27:cy-17}
+\textbf{Intuition.} At the onset a single \emph{type} appears: the first one to cross its threshold. Within that type a narrow band of nearby wavelengths grows, with one at the peak. At a larger Reynolds number, two types can be unstable at the same time and compete.
+
+\textbf{Mathematics.} In Floquet analysis each $\beta$ has its multiplier $\mu(\beta,\Re)$. For $\Re$ just above the threshold $\Re_c$ of a branch, the unstable band has half-width $\Delta\beta\propto\sqrt{\Re-\Re_c}$ around $\beta^*$, because $|\mu|-1\approx a(\Re-\Re_c)-b(\beta-\beta^*)^2$ near a maximum. At $\Re=190$ only the band of mode A is unstable (mode B is stable up to $259$): so one type exists at onset. In real flow noise excites all wavelengths in the band, and the fastest grows to dominate, though a finite-span apparatus can only pick the ones that fit. Hence: at onset, \emph{mode A alone}, with a narrow $\beta$ range around $1.6/D$.
+
+\textbf{Beyond.} For $259<\Re$ both A and B are linearly unstable, they coexist and compete, and sometimes appear in different spanwise regions at the same moment (Williamson 1996 reports regions of A-type and B-type behaviour, and mixed states with dislocations). Which one dominates depends on the history, because A is subcritical and may be active from nonlinear initial conditions already below $188.5$, a finite-amplitude disturbance can trigger it.
+
+\textbf{About information-theoretic analysis.} Fourier decomposition of a three-dimensional state shows many wavenumbers (harmonics $2\beta,3\beta$) because of nonlinearity, though only one linear mode exists at onset.
+
+\textbf{What to remember.} Onset is by one linear mode (A at $\Re\approx188.5$); both A and B are unstable above $259$. Common mistake: reading harmonics in a spectrum as separate instabilities.
+\end{qa}
+
+\begin{qa}[CY\#18]{At a much higher Reynolds number, $\Re\sim7000$, which spanwise structure or mode dominates when three-dimensionality first appears in the cylinder wake, and does the idea of an ``onset'' of a mode still make sense?}\label{ch27:cy-18}
+\textbf{Intuition.} At $\Re\sim7000$ the wake is long past any ``onset''. The flow is turbulent in the wake, the shear layers are already unstable, and three-dimensionality is present at every scale from the first moment the flow is observed. There is no linear onset to look at; there is a three-dimensional turbulent state whose spanwise structure can be characterised, for example by a spanwise spectrum.
+
+\textbf{What is established.} (1) At $\Re\sim7000$ the cylinder lies in the shear-layer transition regime: the separated shear layers roll up into Kelvin--Helmholtz vortices at frequencies of the order $f_{SL}/f_s\approx0.095\,\Re^{0.67}\approx0.095\times(7000)^{0.67}\approx37$ (computed from the correlation of Prasad \& Williamson 1997; individual measurements scatter by tens of percent). (2) The near-wake spanwise spectrum retains a scale of order $D$ associated with braid streamwise vortices of mode-B type; Williamson (1996) and later studies discuss the persistence of the fine-scale mode B pattern in the turbulent wake; for the exact spanwise scale at $\Re=7000$ I do not have a reliable number. (3) The longer mode-A scale ($3$ to $4D$) is not an invariant either: it appears as intermittent large-scale spanwise variation (cells, dislocations).
+
+\textbf{So which mode is it?} The most defensible answer is: a mode-B-like fine-scale streamwise vortex structure, superimposed on shear-layer vortices, with large-scale spanwise modulation. This is not a Floquet statement, since the 2D periodic base flow is not realised at that Reynolds number. What the specific paper found at $\Re\sim7000$ (for example a ``B$^+$'' mode) I cannot assert without seeing it.
+
+\textbf{How it is determined at such Re.} By spanwise Fourier or two-point correlation analysis of the velocity or vorticity in the near wake, by the dominant wavenumber in the spectrum, or by POD (the leading modes in a homogeneous spanwise direction are Fourier modes).
+
+\textbf{What to remember.} At $\Re\sim7000$ one characterises a turbulent state, not the onset of a mode; the fine mode-B-like scale and shear-layer vortices coexist. Common mistake: applying the $\Re=190$ to $260$ Floquet picture at $\Re=7000$.
+\end{qa}
+
+\begin{qa}[CY\#19]{Which spanwise (or transverse) instability modes dominate in other canonical flows: the lid-driven cavity, plane channel flow, and the flat-plate boundary layer, and how do they compare with the modes of the cylinder wake?}\label{ch27:cy-19}
+\textbf{Intuition.} Each flow has its own instability mechanism; the three-dimensional structure follows from it. The cylinder wake has vortex-street (elliptic and hyperbolic) mechanisms; the others have centrifugal, shear (Tollmien--Schlichting) and lift-up mechanisms.
+
+\textbf{Cases.}
+\begin{itemize}
+\item \emph{Lid-driven cavity.} The recirculating vortex has curved streamlines; the instability of the steady two-dimensional state is a centrifugal (Taylor--G\"ortler-like) three-dimensional mode, steady for several cavity geometries, with spanwise wavelength of the order of the cavity depth (Albensoeder, Kuhlmann \& Rath 2001 give detailed thresholds for rectangular cavities; the critical Reynolds number is of order several hundred, based on the lid speed and the cavity size). It is a steady spanwise pattern of Taylor--G\"ortler vortices.
+\item \emph{Plane Poiseuille channel flow.} The first instability is the two-dimensional Tollmien--Schlichting wave at $\Re\approx5772$ (based on the centreline speed and the half-height, Orszag 1971). In practice transition occurs earlier through three-dimensional routes: secondary instabilities of finite-amplitude TS waves (K-type and H-type subharmonic with spanwise wavelengths of the order of the channel height; Herbert) and the by-pass route of streaks, where the lift-up mechanism transfers energy from the wall-normal to the streamwise velocity, giving streamwise streaks of spanwise spacing of order the half-height.
+\item \emph{Flat-plate boundary layer.} TS waves again (critical displacement-thickness Reynolds number about $520$) and then the secondary instability, or streaks under free-stream turbulence; on a concave wall Taylor--G\"ortler vortices; with sweep, crossflow vortices.
+\item \emph{Free mixing layer (the closest relative to the cylinder wake).} A spanwise Kelvin--Helmholtz roller with streamwise braid vortices: the short-wave hyperbolic braid instability (same as cylinder mode B) and the translative (pairing-related) instability of cores.
+\end{itemize}
+\textbf{Comparison.} In every case the three-dimensional mode is a Fourier mode in the homogeneous direction with a wavelength scaling with a local length scale (core, braid, layer thickness, cavity size), which is the common structure; the mechanism differs.
+
+\textbf{What to remember.} There is no universal spanwise mode; the free shear flows (wakes, mixing layers) share the braid mode, the cavity has the centrifugal mode, and wall flows have lift-up streaks and TS secondary instabilities. Common mistake: carrying the cylinder numbers over to these flows.
+\end{qa}
+
+\begin{qa}[CY\#20]{How can one be sure that there is no other critical Reynolds number above which some other spanwise instability, instead of mode B, takes over as the dominant one? Is the sequence two-dimensional global instability, mode A$^*$, mode B, B$^+$, Kelvin--Helmholtz a correct description?}\label{ch27:cy-20}
+\textbf{Intuition.} Absolute certainty is impossible; what is available is (i) a complete linear calculation over all spanwise wavenumbers for the idealised base flow, (ii) experiments and simulations that confirm the sequence, and (iii) the fact that beyond a certain point the whole concept of a clean sequence ends.
+
+\textbf{How one searches.} For the periodic 2D base flow at a given $\Re$ the Floquet operator $\mathcal M(\beta,\Re)$ is computed for a dense range of $\beta$ and its eigenvalues (the multipliers) are checked for $|\mu|>1$. The unstable region in the $(\Re,\beta)$ plane is then known: it contains A, B and a few others (the quasi-periodic mode), within the range scanned. The scan is limited by numerical resolution and by the value range of $\Re$, so no \emph{proof} of absence at an arbitrarily high Re exists. There is also a structural limit: above $\Re\sim260$ the 2D periodic flow is no longer the state that nature produces, and instability of a non-realised base flow is not necessarily observed.
+
+\textbf{Correcting the proposed sequence.} The order given is not exactly right. The established order is: two-dimensional global (Hopf) instability at $\Re\approx47$; mode A at $\Re\approx188.5$ (not A$^*$); mode B at $\Re\approx259$; mode A$^*$ is not another linear instability but a \emph{nonlinear} state (Williamson 1996) in which A and B are both present, seen between about $230$ and $260$; the quasi-periodic mode (complex multiplier) is next in the Floquet calculation; the Kelvin--Helmholtz instability of the shear layers is a local instability that appears around $\Re\sim10^3$ and later and does not follow B in the manner of a linear ladder. ``B$^+$'' is not a standard name that I can verify; if the paper defines it, the definition is the paper's.
+
+\textbf{Do other instabilities ``take over''?} Experiments show a wake that is three-dimensional with mode-B-like small scales from about $260$ to turbulence, with the shear-layer transition added. There is no known further spanwise mode that replaces B as the dominant spanwise scale of the near wake in that range, but this is empirical.
+
+\textbf{What to remember.} The sequence is established by Floquet calculation plus experiment, not by a proof; the ladder is Hopf, A, B, then shear-layer transition, with A$^*$ a nonlinear state. Common mistake: treating KH as a successor ``mode'' of the same type, or the Floquet picture as valid for all Re.
+\end{qa}
+
+%%CH 32
+\begin{qa}[CY\#10]{Why is the spanwise velocity field of a cylinder wake decomposed into Fourier modes $\mathrm e^{\mathrm i\beta z}$, rather than into other kinds of modes such as proper orthogonal (POD), dynamic mode (DMD) or wavelet modes?}\label{ch32:cy-10}
+\textbf{Intuition.} Fourier modes are the natural modes of any system that is unchanged by shifting along an axis. A straight cylinder in a uniform stream does not care where along its axis one stands, so the spanwise direction is \emph{homogeneous}, and for homogeneous directions the Fourier modes are exact eigenfunctions of the linearised equations. It is like using sines to analyse a uniform string: each sine is a pure vibration, whereas any other basis mixes them.
+
+\textbf{Mathematics.} Let $\mathcal L$ be the linear operator of the perturbation equations about a base flow that does not depend on $z$. It commutes with the shift $S_a:f(z)\mapsto f(z+a)$. Operators that commute have common eigenfunctions, and the eigenfunctions of all shifts are $\mathrm e^{\mathrm i\beta z}$, so $\mathcal L\,[\hat{\bm u}(x,y)\mathrm e^{\mathrm i\beta z}]=\mathrm e^{\mathrm i\beta z}\mathcal L_\beta\hat{\bm u}$: the problem decouples into independent two-dimensional problems, one per $\beta$. The same result holds for a statistically homogeneous flow: the POD (Karhunen--Loeve) modes of a homogeneous direction are Fourier modes (Lumley), so POD gives nothing different there. In the inhomogeneous directions $(x,y)$ no such symmetry exists, so there the modes must be computed (POD, global modes, DMD).
+
+\textbf{Why not the others.}
+\begin{itemize}
+\item \emph{POD} ranks structures by energy and is data-optimal for a given dataset, but it needs many samples, and in a homogeneous direction it returns Fourier modes anyway.
+\item \emph{DMD} gives one frequency per mode and is appropriate when frequency separation is desired; the spanwise modes of the wake are locked to the shedding frequency (real Floquet multipliers), so frequency does not separate them.
+\item \emph{Wavelets} localise in space and are useful when the pattern is non-uniform along the span (dislocations), which is the case for intermittent states but not for the linear analysis.
+\item \emph{Shifted POD (sPOD, one of the possible meanings of the abbreviation)} uses co-moving frames to handle transport-dominated structures, which a Fourier decomposition in the shedding direction would smear.
+\end{itemize}
+\textbf{Caveat.} Individual Fourier modes of the \emph{nonlinear} state are coupled by triads; a Fourier mode is a clean descriptor but not an independent dynamical object after saturation.
+
+\textbf{What to remember.} Use Fourier in homogeneous directions (exact), and data-driven modes in inhomogeneous ones. Common mistake: believing that Fourier modes are chosen by convenience only.
+\end{qa}

@@ -1,0 +1,187 @@
+%%CH 36
+\begin{qa}[interview; user Q1]{In a network (a graph whose nodes are people, links are friendships), a node has degree $k$ if it has $k$ links. Why do most people have fewer friends, on average, than their friends have? What is this ``friendship paradox'', how large is the effect (give the formula in terms of the moments of the degree distribution) and when is it strong?}\label{ch36:uqa-1}
+\textbf{Plain words.} Pick a person at random and ask how many friends they have: the answer is the mean degree $\langle k\rangle$. Now pick a random \emph{friendship} (a random link) and walk to one of its ends: you land on a person with many friends more often than on one with few, simply because a person with $k$ friends sits at the end of $k$ links. People with many friends are over-counted when you sample through friendships. So the average friend has more friends than the average person. It is a sampling effect (a size-biased average), not a statement about anybody's popularity. Fluid analogy: a probe moving with the flow over-samples the fast regions less than a fixed probe does; the average seen depends on how you sample.
+
+\textbf{Mathematics.} Let $p_k$ be the fraction of nodes with degree $k$, so $\langle k\rangle=\sum_kkp_k$. The chance that a randomly chosen link ends at a node of degree $k$ is proportional to $k\,p_k$ (that node offers $k$ link-ends). Normalising, $q_k=kp_k/\langle k\rangle$. The mean degree of a friend is therefore
+\[\langle k\rangle_{\rm friend}=\sum_kk\,q_k=\frac{\langle k^2\rangle}{\langle k\rangle}=\langle k\rangle+\frac{\sigma_k^2}{\langle k\rangle},\qquad\sigma_k^2=\langle k^2\rangle-\langle k\rangle^2 .\]
+Since $\sigma_k^2\ge0$ the friend's degree is never smaller than the mean degree, with equality only if everybody has the same degree. The excess is the variance divided by the mean: the broader the degree distribution, the stronger the paradox. (A friend counted through a link has one link going back to you, so the number of \emph{other} friends is $\langle k^2\rangle/\langle k\rangle-1$.)
+
+\textbf{Numbers (computed).} A star with one hub and $9$ leaves: $\langle k\rangle=2\cdot9/10=1.8$, but $\langle k^2\rangle/\langle k\rangle=(9^2+9)/18=5$; nine of the ten people have exactly one friend, who has nine. A preferential-attachment network ($N=20000$, each new node adds $3$ links, simulated): $\langle k\rangle=6.0$ but $\langle k^2\rangle/\langle k\rangle=20.4$ (largest degree $405$), and $90.8\%$ of the nodes have friends whose average degree exceeds their own. For a Poisson (random) graph with mean $c$ the variance equals the mean, so the friends have $c+1$ links: a modest effect.
+
+\textbf{What to remember.} The friend's mean degree is $\langle k^2\rangle/\langle k\rangle\ge\langle k\rangle$, the excess being $\sigma_k^2/\langle k\rangle$; it is large in networks with hubs. Common mistake: reading it as ``my friends are individually more popular than me''; it is an average over a size-biased sample, and a majority (not all) of nodes see it.
+\end{qa}
+
+%%CH 20
+\begin{qa}[user Q2]{A probability density has two separate peaks (bimodal), for example a flow switching between two preferred states, modelled as an equal mixture of two unit-variance Gaussians centred at $\pm a$. Skewness $\gamma_1=\mathbb E[(X-\mu)^3]/\sigma^3$ and kurtosis $\beta_2=\mathbb E[(X-\mu)^4]/\sigma^4$ are the standardised third and fourth moments about the mean $\mu$ with standard deviation $\sigma$. What do they say about a bimodal distribution, and can they detect the bimodality?}\label{ch20:uqa-2}
+\textbf{Plain words.} Skewness measures lopsidedness: positive if the long tail points right. Kurtosis measures how much of the variance comes from far-out values relative to the shoulders: a Gaussian has $\beta_2=3$ (excess kurtosis $\beta_2-3=0$), heavy tails raise it, and a distribution that puts its mass at two separated spots lowers it. The two peaks themselves are not measured directly by either number; they leave only an indirect trace, namely a \emph{low} kurtosis.
+
+\textbf{Symmetric mixture.} For $\tfrac12\mathcal N(-a,1)+\tfrac12\mathcal N(a,1)$ the mean is $0$, so all odd moments vanish: $\gamma_1=0$ whatever $a$. The variance is $1+a^2$ (within-peak plus between-peak) and the fourth moment is $a^4+6a^2+3$, so
+\[\beta_2=\frac{a^4+6a^2+3}{(1+a^2)^2}.\]
+Computed values: $a=0$ gives $3$ (a single Gaussian); $a=1$ gives $2.5$ (excess $-0.5$); $a=3$ gives $1.38$ (excess $-1.62$). As $a\to\infty$, $\beta_2\to1$, the value for a fair coin flip $\pm1$, which is the smallest kurtosis any distribution can have ($\beta_2\ge1$). So well-separated peaks mean strongly negative excess kurtosis; but a flat-topped uniform density gives $1.8$ and also looks ``platykurtic'', so a low kurtosis alone does not prove two peaks.
+
+\textbf{Unequal weights.} With weights $0.75$ and $0.25$ at $\mp3$ (a sample of $10^5$ points) the mean is $-1.5$ and I find skewness $+0.94$ and excess kurtosis $-0.51$: the lighter peak on the right acts as a long tail, so the skewness is positive even though there is no tail at all. Skewness here measures which peak is heavier, not a tail.
+
+\textbf{A bimodality test.} The sample bimodality coefficient $b=(\gamma_1^2+1)/\beta_2$ exceeds $5/9\approx0.555$ for a uniform law, so values above $5/9$ hint at two modes; for the last example $b=0.755$ (computed), for a Gaussian $b=1/3$. It is a heuristic only: skewed unimodal distributions can also exceed $5/9$.
+
+\textbf{What to remember.} Symmetric bimodal means $\gamma_1=0$ and $\beta_2<3$ (down to $1$); asymmetric peaks give a nonzero skewness that reflects the weights. Moments are poor detectors of modes: plot the density or histogram.
+\end{qa}
+
+%%CH 23
+\begin{qa}[user Q3]{In a dynamical system $x_{n+1}=f(x_n)$ (or a flow $\dot{\bm x}=\bm F(\bm x)$), Lyapunov stability asks whether a small perturbation $\delta_0$ of the initial state stays small. What happens if the perturbation points along the motion itself, for instance when the perturbed starting point $x_0+\delta_0$ is the state $x_1$ (or $x_2$) that the unperturbed orbit reaches one (or two) steps later?}\label{ch23:uqa-3}
+\textbf{Plain words.} A perturbation along the motion just starts the same trajectory at a different moment: the two copies follow the same path, one slightly ahead of the other. That is a time (phase) shift, not a divergence in shape. I interpret ``same direction'' this way and treat two cases.
+
+\textbf{Flow, infinitesimal perturbation.} Take $\bm x_0'=\bm x_0+\varepsilon\bm F(\bm x_0)$ with $\varepsilon$ small. To first order this equals $\bm x(\varepsilon)$, the orbit a short time later, so at every later time the perturbed orbit is $\bm x(t+\varepsilon)$ and the separation is $\delta(t)\approx\varepsilon\bm F(\bm x(t))$. It is carried by the velocity field itself: it neither grows nor decays exponentially, so its Lyapunov exponent is $0$ (for an orbit that is not an equilibrium). Every continuous-time system without a fixed point has one such zero exponent. Check (Lorenz system $\sigma=10,r=28,b=8/3$, computed): after $t=5$ the separation divided by $\varepsilon$ was $1.4266$ against $|\bm F(\bm x(5))|/|\bm F(\bm x(0))|=1.4266$, whereas a perturbation across the flow grew by a factor $138$. So the along-flow direction is neutrally stable even in a chaotic flow; chaos lives in the other directions.
+
+\textbf{Map, finite perturbation.} If $x_0'=x_1$ exactly, the perturbation $\delta_0=x_1-x_0$ is generally not small. Then $x'_n=x_{n+1}$ and the separation is $|x_{n+1}-x_n|$, just the step length of one orbit. For the logistic map $x\to4x(1-x)$ with $x_0=0.3$: $x_1=0.84$ and the first steps are $0.54,\,0.30,\,0.46,\,0.97,\,0.07,\dots$, of order the size of the attractor, not growing without bound because the system is bounded. A genuinely infinitesimal perturbation $10^{-10}$ instead separates as $\mathrm e^{\lambda n}$, $\lambda=\ln2$: $4.6\times10^{-8}$ at $n=10$, $5\times10^{-5}$ at $n=20$, $0.04$ at $n=30$.
+
+\textbf{What to remember.} Lyapunov exponents describe infinitesimal perturbations; the direction along the flow always gives exponent $0$ (a phase shift); a finite perturbation that lands on the same orbit shows only the step size, not instability. Common mistake: expecting an exponent along the orbit direction for a map; a one-dimensional map has no such neutral direction.
+\end{qa}
+
+\begin{qa}[user Q4]{A map $x_{n+1}=f(x_n)$ is Lyapunov unstable: two nearby starting values separate exponentially. Does that mean that successive iterates $x_n$ and $x_{n+1}$ of one orbit differ by a large amount?}\label{ch23:uqa-4}
+\textbf{Short answer: no, the two statements are about different things.} Lyapunov stability compares \emph{two} orbits that start close together, $|x_n-x_n'|$. The step size $|x_{n+1}-x_n|$ looks at a \emph{single} orbit; it is governed by $f(x)-x$, not by $f'(x)$. Four cases cover all combinations, with computed examples.
+
+\textbf{Stable, big steps.} Logistic map at $r=3.2$: the orbit is a stable 2-cycle $0.5130\leftrightarrow0.7995$. Each step is $0.286$, yet the exponent is $\lambda=\tfrac12\ln|f'(p_1)f'(p_2)|=-0.916<0$: nearby orbits fall onto the cycle. Like a limit-cycle oscillation: large motion, stable.
+
+\textbf{Unstable, tiny steps.} $x_{n+1}=1.01x_n$ near $x=0$: $\lambda=\ln1.01=0.00995>0$, but each step is only $1\%$ of $x_n$; the orbit creeps away slowly while the separation of neighbours also grows slowly (a saddle or an unstable equilibrium: slow departure).
+
+\textbf{Unstable, big steps.} Logistic map at $r=4$: $\lambda=\ln2$ and $|x_{n+1}-x_n|$ is typically of order $0.4$; as in a turbulent signal, large increments and sensitivity together.
+
+\textbf{Stable, small steps.} A decaying fixed-point approach: both small.
+
+\textbf{Why.} The exponent is the average of $\ln|f'(x_n)|$ along the orbit: a derivative, the local stretching of a tiny interval. The step is the value of $f(x_n)-x_n$ itself. A function can be steep with small steps (near a fixed point $f'>1$) or flat with large steps (the top of a parabola, $f'=0$, jumps across the interval).
+
+\textbf{What to remember.} Instability is a property of the separation of two orbits, set by $f'$; successive-iterate differences measure the speed of one orbit. They are independent. Common mistake: using $|x_{n+1}-x_n|$ as a sensitivity measure.
+\end{qa}
+
+\begin{qa}[user Q6]{Two copies of a chaotic (initial-condition-sensitive) system start with slightly different initial conditions. Do they diverge forever? Can they not instead approach each other for a while and then diverge again? If that happens, how is the Lyapunov exponent defined?}\label{ch23:uqa-6}
+\textbf{Plain words.} For a bounded system the copies cannot diverge forever: once the separation reaches the size of the attractor it saturates and then wanders. Exponential growth $\delta(t)\approx\delta_0\mathrm e^{\lambda t}$ holds only while $\delta$ is tiny, which is why the Lyapunov exponent is defined with $\delta_0\to0$ first. And yes: the separation can shrink for a while. Chaos only says that the \emph{long-time average} of the local stretching rate is positive.
+
+\textbf{Definition that allows temporary shrinking.}
+\[\lambda=\lim_{n\to\infty}\lim_{\delta_0\to0}\frac1n\ln\frac{|\delta_n|}{|\delta_0|}=\lim_{n\to\infty}\frac1n\sum_{j=0}^{n-1}\ln|f'(x_j)|\]
+(for a 1D map). The summand $\ln|f'(x_j)|$ is the local stretching rate; it can be negative at some steps (a contraction) and positive at others. Only the average counts.
+
+\textbf{Numbers (computed, logistic map $r=3.9$).} Long-run $\lambda=0.495$. The local rate over a single step is negative $21.7\%$ of the time (down to $-12$ where $x$ is near $1/2$); averaged over $5$ steps it is negative $3.6\%$ of the time; over $50$ steps never (range $0.20$ to $0.64$). So there are intervals where two copies approach each other, and the finite-time exponent fluctuates before settling at $0.495$ (a spread of finite-time exponents, as in turbulent intermittency).
+
+\textbf{Re-approach.} Two copies on a chaotic attractor, after separation has saturated, can come close again because the orbits are recurrent: for $r=4$ with initial gap $10^{-12}$ the separation was below $10^{-2}$ in $2.7\%$ of the later steps and below $10^{-3}$ in $0.33\%$ (computed). After such a close approach the gap starts to grow exponentially again, with the same $\lambda$. In a real computer the round-off ($10^{-16}$) acts as a new perturbation.
+
+\textbf{What to remember.} Positive $\lambda$ = on average exponential separation of infinitesimally close orbits; temporary contraction is allowed, saturation at the attractor size is unavoidable. Common mistake: measuring $\lambda$ from a single stretch of the separation curve, or beyond the linear range.
+\end{qa}
+
+%%CH 39
+\begin{qa}[user Q5]{Convergence of a sequence $x_n\to L$ and the Cauchy property are defined with an $\varepsilon$ and an index $N$. Lyapunov stability of a trajectory is defined with an $\varepsilon$ and a $\delta$. Is there a real similarity between these definitions?}\label{ch39:uqa-5}
+\textbf{Yes: all three are ``for every tolerance $\varepsilon$ there is a threshold'' statements, but the threshold is about different things.} Write them side by side.
+
+\textbf{Convergence of one sequence.} $x_n\to L$ if for every $\varepsilon>0$ there is an $N$ with $|x_n-L|<\varepsilon$ for all $n>N$. It needs the limit $L$.
+
+\textbf{Cauchy.} For every $\varepsilon>0$ there is $N$ with $|x_m-x_n|<\varepsilon$ for all $m,n>N$. It compares the terms \emph{of the same sequence} with each other, so the limit is not needed. In the reals (complete space) Cauchy is equivalent to convergence.
+
+\textbf{Lyapunov stability.} Let $x_n(x_0)$ be the orbit starting at $x_0$. The orbit $x_n(a)$ is stable if for every $\varepsilon>0$ there is $\delta>0$ such that $|x_0-a|<\delta$ implies $|x_n(x_0)-x_n(a)|<\varepsilon$ for \emph{all} $n\ge0$. Here the threshold $\delta$ is on the \emph{starting} distance, and the tolerance holds for all time. It compares two \emph{different} orbits. It is continuity of the solution map $x_0\mapsto x_n$, uniformly in $n$ (for each fixed $n$ continuity is automatic).
+
+\textbf{Matching.} Cauchy is a ``stay close to yourself later'' condition (threshold on time, $N$); stability is a ``stay close to the neighbour'' condition (threshold on initial distance, $\delta$). \emph{Asymptotic} stability adds $|x_n(x_0)-x_n(a)|\to0$, which is ordinary convergence of the difference. A contraction $|f(x)-f(y)|\le c|x-y|$, $c<1$, gives both at once: for $x_{n+1}=0.5x_n$ the difference between orbits is $0.5^n|x_0-a|$, so $\delta=\varepsilon$ works for stability and $N$ with $0.5^N|x_0|<\varepsilon$ for convergence.
+
+\textbf{Difference to remember.} Cauchy and convergence involve $n\to\infty$ with fixed data; Lyapunov stability fixes the tolerance first and asks for a robustness margin $\delta$ in the data. Chaos: for fixed $n$ continuity holds ($\delta=\varepsilon\mathrm e^{-\lambda n}$ works) but no $\delta$ works for all $n$, so the uniformity in $n$ fails.
+\end{qa}
+
+%%CH 35
+\begin{qa}[user Q7]{Does boundedness play any role in explaining why a matrix has eigenvalues and eigenvectors? I am thinking of power iteration, where $\bm v_{k+1}=A\bm v_k/\|A\bm v_k\|$ is used to find the dominant eigenvector.}\label{ch35:uqa-7}
+\textbf{Short answer.} For a square matrix, \emph{existence} of eigenvalues does not depend on boundedness: the eigenvalues are the roots of the characteristic polynomial $\det(A-\lambda I)=0$, which has $n$ complex roots (fundamental theorem of algebra). Boundedness matters for the \emph{behaviour} of the iteration and, in infinite dimensions, for existence.
+
+\textbf{Power iteration.} Expand $\bm v_0=\sum c_i\bm u_i$ in eigenvectors. Then $A^k\bm v_0=\sum c_i\lambda_i^k\bm u_i$, and the unnormalised vector grows like $|\lambda_1|^k$: it is bounded only if $|\lambda_1|\le1$. (Check: a random symmetric $6\times6$ matrix with $|\lambda_1|=5.87$ gave $\|A^{10}v\|=4.1\times10^7$ against $|\lambda_1|^{10}=4.9\times10^7$ times the component.) The normalisation \emph{imposes} boundedness by hand and keeps only the direction. The direction converges to $\bm u_1$ if (i) $|\lambda_1|>|\lambda_2|$ and (ii) $c_1\ne0$, at the rate $|\lambda_2/\lambda_1|^k$ per step: in the example the ratio was $0.641$ and the angle error fell from $0.61$ to $2\times10^{-5}$, $3\times10^{-9}$ after $10$, $20$ steps (computed). Counterexample without a dominant eigenvalue: a rotation by $90^\circ$ has eigenvalues $\pm\mathrm i$ of equal modulus; the iterate just cycles.
+
+\textbf{Infinite dimensions.} Now boundedness is essential. A bounded operator has a spectrum, but not necessarily eigenvalues: multiplication by $x$ on $L^2(0,1)$ is bounded and self-adjoint yet has no eigenfunction in $L^2$. Compact operators (such as integral operators with smooth kernels, like the correlation operator of a turbulence field in POD) do have eigenvalues, which accumulate only at $0$; power iteration works there. Unbounded operators, like the Laplacian on the whole line, have no eigenvalues in the space either (continuous spectrum), though on a bounded domain the Laplacian has discrete eigenvalues.
+
+\textbf{What to remember.} Matrix eigenvalues exist by algebra; boundedness controls the growth of $A^k\bm v$ and, in function spaces, whether eigenvalues exist at all (compactness). Common mistake: thinking power iteration needs a bounded orbit; it needs a dominant eigenvalue.
+\end{qa}
+
+%%CH 38
+\begin{qa}[user Q8]{What are the Jacobi elliptic functions $\mathrm{sn}$, $\mathrm{cn}$, $\mathrm{dn}$, how are they defined, how do they reduce to ordinary trigonometric and hyperbolic functions, and where do they appear in physics (for example the pendulum)?}\label{ch38:uqa-8}
+\textbf{Plain words.} Sine is the inverse of the integral $u=\int_0^\varphi\mathrm d\theta=\varphi$ (arc length on the unit circle): $\sin u$ is the height at arc length $u$. Jacobi's functions do the same for an \emph{ellipse-like} arc-length integral with a parameter $m\in[0,1]$:
+\[u=\int_0^{\varphi}\frac{\mathrm d\theta}{\sqrt{1-m\sin^2\theta}}\;\Longrightarrow\;\mathrm{sn}(u|m)=\sin\varphi,\;\;\mathrm{cn}(u|m)=\cos\varphi,\;\;\mathrm{dn}(u|m)=\sqrt{1-m\,\mathrm{sn}^2}.\]
+The integral is an incomplete elliptic integral of the first kind; $\varphi$ is the ``amplitude''; and $\mathrm{sn}^2+\mathrm{cn}^2=1$, $\mathrm{dn}^2+m\,\mathrm{sn}^2=1$.
+
+\textbf{Limits.} $m=0$: $\mathrm{sn}=\sin$, $\mathrm{cn}=\cos$, $\mathrm{dn}=1$. $m\to1$: $\mathrm{sn}\to\tanh u$, $\mathrm{cn},\mathrm{dn}\to\mathrm{sech}\,u$ (the period becomes infinite: solitary wave shape). In between they are periodic with real period $4K(m)$, where $K(m)=\int_0^{\pi/2}\mathrm d\theta/\sqrt{1-m\sin^2\theta}$ is the complete elliptic integral ($K(0)=\pi/2$, $K(0.5)=1.8541$, $K(0.99)=3.696$, computed) and a second, imaginary period $2\mathrm i K'(m)$ with $K'(m)=K(1-m)$: they are doubly periodic, which is the key difference from trigonometric functions.
+
+\textbf{Pendulum.} $\ddot\theta=-\sin\theta$ released from rest at $\theta_0$ has the exact solution $\sin(\theta/2)=k\,\mathrm{sn}(t+K|m)$, $k=\sin(\theta_0/2)$, $m=k^2$. I verified this against a numerical integration for $\theta_0=90^\circ$: maximum difference $8\times10^{-11}$. The period is $T=4K(m)/\omega_0$, so for $90^\circ$ amplitude $T/T_0=2K(0.5)/\pi=1.180$, and $2.35$ for $m=0.99$. Other uses: cnoidal waves (the periodic solution of the Korteweg--de Vries equation is a $\mathrm{cn}^2$), the free rigid body (Euler's equations are solved by $\mathrm{sn}$, $\mathrm{cn}$, $\mathrm{dn}$), and conformal maps of rectangles.
+
+\textbf{Remark on conventions.} Some books use the modulus $k$ with $m=k^2$; the numbers above use the parameter $m$, as in scipy.
+
+\textbf{What to remember.} $\mathrm{sn},\mathrm{cn},\mathrm{dn}$ are the inverse of an elliptic integral, reduce to trigonometric or hyperbolic functions at $m=0,1$, and solve the nonlinear oscillator exactly. Common mistake: mixing the parameter $m$ with the modulus $k=\sqrt m$.
+\end{qa}
+
+\begin{qa}[user Q9]{Can Jacobi elliptic functions be used to generate a hexahedral (brick-shaped cell) computational mesh? Is there an established method, and where would $\mathrm{sn}$, $\mathrm{cn}$, $\mathrm{dn}$ enter?}\label{ch38:uqa-9}
+\textbf{Honest answer.} I do not know of a standard hexahedral-meshing algorithm that is built on Jacobi elliptic functions; I would not state that one exists. What is true and checkable is the following mechanism through which they can enter, flagged from memory as a design idea.
+
+\textbf{Where they naturally appear: conformal maps.} In two dimensions a quadrilateral mesh of a domain is the image of a Cartesian grid under a map $z=g(w)$; if $g$ is analytic (conformal), the grid lines stay orthogonal and the cells are locally squares scaled by $|g'|$. The Schwarz--Christoffel map from the upper half plane to a polygon is built from integrals; for a \emph{rectangle} that integral is an elliptic integral, so the map from the rectangle to the half-plane is $w=\mathrm{sn}(z|m)$. I checked numerically ($m=0.5$): the rectangle $[-K,K]\times[0,K']$ is mapped by $\mathrm{sn}$ onto the upper half-plane, its bottom side to $[-1,1]$, the right side to $[1,1/k]$ (values $1\to1.414$, with $1/k=1.4142$), the top to $|x|>1/k$; interior points had positive imaginary part. So the rectangle-to-half-plane map, and its inverse, are elliptic.
+
+\textbf{From 2D to hexahedra.} A hexahedral mesh can be built by sweeping a 2D quadrilateral mesh along an axis (extrusion): quad mesh $\times$ layers. So an elliptic-function-based conformal quad mesh of a cross-section (rectangular or slot-like) extruded in the third direction gives a hex mesh. This only works for domains that are the product of a 2D shape and a line; general 3D domains have no conformal maps (Liouville's theorem: in 3D only M\"obius maps are conformal), so elliptic functions cannot do the general case.
+
+\textbf{Practical meshing.} General hex meshes use block-structured/multiblock decomposition, sweeping, or PDE-based smoothing (see the question on elliptic mesh smoothing). Elliptic functions are useful for analytic test grids and for periodic or rectangle-to-disk problems, not as a general generator.
+
+\textbf{What to remember.} Link: $\mathrm{sn}$ conformally maps a rectangle to the half-plane; limit: no 3D conformal maps. Treat any claim of a general Jacobi-function hex mesher with caution.
+\end{qa}
+
+\begin{qa}[user Q10]{The Jacobi functions $\mathrm{sn},\mathrm{cn},\mathrm{dn}$ generalise sine and cosine. Can they serve as basis functions in a Fourier-series-like expansion?}\label{ch38:uqa-10}
+\textbf{Short answer.} They can be expanded \emph{in} Fourier series, and they can be used as building blocks in special cases, but they are not a better general-purpose basis than $\sin$ and $\cos$.
+
+\textbf{Why not a basis.} A Fourier basis is a family $\{\sin nx,\cos nx\}$: eigenfunctions of $-\mathrm d^2/\mathrm dx^2$ that are orthogonal because the operator is self-adjoint. $\mathrm{sn}(u|m)$ is one function (for fixed $m$) that solves a \emph{nonlinear} equation, $y'^2=(1-y^2)(1-my^2)$; scaled copies $\mathrm{sn}(ju)$ are not orthogonal. For $m=0.5$ over a period (computed) the Gram matrix of $\mathrm{sn}(u),\mathrm{sn}(2u),\mathrm{sn}(3u)$ has diagonal $0.5431$ and off-diagonal $\langle\mathrm{sn}(u),\mathrm{sn}(3u)\rangle=0.0224$, so they are not orthogonal. Linear completeness is no problem (they are periodic and smooth), but you would need a Gram--Schmidt step and gain nothing.
+
+\textbf{What the Fourier series of sn looks like.} With $q=\mathrm e^{-\pi K'/K}$,
+\[\mathrm{sn}(u|m)=\frac{2\pi}{\sqrt m\,K}\sum_{n\ge0}\frac{q^{n+1/2}}{1-q^{2n+1}}\sin\frac{(2n+1)\pi u}{2K}.\]
+I confirmed the first four coefficients numerically ($1.04127$, $0.043056$, $0.001860$, $8.04\times10^{-5}$ for $m=0.5$, $q=0.0432$, agreement to $10^{-13}$). Only odd sine harmonics appear and they fall geometrically like $q^{n}$. So for $m=0.5$ three harmonics hold $99.99999\%$ of the energy; for $m=0.99$ one needs harmonics up to about $7$ for $99.99\%$ (computed) because the waveform sharpens into a $\tanh$ kink-like shape. Conversely, a function of that shape is represented much more compactly by a single $\mathrm{sn}$ with the right $m$ than by many sines: the useful role is as a \emph{nonlinear} one-parameter family fitted to waves of cnoidal form (e.g. periodic KdV waves, strongly nonlinear pendulum motion), not as an orthogonal basis.
+
+\textbf{Other expansions.} Orthogonal functions that generalise Fourier modes come from \emph{linear} eigenproblems: Mathieu and Lam\'e functions (the Lam\'e equation has Jacobi functions in its coefficient and its special solutions are built from $\mathrm{sn},\mathrm{cn},\mathrm{dn}$), Legendre, Chebyshev.
+
+\textbf{What to remember.} Fourier-expand sn, do not expect sn to be a basis. Common mistake: assuming that because a function generalises sine, its dilations form an orthogonal family.
+\end{qa}
+
+%%CH 41
+\begin{qa}[user Q11--13]{When a structured computational grid of a flow domain is generated algebraically it may contain skewed or even overlapping (inverted) cells. What is an ``elliptic mesh smoother'' supposed to achieve, how does it work (the Winslow or Thompson--Thomas--Mastin approach based on Laplace's equation), and does the word ``elliptic'' have anything to do with Jacobi elliptic functions?}\label{ch41:uqa-11}
+\textbf{Purpose.} The smoother moves the interior nodes of a mesh, with the boundary nodes kept fixed, so that cells become well shaped (not too skewed, no folding) and the spacing varies smoothly from the boundaries inward. Fluid analogy: a mesh line is like a streamline of a potential flow in the domain; potential flow has no sources inside, so the lines cannot cross.
+
+\textbf{How it works.} Let $(\xi,\eta)$ be the computational (index) coordinates and $(x,y)$ the physical ones. Demand that $\xi$ and $\eta$ be \emph{harmonic functions of $(x,y)$}: $\nabla^2\xi=0$, $\nabla^2\eta=0$ (Laplace's equation, an elliptic PDE). Because the unknown positions are what we want, the equations are inverted into equations for $x(\xi,\eta),y(\xi,\eta)$:
+\[g_{22}\,\bm x_{\xi\xi}-2g_{12}\,\bm x_{\xi\eta}+g_{11}\,\bm x_{\eta\eta}=0,\quad g_{11}=x_\xi^2+y_\xi^2,\;g_{22}=x_\eta^2+y_\eta^2,\;g_{12}=x_\xi x_\eta+y_\xi y_\eta,\]
+a quasi-linear elliptic system, solved by sweeps (Gauss--Seidel) holding the metric coefficients fixed from the previous iterate. Source terms $P,Q$ added to the right-hand sides pull lines towards chosen walls. Why it works: the maximum principle for harmonic functions means $\xi,\eta$ have no interior extrema, so grid lines cannot fold in 2D (the mapping is one-to-one if the boundary mapping is).
+
+\textbf{Numbers (computed).} Channel $4\times1$ with a Gaussian bump on the lower wall, $41\times21$ nodes ($800$ cells). The algebraic mesh has no bad cell (smallest cell area $3.3\times10^{-3}$). After random displacement of the interior nodes by up to $0.6$ of a cell, $213$ cells were inverted. $10$ Winslow sweeps already removed all inversions (smallest area $2.9\times10^{-3}$) and $1000$ sweeps gave a smooth mesh with area ratio largest/smallest $2.4$. Naive equal-weight averaging of the four neighbours ($200$ passes) still left $4$ inverted cells, so the metric terms matter.
+
+\textbf{Link to elliptic functions?} Only indirect. ``Elliptic'' in the mesh smoother is the PDE class (like the Poisson equation for pressure); ``elliptic functions'' are the doubly periodic inverses of elliptic integrals, named after ellipse arc length. The meeting point is two-dimensional conformal mapping: harmonic $\xi,\eta$ with orthogonal lines is the conformal case, e.g. $\mathrm{sn}$ maps a rectangle to the half-plane, but the smoother does not use elliptic functions.
+
+\textbf{What to remember.} Elliptic smoothing = solve Laplace-type equations for the node positions; the maximum principle prevents folding; the name is a PDE classification, not elliptic functions.
+\end{qa}
+
+\begin{qa}[user Q14]{What is the multigrid method for solving a discretised elliptic problem such as the Poisson equation, why are simple iterations like Jacobi slow, and how does multigrid make the cost proportional to the number of unknowns?}\label{ch41:uqa-14}
+\textbf{Idea.} A simple relaxation (Jacobi, Gauss--Seidel) passes information one cell per sweep. It kills error components that wiggle on the grid scale quickly, but the long smooth error components decay at a rate $1-O(h^2)$ per sweep. Weighted Jacobi with $\omega=2/3$ on $-u''=f$, $N=64$ intervals, multiplies mode $k$ by $1-\tfrac43\sin^2(k\pi h/2)$ per sweep (computed): $0.999$ for $k=1$, $0.949$ for $k=8$, but only $0.333$ for $k=32$ and in magnitude below $0.33$ for the highest half. Smooth errors barely move; rough errors vanish. The key observation: a smooth error looks rough on a coarser grid, where relaxation is quick and also cheap.
+
+\textbf{The V-cycle for $A_h\bm u=\bm f$.} (1) A few smoothing sweeps (pre-smoothing). (2) Compute the residual $\bm r=\bm f-A_h\bm u$. (3) Restrict (average) $\bm r$ to the grid of spacing $2h$ and solve $A_{2h}\bm e=\bm r_{2h}$ for the error, by the same procedure recursively until the grid is tiny. (4) Prolong (interpolate) $\bm e$ back and correct $\bm u\leftarrow\bm u+\bm e$. (5) Post-smoothing. Fluid analogy: coarse grids let a pressure correction cross the box in one step, whereas fine-grid sweeps diffuse it cell by cell.
+
+\textbf{Cost.} A coarse grid has $1/4$ (2D) of the points, so the cost of a cycle is $N^2(1+\tfrac14+\tfrac1{16}+\dots)=\tfrac43N^2$ sweeps-worth: $O(N^2)$ for $N^2$ unknowns. The convergence rate per cycle does not depend on $h$. Computed for the 2D Poisson problem with red-black Gauss--Seidel, full weighting, bilinear interpolation, V(2,2): residual reduction per cycle $0.087,0.062,0.062,\dots$ for $N=32,64,128$ alike; six cycles reduce the residual by $10^{6}$ in all three; the error against the exact solution scales like $h^2$ ($8.0\times10^{-4}$, $2.0\times10^{-4}$, $5.0\times10^{-5}$), i.e. the cycles are only needed down to the discretisation error. Plain Jacobi would need thousands of sweeps ($\propto N^2$).
+
+\textbf{Variants and limits.} W-cycles, full multigrid (start on the coarsest grid), algebraic multigrid for unstructured meshes; it needs care for strong anisotropy or jumping coefficients, and in CFD it is the standard solver for the pressure Poisson equation (also used as a preconditioner for CG).
+
+\textbf{What to remember.} Smooth on fine grid, correct on coarse grid; error components are handled on the grid where they are oscillatory. Common mistake: believing the coarse grid solves the original problem; it solves for the \emph{error}.
+\end{qa}
+
+%%CH 10
+\begin{qa}[user Q16]{In experiments and design with turbulent jets one speaks of a ``ventilated'' jet. I take this to mean a jet that issues into surroundings where enough ambient fluid can be supplied for it to entrain freely (open surroundings, or a duct with sufficient co-flowing air), as opposed to an unventilated jet in a closed or nearly closed enclosure. What is a ventilated jet and how is it recognised?}\label{ch10:uqa-16}
+\textbf{Assumption, stated plainly.} The term is used differently across fields (ventilated cavities in hydrodynamics, room-air jets, furnaces), so I use the entrainment meaning above; check it against the lecture's context.
+
+\textbf{Plain words.} A turbulent jet spreads by engulfing surrounding fluid. A round jet of diameter $d$ and exit speed $U_j$ entrains a volume flow that grows linearly with distance: $Q(x)\approx0.32\,(x/d)\,Q_j$ with $Q_j=\tfrac\pi4d^2U_j$ (an experimental constant of about $0.3$, recalled from memory for equal densities). If the surroundings can supply this fluid (open space, or a large enough ventilation stream) the jet is \emph{ventilated}: the ambient pressure is uniform and the self-similar free-jet laws apply ($U_c\propto1/x$, half-width $\propto x$). If the supply is restricted (closed room, narrow duct), the jet cannot get the fluid it demands: the pressure in the entrained region falls and part of the jet fluid turns back, forming a recirculation zone.
+
+\textbf{Example (computed, of order).} $d=10$ mm, $U_j=50$ m/s: $Q_j=3.9\times10^{-3}$ m$^3$/s. The jet half-width $\approx0.094x$ (as in the self-similar solution) reaches a duct of radius $R=0.1$ m at $x\approx1.06$ m ($106d$), by which time a free jet would have entrained $0.32\cdot106\,Q_j=0.134$ m$^3$/s. Spread over the duct area $\pi R^2=0.0314$ m$^2$ this needs a co-flow of about $4.3$ m/s. With less co-flow the jet is unventilated: recirculation appears. This is the logic of the Craya--Curtet parameter for confined jets (from memory).
+
+\textbf{What to remember.} Ventilated = ambient fluid available, entrainment unobstructed, free-jet similarity holds; unventilated = entrainment starved, pressure drops, recirculation. Common mistake: applying free-jet decay laws ($U_c\propto1/x$) in an enclosure.
+\end{qa}
+
+\begin{qa}[user Q17]{How do solid walls affect a turbulent jet, comparing a ventilated jet (ambient fluid freely available) with an unventilated one (confined, entrainment restricted)?}\label{ch10:uqa-17}
+\textbf{Plain words.} A jet entrains ambient fluid, so anything that blocks or reshapes the supply of that fluid reshapes the jet. Walls do this in three ways. I use the ventilated/unventilated meaning of the previous question (open or well supplied versus enclosed or starved).
+
+\textbf{Walls far away (ventilated).} The jet is nearly free: the self-similar profile $U/U_c=f(r/r_{1/2})$, $r_{1/2}\approx0.094x$ (about $5.4^\circ$ half-angle), centreline decay $U_c\approx5.8U_jd/x$ beyond the potential core. A far wall only adds a weak confinement via the supply stream.
+
+\textbf{Wall close to the jet axis (Coanda effect).} A plane jet near a flat wall entrains fluid from both sides, but the wall side has no fresh supply: the pressure on that side falls below ambient, and the jet is pushed to the wall and attaches. The result is a wall jet: a boundary layer at the wall below an outer free-shear layer. The wall shear stress removes momentum, so the jet momentum flux is no longer conserved and the free-jet decay laws no longer apply.
+
+\textbf{Enclosed jet (unventilated).} Mass conservation in a closed room: what the jet carries forward must return along the walls, so a recirculation flow and a large vortex fill the room; the jet entrains recirculated, already jet-diluted fluid. Consequences: (i) the pressure along the axis changes, with $\mathrm dp/\mathrm dx\ne0$, so the momentum flux $J=\int\rho U^2\mathrm dA$ of the jet is not constant and the free-jet decay $U_c\propto1/x$ is lost; (ii) the spreading is arrested once the jet reaches the walls; (iii) entrained fluid is warm/contaminated recirculation fluid, important for mixing and for room ventilation; (iv) low-frequency flapping and sometimes oscillations of the recirculation zone.
+
+\textbf{Estimate of when walls matter.} The jet reaches a wall at distance $R$ when $0.094\,x\approx R$: $x/d\approx10.6\,R/d$. For $R/d=10$, about $106$ diameters (the earlier example). Before that point the walls are irrelevant even in a closed room.
+
+\textbf{What to remember.} Walls change a jet by limiting the entrainment supply: close walls give attachment (Coanda) and wall friction; an enclosure gives recirculation, a pressure gradient and a non-constant momentum flux. Common mistake: using free-jet laws after the jet has filled the enclosure.
+\end{qa}

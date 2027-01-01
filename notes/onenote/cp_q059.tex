@@ -1,0 +1,118 @@
+%%CH 06
+\begin{qa}[notebook Q1189]{Two real random variables $X,Y$ have a joint density, and each is rescaled separately, $U=aX$ and $V=bY$ with constants $a,b\ne0$ (for example a change of units from metres to centimetres, $a=100$). Show how the differential entropies $h(X)$, $h(Y)$, $h(X,Y)$ change, and why the mutual information $I(X;Y)=h(X)+h(Y)-h(X,Y)$ nevertheless does not change.}\label{ch06:cp-q1189}
+\textbf{Single variable.} If $Y=aX$ the density is $f_Y(y)=\frac1{|a|}f_X(y/a)$ (probability $f\,\dd x$ is conserved while the length element is stretched by $|a|$). Then $h(aX)=-\int f_X(x)\log\frac{f_X(x)}{|a|}\dd x=h(X)+\log|a|$, using $\int f_X=1$.
+
+\textbf{Pair.} The map $(x,y)\mapsto(ax,by)$ stretches areas by the Jacobian $|ab|$, so the joint density is divided by $|ab|$ and
+\[
+h(U,V)=h(X,Y)+\log|a|+\log|b|,\qquad h(U)=h(X)+\log|a|,\qquad h(V)=h(Y)+\log|b|.
+\]
+\textbf{Mutual information.} Insert these into the identity:
+\[
+I(U;V)=h(U)+h(V)-h(U,V)=h(X)+h(Y)-h(X,Y)+\underbrace{(\log|a|+\log|b|)-(\log|a|+\log|b|)}_{0}=I(X;Y).
+\]
+The scale terms enter the two marginal entropies with a plus sign and the joint entropy with a minus sign, so they cancel exactly.
+
+\textbf{Deeper reason.} $I(X;Y)=D(f_{XY}\,\|\,f_Xf_Y)=\iint f_{XY}\log\frac{f_{XY}}{f_Xf_Y}$ is a logarithm of a \emph{ratio of densities}. Under any smooth invertible change of variables both $f_{XY}$ and $f_Xf_Y$ pick up the same Jacobian factor, which cancels inside the logarithm. Dependence between two quantities cannot depend on the units used to write them down; the individual entropies can.
+
+\textbf{Numerical check.} Take $(X,Y)$ jointly Gaussian with $\sigma_X=1$, $\sigma_Y=2$, correlation $\rho=0.8$, and $a=100$, $b=0.01$. Then $h(X)=2.047$ bit but $h(U)=2.047+\log_2100=8.691$ bit, while $I(X;Y)=-\frac12\log_2(1-\rho^2)=0.737$ bit for both pairs (verified from the entropy formulas).
+
+\textbf{What to remember.} $h$ is relative to the coordinate scale; $I$ and $D$ are not, so only they carry unit-free meaning for continuous variables.
+\end{qa}
+
+\begin{qa}[notebook Q1193]{A continuous source $X$ (for example a sensor voltage) with density $f$ and differential entropy $h(X)$ must be stored or transmitted digitally. Explain the roles of quantisation and of differential entropy: how many bits per sample does a uniform quantiser with step $\Delta$ followed by lossless entropy coding need, how is that related to the rate--distortion limit at the same mean-square error, and what does $h(X)$ alone not tell you? Use a Gaussian source with $\sigma=1$ and $\Delta=0.1$ as a numerical example.}\label{ch06:cp-q1193}
+\textbf{Quantise, then code.} A digital system cannot store a real number, so the sample is first mapped to a bin index $X_\Delta$ (bin width $\Delta$). The index is a discrete variable, so Shannon's source coding theorem applies to it: an entropy coder needs about $H(X_\Delta)$ bits per sample, not $h(X)$.
+
+\textbf{High-resolution formula.} With $p_k\approx f(x_k)\Delta$ one finds $H(X_\Delta)\approx h(X)+\log_2\frac1\Delta$. The two terms have different meanings: $h(X)$ is the part set by the shape and spread of the density, $\log_2(1/\Delta)$ is the price of the chosen resolution. Halving $\Delta$ costs exactly one extra bit per sample, whatever the source.
+
+\textbf{Relation to the rate--distortion limit.} A uniform quantiser with fine bins gives mean-square error $D=\Delta^2/12$. The Shannon limit for a Gaussian source at that error is $R(D)=\frac12\log_2\frac{\sigma^2}{D}$, while the quantiser needs $H(X_\Delta)\approx\frac12\log_2\frac{2\pi\ee\sigma^2}{\Delta^2}$. Their difference is
+\[
+\tfrac12\log_2\frac{2\pi\ee}{12}=0.254\ \text{bit per sample},
+\]
+the well-known space-filling loss of scalar quantisation (vector quantisers can recover it). For $\sigma=1$, $\Delta=0.1$: exact $H(X_\Delta)=5.370$ bit, approximation $5.369$ bit, $R(D)=5.115$ bit, gap $0.255$ bit (computed numerically).
+
+\textbf{Communication.} The same split appears in analogue-to-digital conversion (sampling, amplitude quantisation, entropy coding) and in channels $Y=X+N$, where only the \emph{difference} $I(X;Y)=h(Y)-h(Y|X)=h(Y)-h(N)$ matters, so the scale-dependent parts of $h$ cancel.
+
+\textbf{What differential entropy does not say.} It is not the number of bits needed to store a sample (that is infinite without a resolution or distortion level), it can be negative, and it changes with units. It predicts bit counts only together with a specified $\Delta$ or $D$.
+\end{qa}
+
+\begin{qa}[notebook Q1201]{Let $X_1,\dots,X_n$ be i.i.d.\ $\mathcal N(0,\sigma^2)$ and $X^n$ the vector of all of them in $\mathbb R^n$. The Gaussian density is largest at the origin, yet samples are never found there. Show that $X^n$ lies in a thin spherical shell of radius about $\sqrt n\,\sigma$, relate this to the typical set and to $h=\frac12\log_2(2\pi\ee\sigma^2)$, and give numbers for $n=1000$.}\label{ch06:cp-q1201}
+\textbf{Density along the sample.} $-\frac1n\log_2f(X^n)=\frac12\log_2(2\pi\sigma^2)+\frac{\log_2\ee}{2\sigma^2}\cdot\frac1n\sum_iX_i^2$. By the law of large numbers $\frac1n\sum X_i^2\to\sigma^2$, so the right side tends to $\frac12\log_2(2\pi\ee\sigma^2)=h$ (this is the AEP). Hence the typical set is, up to $\epsilon$, the set where $\frac1n\|x\|^2\approx\sigma^2$, i.e.\ a shell $\|x\|\approx\sqrt{n}\,\sigma$.
+
+\textbf{Thickness.} $\|X^n\|^2/\sigma^2$ is chi-square with $n$ degrees of freedom: mean $n$, variance $2n$. The relative spread of $\|X\|^2$ is $\sqrt{2/n}\to0$ and, since $\|X\|=\sqrt{\|X\|^2}$, the radius itself is $\sqrt n\,\sigma$ with a standard deviation of only $\sigma/\sqrt2$, independent of $n$. The shell is infinitely thin compared with its radius.
+
+\textbf{Why not near the origin.} Probability in the shell $r<R<r+\dd r$ is density $\times$ volume: $f\propto\ee^{-r^2/2\sigma^2}$ falls with $r$, but the surface area grows as $r^{n-1}$. The product $r^{n-1}\ee^{-r^2/2\sigma^2}$ peaks at $r=\sqrt{n-1}\,\sigma$. The density at a typical point is smaller than at the origin by $\ee^{-n/2}$, but the shell volume compensates it: density $\approx2^{-nh}$ times volume $\approx2^{nh}$ is about one.
+
+\textbf{Numbers for $n=1000$, $\sigma=1$.} $\|X\|^2=1000\pm44.7$ (relative spread $0.045$), $\|X\|=31.6\pm0.71$; simulation of $2\times10^4$ samples gives $999.6\pm44.7$ and $31.61\pm0.707$. The density ratio origin/typical point is $\ee^{500}=2^{721}$, and the chance of $\|X\|<0.9\sqrt n$ is $3\times10^{-6}$.
+
+\textbf{What to remember.} In high dimensions the most probable point (the mode) is not a typical point; typical points are those where density times volume is maximal.
+\end{qa}
+
+\begin{qa}[notebook Q1203]{A stationary ergodic real-valued process $X_1,X_2,\dots$ has joint densities $f_n(x^n)$ of its first $n$ samples. State the asymptotic equipartition property for it, define the differential entropy rate $\bar h$, and list the assumptions needed. For the Gaussian first-order autoregressive process with unit variance and correlation $\phi=0.9$ between neighbouring samples, compute $\bar h$ in bits per sample and check it against the AEP numerically.}\label{ch06:cp-q1203}
+\textbf{Statement.} Define $\bar h=\lim_{n\to\infty}\frac1nh(X_1,\dots,X_n)=\lim_n h(X_n|X_1,\dots,X_{n-1})$ (both limits exist for a stationary process, the second one being monotone). The AEP (Shannon--McMillan--Breiman theorem for densities) says
+\[
+-\frac1n\log f_n(X_1,\dots,X_n)\longrightarrow\bar h\quad\text{almost surely (or in probability)},
+\]
+so $f_n(X^n)=2^{-n\bar h+o(n)}$ and the $\epsilon$-typical set $\{x^n:|-\frac1n\log f_n(x^n)-\bar h|\le\epsilon\}$ has probability $\to1$ and volume between about $2^{n(\bar h-\epsilon)}$ and $2^{n(\bar h+\epsilon)}$.
+
+\textbf{Assumptions.} (i) Stationarity, so that $\bar h$ exists; (ii) ergodicity, so that time averages of the information density equal ensemble averages (without it different realisations would have different limits); (iii) the joint densities exist and $\E|\log f_1(X_1)|<\infty$ and $h(X_n|X^{n-1})$ is finite (integrability, needed for the ergodic theorem of Birkhoff type that replaces the law of large numbers, since the terms $-\log f(X_i|X^{i-1})$ are no longer independent).
+
+\textbf{AR(1) example.} $X_t=\phi X_{t-1}+W_t$ with $W_t\sim\mathcal N(0,1-\phi^2)$ i.i.d.\ is stationary with unit variance and correlation $\phi$. Given the past, $X_n$ is Gaussian with variance $1-\phi^2$, so $h(X_n|X^{n-1})=\frac12\log_2(2\pi\ee(1-\phi^2))$ for all $n\ge2$ and $\bar h=\frac12\log_2(2\pi\ee(1-\phi^2))=0.849$ bit. The same follows from Szeg\H o's theorem, $\bar h=\frac12\log_2(2\pi\ee)+\frac1{4\pi}\int_{-\pi}^{\pi}\log_2S(\omega)\,\dd\omega$ with the power spectrum $S(\omega)=\frac{1-\phi^2}{1-2\phi\cos\omega+\phi^2}$. An independent sequence of the same variance would give $\frac12\log_2(2\pi\ee)=2.047$ bit, so correlation saves $1.198$ bit per sample.
+
+\textbf{Numerical check.} From the covariance matrices $K_n$ ($K_{ij}=\phi^{|i-j|}$): $\frac1nh(X^n)=1.089,\,0.873,\,0.852$ for $n=5,50,500$, converging to $0.849$ (the excess is the one-off cost of the first sample). The Szeg\H o integral gives $0.8491$. A simulated path with $n=20000$ gives $-\frac1n\log_2f_n=0.857$, in agreement with the almost-sure statement.
+
+\textbf{What to remember.} With memory the single-sample entropy is replaced by the entropy rate, i.e.\ by the uncertainty remaining after the past is known.
+\end{qa}
+
+\begin{qa}[notebook Q1204]{When does the continuous asymptotic equipartition property $-\frac1n\log f(X^n)\to h(X)$ fail or become meaningless? Give a concrete density on $[\ee,\infty)$ with infinite differential entropy, mention the other typical failure modes (no density, non-ergodic or non-stationary sources, finite $n$), and say what is used in practice instead.}\label{ch06:cp-q1204}
+\textbf{What the proof needs.} The AEP is the law of large numbers applied to $-\log f(X_i)$, so it needs a density that exists and $\E|\log f(X)|<\infty$. When $h(X)=-\int f\log f$ is $+\infty$, $-\infty$ or undefined, the sample mean $-\frac1n\sum\log f(X_i)$ has no finite limit.
+
+\textbf{Example with $h=+\infty$.} Let $f(x)=\dfrac1{x\ln^2x}$ for $x\ge\ee$. With $u=\ln x$, $f\,\dd x=\dd u/u^2$, so $\int_\ee^\infty f=\int_1^\infty u^{-2}\dd u=1$: it is a valid density (a very heavy tail; even $\E X=\infty$). But $-\ln f=u+2\ln u$, hence
+\[
+h=\int_1^\infty\frac{u+2\ln u}{u^2}\dd u=\int_1^\infty\frac{\dd u}{u}+2=\infty
+\]
+(the partial integral up to $u=U$ is $\ln U+2$). Then $-\frac1n\ln f(X^n)$ grows without bound instead of settling.
+
+\textbf{Other failure modes.}
+(i) \emph{No density}: distributions with atoms, mixed discrete--continuous laws or singular parts (Cantor-type measures, deterministic relations such as $Y=X$) have no Lebesgue density; $h(X,Y)=-\infty$ and $I(X;Y)=\infty$ for $Y=X$.
+(ii) \emph{Negative or unit-dependent values}: $h$ may be negative and changes with units, so $2^{nh}$ is a volume, not a count of sequences; individual points have probability zero.
+(iii) \emph{Heavy but integrable tails} (for example Cauchy, $h=\ln4\pi\gamma=2.53$ nats for $\gamma=1$) have finite $h$ and the AEP holds, but the fluctuations of $-\frac1n\ln f$ are not Gaussian and concentration is slow.
+(iv) \emph{Non-ergodic or non-stationary sources}: different realisations have different limits, or no limit, so no universal typical set exists; long-range dependence can slow convergence.
+(v) \emph{Finite $n$}: the statement is asymptotic, with fluctuations of order $1/\sqrt n$.
+
+\textbf{In practice.} Digital systems always quantise, and the operational quantity is $H(X_\Delta)\approx h(X)+\log(1/\Delta)$, valid only at high resolution. For singular or heavy-tailed sources one uses relative entropy $D(P\|Q)$ and mutual information (always defined as measure-theoretic divergences), the information dimension, Rényi entropies or rate--distortion theory with a distortion measure.
+\end{qa}
+
+\begin{qa}[notebook Q1206]{A random vector $X\in\mathbb R^n$ has density $f_X$ and differential entropy $h(X)$. Let $Y=g(X)$ with $g:\mathbb R^n\to\mathbb R^n$ a smooth bijection whose Jacobian matrix $J_g=\partial g/\partial x$ is nowhere singular. Derive the formula for $h(Y)$ in terms of $h(X)$, and check it for $X\sim\mathcal N(\mu,\sigma^2)$ and $Y=\ee^{X}$ (log-normal).}\label{ch06:cp-q1206}
+\textbf{Density.} Probability is conserved, $f_Y(y)\,\dd y=f_X(x)\,\dd x$ for $y=g(x)$, and the volume element is $\dd y=|\det J_g(x)|\,\dd x$. Hence $f_Y(g(x))=f_X(x)/|\det J_g(x)|$.
+
+\textbf{Entropy.} Write $h(Y)=-\int f_Y(y)\log f_Y(y)\,\dd y$ and change variables $y=g(x)$:
+\[
+h(Y)=-\int f_X(x)\log\frac{f_X(x)}{|\det J_g(x)|}\dd x=h(X)+\E\big[\log|\det J_g(X)|\big].
+\]
+The extra term is the average logarithmic volume stretching of $g$ over the probability mass. For $g(x)=Ax$ it reduces to $h(AX)=h(X)+\log|\det A|$, for $g(x)=ax$ in one dimension to $h(X)+\log|a|$, and for a volume-preserving map ($|\det J|=1$, for example a rotation or a shear) $h$ is unchanged. Stretching spreads probability thinner and raises $h$, compression lowers it.
+
+\textbf{Check.} $Y=\ee^X$: $g'(x)=\ee^x$, so $\E\log g'(X)=\E X=\mu$ (natural logarithms), and $h(Y)=\frac12\ln(2\pi\ee\sigma^2)+\mu$. For $\mu=0.5$, $\sigma=0.7$ both this formula and direct numerical integration of $-\int f_Y\ln f_Y\,\dd y$ with the log-normal density give $1.5623$ nats.
+
+\textbf{Consequence.} Because of the extra term, $h$ is not an invariant of the random variable but of the variable together with its coordinates. Mutual information and relative entropy are invariant, because the Jacobian terms cancel in them (see the scaling question).
+\end{qa}
+
+%%CH 07
+\begin{qa}[notebook Q1202]{Use the typical-set volume $2^{nh}$ to give geometric derivations of (a) the rate--distortion function $R(D)=\frac12\log_2\frac{\sigma^2}{D}$ of a Gaussian source $X\sim\mathcal N(0,\sigma^2)$ under mean-square error $D$, and (b) the capacity $C=\frac12\log_2(1+P/N)$ of the Gaussian channel $Y=X+Z$ with power constraint $P$ and noise variance $N$. Which is a covering and which a packing problem?}\label{ch07:cp-q1202}
+\textbf{Facts used.} For i.i.d.\ Gaussian samples with variance $s$, the vector in $\mathbb R^n$ lies in a thin shell of radius $\sqrt{ns}$ (see the typical-set question), and the volume of an $n$-ball of radius $r$ is $c_nr^n$ with $c_n=\pi^{n/2}/\Gamma(\frac n2+1)$. Ratios of balls in the same dimension therefore reduce to powers of the radius ratio, and $c_n$ cancels.
+
+\textbf{(a) Source coding is covering.} Source sequences fill a ball of radius $\sqrt{n\sigma^2}$. To reproduce them with error at most $nD$ in squared distance we need reconstruction points whose balls of radius $\sqrt{nD}$ cover that region. The minimum number of balls is at least the volume ratio
+\[
+\Big(\frac{\sqrt{n\sigma^2}}{\sqrt{nD}}\Big)^n=\Big(\frac{\sigma^2}{D}\Big)^{n/2}\ \Rightarrow\ \text{rate}\ \ge\frac1n\log_2(\ldots)=\frac12\log_2\frac{\sigma^2}{D}.
+\]
+A random codebook achieves this, so it is $R(D)$ (a rate of $\frac12\log_2\frac{\sigma^2}{D}$ bit per sample; $D=\sigma^2/4$ needs exactly 1 bit).
+
+\textbf{(b) Channel coding is packing.} Received words lie in a ball of radius $\sqrt{n(P+N)}$ (signal and noise power add). Each transmitted codeword is surrounded by a noise ball of radius $\sqrt{nN}$, and for reliable decoding these balls must not overlap. The maximum number of disjoint noise balls is at most
+\[
+\Big(\frac{\sqrt{n(P+N)}}{\sqrt{nN}}\Big)^n=\Big(1+\frac PN\Big)^{n/2}\ \Rightarrow\ R\le\frac12\log_2\Big(1+\frac PN\Big)=C.
+\]
+\textbf{Link to entropies.} $\frac1n\log_2$ of the received volume $2^{nh(Y)}$ over the noise volume $2^{nh(Z)}$ gives $h(Y)-h(Z)=I(X;Y)$; for the covering problem the ratio is typical-set volume of the source over distortion-ball volume.
+
+\textbf{Numerical check.} With $\sigma^2/D=10$ and $P/N=15$ the exact ball-volume ratios (computed with the Gamma function for $n=10,100,1000$) give exactly $1.661=\frac12\log_210$ and $2.000=\frac12\log_216$ bit per dimension for every $n$, as the radius-power argument says. The geometric counts are rigorous bounds; achieving them needs the random-coding argument.
+
+\textbf{What to remember.} Source coding covers the source shell with distortion balls; channel coding packs noise balls into the output ball.
+\end{qa}

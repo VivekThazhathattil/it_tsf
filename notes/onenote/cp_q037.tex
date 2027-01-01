@@ -1,0 +1,192 @@
+%%CH 01
+\begin{qa}[notebook Q686]{A source $X$ is compressed into a description $C=f(X)$ and then reconstructed as $\hat X=g(C)$, so $X\to C\to\hat X$ is a Markov chain. How does the data-processing inequality limit lossless and lossy compression, and why can compression never increase the information kept about the source?}\label{ch01:cp-q686}
+\textbf{Idea.} Compression is processing: $C$ is computed from $X$ alone and $\hat X$ from $C$ alone, so neither stage can create information about $X$ (as a coarse-graining of a velocity field cannot add scales that were filtered out).
+
+\textbf{Chain of inequalities.} The data-processing inequality for $X\to C\to\hat X$ gives $\I{X}{\hat X}\le\I{X}{C}$. Also $\I{X}{C}=H(C)-H(C|X)\le H(C)$, so
+\[\I{X}{\hat X}\le\I{X}{C}\le H(C)\le\log|\mathcal C|.\]
+
+\textbf{Lossless case.} If decoding is exact, $\hat X=X$, then $H(X|C)=0$ and $\I{X}{C}=H(X)$. Hence $H(C)\ge H(X)$: a lossless description must have at least the source entropy, so the expected codeword length obeys $\E L\ge H(X)$ (for a prefix code $\E L\ge H(C)$).
+
+\textbf{Lossy case.} The decoder can only keep what $C$ keeps, $\I{X}{\hat X}\le\I{X}{C}$. If the reconstruction must satisfy $\E d(X,\hat X)\le D$, then $\I{X}{\hat X}$ is at least $R(D)=\min_{P(\hat x|x):\,\E d\le D}\I{X}{\hat X}$ (the rate-distortion function), and so $\log|\mathcal C|\ge H(C)\ge \I{X}{C}\ge\I{X}{\hat X}\ge R(D)$: the number of bits needed is bounded below by $R(D)$.
+
+\textbf{Meaning.} Merging source states ($x_1,x_2\mapsto c$) is irreversible: no decoder can separate them again. Entropy coding removes redundancy without changing information, quantisation discards detail.
+
+\textbf{Remember.} Equality $\I{X}{\hat X}=\I{X}{C}$ holds only if $C$ is sufficient for $X$ given $\hat X$; processing can preserve information, never add it.
+\end{qa}
+%%CH 03
+\begin{qa}[notebook Q687]{Two hypotheses $H_0$: $Y\sim P_0$ and $H_1$: $Y\sim P_1$ are to be distinguished, and the observation $Y$ is first processed into $Z=T(Y)$ (deterministic or random). Use the data-processing inequality to show that no such processing improves the ability to distinguish the hypotheses, and illustrate with $Y\sim\mathcal N(\pm\mu,\sigma^2)$ reduced to $Z=\mathrm{sign}(Y)$.}\label{ch03:cp-q687}
+\textbf{Contraction of divergence.} Let $Q_i$ be the law of $Z$ under $H_i$, so $Q_i=P_iT$ (the same kernel is applied to both). The data-processing inequality for relative entropy says
+\[\D{Q_0}{Q_1}\le\D{P_0}{P_1}.\]
+(Proof: by the log-sum inequality applied to each output cell, $\sum_{y}P_0(y)T(z|y)\log\frac{P_0(y)T(z|y)}{P_1(y)T(z|y)}\ge Q_0(z)\log\frac{Q_0(z)}{Q_1(z)}$; sum over $z$.)
+
+\textbf{Operational meaning (Stein's lemma).} With $n$ i.i.d. samples and the type-I error $\alpha_n\le\epsilon$ held fixed ($\alpha_n$ is the probability of deciding $H_1$ when $H_0$ is true), the best type-II error satisfies $-\frac1n\log\beta_n^*\to\D{P_0}{P_1}$. So the best error exponent obtained from $Z$ is $\D{Q_0}{Q_1}\le\D{P_0}{P_1}$: processing cannot improve the exponent, it can only slow the decay of $\beta_n$.
+
+\textbf{Mutual-information form.} If $H\in\{0,1\}$ is the true hypothesis, $H\to Y\to Z$ is a Markov chain and $\I{H}{Z}\le\I{H}{Y}$.
+
+\textbf{Example.} Take $\mu/\sigma=1$. Then $\D{P_0}{P_1}=\frac{(2\mu)^2}{2\sigma^2}\log_2\mathrm e=2.885$ bits. After one-bit quantisation, $Z=+1$ has probability $\Phi(1)=0.8413$ under $H_0$ and $\Phi(-1)=0.1587$ under $H_1$, giving $\D{Q_0}{Q_1}=1.643$ bits, only $57\%$ of the original (computed numerically).
+
+\textbf{Equality} holds iff $T$ is a sufficient statistic for the hypothesis.
+
+\textbf{Remember.} Preprocessing can make the test cheaper, never more powerful.
+\end{qa}
+%%CH 06
+\begin{qa}[notebook Q675]{For random variables with densities and the differential entropy $h(X)=-\int f_X\log f_X\,\mathrm dx$, which chain rules for entropy and mutual information remain valid, and what is different from the discrete case (sign, scaling, invariance)?}\label{ch06:cp-q675}
+\textbf{What survives.} Define $h(Y|X)=-\iint f_{XY}\log f_{Y|X}\,\mathrm dx\,\mathrm dy$. Writing $f_{XY}=f_Xf_{Y|X}$ and taking $-\E\log$ gives, whenever the integrals exist,
+\[h(X,Y)=h(X)+h(Y|X),\qquad h(X_1,\dots,X_n)=\sum_{i}h(X_i|X_1,\dots,X_{i-1}).\]
+For mutual information, defined as the divergence $\I{X}{Y}=\D{f_{XY}}{f_Xf_Y}$, the chain rule also holds:
+\[\I{X}{Y,Z}=\I{X}{Y}+\I{X}{Z|Y},\qquad \I{X}{Y_1,\dots,Y_n}=\sum_i\I{X}{Y_i|Y_1,\dots,Y_{i-1}}.\]
+
+\textbf{What changes.}
+\begin{itemize}
+\item $h$ can be negative (a narrow density, e.g. $U[0,a]$ has $h=\log a<0$ for $a<1$), and can be $-\infty$ or undefined (for singular laws).
+\item $h$ depends on the coordinates: for an invertible matrix $A$, $h(AX)=h(X)+\log|\det A|$, like a density that changes with the units of $x$.
+\item $\I{X}{Y}$ and $\I{X}{Y|Z}$ are divergences, hence $\ge0$ and invariant under invertible smooth maps of $X$ or $Y$: the scaling terms cancel in $h(X)-h(X|Y)$.
+\end{itemize}
+
+\textbf{Consequence.} The chain rules persist because they are algebraic identities for $\log$ of a product, but each entropy term needs to exist, so in practice one writes information as differences of differential entropies only when these are finite.
+
+\textbf{Remember.} Differential entropy is not an absolute uncertainty; only differences (mutual information, divergence) are meaningful.
+\end{qa}
+%%CH 20
+\begin{qa}[notebook Q676]{Derive the interaction information (multivariate mutual information) of three random variables, $I(X;Y;Z)=\I{X}{Y}-\I{X}{Y|Z}$, as a signed sum of joint entropies using the chain rule, and show it is symmetric in $X,Y,Z$.}\label{ch20:cp-q676}
+\textbf{Definition.} $I(X;Y;Z)=\I{X}{Y}-\I{X}{Y|Z}$: how much the information $X$ and $Y$ share changes when $Z$ is known.
+
+\textbf{Step 1.} Express both terms with entropies: $\I{X}{Y}=H(X)+H(Y)-H(X,Y)$, and $\I{X}{Y|Z}=H(X|Z)+H(Y|Z)-H(X,Y|Z)$.
+
+\textbf{Step 2.} By the chain rule $H(A|Z)=H(A,Z)-H(Z)$, so
+\[\I{X}{Y|Z}=H(X,Z)+H(Y,Z)-H(X,Y,Z)-H(Z).\]
+
+\textbf{Step 3.} Subtract:
+\[I(X;Y;Z)=H(X)+H(Y)+H(Z)-H(X,Y)-H(X,Z)-H(Y,Z)+H(X,Y,Z).\]
+The right side is unchanged under any permutation of $X,Y,Z$, so
+$I(X;Y;Z)=\I{X}{Z}-\I{X}{Z|Y}=\I{Y}{Z}-\I{Y}{Z|X}$.
+
+\textbf{Sign.} It can be positive (redundancy: $X=Y=Z$ a fair bit gives $1$ bit) or negative (synergy: $Z=X\oplus Y$ with independent fair bits gives $0-1=-1$ bit). It is not a mutual information of anything and need not be non-negative.
+
+\textbf{Remember.} Conditioning can increase mutual information, which is why the third-order term can be negative.
+\end{qa}
+\begin{qa}[notebook Q677]{Explain how the chain rule produces the inclusion--exclusion structure of multivariate information: why do $\I{X}{Y}=H(X)+H(Y)-H(X,Y)$ and the three-variable analogue have alternating signs, and what is the general formula for $n$ variables?}\label{ch20:cp-q677}
+\textbf{Two variables.} Think of $H(X)$ and $H(Y)$ as areas of two overlapping discs in an information diagram. Adding the areas counts the overlap twice, so the overlap is $\I{X}{Y}=H(X)+H(Y)-H(X,Y)$, with $H(X,Y)$ the area of the union.
+
+\textbf{Three variables.} Defining $I(X;Y;Z)=\I{X}{Y}-\I{X}{Y|Z}$ and writing every term with $H(A|Z)=H(A,Z)-H(Z)$ gives
+\[I(X;Y;Z)=\sum H(\cdot)-\sum H(\cdot,\cdot)+H(X,Y,Z),\]
+i.e.\ singles minus pairs plus the triple: the area of the triple overlap of three sets by inclusion--exclusion. The chain rule is what converts a conditional term into a difference of joint entropies and so produces the next alternating sign.
+
+\textbf{General $n$.} Define the $n$-way interaction information recursively by $I(X_1;\dots;X_n)=I(X_1;\dots;X_{n-1})-I(X_1;\dots;X_{n-1}|X_n)$. By induction,
+\[I(X_1;\dots;X_n)=\sum_{\emptyset\ne S\subseteq\{1,\dots,n\}}(-1)^{|S|+1}H(X_S).\]
+(Check $n=2$: $H(X_1)+H(X_2)-H(X_1,X_2)$; $n=3$ as above.)
+
+\textbf{Caveat.} For $n\ge3$ these are signed measures: the ``area'' of the triple overlap can be negative (synergy), so the picture of discs is only an algebraic mnemonic.
+
+\textbf{Remember.} Entropy is a measure on the diagram only in the algebraic sense; positivity holds for pairs, not for higher overlaps.
+\end{qa}
+\begin{qa}[notebook Q680]{Prove the chain rule for conditional mutual information, $\I{X}{Y,W|Z}=\I{X}{Y|Z}+\I{X}{W|Y,Z}$, and its $n$-variable form.}\label{ch20:cp-q680}
+\textbf{Step 1.} By definition $\I{X}{Y,W|Z}=H(X|Z)-H(X|Y,W,Z)$ (the reduction of the uncertainty of $X$ once the pair $(Y,W)$ is added to the background $Z$).
+
+\textbf{Step 2.} Add and subtract $H(X|Y,Z)$:
+\[\I{X}{Y,W|Z}=\big[H(X|Z)-H(X|Y,Z)\big]+\big[H(X|Y,Z)-H(X|Y,W,Z)\big].\]
+
+\textbf{Step 3.} The first bracket is $\I{X}{Y|Z}$. The second is the information $W$ adds about $X$ given the background $(Y,Z)$, i.e.\ $\I{X}{W|Y,Z}$. Hence the rule.
+
+\textbf{Induction.} Applying it repeatedly,
+\[\I{X}{Y_1,\dots,Y_n|Z}=\sum_{i=1}^n\I{X}{Y_i|Z,Y_1,\dots,Y_{i-1}}.\]
+Information is collected in increments, each measured after the previous ones have been supplied. With $Z$ trivial this is the ordinary chain rule for mutual information.
+
+\textbf{Remember.} The order of the $Y_i$ is arbitrary; the sum is the same, but the individual terms change.
+\end{qa}
+\begin{qa}[notebook Q684]{For a Markov chain $X\to Y\to Z$ where $Z$ is produced from $Y$ by a kernel $K(z|y)$, prove $\I{X}{Z}\le\I{X}{Y}$ using the contraction of relative entropy $\D{TP}{TQ}\le\D{P}{Q}$ under a stochastic map $T$.}\label{ch20:cp-q684}
+\textbf{Mutual information as a divergence.} $\I{X}{Y}=\D{P_{XY}}{P_XP_Y}$ (distance of the true joint law from independence).
+
+\textbf{The map.} Let $T$ act on pairs by $(x,y)\mapsto(x,z)$ with $z$ drawn from $K(z|y)$, keeping $x$. This is one fixed stochastic map. Applied to the two laws,
+\[TP_{XY}(x,z)=\sum_yP_{XY}(x,y)K(z|y)=P_{XZ}(x,z),\]
+by the Markov property, and
+\[T(P_XP_Y)(x,z)=\sum_yP_X(x)P_Y(y)K(z|y)=P_X(x)P_Z(z).\]
+
+\textbf{Contraction.} For any stochastic map, $\D{TP}{TQ}\le\D{P}{Q}$ (log-sum inequality for each output cell $(x,z)$: with $a_y=P(x,y)K(z|y)$, $b_y=Q(x,y)K(z|y)$ one has $\sum_ya_y\log\frac{a_y}{b_y}\ge(\sum_ya_y)\log\frac{\sum a_y}{\sum b_y}$, then sum over $(x,z)$). Choosing $P=P_{XY}$, $Q=P_XP_Y$:
+\[\I{X}{Z}=\D{P_{XZ}}{P_XP_Z}\le\D{P_{XY}}{P_XP_Y}=\I{X}{Y}.\]
+
+\textbf{Remember.} Both laws are pushed through the same kernel, so processing can only make them look more alike.
+\end{qa}
+\begin{qa}[notebook Q688]{Compare four basic inequalities of information theory: the data-processing inequality, Fano's inequality, Mrs.\ Gerber's lemma and the entropy power inequality. What does each say, how do they relate, and when is each the right tool?}\label{ch20:cp-q688}
+\textbf{Data processing.} For $X\to Y\to Z$: $\I{X}{Z}\le\I{X}{Y}$. Universal and qualitative: information is only lost along a Markov chain. Used in converse proofs, sufficient statistics, cascades.
+
+\textbf{Fano.} If $\hat X$ is an estimate of $X$ with error $P_e=\Pr(\hat X\ne X)$ and $X$ has $|\mathcal X|$ values: $H(X|Y)\le h_b(P_e)+P_e\log(|\mathcal X|-1)$, so $P_e\ge\frac{H(X|Y)-1}{\log|\mathcal X|}$. It converts leftover uncertainty into an unavoidable error probability.
+
+\textbf{Mrs.\ Gerber's lemma.} For $Y=X\oplus N$ with $N\sim\mathrm{Bern}(p)$ independent of the binary $X$: $H(Y)\ge h_b\big(h_b^{-1}(H(X))*p\big)$, where $a*p=a(1-p)+(1-a)p$. It says exactly how much a binary symmetric channel must increase entropy; it is the binary counterpart of the next one.
+
+\textbf{Entropy power inequality.} For independent real vectors $X,Y$ in $\mathbb R^n$ with $N(X)=\frac1{2\pi e}e^{2h(X)/n}$: $N(X+Y)\ge N(X)+N(Y)$, with equality for Gaussians with proportional covariances. It quantifies how adding independent continuous noise raises entropy.
+
+\textbf{Relations.} DPI is the structural one (what cannot happen); Fano turns an information deficit into an error probability; MGL and EPI are quantitative bounds on entropy growth under additive noise (binary, respectively continuous). A channel-coding converse uses DPI and Fano together ($I(M;\hat M)\le nC$ and $H(M|\hat M)\le1+P_enR$ give $R\le C$); MGL and EPI enter converses for binary and Gaussian multi-user channels (e.g.\ the Gaussian broadcast channel).
+
+\textbf{Remember.} All four formalise irreversibility: mixing destroys information that cannot be recovered.
+\end{qa}
+\begin{qa}[notebook Q689]{Discuss extensions of the data-processing inequality $\I{X}{Z}\le\I{X}{Y}$ for $X\to Y\to Z$: the strong data-processing inequality (with a contraction coefficient), the quantum version with relative entropy, and the case $Z=f(Y)$ of a deterministic function.}\label{ch20:cp-q689}
+\textbf{Strong DPI.} For a channel $K$ define $\eta_{\rm KL}(K)=\sup_{P\ne Q}\D{PK}{QK}/\D{P}{Q}\in[0,1]$. Then $\D{PK}{QK}\le\eta\,\D{P}{Q}$ and, for $X\to Y\to Z$ with $Z\sim K(\cdot|Y)$, $\I{X}{Z}\le\eta_{\rm KL}(K)\,\I{X}{Y}$. For a binary symmetric channel of flip probability $p$, $\eta_{\rm KL}=(1-2p)^2$ (checked numerically: for $p=0.1$ the largest divergence ratio over Bernoulli pairs is $0.640=(0.8)^2$). So a noisy stage destroys a fixed fraction of information: ordinary DPI says ``not larger'', SDPI says ``smaller by a factor''.
+
+\textbf{Quantum.} Replace laws by density operators and $\D PQ$ by $D(\rho\|\sigma)=\mathrm{Tr}\,\rho(\log\rho-\log\sigma)$. For any completely positive trace-preserving map $\Phi$, $D(\Phi(\rho)\|\Phi(\sigma))\le D(\rho\|\sigma)$ (monotonicity, a deeper theorem than the classical one), and the quantum mutual information $D(\rho_{AB}\|\rho_A\otimes\rho_B)$ obeys DPI under local processing. Equality conditions involve recovery maps (Petz).
+
+\textbf{Deterministic functions.} $Z=f(Y)$ is a particular kernel, so $\I{X}{f(Y)}\le\I{X}{Y}$, i.e.\ $H(X|f(Y))\ge H(X|Y)$. Example: dropping a component, $Z=Y_1$ from $Y=(Y_1,Y_2)$, loses $\I{X}{Y_2|Y_1}$ (chain rule); equality iff $f(Y)$ is sufficient for $X$.
+
+\textbf{Remember.} SDPI quantifies the loss, quantum DPI generalises the setting, functional DPI is the coarse-graining special case.
+\end{qa}
+\begin{qa}[notebook Q690]{What is the KL contraction coefficient $\eta_{\rm KL}(K)$ of a channel $K(z|y)$, and how does it measure the strength of the data-processing inequality? Evaluate it for a binary symmetric channel and for repeated use of the channel.}\label{ch20:cp-q690}
+\textbf{Definition.} For input laws $P\ne Q$ on $y$, push both through the channel, $(PK)(z)=\sum_yP(y)K(z|y)$, and define
+\[\eta_{\rm KL}(K)=\sup_{P\ne Q}\frac{\D{PK}{QK}}{\D{P}{Q}}\in[0,1].\]
+The upper bound $1$ is ordinary data processing. It is the worst-case fraction of distinguishability that survives the channel, and it gives the strong inequality $\I{X}{Z}\le\eta_{\rm KL}(K)\,\I{X}{Y}$ for $X\to Y\to Z$.
+
+\textbf{Regimes.} $\eta=0$ iff the output is independent of the input ($K(z|y)=P_Z(z)$): everything is destroyed. $\eta=1$ means some pairs of input laws are not contracted at all (noiseless or invertible channels, but also channels with a noiseless part such as the Z-channel), so the plain DPI is tight in the worst case. $0<\eta<1$: a strict loss.
+
+\textbf{BSC.} For flip probability $p$, $\eta_{\rm KL}=(1-2p)^2$: $p=0$ gives $1$, $p=\frac12$ gives $0$. Example: uniform $X$ through BSC$(0.05)$ to $Y$ and then BSC$(0.1)$ to $Z$: $\I{X}{Y}=0.714$ bit, $\I{X}{Z}=0.416$ bit, below the SDPI bound $0.64\times0.714=0.457$ bit (computed).
+
+\textbf{Cascades.} Contraction coefficients multiply along a chain, $\eta(K_1K_2)\le\eta(K_1)\eta(K_2)$, so $n$ identical stages give $\I{X}{Y_n}\le\eta^n\I{X}{Y_0}$: exponentially fast forgetting, as in the mixing of a Markov chain.
+
+\textbf{Remember.} $\eta$ turns the qualitative ``cannot increase'' into a decay rate.
+\end{qa}
+\begin{qa}[notebook Q691]{Give a counterexample showing that $\I{X}{Z}>\I{X}{Y}$ can happen when $X,Y,Z$ do not form a Markov chain $X\to Y\to Z$.}\label{ch20:cp-q691}
+\textbf{Construction.} Let $X$ be a fair bit, $Y$ an independent fair bit ($Y\perp X$), and $Z=X$.
+
+\textbf{Information.} $\I{X}{Y}=0$ because they are independent, while $\I{X}{Z}=\I{X}{X}=H(X)=1$ bit. So $\I{X}{Z}=1>0=\I{X}{Y}$.
+
+\textbf{Why DPI does not apply.} The inequality needs $p(z|x,y)=p(z|y)$ (given $Y$, the variable $Z$ carries no direct knowledge of $X$). Here $p(z|x,y)=\mathbf 1\{z=x\}$ but $p(z|y)=p(z)=\frac12$, so the chain condition fails, and in the chain-rule proof $\I{X}{Z|Y}=1\ne0$.
+
+\textbf{Meaning.} $Z$ has a direct route to $X$ that bypasses $Y$. DPI forbids creating information only when $Z$ is built from $Y$ alone.
+
+\textbf{Remember.} Check the Markov condition before invoking DPI.
+\end{qa}
+\begin{qa}[notebook Q695]{Prove the log-sum inequality $\sum_ia_i\log\frac{a_i}{b_i}\ge A\log\frac AB$, with $a_i\ge0$, $b_i>0$, $A=\sum a_i$, $B=\sum b_i$, directly from the tangent-line property of the convex function $f(t)=t\log t$, without quoting Jensen's inequality.}\label{ch20:cp-q695}
+\textbf{Convexity.} For $t>0$, $f'(t)=\log t+\log e$ and $f''(t)=\frac{\log e}{t}>0$, so $f$ lies above every tangent line: $f(t)\ge f(c)+f'(c)(t-c)$ (and $f(0)=0$ by continuity).
+
+\textbf{Choice of point.} Take $c=A/B$ and $t_i=a_i/b_i$. Then
+\[b_if(t_i)\ge b_if(c)+f'(c)(a_i-c\,b_i).\]
+
+\textbf{Sum over $i$.} The last term sums to $f'(c)(A-cB)=0$ because $cB=A$. So
+\[\sum_ib_if\!\Big(\frac{a_i}{b_i}\Big)\ge Bf\!\Big(\frac AB\Big).\]
+
+\textbf{Translate.} Since $b_if(a_i/b_i)=a_i\log\frac{a_i}{b_i}$ and $Bf(A/B)=A\log\frac AB$, this is the log-sum inequality. Equality requires $t_i=c$ for every $i$ (strict convexity), i.e.\ $a_i/b_i=A/B$ for all $i$.
+
+\textbf{Numerical check.} $a=(0.2,0.5,0.3)$, $b=(0.1,0.1,0.4)$: left side $1.236$ bits, right side $A\log\frac AB=0.737$ bits.
+\end{qa}
+%%CH 22
+\begin{qa}[notebook Q679]{Chain rules such as $\I{X}{Y_1,\dots,Y_n}=\sum_i\I{X}{Y_i|Y_{<i}}$ are exact identities. What makes it hard to estimate their terms from data in high dimension, and what practical remedies exist?}\label{ch22:cp-q679}
+\textbf{Why hard.} Each term $\I{X}{Y_i|Y_{<i}}$ is a conditional quantity in a space whose dimension grows with $i$.
+\begin{itemize}
+\item \textbf{Sample complexity.} The number of cells of a joint histogram grows multiplicatively (alphabet size to the power of the dimension), so plug-in estimates $\hat p(x,y,z)$ are mostly empty and strongly biased (typically towards too large dependence).
+\item \textbf{Kernel density estimates} need a bandwidth and degrade as the dimension grows (the curse of dimensionality).
+\item \textbf{$k$-nearest-neighbour estimators} avoid binning but depend on the metric, boundary effects and the intrinsic dimension of the data.
+\item \textbf{Neural estimators} (variational bounds) scale better but add optimisation bias, critic overfitting and high variance.
+\item \textbf{Error accumulation.} $\I{X}{Y|Z}=H(X|Z)-H(X|Y,Z)$ is a difference of two large noisy numbers, so relative error is amplified; greedy feature selection with $\I{Y}{X_j|X_S}$ becomes unreliable when $S$ is large.
+\end{itemize}
+
+\textbf{Remedies.} Reduce dimension (projection, PCA), use parametric or semiparametric models (e.g.\ Gaussian, where mutual information is $-\frac12\log\det$ of correlation ratios), shrinkage, cross-fitting, permutation tests for significance, bootstrap error bars, and use the chain rule only where conditioning sets remain statistically resolvable.
+
+\textbf{Remember.} An exact identity gives no guarantee about its estimator; check bias with shuffled data, for which the true value is zero.
+\end{qa}
+\begin{qa}[notebook Q692]{How is the data-processing inequality used in modern machine learning (layered representations, the information bottleneck) and in privacy (post-processing)?}\label{ch22:cp-q692}
+\textbf{Layers.} A network is a cascade $X\to T_1\to\cdots\to T_L$ of (stochastic or deterministic) maps, so $\I{X}{T_L}\le\cdots\le\I{X}{T_1}$: depth can only keep or discard information about the input, never add it. Noise, dropout, quantisation and pooling are the discarding mechanisms.
+
+\textbf{Information bottleneck.} For a target $Y$ with $Y\to X\to T$, the aim is a representation $T$ with large $\I{T}{Y}$ (useful) and small $\I{X}{T}$ (compressed): minimise $\I{X}{T}-\beta\I{T}{Y}$ over encoders $P(t|x)$, $\beta>0$. DPI gives $\I{T}{Y}\le\I{X}{Y}$: no representation beats the raw input at predicting $Y$. Good encoders merge inputs $x_1\sim x_2$ when $P(Y|x_1)\approx P(Y|x_2)$, discarding nuisance variability. Whether hidden layers really compress during training is empirical and debated.
+
+\textbf{Privacy.} If private data $X$ is released as $Y$ and an adversary computes $Z=f(Y)$, then $X\to Y\to Z$ and $\I{X}{Z}\le\I{X}{Y}$: post-processing cannot increase leakage. Thus a leakage bound $\I{X}{Y}\le\epsilon$ passes to every derived $Z$; for differential privacy the same ``post-processing immunity'' holds for the $(\varepsilon,\delta)$ guarantee. In distributed or federated learning one transmits a summary $T_i$: $\I{X_i}{T_i}$ measures leakage, $\I{T_i}{Y}$ measures utility, and the trade-off is of bottleneck type.
+
+\textbf{Remember.} DPI bounds what can be learned from $Y$ after the fact; it says nothing about how to find the useful features.
+\end{qa}

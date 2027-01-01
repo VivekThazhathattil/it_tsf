@@ -1,0 +1,199 @@
+%%CH 06
+\begin{qa}[notebook P583]{Let $K_1$ and $K_2$ be two symmetric positive definite $n\times n$ matrices (for example covariance matrices of two independent noise sources), and let $|K|$ denote the determinant. Show that $|K_1+K_2|\ge|K_1|$.}\label{ch06:cp-p583}
+\textbf{Idea.} Adding a positive definite matrix can only enlarge the ``volume'' $\sqrt{|K|}$ of the ellipsoid $\{\bm x:\bm x^{\mathsf T}K^{-1}\bm x\le1\}$ associated with a covariance matrix; in terms of entropy, adding independent Gaussian noise $\mathcal N(0,K_2)$ to $\mathcal N(0,K_1)$ increases the differential entropy $\tfrac12\log\{(2\pi\ee)^n|K|\}$.
+
+\textbf{Step 1: factor out $K_1$.} A positive definite matrix has a positive definite symmetric square root $K_1^{1/2}$ (diagonalise $K_1=U\Lambda U^{\mathsf T}$ and take $U\Lambda^{1/2}U^{\mathsf T}$). Then
+\begin{equation}K_1+K_2=K_1^{1/2}\bigl(I+A\bigr)K_1^{1/2},\qquad A=K_1^{-1/2}K_2K_1^{-1/2}.\end{equation}
+\textbf{Step 2: take determinants.} Since $|XY|=|X||Y|$, $|K_1+K_2|=|K_1^{1/2}|^2\,|I+A|=|K_1|\,|I+A|$.
+
+\textbf{Step 3: $A$ is positive definite.} For every nonzero $\bm x$, put $\bm y=K_1^{-1/2}\bm x\ne\bm0$ (the square root is invertible). Then $\bm x^{\mathsf T}A\bm x=\bm y^{\mathsf T}K_2\bm y>0$. $A$ is also symmetric, so its eigenvalues $\lambda_1,\dots,\lambda_n$ are real and strictly positive.
+
+\textbf{Step 4: conclude.} The eigenvalues of $I+A$ are $1+\lambda_i>1$, so $|I+A|=\prod_i(1+\lambda_i)\ge1$ and therefore $|K_1+K_2|=|K_1|\prod_i(1+\lambda_i)\ge|K_1|$, with equality only if all $\lambda_i=0$, which positive definiteness of $K_2$ excludes (the inequality is in fact strict).
+
+\textbf{Check.} For random $4\times4$ positive definite matrices a numerical test gave $|K_1+K_2|/|K_1|=1.2\times10^3\ge1$. \textbf{What to remember.} The key move is to ``whiten'' by $K_1^{-1/2}$ so that the comparison reduces to eigenvalues $1+\lambda_i>1$.
+\end{qa}
+
+\begin{qa}[notebook P584]{Fan's inequality. Let $K$ be an $n\times n$ symmetric positive definite matrix and let $K(i_1,\dots,i_m)$ denote the principal submatrix formed by the rows and columns with indices $i_1,\dots,i_m$. For every $1\le p\le n$ show that $\dfrac{|K|}{|K(p{+}1,\dots,n)|}\le\prod_{i=1}^{p}\dfrac{|K(i,p{+}1,\dots,n)|}{|K(p{+}1,\dots,n)|}$.}\label{ch06:cp-p584}
+\textbf{Idea.} Each ratio of determinants is a conditional variance in disguise, and the inequality says that the joint conditional ``volume'' of the first $p$ variables given the last $n-p$ is at most the product of the individual conditional variances: this is Hadamard's inequality (determinant $\le$ product of diagonal entries) applied to a conditional covariance.
+
+\textbf{Step 1: block form.} Let $A=\{1,\dots,p\}$ and $B=\{p+1,\dots,n\}$ and write $K=\begin{pmatrix}K_{AA}&K_{AB}\\K_{BA}&K_{BB}\end{pmatrix}$, with $K_{BB}=K(p{+}1,\dots,n)$. Since $K$ is positive definite so is $K_{BB}$, and the \emph{Schur complement} $S=K_{AA}-K_{AB}K_{BB}^{-1}K_{BA}$ is positive definite too (for Gaussian variables it is the covariance of $X_A$ given $X_B$).
+
+\textbf{Step 2: determinant of a block matrix.} Eliminating the off-diagonal block gives $|K|=|K_{BB}|\,|S|$, hence the left-hand side equals $|K|/|K_{BB}|=|S|$.
+
+\textbf{Step 3: each factor on the right.} Fix $i\in A$. The same formula applied to the principal submatrix $K(i,p{+}1,\dots,n)$, which consists of the single index $i$ and the block $B$, gives $|K(i,B)|=|K_{BB}|\,(K_{ii}-K_{iB}K_{BB}^{-1}K_{Bi})$. The bracket is exactly the $i$-th diagonal entry $S_{ii}$ of the Schur complement, so $|K(i,B)|/|K_{BB}|=S_{ii}$.
+
+\textbf{Step 4: Hadamard.} The claim is therefore $|S|\le\prod_{i=1}^pS_{ii}$ for the positive definite matrix $S$, which is Hadamard's inequality (proved for instance by the entropy argument $h(X_1,\dots,X_p)\le\sum_ih(X_i)$ for $X\sim\mathcal N(0,S)$).
+
+\textbf{Check.} For a random $5\times5$ positive definite $K$ and $p=2$ the two sides were $2.13\le2.51$. \textbf{What to remember.} Fan's inequality is Hadamard's inequality for the Schur complement; equality holds iff $S$ is diagonal, i.e.\ the first $p$ variables are conditionally uncorrelated given the rest.
+\end{qa}
+
+\begin{qa}[notebook P585]{Convexity of determinant ratios. Let $K_0$ be a fixed positive definite matrix. Show that the function $K\mapsto\ln\bigl(|K+K_0|/|K|\bigr)$ is convex on the set of positive definite matrices $K$.}\label{ch06:cp-p585}
+\textbf{Idea.} The expression is twice a mutual information. If $X\sim\mathcal N(0,K_0)$ is a signal and $Z$ an independent noise of covariance $K$, then $I(X;X+Z)=\tfrac12\ln\{|K_0+K|/|K|\}$ when $Z$ is Gaussian, and ``mutual information is convex in the noise law'' becomes convexity in $K$. The one-dimensional case $\ln(1+k_0/k)$ is clearly convex in $k$.
+
+\textbf{Step 1: Gaussian value.} For $X\sim\mathcal N(0,K_0)$ and $Z_G\sim\mathcal N(0,K)$ independent, $Y=X+Z_G\sim\mathcal N(0,K_0+K)$, so $I(X;Y)=h(Y)-h(Z_G)=\tfrac12\ln\{|K_0+K|/|K|\}=:\tfrac12f(K)$.
+
+\textbf{Step 2: mixing the noise.} Take $K_1,K_2$ and $\lambda\in[0,1]$, and let $\theta\in\{1,2\}$ be independent of $X$ with $\Pr(\theta=1)=\lambda$. Let $Z_\theta\sim\mathcal N(0,K_\theta)$ be the noise, $Y=X+Z_\theta$. Since $\theta$ is independent of $X$, $I(X;Y)\le I(X;Y,\theta)=I(X;\theta)+I(X;Y|\theta)=I(X;Y|\theta)=\tfrac\lambda2f(K_1)+\tfrac{1-\lambda}2f(K_2)$.
+
+\textbf{Step 3: Gaussian noise is the worst noise.} The noise $Z_\theta$ has covariance $K=\lambda K_1+(1-\lambda)K_2$ but is not Gaussian. Let $A$ be the best linear estimator gain of $X$ from $Y$; the error $X-AY$ has covariance $\Sigma$ that depends only on the second moments $K_0,K$. Then $h(X|Y)\le h(X-AY)\le\tfrac12\ln\{(2\pi\ee)^n|\Sigma|\}$, which is the value $h(X|Y)$ takes for Gaussian noise of the same covariance. Hence $I(X;Y)=h(X)-h(X|Y)\ge\tfrac12f(K)$ for every noise law with covariance $K$.
+
+\textbf{Step 4: conclude.} Combining Steps 2 and 3, $f(\lambda K_1+(1-\lambda)K_2)\le\lambda f(K_1)+(1-\lambda)f(K_2)$, i.e.\ $f$ is convex.
+
+\textbf{Check.} Random positive definite triples gave a convexity gap $\lambda f(K_1)+(1-\lambda)f(K_2)-f(\lambda K_1+(1-\lambda)K_2)\ge0$ in $2000$ trials. \textbf{What to remember.} $\ln|K+K_0|$ and $-\ln|K|$ are concave and convex respectively, so convexity is not obvious from the pieces; the information-theoretic argument (convexity of $I$ in the channel plus worst-case Gaussian noise) settles it.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook P586]{Let $X_1\to X_2\to X_3\to X_4$ be a Markov chain of random variables (each depends on the past only through the previous one, $p(x_1,x_2,x_3,x_4)=p(x_1)p(x_2|x_1)p(x_3|x_2)p(x_4|x_3)$) and write $I(A;B)$ for mutual information. Show that $I(X_1;X_3)+I(X_2;X_4)\le I(X_1;X_4)+I(X_2;X_3)$.}\label{ch20:cp-p586}
+\textbf{Idea.} Mutual information between two points of the chain cannot increase when they are moved further apart (data processing). The inequality says that the four ``links'' are balanced in this way: the sum for the two crossing pairs $(1,3),(2,4)$ is at most that of the outer and inner pairs $(1,4),(2,3)$.
+
+\textbf{Step 1: rearrange.} The claim is equivalent to $\bigl[I(X_1;X_3)-I(X_1;X_4)\bigr]\le\bigl[I(X_2;X_3)-I(X_2;X_4)\bigr]$.
+
+\textbf{Step 2: each bracket is a conditional mutual information.} Expand $I(X_1;X_3,X_4)$ in two ways with the chain rule: $I(X_1;X_3)+I(X_1;X_4|X_3)=I(X_1;X_4)+I(X_1;X_3|X_4)$. Because $X_1\to X_3\to X_4$ is Markov, $I(X_1;X_4|X_3)=0$, hence $I(X_1;X_3)-I(X_1;X_4)=I(X_1;X_3|X_4)$. In exactly the same way (with $X_2\to X_3\to X_4$ Markov) $I(X_2;X_3)-I(X_2;X_4)=I(X_2;X_3|X_4)$.
+
+\textbf{Step 3: reduce to $I(X_1;X_3|X_4)\le I(X_2;X_3|X_4)$.} Expand $I(X_1,X_2;X_3|X_4)$ in two ways: $=I(X_2;X_3|X_4)+I(X_1;X_3|X_2,X_4)=I(X_1;X_3|X_4)+I(X_2;X_3|X_1,X_4)$. Given $X_2$, the variable $X_1$ is independent of $(X_3,X_4)$ by the Markov property, so $I(X_1;X_3|X_2,X_4)=0$. Therefore $I(X_2;X_3|X_4)=I(X_1;X_3|X_4)+I(X_2;X_3|X_1,X_4)\ge I(X_1;X_3|X_4)$, since conditional mutual information is non-negative.
+
+\textbf{Step 4: conclude.} Steps 2 and 3 give $I(X_1;X_3)-I(X_1;X_4)\le I(X_2;X_3)-I(X_2;X_4)$, which is the claim.
+
+\textbf{Check.} For $500$ random chains on three-letter alphabets the left side minus the right side was never positive (smallest value of $I(X_1;X_4)+I(X_2;X_3)-I(X_1;X_3)-I(X_2;X_4)$ was $+0.002$ bit). \textbf{What to remember.} Conditioning on the end of a Markov chain preserves the Markov property of the rest of the path; conditional data processing then gives the result.
+\end{qa}
+
+\begin{qa}[notebook P587]{Let $X,Y,Z,W$ be random variables such that $X\to Y\to(Z,W)$ is a Markov chain, i.e.\ $p(x,y,z,w)=p(x)p(y|x)p(z,w|y)$, and write $I(A;B)$ for mutual information. Show that $I(X;Z)+I(X;W)\le I(X;Y)+I(Z;W)$.}\label{ch20:cp-p587}
+\textbf{Idea.} Two observations $Z,W$ of the same underlying $Y$ can tell you about $X$ at most what $Y$ itself tells you, plus the overlap that $Z$ and $W$ share with each other.
+
+\textbf{Step 1: data processing.} Since $X\to Y\to(Z,W)$ is Markov, processing $Y$ into $(Z,W)$ cannot create information about $X$: $I(X;Z,W)\le I(X;Y)$. So it suffices to prove $I(X;Z)+I(X;W)\le I(X;Z,W)+I(Z;W)$.
+
+\textbf{Step 2: chain rule.} $I(X;Z,W)=I(X;Z)+I(X;W|Z)$, so the target becomes $I(X;W)\le I(X;W|Z)+I(Z;W)$.
+
+\textbf{Step 3: expand in entropies.} $I(X;W|Z)=H(W|Z)-H(W|X,Z)$ and $I(Z;W)=H(W)-H(W|Z)$. Adding, $I(X;W|Z)+I(Z;W)=H(W)-H(W|X,Z)$.
+
+\textbf{Step 4: conditioning reduces entropy.} $H(W|X,Z)\le H(W|X)$, so $H(W)-H(W|X,Z)\ge H(W)-H(W|X)=I(X;W)$, which is Step 2's claim.
+
+\textbf{Step 5: combine.} $I(X;Z)+I(X;W)\le I(X;Z,W)+I(Z;W)\le I(X;Y)+I(Z;W)$.
+
+\textbf{Check.} Random distributions on three-letter alphabets always gave $I(X;Y)+I(Z;W)-I(X;Z)-I(X;W)\ge0$ (smallest value $0.03$ bit in $500$ trials). \textbf{What to remember.} Mutual informations of two separate observations are not additive: their sum may exceed $I(X;Z,W)$ exactly by the redundancy between $Z$ and $W$, bounded by $I(Z;W)$.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook P589]{Viscous flow in a channel of width $2b$ is aligned with the $x$ direction, and the velocity at a distance $y$ from the centreline is $u(y)=U_0\,(1-y^2/b^2)$. For a Newtonian fluid of dynamic viscosity $\mu$, what is the shear stress at $y=b/2$?}\label{ch24:cp-p589}
+\textbf{Idea.} For a Newtonian fluid in unidirectional flow the shear stress is proportional to the velocity gradient, $\tau_{xy}=\mu\,\mathrm du/\mathrm dy$: momentum is carried across layers by viscosity, and it flows down the gradient.
+
+\textbf{Step 1: gradient.} $\mathrm du/\mathrm dy=-2U_0y/b^2$.
+
+\textbf{Step 2: evaluate.} At $y=b/2$: $\mathrm du/\mathrm dy=-U_0/b$, so $\tau_{xy}(b/2)=-\mu U_0/b$.
+
+\textbf{Interpretation.} The sign is negative because the fluid on the upper side ($y>b/2$) moves more slowly than the fluid below and so drags the lower layer backwards (and is dragged forward by it). The magnitude is $\mu U_0/b$; at the centreline the stress is zero and at the wall $y=b$ it is $-2\mu U_0/b$, i.e.\ it varies linearly with $y$, as it must for pressure-driven flow ($\mathrm d\tau/\mathrm dy=\mathrm dp/\mathrm dx$). \textbf{What to remember.} Gradient, not velocity, makes stress: the stress is zero where the profile is flat.
+\end{qa}
+
+\begin{qa}[notebook P590]{A U-shaped manometer filled with mercury (density $\rho_m$) is connected to a tank of fluid of density $\rho$ and pressure $p$ measured at a point in the tank, while the other limb is open to the atmosphere at pressure $p_{\mathrm{atm}}$. In the connected limb the mercury--tank-fluid interface lies a vertical distance $a$ below the tank point, and the mercury surface in the open limb is a vertical distance $h$ above that interface. Show that the gauge pressure in the tank is $p-p_{\mathrm{atm}}=\rho_mgh-\rho ga$, and say when the last term is negligible.}\label{ch24:cp-p590}
+\textbf{Idea.} In a fluid at rest, pressure depends only on depth, $p(z)=p_0+\rho g\,\Delta z$ below a reference point, and two points at the same height in the \emph{same connected} fluid (here the mercury) have the same pressure.
+
+\textbf{Step 1: pressure at the interface (connected limb).} Going down a height $a$ through the tank fluid of density $\rho$ from the tank point, the hydrostatic law gives $p_{\mathrm{int}}=p+\rho ga$.
+
+\textbf{Step 2: pressure at the same level in the open limb.} The point of the mercury in the open limb at the elevation of the interface lies a depth $h$ below the open mercury surface, at pressure $p_{\mathrm{atm}}$, so its pressure is $p_{\mathrm{atm}}+\rho_mgh$.
+
+\textbf{Step 3: equate.} Both points are in connected mercury at the same elevation, so $p+\rho ga=p_{\mathrm{atm}}+\rho_mgh$, and $p-p_{\mathrm{atm}}=\rho_mgh-\rho ga$.
+
+\textbf{Size of the correction.} The term $\rho ga$ is negligible when $\rho\ll\rho_m$ and $a\lesssim h$: for a gas in the tank ($\rho\approx1$ kg/m$^3$) and mercury ($\rho_m=13\,600$ kg/m$^3$) the ratio is about $10^{-4}a/h$; for a water-filled tank ($\rho=1000$) it is $7\%\times a/h$ and should be kept. \textbf{Common mistake:} comparing pressures at different elevations in the mercury.
+\end{qa}
+
+\begin{qa}[notebook P591]{A cylinder contains $2$ kg of air at $50^\circ$C and $3$ bar. The air is compressed until its pressure reaches $8$ bar. Treating air as a perfect gas with gas constant $R=287$ J/(kg K) and ratio of specific heats $\gamma=1.4$, find the initial volume and the final volume for (a) isothermal compression and (b) reversible adiabatic (isentropic) compression.}\label{ch24:cp-p591}
+\textbf{Initial volume.} From the perfect-gas law $pV=mRT$ with $T_1=323.15$ K and $p_1=3\times10^5$ Pa: $V_1=\dfrac{2\times287\times323.15}{3\times10^5}=0.618\ \mathrm{m^3}$.
+
+\textbf{(a) Isothermal.} $T$ is constant, so $pV=\text{const}$ and $V_2=V_1\,p_1/p_2=0.618\times3/8=0.232\ \mathrm{m^3}$.
+
+\textbf{(b) Isentropic.} Without heat exchange and without friction, $pV^\gamma=\text{const}$, so $V_2=V_1(p_1/p_2)^{1/\gamma}=0.618\times(3/8)^{1/1.4}=0.307\ \mathrm{m^3}$.
+
+\textbf{Comparison.} The adiabatic final volume is larger because the temperature rises during compression: $T_2=T_1(p_2/p_1)^{(\gamma-1)/\gamma}=323.15\times(8/3)^{0.2857}=427.6$ K, so for the same pressure the gas occupies more space. All numbers were computed numerically. \textbf{What to remember.} Isothermal: $p\propto1/V$; isentropic: $p\propto V^{-\gamma}$, a steeper curve.
+\end{qa}
+
+\begin{qa}[notebook P594]{A simple compressible substance has internal energy per unit mass $e$ and enthalpy $h=e+pv$ ($v$ the specific volume). Show that if $e$ depends on temperature only, $e=e(T)$, and $h$ depends on temperature only, $h=h(T)$, then the thermal equation of state must be $pv=kT$ with $k$ a constant.}\label{ch24:cp-p594}
+\textbf{Step 1: $pv$ depends on $T$ only.} From $h=e+pv$, $pv=h(T)-e(T)=\varphi(T)$.
+
+\textbf{Step 2: thermodynamic identity.} The first and second laws for a reversible change give $\mathrm de=T\,\mathrm ds-p\,\mathrm dv$, so $(\partial e/\partial v)_T=T(\partial s/\partial v)_T-p$. The Maxwell relation (from the Helmholtz function) $(\partial s/\partial v)_T=(\partial p/\partial T)_v$ turns this into $(\partial e/\partial v)_T=T(\partial p/\partial T)_v-p$.
+
+\textbf{Step 3: use $e=e(T)$.} The left-hand side is zero, hence $T(\partial p/\partial T)_v=p$, i.e.\ $(\partial\ln p/\partial T)_v=1/T$.
+
+\textbf{Step 4: integrate at fixed $v$.} $\ln p=\ln T+\ln A(v)$, so $p=A(v)T$, with $A$ an arbitrary function of $v$ only.
+
+\textbf{Step 5: combine.} Then $pv=vA(v)\,T$. From Step 1 this must equal $\varphi(T)$, so $vA(v)=\varphi(T)/T$. The left side is independent of $T$ and the right side independent of $v$, so both equal a constant $k$. Therefore $pv=kT$ (with $k=R$ the gas constant per unit mass). \textbf{What to remember.} The perfect-gas law follows from the demand that $e$ and $h$ depend on $T$ alone (Joule's observation): no free-expansion temperature change.
+\end{qa}
+
+\begin{qa}[notebook P595]{For a reversible adiabatic process in a perfect gas ($pv=RT$) with constant specific heats $c_p,c_v$ and $\gamma=c_p/c_v$, start from $T\,\mathrm ds=\mathrm de+p\,\mathrm dv$ and derive $pv^\gamma=\text{const}$ and $T^\gamma/p^{\gamma-1}=\text{const}$.}\label{ch24:cp-p595}
+\textbf{Step 1: adiabatic and reversible means isentropic.} $T\,\mathrm ds=\delta q_{\mathrm{rev}}=0$, so $\mathrm de+p\,\mathrm dv=0$.
+
+\textbf{Step 2: perfect gas.} With constant $c_v$, $\mathrm de=c_v\,\mathrm dT$; and $p=RT/v$. Hence $c_v\,\mathrm dT+(RT/v)\,\mathrm dv=0$. Dividing by $c_vT$: $\mathrm dT/T+(R/c_v)\,\mathrm dv/v=0$.
+
+\textbf{Step 3: use $R=c_p-c_v$.} Then $R/c_v=\gamma-1$, so $\mathrm d\ln T+(\gamma-1)\mathrm d\ln v=0$ and integrating, $Tv^{\gamma-1}=\text{const}$.
+
+\textbf{Step 4: eliminate $T$.} With $T=pv/R$: $(pv/R)v^{\gamma-1}=\text{const}$, so $pv^\gamma=\text{const}$.
+
+\textbf{Step 5: eliminate $v$.} With $v=RT/p$: $p(RT/p)^\gamma=R^\gamma T^\gamma p^{1-\gamma}=\text{const}$, so $T^\gamma p^{1-\gamma}=T^\gamma/p^{\gamma-1}=\text{const}$, equivalently $T\propto p^{(\gamma-1)/\gamma}$. \textbf{Example.} For air ($\gamma=1.4$) compressed from $3$ to $8$ bar, $T$ rises by $(8/3)^{0.2857}=1.32$. \textbf{What to remember.} $\gamma$ is the polytropic exponent of isentropic change.
+\end{qa}
+
+\begin{qa}[notebook P596]{A heat-insulated rigid enclosure is divided into two compartments of volumes $V_1$ and $V_2$ holding perfect gases at pressures and temperatures $p_1,T_1$ and $p_2,T_2$, with constant specific heats and ratios of specific heats $\gamma_1,\gamma_2$. The partition is an impermeable membrane that conducts heat but does not let mass through. What is the final steady-state temperature?}\label{ch24:cp-p596}
+\textbf{Idea.} Nothing leaves the enclosure and the volumes do not change, so no work is done and no heat is exchanged with the outside: the total internal energy is conserved, and heat conduction brings the two gases to a common temperature $T_f$.
+
+\textbf{Step 1: masses.} The gas mass in compartment $k$ is $m_k=p_kV_k/(R_kT_k)$, where $R_k$ is its specific gas constant.
+
+\textbf{Step 2: energy conservation.} With $e=c_vT$ (up to a constant that cancels): $m_1c_{v1}(T_f-T_1)+m_2c_{v2}(T_f-T_2)=0$. Using $c_{vk}=R_k/(\gamma_k-1)$ one has $m_kc_{vk}=p_kV_k/\{(\gamma_k-1)T_k\}$.
+
+\textbf{Step 3: solve.} 
+\begin{equation}T_f=\frac{m_1c_{v1}T_1+m_2c_{v2}T_2}{m_1c_{v1}+m_2c_{v2}}=\frac{\dfrac{p_1V_1}{\gamma_1-1}+\dfrac{p_2V_2}{\gamma_2-1}}{\dfrac{p_1V_1}{(\gamma_1-1)T_1}+\dfrac{p_2V_2}{(\gamma_2-1)T_2}}.\end{equation}
+For the same gas in both compartments ($\gamma_1=\gamma_2$) this reduces to $T_f=(p_1V_1+p_2V_2)/(p_1V_1/T_1+p_2V_2/T_2)$.
+
+\textbf{Example.} $p_1V_1=10^5$ J at $T_1=300$ K and $p_2V_2=4\times10^5$ J at $T_2=400$ K: $T_f=5\times10^5/(333.3+1000)=375$ K, a mean of $T_1,T_2$ weighted by the heat capacities $m_kc_{vk}$ (here $1:3$). \textbf{What to remember.} The final temperature is the heat-capacity weighted mean; the final pressures in each compartment are $p_kT_f/T_k$ and are generally not equal because the membrane is rigid.
+\end{qa}
+
+\begin{qa}[notebook P597]{A heat-insulated enclosure has two compartments of volumes $V_1$ and $V_2$ containing perfect gases at $p_1,T_1$ and $p_2,T_2$ with constant specific heats and ratios of specific heats $\gamma_1,\gamma_2$. At $t=0$ the partition is removed and the gases mix. What is the final temperature?}\label{ch24:cp-p597}
+\textbf{Idea.} Again the enclosure is closed and rigid and insulated, so the total internal energy $E=m_1c_{v1}T_1+m_2c_{v2}T_2$ (plus constants) is the same before and after, no matter how violently the gases mix.
+
+\textbf{Step 1.} The mixed gas has its internal energy equal to the sum of the two gases' energies: for ideal gases the internal energy depends on temperature only and each species is unaffected by the others, so $m_1c_{v1}(T_f-T_1)+m_2c_{v2}(T_f-T_2)=0$.
+
+\textbf{Step 2.} This is the same equation as when the gases were separated by a heat-conducting membrane, so $T_f=\dfrac{p_1V_1/(\gamma_1-1)+p_2V_2/(\gamma_2-1)}{p_1V_1/\{(\gamma_1-1)T_1\}+p_2V_2/\{(\gamma_2-1)T_2\}}$; for example $p_1V_1=10^5$ J at $300$ K and $p_2V_2=4\times10^5$ J at $400$ K of the same gas give $T_f=375$ K. The final pressure is $p_f=(m_1R_1+m_2R_2)T_f/(V_1+V_2)$, the sum of partial pressures.
+
+\textbf{Difference from the membrane case.} The final temperature is the same, but the process is irreversible (diffusion) and the entropy increases by the entropy of mixing in addition to the temperature equalisation, and the pressure is uniform. \textbf{What to remember.} Mixing ideal gases in an isolated box changes no internal energy, so $T_f$ is fixed by energy conservation alone.
+\end{qa}
+
+\begin{qa}[notebook P598]{A heavy piston of weight $W$ is dropped onto a thermally insulated cylinder of cross-sectional area $A$ that contains a perfect gas (constant specific heats, ratio $\gamma$) initially at the external pressure $p_1$, temperature $T_1$ and volume $V_1$. After some oscillations the piston comes to rest a distance $L$ below the position where a weightless piston would rest. Find $L$, and decide whether the entropy of the gas increases.}\label{ch24:cp-p598}
+\textbf{Idea.} The oscillations are damped by viscous dissipation in the gas, so the compression is irreversible; but the energy balance and the equilibrium condition still determine the final state without knowing the details.
+
+\textbf{Step 1: final pressure.} At rest the piston is held by the gas pressure alone against the atmosphere ($p_1$) and the weight: $p_2=p_1+W/A$.
+
+\textbf{Step 2: energy.} The piston ends at rest, so all work done on the gas goes into its internal energy: the constant force $p_2A$ (atmosphere plus weight) acts through the distance $L$ so $mc_v(T_2-T_1)=p_2(V_1-V_2)$. With $mc_vT=pV/(\gamma-1)$ for a perfect gas: $\dfrac{p_2V_2-p_1V_1}{\gamma-1}=p_2(V_1-V_2)$.
+
+\textbf{Step 3: solve for $V_2$.} $p_2V_2-p_1V_1=(\gamma-1)p_2V_1-(\gamma-1)p_2V_2$ gives $V_2=V_1\dfrac{p_1+(\gamma-1)p_2}{\gamma p_2}$.
+
+\textbf{Step 4: displacement.} $L=(V_1-V_2)/A=\dfrac{V_1}{A}\dfrac{p_2-p_1}{\gamma p_2}=\dfrac{V_1}{\gamma A}\,\dfrac{W/A}{p_1+W/A}=\dfrac{V_1W}{\gamma A(p_1A+W)}$.
+
+\textbf{Step 5: entropy.} $T_2/T_1=p_2V_2/(p_1V_1)$ and $\Delta s=c_v\ln(T_2/T_1)+R\ln(V_2/V_1)$. For $p_2/p_1=2$, $\gamma=1.4$: $V_2/V_1=0.643$, $T_2/T_1=1.286$, $\Delta s/R=2.5\ln1.286+\ln0.643=0.186>0$ (computed). So the entropy increases (generally $\Delta s>0$ for $p_2\ne p_1$), as expected for an irreversible process in an insulated system. \textbf{Comparison.} With the same pressure ratio $L/(V_1/A)=0.357$, whereas a reversible isothermal compression would give $0.5$ and a reversible adiabatic compression $0.39$. \textbf{What to remember.} Energy and force balance fix the end state of an irreversible process without knowing the path.
+\end{qa}
+
+\begin{qa}[notebook P599]{Using index notation with the summation convention and the Levi-Civita symbol $\epsilon_{ijk}$, prove the vector triple-product identity $\bm a\times(\bm b\times\bm c)=(\bm a\cdot\bm c)\bm b-(\bm a\cdot\bm b)\bm c$.}\label{ch24:cp-p599}
+\textbf{Tools.} $(\bm u\times\bm v)_i=\epsilon_{ijk}u_jv_k$, and the contraction identity $\epsilon_{qmp}\epsilon_{qij}=\delta_{mi}\delta_{pj}-\delta_{mj}\delta_{pi}$ (one repeated index).
+
+\textbf{Step 1.} Put $\bm d=\bm b\times\bm c$, so $d_q=\epsilon_{qij}b_ic_j$. Then $(\bm a\times\bm d)_m=\epsilon_{pqm}a_pd_q=\epsilon_{pqm}\epsilon_{qij}a_pb_ic_j$.
+
+\textbf{Step 2: cyclic reordering.} $\epsilon_{pqm}=\epsilon_{qmp}$ (cyclic permutation does not change sign), so the product of two symbols is $\epsilon_{qmp}\epsilon_{qij}=\delta_{mi}\delta_{pj}-\delta_{mj}\delta_{pi}$.
+
+\textbf{Step 3: substitute.} $(\bm a\times\bm d)_m=a_pb_ic_j(\delta_{mi}\delta_{pj}-\delta_{mj}\delta_{pi})=a_jc_j\,b_m-a_ib_i\,c_m=(\bm a\cdot\bm c)b_m-(\bm a\cdot\bm b)c_m$.
+
+Since this holds for every component $m$, $\bm a\times(\bm b\times\bm c)=(\bm a\cdot\bm c)\bm b-(\bm a\cdot\bm b)\bm c$ (``BAC--CAB''). A numerical test with random vectors agreed to round-off ($10^{-17}$). \textbf{What to remember.} The same contraction identity gives $\nabla\times(\nabla\times\bm u)=\nabla(\nabla\cdot\bm u)-\nabla^2\bm u$, used to turn vorticity into the Laplacian.
+\end{qa}
+
+%%CH 28
+\begin{qa}[notebook P588]{Estimate the height to which water at $20^\circ$C rises in a clean glass capillary tube of diameter $3$ mm that is open to the atmosphere, given that the contact angle between water and glass is nearly $0^\circ$ and the surface tension of the water--air interface is $\sigma=0.073$ N/m.}\label{ch28:cp-p588}
+\textbf{Force balance.} The surface tension pulls up along the contact line, a circle of length $2\pi r$ ($r$ the tube radius), with vertical component $\sigma\cos\theta$ per unit length: $F_\sigma=2\pi r\sigma\cos\theta$. It supports the weight of the raised column, $\rho g\pi r^2h$.
+
+\textbf{Step 1: solve.} Equating, $h=\dfrac{2\sigma\cos\theta}{\rho gr}$ (Jurin's law).
+
+\textbf{Step 2: numbers.} $r=1.5\times10^{-3}$ m, $\cos\theta\simeq1$, $\rho=1000$ kg/m$^3$, $g=9.81$ m/s$^2$: $h=\dfrac{2\times0.073}{1000\times9.81\times1.5\times10^{-3}}=9.9\times10^{-3}$ m $\approx0.99$ cm.
+
+\textbf{Check.} The radius is below the capillary length $\sqrt{\sigma/\rho g}=2.7$ mm, so the meniscus is nearly spherical and the formula is valid. \textbf{What to remember.} $h\propto1/r$: halving the diameter doubles the rise.
+\end{qa}
+
+\begin{qa}[notebook P593]{The atmospheric temperature varies with height $z$ (in metres) as $T=15-0.001z$ in degrees Celsius. Is this atmosphere stable against vertical displacements of dry air parcels?}\label{ch28:cp-p593}
+\textbf{Criterion.} A parcel displaced upward expands adiabatically and cools at the dry adiabatic lapse rate $\Gamma_d=g/c_p=9.81/1005=9.8$ K/km. If the surroundings cool more slowly than that, the displaced parcel is colder (denser) than its surroundings and sinks back: the atmosphere is stable. Equivalently the buoyancy frequency satisfies $N^2=(g/T)(\mathrm dT/\mathrm dz+g/c_p)>0$.
+
+\textbf{Evaluate.} Here $\mathrm dT/\mathrm dz=-0.001$ K/m, i.e.\ the lapse rate is $1$ K/km, much less than $9.8$ K/km. With $T\approx288$ K: $N^2=\dfrac{9.81}{288}(-0.001+0.00976)=3.0\times10^{-4}\ \mathrm{s^{-2}}$, $N=0.017$ s$^{-1}$ (period about $6$ min).
+
+\textbf{Conclusion.} The atmosphere is stable (strongly so, because a typical tropospheric lapse rate is $6.5$ K/km). Note that the temperature decreasing with height does not by itself mean instability: only a lapse rate larger than $9.8$ K/km would be unstable. \textbf{What to remember.} Compare the environmental lapse rate with $g/c_p$, not with zero.
+\end{qa}

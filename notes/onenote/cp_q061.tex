@@ -1,0 +1,56 @@
+%%CH 04
+\begin{qa}[notebook Q1243]{Shannon's channel coding theorem says that every rate $R<C$ is achievable, meaning that for every $\varepsilon>0$ there are codes of some blocklength $n$ with error probability below $\varepsilon$. Which idealised assumptions does the theorem rest on (arbitrarily long blocklength, random coding, a stationary ergodic channel, white Gaussian noise, ideal power constraint and perfect knowledge of the channel law), what exactly goes wrong in practice when each one fails, and which are the most serious in different applications?}\label{ch04:cp-q1243}
+\textbf{Idea.} The theorem is a statement about a limit, like grid convergence: the error goes to zero as the ``resolution'' $n$ goes to infinity, for a channel whose statistics are exactly known. Each assumption is a place where a real link departs from this limit. Here $C$ is the capacity (bits per channel use), $R=\frac1n\log_2M$ the rate of a code with $M$ messages and blocklength $n$.
+
+\textbf{1. Infinite blocklength.} Achievability only says that $\Pr(\text{error})\to0$ as $n\to\infty$ at fixed $R<C$. At finite $n$ one must back off from $C$ by about $\sqrt{V/n}\,Q^{-1}(\varepsilon)$ ($V$ the channel dispersion, $Q^{-1}$ the inverse Gaussian tail). For the real Gaussian channel at $0$ dB ($C=0.5$ bit/use, $V=0.78$ bit$^2$) and $\varepsilon=10^{-3}$, the normal approximation gives $R\approx0.26$ at $n=100$, $0.42$ at $n=1000$ and $0.47$ at $n=10^4$, i.e.\ $52\%$, $84\%$ and $95\%$ of capacity. Long blocks mean delay: control loops, voice and industrial links cannot wait.
+
+\textbf{2. Random coding.} The proof averages over random codebooks and concludes that some code is good. It does not say which, and a random codebook has no structure: for $n=100$ and $R=0.5$ there are $2^{50}\approx10^{15}$ codewords of $100$ symbols each, and maximum-likelihood decoding compares the received word with all of them; for $n=1000$ there are $2^{500}\approx3\times10^{150}$. Practical codes (LDPC, turbo, polar) trade a small gap to capacity for algebraic or sparse-graph structure that allows decoding in time roughly linear in $n$.
+
+\textbf{3. Stationarity and ergodicity.} The channel law must be the same, or at least average out, over the long block. A non-ergodic example: a binary symmetric channel with flip probability $0.01$ or $0.40$, chosen once with probability $\frac12$ each and then fixed for the whole block. Averaging the two capacities ($0.919$ and $0.029$ bit) would suggest $0.474$ bit, but a code of fixed rate must work whichever channel occurs, so the reliable rate is only about $0.029$ bit (the coding theorem for compound channels), or one accepts an outage with probability $\frac12$. Slow fading and burst interference behave in this way.
+
+\textbf{4. White Gaussian noise.} The formula $C=\frac12\log_2(1+P/N)$ assumes noise that is additive, white, Gaussian, independent of the signal. Coloured noise needs water-filling over frequency; for a given noise variance Gaussian noise is the worst case, so non-Gaussian noise gives at least this capacity but a decoder tuned to Gaussian statistics may not exploit it; impulsive noise and interference are far from the model.
+
+\textbf{5. Ideal constraints and knowledge.} The power constraint is an average over the block, but a Gaussian signal has large peaks: among $10^3$ samples the largest satisfies $|x|\approx3.3\sigma$ (peak-to-average power $10.3$ dB), and hard clipping at $3\sigma$ leaves a distortion power of $4\times10^{-4}\sigma^2$ (signal-to-distortion ratio $34$ dB), at $2\sigma$ only $19$ dB. The code and decoder also need the noise level and gain (channel estimation) and perfect synchronisation.
+
+\textbf{Which one matters.} Deep-space links tolerate very long blocks but have extremely little power, so the gap to capacity at low SNR is what counts. Low-latency links are limited by finite $n$ (item 1); mobile links by fading and estimation (items 3 and 5); dense networks by interference (item 4).
+
+\textbf{What to remember.} Capacity is an upper limit that is approached, never reached; the theorem fixes the ceiling and says nothing about delay, complexity or robustness to a mismatched channel model. Do not average capacities over a channel state that stays fixed during a codeword.
+\end{qa}
+%%CH 06
+\begin{qa}[notebook Q1234]{The capacity $C=\frac12\log_2(1+\mathrm{SNR})$ bits per real channel use of the additive white Gaussian noise (AWGN) channel is an asymptotic ideal. Explain, with numbers, how each of the following keeps a practical link below it: finite blocklength $n$ at a target block-error probability $\varepsilon$, the complexity of coding and decoding, the nonlinearity of the power amplifier (peaks of a Gaussian-like signal), and fading and interference.}\label{ch06:cp-q1234}
+\textbf{Finite blocklength.} The capacity is reached only for $n\to\infty$. At blocklength $n$ and block-error probability $\varepsilon$ the best rate is well approximated by the normal approximation
+\[
+R^*(n,\varepsilon)\approx C-\sqrt{\frac Vn}\,Q^{-1}(\varepsilon)+\frac{\log_2n}{2n},\qquad V=\frac{\mathrm{SNR}(\mathrm{SNR}+2)}{2(1+\mathrm{SNR})^2}(\log_2\ee)^2\ \text{bit}^2,
+\]
+where $V$ is the channel dispersion (the variance of the information density, i.e.\ of the per-use fluctuation of the information the output carries about the input) and $Q^{-1}$ the inverse of the Gaussian tail $Q(t)=\Pr(\mathcal N(0,1)>t)$. For $\mathrm{SNR}=1$ ($0$ dB): $C=0.5$ bit, $V=0.78$ bit$^2$. With $\varepsilon=10^{-3}$ ($Q^{-1}=3.09$): $R^*\approx0.26$ bit at $n=100$ ($52\%$ of $C$), $0.42$ at $n=1000$ ($84\%$), $0.47$ at $n=10^4$ ($95\%$). Demanding $\varepsilon=10^{-6}$ ($Q^{-1}=4.75$) at $n=1000$ lowers it to $0.37$ ($74\%$). The backoff shrinks only as $1/\sqrt n$, and short packets (control, voice) pay a lot.
+
+\textbf{Complexity.} The random-coding proof uses a codebook of $2^{nR}$ unstructured Gaussian words, which cannot be stored or searched for large $n$. Structured codes (LDPC, turbo, polar) with iterative or successive decoding approach capacity at moderate $n$ but cost memory, latency and energy in the decoder, so their gap to capacity at a given $n$ is traded against complexity.
+
+\textbf{Nonlinear amplifiers.} The capacity-achieving input is Gaussian with unbounded peaks, while amplifiers saturate. Among $N$ Gaussian samples the largest satisfies $\Pr(|x|>a\sigma)\approx1/N$, so $a=2.58,\,3.29,\,3.89$ for $N=10^2,10^3,10^4$, a peak-to-average power ratio of $8.2$, $10.3$ and $11.8$ dB. Hard clipping at $A\sigma$ produces distortion power $\E[(|x|-A\sigma)_+^2]=0.0115\sigma^2$ ($A=2$, signal-to-distortion $19.4$ dB), $4.1\times10^{-4}\sigma^2$ ($A=3$, $33.9$ dB), $6.2\times10^{-6}\sigma^2$ ($A=4$, $52$ dB). The distortion acts as extra noise that caps the useful SNR, so the transmitter backs off, wasting power, or uses a constellation with bounded peaks (for example PSK), which costs rate at high SNR.
+
+\textbf{Fading and interference.} In $Y=HX+Z$ the gain $H$ changes with time or frequency, so the instantaneous SNR is $|H|^2P/N$. A deep fade ($|H|^2\ll1$) makes the target rate unsupportable; the achievable rate depends on whether the transmitter knows $H$, on coding across fades (ergodic capacity $\E\,\frac12\log_2(1+|H|^2\mathrm{SNR})$) or an outage probability for slow fading. Interference $I$ treated as noise lowers the SNR to $P/(N+\E I^2)$, which is pessimistic if the interferer has structure that can be decoded or cancelled.
+
+\textbf{What to remember.} $C$ is a benchmark: a real link needs $n$ large enough for the dispersion backoff to be small, a decoder with affordable complexity, linear hardware, and an SNR defined after fading, interference and distortion.
+\end{qa}
+%%CH 07
+\begin{qa}[notebook Q1246]{Derive the capacity of $K$ independent real Gaussian subchannels $Y_k=X_k+Z_k$, $Z_k\sim\mathcal N(0,N_k)$, first when subchannel $k$ gets a fixed power $P_k$ ($\E X_k^2\le P_k$), where the answer is $C=\sum_k\frac12\log_2(1+P_k/N_k)$ bits per use of all $K$ subchannels, and then when only the total $\sum_kP_k\le P$ is constrained. Show that independent inputs are optimal and give a numerical example for $N=(1,2,4)$, $P=6$.}\label{ch07:cp-q1246}
+\textbf{Upper bound.} Let $X=(X_1,\dots,X_K)$ and $Y=(Y_1,\dots,Y_K)$, with arbitrary (possibly dependent) inputs. Since the noises are independent of each other and of $X$, $h(Y|X)=h(Z)=\sum_kh(Z_k)$, because the differential entropy of independent components adds and adding the known $X$ does not change it. For the output, $h(Y)\le\sum_kh(Y_k)$ (subadditivity: knowing other components can only reduce uncertainty). Therefore
+\[
+\I XY=h(Y)-h(Y|X)\le\sum_k\big[h(Y_k)-h(Z_k)\big]=\sum_k\I{X_k}{Y_k}\le\sum_k\tfrac12\log_2\Big(1+\frac{P_k}{N_k}\Big),
+\]
+where $P_k=\E X_k^2$ and the last step is the Gaussian-channel capacity (a Gaussian maximises $h(Y_k)$ for given variance $P_k+N_k$).
+
+\textbf{Achievability.} Take independent $X_k\sim\mathcal N(0,P_k)$. Then the $Y_k$ are independent, $h(Y)=\sum_kh(Y_k)$, and both inequalities above are equalities. Hence for fixed powers
+\[
+C=\sum_{k=1}^K\tfrac12\log_2\Big(1+\frac{P_k}{N_k}\Big)\quad\text{bits per use of the }K\text{ channels.}
+\]
+\textbf{Total-power constraint.} Now maximise this sum over $P_k\ge0$ with $\sum P_k\le P$. The sum is concave and the constraint linear, so the Lagrange conditions are sufficient: $\frac{1}{2\ln2}\frac1{N_k+P_k}=\lambda$ for active channels, i.e.\ $P_k=(\nu-N_k)^+$ with the level $\nu$ fixed by $\sum_k(\nu-N_k)^+=P$ (water-filling). Then $C=\sum_k\frac12\log_2\frac{\max(\nu,N_k)}{N_k}$.
+
+\textbf{Example.} $N=(1,2,4)$, $P=6$. Assume all three are active: $\nu=(6+1+2+4)/3=4.33>4$, consistent, so $P=(3.33,\,2.33,\,0.33)$ and
+\[
+C=\tfrac12\big[\log_2\tfrac{4.33}{1}+\log_2\tfrac{4.33}{2}+\log_2\tfrac{4.33}{4}\big]=1.673\ \text{bit/use}.
+\]
+Equal split $P_k=2$ gives $\frac12[\log_23+\log_22+\log_21.5]=1.585$ bit; putting all power into the best channel gives $\frac12\log_27=1.404$ bit. A numerical search over correlated input covariances of trace $6$ never exceeds $1.673$, confirming the upper bound.
+
+\textbf{What to remember.} Independent Gaussian inputs are optimal because noise independence makes $h(Y|X)$ additive and $h(Y)$ is largest for independent components; the shortcut formula is valid only after power is allocated optimally, and with gains $h_k$ replace $N_k$ by $N_k/|h_k|^2$.
+\end{qa}

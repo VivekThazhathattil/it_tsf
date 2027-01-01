@@ -1,0 +1,170 @@
+%%CH 39
+\begin{qa}[notebook Q37]{The Riccati equation is $y'=P(x)+Q(x)y+R(x)y^2$ and the Bernoulli equation is $y'+a(x)y=b(x)y^n$, for an unknown $y(x)$ and given continuous coefficient functions. How are the two related, and under what condition does a Riccati equation reduce to a Bernoulli equation? What can be done when it does not?}\label{ch39:cp-q37}
+\textbf{Comparison.} Both are nonlinear first-order equations. The Bernoulli equation has one power of $y$ on the right; the Riccati equation has a constant (in $y$) forcing $P$, a linear term $Qy$ and a quadratic term $Ry^2$.
+
+\textbf{When Riccati is Bernoulli.} If $P\equiv0$, the Riccati equation reads $y'-Q(x)y=R(x)y^2$, which is exactly a Bernoulli equation with $a=-Q$, $b=R$, $n=2$. Conversely, the Bernoulli equation with $n=2$ is the Riccati equation with $P=0$.
+
+\textbf{Why it linearises.} Put $v=1/y$, so $v'=-y'/y^2$. Dividing $y'=Qy+Ry^2$ by $y^2$ gives $y'/y^2=Q/y+R$, i.e. $-v'=Qv+R$, or
+\[ v'+Q(x)v=-R(x), \]
+a linear equation solved by an integrating factor.
+
+\textbf{Why it fails if $P\neq0$.} The same division gives $y'/y^2=P/y^2+Q/y+R$, i.e.\ $-v'=Pv^2+Qv+R$: the forcing $P$ turns into a quadratic term in $v$ and the equation is again Riccati. The substitution only moves the nonlinearity around.
+
+\textbf{What works for general Riccati.} (i) If one particular solution $y_p(x)$ is known, set $y=y_p+1/u$. Substituting and using that $y_p$ solves the equation gives the linear equation
+\[ u'+\bigl(Q+2Ry_p\bigr)u=-R. \]
+(ii) Without a known solution, $y=-u'/(Ru)$ turns the equation into the linear second-order equation $u''-\bigl(Q+R'/R\bigr)u'+PR\,u=0$ (checked symbolically), so a Riccati equation is a disguised second-order linear equation; the nonlinearity is only in the change of variable. Finding a particular solution is the hard step in general.
+
+\textbf{What to remember.} Bernoulli $=$ Riccati with $P=0$. A nonzero $P$ blocks the $y^{1-n}$ trick, but a known particular solution or the logarithmic-derivative substitution still linearises the problem.
+\end{qa}
+\begin{qa}[notebook Q38]{A simple model of tumour growth for the volume $V(t)>0$ is $\dfrac{dV}{dt}=aV-bV^{4/3}$ with constants $a,b>0$ (growth proportional to volume, inhibition growing faster than volume). Identify this as a Bernoulli equation, solve it for the initial volume $V(0)=V_0>0$, and describe the long-time behaviour of $V(t)$.}\label{ch39:cp-q38}
+\textbf{Type.} Written as $V'-aV=-bV^{4/3}$ it is a Bernoulli equation $V'+p\,V=q\,V^n$ with $p=-a$, $q=-b$, $n=\tfrac43$.
+
+\textbf{Substitution.} Divide by $V^{4/3}$ (valid for $V>0$; the constant solution $V\equiv0$ is lost here and is checked separately) and set $u=V^{1-n}=V^{-1/3}$. Then $u'=-\tfrac13V^{-4/3}V'$, and
+\[ V^{-4/3}V'-aV^{-1/3}=-b\ \Longrightarrow\ -3u'-au=-b\ \Longrightarrow\ u'+\frac a3u=\frac b3, \]
+a linear equation.
+
+\textbf{Solving.} The integrating factor is $\ee^{at/3}$: $(\ee^{at/3}u)'=\tfrac b3\ee^{at/3}$, so $u=\dfrac ba+C\ee^{-at/3}$. With $u(0)=V_0^{-1/3}$, $C=V_0^{-1/3}-b/a$, and
+\[ V(t)=\Bigl[\frac ba+\Bigl(V_0^{-1/3}-\frac ba\Bigr)\ee^{-at/3}\Bigr]^{-3}. \]
+The bracket is a weighted average of $V_0^{-1/3}>0$ and $b/a>0$, hence positive for all $t\ge0$: the solution exists for all time (no blow-up).
+
+\textbf{Long-time behaviour.} As $t\to\infty$ the exponential dies out, $u\to b/a$, so
+\[ V(t)\to V_*=\Bigl(\frac ab\Bigr)^{3}. \]
+The equilibria are $V=0$ (unstable: for small $V$ the term $aV$ dominates, $V'\approx aV$) and $V_*$ (stable: for $V>V_*$ the term $bV^{4/3}$ wins and $V$ decreases). The growth saturates at a finite carrying volume, with relaxation time $3/a$ (the rate $a/3$ in $u$).
+
+\textbf{Numerical check.} For $a=0.6$, $b=0.3$, $V_0=0.01$: $V_*=(2)^3=8$; the formula agrees with a numerical integration to $3\times10^{-10}$, and $V$ reaches half of $V_*$ at $t=17.3$ (compare the relaxation time $3/a=5$).
+
+\textbf{What to remember.} Exponent $4/3$: $u=V^{-1/3}$; the answer is a cube because of $V=u^{-3}$, and the plateau is $(a/b)^3$, not $a/b$.
+\end{qa}
+\begin{qa}[notebook Q39]{Consider the Bernoulli equation $y'+P(x)y=Q(x)y^n$ with $P,Q$ continuous on an interval $I$. Does the Picard--Lindel\"of theorem (existence and uniqueness of the solution of an initial value problem for $y'=f(x,y)$ when $f$ is continuous and locally Lipschitz in $y$) apply, on what domain, and how does the situation differ from the linear equation $y'+P(x)y=Q(x)$?}\label{ch39:cp-q39}
+\textbf{Setting.} Here $f(x,y)=-P(x)y+Q(x)y^n$, continuous in $x$ if $P,Q\in C(I)$. Picard--Lindel\"of gives a unique local solution through $(x_0,y_0)$ whenever $f$ is locally Lipschitz in $y$ near that point; a sufficient condition is that $\partial f/\partial y=-P+nQy^{n-1}$ is continuous there.
+
+\textbf{Integer $n\ge1$.} $\partial_yf$ is a polynomial in $y$ with continuous coefficients, so $f$ is locally Lipschitz everywhere: every initial value problem has a unique local solution. (For real $n>1$ the same holds in the region $y\ge0$, where $y^n$ is defined and $y^{n-1}$ is continuous.)
+
+\textbf{Exponent $0<n<1$.} $y^{n-1}\to\infty$ as $y\to0$, so $f$ is not Lipschitz at $y=0$ and uniqueness can fail there. Example: $y'=y^{1/2}$, $y(0)=0$ has the solution $y\equiv0$ and, for every $c\ge0$, the solution $y=0$ for $x\le c$, $y=(x-c)^2/4$ for $x>c$ (check: $y'=(x-c)/2=\sqrt y$). Away from $y=0$, uniqueness holds. (Negative $n$ is singular at $y=0$ too.)
+
+\textbf{Interval of validity.} The local solution extends until it leaves the domain: either $P$ or $Q$ stops being continuous, or $|y|\to\infty$, or $y$ reaches a singular value ($y=0$ for $n<1$). For $n\ne1$ the substitution $v=y^{1-n}$ gives the linear equation $v'+(1-n)Pv=(1-n)Q$, which has a unique solution on all of $I$. But $y=v^{1/(1-n)}$ blows up where $v$ crosses zero when $n>1$. Example $y'=y^2$ ($P=0,Q=1,n=2$): $v=1/y$ satisfies $v'=-1$, so $y=1/(1/y_0-x)$ blows up at $x=1/y_0$, although the coefficients are entire.
+
+\textbf{Contrast with the linear equation.} For $y'+Py=Q$ the right-hand side is linear in $y$, hence globally Lipschitz with constant $\sup|P|$ on compact subintervals. Then the solution exists and is unique on the whole of $I$ and cannot blow up in finite $x$ (the explicit formula $y=\mu^{-1}\bigl(\int\mu Q+C\bigr)$ shows it).
+
+\textbf{What to remember.} Linear: global existence and uniqueness. Bernoulli with $n>1$: unique but possibly finite-time blow-up (growth faster than linear); with $0<n<1$: solutions may be non-unique at $y=0$.
+\end{qa}
+\begin{qa}[notebook Q40]{A function $f(x,y)$ is called homogeneous of degree zero if $f(\lambda x,\lambda y)=f(x,y)$ for all $\lambda\ne0$. Why is this exactly the condition that makes the first-order equation $dy/dx=f(x,y)$ reducible by the substitution $v=y/x$ to a separable equation? Derive the reduced equation and its separated form.}\label{ch39:cp-q40}
+\textbf{Definitions.} Homogeneous of degree $m$ means $f(\lambda x,\lambda y)=\lambda^mf(x,y)$; degree zero means that scaling both variables together changes nothing, i.e.\ $f$ is scale invariant.
+
+\textbf{Degree zero $\Leftrightarrow$ depends on $y/x$ only.} If $f$ has degree zero, take $\lambda=1/x$ ($x\ne0$): $f(x,y)=f(1,y/x)=:g(y/x)$ with $g(v)=f(1,v)$. Conversely, any function of $y/x$ is unchanged by $(x,y)\to(\lambda x,\lambda y)$. So the equation is $dy/dx=g(y/x)$.
+
+\textbf{Reduction.} Let $v=y/x$, so $y=vx$ and $dy/dx=v+x\,dv/dx$. Then
+\[ v+x\frac{dv}{dx}=g(v)\ \Longrightarrow\ x\frac{dv}{dx}=g(v)-v\ \Longrightarrow\ \frac{dv}{g(v)-v}=\frac{dx}x, \]
+separable (valid where $g(v)\ne v$). Integrating, $\int dv/(g(v)-v)=\ln|x|+C$. Roots $v_*$ of $g(v)=v$ give the straight lines $y=v_*x$, which must be added by hand.
+
+\textbf{Why exactly this condition.} If $f$ is not of degree zero, the substitution gives $v+xv'=f(x,vx)$, whose right-hand side still depends explicitly on $x$ as well as $v$, so $x$ and $v$ cannot be separated. Degree zero is what makes all the explicit $x$ drop out. The same statement for $M\,dx+N\,dy=0$: $M$ and $N$ must be homogeneous of the same degree, because then $dy/dx=-M/N$ has degree zero.
+
+\textbf{Geometric meaning.} $y/x$ is the slope of the ray from the origin to $(x,y)$. Degree zero means that the slope field is the same at every point of a ray: the field is invariant under radial magnification about the origin, so only the angle matters.
+
+\textbf{What to remember.} Test: replace $(x,y)$ by $(\lambda x,\lambda y)$; if $\lambda$ cancels, substitute $y=vx$. The test needs the same degree in numerator and denominator.
+\end{qa}
+\begin{qa}[notebook Q42]{Solve the first-order equation $\dfrac{dy}{dx}=\dfrac{x^2+y^2}{2xy}$ and verify that the solution satisfies the differential equation.}\label{ch39:cp-q42}
+\textbf{Type.} Dividing numerator and denominator by $x^2$ (for $xy\ne0$): $y'=\dfrac{1+(y/x)^2}{2(y/x)}$, a function of $y/x$ only, so the equation is homogeneous of degree zero.
+
+\textbf{Substitution.} Let $y=vx$, $y'=v+xv'$:
+\[ v+xv'=\frac{1+v^2}{2v}\ \Longrightarrow\ xv'=\frac{1+v^2}{2v}-v=\frac{1-v^2}{2v}\ \Longrightarrow\ \frac{2v\,dv}{1-v^2}=\frac{dx}x. \]
+
+\textbf{Integration.} Since $d(1-v^2)=-2v\,dv$, the left side integrates to $-\ln|1-v^2|$, so $-\ln|1-v^2|=\ln|x|+c$, i.e.\ $|1-v^2|\,|x|=\text{const}$. Absorbing signs, $1-v^2=C/x$. With $v=y/x$ and multiplying by $x^2$:
+\[ x^2-y^2=Cx\qquad\Bigl(\text{equivalently } y^2=x^2-Cx\Bigr). \]
+The special solutions $v=\pm1$ (where $1-v^2=0$ and the separation divided by zero) are $y=\pm x$; they are included as $C=0$.
+
+\textbf{Verification.} Differentiate $x^2-y^2=Cx$: $2x-2yy'=C=(x^2-y^2)/x$. Then $2yy'=2x-\dfrac{x^2-y^2}x=\dfrac{x^2+y^2}x$, so $y'=\dfrac{x^2+y^2}{2xy}$, the original equation. (Symbolic check: $-F_x/F_y$ for $F=(x^2-y^2)/x$ equals the right-hand side exactly.)
+
+\textbf{Shape.} Completing the square, $(x-C/2)^2-y^2=C^2/4$: rectangular hyperbolas centred at $(C/2,0)$ through the origin, asymptotic to the lines $y=\pm(x-C/2)$; solutions are valid where $x\ne0$, $y\ne0$.
+
+\textbf{What to remember.} Always check the lost solutions where $g(v)-v=0$; here they fit in the family.
+\end{qa}
+\begin{qa}[notebook Q43]{In the homogeneous equation $dy/dx=f(y/x)$, what happens geometrically when $f(v)=v$ identically, i.e.\ $f(y/x)=y/x$? What are the solution curves, and why does the usual separation of variables $dv/(f(v)-v)=dx/x$ break down?}\label{ch39:cp-q43}
+\textbf{Reduction.} With $v=y/x$ the equation becomes $x\,dv/dx=f(v)-v$.
+
+\textbf{Case $f(v)=v$.} Then $x\,dv/dx=0$, so $v$ is constant on each interval with $x\ne0$: $y/x=C$, i.e.
+\[ y=Cx, \]
+straight lines through the origin.
+
+\textbf{Geometry.} $y/x$ is the slope of the ray from the origin to the point $(x,y)$. The equation says that the slope of the solution curve equals the slope of that ray: $dy/dx=y/x$. So the direction field is everywhere tangent to the rays, and a trajectory started on a ray never leaves it. (Fluid analogy: the streamlines of a point source or sink, $u=m\,x/r^2$, $v=m\,y/r^2$, give exactly $dy/dx=y/x$: straight radial lines.)
+
+\textbf{Why separation fails.} The separated form divides by $f(v)-v$, which here is zero for every $v$: the division is $0/0$. The breakdown does not mean the ODE is singular. It signals that $dv/dx=0$, i.e.\ $v$ is constant. In general, each root $v_*$ of $f(v_*)=v_*$ gives an invariant straight line $y=v_*x$, which the separation formula never produces and which must be added by hand before separating. In the present extreme case every $v$ is a root, and all the lines are such invariant solutions.
+
+\textbf{What to remember.} Solve $f(v)=v$ first: its roots are exactly the straight-line solutions through the origin.
+\end{qa}
+\begin{qa}[notebook Q44]{Solve the initial value problem $\dfrac{dy}{dx}=\dfrac{y-x}{y+x}$, $y(1)=0$, and state the maximal interval of existence of the solution.}\label{ch39:cp-q44}
+\textbf{Type.} Dividing by $x$, $y'=\dfrac{y/x-1}{y/x+1}$: homogeneous. Put $y=vx$:
+\[ v+xv'=\frac{v-1}{v+1}\ \Longrightarrow\ xv'=\frac{v-1-v^2-v}{v+1}=-\frac{1+v^2}{v+1}\ \Longrightarrow\ \frac{v+1}{v^2+1}\,dv=-\frac{dx}x. \]
+
+\textbf{Integration.} $\displaystyle\int\frac{v+1}{v^2+1}dv=\tfrac12\ln(1+v^2)+\arctan v$, so $\tfrac12\ln(1+v^2)+\arctan v=-\ln|x|+c$. Substituting $v=y/x$ and using $\tfrac12\ln(1+y^2/x^2)+\ln|x|=\tfrac12\ln(x^2+y^2)$:
+\[ \tfrac12\ln(x^2+y^2)+\arctan\frac yx=C. \]
+$y(1)=0$ gives $C=0$. In polar coordinates $x=r\cos\theta$, $y=r\sin\theta$ ($x>0$, $\theta=\arctan(y/x)$) this is $r=\ee^{-\theta}$, a logarithmic spiral.
+
+\textbf{Interval of existence.} The vector field is singular on the line $y=-x$. Moving to larger $x$ from $\theta=0$, $\theta$ decreases and the curve reaches the line at $\theta=-\pi/4$, $r=\ee^{\pi/4}$, i.e.\ $x_+=\ee^{\pi/4}/\sqrt2=1.5509$; there $y'\to\infty$ (the curve has a vertical tangent) so the solution cannot be continued as a function of $x$.
+
+Moving to smaller $x$, $\theta$ increases. The point $x=0$ is \emph{not} an obstacle: the solution passes through $x=0$ at $y=\ee^{-\pi/2}=0.2079$ with slope $y'=1$ (the equation is regular at $(0,y\ne0)$; only the homogeneous substitution $v=y/x$ fails there). The curve continues, with $x=\ee^{-\theta}\cos\theta$ monotone decreasing, until it meets the other half of the singular line, $y=-x$ with $x<0$, at $\theta=3\pi/4$: $x_-=-\ee^{-3\pi/4}/\sqrt2=-0.0670$. Therefore
+\[ -\frac{\ee^{-3\pi/4}}{\sqrt2}<x<\frac{\ee^{\pi/4}}{\sqrt2},\quad\text{i.e.}\quad -0.0670<x<1.5509. \]
+(Numerical integration reproduces the implicit relation to $10^{-12}$ and the endpoint behaviour.)
+
+\textbf{Correction note.} It is tempting to stop at $x=0$ because the substitution $v=y/x$ breaks down there; the ODE itself does not, and the true interval extends to negative $x$.
+
+\textbf{What to remember.} The interval of existence belongs to the original equation, not to the substitution used to solve it.
+\end{qa}
+\begin{qa}[notebook Q45]{How do you solve an equation of the form $\dfrac{dy}{dx}=\dfrac{a_1x+b_1y+c_1}{a_2x+b_2y+c_2}$ when at least one of the constants $c_1,c_2$ is not zero? Which substitution reduces it to a homogeneous equation, and what is done when the two lines $a_1x+b_1y+c_1=0$ and $a_2x+b_2y+c_2=0$ are parallel?}\label{ch39:cp-q45}
+\textbf{Problem.} With $c_1=c_2=0$ the right-hand side is homogeneous of degree zero; the constants break that scale invariance.
+
+\textbf{Non-parallel lines ($a_1b_2-a_2b_1\ne0$).} The two lines meet in one point $(h,k)$ solving
+\[ a_1h+b_1k=-c_1,\qquad a_2h+b_2k=-c_2,\qquad h=\frac{b_1c_2-b_2c_1}{a_1b_2-a_2b_1},\ k=\frac{c_1a_2-a_1c_2}{a_1b_2-a_2b_1}. \]
+Translate the origin there: $x=X+h$, $y=Y+k$. Then $dy/dx=dY/dX$ and the constants cancel, leaving $\dfrac{dY}{dX}=\dfrac{a_1X+b_1Y}{a_2X+b_2Y}$, homogeneous of degree zero. Now put $Y=vX$ and separate: $X\,dv/dX=\dfrac{a_1+b_1v}{a_2+b_2v}-v$.
+
+\textbf{Example.} $y'=\dfrac{x+y-3}{x-y-1}$: the lines meet at $(2,1)$; with $X=x-2$, $Y=y-1$: $Y'=\dfrac{X+Y}{X-Y}$, then $Xv'=\dfrac{1+v^2}{1-v}$, so $\dfrac{1-v}{1+v^2}dv=\dfrac{dX}X$ and
+\[ \arctan\frac{y-1}{x-2}-\tfrac12\ln\bigl[(x-2)^2+(y-1)^2\bigr]=C \]
+(verified symbolically to satisfy the ODE).
+
+\textbf{Parallel lines ($a_1b_2=a_2b_1$).} Then $a_2x+b_2y=\kappa(a_1x+b_1y)$ for a constant $\kappa$, and the translation does not exist. Instead set $u=a_1x+b_1y$ (or the analogous combination): $u'=a_1+b_1y'=a_1+b_1\dfrac{u+c_1}{\kappa u+c_2}$, an equation with right-hand side depending on $u$ only, which is separable. Example $y'=\dfrac{x+y+1}{x+y+3}$: $u=x+y$, $u'=1+\dfrac{u+1}{u+3}=\dfrac{2u+4}{u+3}$, separable.
+
+\textbf{What to remember.} The translation to the intersection point is the whole trick; if there is no intersection, use $u=$ the common linear combination.
+\end{qa}
+\begin{qa}[notebook Q46]{What is the geometric meaning of the substitution $v=y/x$ for a homogeneous equation $dy/dx=f(y/x)$? Describe the solution curves in the $(x,y)$ plane and in the $(x,v)$ plane, and what fixed points of the $v$ equation correspond to.}\label{ch39:cp-q46}
+\textbf{Meaning of $v$.} $v=y/x$ is the slope of the ray from the origin to $(x,y)$, equivalently $\tan\theta$ in polar angle $\theta$. The substitution replaces $(x,y)$ by (distance scale $x$, direction $v$); every point of a ray has the same $v$.
+
+\textbf{Equation in the new variables.} $x\,dv/dx=f(v)-v$. With $\tau=\ln|x|$ this is the \emph{autonomous} equation $dv/d\tau=f(v)-v$: the direction evolves like a one-dimensional flow in the ``time'' $\tau$, which measures scale in logarithmic steps.
+
+\textbf{$(x,y)$ plane.} The slope field is the same at all points of a given ray; the whole picture is self-similar under $(x,y)\to(\lambda x,\lambda y)$, so a solution curve magnified about the origin is again a solution curve. The solution curves are therefore magnified copies of each other.
+
+\textbf{$(x,v)$ plane.} A solution is a curve $v(x)$ that tilts towards a stable root of $f(v)=v$ or away from an unstable one. Horizontal lines $v=v_*$, $f(v_*)=v_*$, are fixed points; in the $(x,y)$ plane they are the invariant straight rays $y=v_*x$. Between fixed points $v$ is monotone, so the curve bends from one ray towards another. Stability follows from the sign of $f'(v_*)-1$ for increasing $x>0$: stable if negative.
+
+\textbf{Example.} For $y'=(x^2+y^2)/(2xy)$, $f(v)=(1+v^2)/(2v)$, fixed points $v=\pm1$ with $f'(v_*)-1=-1$ (stable in $\ln x$). The solutions $v^2=1-C/x$ tend to $\pm1$ as $x\to\infty$ (the hyperbolas approach their asymptotes $y=\pm x$), and for $x\to0$ the curves leave the origin vertically.
+
+\textbf{What to remember.} Fixed points of the $v$-equation are rays; transients are the curved parts; the scale $x$ only sets how far the curve is from the origin.
+\end{qa}
+\begin{qa}[notebook Q47]{A student claims that the equation $(x^2y+y^3)\,dx+(x^3+xy^2)\,dy=0$ is both exact and homogeneous. Check both claims, solve the equation, and say which method is more efficient.}\label{ch39:cp-q47}
+\textbf{Exactness test.} With $M=x^2y+y^3$, $N=x^3+xy^2$, exactness requires $\partial_yM=\partial_xN$. But $\partial_yM=x^2+3y^2$ and $\partial_xN=3x^2+y^2$, which differ in general. The equation is \emph{not} exact; the first claim is false.
+
+\textbf{Homogeneity.} $M(\lambda x,\lambda y)=\lambda^3M$, $N(\lambda x,\lambda y)=\lambda^3N$: both are homogeneous of degree $3$, so the equation is homogeneous (second claim true), and $dy/dx=-M/N$ is homogeneous of degree zero.
+
+\textbf{Solution by the homogeneous route.} For $x\ne0$, $x^2+y^2\ne0$,
+\[ \frac{dy}{dx}=-\frac{y(x^2+y^2)}{x(x^2+y^2)}=-\frac yx. \]
+The common factor $x^2+y^2$ cancels, leaving a separable equation: $dy/y=-dx/x$, so $\ln|y|=-\ln|x|+c$, i.e.
+\[ xy=C. \]
+(The substitution $y=vx$ would give the same result: $v+xv'=-v$, $xv'=-2v$.)
+
+\textbf{Exact route via an integrating factor.} Dividing the original equation by $x^2+y^2$ gives $y\,dx+x\,dy=d(xy)=0$, which is exact; so $\mu=1/(x^2+y^2)$ is an integrating factor (check: $\partial_y[M\mu]-\partial_x[N\mu]=0$ symbolically). Without knowing $\mu$ one cannot use potential-function methods directly.
+
+\textbf{Which is more efficient.} The homogeneous reading: the equation collapses algebraically after factorisation, and no integration is needed beyond $\int dy/y$. Trying exactness fails the test and needs an integrating factor that is hard to guess.
+
+\textbf{What to remember.} Test exactness first (cheap), then homogeneity, but always look for common factors: a cancelled factor like $x^2+y^2$ can hide a trivial equation. The solution curves are the hyperbolas $xy=C$.
+\end{qa}
+\begin{qa}[notebook Q48]{How are homogeneous first-order ODEs related to dimensional analysis and physical similarity? Give a concrete example from fluid mechanics or heat transfer in which this structure appears naturally.}\label{ch39:cp-q48}
+\textbf{The common idea: scale invariance.} A homogeneous equation $dy/dx=f(y/x)$ is unchanged by $(x,y)\to(\lambda x,\lambda y)$, because $y/x$ does not change. If $x$ and $y$ are two lengths and the physics contains no other length, a dimensionally consistent law can depend only on the ratio $y/x$ (Buckingham's $\Pi$ theorem: only dimensionless groups can appear). The substitution $v=y/x$ replaces dimensional variables by a dimensionless similarity coordinate and removes one variable ($dx/x$ separates).
+
+\textbf{Example 1: a spiral vortex-sink (ODE exactly homogeneous).} A plane flow with a line sink of strength $m$ and circulation $\Gamma$ has velocity components $u_r=-m/(2\pi r)$, $u_\theta=\Gamma/(2\pi r)$. Both decay as $1/r$, so there is no intrinsic length. Streamlines satisfy $dr/(r\,d\theta)=u_r/u_\theta=-m/\Gamma$, i.e.\ $r=r_0\ee^{-m\theta/\Gamma}$, a logarithmic spiral. In Cartesian variables $dy/dx$ is a function of $y/x$ only, and the radial lines of the pure sink ($\Gamma=0$) are the case $f(v)=v$ of the previous questions; the spiral is the same kind of curve as in the initial value problem with $r=\ee^{-\theta}$.
+
+\textbf{Example 2: the Blasius boundary layer (similarity under non-uniform scaling).} The steady laminar boundary-layer equations $uu_x+vu_y=\nu u_{yy}$, $u_x+v_y=0$ on a flat plate are invariant under $x\to\lambda x$, $y\to\lambda^{1/2}y$ (with $u$ unchanged), so the correct similarity variable is $\eta=y\sqrt{U/(\nu x)}$, not $y/x$: the scaling is not uniform. With $\psi=\sqrt{\nu Ux}\,f(\eta)$ the PDE system collapses to the ODE $f'''+\tfrac12ff''=0$, $f(0)=f'(0)=0$, $f'(\infty)=1$. Shooting gives $f''(0)=0.33206$.
+
+\textbf{Example 3: transient conduction in a half-space.} For $T_t=\alpha T_{xx}$ with a step in surface temperature, diffusion spreads as $x\sim\sqrt{\alpha t}$, so $\eta=x/\sqrt{\alpha t}$ and $\theta=(T-T_i)/(T_s-T_i)$ obeys $\theta''+\tfrac\eta2\theta'=0$, solved by $\theta=\operatorname{erfc}(\eta/2)$ (residual $<10^{-6}$ numerically). For $\alpha=10^{-6}$ m$^2$/s (illustrative) and $t=1$ h, $2\sqrt{\alpha t}=0.12$ m.
+
+\textbf{Relation.} A first-order homogeneous ODE is the simplest similarity reduction (uniform scaling, one variable removed). Boundary layers and diffusion use stretching groups $x\to\lambda x$, $y\to\lambda^ay$, the reduction of a PDE to an ODE in one similarity variable; this is the same logic, applied to more general scaling symmetries.
+
+\textbf{What to remember.} No intrinsic scale $\Rightarrow$ scale invariance $\Rightarrow$ similarity variable; the exponent in the similarity variable ($y/x$, $y/\sqrt x$, $x/\sqrt t$) is fixed by dimensional analysis or by the scaling symmetry.
+\end{qa}

@@ -1,0 +1,164 @@
+%%CH 14
+\begin{qa}[notebook P213]{In large-eddy simulation of an incompressible flow, the velocity $U_i$ is filtered to $\overline U_i$ with rate of strain $\overline S_{ij}=\frac12(\partial_j\overline U_i+\partial_i\overline U_j)$, and the residual (subgrid) stress is $\tau^r_{ij}=\overline{U_iU_j}-\overline U_i\,\overline U_j$. The filtered kinetic energy loses energy to the residual motions at the rate $P_r=-\tau^r_{ij}\overline S_{ij}$. If $\tau^r_{ij}$ is given by the Smagorinsky model, $\tau^r_{ij}-\frac13\delta_{ij}\tau^r_{kk}=-2\nu_r\overline S_{ij}$ with $\nu_r=(c_S\Delta)^2\overline S$ and $\overline S=(2\overline S_{kl}\overline S_{kl})^{1/2}$, show that $P_r\ge0$ everywhere, so that the model transfers energy only from large to small scales and cannot describe backscatter.}\label{ch14:cp-p213}
+\textbf{Step 1: remove the isotropic part.} Split $\tau^r_{ij}=(\tau^r_{ij}-\frac13\delta_{ij}\tau^r_{kk})+\frac13\delta_{ij}\tau^r_{kk}$. The second part contracts with the strain to $\frac13\tau^r_{kk}\overline S_{ii}=0$, because $\overline S_{ii}=\partial_i\overline U_i=0$ for an incompressible flow. Only the modelled (anisotropic) part contributes.
+
+\textbf{Step 2: insert the model.}
+\[P_r=-\tau^r_{ij}\overline S_{ij}=2\nu_r\,\overline S_{ij}\overline S_{ij}=\nu_r\,\overline S^{\,2}=(c_S\Delta)^2\,\overline S^{\,3},\]
+using $\overline S^{\,2}=2\overline S_{ij}\overline S_{ij}$ and $\nu_r=(c_S\Delta)^2\overline S$.
+
+\textbf{Step 3: sign.} $\overline S\ge0$ by definition (a square root), and $(c_S\Delta)^2\ge0$ for a real constant $c_S$. Hence $P_r\ge0$ at every point and time: the eddy viscosity $\nu_r$ is never negative, so the model acts like a molecular viscosity that is only larger and flow dependent.
+
+\textbf{Meaning.} In the true flow $P_r$ has either sign locally (backscatter): the mean is forward but a fraction of points transfer energy the other way. The Smagorinsky model with constant $c_S$ cannot reproduce it. The dynamic procedure, which allows $c_S^2$ to vary and become negative, is the usual cure; it must then be clipped or averaged for numerical stability.
+
+\textbf{What to remember.} $P_r=\nu_r\overline S^2$: a non-negative viscosity gives pure forward transfer.
+\end{qa}
+
+\begin{qa}[notebook P214]{In the dynamic model of LES one uses two filters, the grid filter (overbar) and a wider test filter (hat), both linear. The residual stress at grid level is $\tau_{ij}=\overline{U_iU_j}-\overline U_i\,\overline U_j$, the residual stress at the combined (test) level is $T_{ij}=\widehat{\overline{U_iU_j}}-\widehat{\overline U}_i\,\widehat{\overline U}_j$, and the Leonard stress is defined as $L_{ij}=T_{ij}-\widehat{\tau_{ij}}$. Show that $L_{ij}=\widehat{\overline U_i\,\overline U_j}-\widehat{\overline U}_i\,\widehat{\overline U}_j$, and explain why this form is useful.}\label{ch14:cp-p214}
+\textbf{Step 1: write out both stresses.} Using the definitions,
+\[T_{ij}-\widehat{\tau_{ij}}=\Big[\widehat{\overline{U_iU_j}}-\widehat{\overline U}_i\widehat{\overline U}_j\Big]-\widehat{\Big[\overline{U_iU_j}-\overline U_i\,\overline U_j\Big]}.\]
+
+\textbf{Step 2: use linearity of the test filter.} The hat filter of a difference is the difference of the hat filters, $\widehat{\overline{U_iU_j}-\overline U_i\overline U_j}=\widehat{\overline{U_iU_j}}-\widehat{\overline U_i\overline U_j}$. Substituting, the term $\widehat{\overline{U_iU_j}}$ appears once with each sign and cancels:
+\[L_{ij}=-\widehat{\overline U}_i\widehat{\overline U}_j+\widehat{\overline U_i\,\overline U_j}=\widehat{\overline U_i\,\overline U_j}-\widehat{\overline U}_i\,\widehat{\overline U}_j.\]
+Only linearity was used; neither filter has to be sharp or commute with derivatives.
+
+\textbf{Why it matters.} $\tau_{ij}$ and $T_{ij}$ contain the unresolved velocity $U_i$ and cannot be computed in an LES. The right-hand side contains only $\overline U_i$, which the simulation holds, so $L_{ij}$ is a known field. The identity $L_{ij}=T_{ij}-\widehat{\tau_{ij}}$ (Germano identity) then links the unknown stresses at two filter levels to a computable quantity, which is the starting point for fixing the Smagorinsky coefficient dynamically. It is the stress that the scales between the test and grid cutoffs exert on the scales larger than the test filter.
+
+\textbf{What to remember.} Germano identity: unknown $T-\widehat\tau$ equals known $\widehat{\overline u\,\overline u}-\widehat{\overline u}\,\widehat{\overline u}$.
+\end{qa}
+
+\begin{qa}[notebook P215]{In a pseudo-spectral LES the filtered velocity $\overline U_i$ has Fourier coefficients $\widehat U_i(\bm\kappa)$ up to a grid cutoff, and the test filter is a sharp spectral filter that keeps only $|\bm\kappa|\le\kappa_c$ (Heaviside function $H$). Derive the Fourier coefficients of the Leonard stress $L_{ij}=\widehat{\overline U_i\,\overline U_j}-\widehat{\overline U}_i\,\widehat{\overline U}_j$ for $|\bm\kappa|\le\kappa_c$, and discuss what this implies for the dynamic model.}\label{ch14:cp-p215}
+\textbf{Step 1: Fourier coefficients of a product.} In a periodic box a product has coefficients given by a convolution over triads: $\big(\overline U_i\overline U_j\big)^\wedge(\bm\kappa)=\sum_{\bm\kappa',\bm\kappa''}\delta_{\bm\kappa,\bm\kappa'+\bm\kappa''}\widehat U_i(\bm\kappa')\widehat U_j(\bm\kappa'')$. The sharp test filter multiplies the coefficient at $\bm\kappa$ by $H(\kappa_c-|\bm\kappa|)$.
+
+\textbf{Step 2: the first term of $L_{ij}$.} $\big(\widehat{\overline U_i\overline U_j}\big)^\wedge(\bm\kappa)=H(\kappa_c-|\bm\kappa|)\sum\delta_{\bm\kappa,\bm\kappa'+\bm\kappa''}\widehat U_i(\bm\kappa')\widehat U_j(\bm\kappa'')$, with no restriction on $\bm\kappa',\bm\kappa''$ (other than the grid cutoff).
+
+\textbf{Step 3: the second term.} First filter each factor, which restricts $\bm\kappa'$ and $\bm\kappa''$ to the sphere $\kappa_c$, then multiply: $\sum\delta_{\bm\kappa,\bm\kappa'+\bm\kappa''}H(\kappa_c-|\bm\kappa'|)H(\kappa_c-|\bm\kappa''|)\widehat U_i(\bm\kappa')\widehat U_j(\bm\kappa'')$.
+
+\textbf{Step 4: subtract.} For $|\bm\kappa|\le\kappa_c$,
+\[\widehat L_{ij}(\bm\kappa)=H(\kappa_c-|\bm\kappa|)\sum_{\bm\kappa',\bm\kappa''}\delta_{\bm\kappa,\bm\kappa'+\bm\kappa''}\big[1-H(\kappa_c-|\bm\kappa'|)H(\kappa_c-|\bm\kappa''|)\big]\widehat U_i(\bm\kappa')\widehat U_j(\bm\kappa'').\]
+The bracket equals $1$ unless both $\bm\kappa'$ and $\bm\kappa''$ lie inside the test cutoff: every triad that has at least one leg in the band $\kappa_c<|\bm\kappa|\le\kappa_g$ contributes ($\kappa_g$ is the grid cutoff). That includes the pure ``band--band'' triads $H(|\bm\kappa'|-\kappa_c)H(|\bm\kappa''|-\kappa_c)$ and the mixed triads (one leg inside, one in the band). I verified this expression against a direct FFT computation for random fields (agreement to rounding error, $10^{-17}$), and also that dropping the mixed triads does not reproduce $L_{ij}$, so the sum cannot be restricted to band--band pairs only. For $|\bm\kappa|>\kappa_c$ the coefficient is $-\sum\delta\,H H\,\widehat U\widehat U$ (inside--inside triads), which does not interact with the test-filtered field.
+
+\textbf{Implications for the dynamic model.} (i) $L_{ij}$ is built entirely from the resolved modes in the band between the test cutoff and the grid cutoff: it measures how that band acts on modes below $\kappa_c$. If the test cutoff equals the grid cutoff the band is empty and $L_{ij}\equiv0$; the dynamic procedure then has no information. The test filter must therefore be clearly coarser than the grid, and the band must lie in the inertial range so that extrapolation to the unresolved modes (scale similarity of the model) makes sense. (ii) The sharp filter makes $L_{ij}$ non-local in physical space and $L_{ij}M_{ij}$ of either sign, so the local $c_S$ fluctuates and is often negative (backscatter), which is why averaging in homogeneous directions or clipping is needed.
+
+\textbf{What to remember.} The Leonard stress at a sharp test filter is the sum over triads that couple the cutoff band to modes below $\kappa_c$.
+\end{qa}
+
+\begin{qa}[notebook P216]{In the dynamic Smagorinsky model the grid-level model stress is $\tau^d_{ij}=-2c_S\Delta^2\overline S\,\overline S_{ij}$ and the test-level one is $T^d_{ij}=-2c_S\widehat\Delta^2\,\widehat{\overline S}\,\widehat{\overline S}_{ij}$ with the same coefficient $c_S$. The Germano identity requires $L^d_{ij}=T^d_{ij}-\widehat{\tau^d_{ij}}\approx c_SM_{ij}$, where $L^d_{ij}$ is the deviatoric part of the resolved Leonard stress and $M_{ij}=-2\Delta^2\big[(\widehat\Delta/\Delta)^2\,\widehat{\overline S}\,\widehat{\overline S}_{ij}-\widehat{\overline S\,\overline S_{ij}}\big]$. Show that Lilly's choice $c_S=\langle L_{ij}M_{ij}\rangle/\langle M_{kl}M_{kl}\rangle$ minimises the mean-square error $E_M=\langle(L^d_{ij}-c_SM_{ij})(L^d_{ij}-c_SM_{ij})\rangle$, where $\langle\cdot\rangle$ is an average (for example over a homogeneous plane) over which $c_S$ is taken to be constant.}\label{ch14:cp-p216}
+\textbf{Why an error at all.} The identity $L^d_{ij}=c_SM_{ij}$ is five independent equations for one unknown $c_S$ (the tensors are symmetric and traceless), so it cannot be satisfied exactly; we choose $c_S$ to make the residual as small as possible in the mean-square sense.
+
+\textbf{Step 1: expand.} Treating $c_S$ as a constant inside the average,
+\[E_M=\langle L^d_{ij}L^d_{ij}\rangle-2c_S\langle L^d_{ij}M_{ij}\rangle+c_S^2\langle M_{ij}M_{ij}\rangle.\]
+
+\textbf{Step 2: stationary point.} $\mathrm dE_M/\mathrm dc_S=-2\langle L^d_{ij}M_{ij}\rangle+2c_S\langle M_{ij}M_{ij}\rangle=0$ gives $c_S=\langle L^d_{ij}M_{ij}\rangle/\langle M_{kl}M_{kl}\rangle$.
+
+\textbf{Step 3: it is a minimum.} $\mathrm d^2E_M/\mathrm dc_S^2=2\langle M_{ij}M_{ij}\rangle>0$, so $E_M$ is a parabola opening upward and the stationary point is its minimum.
+
+\textbf{Step 4: drop the superscript.} $M_{ij}$ is traceless (it is built from $S_{ij}$, which is traceless for incompressible flow), so $L^d_{ij}M_{ij}=L_{ij}M_{ij}-\frac13L_{kk}M_{ii}=L_{ij}M_{ij}$. Hence $c_S=\langle L_{ij}M_{ij}\rangle/\langle M_{kl}M_{kl}\rangle$, which is Lilly's expression. Geometrically $c_S$ is the least-squares projection of the tensor field $L^d_{ij}$ on the direction $M_{ij}$.
+
+\textbf{What to remember.} Without the average (pointwise minimisation) the same formula holds but fluctuates and can be negative; averaging is what makes the model usable.
+\end{qa}
+
+\begin{qa}[notebook P219]{The scale-similarity model estimates the residual stress of an LES with filter $\overline{(\cdot)}$ as $\tau^r_{ij}\approx\overline{\overline U_i\,\overline U_j}-\overline U_i\,\overline U_j$. Show that this model is Galilean invariant (it does not change when a constant velocity $V_i$ is added to the whole flow) if and only if the filter satisfies $\overline{\overline U}_i=\overline U_i$ (applying the filter twice equals applying it once). Show that this holds for the sharp spectral filter but not for the Gaussian filter.}\label{ch14:cp-p219}
+\textbf{Step 1: shift the velocity.} Let $U_i\to U_i+V_i$ with $V_i$ constant. A normalised filter reproduces constants, so $\overline U_i\to\overline U_i+V_i$ and $\overline{\overline U}_i\to\overline{\overline U}_i+V_i$.
+
+\textbf{Step 2: shifted model.} Expanding,
+\[\overline{\overline U_i\overline U_j}\to\overline{\overline U_i\overline U_j}+V_i\overline{\overline U}_j+V_j\overline{\overline U}_i+V_iV_j,\qquad \overline U_i\overline U_j\to\overline U_i\overline U_j+V_i\overline U_j+V_j\overline U_i+V_iV_j.\]
+Subtracting, the model changes by
+\[\delta\tau^r_{ij}=V_i\big(\overline{\overline U}_j-\overline U_j\big)+V_j\big(\overline{\overline U}_i-\overline U_i\big).\]
+
+\textbf{Step 3: invariance condition.} The exact stress $\overline{U_iU_j}-\overline U_i\overline U_j$ is invariant (the same terms $V_i\overline U_j+V_j\overline U_i+V_iV_j$ cancel). The model is invariant for every $V_i$ iff $\overline{\overline U}_j=\overline U_j$, i.e. iff the filter is idempotent (a projection).
+
+\textbf{Step 4: two filters.} Sharp spectral filter: each Fourier coefficient is multiplied by $H(\kappa_c-|\bm\kappa|)\in\{0,1\}$, and $H^2=H$, so filtering twice equals filtering once. Gaussian filter: the multiplier is $\exp(-\Delta^2\kappa^2/24)$ (for width $\Delta$), and its square is $\exp(-\Delta^2\kappa^2/12)$, a wider filter, not equal to the original: $\overline{\overline U}\ne\overline U$. I checked numerically on a periodic test signal that the model changes by $0.9$ (velocity units) under a shift of $3$ for a Gaussian filter and by $5\times10^{-15}$ for a sharp filter.
+
+\textbf{Remark.} The variant $\overline{\overline U_i\overline U_j}-\overline{\overline U}_i\,\overline{\overline U}_j$ (both terms with double filtering) is invariant for every filter; its price is that it is no longer a stress built purely from the single-filtered field in the same way.
+
+\textbf{What to remember.} Invariance needs idempotent filters: sharp spectral yes, Gaussian and box no.
+\end{qa}
+
+\begin{qa}[notebook P220]{The second-order velocity structure function of the filtered field is the average over the sphere $|\bm r|=\Delta$ of $|\overline{\bm U}(\bm x+\bm r)-\overline{\bm U}(\bm x)|^2$, written $F_2(\bm x,\Delta)$. (a) Show with a Taylor expansion that to first order $F_2\approx\frac13\Delta^2\big(\overline S_{ij}\overline S_{ij}+\overline\Omega_{ij}\overline\Omega_{ij}\big)$, where $\overline S_{ij}$ and $\overline\Omega_{ij}$ are the rates of strain and rotation of the filtered velocity. (b) The structure-function model sets $\nu_r=c_q\Delta F_2^{1/2}$. If the strain and rotation invariants are equal, $\overline S_{ij}\overline S_{ij}=\overline\Omega_{ij}\overline\Omega_{ij}$, show that this reduces to the Smagorinsky model $\nu_r=(C_S\Delta)^2\overline S$, $\overline S=(2\overline S_{ij}\overline S_{ij})^{1/2}$, with $C_S=3^{-1/4}c_q^{1/2}\approx0.19$.}\label{ch14:cp-p220}
+\textbf{(a) Taylor expansion.} $\overline U_i(\bm x+\bm r)-\overline U_i(\bm x)\approx r_j\,\partial_j\overline U_i$. Squaring and summing over $i$: $r_jr_k\,\partial_j\overline U_i\,\partial_k\overline U_i$. Average over the sphere $|\bm r|=\Delta$: $\langle r_jr_k\rangle=\frac13\Delta^2\delta_{jk}$ (isotropy; the trace gives $\Delta^2$). Hence
+\[F_2\approx\tfrac13\Delta^2\,\partial_j\overline U_i\,\partial_j\overline U_i.\]
+Decompose the gradient $\partial_j\overline U_i=\overline S_{ij}+\overline\Omega_{ij}$ (symmetric plus antisymmetric part); the cross term $2\overline S_{ij}\overline\Omega_{ij}$ vanishes (symmetric times antisymmetric), so $F_2\approx\frac13\Delta^2(\overline S_{ij}\overline S_{ij}+\overline\Omega_{ij}\overline\Omega_{ij})$. A Monte Carlo check with a random gradient tensor gave $1.459$ against $1.460$ for the formula.
+
+\textbf{(b) Reduction.} With $\overline S_{ij}\overline S_{ij}=\overline\Omega_{ij}\overline\Omega_{ij}$, $F_2=\frac23\Delta^2\overline S_{ij}\overline S_{ij}=\frac13\Delta^2\overline S^2$, so $F_2^{1/2}=\Delta\overline S/\sqrt3$. Then $\nu_r=c_q\Delta\cdot\Delta\overline S/\sqrt3=(c_q/\sqrt3)\Delta^2\overline S$. Compare with $(C_S\Delta)^2\overline S$: $C_S^2=c_q/\sqrt3$, i.e. $C_S=3^{-1/4}c_q^{1/2}$. Equivalently $C_S=0.19$ corresponds to $c_q\approx\sqrt3\,C_S^2=0.063$.
+
+\textbf{What to remember.} The structure-function model is Smagorinsky with $\overline S$ replaced by the full gradient norm; it differs only where rotation and strain differ (near walls, in vortex cores), where it reacts more sensibly to pure rotation.
+\end{qa}
+
+\begin{qa}[notebook P221]{In homogeneous turbulence at high Reynolds number a sharp spectral filter with cutoff $\kappa_c=\pi/\Delta$ lies in the inertial range, where the energy spectrum is $E(\kappa)=C\varepsilon^{2/3}\kappa^{-5/3}$ with $C=1.5$. The residual kinetic energy is $k_r$, the residual dissipation is modelled as $\varepsilon_r=C_Ek_r^{3/2}/\Delta$ and the eddy viscosity is $\nu_r=C_\nu\Delta k_r^{1/2}$. (a) Using $\varepsilon_r\approx\varepsilon$, show that $C_E\approx\pi(3C/2)^{-3/2}\approx0.93$. (b) Assuming $\varepsilon\approx P_r=\nu_r\overline S^2$ with $\overline S^2$ the mean-square resolved strain, $\overline S^2=2\langle\overline S_{ij}\overline S_{ij}\rangle$, show that $C_\nu\approx0.094$.}\label{ch14:cp-p221}
+\textbf{(a) Residual energy.} The unresolved energy is all modes above the cutoff:
+\[k_r=\int_{\kappa_c}^\infty C\varepsilon^{2/3}\kappa^{-5/3}\mathrm d\kappa=\tfrac32C\varepsilon^{2/3}\kappa_c^{-2/3}.\]
+Then $k_r^{3/2}=(3C/2)^{3/2}\varepsilon\,\kappa_c^{-1}=(3C/2)^{3/2}\varepsilon\Delta/\pi$. Setting $\varepsilon=C_Ek_r^{3/2}/\Delta$ gives $C_E=\pi(3C/2)^{-3/2}$. With $C=1.5$: $3C/2=2.25$, $2.25^{-3/2}=0.2963$, so $C_E=0.931$.
+
+\textbf{(b) Resolved strain.} For isotropic turbulence $\langle S_{ij}S_{ij}\rangle=\int\kappa^2E(\kappa)\mathrm d\kappa$ (this is the relation $\varepsilon=2\nu\int\kappa^2E$ with $\varepsilon=2\nu\langle S_{ij}S_{ij}\rangle$). Integrating up to $\kappa_c$, where the inertial-range integrand is dominated by its upper end,
+\[\overline S^2=2\int_0^{\kappa_c}C\varepsilon^{2/3}\kappa^{1/3}\mathrm d\kappa=\tfrac32C\varepsilon^{2/3}\kappa_c^{4/3}.\]
+\textbf{Balance.} $\varepsilon=\nu_r\overline S^2=C_\nu\Delta\,k_r^{1/2}\overline S^2$, with $k_r^{1/2}=(3C/2)^{1/2}\varepsilon^{1/3}\kappa_c^{-1/3}$:
+\[\varepsilon=C_\nu\Delta\,(3C/2)^{3/2}\varepsilon\,\kappa_c=C_\nu\pi(3C/2)^{3/2}\varepsilon,\]
+so $C_\nu=\pi^{-1}(3C/2)^{-3/2}=0.2963/\pi=0.0943$ (equal to $C_E/\pi^2$).
+
+\textbf{What to remember.} Both constants follow from one spectrum integral: $C_E=\pi(3C/2)^{-3/2}$, $C_\nu=C_E/\pi^2$; because the resolved strain integrand is dominated by wavenumbers near $\kappa_c$ the result depends on the exact shape of the spectrum near the cutoff.
+\end{qa}
+
+%%CH 15
+\begin{qa}[notebook P218]{Near a wall the velocity of a filtered turbulent boundary layer has the leading-order Taylor expansion (with $y$ the distance from the wall and $x_1,x_3$ the wall-parallel directions) $\overline U_1=A_1y$, $\overline U_3=A_3y$ and, from continuity, $\overline U_2=-\frac12(\partial_1A_1+\partial_3A_3)y^2$, where the $A_i$ depend only on $(x_1,x_3,t)$; the unfiltered field obeys the same expansion and the filter acts only in the wall-parallel directions. (a) Show that the leading-order velocity gradients are independent of $y$, and hence also the tensor $M_{ij}$ of the dynamic model. (b) Show that then the dynamic coefficient $c_S$, the residual viscosity $\nu_r$ and the modelled stress $\tau^r_{12}$ all vary as $y^3$, as the exact stress does. (c) Compare modelled and exact behaviour of the other stress components.}\label{ch15:cp-p218}
+\textbf{(a) Gradients.} The components are $\partial_2\overline U_1=A_1$, $\partial_2\overline U_3=A_3$ (independent of $y$); $\partial_1\overline U_1=y\,\partial_1A_1$, $\partial_2\overline U_2=-(\partial_1A_1+\partial_3A_3)y$, $\partial_1\overline U_3\propto y$ and so on (order $y$); $\partial_1\overline U_2,\partial_3\overline U_2=O(y^2)$. At leading order only $\overline S_{12}=\frac12A_1$, $\overline S_{23}=\frac12A_3$ survive, both independent of $y$, so $\overline S=(A_1^2+A_3^2)^{1/2}$ is also independent of $y$. The same holds for the test-filtered field (filtering in $x_1,x_3$ does not change the power of $y$). Since $M_{ij}=-2\Delta^2\big[(\widehat\Delta/\Delta)^2\widehat{\overline S}\,\widehat{\overline S}_{ij}-\widehat{\overline S\,\overline S_{ij}}\big]$ is built from these quantities (with $\Delta$ fixed), $M_{12}$ and $M_{23}$ are $O(1)$, i.e. independent of $y$, while $M_{11},M_{22},M_{13},M_{33}$ are $O(y)$ or smaller.
+
+\textbf{(b) The coefficient.} The resolved Leonard stress $L_{ij}=\widehat{\overline U_i\overline U_j}-\widehat{\overline U}_i\widehat{\overline U}_j$ is a product of velocity components: $L_{12}\sim y\cdot y^2=y^3$, $L_{23}\sim y^3$, while $L_{11},L_{13},L_{33}\sim y^2$ and $L_{22}\sim y^4$. Therefore $L_{ij}M_{ij}=2L_{12}M_{12}+2L_{23}M_{23}+L_{11}M_{11}+\dots=O(y^3)$ (the $L_{11}M_{11}$ term is $y^2\cdot y$, also $y^3$), whereas $M_{kl}M_{kl}=2(M_{12}^2+M_{23}^2)+\dots=O(1)$. Hence $c_S=\langle L_{ij}M_{ij}\rangle/\langle M_{kl}M_{kl}\rangle\propto y^3$. Then $\nu_r=c_S\Delta^2\overline S\propto y^3$ and $\tau^r_{12}=-2\nu_r\overline S_{12}\propto y^3$. The exact residual stress $\overline{U_1U_2}-\overline U_1\overline U_2\sim y\cdot y^2=y^3$, so the model has the correct wall limit, without any damping function.
+
+\textbf{(c) The other components.} The modelled deviatoric stresses are $\tau_{ij}=-2\nu_r\overline S_{ij}$: $\tau_{23}\propto y^3\cdot1=y^3$ (exact: $U_2U_3\sim y^3$, correct); $\tau_{22}\propto y^3\cdot y=y^4$ (exact $y^4$, correct); but $\tau_{11},\tau_{33},\tau_{13}$ are modelled as $y^3\cdot y=y^4$, whereas the exact ones behave as $y^2$ (they contain $U_1U_1$, $U_1U_3$, $U_3U_3$). The model therefore underpredicts these three by a factor $y^2$ and gives the wrong power. This is of little consequence in the viscous sublayer because these stresses do not enter the mean momentum balance there.
+
+\textbf{Caveat.} The exercise refers to a ``compliant wall'' and to an expansion given in the source textbook; I used the standard no-slip expansion above, not the original text.
+
+\textbf{What to remember.} The dynamic procedure self-adjusts: $c_S\propto y^3$ arises from $L_{12}$, not from a prescribed damping.
+\end{qa}
+
+\begin{qa}[notebook P222]{The Burgers equation $\partial_tu+u\,\partial_xu=\nu\,\partial_x^2u$ for a positive velocity $u(x,t)>0$ is discretised on a grid of spacing $h$ with the first derivative $D_h^-u=[u(x)-u(x-h)]/h$ and the second derivative $D_h^2u=[u(x+h)-2u(x)+u(x-h)]/h^2$. Use a Taylor series to find the leading truncation error, show that it acts as an artificial viscosity, and discuss how this numerical viscosity compares with the subgrid-scale viscosity used in large-eddy simulation.}\label{ch15:cp-p222}
+\textbf{Taylor series.} Expanding about $x$:
+\[D_h^-u=u_x-\tfrac h2u_{xx}+\tfrac{h^2}6u_{xxx}-\dots,\qquad D_h^2u=u_{xx}+\tfrac{h^2}{12}u_{xxxx}+\dots\]
+(I checked both numerically on $\sin x$: the errors are $-\tfrac h2u_{xx}$ and $\tfrac{h^2}{12}u_{xxxx}$ with relative agreement of $4\%$ at $h=0.1$ and $2\%$ at $h=0.05$, improving as $h\to0$.)
+
+\textbf{Modified equation.} Substituting into the discrete equation $\partial_tu+uD_h^-u=\nu D_h^2u$ gives what the scheme actually solves:
+\[\partial_tu+uu_x=\Big(\nu+\frac{uh}2\Big)u_{xx}-\frac{uh^2}6u_{xxx}+\frac{\nu h^2}{12}u_{xxxx}+\dots\]
+The leading error is $-\frac12uh\,u_{xx}$ moved to the right: a diffusion term with the numerical viscosity $\nu_\mathrm{num}=\tfrac12uh>0$ for $u>0$ (backward differencing is upwind for positive $u$, hence stabilising; for $u<0$ it would be a negative viscosity and unstable). It is first order in $h$; the molecular term's own error is $O(h^2)$. The next term is dispersive ($u_{xxx}$).
+
+\textbf{Size.} $\nu_\mathrm{num}/\nu=uh/(2\nu)=\mathrm{Re}_h/2$ with $\mathrm{Re}_h=uh/\nu$ the cell Reynolds number: when the grid does not resolve the viscous scale ($\mathrm{Re}_h\gg1$, always so in LES) the numerical dissipation exceeds the physical one.
+
+\textbf{Comparison with the subgrid viscosity.} The Smagorinsky viscosity is $\nu_r=(c_S\Delta)^2|\partial_xu|$ in this 1-D analogue, proportional to the \emph{strain} and to $\Delta^2$, Galilean invariant, zero in uniform flow. The numerical viscosity is proportional to the \emph{velocity} itself and to $h$, so (i) it depends on the frame (a uniform velocity $U$ is damped differently), (ii) it is first order and acts on all scales, including the well-resolved ones, whereas the SGS model is designed to act mainly near the cutoff. With $\Delta\approx h$ the ratio is $\nu_\mathrm{num}/\nu_r=u/(2c_S^2h|u_x|)\sim L/(2c_S^2h)\gg1$ for $L\gg h$ ($c_S\approx0.17$ gives a factor $17L/h$): the truncation error then swamps the model. Practical consequences: use central, non-dissipative schemes of high order for LES so that the SGS model controls dissipation, or accept the numerical dissipation as the model (implicit LES, e.g. monotone upwind schemes), but never add both without checking their sum.
+
+\textbf{What to remember.} First-order upwind $\Rightarrow$ numerical viscosity $uh/2$ (modified equation), much larger than an SGS viscosity.
+\end{qa}
+
+%%CH 01
+\begin{qa}[notebook P224]{Let $X$ be a discrete random variable taking a finite number of values. What is the general inequality between $H(X)$ and $H(Y)$ if (a) $Y=2^X$, (b) $Y=\cos X$ (with $X$ taking real values)? When does equality hold?}\label{ch01:cp-p224}
+\textbf{General principle.} For any function $g$, $H(g(X))\le H(X)$, with equality iff $g$ is one-to-one on the set of values that $X$ takes with positive probability (grouping outcomes can only lose information). Reason: $H(X,g(X))=H(X)$ since $g(X)$ is determined by $X$, and $H(X,g(X))=H(g(X))+H(X|g(X))\ge H(g(X))$.
+
+\textbf{(a) $Y=2^X$.} The map $x\mapsto2^x$ is strictly increasing, hence injective, so each value of $Y$ has exactly one preimage and $p_Y(2^x)=p_X(x)$. The probabilities are the same list in a different order of labels, so $H(Y)=H(X)$. (If the notebook means $Y=2X$, the answer is the same.)
+
+\textbf{(b) $Y=\cos X$.} Cosine is even and periodic, so different $x$ can map to the same $y$. Then $H(Y)\le H(X)$, and the inequality is strict if two values with positive probability collide. Examples. $X\in\{-1,1\}$ with probability $\frac12$ each: $\cos(-1)=\cos1$, so $Y$ is constant and $H(Y)=0<H(X)=1$ bit. $X\in\{0,\pi\}$ with probability $\frac12$ each: $\cos0=1\ne\cos\pi=-1$ and $H(Y)=H(X)=1$ bit (equality).
+
+\textbf{What to remember.} Processing a variable by a deterministic function never creates entropy; it is preserved only by relabelling.
+\end{qa}
+
+\begin{qa}[notebook P225]{What is the minimum value of the entropy $H(p_1,\dots,p_n)=-\sum_ip_i\log p_i$ over all probability vectors $p$ with $p_i\ge0$ and $\sum_ip_i=1$, and which vectors achieve it?}\label{ch01:cp-p225}
+\textbf{Each term is non-negative.} For $0\le p_i\le1$, $-p_i\log p_i\ge0$ (with $0\log0=0$, the continuous limit), because $\log p_i\le0$. Hence $H(p)\ge0$.
+
+\textbf{When is it zero?} A sum of non-negative terms vanishes only if every term does: $-p_i\log p_i=0$ iff $p_i=0$ or $p_i=1$. Together with $\sum p_i=1$, exactly one $p_i$ is $1$ and the others are $0$.
+
+\textbf{Result.} The minimum is $0$, attained exactly at the $n$ degenerate (point-mass) vectors $(1,0,\dots,0),(0,1,0,\dots),\dots,(0,\dots,0,1)$: the outcome is certain, nothing is learned by observing it. (Contrast: the maximum is $\log n$ at the uniform vector.)
+
+\textbf{What to remember.} Zero entropy means a deterministic variable.
+\end{qa}
+
+\begin{qa}[notebook P229]{One has $n$ coins; there may or may not be one counterfeit coin, which is either heavier or lighter than the genuine ones. A balance scale compares two groups of coins and says left heavier, right heavier or equal. (a) Find an upper bound on $n$ such that $k$ weighings can find the counterfeit coin (if any) and say whether it is heavy or light. (b) Give a strategy for $k=3$ weighings and $n=12$ coins.}\label{ch01:cp-p229}
+\textbf{(a) Counting.} The possible truths are: no counterfeit, or coin $i$ heavy, or coin $i$ light: $2n+1$ hypotheses. Each weighing has $3$ outcomes, so $k$ weighings give at most $3^k$ outcome sequences, and distinct hypotheses need distinct sequences: $2n+1\le3^k$, i.e. $n\le(3^k-1)/2$ ($13$ for $k=3$).
+
+\textbf{Sharper bound from the first weighing.} Put $a$ coins on each pan and keep $m=n-2a$ aside. If the scale balances, the truth is ``none'' or one of the $m$ coins is odd ($2m+1$ hypotheses) and $k-1$ weighings must settle them: $2m+1\le3^{k-1}$. If it tips, the $2a$ hypotheses (heavy coin on the heavy pan, light coin on the light pan) need $2a\le3^{k-1}$. Hence $n=2a+m\le3^{k-1}-1+(3^{k-1}-1)/2=(3^k-3)/2$, which is $12$ for $k=3$: with possibly no counterfeit, $13$ coins cannot be handled although $2\cdot13+1=27=3^3$. (It is a classical result that $12$ is attained; the strategy below confirms it for $k=3$.)
+
+\textbf{(b) Strategy for $12$ coins, $3$ weighings.} Label the coins $1,\dots,12$. Weighing 1: $\{1,2,3,4\}$ against $\{5,6,7,8\}$.
+\begin{itemize}
+\item \emph{Balance:} the odd coin is among $9,10,11,12$ or absent, and coins $1$--$8$ are genuine. Weighing 2: $\{9,10,11\}$ against $\{1,2,3\}$. If balanced: weigh $12$ against $1$ (heavy, light, or balanced $=$ no counterfeit). If $\{9,10,11\}$ is heavier: one of them is heavy; weigh $9$ against $10$ (the heavier one, or if equal $11$). Light: the same with ``lighter''.
+\item \emph{Left heavier} (the other case is the mirror image): either one of $1,2,3,4$ is heavy or one of $5,6,7,8$ is light ($8$ hypotheses). Weighing 2: $\{1,2,5\}$ against $\{3,6,9\}$ (coin $9$ is genuine). Outcomes: left heavier $\Rightarrow$ $1$ or $2$ heavy or $6$ light: weigh $1$ against $2$ (heavier one, or if equal $6$ light). Balanced $\Rightarrow$ $4$ heavy or $7$ or $8$ light: weigh $7$ against $8$ (lighter one, or if equal $4$ heavy). Right heavier $\Rightarrow$ $3$ heavy or $5$ light: weigh $3$ against a genuine coin (heavy: $3$; balanced: $5$ light).
+\end{itemize}
+Every one of the $25$ hypotheses ends in a distinct outcome. I verified the whole strategy by simulating all $25$ cases: each case was identified correctly, including the type (heavy or light), apart from the trivial case of coin $12$ where the type is read from the last weighing.
+
+\textbf{What to remember.} Counting gives the necessary condition $2n+1\le3^k$, the sharper first-weighing argument gives $(3^k-3)/2$, and a good strategy splits the hypotheses as evenly as possible among the three outcomes at each step.
+\end{qa}

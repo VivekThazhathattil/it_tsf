@@ -1,0 +1,438 @@
+%%CH 1
+\begin{qa}[PP\#1]{A random variable $X$ takes finitely many values and $Y=g(X)$ is a function of it. Compare the entropies $H(X)$ and $H(Y)$ for $Y=2^X$ and for $Y=\cos X$: which inequality holds in general, and when is it an equality?}\label{ch01:pp-1}
+\textbf{Intuition.} Entropy counts only the probabilities of the outcomes, never their labels. Renaming the values of a probe signal (a calibration curve, a change of units) cannot change how uncertain the signal is, but a function that sends two different values to the same output (a rectifier $|u|$, a square $u^2$, a cosine) merges outcomes, and merged outcomes can no longer be told apart. So a function can only keep the entropy or lower it.
+
+\textbf{Mathematics.} Write $p(y)=\sum_{x:\,g(x)=y}p(x)$. Apply the chain rule of entropy to the pair $(X,g(X))$ in two orders:
+\[
+H(X,g(X))=H(X)+H(g(X)\mid X)=H(X),\qquad H(X,g(X))=H(g(X))+H(X\mid g(X))\ \ge\ H(g(X)).
+\]
+The first equality holds because once $X$ is known $g(X)$ is fixed, so $H(g(X)\mid X)=\sum_xp(x)\cdot0=0$. The second is the chain rule in the other order and $H(X\mid g(X))\ge0$. Hence $H(Y)\le H(X)$, and the deficit is exactly $H(X)-H(Y)=H(X\mid Y)$, which vanishes iff knowing $Y$ determines $X$, i.e.\ iff $g$ is one-to-one on the set of values that $X$ takes with positive probability.
+
+(a) $Y=2^X$: the function $x\mapsto2^x$ is strictly increasing, hence one-to-one, so $H(Y)=H(X)$ for every distribution of $X$. The entropy only sees the probabilities $p(x)$, which are the same list for $Y$.
+
+(b) $Y=\cos X$: cosine repeats itself ($\cos x=\cos(-x)=\cos(x+2\pi)$), so all one can say in general is $H(Y)\le H(X)$, with equality iff no two values in the support of $X$ have the same cosine.
+
+\textbf{Worked examples (bits).} (i) $X$ uniform on $\{0,\pi/2,\pi\}$: $\cos X\in\{1,0,-1\}$, all different, so $H(Y)=H(X)=\log_23=1.585$. (ii) $X$ uniform on $\{-\pi,0,\pi\}$: $\cos X=-1,1,-1$, so $Y=-1$ with probability $2/3$ and $Y=1$ with probability $1/3$, $H(Y)=h_b(1/3)=0.918$; the loss $1.585-0.918=0.667$ bit equals $H(X\mid Y)=\frac23\cdot1$ (given $Y=-1$ the value of $X$ is $\pm\pi$, one bit). (iii) $X$ uniform on $\{0,2\pi\}$: $H(X)=1$, but $Y\equiv1$ and $H(Y)=0$.
+
+\textbf{What to remember.} For a discrete variable $H(g(X))\le H(X)$, equality iff $g$ is injective on the support. Common mistake: carrying this over to continuous variables, where the differential entropy does change under a one-to-one map ($h(2^X)\ne h(X)$ in general: it changes by $\E\log|g'(X)|$).
+\end{qa}
+
+%%CH 1
+\begin{qa}[PP\#2]{For a probability vector $\mathbf p=(p_1,\dots,p_n)$ ($p_i\ge0$, $\sum_ip_i=1$) the entropy is $H(\mathbf p)=-\sum_ip_i\log_2p_i$, with the convention $0\log0=0$. What is the smallest value $H(\mathbf p)$ can take, and which probability vectors attain it?}\label{ch01:pp-2}
+\textbf{Intuition.} Entropy is the average surprise. The surprise of an outcome of probability $p$ is $-\log_2p\ge0$, and it is $0$ only for a certain outcome ($p=1$). The average surprise vanishes only if there is no surprise anywhere: one outcome has probability $1$ and all the others have probability $0$. This is a perfectly steady flow seen through a probe: the reading is always the same, so it carries no information.
+
+\textbf{Mathematics.} Each term $-p_i\log_2p_i$ is non-negative, because $0\le p_i\le1$ gives $\log_2p_i\le0$. A sum of non-negative terms is zero iff every term is zero. The term $-p\log_2p$ is zero iff $p=0$ (by the convention, which is the limit: $p\log p\to0$ as $p\to0^+$) or $p=1$. So every $p_i\in\{0,1\}$; since $\sum_ip_i=1$, exactly one $p_i$ equals $1$. There are exactly $n$ such vectors,
+\[
+(1,0,\dots,0),\ (0,1,0,\dots,0),\ \dots,\ (0,\dots,0,1),
+\]
+the corners of the probability simplex, and the minimum value is $H=0$. (Geometrically: $H$ is a concave function on the simplex, and a concave function attains its minimum at extreme points.)
+
+\textbf{Worked numbers.} Near a corner the entropy rises very steeply, because the slope of $-p\log p$ is $-\log p-\log\ee\to\infty$ at $p=0$: $H(0.99,0.005,0.005)=0.091$ bit, $H(0.9,0.05,0.05)=0.569$ bit, whereas the maximum on three outcomes is $\log_23=1.585$ bit at $(\frac13,\frac13,\frac13)$. A tiny probability of a second state already produces a clearly non-zero entropy.
+
+\textbf{What to remember.} $H\ge0$ with equality iff the variable is deterministic; the minimisers are the $n$ vertices, the maximiser (for contrast) the single centre point. Common mistake: forgetting the convention $0\log0=0$ and writing $H=-\infty$ or ``undefined'' for a vector with zero entries.
+\end{qa}
+
+%%CH 1
+\begin{qa}[PP\#3]{A coin with probability $p$ of heads (a fair coin has $p=\frac12$) is flipped repeatedly until the first head appears, and $X$ is the number of flips needed, so $\Pr(X=n)=p(1-p)^{n-1}$ for $n=1,2,\dots$. (a) Find the entropy $H(X)$ in bits for general $p$ and for $p=\frac12$. (b) Find an efficient sequence of yes/no questions of the form ``is $X$ in the set $S$?'' that determines $X$, and compare the expected number of questions with $H(X)$.}\label{ch01:pp-3}
+\textbf{Intuition.} The entropy is the average number of yes/no answers (bits) that one must receive to pin down $X$. A good question has a $50/50$ chance of getting yes. For a fair coin, ``is $X=1$?'' is exactly such a question (the first flip is a head with probability $\frac12$), and if the answer is no the situation repeats, so asking ``is $X=1$? is $X=2$? \dots'' wastes nothing.
+
+\textbf{(a) Entropy.} Put $q=1-p$. Then $-\log_2\Pr(X=n)=-\log_2p-(n-1)\log_2q$, and averaging with $\E X=p\sum_{n\ge1}nq^{n-1}=p/(1-q)^2=1/p$ (from $\sum_{n\ge0}r^n=\frac1{1-r}$ differentiated with respect to $r$, at $r=q$):
+\[
+H(X)=-\log_2p-(\E X-1)\log_2q=-\log_2p-\frac{q}{p}\log_2q=\frac{-p\log_2p-q\log_2q}{p}=\frac{h_b(p)}{p}\ \text{bits},
+\]
+where $h_b(p)=-p\log_2p-q\log_2q$ is the binary entropy. Each flip is a binary experiment of entropy $h_b(p)$ and on average $1/p$ flips are needed: the entropy of $X$ is the number of flips times the entropy per flip. For $p=\frac12$: $H(X)=1/\frac12=2$ bits. (Check directly: $\Pr(X=n)=2^{-n}$, so $-\log_2\Pr=n$ and $H=\E X=2$.)
+
+\textbf{(b) Questions.} A sequence of questions is a binary code: the answers (no=0, yes=1) to the questions asked about the value $X=n$ form its codeword, and the expected number of questions is the expected codeword length, which is at least $H(X)$ (source coding bound). For the fair coin, ask ``is $X=1$?'', then ``is $X=2$?'', and so on: the value $n$ gets the codeword $0^{n-1}1$ of length $n=-\log_2\Pr(X=n)$ (the probabilities are powers of $\frac12$, a dyadic pmf), so the expected number of questions is $\E X=2=H(X)$ exactly. Each question is answered yes with conditional probability $\frac12$, i.e.\ it delivers exactly one bit.
+
+For a general $p$ the same questions cost $\E X=1/p$, which is more than $H(X)=h_b(p)/p$, since the pmf is not dyadic. For $p=\frac13$: $H=0.918/\frac13=2.755$ bits, sequential questions cost $3$, and the optimal strategy (a Huffman code for the pmf, computed numerically on the first $80$ values plus the tail) costs $2.800$ questions per value, within the guaranteed margin $H\le\E L<H+1$. The better questions split the remaining probability roughly in half, e.g.\ ask ``is $X\le2$?'' first (probability $5/9$). \cref{ch01:fig-pp-coin} compares the three numbers for all $p$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch01_pp_coin}
+\caption{Entropy $H(X)=h_b(p)/p$ (black solid), expected number of questions of the strategy ``is $X=1$? is $X=2$? \dots'' which equals $1/p$ (red dashed), and the expected length of the optimal (Huffman) yes/no strategy (blue dash-dotted), against the heads probability $p$. For $p\le\frac12$ the optimal strategy tracks the entropy closely, for $p>\frac12$ asking ``is $X=1$?'' is already optimal and the gap to $H$ stays below one question.}\label{ch01:fig-pp-coin}
+\end{figure}
+
+\textbf{What to remember.} $H(X)=h_b(p)/p$; for the fair coin it is $2$ bits and equals the expected number of questions of the obvious strategy, a source-coding statement about a dyadic pmf. Common mistake: believing the entropy always equals the expected number of questions; it does so only for dyadic pmfs, otherwise the best strategy exceeds $H$ by less than one bit.
+\end{qa}
+
+%%CH 1
+\begin{qa}[PP\#24]{An unknown $X$ takes values in $\{1,\dots,m\}$ with pmf $p(x)$. We ask whether $X\in S$ for a chosen subset $S$ with $\Pr(X\in S)=\alpha$, and receive the answer $Y=1$ if $X\in S$ and $Y=0$ otherwise. (a) By how much does this question reduce the uncertainty about $X$, i.e.\ what is $H(X)-H(X\mid Y)$? (b) Is every set $S$ with the same $\alpha$ equally good?}\label{ch01:pp-24}
+\textbf{Intuition.} A yes/no answer can carry at most one bit, and it carries a full bit only if yes and no are equally likely: a question whose answer is almost always ``no'' tells us little on average, like a sensor that almost never triggers.
+
+\textbf{(a)} The reduction of uncertainty is the mutual information $I(X;Y)=H(X)-H(X\mid Y)=H(Y)-H(Y\mid X)$. Because $Y$ is a function of $X$, $H(Y\mid X)=0$, so
+\[
+H(X)-H(X\mid Y)=H(Y)=h_b(\alpha)=-\alpha\log_2\alpha-(1-\alpha)\log_2(1-\alpha).
+\]
+It is largest ($1$ bit) for $\alpha=\frac12$ and zero for $\alpha=0$ or $1$ (a question with a known answer).
+
+\textbf{(b)} For the average information gained, yes: the result depends on $S$ only through $\alpha$. Example: $X\in\{1,2,3,4\}$ with $p=(0.4,0.3,0.2,0.1)$, $H(X)=1.846$ bits. The sets $S=\{1,4\}$ and $S=\{2,3\}$ both have $\alpha=0.5$ and both give exactly $1$ bit, leaving $H(X\mid Y)=0.846$ bit. For $S=\{1\}$ ($\alpha=0.4$) the gain is $h_b(0.4)=0.971$ bit and for $S=\{1,2\}$ ($\alpha=0.7$) it is $0.881$ bit. But the sets are not equally good for what comes next: after $S=\{1,4\}$ the posterior is $(0.8,0.2)$ if yes and $(0.6,0.4)$ if no, while after $S=\{2,3\}$ the roles are exchanged, and the best second question differs. So the sets are equivalent for the \emph{first} question on average, not for a multi-question strategy.
+
+\textbf{What to remember.} The value of a yes/no question is $h_b(\alpha)\le1$ bit, maximal when the answer is a coin flip, which is why $20$ questions can resolve at most $2^{20}\approx10^6$ equally likely cases. Common mistake: judging a question by the probability of the answer you hope for instead of by $h_b(\alpha)$.
+\end{qa}
+
+%%CH 2
+\begin{qa}[PP\#17]{Let $Q$ be a probability mass function on a countable set and $g_1,g_2,\dots$ given functions. Among all pmfs $P$ that satisfy the linear constraints $\sum_xP(x)g_i(x)=\alpha_i$ for every $i$, which one minimises the relative entropy $D(P\|Q)$? (a) Use Lagrange multipliers to find the form of the minimiser, (b) prove that this $P^*$ really is the minimum, and (c) say what happens when $Q$ is uniform on a finite set.}\label{ch02:pp-17}
+\textbf{Intuition.} $D(P\|Q)$ measures how far a model $P$ must move from a prior guess $Q$. The constraints are measured facts (for example a measured mean), and we want the least change of the prior that respects the facts. The answer tilts the prior exponentially in the measured quantities, the same way a Boltzmann factor $\ee^{-E/k_BT}$ tilts a uniform prior over states given a mean energy.
+
+\textbf{(a) The form (guess by Lagrange).} Minimise $J(P)=\sum_xP\ln\frac{P}{Q}+\sum_i\lambda_i\sum_xPg_i+\lambda_0\sum_xP$ (natural logarithm; the multipliers $\lambda_i$ enforce the constraints and $\lambda_0$ the normalisation). Setting the derivative with respect to the single number $P(x)$ to zero, $\ln\frac{P(x)}{Q(x)}+1+\sum_i\lambda_ig_i(x)+\lambda_0=0$, gives
+\[
+P^*(x)=Q(x)\exp\Big(\lambda_0'+\sum_i\lambda_ig_i(x)\Big),
+\]
+with $\lambda_0'=-1-\lambda_0$ fixed by normalisation and the $\lambda_i$ chosen so that the constraints hold. Calculus only says that this is a stationary point; it does not say that it is a minimum, so we prove that directly.
+
+\textbf{(b) It is the minimum.} Let $P$ be any pmf satisfying the same constraints. Then
+\begin{align*}
+D(P\|Q)-D(P^*\|Q)&=\sum_xP\ln\frac PQ-\sum_xP^*\ln\frac{P^*}{Q}
+=\sum_xP\ln\frac PQ-\Big(\lambda_0'+\sum_i\lambda_i\alpha_i\Big)\\
+&=\sum_xP\ln\frac PQ-\sum_xP\Big(\lambda_0'+\sum_i\lambda_ig_i\Big)
+=\sum_xP\ln\frac P{P^*}=D(P\|P^*)\ \ge0 .
+\end{align*}
+The second equality used $\ln\frac{P^*}{Q}=\lambda_0'+\sum_i\lambda_ig_i$ and the constraints for $P^*$; the third used that $P$ satisfies the very same constraints (the same $\alpha_i$) and is normalised, so $\sum_xP\,(\lambda_0'+\sum_i\lambda_ig_i)=\lambda_0'+\sum_i\lambda_i\alpha_i$. Since $D(P\|P^*)\ge0$ with equality iff $P=P^*$, $P^*$ is the unique minimiser, and the identity $D(P\|Q)=D(P\|P^*)+D(P^*\|Q)$ is a Pythagorean theorem. (If no multipliers exist, for instance if a constraint pushes a probability to the boundary, the infimum need not be attained; the proof above assumes that suitable $\lambda_i$ exist.)
+
+\textbf{(c) Uniform $Q$.} If $Q$ is uniform on a finite set of size $m$, $D(P\|Q)=\log m-H(P)$, so minimising $D$ is the same as maximising the entropy $H(P)$, and $P^*\propto\exp(\sum_i\lambda_ig_i)$ is the maximum-entropy distribution under the constraints: this is the theorem on maximum-entropy distributions, as a special case.
+
+\textbf{Worked numbers.} Take $x\in\{0,1,2,3\}$, $Q=(0.4,0.3,0.2,0.1)$, $g_1(x)=x$, $g_2(x)=\mathbf 1\{x=3\}$ and the facts $\E x=1.6$ and $P(3)=0.2$ (the prior has mean $1.0$ and $P(3)=0.1$). Solving for the multipliers numerically gives $\lambda_1=0.738$, $\lambda_2=-0.655$, and
+\[
+P^*=(0.168,\ 0.264,\ 0.368,\ 0.200),\qquad D(P^*\|Q)=0.2648\ \text{bit}.
+\]
+Check of the Pythagorean identity: the feasible pmf $P=(0.1497,0.3006,0.3497,0.2)$ (mean $1.6$, $P(3)=0.2$) has $D(P\|Q)=0.2705$ bit, and $D(P\|P^*)+D(P^*\|Q)=0.2705$ bit, so $D(P\|P^*)=0.0057$ bit is the excess of a feasible but non-minimal guess.
+
+\textbf{What to remember.} Minimum relative entropy under linear (moment) constraints gives an exponential tilting of $Q$; the proof is one line using the Gibbs inequality, not second derivatives. Common mistake: taking the Lagrange stationary point as proved minimum without checking, or forgetting that the multipliers must be solved from the constraints.
+\end{qa}
+
+%%CH 2
+\begin{qa}[PP\#26b]{For any two probability mass functions $P$ and $Q$ on a finite set, is it true that $D\big(\frac{P+Q}2\,\big\|\,Q\big)\le\frac12D(P\|Q)$, where $D$ is the relative entropy? Prove it or give a counterexample, say which convexity property is used, and say whether the factor $\frac12$ can be improved.}\label{ch02:pp-26b}
+\textbf{Intuition.} Moving halfway from $Q$ towards $P$ should cost no more than half of the full move, if distance-like quantities are convex along the path. Relative entropy is not a distance, but it is convex, and convexity along the straight line from $Q$ (where $D=0$) to $P$ is exactly the statement.
+
+\textbf{Proof.} For fixed $Q$, the map $P\mapsto D(P\|Q)=\sum_xQ(x)\varphi\big(P(x)/Q(x)\big)$ with $\varphi(t)=t\ln t$ is convex, because $\varphi$ is convex ($\varphi''(t)=1/t>0$) and a sum of convex functions of linear functions of $P$ is convex. Convexity means $D(\lambda P_1+(1-\lambda)P_2\|Q)\le\lambda D(P_1\|Q)+(1-\lambda)D(P_2\|Q)$. Take $P_1=P$, $P_2=Q$, $\lambda=\frac12$ and use $D(Q\|Q)=0$:
+\[
+D\Big(\tfrac12P+\tfrac12Q\,\Big\|\,Q\Big)\le\tfrac12D(P\|Q)+\tfrac12D(Q\|Q)=\tfrac12D(P\|Q).
+\]
+The statement is therefore true (trivially so if $D(P\|Q)=\infty$). Note the wording: relative entropy is \emph{convex} in each argument (and jointly); the inequality is what convexity, not concavity, gives. Equality holds iff $P=Q$.
+
+\textbf{Numbers.} $P=(0.9,0.1)$, $Q=(0.5,0.5)$: $D(P\|Q)=1-h_b(0.9)=0.531$ bit, midpoint $M=(0.7,0.3)$ with $D(M\|Q)=1-h_b(0.3)=0.119$ bit $\le0.2655=\frac12D(P\|Q)$. In a test with $2\times10^5$ random pairs of pmfs on four points the largest observed ratio $D(M\|Q)/D(P\|Q)$ was $0.487<\frac12$. Near $Q$ the ratio is much smaller, about $\frac14$, because $D$ is locally quadratic: $D(Q+\delta\|Q)\approx\frac12\sum\delta^2/Q$, halving $\delta$ divides it by $4$.
+
+\textbf{Is $\frac12$ sharp?} Yes, as a uniform constant: take $P=(1,0)$ and $Q=(\varepsilon,1-\varepsilon)$ with $\varepsilon\to0$; then $D(P\|Q)=\log\frac1\varepsilon$ and $D(M\|Q)\approx\frac12\log\frac1{2\varepsilon}$, so the ratio tends to $\frac12$ (it equals $0.450$ at $\varepsilon=10^{-6}$ and $0.475$ at $\varepsilon=10^{-12}$; the approach is only logarithmic). The pmf $P$ concentrated where $Q$ is nearly zero makes both sides blow up together.
+
+\textbf{What to remember.} $D(\cdot\|Q)$ is convex, vanishes at $Q$, hence $D(\lambda P+(1-\lambda)Q\|Q)\le\lambda D(P\|Q)$ for all $\lambda\in[0,1]$. Common mistake: calling the relative entropy concave (the same statement would then give the reverse inequality).
+\end{qa}
+
+%%CH 2
+\begin{qa}[PP\#29]{A (non-stationary) Markov chain $X_1\to X_2\to X_3$ starts in one of $n$ states, necks down to $k<n$ states and fans out again to $m>k$ states, i.e.\ $X_1\in\{1,\dots,n\}$, $X_2\in\{1,\dots,k\}$, $X_3\in\{1,\dots,m\}$ and $p(x_1,x_2,x_3)=p(x_1)p(x_2\mid x_1)p(x_3\mid x_2)$. (a) Show that the dependence of $X_1$ and $X_3$ is limited by the bottleneck: $I(X_1;X_3)\le\log k$. (b) Evaluate $I(X_1;X_3)$ for $k=1$.}\label{ch02:pp-29}
+\textbf{Intuition.} Whatever $X_3$ knows about $X_1$ must have passed through $X_2$, and a variable with $k$ values can carry at most $\log_2k$ bits. A narrow throat in a pipe network limits the downstream signal no matter how rich the flow is on both sides.
+
+\textbf{(a)} Three steps. (i) Data-processing inequality for the Markov chain $X_1\to X_2\to X_3$: processing $X_2$ into $X_3$ cannot create information about $X_1$, so $I(X_1;X_3)\le I(X_1;X_2)$. (ii) $I(X_1;X_2)=H(X_2)-H(X_2\mid X_1)\le H(X_2)$ because $H(X_2\mid X_1)\ge0$. (iii) $H(X_2)\le\log k$ because the entropy of a variable with $k$ values is at most $\log k$ (uniform pmf). Together
+\[
+I(X_1;X_3)\le I(X_1;X_2)\le H(X_2)\le\log k .
+\]
+
+\textbf{(b)} For $k=1$: $0\le I(X_1;X_3)\le\log1=0$, so $I(X_1;X_3)=0$ and $X_1$, $X_3$ are independent: a single-state bottleneck destroys all dependence, whatever $n$ and $m$ are.
+
+\textbf{Worked example.} Let $X_1$ be uniform on $\{1,2,3,4\}$ ($n=4$) and $X_2$ the parity of $X_1$ ($k=2$). Then $I(X_1;X_2)=H(X_2)=1$ bit. If $X_3=X_2$ (copying), $I(X_1;X_3)=1=\log_22$: the bound is attained. If $X_3$ is $X_2$ flipped with probability $0.1$ (a noisy second stage), $I(X_1;X_3)=I(X_2;X_3)=1-h_b(0.1)=0.531$ bit, below the bound: the bound is $\log k$ but the true limit is the smaller of $\log k$, $I(X_1;X_2)$ and the capacity of the stage $X_2\to X_3$.
+
+\textbf{What to remember.} Information cannot exceed the size of the narrowest stage in a Markov chain, $I(X_1;X_3)\le\log\min(n,k,m)$; a bottleneck of one state kills all dependence. Common mistake: concluding $I(X_1;X_3)=\log k$ (it is only an upper bound, attained by a lossless relay).
+\end{qa}
+
+%%CH 3
+\begin{qa}[PP\#23]{How can one construct two random variables $X$ and $Y$ with exactly zero mutual information, and then change the joint distribution slightly so that the mutual information becomes positive while both marginal distributions stay the same? Give numerical examples for variables with two values each and for Gaussian variables.}\label{ch03:pp-23}
+\textbf{Intuition.} Mutual information is the distance, measured by the relative entropy, between the joint distribution and the product of its marginals, $I(X;Y)=D(p_{XY}\|p_Xp_Y)$. It is zero exactly when the joint distribution equals the product, i.e.\ when $X$ and $Y$ are independent. To create dependence while keeping the marginals one must move probability mass between cells in a way that leaves every row sum and every column sum unchanged.
+
+\textbf{Zero mutual information.} Pick any pmf $p_1(x)$ and any pmf $q_1(y)$ and set $p(x,y)=p_1(x)q_1(y)$; then $I(X;Y)=\sum p_1q_1\log\frac{p_1q_1}{p_1q_1}=0$. Example: $p_1=(0.4,0.6)$, $q_1=(0.3,0.7)$,
+\[
+p(x,y)=\begin{pmatrix}0.12&0.28\\0.18&0.42\end{pmatrix}.
+\]
+
+\textbf{Non-zero mutual information.} Choose $0<d<\min_{x,y}p_1(x)q_1(y)=0.12$ and define $q(x_1,y_1)=p(x_1,y_1)+d$, $q(x_2,y_1)=p(x_2,y_1)-d$, $q(x_1,y_2)=p(x_1,y_2)-d$, $q(x_2,y_2)=p(x_2,y_2)+d$, with $q=p$ elsewhere (for more than two values keep the $+d,-d,-d,+d$ block inside a larger table). Every row sum and column sum is unchanged because each row and each column of the block gets one $+d$ and one $-d$; all entries stay non-negative because $d<\min p$. For $d=0.05$,
+\[
+q(x,y)=\begin{pmatrix}0.17&0.23\\0.13&0.47\end{pmatrix},\quad\text{marginals }(0.4,0.6)\text{ and }(0.3,0.7),\quad I(X;Y)=0.0354\ \text{bit}.
+\]
+The mutual information grows quadratically for small $d$: with $D(q\|p)\approx\frac12\sum\delta^2/p$ in nats, $I\approx\frac{d^2}{2\ln2}\sum_{x,y}\frac1{p_1(x)q_1(y)}=0.0358$ bit for $d=0.05$ (exact $0.0354$); $d=0.01$ gives $0.0014$ bit, $d=0.1$ gives $0.144$ bit.
+
+\textbf{Gaussian variables.} For a jointly Gaussian pair with correlation coefficient $\rho$, $I(X;Y)=-\frac12\log_2(1-\rho^2)$: $\rho=0$ gives $0$ (zero correlation is equivalent to independence for jointly Gaussian variables), $\rho=0.6$ gives $0.322$ bit. The marginals are $\mathcal N(0,1)$ for every $\rho$.
+
+\textbf{What to remember.} Zero mutual information is exactly independence (the product pmf), and the mutual information of a perturbation grows like the square of the perturbation. Common mistake: concluding independence from zero correlation for non-Gaussian variables: $X$ uniform on $\{-1,0,1\}$ and $Y=X^2$ have zero covariance but $I(X;Y)=H(Y)=h_b(1/3)=0.918$ bit.
+\end{qa}
+
+%%CH 4
+\begin{qa}[PP\#22b]{A joint pmf is written $p(x,y)=p(x)\,p(y\mid x)$ and the mutual information as $I(X;Y)=\sum_{x,y}p(x)p(y\mid x)\log\frac{p(y\mid x)}{p(y)}$ with $p(y)=\sum_xp(x)p(y\mid x)$. Is $I(X;Y)$ convex, concave or neither as a function of the input pmf $p(x)$ (channel $p(y\mid x)$ fixed) and as a function of the channel $p(y\mid x)$ (input fixed)? A tempting argument says that $I=\sum_xp(x)D(p(y\mid x)\|p(y))$ is linear in $p(x)$ and therefore both convex and concave; find the error.}\label{ch04:pp-22b}
+\textbf{The error.} The expression $I=\sum_xp(x)\,D\big(p(\cdot\mid x)\,\|\,p(\cdot)\big)$ looks like a weighted average with weights $p(x)$, but the second argument $p(y)=\sum_xp(x)p(y\mid x)$ also contains $p(x)$. So the function is not linear in $p(x)$ (if it were, being both convex and concave, it would be affine, which it is not: it is $0$ at $p(x)$ equal to a point mass and positive in between).
+
+\textbf{Correct statements.} (i) \emph{Concave in $p(x)$} for a fixed channel: $I=H(Y)-H(Y\mid X)$, $p(y)$ is linear in $p(x)$ and $H$ is concave, so $H(Y)$ is concave in $p(x)$, while $H(Y\mid X)=\sum_xp(x)H(p(\cdot\mid x))$ is linear in $p(x)$; concave minus linear is concave. (ii) \emph{Convex in $p(y\mid x)$} for a fixed input: $I=D(p_{XY}\|p_Xp_Y)$ with both $p_{XY}=p(x)p(y\mid x)$ and $p_Y=\sum_xp(x)p(y\mid x)$ linear in the channel, and the relative entropy is jointly convex in its two arguments, so $I$ is convex in the channel.
+
+\textbf{Numbers.} Binary symmetric channel with crossover $0.11$ and input $\Pr(X=1)=\pi$: $I(0.2)=I(0.8)=0.336$ bit but $I(0.5)=0.500$ bit, whereas a linear function would give $0.336$ at the midpoint: the curve lies above its chord (concave, left panel of \cref{ch04:fig-pp-miconv}). For the channel with uniform input, BSC$(\delta)$ with $\delta=0.1$ and $0.9$ both give $0.531$ bit, while their average channel ($\delta=0.5$) gives $0$: the curve lies below its chord (convex, right panel).
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch04_pp_miconv}
+\caption{Left: $I(X;Y)$ of a BSC with crossover $0.11$ against the input probability $\Pr(X=1)$ (black); the red dashed chord joins the points at $0.2$ and $0.8$, and the red dot at $0.5$ lies above it (concave). Right: $I(X;Y)$ for a uniform input against the crossover probability $\delta$ (black); the red dashed chord joins $\delta=0.1$ and $0.9$ and the red dot at $\delta=0.5$ lies below it (convex).}\label{ch04:fig-pp-miconv}
+\end{figure}
+
+\textbf{The derivative argument, corrected.} Treat one entry $w=p(y_d\mid x_d)$ as a free variable and write $I=\sum p(x)p(y\mid x)\ln\frac{p(y\mid x)}{p(y)}$ (nats). The dependence of $p(y_d)$ on $w$ is $\partial p(y_d)/\partial w=p(x_d)$. Differentiating,
+\[
+\frac{\partial I}{\partial w}=p(x_d)\big[\ln w+1\big]-p(x_d)\ln p(y_d)-\sum_xp(x)p(y_d\mid x)\frac{p(x_d)}{p(y_d)}=p(x_d)\big[\ln w-\ln p(y_d)\big],
+\]
+since the last sum equals $p(x_d)$ and cancels the ``$+1$''. A formula with an extra ``$1+$'' (obtained by treating $p(y)$ as constant) is therefore wrong. Differentiating once more gives
+\[
+\frac{\partial^2I}{\partial w^2}=p(x_d)\Big[\frac1w-\frac{p(x_d)}{p(y_d)}\Big]\ \ge0,
+\]
+because $p(y_d)\ge p(x_d)\,w$ makes $\frac{p(x_d)}{p(y_d)}\le\frac1w$. So $I$ is convex in every entry of the channel (confirmed here by a finite-difference check on a random $3\times3$ channel: $0.04848$ numerical against $0.04848$ from the formula for the first derivative, and $0.1994$ against $0.1995$ for the second). The simpler expression $p(x_d)/w$ for the second derivative, which ignores the dependence of $p(y)$ on $w$, is incorrect, although its sign conclusion happens to agree.
+
+\textbf{What to remember.} $I(X;Y)$ is concave in $p(x)$ (hence the capacity optimisation has no local maxima) and convex in $p(y\mid x)$; it is not linear in either. Common mistake: treating $p(y)$ as a constant inside the formula.
+\end{qa}
+
+%%CH 6
+\begin{qa}[PP\#5]{A continuous random variable $X$ takes values in a finite interval $[a,b]$ with probability density $f$, and nothing else is known about it. What is the largest possible value of its differential entropy $h(X)=-\int f\log f\,\dd x$, and which density attains it?}\label{ch06:pp-5}
+\textbf{Intuition.} Differential entropy is large when the probability is spread out. On a bounded interval the most spread-out density is the flat one, the uniform density, which makes no outcome in $[a,b]$ more likely than another.
+
+\textbf{Proof by relative entropy.} Let $u(x)=\frac1{b-a}$ on $[a,b]$ be the uniform density and $f$ any density on $[a,b]$. The relative entropy is non-negative (Gibbs' inequality):
+\[
+0\le D(f\|u)=\int_a^bf\log\frac fu\,\dd x=\int f\log f\,\dd x-\int f\log\frac1{b-a}\,\dd x=-h(X)+\log(b-a).
+\]
+The last step uses that $\log\frac1{b-a}$ is a constant and $\int f=1$. Hence
+\[
+h(X)\le\log(b-a),\qquad\text{with equality iff }D(f\|u)=0,\text{ i.e.\ }f=u\ \text{almost everywhere}.
+\]
+The maximum is $\log(b-a)$, attained only by the uniform density; the deficit of any other density is exactly $D(f\|u)$.
+
+\textbf{Numbers (bits).} Width $1$ ($[0,1]$): maximum $0$ bit; width $4$: $2$ bits; width $\frac12$: $-1$ bit (differential entropy can be negative; it is the logarithm of an effective width). Other densities on $[0,1]$ are below $0$: the symmetric triangular density $-0.279$ bit, the Beta$(2,2)$ density $-0.180$ bit, a Gaussian of mean $\frac12$ and standard deviation $\frac13$ truncated to $[0,1]$ $-0.068$ bit. Each deficit is the value of $D(f\|u)$.
+
+\textbf{What to remember.} On $[a,b]$: $h_{\max}=\log(b-a)$, uniform density. Common mistake: forgetting that ``uniform'' is defined with respect to the chosen variable: a density that is uniform in $x$ is not uniform in $y=x^2$, so the maximum-entropy answer depends on the parametrisation (differential entropy is not invariant under a change of variables).
+\end{qa}
+
+%%CH 6
+\begin{qa}[PP\#6]{An additive channel has input alphabet $\mathcal X=\{0,\pm1,\pm2\}$ (five levels) and output $Y=X+Z$, where the noise $Z$ is uniformly distributed on $[-1,1]$ and independent of $X$; the input is discrete and the output continuous. Find the capacity $C=\max_{p(x)}I(X;Y)$ in bits and an input distribution that attains it.}\label{ch06:pp-6}
+\textbf{Intuition.} Each input level $x$ produces an output uniformly spread over a window of width $2$ centred at $x$. Neighbouring levels ($0$ and $1$) have overlapping windows, so they can be confused; levels two apart ($-2,0,2$) have windows that touch only at their edges, so the receiver can tell them apart without error. The best one can do is use such non-overlapping levels.
+
+\textbf{Mathematics.} $I(X;Y)=h(Y)-h(Y\mid X)=h(Y)-h(Z)$ since $Z$ is independent of $X$, and $h(Z)=\log2=1$ bit (uniform on an interval of length $2$). With probabilities $p_{-2},\dots,p_2$ of the inputs, the output density is the staircase $p_Y(y)=\sum_xp_x\cdot\frac12\mathbf 1\{|y-x|<1\}$: on $[-3,-2)$ it equals $p_{-2}/2$, on $[-2,-1)$ it equals $(p_{-2}+p_{-1})/2$, on $[-1,0)$ it equals $(p_{-1}+p_0)/2$, on $[0,1)$ it equals $(p_0+p_1)/2$, on $[1,2)$ it equals $(p_1+p_2)/2$ and on $[2,3)$ it equals $p_2/2$. The output lives on $[-3,3]$, of length $6$, so $h(Y)\le\log6$ (the uniform density maximises the entropy on an interval), and therefore
+\[
+C\le\log6-\log2=\log3\ \text{bits}=1.585\ \text{bits}.
+\]
+Equality needs $p_Y$ uniform, i.e.\ all six staircase values equal to $\frac16$: $p_{-2}=\frac13$, then $p_{-1}=0$, then $p_0=\frac13$, $p_1=0$, $p_2=\frac13$. So $X$ uniform on $\{-2,0,2\}$ attains the bound, and it is the only maximiser. Then $h(Y)=\log6$ and $C=\log3$.
+
+\textbf{Check.} Using all five levels with probability $\frac15$ each gives the staircase with values $0.1,0.2,0.2,0.2,0.2,0.1$, $h(Y)=2.522$ bits and $I=1.522$ bits, below $\log_23=1.585$ (\cref{ch06:fig-pp-unifnoise}). The entropy of the input is larger ($\log_25=2.32$) but the extra levels create overlapping windows and cannot be separated.
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch06_pp_unifnoise}
+\caption{Output density $p_Y(y)$ of the channel $Y=X+Z$ with $Z\sim U[-1,1]$. Black solid: input uniform on $\{-2,0,2\}$; the output is exactly uniform on $[-3,3]$ and $I=\log_23=1.585$ bits. Red dashed: all five input levels equally likely; the output density is a staircase and $I=1.522$ bits.}\label{ch06:fig-pp-unifnoise}
+\end{figure}
+
+\textbf{What to remember.} The capacity is $\log_23$, the number of noise windows of width $2$ that fit into the output range of length $6$ without overlapping: a one-dimensional sphere-packing picture. Common mistake: choosing the input distribution with the largest entropy (all five levels) instead of the one that makes the output entropy largest.
+\end{qa}
+
+%%CH 6
+\begin{qa}[PP\#10]{Consider the additive white Gaussian noise channel $Y=X+Z$ with noise $Z\sim\mathcal N(0,N)$ independent of the input $X$, but with the power constraint placed on the output, $\E[Y^2]\le P$, instead of on the input. Find the channel capacity and compare it with the usual input-power-constrained channel.}\label{ch06:pp-10}
+\textbf{Intuition.} A receiver (for example an amplifier or a digitiser) may saturate when the total received power, signal plus noise, exceeds a limit. Then the noise uses up part of the budget, and the signal power that can be sent is only $P-N$.
+
+\textbf{Mathematics.} The mutual information is $I(X;Y)=h(Y)-h(Y\mid X)=h(Y)-h(Z)$ since $Z$ is independent of $X$, and $h(Z)=\frac12\log(2\pi\ee N)$. Under the constraint $\E Y^2\le P$ the output entropy is bounded by that of a Gaussian with the same second moment (the Gaussian maximises $h$ at fixed variance, and at fixed second moment the zero-mean one is best):
+\[
+h(Y)\le\tfrac12\log(2\pi\ee\,\E Y^2)\le\tfrac12\log(2\pi\ee P).
+\]
+Therefore
+\[
+C\le\tfrac12\log(2\pi\ee P)-\tfrac12\log(2\pi\ee N)=\tfrac12\log\frac PN .
+\]
+The bound is attained when $Y\sim\mathcal N(0,P)$, which is obtained with $X\sim\mathcal N(0,P-N)$ (the sum of independent Gaussians is Gaussian with the variances added). This requires $P\ge N$.
+
+\textbf{Equivalence with the input constraint.} Because $X$ and $Z$ are independent and $Z$ has zero mean, $\E Y^2=\E X^2+N$. So the output constraint $\E Y^2\le P$ is the same as the input constraint $\E X^2\le P-N$, and the usual capacity formula $\frac12\log\big(1+\frac{P-N}N\big)=\frac12\log\frac PN$ is recovered. If $P<N$ no input satisfies the constraint (even $X=0$ gives $\E Y^2=N>P$).
+
+\textbf{Numbers.} $P=5$, $N=1$: $C=\frac12\log_25=1.161$ bits (the input has power $4$, an input-constrained channel with $P_{\rm in}=4$ gives $\frac12\log_2(1+4)$, the same). $P=N$: $C=0$. $P=100N$: $C=3.32$ bits.
+
+\textbf{What to remember.} With an output power constraint $P$ the capacity is $\frac12\log(P/N)$ (not $\frac12\log(1+P/N)$): the noise power is subtracted from the budget before the signal-to-noise ratio is formed. Common mistake: applying the formula $\frac12\log(1+P/N)$ with $P$ the received power.
+\end{qa}
+
+%%CH 6
+\begin{qa}[PP\#12]{A discrete-time channel $Y_i=X_i+Z_i$ with $Z_i$ i.i.d.\ $\mathcal N(0,N)$ is used $n$ times with a total energy budget $nP$. (a) If all the energy is spent in the first use, $\E X_1^2=nP$ and $\E X_i^2=0$ for $i=2,\dots,n$, what is the largest achievable $\frac1nI(X^n;Y^n)$? (b) What is the largest value if only the average power constraint $\E\big[\frac1n\sum_iX_i^2\big]\le P$ is imposed? Compare (a) and (b) as $n\to\infty$.}\label{ch06:pp-12}
+\textbf{Intuition.} Information is carried by signal-to-noise ratio, and capacity grows only logarithmically in it. Putting the entire energy into one pulse buys a large SNR in a single use but leaves $n-1$ uses idle; since the logarithm is concave, it is far better to spread the energy over all the uses.
+
+\textbf{(a) All energy at time 1.} The conditions $\E X_i^2=0$ force $X_i=0$ almost surely for $i\ge2$, so $Y_i=Z_i$ for $i\ge2$ are pure noise, independent of $(X_1,Y_1)$. Hence $I(X^n;Y^n)=I(X_1;Y_1)\le\frac12\log\big(1+\frac{nP}N\big)$ (the Gaussian-input bound for one use with power $nP$), attained for $X_1\sim\mathcal N(0,nP)$. Per channel use,
+\[
+\max\frac{I(X^n;Y^n)}n=\frac1{2n}\log\Big(1+\frac{nP}N\Big)\ \longrightarrow\ 0\quad(n\to\infty).
+\]
+
+\textbf{(b) Average power constraint.} The channel is memoryless, so $I(X^n;Y^n)\le\sum_iI(X_i;Y_i)\le\sum_i\frac12\log\big(1+\frac{P_i}N\big)$ with $P_i=\E X_i^2$ and $\frac1n\sum_iP_i\le P$. By Jensen's inequality for the concave function $\log(1+t)$, $\frac1n\sum_i\frac12\log(1+P_i/N)\le\frac12\log\big(1+\frac PN\big)$, with equality iff all $P_i=P$, reached by i.i.d.\ $X_i\sim\mathcal N(0,P)$. So
+\[
+\max\frac{I(X^n;Y^n)}n=\frac12\log\Big(1+\frac PN\Big),
+\]
+independent of $n$.
+
+\textbf{Comparison.} The ratio (a)/(b) goes to $0$ like $\log n/n$. Numbers for $P/N=1$ (bits per use): $n=1$: $0.500$ against $0.500$; $n=10$: $0.173$ against $0.5$; $n=100$: $0.0333$; $n=1000$: $0.0050$. For $P/N=3$ the constant value is $1$ bit. \cref{ch06:fig-pp-impulse} shows the curves. Generalising, putting the energy into $k$ of the $n$ uses gives $\frac k{2n}\log\big(1+\frac{nP}{kN}\big)$, which increases with $k$ (the function $\log(1+t)/t$ decreases with $t=nP/(kN)$), reaching the optimum at $k=n$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch06_pp_impulse}
+\caption{Information rate per channel use (bits, logarithmic axes) against the number of uses $n$ for signal-to-noise ratio $P/N=1$ (black) and $3$ (red). The curves that decrease with $n$ (solid black and dashed red) put all power in slot 1 and fall like $\log n/n$; the dotted horizontal lines, power spread evenly, stay at $\frac12\log_2(1+P/N)$.}\label{ch06:fig-pp-impulse}
+\end{figure}
+
+\textbf{What to remember.} Spreading power uniformly in time (a flat signal) is optimal for a power-constrained Gaussian channel; an impulse scheme loses a factor $\sim n/\log n$. Common mistake: believing that a larger peak SNR always helps; capacity is logarithmic in SNR.
+\end{qa}
+
+%%CH 6
+\begin{qa}[PP\#16]{Among all probability densities $f$ on $x>0$ with a prescribed mean $\E X=\alpha_1$ and a prescribed logarithmic mean $\E\ln X=\alpha_2$, which one has the largest differential entropy $h(f)=-\int f\ln f\,\dd x$? Identify the family, show how the constants are fixed by the two constraints, and give a numerical example.}\label{ch06:pp-16}
+\textbf{Intuition.} The maximum-entropy density is the least committal density consistent with what was measured. Constraining the average of a function $g(x)$ forces an exponential factor $\ee^{\lambda g(x)}$ in the density. Here the two measured functions are $x$ and $\ln x$, so the density is a product of a power of $x$ and an exponential in $x$: the Gamma density.
+
+\textbf{Derivation.} Maximise $-\int f\ln f$ subject to $\int f=1$, $\int xf=\alpha_1$, $\int(\ln x)f=\alpha_2$. Setting the functional derivative of $-\int f\ln f-\lambda_0'\!\int f-\lambda_1'\!\int xf-\lambda_2'\!\int f\ln x$ to zero gives $-\ln f-1-\lambda_0'-\lambda_1'x-\lambda_2'\ln x=0$, that is
+\[
+f(x)=\ee^{\lambda_0+\lambda_1x+\lambda_2\ln x}=c\,x^{\lambda_2}\ee^{\lambda_1x},\qquad x>0 .
+\]
+With shape $k=\lambda_2+1>0$ and scale $\theta=-1/\lambda_1>0$ this is the Gamma density $f(x)=\frac{x^{k-1}\ee^{-x/\theta}}{\Gamma(k)\theta^k}$.
+
+\textbf{It is the maximum.} For any density $g$ satisfying the constraints, $D(g\|f^*)=\int g\ln g-\int g\ln f^*=-h(g)+h(f^*)\ge0$, because $\ln f^*=\lambda_0+\lambda_1x+\lambda_2\ln x$ is a linear combination of the constrained functions, so $\int g\ln f^*=\int f^*\ln f^*$ for every feasible $g$. So $h(g)\le h(f^*)$, equality iff $g=f^*$.
+
+\textbf{Fixing the constants.} For the Gamma density $\E X=k\theta$ and $\E\ln X=\psi(k)+\ln\theta$, where $\psi=\Gamma'/\Gamma$ is the digamma function (differentiate $\int x^{k-1}\ee^{-x/\theta}\dd x=\Gamma(k)\theta^k$ with respect to $k$). Eliminating $\theta=\alpha_1/k$:
+\[
+\psi(k)-\ln k=\alpha_2-\ln\alpha_1 .
+\]
+The left side increases strictly from $-\infty$ (as $k\to0$) to $0$ (as $k\to\infty$), and the right side is negative by Jensen's inequality ($\E\ln X<\ln\E X$). So a solution exists and is unique if and only if $\alpha_2<\ln\alpha_1$. The special case with only the mean prescribed has $k=1$, the exponential density. The maximum entropy is $h=k+\ln\theta+\ln\Gamma(k)+(1-k)\psi(k)$ nats.
+
+\textbf{Numbers.} $\alpha_1=2$, $\alpha_2=0.5$: $\alpha_2-\ln\alpha_1=-0.1931$, giving $k=2.744$, $\theta=0.7289$ (check: $k\theta=2.000$ and $\psi(k)+\ln\theta=0.500$), $h=2.127$ bits. For comparison, the log-normal density with the same two moments ($\mu=\alpha_2=0.5$, $\sigma^2=2(\ln\alpha_1-\alpha_2)=0.386$) has $h=2.082$ bits, lower by $D(\text{lognormal}\|\text{gamma})=0.045$ bit (\cref{ch06:fig-pp-gamma}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch06_pp_gamma}
+\caption{Two densities on $x>0$ with the same mean $2$ and the same logarithmic mean $0.5$: the Gamma density (black solid; $k=2.74$, $\theta=0.729$; entropy $2.127$ bits) and the log-normal density (red dashed; entropy $2.082$ bits). The Gamma density has the larger entropy, as the theorem says.}\label{ch06:fig-pp-gamma}
+\end{figure}
+
+\textbf{What to remember.} Constraints on $\E x$ and $\E\ln x$ give the Gamma family; the shape $k$ is the root of $\psi(k)-\ln k=\alpha_2-\ln\alpha_1$. Common mistake: choosing the log-normal because $\E\ln X$ is given; the log-normal needs the second moment of $\ln X$ as well.
+\end{qa}
+
+%%CH 9
+\begin{qa}[PP\#8]{Two noisy observations $Y_1$ and $Y_2$ of an input $X$ are conditionally independent given $X$ and have the same conditional law $p(y\mid x)$. (a) Show that $I(X;Y_1,Y_2)=2I(X;Y_1)-I(Y_1;Y_2)$. (b) Conclude that the capacity of the channel $X\to(Y_1,Y_2)$ is smaller than twice the capacity of the single-look channel $X\to Y_1$.}\label{ch09:pp-8}
+\textbf{Intuition.} Two independent looks at the same quantity can never be twice as informative as one, because they are not independent of each other: both are driven by the same $X$ and so share information, and that shared part, $I(Y_1;Y_2)$, is counted twice if one simply doubles.
+
+\textbf{(a)} Write the mutual information as a difference of entropies and use the conditional independence $H(Y_1,Y_2\mid X)=H(Y_1\mid X)+H(Y_2\mid X)$:
+\begin{align*}
+I(X;Y_1,Y_2)&=H(Y_1,Y_2)-H(Y_1,Y_2\mid X)\\
+&=\big[H(Y_1)+H(Y_2)-I(Y_1;Y_2)\big]-H(Y_1\mid X)-H(Y_2\mid X)\\
+&=\big[H(Y_1)-H(Y_1\mid X)\big]+\big[H(Y_2)-H(Y_2\mid X)\big]-I(Y_1;Y_2)\\
+&=I(X;Y_1)+I(X;Y_2)-I(Y_1;Y_2)=2I(X;Y_1)-I(Y_1;Y_2),
+\end{align*}
+the last step because $Y_2$ has the same conditional law (and the same marginal) as $Y_1$. For continuous outputs replace $H$ by the differential entropy $h$ throughout; the algebra is identical.
+
+\textbf{(b)} Let $C_1=\max_{p(x)}I(X;Y_1)$ and $C_2=\max_{p(x)}I(X;Y_1,Y_2)$. Since $I(Y_1;Y_2)\ge0$,
+\[
+C_2=\max_{p(x)}\big[2I(X;Y_1)-I(Y_1;Y_2)\big]\le\max_{p(x)}2I(X;Y_1)=2C_1 .
+\]
+The inequality is strict whenever $C_1>0$. Indeed $I(Y_1;Y_2)=0$ would require $p(y_1,y_2)=\sum_xp(x)p(y_1|x)p(y_2|x)$ to factorise; taking the diagonal, this says $\mathrm{Var}_x\,[p(y\mid x)]=0$ for every $y$, i.e.\ $p(y\mid x)$ does not depend on $x$, and then $I(X;Y_1)=0$. So for any input law with $I(X;Y_1)>0$ the penalty $I(Y_1;Y_2)$ is strictly positive.
+
+\textbf{Gaussian example.} $Y_i=X+Z_i$, independent noises of variance $N$, $X\sim\mathcal N(0,P)$, $P/N=3$. Correlation of the two looks: $\rho=P/(P+N)=0.75$, so $I(Y_1;Y_2)=-\frac12\log_2(1-0.5625)=0.596$ bit. One look: $I(X;Y_1)=\frac12\log_2(1+3)=1$ bit. Then $I(X;Y_1,Y_2)=2\cdot1-0.596=1.404$ bits, which agrees with the direct formula $\frac12\log_2(1+2\cdot3)=1.404$. The capacity ratio $C_2/(2C_1)$ is $0.956$ at $P/N=0.1$, $0.792$ at $1$, $0.702$ at $3$ and $0.635$ at $10$; it tends to $1$ only for $P/N\to0$ (e.g.\ $0.995$ at $0.01$), where the looks are so noisy that they share almost no information.
+
+\textbf{What to remember.} $I(X;Y_1,Y_2)=2I(X;Y_1)-I(Y_1;Y_2)$ for conditionally i.i.d.\ looks, so two looks are worth strictly less than twice one look. Common mistake: assuming conditionally independent observations give additive information: they are independent only \emph{given} $X$.
+\end{qa}
+
+%%CH 9
+\begin{qa}[PP\#15]{A binary i.i.d.\ source $V_1,V_2,\dots$ with $\Pr(V_i=1)=\alpha$ is to be sent, one source symbol per channel use, over a binary symmetric channel with crossover probability $p$, and the decoder outputs $\hat V^n$. Find the condition on $\alpha$ and $p$ under which $\Pr(\hat V^n\ne V^n)$ can be made to go to zero as $n\to\infty$, and write it in a form without logarithms.}\label{ch09:pp-15}
+\textbf{Intuition.} The source produces $H(\alpha)=h_b(\alpha)$ bits of information per symbol after ideal compression, and the channel can reliably carry at most $C=1-h_b(p)$ bits per use. Reliable communication is possible when the supply is smaller than the capacity.
+
+\textbf{Derivation.} By Shannon's source--channel separation theorem a source of entropy rate $H$ can be sent at one source symbol per channel use with vanishing error probability if $H<C$ (achieved by a source code followed by a channel code, designed separately) and cannot be sent reliably if $H>C$ (converse). With $H=h_b(\alpha)$ and $C=1-h_b(p)$:
+\[
+h_b(\alpha)<1-h_b(p)\iff h_b(\alpha)+h_b(p)<1 .
+\]
+Without logarithms: $h_b(\alpha)+h_b(p)=-\log_2\big[\alpha^\alpha(1-\alpha)^{1-\alpha}p^p(1-p)^{1-p}\big]<1$ means $\log_2[\dots]>-1$, that is
+\[
+\alpha^\alpha(1-\alpha)^{1-\alpha}\,p^p(1-p)^{1-p}\ >\ \tfrac12 .
+\]
+Note the direction of the inequality: the product must exceed $\frac12$ (the product is the base-$2$ exponential of minus the entropy sum). The reverse inequality, which one can meet in the literature as a typing slip, would say that the entropy sum is larger than $1$, i.e.\ that the transmission is \emph{impossible}. The boundary $h_b(\alpha)+h_b(p)=1$ is excluded from the achievability statement (finer analysis is needed there).
+
+\textbf{Numbers.} $\alpha=0.1$ ($h_b=0.469$) requires $h_b(p)<0.531$, i.e.\ $p<0.1206$; $\alpha=0.05$ allows $p<0.196$; $\alpha=0.01$ allows $p<0.334$. For $\alpha=0.1$, $p=0.05$: entropy sum $0.755<1$, product $0.592>\frac12$: possible. For $\alpha=0.1$, $p=0.15$: sum $1.079>1$, product $0.473<\frac12$: impossible. For $\alpha=p=\frac12$: sum $2$, product $\frac14$: impossible. If $\kappa$ source symbols must be sent per channel use the condition becomes $\kappa h_b(\alpha)<1-h_b(p)$.
+
+\textbf{What to remember.} Separation: compress to $nh_b(\alpha)$ bits, then use a capacity-approaching code of rate below $1-h_b(p)$; the condition is $h_b(\alpha)+h_b(p)<1$, equivalently $\alpha^\alpha(1-\alpha)^{1-\alpha}p^p(1-p)^{1-p}>\frac12$. Common mistake: sending the source bits uncoded, which leaves a bit-error probability $p$ that does not vanish.
+\end{qa}
+
+%%CH 20
+\begin{qa}[PP\#21]{For the probability vectors $\mathbf p=(0.2,0.5,0.3)$, $\mathbf q_1=(0.1,0.6,0.3)$ and $\mathbf q_2=(0.6,0.1,0.3)$ compute the two relative entropies $D(\mathbf p\|\mathbf q)$ and $D(\mathbf q\|\mathbf p)$ in bits, a symmetrised version, and the Euclidean distance, for $\mathbf q=\mathbf q_1$ and $\mathbf q=\mathbf q_2$. What do the numbers say about which $\mathbf q$ is closer to $\mathbf p$?}\label{ch20:pp-21}
+\textbf{Definitions.} $D(\mathbf p\|\mathbf q)=\sum_ip_i\log_2\frac{p_i}{q_i}$ (average extra bits paid for coding data from $\mathbf p$ with a code built for $\mathbf q$), which is not symmetric. Symmetrisations: the Jeffreys divergence $J=D(\mathbf p\|\mathbf q)+D(\mathbf q\|\mathbf p)$ (the plain sum; some texts take half of it), and the Jensen--Shannon divergence $\mathrm{JS}=\frac12D(\mathbf p\|\mathbf m)+\frac12D(\mathbf q\|\mathbf m)$ with $\mathbf m=\frac12(\mathbf p+\mathbf q)$. Euclidean distance $\|\mathbf p-\mathbf q\|=\sqrt{\sum(p_i-q_i)^2}$.
+
+\textbf{Hand computation, $\mathbf q_1$.} Only the first two entries differ ($0.2\to0.1$, $0.5\to0.6$; the third is equal, contributing $0$):
+\[
+D(\mathbf p\|\mathbf q_1)=0.2\log_22+0.5\log_2\tfrac56=0.2-0.5(0.2630)=0.0685,\qquad
+D(\mathbf q_1\|\mathbf p)=0.1\log_2\tfrac12+0.6\log_2\tfrac65=-0.1+0.1578=0.0578 .
+\]
+\textbf{Hand computation, $\mathbf q_2$.}
+\[
+D(\mathbf p\|\mathbf q_2)=0.2\log_2\tfrac13+0.5\log_25=-0.3170+1.1610=0.8440,\qquad
+D(\mathbf q_2\|\mathbf p)=0.6\log_23+0.1\log_2\tfrac15=0.9510-0.2322=0.7188 .
+\]
+\begin{center}\begin{tabular}{lcc}\toprule &$\mathbf q_1$&$\mathbf q_2$\\\midrule
+$D(\mathbf p\|\mathbf q)$ (bit)&$0.0685$&$0.8440$\\
+$D(\mathbf q\|\mathbf p)$ (bit)&$0.0578$&$0.7188$\\
+Jeffreys sum $J$ (bit)&$0.1263$&$1.5628$\\
+half-sum $J/2$ (bit)&$0.0632$&$0.7814$\\
+Jensen--Shannon (bit)&$0.0155$&$0.1805$\\
+Euclidean distance&$0.1414$&$0.5657$\\
+total variation $\frac12\sum|p_i-q_i|$&$0.1$&$0.4$\\\bottomrule\end{tabular}\end{center}
+In nats the divergences are $0.0475,0.0401$ for $\mathbf q_1$ and $0.5850,0.4982$ for $\mathbf q_2$.
+
+\textbf{Reading.} $\mathbf q_1$ is much closer to $\mathbf p$ by every measure. The two directions of $D$ differ (by $0.0107$ bit for $\mathbf q_1$ and $0.125$ bit for $\mathbf q_2$), so a single ``KL distance'' must name its direction. The Euclidean distance grows by a factor $4$ from $\mathbf q_1$ to $\mathbf q_2$, the relative entropy by about $12$: $D$ weights each difference by $1/q_i$, so the mass moved onto the entry that $\mathbf q_2$ makes small ($0.1$ versus $p=0.5$) costs far more than the Euclidean distance reveals. A consistency check is Pinsker's inequality $D\ge\frac{2}{\ln2}\,\mathrm{TV}^2$ (bits): for $\mathbf q_1$, $\frac{2}{\ln2}(0.1)^2=0.0289\le0.0685$; for $\mathbf q_2$, $0.462\le0.844$.
+
+\textbf{What to remember.} Relative entropy is asymmetric, not a metric; choose a symmetrisation (Jeffreys, half-sum, Jensen--Shannon) and state it. Common mistake: comparing Euclidean distances of probability vectors when the ratios $p_i/q_i$ matter.
+\end{qa}
+
+%%CH 20
+\begin{qa}[PP\#21b]{A discrete variable $X$ with marginal pmf $\mathbf p=(0.2,0.5,0.3)$ and a variable $Y$ have the joint pmf given by the table $F_1$ with rows $(0.06,0.08,0.06)$, $(0.01,0.34,0.15)$, $(0.03,0.18,0.09)$ (rows indexed by $x$, columns by $y$), or by the table $F_2$ with rows $(0.12,0.02,0.06)$, $(0.30,0.05,0.15)$, $(0.18,0.03,0.09)$. Compute the mutual information $I(X;Y)=\sum_{x,y}f(x,y)\log\frac{f(x,y)}{p(x)q(y)}$ for each table, where $p$ and $q$ are the marginals, and interpret the result.}\label{ch20:pp-21b}
+\textbf{Marginals.} Row sums of both tables are $p=(0.2,0.5,0.3)$. Column sums of $F_1$ are $q_1=(0.10,0.60,0.30)$ and of $F_2$ are $q_2=(0.60,0.10,0.30)$. The mutual information is the relative entropy between the joint pmf and the product of its marginals, so it measures how much the table deviates from $p(x)q(y)$.
+
+\textbf{$F_1$.} Compute the ratios $f/(pq)$: the product table $p\,q_1^{\top}$ has rows $(0.02,0.12,0.06)$, $(0.05,0.30,0.15)$, $(0.03,0.18,0.09)$, so the ratios are
+\[
+\begin{pmatrix}3&0.667&1\\0.2&1.133&1\\1&1&1\end{pmatrix}.
+\]
+Cells with ratio $1$ contribute $0$. The four deviating cells contribute (bits) $0.06\log_23=0.0951$, $0.08\log_2\frac23=-0.0468$, $0.01\log_20.2=-0.0232$ and $0.34\log_21.133=0.0614$, summing to
+\[
+I_1=0.0865\ \text{bit}\ (=0.0599\ \text{nat}).
+\]
+\textbf{$F_2$.} Every entry equals $p(x)q_2(y)$ (for example $0.12=0.2\times0.6$), so all ratios are $1$ and $I_2=0$: $X$ and $Y$ are independent.
+
+\textbf{Interpretation.} $F_1$ has a weak dependence: $0.086$ bit, tiny compared with the maximum possible $H(X)=1.485$ bits; most cells are exactly the independent values and only four cells deviate. Zero mutual information means that the joint distribution is the product of the marginals; it holds for $F_2$ although its $q_2$ is very different from $q_1$ (the marginal shape is irrelevant to independence). A short program computing $\sum f\log_2\frac f{pq}$ in a double loop (or with the natural logarithm, giving nats) reproduces exactly these numbers, $0.0865$ and $0$ (bits), $0.0599$ and $0$ (nats).
+
+\textbf{What to remember.} $I=D(f\|pq)$; read the ratio table $f/(pq)$ to see where the dependence sits. Common mistake: switching the base of the logarithm halfway (bits versus nats differ by the factor $\ln2=0.693$).
+\end{qa}
+
+%%CH 20
+\begin{qa}[PP\#26d]{For three discrete random variables $X,Y,Z$, is it true that $I(X;Y)-I(X;Y\mid Z)\le H(Z)$? Prove it, give an example with equality and an example in which the left side is negative.}\label{ch20:pp-26d}
+\textbf{Intuition.} Learning $Z$ can change how much $X$ and $Y$ tell about each other: it can remove a common influence (decreasing the dependence) or create dependence (explaining away). The left side is the dependence that $Z$ ``explains''. It cannot exceed the number of bits in $Z$ itself.
+
+\textbf{Proof.} Expand each mutual information into entropies and regroup:
+\begin{align*}
+I(X;Y)-I(X;Y\mid Z)&=\big[H(X)-H(X\mid Y)\big]-\big[H(X\mid Z)-H(X\mid Y,Z)\big]\\
+&=\big[H(X)-H(X\mid Z)\big]-\big[H(X\mid Y)-H(X\mid Y,Z)\big]\\
+&=I(X;Z)-I(X;Z\mid Y)\ \le\ I(X;Z)\ \le\ H(Z).
+\end{align*}
+The second line only reorders the four terms; the last step uses $I(X;Z\mid Y)\ge0$ and then $I(X;Z)=H(Z)-H(Z\mid X)\le H(Z)$. (The expression is symmetric in $X,Y,Z$; it is the ``interaction information'' of the three variables, so one can also bound it by $I(Y;Z)$.)
+
+\textbf{Equality.} $X=Y=Z$ a fair bit: $I(X;Y)=1$, $I(X;Y\mid Z)=0$, difference $1=H(Z)$.
+
+\textbf{Negative.} $X,Y$ independent fair bits, $Z=X\oplus Y$: $I(X;Y)=0$ but given $Z$ knowing $Y$ fixes $X$, so $I(X;Y\mid Z)=1$ and the difference is $-1<0\le H(Z)=1$ (the collider case: conditioning on a common effect creates dependence). A common-cause case: $Z$ a fair bit, $X=Z\oplus N_1$, $Y=Z\oplus N_2$ with independent noise bits of probability $0.1$: $I(X;Y\mid Z)=0$, $I(X;Y)=0.320$ bit, difference $0.320\le H(Z)=1$ (the bound is not tight here).
+
+A numerical check on $2000$ random pmfs of three ternary variables gave a largest value of $(I(X;Y)-I(X;Y\mid Z))-H(Z)$ of $-0.62$ bit, i.e.\ always below the bound.
+
+\textbf{What to remember.} The change in the dependence of $X$ and $Y$ caused by conditioning on $Z$ is at most $H(Z)$ (and at most $I(X;Z)$, $I(Y;Z)$) and may have either sign. Common mistake: assuming that conditioning always reduces mutual information.
+\end{qa}
+
+%%CH 20
+\begin{qa}[PP\#28]{Let $X$ have pmf $p(x)$ on an alphabet of size $m$ and entropy $H(X)=-\sum_xp(x)\log_2p(x)=\E\log_2\frac1{p(X)}$. Use Jensen's inequality for the concave logarithm to show (a) $H(X)\le\log_2m$, (b) $-H(X)\le\log_2\sum_xp(x)^2$, i.e.\ a lower bound $H(X)\ge-\log_2\sum_xp(x)^2$, (c) evaluate both bounds when $p$ is uniform, and (d) for two independent copies $X_1,X_2$ of $X$ show $\Pr\{X_1=X_2\}=\sum_xp(x)^2\ge2^{-H(X)}$.}\label{ch20:pp-28}
+\textbf{Intuition.} Jensen's inequality says that for a concave function the function of an average is at least the average of the function: $\E f(Y)\le f(\E Y)$. Applying it to $\log$ with a clever choice of $Y$ sandwiches the entropy: from above by the logarithm of the number of outcomes, from below by the logarithm of the collision probability, i.e.\ the chance that two independent draws coincide.
+
+\textbf{(a) Upper bound.} Take $Y=1/p(X)$ (summing over outcomes with $p(x)>0$, at most $m$ of them):
+\[
+H(X)=\E\log\frac1{p(X)}\le\log\E\frac1{p(X)}=\log\sum_{x:\,p(x)>0}p(x)\frac1{p(x)}=\log|\{x:p(x)>0\}|\le\log m .
+\]
+Equality iff $1/p(X)$ is constant on the support and the support is the whole alphabet, i.e.\ $p$ uniform.
+
+\textbf{(b) Lower bound.} Take $Y=p(X)$:
+\[
+-H(X)=\E\log p(X)\le\log\E\,p(X)=\log\sum_xp(x)\,p(x)=\log\sum_xp(x)^2,
+\]
+so $H(X)\ge-\log\sum_xp(x)^2$ (the R\'enyi entropy of order $2$). Equality iff $p(X)$ is constant on the support, again uniform on the support. The upper bound $\log m$ does not depend on the pmf, while the lower bound does.
+
+\textbf{(c) Uniform pmf.} $p(x)=1/m$: $\sum p^2=m\cdot\frac1{m^2}=\frac1m$, so the lower bound is $-\log\frac1m=\log m$, the same as the upper bound, and the entropy is squeezed to $\log m$.
+
+\textbf{(d) Collision probability.} $\Pr\{X_1=X_2\}=\sum_{x,y}\Pr\{X_1=x,X_2=y\}\delta_{xy}=\sum_xp(x)^2$ by independence and identical distribution. By (b), $\log\sum p^2\ge-H(X)$, i.e.\ $\Pr\{X_1=X_2\}\ge2^{-H(X)}$: the more concentrated the pmf, the more likely two draws coincide, and this probability is never smaller than $2^{-H}$.
+
+\textbf{Worked example.} $p=(\frac12,\frac14,\frac18,\frac18)$: $H=1.75$ bits, $\sum p^2=0.34375$, so the lower bound is $-\log_20.34375=1.541$ and the upper bound is $\log_24=2$, giving $1.541\le1.75\le2$. The collision probability is $0.34375\ge2^{-1.75}=0.297$. A velocity record quantised into four bins with these frequencies has two independent samples agreeing $34\%$ of the time.
+
+\textbf{What to remember.} $-\log\sum p^2\le H(X)\le\log m$; the collision probability is at least $2^{-H}$. Common mistake: using $\log_2$ in one bound and $\ln$ in another, which breaks the numerical comparison.
+\end{qa}
+
+%%CH 22
+\begin{qa}[PP\#18]{A joint pmf $p(x,y)$ on $\{x_1,x_2,x_3\}\times\{y_1,y_2,y_3\}$ must have the row sums (marginal of $X$) $(\frac12,\frac14,\frac14)$ and the column sums (marginal of $Y$) $(\frac23,\frac16,\frac16)$. Which joint pmf has the largest entropy $H(X,Y)$?}\label{ch22:pp-18}
+\textbf{Intuition.} The marginals are the only facts we know. Any dependence between $X$ and $Y$ would be an additional piece of information that we do not have, so the least committal joint distribution assumes independence: the joint pmf is the product of the marginals. For two velocity components at a point, knowing only the two one-point histograms, the maximum-entropy joint histogram has zero correlation.
+
+\textbf{Proof.} By the chain rule and the fact that conditioning does not increase entropy,
+\[
+H(X,Y)=H(X)+H(Y\mid X)\le H(X)+H(Y),
+\]
+with equality iff $Y$ is independent of $X$. Both $H(X)$ and $H(Y)$ are fixed by the prescribed marginals, so the maximum of $H(X,Y)$ is $H(X)+H(Y)$ and it is attained exactly by $p(x,y)=p_X(x)p_Y(y)$. The product pmf has the right marginals, so the bound is achievable.
+
+\textbf{Lagrange view.} Maximising $-\sum p_{ij}\ln p_{ij}$ with the six marginal constraints (one multiplier $a_i$ per row, $b_j$ per column) gives $\ln p_{ij}=a_i+b_j-1$, i.e.\ $p_{ij}=u_iv_j$: a product with some row factors $u_i$ and column factors $v_j$; imposing the marginals fixes $u_iv_j=p_X(x_i)p_Y(y_j)$. It is the special case of the minimum relative entropy (iterative scaling) problem with a uniform seed table: after one row-and-column rescaling of the uniform table the product is reached.
+
+\textbf{Numbers.}
+\begin{center}\begin{tabular}{c|ccc|c}&$y_1$&$y_2$&$y_3$&\\\hline $x_1$&$\frac13$&$\frac1{12}$&$\frac1{12}$&$\frac12$\\ $x_2$&$\frac16$&$\frac1{24}$&$\frac1{24}$&$\frac14$\\ $x_3$&$\frac16$&$\frac1{24}$&$\frac1{24}$&$\frac14$\\\hline &$\frac23$&$\frac16$&$\frac16$&\end{tabular}\end{center}
+$H(X)=1.500$ bits, $H(Y)=\frac23\log_2\frac32+2\cdot\frac16\log_26=1.252$ bits, so $H_{\max}(X,Y)=2.752$ bits. Another pmf with the same marginals, for example the ``monotone'' coupling with rows $(\frac12,0,0)$, $(\frac16,\frac1{12},0)$, $(0,\frac1{12},\frac16)$, has $H(X,Y)=1.959$ bits, much lower, because it makes $Y$ largely predictable from $X$.
+
+\textbf{What to remember.} Given only the marginals, the maximum-entropy joint pmf is the product (independence); its entropy is $H(X)+H(Y)$. Common mistake: believing that a non-zero correlation is ``more natural''; every correlation is information that must be justified by data.
+\end{qa}

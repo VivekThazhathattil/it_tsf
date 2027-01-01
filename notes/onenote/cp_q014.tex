@@ -1,0 +1,227 @@
+%%CH 40
+\begin{qa}[notebook Q218]{A second-order linear partial differential equation $A\,u_{xx}+B\,u_{xy}+C\,u_{yy}+(\text{lower-order terms})=0$ has discriminant $\Delta=B^2-4AC$. Explain how the sign of $\Delta$ is connected with the well-posedness of initial and boundary value problems, and in particular why an elliptic equation ($\Delta<0$, for example Laplace's equation $u_{xx}+u_{yy}=0$) is normally posed as a boundary value problem on a closed boundary while a hyperbolic equation ($\Delta>0$, for example the wave equation $u_{tt}=c^2u_{xx}$) is posed as an initial value (Cauchy) problem.}\label{ch40:cp-q218}
+\textbf{Idea.} A problem is \emph{well posed} (Hadamard) if a solution exists, is unique, and depends continuously on the data. Which data achieve this depends on whether the equation has real characteristics, the curves along which signals travel, and $\Delta$ decides that: the characteristic directions satisfy $A\,(\mathrm dy)^2-B\,\mathrm dx\,\mathrm dy+C\,(\mathrm dx)^2=0$, with real roots iff $\Delta\ge0$.
+
+\textbf{Hyperbolic, $\Delta>0$.} There are two real families of characteristics. For $u_{tt}=c^2u_{xx}$ they are $x\pm ct=\text{const}$ and the general solution is $u=F(x-ct)+G(x+ct)$. The value at $(x,t)$ depends only on the initial data $u(x,0)=f$, $u_t(x,0)=g$ on the interval $[x-ct,x+ct]$ (domain of dependence), via d'Alembert's formula $u=\tfrac12[f(x-ct)+f(x+ct)]+\tfrac1{2c}\int_{x-ct}^{x+ct}g\,\mathrm ds$. Data on a non-characteristic curve fix $F$ and $G$ uniquely and a small change of $f,g$ changes $u$ by a small amount: the Cauchy problem is well posed, and the equation has a time-like direction in which information moves causally. Prescribing the solution on a whole closed boundary instead usually over-determines it: data given on the outgoing characteristics are already fixed by the interior and cannot be chosen freely.
+
+\textbf{Elliptic, $\Delta<0$.} No real characteristic exists: no direction carries a signal and there is no time-like direction. For $\nabla^2u=0$ the maximum principle gives $\max_\Omega|u|=\max_{\partial\Omega}|u|$, so the interior is controlled by the values on the entire boundary and the Dirichlet problem ($u$ given on $\partial\Omega$) or Neumann problem ($\partial u/\partial n$ given) is well posed. Data on only one curve do not give uniqueness (many harmonic functions share the same boundary values on a line), and Cauchy data on a line give an unstable problem (modes $\ee^{|k|y}$ grow without bound, as shown for the Hadamard example in the question on why elliptic problems are boundary-value problems).
+
+\textbf{Parabolic, $\Delta=0$.} One repeated characteristic family (for $u_t=\kappa u_{xx}$ the lines $t=\text{const}$); one initial condition plus boundary conditions in space is the well-posed combination.
+
+\begin{center}\begin{tabular}{llll}\toprule $\Delta$&characteristics&information&natural problem\\\midrule $<0$&none real&global constraint&boundary value\\ $=0$&one repeated&diffusive, forward in time&initial--boundary value\\ $>0$&two real&finite-speed propagation&initial value\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} The type tells you the direction in which information flows; the data must be given where the information starts, not where it is determined. Elliptic means ``equilibrium: the field adjusts everywhere at once'' (as the pressure of an incompressible flow does), hyperbolic means ``waves: marching from the past''.
+\end{qa}
+
+\begin{qa}[notebook Q219]{For the second-order equation $A\,u_{xx}+B\,u_{xy}+C\,u_{yy}+(\text{lower-order terms})=0$ with discriminant $\Delta=B^2-4AC$, what are the degenerate cases, and what happens at a point where $A=B=C=0$? How is the classification generalised to $n$ variables, and what are ultra-hyperbolic equations?}\label{ch40:cp-q219}
+\textbf{The principal matrix.} The type is a property of the second-derivative part, encoded in the symmetric matrix $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$ with $\det P=-\Delta/4$. Classification presupposes $(A,B,C)\ne(0,0,0)$.
+
+\textbf{Degenerate cases.} (i) $\Delta=0$ with $(A,B,C)\ne0$: $P$ has rank one (one eigenvalue zero), the quadratic form $A\xi^2+B\xi\eta+C\eta^2$ is a perfect square $(\alpha\xi+\beta\eta)^2$, and the equation is parabolic with a single characteristic direction. (ii) $A=B=C=0$ at a point $(x_0,y_0)$: $P=0$ there, the principal part vanishes, the equation drops to first order locally, so lower-order terms dominate. The characteristic equation reduces to $0=0$ (every direction is ``characteristic''), canonical forms break down, and the local theory may lose regularity or uniqueness. Example: $x^2u_{xx}+2xy\,u_{xy}+y^2u_{yy}=0$ has $\Delta=(2xy)^2-4x^2y^2=0$ everywhere (parabolic) but $A=B=C=0$ at the origin, where it degenerates completely.
+
+\textbf{Several variables.} For $\sum_{i,j=1}^n a_{ij}(\bm x)\,u_{x_ix_j}+\dots=0$ with $a_{ij}=a_{ji}$, the principal quadratic form is $Q(\bm\xi)=\sum a_{ij}\xi_i\xi_j$ and the type is the \emph{inertia} $(n_+,n_-,n_0)$ of the matrix $(a_{ij})$, the numbers of positive, negative and zero eigenvalues. In two variables $\Delta<0,=0,>0$ is exactly $(2,0,0)$ or $(0,2,0)$, $n_0=1$, $(1,1,0)$. Elliptic: all eigenvalues of one sign; parabolic: some eigenvalue zero (the others of one sign); hyperbolic: exactly one eigenvalue of sign opposite to the other $n-1$ (e.g.\ $u_{tt}-c^2\nabla^2u=0$, signature $(+,-,-,-)$ in three space dimensions).
+
+\textbf{Ultra-hyperbolic.} If there are at least two eigenvalues of each sign, for example $u_{x_1x_1}+u_{x_2x_2}-u_{y_1y_1}-u_{y_2y_2}=0$ with signature $(+,+,-,-)$, the equation has several ``time-like'' directions. The characteristic cone $\xi_1^2+\xi_2^2=\eta_1^2+\eta_2^2$ no longer separates a past from a future, and the Cauchy problem with data on a hypersurface is in general ill posed, so these equations have little continuum-physics use.
+
+\textbf{What to remember.} The scalar $\Delta$ is a two-variable shortcut; the general object is the signature of the principal symbol. At points where the principal part vanishes the classification says nothing.
+\end{qa}
+
+\begin{qa}[notebook Q220]{Give the geometric meaning of the discriminant $\Delta=B^2-4AC$ of the principal part $A\,u_{xx}+B\,u_{xy}+C\,u_{yy}$ of a second-order PDE, and explain why the names elliptic, parabolic and hyperbolic are the same as for conic sections.}\label{ch40:cp-q220}
+\textbf{Quadratic form.} Replace $\partial_x\to\xi$, $\partial_y\to\eta$ in the principal part to get $Q(\xi,\eta)=A\xi^2+B\xi\eta+C\eta^2$, the principal symbol. Its matrix is $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$ with $\det P=AC-B^2/4=-\Delta/4$. A rotation of axes diagonalises it, $Q=\lambda_1\xi'^2+\lambda_2\eta'^2$ with $\lambda_1\lambda_2=\det P=-\Delta/4$. So the sign of $\Delta$ is minus the sign of the product of the eigenvalues.
+
+\textbf{The three cases} (level curve $Q=1$ and null set $Q=0$).
+\begin{itemize}
+\item $\Delta<0$: $\lambda_1\lambda_2>0$, $Q$ definite, $Q=1$ is an \emph{ellipse}, and $Q=0$ only at the origin: no real null directions (no real characteristics). Example $u_{xx}+u_{yy}$: $Q=\xi^2+\eta^2$, circles.
+\item $\Delta>0$: $\lambda_1\lambda_2<0$, $Q$ indefinite, $Q=1$ is a \emph{hyperbola} and $Q=0$ is two real lines $\eta'=\pm\sqrt{-\lambda_1/\lambda_2}\,\xi'$, the asymptotes. Example $u_{tt}-c^2u_{xx}$: $Q=\eta^2-c^2\xi^2$ ($\eta\leftrightarrow\partial_t$), null lines $\eta=\pm c\xi$, the two wave directions.
+\item $\Delta=0$: one eigenvalue zero, $Q=(\alpha\xi+\beta\eta)^2$, $Q=1$ is a pair of parallel lines (the degenerate \emph{parabola}) and $Q=0$ is one repeated line. Example $u_t-u_{xx}$: principal part $-u_{xx}$, $Q=\xi^2$, degenerate along the time direction.
+\end{itemize}
+\textbf{Link with characteristics.} The characteristic directions $(\mathrm dx,\mathrm dy)$ solve $A(\mathrm dy)^2-B\,\mathrm dx\,\mathrm dy+C(\mathrm dx)^2=0$, the null directions of $Q$ with slightly rearranged coefficients: so the discriminant counts them, zero, one repeated, or two distinct real ones, which are the directions of propagation.
+
+\textbf{What to remember.} The test $B^2-4AC$ is literally the conic-section discriminant of $A\xi^2+B\xi\eta+C\eta^2=1$: ellipse (elliptic), parabola (parabolic), hyperbola (hyperbolic).
+\end{qa}
+
+\begin{qa}[notebook Q221]{Rotate the independent variables of the principal part $A\,u_{xx}+B\,u_{xy}+C\,u_{yy}$ by $x=\xi\cos\theta-\eta\sin\theta$, $y=\xi\sin\theta+\eta\cos\theta$. Compute the new coefficients $A',B',C'$ of $u_{\xi\xi},u_{\xi\eta},u_{\eta\eta}$, show that $B'^2-4A'C'=B^2-4AC$, and find the angle $\theta$ that removes the mixed term.}\label{ch40:cp-q221}
+\textbf{Derivatives.} With $c=\cos\theta$, $s=\sin\theta$ the chain rule gives $\partial_x=c\,\partial_\xi-s\,\partial_\eta$, $\partial_y=s\,\partial_\xi+c\,\partial_\eta$. Hence
+\[u_{xx}=c^2u_{\xi\xi}-2sc\,u_{\xi\eta}+s^2u_{\eta\eta},\quad u_{xy}=sc\,u_{\xi\xi}+(c^2-s^2)u_{\xi\eta}-sc\,u_{\eta\eta},\quad u_{yy}=s^2u_{\xi\xi}+2sc\,u_{\xi\eta}+c^2u_{\eta\eta}.\]
+\textbf{New coefficients.} Collecting terms,
+\[A'=Ac^2+Bsc+Cs^2,\qquad B'=2(C-A)sc+B(c^2-s^2),\qquad C'=As^2-Bsc+Cc^2,\]
+or with double angles, $A'=\tfrac{A+C}2+\tfrac{A-C}2\cos2\theta+\tfrac B2\sin2\theta$, $B'=(C-A)\sin2\theta+B\cos2\theta$, $C'=\tfrac{A+C}2-\tfrac{A-C}2\cos2\theta-\tfrac B2\sin2\theta$. Note $A'+C'=A+C$ (the trace of the matrix is invariant).
+
+\textbf{Invariance of $\Delta$.} In matrix form the principal part is $\bm\nabla^{\!\top}P\bm\nabla$ with $P=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix}$, and the rotation $R=\begin{pmatrix}c&-s\\s&c\end{pmatrix}$ gives $P'=R^{\top}PR$. Since $\det R=1$, $\det P'=\det P$. But $\det P=AC-B^2/4=-\Delta/4$ and $\det P'=A'C'-B'^2/4=-\Delta'/4$, so $\Delta'=\Delta$. (Direct check by expanding $B'^2-4A'C'$ also gives $B^2-4AC$; confirmed symbolically.) For a general non-singular change of variables the result is $\Delta'=\Delta\,J^2$ with $J$ the Jacobian, so the \emph{sign} is always invariant.
+
+\textbf{Removing the mixed term.} Set $B'=0$: $\tan2\theta=B/(A-C)$ (any $\theta$ if $A=C$ and $B=0$). Then $A'$, $C'$ are the eigenvalues of $P$. The type, as the sign of $A'C'$, is the same as the sign of $-\Delta$: elliptic if $A'C'>0$, hyperbolic if $A'C'<0$, parabolic if one vanishes.
+
+\textbf{What to remember.} The classification is a statement about the quadratic form, not about the particular coordinates; a rotation (or any invertible transformation) changes $A,B,C$ but not the sign of $\Delta$. Example: $u_{xx}+u_{yy}$ stays $u_{\xi\xi}+u_{\eta\eta}$ for every $\theta$ ($A'=C'=1$, $B'=0$).
+\end{qa}
+
+\begin{qa}[notebook Q222]{Write the general linear second-order PDE in two variables, $A\,u_{xx}+B\,u_{xy}+C\,u_{yy}+D\,u_x+E\,u_y+F\,u=G$ with coefficients depending on $(x,y)$, and show how to transform it by a change of variables $\xi(x,y),\eta(x,y)$ into its canonical (normal) form in each of the three cases $\Delta=B^2-4AC<0$ (elliptic), $=0$ (parabolic), $>0$ (hyperbolic).}\label{ch40:cp-q222}
+\textbf{Transformed coefficients.} For new variables $\xi(x,y)$, $\eta(x,y)$ with non-zero Jacobian, the chain rule gives the principal part $A'u_{\xi\xi}+B'u_{\xi\eta}+C'u_{\eta\eta}$ with
+\[A'=A\xi_x^2+B\xi_x\xi_y+C\xi_y^2,\quad B'=2A\xi_x\eta_x+B(\xi_x\eta_y+\xi_y\eta_x)+2C\xi_y\eta_y,\quad C'=A\eta_x^2+B\eta_x\eta_y+C\eta_y^2,\]
+and the lower-order terms stay lower order (first derivatives and $u$). One also finds $B'^2-4A'C'=\Delta\,J^2$ with $J=\xi_x\eta_y-\xi_y\eta_x$, so the type is unchanged. The aim is to choose $\xi,\eta$ so that $A',B',C'$ become as simple as possible. $A'=0$ means $A\varphi_x^2+B\varphi_x\varphi_y+C\varphi_y^2=0$ for $\varphi=\xi$: the level curves $\varphi=\text{const}$ are the characteristics, with slope $\mathrm dy/\mathrm dx=(B\pm\sqrt\Delta)/(2A)$ (for $A\ne0$).
+
+\textbf{Hyperbolic ($\Delta>0$).} Two real families of characteristics. Take $\xi=\varphi_1$, $\eta=\varphi_2$, one per family: $A'=C'=0$, $B'\ne0$, so
+\[u_{\xi\eta}=\text{lower-order terms}.\]
+With $\alpha=\xi+\eta$, $\beta=\xi-\eta$ this is $u_{\alpha\alpha}-u_{\beta\beta}=\dots$, the wave equation.
+
+\textbf{Parabolic ($\Delta=0$).} One repeated family: take $\xi$ constant along it, so $A'=0$; then $B'^2=4A'C'+\Delta J^2=0$ forces $B'=0$, and with any independent $\eta$ ($C'\ne0$):
+\[u_{\eta\eta}=\text{lower-order terms},\]
+the heat-equation type (with $\xi$ as time-like variable the first-derivative term supplies $u_\xi$).
+
+\textbf{Elliptic ($\Delta<0$).} The characteristic slopes are complex conjugates; let $\varphi=\xi+\ii\eta$ be a complex solution of the characteristic equation. Splitting $A\varphi_x^2+B\varphi_x\varphi_y+C\varphi_y^2=0$ into real and imaginary parts gives $A'=C'$ (real part) and $B'=0$ (imaginary part), hence after dividing by $A'$
+\[u_{\xi\xi}+u_{\eta\eta}=\text{lower-order terms},\]
+the Laplace/Poisson type.
+
+\textbf{What to remember.} Canonical forms: elliptic $u_{\xi\xi}+u_{\eta\eta}$, parabolic $u_{\eta\eta}$, hyperbolic $u_{\xi\eta}$ (or $u_{\alpha\alpha}-u_{\beta\beta}$). For constant coefficients this is a linear change of variables; with variable coefficients it is only local.
+\end{qa}
+
+\begin{qa}[notebook Q223]{What is the physical significance of the three canonical types of linear second-order PDE: elliptic (Laplace $\nabla^2u=0$), parabolic (heat $u_t=\alpha u_{xx}$) and hyperbolic (wave $u_{tt}=c^2u_{xx}$)? For each give the mathematical character, the physical mechanism and the way information is transported.}\label{ch40:cp-q223}
+\textbf{Elliptic.} $\Delta<0$, no real characteristics. Examples: electrostatic potential, steady heat conduction, incompressible irrotational flow $\bm u=\bm\nabla\phi$, $\nabla^2\phi=0$. There is no time and no preferred direction: the field is an equilibrium or constraint that holds simultaneously everywhere (in incompressible flow the pressure and velocity adjust instantaneously to enforce $\bm\nabla\!\cdot\bm u=0$). The solution at one point depends on the entire boundary, solutions are smooth (harmonic functions are analytic), and by the maximum principle there are no interior extrema without sources.
+
+\textbf{Parabolic.} $\Delta=0$, one repeated characteristic family ($t=\text{const}$). Models diffusion: heat, species, momentum ($\omega_t=\nu\nabla^2\omega$ for vorticity diffusion). It is irreversible and smoothing: a Fourier mode $\ee^{\ii kx}$ decays as $\ee^{-\alpha k^2t}$, so short scales die first (for $\alpha=1.4\times10^{-7}$ m$^2$/s, water, a 1~cm feature smooths out in $L^2/\alpha\approx700$ s). Mathematically the influence is instantaneous everywhere (the kernel $(4\pi\alpha t)^{-1/2}\ee^{-x^2/4\alpha t}$ is non-zero for every $x$ and $t>0$), but it is exponentially small at distance, an idealisation of random molecular motion.
+
+\textbf{Hyperbolic.} $\Delta>0$, two real characteristics $x\pm ct$. Models waves: acoustics, elastic waves, electromagnetism, shallow-water waves. d'Alembert: $u=F(x-ct)+G(x+ct)$, a superposition of left- and right-moving signals at finite speed $c$. The system has inertia and conserves energy $\tfrac12\int(u_t^2+c^2u_x^2)\,\mathrm dx$, so it carries coherent signals without smoothing, and can develop or keep discontinuities (shocks in the nonlinear case).
+
+\begin{center}\begin{tabular}{llll}\toprule type&model&physics&information\\\midrule elliptic&$\nabla^2u=0$&equilibrium, constraint&global coupling\\ parabolic&$u_t=\alpha u_{xx}$&diffusion, dissipation&smoothing, forward in time\\ hyperbolic&$u_{tt}=c^2u_{xx}$&waves, inertia&finite-speed characteristics\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} Elliptic: ``what is it in equilibrium?''; parabolic: ``how does it relax?''; hyperbolic: ``where does the signal go and when does it arrive?''.
+\end{qa}
+
+\begin{qa}[notebook Q224]{Why does the type of a second-order PDE (elliptic, parabolic, hyperbolic) determine how many and which initial and boundary conditions give a well-posed problem? Count the data needed for Laplace's equation, the heat equation $u_t=\alpha u_{xx}$ and the wave equation $u_{tt}=c^2u_{xx}$ on an interval, and show what goes wrong if the time direction of the heat equation is reversed.}\label{ch40:cp-q224}
+\textbf{Principle.} The characteristic structure tells where information comes from; data must supply exactly that information, no more (over-determination, no solution) and no less (non-uniqueness), and the dependence must be continuous (Hadamard).
+
+\textbf{Elliptic: boundary data only.} For $\nabla^2u=0$ in $\Omega$ there are no characteristics and the interior is determined by the whole boundary. One condition at each boundary point: Dirichlet $u=f$ or Neumann $\partial u/\partial n=g$ (or a mixture). Uniqueness follows from the maximum principle ($u_1,u_2$ with the same boundary values: $w=u_1-u_2$ is harmonic with $w|_{\partial\Omega}=0$, so $w\equiv0$). Giving both $u$ and $\partial_nu$ on the whole boundary overdetermines the problem.
+
+\textbf{Parabolic: one initial condition plus boundary conditions.} The heat equation is first order in $t$, so $u(x,0)=f(x)$ is enough in time, and one condition at each end of $[0,L]$ in space, e.g.\ $u(0,t)=g_1(t)$, $u(L,t)=g_2(t)$. Fourier modes decay, $u_k\propto\ee^{-\alpha k^2t}$, so the future is determined stably by the present.
+
+\textbf{Hyperbolic: two initial conditions plus conditions on inflow boundaries.} The wave equation is second order in $t$ and $u=F(x-ct)+G(x+ct)$ contains two arbitrary functions, fixed by $u(x,0)=f$ and $u_t(x,0)=g$. Boundary conditions can be imposed only where characteristics enter the domain (one condition per end for the wave equation on $[0,L]$); conditions on outgoing characteristics are fixed by the interior.
+
+\textbf{Reversed heat equation.} $u_t=-\alpha u_{xx}$ gives modes $\ee^{+\alpha k^2t}$. With $\alpha=0.01$ and $t=1$ a mode with $k=10$ grows by $\ee^{1}=2.7$ but one with $k=100$ grows by $\ee^{100}\approx2.7\times10^{43}$: any tiny short-wavelength noise in the data is amplified without bound, continuous dependence fails and the problem is ill posed. Diffusion destroys information about small scales, so it cannot be recovered going backwards.
+
+\begin{center}\begin{tabular}{llll}\toprule type&characteristics&physics&required data\\\midrule elliptic&none real&equilibrium&boundary values everywhere\\ parabolic&one repeated&diffusion&one initial + boundary\\ hyperbolic&two real&waves&two initial + inflow boundary\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} The number of initial conditions equals the highest time-derivative order; boundary conditions belong where the physics lets information in.
+\end{qa}
+
+\begin{qa}[notebook Q226]{Show the change of variables that brings Laplace's equation $u_{xx}+u_{yy}=0$, the heat equation $u_t=\alpha u_{xx}$ and the wave equation $u_{tt}=c^2u_{xx}$ into their standard canonical forms, and discuss in each case how the characteristics are found and chosen.}\label{ch40:cp-q226}
+\textbf{Recipe.} For $A\,u_{xx}+B\,u_{xy}+C\,u_{yy}$ the characteristics solve $A(\mathrm dy)^2-B\,\mathrm dx\,\mathrm dy+C(\mathrm dx)^2=0$, with $\Delta=B^2-4AC$.
+
+\textbf{Laplace.} $A=C=1$, $B=0$, $\Delta=-4<0$. The characteristic equation $(\mathrm dy)^2+(\mathrm dx)^2=0$ gives $\mathrm dy/\mathrm dx=\pm\ii$, characteristic ``coordinates'' $x\pm\ii y$ and no real characteristics. The equation is already in elliptic canonical form $u_{\xi\xi}+u_{\eta\eta}=0$ with $\xi=x$, $\eta=y$. Any rotation $\xi=x\cos\theta+y\sin\theta$, $\eta=-x\sin\theta+y\cos\theta$ leaves it unchanged, since $u_{xx}+u_{yy}=u_{\xi\xi}+u_{\eta\eta}$ (the Laplacian is invariant under rotations).
+
+\textbf{Heat.} Write it as $\alpha u_{xx}-u_t=0$: with variables $(x,t)$, $A=\alpha$, $B=C=0$ (there is no $u_{tt}$ term), so $\Delta=0$. The characteristic equation reads $\alpha(\mathrm dt)^2=0$, one repeated family $t=\text{const}$. Choose $\xi=x$ and $\eta=t$ (independent of the characteristic): $u_\eta=\alpha u_{\xi\xi}$, which is the parabolic canonical form (one second derivative, one first derivative). The characteristic $t=\text{const}$ expresses that the data are carried forward in $t$ while spatial disturbances diffuse; one initial condition and spatial boundary conditions are needed.
+
+\textbf{Wave.} Write $c^2u_{xx}-u_{tt}=0$: $A=c^2$, $B=0$, $C=-1$, $\Delta=4c^2>0$. The characteristic equation $c^2(\mathrm dt)^2-(\mathrm dx)^2=0$ gives $\mathrm dx/\mathrm dt=\pm c$, that is $x-ct=\text{const}$ and $x+ct=\text{const}$. Take the two families as new coordinates, $\xi=x-ct$, $\eta=x+ct$. Then $\partial_x=\partial_\xi+\partial_\eta$, $\partial_t=-c\,\partial_\xi+c\,\partial_\eta$, so $u_{xx}=u_{\xi\xi}+2u_{\xi\eta}+u_{\eta\eta}$ and $u_{tt}=c^2(u_{\xi\xi}-2u_{\xi\eta}+u_{\eta\eta})$ and
+\[u_{tt}-c^2u_{xx}=-4c^2\,u_{\xi\eta}=0\ \Longrightarrow\ u_{\xi\eta}=0.\]
+Integrating, $u=F(\xi)+G(\eta)=F(x-ct)+G(x+ct)$: right- and left-moving waves (verified symbolically; e.g.\ $u=\xi\eta$ gives $u_{tt}-c^2u_{xx}=-4c^2=-4c^2u_{\xi\eta}$).
+
+\begin{center}\begin{tabular}{lll}\toprule equation&characteristics&canonical form\\\midrule Laplace&none ($\pm\ii$)&$u_{\xi\xi}+u_{\eta\eta}=0$\\ heat&$t=\text{const}$&$u_\eta=\alpha u_{\xi\xi}$\\ wave&$x\mp ct=\text{const}$&$u_{\xi\eta}=0$\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} Characteristics are used as coordinates only in the hyperbolic case; for parabolic and elliptic equations they just tell what \emph{cannot} be done (no marching in space, or no real direction at all).
+\end{qa}
+
+\begin{qa}[notebook Q227]{Why are elliptic equations such as Laplace's equation associated with steady-state boundary value problems, while hyperbolic equations such as the wave equation are associated with initial value (Cauchy) problems? Give explicit examples of ill-posed problems that arise when the wrong type of data is prescribed.}\label{ch40:cp-q227}
+\textbf{Elliptic and boundary data.} Laplace's equation has no real characteristics and the maximum principle $\max_\Omega|u|=\max_{\partial\Omega}|u|$ holds, so the solution is globally determined by data on the closed boundary and satisfies $\|u\|_\infty\le\|f\|_\infty$ for $u|_{\partial\Omega}=f$: Dirichlet or Neumann problems are well posed. It describes states that have already relaxed to equilibrium (steady temperature, electrostatic potential, potential flow), so there is no evolution direction in which to march.
+
+\textbf{Hyperbolic and initial data.} The wave equation propagates information along real characteristics $x\pm ct=\text{const}$ and the solution is $F(x-ct)+G(x+ct)$; the two data $u(x,0)=f$, $u_t(x,0)=g$ determine it uniquely with finite domain of dependence, and the dependence is continuous (by energy conservation).
+
+\textbf{Example 1: Cauchy problem for Laplace is ill posed (Hadamard).} Take $u_{xx}+u_{yy}=0$ for $y>0$ with $u(x,0)=\sin(nx)/n$, $u_y(x,0)=0$. The data tend to zero uniformly as $n\to\infty$ (so the limit problem has the solution $u=0$), yet the exact solution is $u=\sin(nx)\cosh(ny)/n$, which is harmonic (check: $u_{xx}+u_{yy}=-n\sin\cdot\cosh+n\sin\cdot\cosh=0$). At $y=1$ its amplitude is $\cosh(n)/n\approx1.1\times10^3$ for $n=10$ and $\approx5\times10^{19}$ for $n=50$. In Fourier terms $\hat u_k''=k^2\hat u_k$ has the growing branch $\ee^{|k|y}$: arbitrarily small high-wavenumber noise is amplified without bound, so continuous dependence fails.
+
+\textbf{Example 2: over-specified data for a hyperbolic equation.} On $0<x<L$ the data $u(x,0),u_t(x,0)$ and $u(0,t),u(L,t)$ cannot all be chosen independently: the solution fixed by the initial data already determines what arrives at the ends (compatibility conditions), so arbitrary boundary values on the outgoing characteristics generally give no solution. Conversely, knowing only one wave family, say $F$ but not $G$, leaves the solution non-unique.
+
+\textbf{Example 3: backward heat equation.} $u_t=-\alpha u_{xx}$ has modes $\ee^{+\alpha k^2t}$ and is ill posed in the same way as Example 1.
+
+\textbf{What to remember.} Boundary-value for elliptic, initial-value for hyperbolic; swapping them (Cauchy data for Laplace, boundary data on all sides for a wave equation) produces instability or over-determination.
+\end{qa}
+
+\begin{qa}[notebook Q228]{Compare how information propagates and how smooth the solutions are for the three types of equation: Laplace's equation (elliptic), the heat equation (parabolic) and the wave equation (hyperbolic). Include the behaviour of rough initial data.}\label{ch40:cp-q228}
+\textbf{Elliptic: instantaneous global coupling, maximal regularity.} For $\nabla^2u=0$ there are no real characteristics and the solution at a point depends on all the boundary data. The fundamental solution (Green function of $\nabla^2G=\delta$) is non-zero everywhere, $\sim|\bm x|^{2-n}$ for $n\ge3$ (and $\ln|\bm x|$ in the plane), so a local change of the source is felt everywhere at once. Elliptic operators with smooth coefficients are hypoelliptic: $f\in C^\infty\Rightarrow u\in C^\infty$, and harmonic functions are analytic in the interior, whatever the roughness of the boundary data.
+
+\textbf{Parabolic: infinite speed, exponentially weak, smoothing.} For $u_t=\alpha\nabla^2u$ the kernel $G=(4\pi\alpha t)^{-n/2}\exp(-|\bm x|^2/4\alpha t)$ is positive for all $\bm x$ and $t>0$, so formally the influence is instantaneous but exponentially small at distance. Each Fourier mode decays as $\ee^{-\alpha|\bm k|^2t}$, so high wavenumbers die first. Even discontinuous data become analytic: for $u(x,0)=H(x)$ (a step) the solution is $u=\tfrac12\big[1+\operatorname{erf}\big(x/(2\sqrt{\alpha t})\big)\big]$ (verified to satisfy the equation); at $x=2\sqrt{\alpha t}$ it equals $0.92$, and it is infinitely differentiable for every $t>0$ with a transition layer of width $\sim\sqrt{\alpha t}$. The process is irreversible.
+
+\textbf{Hyperbolic: finite speed, no smoothing.} For $u_{tt}=c^2\nabla^2u$ the influence of a point source is confined to the cone $|\bm x-\bm x_0|\le ct$ and (for odd space dimension $n\ge3$) lies exactly on its surface. In 1D, $u=F(x-ct)+G(x+ct)$ transports the data unchanged: a kink or jump in the initial data persists forever along the characteristic. Nonlinear conservation laws $u_t+f(u)_x=0$ even create discontinuities, because characteristics $\mathrm dx/\mathrm dt=f'(u)$ can cross (shocks).
+
+\begin{center}\begin{tabular}{llll}\toprule type&propagation&characteristics&smoothness\\\midrule elliptic&instant, global&none real&strongly smoothing\\ parabolic&infinite speed, exponentially weak&one repeated&smoothing in time\\ hyperbolic&finite speed&two real&discontinuities persist\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} ``Infinite speed'' for the heat equation is a mathematical idealisation: the signal at distance is exponentially small and it is the smoothing, not the speed, that matters.
+\end{qa}
+
+\begin{qa}[notebook Q229]{Explain the role in physics and engineering of the three canonical equations: Laplace's equation $\nabla^2u=0$, the heat (diffusion) equation $u_t=\alpha\nabla^2u$ and the wave equation $u_{tt}=c^2\nabla^2u$. For each give physical systems it models, what the constants represent, and one typical numerical scale.}\label{ch40:cp-q229}
+\textbf{Laplace and Poisson ($\nabla^2u=f$): equilibrium.} Electrostatics: $\bm E=-\bm\nabla\phi$ and $\nabla^2\phi=-\rho_e/\epsilon_0$, which reduces to Laplace's equation in charge-free regions (equipotentials and field lines are orthogonal). Incompressible irrotational flow: $\bm\nabla\!\cdot\bm u=0$ and $\bm\nabla\times\bm u=\bm0$ give $\bm u=\bm\nabla\phi$ with $\nabla^2\phi=0$, the basis of potential-flow aerodynamics outside boundary layers. Steady conduction with constant conductivity $k$: $\bm\nabla\!\cdot(k\bm\nabla T)=0\to\nabla^2T=0$ (no interior temperature extremum without a source). Also the pressure Poisson equation of incompressible Navier--Stokes.
+
+\textbf{Heat equation: diffusion.} Heat: $T_t=\alpha\nabla^2T$ with thermal diffusivity $\alpha=k/(\rho c_p)$ from Fourier's law $\bm q=-k\bm\nabla T$ and energy conservation; $\alpha\approx1.4\times10^{-7}$ m$^2$/s (water), $2.2\times10^{-5}$ m$^2$/s (air). Mass: $c_t=D\nabla^2c$ from Fick's law. Momentum: $\bm u_t=\nu\nabla^2\bm u$ and vorticity diffusion $\omega_t=\nu\nabla^2\omega$. Probability: the density of a Brownian particle obeys $p_t=Dp_{xx}$, and the Black--Scholes option-pricing equation becomes a heat equation after the substitution $x=\ln S$. Diffusion time over a length $L$ is $L^2/\alpha$: $L=1$ cm takes about 700 s in water and 4.5 s in air. The $\ee^{-\alpha k^2t}$ decay of modes expresses irreversibility.
+
+\textbf{Wave equation: propagation.} Acoustics: pressure perturbation $p'_{tt}=c^2\nabla^2p'$ with sound speed $c$. Electromagnetism: $\bm E_{tt}=c^2\nabla^2\bm E$ with $c=(\mu_0\epsilon_0)^{-1/2}$. Vibrating string with tension $T$ and linear density $\rho$: $u_{tt}=c^2u_{xx}$, $c=\sqrt{T/\rho}$ (for $T=100$ N, $\rho=0.01$ kg/m, $c=100$ m/s). Linear shallow-water waves $\eta_{tt}=gh\,\eta_{xx}$ with speed $\sqrt{gh}\approx198$ m/s for depth $h=4000$ m (tsunami). Elastic solids support compressional and shear waves of speeds $c_p>c_s$. The system exchanges energy between kinetic and potential forms without dissipation and supports reflection, interference, resonance.
+
+\begin{center}\begin{tabular}{lll}\toprule equation&type&typical systems\\\midrule $\nabla^2u=0$&elliptic&electrostatics, potential flow, steady conduction\\ $u_t=\alpha\nabla^2u$&parabolic&heat transfer, mixing, vorticity, finance\\ $u_{tt}=c^2\nabla^2u$&hyperbolic&acoustics, light, vibrations, water waves\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} Three transport mechanisms: constraint (global), diffusion (irreversible smoothing), propagation (finite-speed signals); the dimensionless numbers of fluid mechanics (Reynolds, Mach) tell which one dominates.
+\end{qa}
+
+\begin{qa}[notebook Q230]{For a PDE with variable coefficients $A(x,y)u_{xx}+B(x,y)u_{xy}+C(x,y)u_{yy}+\dots=0$, explain how the equation can change type from one region of the domain to another. Analyse the Tricomi equation $u_{xx}+x\,u_{yy}=0$, and explain its relevance for transonic flow.}\label{ch40:cp-q230}
+\textbf{Local classification.} The type is decided pointwise by $\Delta(x,y)=B^2-4AC$. Where $\Delta<0$ the equation is locally elliptic, where $\Delta>0$ hyperbolic, and the curve $\Delta=0$ (parabolic degeneration) separates them. The qualitative behaviour (global equilibrium versus finite-speed propagation) therefore changes across the domain.
+
+\textbf{Tricomi equation.} $u_{xx}+x\,u_{yy}=0$: $A=1$, $B=0$, $C=x$, so $\Delta=-4x$. For $x>0$: elliptic. For $x<0$: hyperbolic. On $x=0$ the line is parabolic. In the hyperbolic half-plane the characteristics solve $(\mathrm dy)^2+x(\mathrm dx)^2=0$, i.e.
+\[\frac{\mathrm dy}{\mathrm dx}=\pm\sqrt{-x}\ \Longrightarrow\ y=\pm\tfrac23(-x)^{3/2}+\text{const},\]
+two families of semicubical parabolas meeting the line $x=0$ at cusps (the identity $y'^2+x=0$ was verified symbolically). For $x>0$ the roots are imaginary, no real characteristic.
+
+\textbf{Consequences.} Neither a pure boundary-value problem nor a pure initial-value problem is natural: the data admissible in each region depend on the local type, and the transition line is a singular line where the solution regularity is reduced and numerical methods have difficulty (schemes must switch from relaxation to marching).
+
+\textbf{Transonic flow.} The steady compressible potential-flow equation is $(c^2-\phi_x^2)\phi_{xx}-2\phi_x\phi_y\phi_{xy}+(c^2-\phi_y^2)\phi_{yy}=0$ with local sound speed $c$. Here $\Delta=4\phi_x^2\phi_y^2-4(c^2-\phi_x^2)(c^2-\phi_y^2)=4c^2(|\bm\nabla\phi|^2-c^2)=4c^4(M^2-1)$ with local Mach number $M=|\bm\nabla\phi|/c$. So the equation is elliptic where $M<1$ (disturbances spread in all directions, global coupling) and hyperbolic where $M>1$ (disturbances confined to Mach cones), parabolic on the sonic line $M=1$. The Tricomi equation is the simplest model of this elliptic--hyperbolic transition near the sonic line, with $x$ proportional to the departure of the local Mach number from one. Mixed-type equations also appear in gas dynamics, plasma physics and general relativity.
+
+\textbf{What to remember.} Type is local; the discriminant changing sign is a physical change of mechanism, not a numerical subtlety.
+\end{qa}
+
+\begin{qa}[notebook Q231]{State and prove the maximum principle for Laplace's equation and for the heat equation. What are its mathematical and physical consequences (uniqueness, stability, smoothing, irreversibility), and why does it fail for hyperbolic equations such as the wave equation?}\label{ch40:cp-q231}
+\textbf{Elliptic statement.} If $u\in C^2(\Omega)\cap C(\bar\Omega)$ satisfies $\nabla^2u=0$ in a bounded domain $\Omega$, then $\max_{\bar\Omega}u=\max_{\partial\Omega}u$ (and the same for the minimum); an interior extremum means $u$ is constant on the connected domain.
+
+\textbf{Proof idea.} Let $v=u+\varepsilon|\bm x|^2$ with $\varepsilon>0$, so $\nabla^2v=2n\varepsilon>0$. At an interior maximum of $v$ the Hessian is negative semidefinite, so $\nabla^2v\le0$: contradiction. Hence $\max v$ is on $\partial\Omega$, and $\max u\le\max v\le\max_{\partial\Omega}u+\varepsilon R^2$; let $\varepsilon\to0$. (The naive argument ``$\nabla^2u=0$ and each $u_{x_ix_i}\le0$ so all vanish'' is not a contradiction by itself, so the perturbation is needed.)
+
+\textbf{Consequences.} Uniqueness: if $u_1,u_2$ have the same boundary values, $w=u_1-u_2$ is harmonic with $w|_{\partial\Omega}=0$, so $w\equiv0$. Stability: $\|u\|_{L^\infty(\Omega)}\le\|f\|_{L^\infty(\partial\Omega)}$, boundary perturbations are never amplified. Physically: steady temperature or electrostatic potential have no interior hot spot or potential extremum without a source; diffusive fluxes flatten gradients.
+
+\textbf{Parabolic.} For $u_t=\alpha\nabla^2u$ on $\Omega\times(0,T]$ the maximum over the closed cylinder occurs at $t=0$ or on the lateral boundary $\partial\Omega\times[0,T]$. Proof: use $v=u-\varepsilon t$, so $v_t-\alpha\nabla^2v=-\varepsilon<0$; at an interior (or final-time) maximum $v_t\ge0$ and $\nabla^2v\le0$, so $v_t-\alpha\nabla^2v\ge0$, contradiction; let $\varepsilon\to0$. Consequences: uniqueness of the initial--boundary value problem, continuous dependence on the data, no new maxima created in time; modes decay as $\ee^{-\alpha k^2t}$, and the Gaussian kernel acts as a spatial averaging, so rough data become smooth for $t>0$. Physically this is irreversibility: diffusion removes gradients, and heat goes from hot to cold. The backward heat equation $u_t=-\alpha u_{xx}$ violates the principle and is ill posed (modes grow as $\ee^{+\alpha k^2t}$).
+
+\textbf{Hyperbolic: fails.} The wave equation has no sign-definite structure and conserves the energy $E=\tfrac12\int(u_t^2+c^2|\bm\nabla u|^2)\,\mathrm d\bm x$ instead of dissipating it. Counterexample: on $0<x<L$ the function $u=\sin(\pi x/L)\cos(\pi ct/L)$ solves $u_{tt}=c^2u_{xx}$ with $u=0$ at both ends, yet at $t=0$ it has an interior maximum $1$ at $x=L/2$ that is larger than the boundary values, and at $t=L/c$ an interior minimum $-1$: the extremum is not controlled by boundary data, and it oscillates in time instead of decaying. Interference of waves can create new extrema; in nonlinear cases, $u_t+uu_x=0$ steepens into shocks.
+
+\begin{center}\begin{tabular}{lll}\toprule type&maximum principle&behaviour of extrema\\\midrule elliptic&yes&interior extrema forbidden\\ parabolic&yes&extrema decay\\ hyperbolic&no&extrema propagate, interact\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} The proofs hinge on the sign of the second derivative at an extremum; the perturbation by $\varepsilon|\bm x|^2$ or $-\varepsilon t$ makes the inequality strict.
+\end{qa}
+
+\begin{qa}[notebook Q233]{How is the classification of PDEs related to energy methods and to Hadamard well-posedness? Derive the energy identity for Poisson's equation $-\nabla^2u=f$ with $u=0$ on $\partial\Omega$, for the heat equation $u_t=\alpha\nabla^2u$ and for the wave equation $u_{tt}=c^2\nabla^2u$, and interpret the three results.}\label{ch40:cp-q233}
+\textbf{Idea.} Multiply the equation by $u$ (or $u_t$), integrate over the domain, integrate by parts (Green's identity) with homogeneous boundary conditions. The sign structure of the result determines stability, i.e.\ continuous dependence, the third Hadamard condition (alongside existence and uniqueness).
+
+\textbf{Elliptic.} Multiply $-\nabla^2u=f$ by $u$, integrate: $\int|\bm\nabla u|^2\mathrm d\Omega=\int fu\,\mathrm d\Omega$. The energy $\tfrac12\int|\bm\nabla u|^2$ is positive and coercive (via Poincar\'e's inequality $\|u\|_{H^1}\le C\|f\|_{L^2}$), which gives uniqueness (set $f=0$: $\bm\nabla u=0$, so $u=0$) and stability. The solution minimises the Dirichlet energy $\tfrac12\int|\bm\nabla u|^2-\int fu$, an equilibrium. The Cauchy problem for Laplace's equation has no such estimate: modes $\ee^{|k|y}$ grow and it is ill posed.
+
+\textbf{Parabolic.} Multiply $u_t=\alpha\nabla^2u$ by $u$: $\tfrac12\tfrac{\mathrm d}{\mathrm dt}\int u^2\mathrm d\Omega=-\alpha\int|\bm\nabla u|^2\mathrm d\Omega\le0$. So $E(t)=\tfrac12\int u^2$ decreases monotonically and $\|u(t)\|_{L^2}\le\|u(0)\|_{L^2}$: forward evolution is stable. For $u=\ee^{-\alpha\pi^2t}\sin\pi x$ on $[0,1]$, $E(t)=E(0)\ee^{-2\alpha\pi^2t}$ (for $\alpha=0.1$ the energy drops to $14\%$ in $t=1$). Reversing time ($u_t=-\alpha\nabla^2u$) flips the sign, $\mathrm dE/\mathrm dt=+\alpha\int|\bm\nabla u|^2$, so energy grows without bound: ill posed.
+
+\textbf{Hyperbolic.} Multiply $u_{tt}=c^2\nabla^2u$ by $u_t$: $\tfrac12\tfrac{\mathrm d}{\mathrm dt}\int u_t^2=-\tfrac12\tfrac{\mathrm d}{\mathrm dt}\int c^2|\bm\nabla u|^2$, i.e.
+\[E(t)=\tfrac12\int\big(u_t^2+c^2|\bm\nabla u|^2\big)\mathrm d\Omega,\qquad\frac{\mathrm dE}{\mathrm dt}=0.\]
+Energy is conserved, so the Cauchy problem is stable, $E(t)=E(0)$, and the solution is bounded by the data. Local versions of the estimate (integration over a backward cone) give finite speed of propagation and domains of dependence. The process is reversible (time-symmetric).
+
+\begin{center}\begin{tabular}{lll}\toprule type&energy&natural problem\\\midrule elliptic&coercive, minimised&boundary value\\ parabolic&monotone decay&forward evolution\\ hyperbolic&conserved&Cauchy problem\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} The same three-line calculation (multiply, integrate, integrate by parts) shows whether the data are of the right kind; the type fixes the sign of the energy estimate.
+\end{qa}
+
+\begin{qa}[notebook Q234]{How is the classification of second-order PDEs extended to more than two independent variables and to systems of first-order equations? Explain the role of the principal symbol, and give the classification of the multidimensional Laplace, heat and wave equations, of a hyperbolic first-order system such as the one-dimensional compressible Euler equations, and of mixed hyperbolic--parabolic systems such as compressible Navier--Stokes.}\label{ch40:cp-q234}
+\textbf{Scalar equation in $n$ variables.} For $\sum_{ij}a_{ij}(\bm x)u_{x_ix_j}+\dots=0$ the principal symbol is $Q(\bm\xi)=\bm\xi^{\top}\!A\bm\xi$, $A=(a_{ij})$ symmetric. The type is given by the signs of the eigenvalues of $A$. Characteristic hypersurfaces $\varphi=\text{const}$ satisfy $Q(\bm\nabla\varphi)=0$.
+\begin{itemize}
+\item Elliptic: all eigenvalues of the same sign (no real characteristic). Laplace: $A=I$.
+\item Hyperbolic: exactly one eigenvalue of opposite sign to the others. Wave equation $u_{tt}-c^2\nabla^2u=0$: $Q=-\tau^2+c^2|\bm\xi|^2$ ($\tau$ the time wavenumber), characteristic cone $\tau^2=c^2|\bm\xi|^2$, finite speed $c$, domains of dependence, conserved energy $\tfrac12\int(u_t^2+c^2|\bm\nabla u|^2)$.
+\item Parabolic: one eigenvalue zero and the others of one sign. Heat equation $u_t=\alpha\nabla^2u$: $Q=\alpha|\bm\xi|^2$, degenerate in the time direction; Fourier modes $\ee^{-\alpha|\bm k|^2t}$.
+\item Ultra-hyperbolic: several eigenvalues of each sign.
+\end{itemize}
+With variable $a_{ij}(\bm x)$ the signature can change across the domain (mixed type), for instance across the sonic surface of transonic flow.
+
+\textbf{First-order systems.} For $\bm u_t+\sum_jA_j(\bm u,\bm x)\,\bm u_{x_j}=\bm0$ with $\bm u\in\mathbb R^m$, form the symbol $P(\bm\xi)=\sum_j\xi_jA_j$. The system is \emph{hyperbolic} if for every real $\bm\xi\ne0$ the matrix $P(\bm\xi)$ has real eigenvalues (the characteristic speeds) and a full set of eigenvectors; strictly hyperbolic if the eigenvalues are distinct. Hyperbolic systems have finite propagation speed and a well-posed Cauchy problem; complex eigenvalues signal loss of hyperbolicity and ill-posedness. Example: 1D compressible Euler equations have speeds $u-c$, $u$, $u+c$ (two acoustic waves and entropy/vorticity advection). \emph{Elliptic} systems have an invertible symbol for all $\bm\xi\ne0$ (e.g.\ equilibrium linear elasticity $(\lambda+\mu)\bm\nabla(\bm\nabla\!\cdot\bm u)+\mu\nabla^2\bm u+\bm f=\bm0$) and require boundary conditions.
+
+\textbf{Mixed systems.} Many physical systems are hyperbolic--parabolic: the compressible Navier--Stokes equations combine hyperbolic convection (acoustic and advective waves) with parabolic viscous and heat diffusion; magnetohydrodynamics and reacting flows combine several types. Viscosity smooths what would otherwise become shocks.
+
+\textbf{What to remember.} In all cases the type is read from the principal symbol: definite (elliptic), degenerate (parabolic), indefinite with real characteristic speeds (hyperbolic).
+\end{qa}
+
+%%CH 41
+\begin{qa}[notebook Q232]{How does the type of a PDE (elliptic, parabolic, hyperbolic) determine the numerical solution strategy? Compare relaxation or global solvers for $\nabla^2u=f$, time marching for the heat equation $u_t=\alpha u_{xx}$ and for the advection equation $u_t+cu_x=0$, including the stability restrictions of the simplest schemes.}\label{ch41:cp-q232}
+\textbf{Principle.} A numerical method should reproduce the flow of information of the equation.
+
+\textbf{Elliptic: global solve.} With no real characteristics and no time direction, every grid value depends on all others. The five-point stencil
+\[\frac{u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}-4u_{ij}}{h^2}=f_{ij}\]
+gives a large sparse symmetric positive-definite system $A\bm u=\bm b$; it cannot be marched. Iterative relaxation: Jacobi $u^{(n+1)}_{ij}=\tfrac14\big(u^{(n)}_{i+1,j}+u^{(n)}_{i-1,j}+u^{(n)}_{i,j+1}+u^{(n)}_{i,j-1}-h^2f_{ij}\big)$, Gauss--Seidel, and successive over-relaxation $u^{(n+1)}=(1-\omega)u^{(n)}+\omega u^{(*)}$. For a $32\times32$ interior grid Jacobi has spectral radius $\cos(\pi/33)=0.9955$, so about $\ln10^{-6}/\ln0.9955\approx3000$ iterations are needed to reduce the error by $10^{-6}$; SOR with the optimum $\omega=2/(1+\sin(\pi/33))=1.826$ has radius $\omega-1=0.826$ and needs about 70. Modern solvers: multigrid (relaxation damps high-wavenumber errors, coarse grids remove smooth errors), conjugate gradients, preconditioned Krylov methods.
+
+\textbf{Parabolic: marching in time, with a stability limit or implicit.} The heat equation evolves forward from the initial data. FTCS: $u_i^{n+1}=u_i^n+r(u_{i+1}^n-2u_i^n+u_{i-1}^n)$, $r=\alpha\Delta t/\Delta x^2$. For a mode $\ee^{\ii k\Delta x\,i}$ the amplification factor is $g=1-4r\sin^2(k\Delta x/2)$, so $|g|\le1$ for all $k$ iff $r\le\tfrac12$ (von Neumann analysis; at $r=0.6$, $\max|g|=1.4$). Halving $\Delta x$ requires four times as many steps. Backward Euler and Crank--Nicolson are unconditionally stable (backward Euler $g=1/(1+4r\sin^2)$), at the cost of solving a tridiagonal (in higher dimensions elliptic-like) system each step.
+
+\textbf{Hyperbolic: marching along characteristics, CFL.} For $u_t+cu_x=0$, $c>0$, upwind $u_i^{n+1}=u_i^n-\lambda(u_i^n-u_{i-1}^n)$, $\lambda=c\Delta t/\Delta x$, has $g=1-\lambda(1-\ee^{-\ii k\Delta x})$ and is stable iff $\lambda\le1$ (Courant--Friedrichs--Lewy: the numerical domain of dependence must contain the physical one; at $\lambda=1.2$, $\max|g|=1.4$). Schemes must control dispersion and dissipation, and for discontinuities use Godunov, TVD, ENO/WENO or discontinuous Galerkin methods built on conservation form and Riemann solvers (centered schemes oscillate at shocks).
+
+\begin{center}\begin{tabular}{lll}\toprule type&strategy&typical methods\\\midrule elliptic&global solve, relaxation&SOR, multigrid, CG\\ parabolic&time marching, implicit for stiffness&FTCS ($r\le\tfrac12$), Crank--Nicolson\\ hyperbolic&marching along characteristics&upwind ($\lambda\le1$), Godunov, WENO\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} Explicit marching for hyperbolic equations is natural but limited by the CFL condition; elliptic problems have no marching and are solved as a whole.
+\end{qa}

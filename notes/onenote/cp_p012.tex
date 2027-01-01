@@ -1,0 +1,177 @@
+%%CH 01
+\begin{qa}[notebook P282]{Random box size. A box in $n$ dimensions has sides $X_1,\dots,X_n$ that are i.i.d.\ uniform on $[0,1]$, so its volume is $V_n=\prod_{i=1}^nX_i$, and the edge of the cube with the same volume is $V_n^{1/n}$. Find the limit of $V_n^{1/n}$ as $n\to\infty$ and compare it with $(\E V_n)^{1/n}$.}\label{ch01:cp-p282}
+\textbf{Idea.} A product of random factors is an additive quantity in disguise: take logarithms, and the law of large numbers applies. This is the same reason why a turbulent energy cascade, a product of many random amplification factors, is described by the average of the logarithm and not of the factor itself.
+
+\textbf{Almost sure limit.} Write $\ln V_n^{1/n}=\frac1n\sum_{i=1}^n\ln X_i$. The variables $\ln X_i$ are i.i.d. with finite mean
+\[\E\ln X=\int_0^1\ln x\,\dd x=\big[x\ln x-x\big]_0^1=-1 .\]
+By the strong law of large numbers $\frac1n\sum\ln X_i\to-1$ with probability one, and $\exp$ is continuous, hence
+\[V_n^{1/n}\to \ee^{-1}\approx0.368\quad\text{almost surely.}\]
+This is the geometric mean of the sides, $\exp\E\ln X$.
+
+\textbf{Expected volume.} By independence $\E V_n=\prod\E X_i=2^{-n}$, so $(\E V_n)^{1/n}=\frac12$, the arithmetic mean of the sides raised to the first power.
+
+\textbf{Comparison.} $\frac12>\ee^{-1}$, as Jensen's inequality ($\E\ln X\le\ln\E X$, i.e.\ $-1<\ln\frac12=-0.693$) requires. A simulation with $20000$ boxes of $400$ sides gave a mean $V_n^{1/n}=0.3682$ against $\ee^{-1}=0.3679$. The expectation $\E V_n$ is dominated by very rare boxes whose sides are all close to $1$, which carry almost no probability; the typical box is much smaller than the expected one.
+
+\textbf{What to remember.} Typical value of a product $=$ geometric mean, $\exp\E\ln X$. The mean of the product overestimates it. This is the AEP in its simplest form: $-\frac1n\log p(X^n)\to H$ is the same statement for the product $p(X_1)\cdots p(X_n)$.
+\end{qa}
+
+\begin{qa}[notebook P283]{Size of the smallest high-probability set. Let $X_1,\dots,X_n$ be i.i.d.\ with pmf $p$ and entropy $H$ (bits), let $A_\epsilon^{(n)}=\{x^n:2^{-n(H+\epsilon)}\le p(x^n)\le2^{-n(H-\epsilon)}\}$ be the typical set, and let $B_\delta^{(n)}$ be any set of $n$-sequences with $\Pr\{B_\delta^{(n)}\}>1-\delta$. Prove that $B_\delta^{(n)}$ must contain at least about $2^{nH}$ sequences: for $\delta<\frac12$ and every $\delta'>0$, $\frac1n\log|B_\delta^{(n)}|>H-\delta'$ for $n$ large enough.}\label{ch01:cp-p283}
+\textbf{Idea.} The typical set already has probability close to $1$ and its sequences all have almost the same probability $2^{-nH}$. Any other set that is nearly as likely must therefore overlap it in most of its probability, and since each typical sequence carries only $2^{-nH}$ of probability, the overlap needs about $2^{nH}$ elements.
+
+\textbf{(a) Intersection.} If $\Pr(A)>1-\epsilon_1$ and $\Pr(B)>1-\epsilon_2$, then by the union bound
+\[\Pr(A\cap B)=1-\Pr(A^c\cup B^c)\ge1-\Pr(A^c)-\Pr(B^c)>1-\epsilon_1-\epsilon_2 .\]
+By the AEP $\Pr\{A_\epsilon^{(n)}\}>1-\epsilon$ for large $n$, so $\Pr\{A_\epsilon^{(n)}\cap B_\delta^{(n)}\}\ge1-\epsilon-\delta$.
+
+\textbf{(b) The chain.} (3.34) is part (a). (3.35) writes the probability of a set as the sum of $p(x^n)$ over its elements. (3.36) uses that each sequence in $A_\epsilon^{(n)}$ has $p(x^n)\le2^{-n(H-\epsilon)}$. (3.37) the summand is now a constant, so the sum is the number of terms times that constant. (3.38) the intersection is a subset of $B_\delta^{(n)}$, so it has at most $|B_\delta^{(n)}|$ elements. Altogether
+\[1-\epsilon-\delta\le|B_\delta^{(n)}|\,2^{-n(H-\epsilon)} .\]
+
+\textbf{(c) Conclusion.} Rearranging and taking logarithms,
+\[\frac1n\log|B_\delta^{(n)}|\ge H-\epsilon+\frac1n\log(1-\epsilon-\delta).\]
+Given $\delta'$, choose $\epsilon<\min(\delta'/2,\frac12-\delta)$ so that $1-\epsilon-\delta>0$ is a fixed positive number; then $\frac1n\log(1-\epsilon-\delta)\to0$ and for $n$ large the right side exceeds $H-\delta'$. Together with $|A_\epsilon^{(n)}|\le2^{n(H+\epsilon)}$, the smallest set of probability $>1-\delta$ has $\frac1n\log|B_\delta^{(n)}|\to H$ for every fixed $\delta\in(0,\frac12)$.
+
+\textbf{What to remember.} The $2^{nH}$ count is not a property of the typical set alone: no set of probability $1-\delta$ can be exponentially smaller. Common mistake: forgetting that the lower bound needs $1-\epsilon-\delta>0$.
+\end{qa}
+
+%%CH 02
+\begin{qa}[notebook P284]{Monotone convergence of the empirical distribution. Let $X_1,X_2,\dots$ be i.i.d.\ with pmf $p$ on a finite alphabet, and let $\hat p_n(x)=\frac1n\sum_{i=1}^n\mathbf 1(X_i=x)$ be the fraction of the first $n$ samples equal to $x$. Show (a) for a binary alphabet that $\E D(\hat p_{2n}\|p)\le\E D(\hat p_n\|p)$, and (b) for any finite alphabet that $\E D(\hat p_n\|p)\le\E D(\hat p_{n-1}\|p)$, where $D(q\|p)=\sum_xq(x)\log\frac{q(x)}{p(x)}$ is the relative entropy.}\label{ch02:cp-p284}
+\textbf{Idea.} The relative entropy $D(q\|p)$ is a convex function of $q$. An empirical distribution is an average of smaller empirical distributions, and Jensen's inequality then says the average has smaller (expected) divergence from $p$ than the pieces: more data cannot make you, on average, farther from the truth. It is the same as averaging two noisy velocity records: the variance of the mean cannot exceed the mean variance of the parts.
+
+\textbf{(a)} Split the $2n$ samples into the first $n$ and the last $n$. Then $\hat p_{2n}=\frac12\hat p_n+\frac12\hat p_n'$, where $\hat p_n'$ is the empirical distribution of the last $n$ samples, which has the same law as $\hat p_n$. Convexity of $D(\cdot\|p)$ gives
+\[D(\hat p_{2n}\|p)\le\tfrac12D(\hat p_n\|p)+\tfrac12D(\hat p_n'\|p).\]
+Taking expectations, both terms on the right have mean $\E D(\hat p_n\|p)$, so $\E D(\hat p_{2n}\|p)\le\E D(\hat p_n\|p)$. (The argument does not use that the alphabet is binary.)
+
+\textbf{(b)} Let $\hat p_{n-1}^{(i)}$ be the empirical distribution of the $n-1$ samples left after deleting $X_i$. Each sample appears in $n-1$ of these $n$ deleted versions, so
+\[\frac1n\sum_{i=1}^n\hat p^{(i)}_{n-1}(x)=\frac1n\cdot\frac{n-1}{n-1}\sum_{j}\mathbf 1(X_j=x)=\hat p_n(x).\]
+By convexity $D(\hat p_n\|p)\le\frac1n\sum_iD(\hat p^{(i)}_{n-1}\|p)$. Each $\hat p^{(i)}_{n-1}$ has the law of $\hat p_{n-1}$, so taking expectations gives $\E D(\hat p_n\|p)\le\E D(\hat p_{n-1}\|p)$.
+
+\textbf{Numbers} (computed exactly, $p=(0.7,0.3)$, bits): $\E D(\hat p_n\|p)=0.8813,\,0.4613,\,0.3028,\,0.2214,\,0.1726$ for $n=1,\dots,5$, a strictly decreasing sequence approaching the asymptotic form $\frac{1}{2n\ln2}\approx0.72/n$ ($(|\mathcal A|-1)/(2n\ln 2)$ for a general alphabet) for large $n$.
+
+\textbf{What to remember.} Expected divergence of the empirical law is nonincreasing in the sample size, by convexity of $D$ and exchangeability of the samples. Common mistake: claiming the realised $D(\hat p_n\|p)$ decreases; only its expectation is monotone.
+\end{qa}
+
+\begin{qa}[notebook P288]{Shuffles increase entropy. A deck is in a random arrangement $X$ and is then shuffled by a random permutation $T$ independent of $X$ (so the new arrangement is $TX$). Show that $H(TX)\ge H(X)$ for any distributions of $X$ and $T$, using $H(TX)\ge H(TX|T)=H(T^{-1}TX|T)=H(X|T)=H(X)$.}\label{ch02:cp-p288}
+\textbf{Idea.} Shuffling by a randomly chosen rule can only mix more, never unmix: the uncertainty about where the cards are can not drop. Think of stirring a passive tracer with a random (but volume-preserving) map: the map may add uncertainty, but a known map is reversible and so loses none.
+
+\textbf{Step 1: conditioning reduces entropy.} For any random variables, $H(Z)\ge H(Z|T)$. With $Z=TX$ this gives $H(TX)\ge H(TX|T)$.
+
+\textbf{Step 2: a known shuffle is invertible.} Given $T=t$ the map $x\mapsto tx$ is a bijection of arrangements, so it carries no entropy of its own: applying the inverse $T^{-1}$ recovers $X$. Entropy is unchanged by one-to-one relabelling, so for each fixed $t$, $H(tX|T=t)=H(t^{-1}tX|T=t)=H(X|T=t)$, and averaging over $t$ gives $H(TX|T)=H(T^{-1}TX|T)=H(X|T)$.
+
+\textbf{Step 3: independence.} Because $X$ and $T$ are independent, $H(X|T)=H(X)$.
+
+\textbf{Result.} $H(TX)\ge H(X)$. Example: $X$ a fixed deck ($H(X)=0$) and $T$ uniform over $2$ permutations gives $H(TX)=1$ bit $\ge0$. A uniformly random permutation of $52$ cards sends any $X$ to the uniform law, $\log_2 52!\approx225.6$ bits.
+
+\textbf{What to remember.} Independence is essential: if $T$ depends on $X$ (a ``sorting'' shuffle) entropy can fall, from $\log_2 n!$ to $0$.
+\end{qa}
+
+\begin{qa}[notebook P289]{Second law for Markov chains. For a stationary first-order Markov chain $X_1,X_2,\dots$ it is known that $H(X_n|X_1)\ge H(X_{n-1}|X_1)$: the average uncertainty about the future given the present grows, although $H(X_n)$ stays constant. Show by an example that $H(X_n|X_1=x_1)$ for one fixed starting state $x_1$ need not grow with $n$.}\label{ch02:cp-p289}
+\textbf{Idea.} The monotone quantity is an average over starting states; a single starting state can show a pulsating uncertainty. A particle released at a definite point can come back to a sharp state periodically even though the whole ensemble spreads monotonically.
+
+\textbf{Example.} Take three states $\{1,2,3\}$ with transitions $1\to2$ and $1\to3$ each with probability $\frac12$, and $2\to1$, $3\to1$ with probability $1$. The stationary law solves $\pi=\pi P$: $\pi=(\frac12,\frac14,\frac14)$, so the chain is stationary when $X_1\sim\pi$.
+
+\textbf{Starting in state 1.} $X_2$ is $2$ or $3$ with equal probability: $H(X_2|X_1=1)=1$ bit. Then $X_3=1$ for sure: $H(X_3|X_1=1)=0$. Then $X_4$ is again $2$ or $3$ with probability $\frac12$ each, and so on: the sequence of conditional entropies is $1,0,1,0,\dots$. So $H(X_n|X_1=1)$ decreases from $n=2$ to $n=3$.
+
+\textbf{Check of the averaged statement.} Starting in $2$ or $3$ the chain goes to $1$ for sure ($0$ bits at $n=2$) and then splits ($1$ bit at $n=3$), the pattern $0,1,0,1,\dots$. Averaging with weights $(\frac12,\frac14,\frac14)$ gives $H(X_n|X_1)=\frac12\cdot1+\frac14\cdot0+\frac14\cdot0=\frac12$ at $n=2$ and $\frac12\cdot0+\frac14+\frac14=\frac12$ at $n=3$, and so on: constant $\frac12$ bit, hence nondecreasing as the theorem requires (computed with matrix powers for $n=2,\dots,7$).
+
+\textbf{What to remember.} Monotonicity holds for the conditional entropy averaged over $X_1$, not state by state; a periodic chain is the simplest counterexample.
+\end{qa}
+
+\begin{qa}[notebook P290]{Entropy of a random tree. A random tree with $n$ terminal nodes (leaves) is grown as follows: start from a single node; at each step choose one of the current leaves uniformly at random and give it two children (a left and a right one), until there are $n$ leaves. Let $T_n$ be the resulting random tree, $H_n=H(T_n)$, and let $N_1$ be the number of leaves of $T_n$ lying in the right subtree of the root. Justify $H_n=\log(n-1)+\frac2{n-1}\sum_{k=1}^{n-1}H_k$ and deduce that $H_n/n$ converges to a finite constant, so that describing $T_n$ takes a number of bits linear in $n$.}\label{ch02:cp-p290}
+\textbf{Idea.} Cut the tree at the root: the left and right subtrees are independent random trees of the same kind, and the only coupling is how many leaves go to each side. This is a divide-and-conquer recursion for the entropy, like a cascade of splitting eddies.
+
+\textbf{Step (a)} $H(T_n)=H(N_1,T_n)$: the tree determines how many leaves sit in its right subtree, so adding $N_1$ adds no uncertainty. \textbf{(b)} The chain rule: $H(N_1,T_n)=H(N_1)+H(T_n|N_1)$.
+
+\textbf{(c)} $N_1$ is uniform on $\{1,\dots,n-1\}$. After the first split there is one leaf on each side, and every later step picks a leaf uniformly, which is a P\'olya urn started with one ball of each colour. For a particular order of picks that ends with $k$ right leaves, the probability is $\frac{(k-1)!(n-k-1)!}{(n-1)!}$, and there are $\binom{n-2}{k-1}$ such orders, so $\Pr\{N_1=k\}=\frac{(n-2)!}{(k-1)!(n-k-1)!}\cdot\frac{(k-1)!(n-k-1)!}{(n-1)!}=\frac1{n-1}$. Hence $H(N_1)=\log(n-1)$.
+
+\textbf{(d)} Given $N_1=k$, the right subtree is a random tree with $k$ leaves and the left one an independent random tree with $n-k$ leaves, each grown by the same rule (the interleaving of the picks does not matter). So $H(T_n|N_1=k)=H_k+H_{n-k}$ and, averaging over the uniform $k$, $H(T_n|N_1)=\frac1{n-1}\sum_{k=1}^{n-1}(H_k+H_{n-k})$. \textbf{(e)} The two sums are equal by $k\to n-k$, giving the factor $2$.
+
+\textbf{(f) Recursion.} Multiply by $n-1$: $(n-1)H_n=(n-1)\log(n-1)+2\sum_{k=1}^{n-1}H_k$. Write the same for $n-1$ and subtract:
+\[(n-1)H_n=nH_{n-1}+(n-1)\log(n-1)-(n-2)\log(n-2).\]
+Dividing by $n(n-1)$: $\frac{H_n}n=\frac{H_{n-1}}{n-1}+c_n$ with $c_n=\frac{(n-1)\log(n-1)-(n-2)\log(n-2)}{n(n-1)}$. Since $(n-1)\log(n-1)-(n-2)\log(n-2)\approx\log n+\log\ee$, $c_n=O(\frac{\log n}{n^2})$ and $\sum c_n<\infty$. With $H_1=H_2=0$, $\frac{H_n}n\to\sum_{n\ge3}c_n\approx1.74$ bits per leaf (numerical summation; the iterated recursion gives $H_{1000}/1000=1.72$, still approaching).
+
+\textbf{What to remember.} A uniform split plus independent subtrees gives a linear entropy; the constant is a sum of a convergent series.
+\end{qa}
+
+\begin{qa}[notebook P291]{Monotonicity of entropy per element. For a stationary process $X_1,X_2,\dots$ show (a) $\frac{H(X_1,\dots,X_n)}{n}\le\frac{H(X_1,\dots,X_{n-1})}{n-1}$ and (b) $\frac{H(X_1,\dots,X_n)}{n}\ge H(X_n|X_{n-1},\dots,X_1)$.}\label{ch02:cp-p291}
+\textbf{Idea.} By the chain rule the joint entropy is a sum of conditional entropies $h_k=H(X_k|X_{k-1},\dots,X_1)$, and for a stationary process these terms can only decrease with $k$ (more past never hurts). The per-element average $H(X^n)/n$ is the running average of a decreasing sequence, which therefore decreases too and stays above the last term.
+
+\textbf{The terms decrease.} Conditioning reduces entropy and stationarity lets us shift indices:
+\[h_{k+1}=H(X_{k+1}|X_k,\dots,X_1)\le H(X_{k+1}|X_k,\dots,X_2)=H(X_k|X_{k-1},\dots,X_1)=h_k .\]
+
+\textbf{(b)} $\frac{H(X^n)}n=\frac1n\sum_{k=1}^nh_k\ge h_n$, since each of the $n$ terms is at least the smallest one, $h_n$.
+
+\textbf{(a)} From (b) with $n-1$: $h_n\le\frac{H(X^{n-1})}{n-1}$. Then
+\[H(X^n)=H(X^{n-1})+h_n\le H(X^{n-1})\Big(1+\frac1{n-1}\Big)=\frac n{n-1}H(X^{n-1}),\]
+which is (a).
+
+\textbf{Numbers.} For the two-state chain with rows $(0.7,0.3)$, $(0.4,0.6)$ and its stationary start, $H(X^n)/n=0.9852,\,0.9525,\,0.9416,\dots$ decreases towards the entropy rate $0.9197$ bit, while $h_n=0.9197$ for $n\ge2$ (a Markov chain reaches its limit at once; computed by enumeration).
+
+\textbf{What to remember.} The entropy rate is both the limit of $H(X^n)/n$ (from above) and of $h_n$ (from above); both approach it monotonically.
+\end{qa}
+
+\begin{qa}[notebook P292]{Entropy rates of Markov chains. (a) Find the entropy rate of the two-state chain with $\Pr(0\to1)=p_{01}$ and $\Pr(1\to0)=p_{10}$. (b) Which $p_{01},p_{10}$ maximise it? (c) Find the entropy rate of the chain with $\Pr(0\to1)=p$, $\Pr(1\to1)=0$ (state $1$ is always followed by $0$). (d) Find the $p$ that maximises it and the maximum value. (e) Let $N(t)$ be the number of state sequences of length $t$ that the chain of part (c) can produce; find $N(t)$ and $H_0=\lim\frac1t\log N(t)$, explain why $H_0$ bounds the entropy rate from above and compare it with (d).}\label{ch02:cp-p292}
+\textbf{(a)} The stationary law solves $\mu_0p_{01}=\mu_1p_{10}$: $\mu_0=\frac{p_{10}}{p_{01}+p_{10}}$, $\mu_1=\frac{p_{01}}{p_{01}+p_{10}}$. The entropy rate of a stationary Markov chain is the average of the row entropies,
+\[H=\mu_0H_b(p_{01})+\mu_1H_b(p_{10}),\qquad H_b(x)=-x\log x-(1-x)\log(1-x).\]
+
+\textbf{(b)} Each $H_b\le1$ with equality at $\frac12$, so $H\le\mu_0+\mu_1=1$ bit, reached at $p_{01}=p_{10}=\frac12$ (the chain is then i.i.d. fair coin tosses).
+
+\textbf{(c)} Stationarity: $\mu_0=\frac1{1+p}$, $\mu_1=\frac p{1+p}$ (from $\mu_1=\mu_0p$). State $1$ has a deterministic exit (zero entropy), so $H=\frac{H_b(p)}{1+p}$.
+
+\textbf{(d)} Setting the derivative to zero, $(1+p)H_b'(p)=H_b(p)$ with $H_b'(p)=\log\frac{1-p}p$. The root is $p^*=\frac{3-\sqrt5}2=\varphi^{-2}=0.38197$ ($\varphi$ the golden ratio; then $\frac{1-p^*}{p^*}=\varphi$), which a fine grid search over $p$ confirms, and
+\[H_{\max}=\log_2\varphi=\log_2\tfrac{1+\sqrt5}2=0.6942\ \text{bit}.\]
+As expected $p^*<\frac12$: the state $0$ allows a choice, the state $1$ does not.
+
+\textbf{(e)} The admissible sequences are binary strings with no two consecutive $1$'s. Looking at the last symbol: if it is $0$ the rest is any admissible string of length $t-1$, if it is $1$ the previous symbol is $0$ and the rest is any admissible string of length $t-2$: $N(t)=N(t-1)+N(t-2)$ with $N(1)=2,N(2)=3$, i.e.\ Fibonacci numbers $N(t)=F_{t+2}=2,3,5,8,13,\dots$ and $N(t)\sim\varphi^{t}$, so $H_0=\log_2\varphi=0.6942$.
+
+\textbf{Why an upper bound.} The chain only produces admissible sequences, so $H(X_1,\dots,X_t)\le\log N(t)$ (a uniform distribution maximises entropy on a finite set); dividing by $t$ gives rate $\le H_0$. By (d) the bound is attained: the best $p$ makes all admissible sequences nearly equiprobable.
+\end{qa}
+
+\begin{qa}[notebook P294]{Initial conditions. For a Markov chain $X_0\to X_1\to\dots\to X_n$ show that $H(X_0|X_n)\ge H(X_0|X_{n-1})$: the initial state becomes harder to recover as the chain runs.}\label{ch02:cp-p294}
+\textbf{Idea.} Each transition is a noisy channel. Going further downstream can only lose information about the start, exactly as a passive scalar released at a point is more spread (and its source harder to locate) the farther downstream you look. This is the data processing inequality.
+
+\textbf{Proof.} Because the chain is Markov, $X_0\to X_{n-1}\to X_n$ is a Markov chain: given the present $X_{n-1}$, $X_n$ does not depend on $X_0$. The data processing inequality states that processing cannot add information, $I(X_0;X_n)\le I(X_0;X_{n-1})$. Write $I(X_0;Y)=H(X_0)-H(X_0|Y)$ on both sides:
+\[H(X_0)-H(X_0|X_n)\le H(X_0)-H(X_0|X_{n-1})\;\Longrightarrow\;H(X_0|X_n)\ge H(X_0|X_{n-1}).\]
+(The inequality $I(X_0;X_n)\le I(X_0;X_{n-1})$ itself follows from the chain rule $I(X_0;X_{n-1},X_n)=I(X_0;X_{n-1})+I(X_0;X_n|X_{n-1})=I(X_0;X_n)+I(X_0;X_{n-1}|X_n)$ with $I(X_0;X_n|X_{n-1})=0$ and $I(X_0;X_{n-1}|X_n)\ge0$.)
+
+\textbf{Numbers.} Two-state chain with rows $(0.7,0.3)$, $(0.4,0.6)$ and $X_0\sim(0.9,0.1)$: $H(X_0|X_n)=0.4443,\,0.4668,\,0.4688,\,0.4690$ for $n=1,\dots,4$, increasing to $H(X_0)=0.4690$ bit (the chain forgets $X_0$ completely).
+
+\textbf{What to remember.} No stationarity is needed; it is only the Markov property. The statement concerns conditional entropy given the later state; it also shows that $I(X_0;X_n)$ is nonincreasing.
+\end{qa}
+
+\begin{qa}[notebook P296]{Stationary processes. For a stationary process $\dots,X_{-1},X_0,X_1,\dots$ (not necessarily Markov), decide with a proof or counterexample whether (a) $H(X_n|X_0)=H(X_{-n}|X_0)$; (b) $H(X_n|X_0)\ge H(X_{n-1}|X_0)$; (c) $H(X_n|X_1,\dots,X_{n-1},X_{n+1})$ is nonincreasing in $n$; (d) $H(X_n|X_1,\dots,X_{n-1},X_{n+1},\dots,X_{2n})$ is nonincreasing in $n$.}\label{ch02:cp-p296}
+\textbf{(a) True.} Stationarity means the joint law is unchanged under a shift of the time axis. Then $(X_{-n},X_0)$ and $(X_0,X_n)$ have the same law (shift by $n$), so $H(X_{-n},X_0)=H(X_0,X_n)$, and $H(X_{-n}|X_0)=H(X_{-n},X_0)-H(X_0)=H(X_0,X_n)-H(X_0)=H(X_n|X_0)$.
+
+\textbf{(b) False.} Let $a,b$ be independent fair bits and let the process be the period-two sequence $\dots,a,b,a,b,\dots$ started at a uniformly random phase (so that it is stationary). Then $X_0$ and $X_1$ are the two different bits, independent: $H(X_1|X_0)=1$ bit, but $X_2=X_0$, so $H(X_2|X_0)=0<1$. For stationary Markov chains the inequality does hold; here the process is not Markov.
+
+\textbf{(c) True.} Let $a_n=H(X_n|X_1^{n-1},X_{n+1})$. Shift all indices by one: $a_n=H(X_{n+1}|X_2^n,X_{n+2})$. This conditions on the variables used in $a_{n+1}=H(X_{n+1}|X_1^n,X_{n+2})$ except $X_1$. Dropping a conditioning variable cannot lower the entropy, so $a_{n+1}\le a_n$.
+
+\textbf{(d) True.} Let $b_n=H(X_n|X_1^{n-1},X_{n+1}^{2n})$. Shifting by one, $b_n=H(X_{n+1}|X_2^n,X_{n+2}^{2n+1})$, whereas $b_{n+1}=H(X_{n+1}|X_1^n,X_{n+2}^{2n+2})$ conditions on these same variables plus $X_1$ and $X_{2n+2}$. More conditioning cannot increase entropy, so $b_{n+1}\le b_n$.
+
+\textbf{What to remember.} Stationarity gives time reversal symmetry of pair entropies, but $H(X_n|X_0)$ is monotone only with the Markov property; for non-Markov processes with periodic structure it can fall.
+\end{qa}
+
+\begin{qa}[notebook P297]{Entropy rate of a dog looking for a bone. A dog walks on the integers starting at $X_0=0$. The first step is $+1$ or $-1$ with probability $\frac12$ each; at every later step it continues in the same direction with probability $0.9$ and reverses with probability $p=0.1$. Find (a) $H(X_1,\dots,X_n)$, (b) the entropy rate of the position process, (c) the expected number of steps in one direction before a reversal.}\label{ch02:cp-p297}
+\textbf{Idea.} The walk is encoded by its sequence of steps $D_k=X_k-X_{k-1}\in\{\pm1\}$, and the step sequence is a Markov chain in which only the ``reverse or continue'' decision is random: a persistent random walk, the discrete cousin of a particle with finite velocity memory.
+
+\textbf{(a)} Since $X_0=0$ is known, $(X_1,\dots,X_n)$ and $(D_1,\dots,D_n)$ determine each other, so the entropies are equal. The first step costs $H(D_1)=1$ bit; given $D_1,\dots,D_{k-1}$, step $D_k$ equals $D_{k-1}$ with probability $0.9$ and $-D_{k-1}$ with probability $0.1$, whatever the past, so it adds $H_b(0.1)=-0.1\log0.1-0.9\log0.9=0.469$ bit:
+\[H(X_1,\dots,X_n)=1+(n-1)H_b(0.1)=1+0.469(n-1)\ \text{bit.}\]
+
+\textbf{(b)} The entropy rate is $\lim\frac1nH(X_1,\dots,X_n)=H_b(0.1)=0.469$ bit per step (the initial bit is irrelevant in the limit).
+
+\textbf{(c)} Counting the first step, the length $L$ of a run in one direction satisfies $\Pr\{L=k\}=0.9^{k-1}\cdot0.1$, a geometric law, with mean $E[L]=\frac1p=10$ steps.
+
+\textbf{What to remember.} Reversal probability $p$ gives rate $H_b(p)$ and mean run length $1/p$: more persistence means a more predictable walker.
+\end{qa}
+
+\begin{qa}[notebook P298]{The past has little to say about the future. For a stationary process $X_1,X_2,\dots$ show that $\frac1{2n}I(X_1,\dots,X_n;X_{n+1},\dots,X_{2n})\to0$ as $n\to\infty$: the dependence between two adjacent blocks of length $n$ does not grow linearly in $n$.}\label{ch02:cp-p298}
+\textbf{Idea.} Mutual information between the two halves is the amount by which their joint entropy falls short of the sum, and the entropy per symbol of both the blocks and the double block converges to the same rate: the shortfall is $o(n)$. Two adjacent long stretches of a stationary velocity record do share information, but only across their common boundary.
+
+\textbf{Proof.} By definition of mutual information and by stationarity ($X_{n+1},\dots,X_{2n}$ has the same law as $X_1,\dots,X_n$, so $H(X_{n+1}^{2n})=H(X^n)$),
+\[I(X^n;X_{n+1}^{2n})=H(X^n)+H(X_{n+1}^{2n})-H(X^{2n})=2H(X^n)-H(X^{2n}).\]
+Divide by $2n$:
+\[\frac1{2n}I(X^n;X_{n+1}^{2n})=\frac{H(X^n)}{n}-\frac{H(X^{2n})}{2n}.\]
+For a stationary process $\frac{H(X^n)}n$ is nonincreasing and converges to the entropy rate $\bar H$, so both terms tend to $\bar H$ (the second is a subsequence) and their difference tends to $0$.
+
+\textbf{Example.} For a stationary Markov chain only the junction matters: $I(X^n;X_{n+1}^{2n})=I(X_n;X_{n+1})$, a constant, which is $0.0655$ bit for the two-state chain with rows $(0.7,0.3)$, $(0.4,0.6)$ (verified by enumeration for $n\le6$). Dividing by $2n$ gives zero in the limit.
+
+\textbf{What to remember.} The information shared between adjacent blocks is sublinear in $n$ for every stationary process; for a process with long memory the shared information may grow with $n$, but always more slowly than linearly.
+\end{qa}

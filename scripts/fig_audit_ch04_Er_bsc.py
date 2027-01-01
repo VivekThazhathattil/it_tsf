@@ -1,0 +1,16 @@
+from figstyle import *
+from scipy.optimize import minimize_scalar
+d=.05;h=lambda p:-p*np.log2(p)-(1-p)*np.log2(1-p)
+E0=lambda r:r-(1+r)*np.log2(d**(1/(1+r))+(1-d)**(1/(1+r)))
+def E(R,hi):return max(E0(r)-r*R for r in np.linspace(0,hi,4001))
+C=1-h(d);dE=lambda r:(E0(r+1e-6)-E0(r-1e-6))/2e-6;Rcr=dE(1)
+R=np.linspace(0.0,C-1e-4,300)
+Er=np.array([E(r,1) for r in R]);Esp=np.array([E(r,60) for r in R])
+fig,ax=plt.subplots(figsize=(4.8,3.3))
+ax.plot(R,Esp,'r--',label=r'sphere packing $E_{sp}(R)$ (upper bound)')
+ax.plot(R,Er,'b-',label=r'random coding $E_r(R)$ (lower bound)')
+ax.axvline(Rcr,color='k',ls=':',lw=1);ax.text(Rcr+.01,0.27,r'$R_{cr}=%.3f$'%Rcr,fontsize=8)
+ax.axvline(C,color='k',ls=':',lw=1);ax.text(C-.01,0.62,r'$C=%.4f$'%C,fontsize=8,ha='right',rotation=0) if False else ax.text(C-.01,0.12,r'$C=%.3f$'%C,fontsize=8,ha='right')
+ax.set_xlim(0,.75);ax.set_ylim(0,.8);ax.set_xticks([0,.1,.2,.3,.4,.5,.6,.7]);ax.set_yticks([0,.2,.4,.6,.8])
+ax.set_xlabel(r'rate $R$ (bit per use)');ax.set_ylabel(r'error exponent $E(R)$ (bit per use)');ax.legend(loc='upper right',bbox_to_anchor=(1.0,1.0))
+save(fig,'ch04_audit_Er_bsc',params=dict(delta=d,C=C,Rcr=Rcr))

@@ -1,0 +1,133 @@
+%%CH 06
+\begin{qa}[notebook Q1142]{Compare the differential entropy $h(X)=-\int f\log f\,\dd x$ of a continuous random variable with density $f$ and the relative entropy (Kullback--Leibler divergence) $D(f\|g)=\int f\log(f/g)\,\dd x$ of $f$ with respect to a second density $g$. Why is $D(f\|g)\ge0$ always, with invariance under a change of units, while $h(X)$ can be negative and changes with units?}\label{ch06:cp-q1142}
+\textbf{Connection.} Write $H(f,g)=-\int f\log g\,\dd x$ (cross-entropy). Then $D(f\|g)=H(f,g)-h(f)$, so $h(f)=-D(f\|u)$ with $u\equiv1$ the ``unit-density'' (Lebesgue) reference, which is not a probability density: $h$ is a relative entropy against a reference that carries units.
+
+\textbf{$D\ge0$ (Gibbs).} For $t>0$, $\ln t\le t-1$ with equality only at $t=1$. Put $t=g/f$ where $f>0$: $f\ln(g/f)\le g-f$. Integrate over the support of $f$: $-D(f\|g)=\int f\ln(g/f)\,\dd x\le\int g-\int f\le1-1=0$. Equality needs $g=f$ almost everywhere. The proof uses only that $f$ and $g$ both integrate to $1$.
+
+\textbf{Why $h$ can be negative.} $h=-\E\log f(X)$ and $f$ is a density, with units $1/[X]$. If $f>1$ on much of its support, $\log f>0$ and $h<0$. For $X\sim U(0,a)$, $h=\log a<0$ when $a<1$.
+
+\textbf{Units.} If $Y=cX$ then $f_Y(y)=f_X(y/c)/|c|$ and $h(Y)=h(X)+\log|c|$. For the pair, the density ratio is unaffected: $f_Y(y)/g_Y(y)=f_X(x)/g_X(x)$ since the factor $1/|c|$ cancels, hence $D(f_Y\|g_Y)=D(f_X\|g_X)$ for any invertible smooth map (the Jacobians cancel).
+
+\textbf{Numbers.} $f=\mathcal N(0,1)$, $g=\mathcal N(1,2^2)$: $D=\ln2+\frac{1+1}{2\cdot4}-\frac12=0.4431$ nats $=0.639$ bit. Measuring in mm instead of m ($c=1000$) leaves $D$ unchanged but shifts $h(f)=2.047$ bits by $\log_21000=9.966$ bits to $12.01$ bits.
+
+\textbf{Remember.} $D$ compares two laws and is a scale-free, non-negative distance-like number; $h$ alone is only meaningful as a difference or against a stated reference scale.
+\end{qa}
+
+\begin{qa}[notebook Q1148]{The Gaussian density $\mathcal N(0,s^2)$, the Laplace density $f(x)=\frac1{2s}\ee^{-|x|/s}$ and the Cauchy density $f(x)=\frac{s}{\pi(s^2+x^2)}$ all have a scale parameter $s>0$. Compute their differential entropies, order them, and say what the ordering means for fluctuations (and why equal scale is not equal variance).}\label{ch06:cp-q1148}
+For each law $h=-\E\ln f(X)$ (nats).
+
+\textbf{Gaussian.} $-\ln f=\frac12\ln(2\pi s^2)+x^2/(2s^2)$, mean of the last term $\frac12$, so $h_G=\frac12\ln(2\pi\ee s^2)=\ln s+1.4189$.
+
+\textbf{Laplace.} $-\ln f=\ln(2s)+|x|/s$ and $\E|X|=s$, so $h_L=1+\ln(2s)=\ln s+1.6931$.
+
+\textbf{Cauchy.} $-\ln f=\ln(\pi s)+\ln(1+x^2/s^2)$. For the standard Cauchy $\E\ln(1+X^2)=2\ln2$ (standard integral; I confirmed the final value by numerical quadrature), so $h_C=\ln(4\pi s)=\ln s+2.5310$.
+
+\textbf{Order.} All three contain $\ln s$ (scale dilation, $h(sZ)=h(Z)+\ln s$), so the order depends only on the shape: $h_G<h_L<h_C$, i.e.\ $1.419<1.693<2.531$ nats ($2.047<2.443<3.651$ bits). Heavier tails put probability on larger excursions, so more volume of state space is used for the same $s$.
+
+\textbf{Caution.} Equal $s$ is not equal variance: the Laplace density has variance $2s^2$ and the Cauchy density has none. At unit variance the order reverses to the maximum-entropy one: Gaussian $1.419$, Laplace ($s=1/\sqrt2$) $1.347$, uniform ($L=\sqrt{12}$) $1.242$ nats. The Cauchy law warns that a large $h$ does not imply finite fluctuation energy.
+\end{qa}
+
+\begin{qa}[notebook Q1150]{Why does the differential entropy of a Gaussian $\mathcal N(0,\sigma^2)$ tend to $-\infty$ as $\sigma\to0$, that is, as the density tends to a Dirac delta (a deterministic value)? How is this compatible with the fact that a deterministic discrete variable has entropy $0$, and what does it mean physically?}\label{ch06:cp-q1150}
+\textbf{Result.} $h=\frac12\log_2(2\pi\ee\sigma^2)=\log_2\sigma+2.047$ bits, which goes to $-\infty$ like $\log\sigma$ as $\sigma\to0$. The same follows from scaling, $h(cX)=h(X)+\log|c|$, with $c\to0$: the delta limit has zero ``volume'' $\sim\sigma$.
+
+\textbf{Compatibility with discrete entropy.} Differential entropy is not the entropy of a limit; it is the finite part of a quantised entropy: with bins of width $\Delta$, $H(X_\Delta)\approx h(X)-\log\Delta$, valid only when $\sigma\gg\Delta$. Numerics ($\Delta=0.01$, exact bin probabilities):
+\begin{center}\begin{tabular}{cccc}\toprule $\sigma$ & $h$ (bits) & $H(X_\Delta)$ & $h-\log_2\Delta$\\\midrule $1$&$2.047$&$8.691$&$8.691$\\ $0.1$&$-1.275$&$5.370$&$5.369$\\ $0.01$&$-4.597$&$2.105$&$2.047$\\ $0.001$&$-7.919$&$1.0$&$-1.275$\\\bottomrule\end{tabular}\end{center}
+For $\sigma\le\Delta$ the approximation fails: the whole law sits in one or two bins and $H(X_\Delta)\to0$ (it is $1$ bit in the last row only because $0$ is a bin edge and the mass splits equally), never below $0$. So $h\to-\infty$ says that the distribution is much narrower than the unit of length, not that there is negative uncertainty.
+
+\textbf{Physical meaning.} A delta is complete certainty: zero accessible volume of state space, hence $\log(\text{volume})\to-\infty$. In a measurement of resolution $\Delta$ you cannot see the difference between $\sigma=10^{-3}$ and $10^{-6}$, which is why only differences ($I$, $D$) are physically meaningful.
+\end{qa}
+
+\begin{qa}[notebook Q1151]{Derive the differential entropies of the beta density $f(x)=x^{\alpha-1}(1-x)^{\beta-1}/B(\alpha,\beta)$ on $(0,1)$ and of the gamma density $f(y)=y^{k-1}\ee^{-y/\theta}/(\Gamma(k)\theta^k)$ on $y>0$ (shape $k$, scale $\theta$), using the digamma function $\psi=\Gamma'/\Gamma$, and say how the shape parameters change the entropy.}\label{ch06:cp-q1151}
+\textbf{Tool.} Differentiating $\int x^{a-1}(1-x)^{b-1}\dd x=B(a,b)$ with respect to $a$ gives $\E\ln X=\psi(\alpha)-\psi(\alpha+\beta)$ and likewise $\E\ln(1-X)=\psi(\beta)-\psi(\alpha+\beta)$. The same trick on $\int y^{k-1}\ee^{-y/\theta}\dd y=\Gamma(k)\theta^k$ gives $\E\ln Y=\psi(k)+\ln\theta$; also $\E Y=k\theta$.
+
+\textbf{Beta.} $-\ln f=\ln B-(\alpha-1)\ln X-(\beta-1)\ln(1-X)$. Taking the mean,
+\[h_{\rm beta}=\ln B(\alpha,\beta)-(\alpha-1)\psi(\alpha)-(\beta-1)\psi(\beta)+(\alpha+\beta-2)\psi(\alpha+\beta).\]
+
+\textbf{Gamma.} $-\ln f=\ln\Gamma(k)+k\ln\theta-(k-1)\ln Y+Y/\theta$; the mean gives
+\[h_{\rm gamma}=k+\ln\theta+\ln\Gamma(k)+(1-k)\psi(k).\]
+
+\textbf{Checks (nats; formulas against \texttt{scipy}'s entropy).} Beta: $(1,1)\to0$ (uniform), $(2,2)\to-0.125$, $(5,5)\to-0.481$, $(\tfrac12,\tfrac12)\to-0.242$, $(2,5)\to-0.485$. Gamma: $k=1,\theta=1\to1$ (exponential, $1+\ln\theta$), $k=2\to1.577$, $k=5\to2.154$, $k=2,\theta=3\to2.676=1.577+\ln3$.
+
+\textbf{Reading.} The beta entropy is $\le0$ everywhere, with maximum $0$ at $\alpha=\beta=1$ (maximum entropy on a unit interval): large $\alpha,\beta$ concentrate near the mean, and $\alpha,\beta<1$ push mass to the ends; both lower $h$. The gamma scale enters only as $+\ln\theta$ (dilation). At fixed mean $k\theta$ the entropy increases only slowly with $k$ while the law becomes more symmetric and the relative spread $1/\sqrt k$ falls.
+\end{qa}
+
+\begin{qa}[notebook Q1152]{A random variable is multiplied by a constant, $Y=cX$ with $c\ne0$. Show that the differential entropy grows by exactly $\log|c|$ for both a Gaussian and a uniform variable, and compare the two entropies when they have the same variance.}\label{ch06:cp-q1152}
+\textbf{Scaling law.} $f_Y(y)=f_X(y/c)/|c|$, and with $x=y/c$, $\dd y=|c|\dd x$,
+\[h(Y)=-\int f_X(x)\ln\frac{f_X(x)}{|c|}\dd x=h(X)+\ln|c|,\]
+for every density, because $\int f_X=1$. So $\dd h/\dd\ln|c|=1$ in all cases.
+
+\textbf{Gaussian.} $X\sim\mathcal N(0,\sigma^2)$ becomes $\mathcal N(0,c^2\sigma^2)$ and $\frac12\ln(2\pi\ee c^2\sigma^2)=h(X)+\ln|c|$.
+
+\textbf{Uniform.} $X\sim U(a,b)$ becomes a uniform law on an interval of length $|c|(b-a)$, so $h=\ln(|c|(b-a))=h(X)+\ln|c|$.
+
+\textbf{Same slope, different offset.} A uniform law of variance $\sigma^2$ has length $L=\sqrt{12}\,\sigma$, so $h_U=\frac12\ln(12\sigma^2)$, against $h_G=\frac12\ln(2\pi\ee\sigma^2)$. The gap is independent of $\sigma$:
+\[h_G-h_U=\tfrac12\ln\frac{2\pi\ee}{12}=\tfrac12\ln\frac{\pi\ee}6=0.1765\ \text{nat}=0.2546\ \text{bit}.\]
+Check: $\frac12\ln(2\pi\ee)=1.4189$, $\frac12\ln12=1.2425$. The Gaussian wins at fixed variance because it is the maximum-entropy density for that constraint; the gap is a pure shape effect, and any rescaling moves both curves up or down together.
+
+\textbf{Remember.} Scaling changes $h$ by the log of the volume factor for every shape; shape sets only the constant.
+\end{qa}
+
+\begin{qa}[notebook Q1154]{Why is the Gaussian differential entropy $h=\frac12\log[(2\pi\ee)^n|\Sigma|]$ so central in machine learning (variational inference), statistical mechanics and communication theory? Give for each field the role of the entropy of common distributions and one worked number.}\label{ch06:cp-q1154}
+\textbf{Why Gaussian.} Among all densities on $\R^n$ with covariance $\Sigma$, $\mathcal N(\mu,\Sigma)$ has the largest $h$, namely $\frac12\log[(2\pi\ee)^n|\Sigma|]$; it depends on $\Sigma$ only through the volume $|\Sigma|^{1/2}$ of the covariance ellipsoid. It is the least structured law compatible with a given second-moment budget.
+
+\textbf{Communication.} Capacity is $\max[h(Y)-h(Y|X)]$. For $Y=X+N$ with $\E X^2\le P$, $N\sim\mathcal N(0,\sigma_N^2)$: $h(Y)\le\frac12\log2\pi\ee(P+\sigma_N^2)$ with equality for a Gaussian input, and $h(Y|X)=h(N)$, so $C=\frac12\log(1+P/\sigma_N^2)$. At $10$ dB ($P/\sigma_N^2=10$): $C=\frac12\log_2 11=1.73$ bit per use.
+
+\textbf{Statistical mechanics.} The Gibbs entropy $S=-k_B\int\rho\ln\rho$ is a differential entropy. Maximising it at fixed support gives the uniform (microcanonical) law, at fixed mean energy the canonical law $\rho\propto\ee^{-\beta E}$; with quadratic energy $p^2/2m$ this is a Gaussian velocity distribution (Maxwell), variance $k_BT/m$.
+
+\textbf{Machine learning.} The evidence lower bound is $\E_q[\ln p(x,z)]+h(q)$. With a Gaussian posterior $q=\mathcal N(\mu,\sigma^2I_d)$ the entropy is closed-form. Example: $d=2$, $\sigma=0.5$, $\mu=(1,0)$ against a prior $\mathcal N(0,I)$: $h(q)=\frac12\ln[(2\pi\ee)^2\sigma^4]=1.452$ nats and $D(q\|{\rm prior})=\frac12\sum(\sigma^2+\mu_i^2-1-\ln\sigma^2)=1.136$ nats. Maximum likelihood is minimising a cross-entropy $H(p,q_\theta)=h(p)+D(p\|q_\theta)$, where $h(p)$ is constant in $\theta$.
+
+\textbf{Warning.} A large $h$ means spread, not energy: heavy-tailed laws can exceed the Gaussian entropy at the same scale (see the Gaussian, Laplace and Cauchy comparison), while at fixed variance none can. Departures from Gaussianity (lower $h$ at the same variance) signal intermittency or structure.
+\end{qa}
+
+\begin{qa}[notebook Q1155]{Define the joint differential entropy $h(X,Y)$ of two continuous random variables with joint density $f(x,y)$. How does it differ from the marginal entropies $h(X)$ and $h(Y)$? Check it on a Gaussian pair with unit variances and correlation $\rho=0.8$.}\label{ch06:cp-q1155}
+\textbf{Definition.} $h(X,Y)=-\iint f(x,y)\log f(x,y)\,\dd x\dd y=-\E\log f(X,Y)$, the average of $-\log$ of the density of the pair; the marginals are $h(X)=-\int f_X\log f_X$ with $f_X=\int f\,\dd y$, and similarly $h(Y)$. $h(X)$ measures the spread of $X$ alone; $h(X,Y)$ the log of the area occupied by the pair in the $(x,y)$ plane and hence includes the dependence.
+
+\textbf{Relation.} Subtract: $h(X)+h(Y)-h(X,Y)=\iint f\log\frac{f}{f_Xf_Y}=I(X;Y)\ge0$. So $h(X,Y)\le h(X)+h(Y)$, with equality for independent variables; dependence shrinks the occupied area.
+
+\textbf{Units.} For $(X,Y)\to(aX,bY)$, $h(X,Y)$ changes by $\log|ab|$ (log of the Jacobian) and so do $h(X)+h(Y)$; $I$ is unchanged.
+
+\textbf{Gaussian check (bits).} $h(X)=h(Y)=\frac12\log_2(2\pi\ee)=2.047$. For the pair, $|\Sigma|=1-\rho^2=0.36$ and $h(X,Y)=\frac12\log_2[(2\pi\ee)^2\cdot0.36]=3.357$, against $2\times2.047=4.094$ for independent variables. The difference $0.737$ bit equals $-\frac12\log_2(1-\rho^2)=I(X;Y)$.
+
+\textbf{Remember.} As for $h$ of one variable, the number $h(X,Y)$ has no absolute meaning; only the difference $I$ does.
+\end{qa}
+
+\begin{qa}[notebook Q1158]{For two continuous random variables with a joint density, when does $h(X,Y)=h(X)+h(Y)$ hold? Show that this is equivalent to independence, and give an example of dependent variables with zero correlation for which it fails.}\label{ch06:cp-q1158}
+\textbf{Claim.} If all differential entropies are finite, $h(X,Y)=h(X)+h(Y)$ iff $X$ and $Y$ are independent.
+
+\textbf{Independent $\Rightarrow$ equality.} If $f(x,y)=f_X(x)f_Y(y)$, then $\log f=\log f_X+\log f_Y$, and
+\[h(X,Y)=-\iint f_Xf_Y\log f_X-\iint f_Xf_Y\log f_Y=h(X)+h(Y),\]
+because integrating out $y$ (resp.\ $x$) gives $\int f_Y=1$ (resp.\ $\int f_X=1$).
+
+\textbf{Equality $\Rightarrow$ independent.} In general $h(X)+h(Y)-h(X,Y)=I(X;Y)=D(f\|f_Xf_Y)$, a relative entropy. By Gibbs' inequality it is $\ge0$ and zero iff $f=f_Xf_Y$ almost everywhere, which is independence.
+
+\textbf{Example: uncorrelated but dependent.} $(X,Y)$ uniform on the unit disc, $f=1/\pi$. Then $\E XY=0$ by symmetry, but the marginal is $f_X=\frac2\pi\sqrt{1-x^2}$ and the support of $Y$ depends on $X$. Entropies (nats): $h(X,Y)=\ln\pi=1.1447$; $h(X)=h(Y)=\ln\pi-\frac12=0.6447$ (by quadrature). Hence $I=2(0.6447)-1.1447=\ln\pi-1=0.1447$ nat $=0.209$ bit $>0$: the entropies do not add although the correlation is $0$.
+
+\textbf{Remember.} Additivity of $h$ is the full independence criterion, correlation only tests linear dependence. If $Y=g(X)$ exactly, there is no joint density and $h(X,Y)=-\infty$ in the limit.
+\end{qa}
+
+\begin{qa}[notebook Q1159]{Can the conditional differential entropy $h(Y|X)=-\iint f(x,y)\log f(y|x)\,\dd x\dd y$ of continuous random variables be negative, unlike the conditional entropy of discrete variables? Give examples and the intuition.}\label{ch06:cp-q1159}
+\textbf{Yes.} For discrete variables $H(Y|X)\ge0$ because every $p(y|x)\le1$. For densities there is no such bound: $f(y|x)$ can exceed $1$, so $-\log f(y|x)<0$ on part of the support, and $h(Y|X)$ can be positive, zero, negative, or $-\infty$. Always $h(Y|X)\le h(Y)$, because $I(X;Y)=h(Y)-h(Y|X)\ge0$.
+
+\textbf{Example 1.} Given $X=x$, $Y$ is uniform on $[x,x+a]$. Then $h(Y|X=x)=\log a$ for every $x$, so $h(Y|X)=\log a$, negative for $a<1$: with $a=0.1$, $h=-3.32$ bits.
+
+\textbf{Example 2.} $Y=X+Z$ with $Z\sim\mathcal N(0,\sigma^2)$ independent of $X$. Given $X$ only the noise is random, so $h(Y|X)=h(Z)=\frac12\log(2\pi\ee\sigma^2)$, which is negative when $\sigma^2<1/(2\pi\ee)=0.0585$. With $\sigma=0.05$ (in the units used for $X$ and $Y$) it is $-2.27$ bits.
+
+\textbf{Intuition.} The sign depends on the unit: $\tilde Y=cY$ gives $h(\tilde Y|X)=h(Y|X)+\log|c|$. Expressed in units a thousand times smaller ($c=1000$) the noise above has $\sigma=50$ and $h=-2.27+9.97=7.69$ bits. Negative means: the conditional distribution is narrower than the unit of length. Mutual information $I=h(Y)-h(Y|X)$ does not depend on the unit.
+
+\textbf{Remember.} Never read the sign of a differential entropy as uncertainty being positive or negative, only differences are physical.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook Q1144]{How are differential entropy, mutual information and the maximum-entropy principle related? Show how maximising $h$ under moment constraints gives the exponential-family densities, how mutual information is a relative entropy and a combination of differential entropies, and how the same principle yields the canonical ensemble of statistical mechanics.}\label{ch20:cp-q1144}
+\textbf{Mutual information.} For a pair with density $f(x,y)$, $I(X;Y)=h(X)+h(Y)-h(X,Y)=h(Y)-h(Y|X)=D(f\|f_Xf_Y)\ge0$, zero iff independent. Each $h$ changes with the units, but the Jacobian terms cancel in the combination, so $I$ is invariant under smooth invertible changes of variables. Example: unit-variance Gaussian pair with $\rho=0.8$: $I=-\frac12\ln(1-\rho^2)=0.511$ nat.
+
+\textbf{Maximum entropy.} Maximise $h(f)=-\int f\ln f$ subject to $\int f=1$ and $\E\phi_j(X)=c_j$. With Lagrange multipliers, the functional derivative of $-\int f\ln f+\lambda_0\int f+\sum\lambda_j\int\phi_jf$ is $-\ln f-1+\lambda_0+\sum\lambda_j\phi_j=0$, so
+\[f^*(x)=\frac1Z\exp\Big(\sum_j\lambda_j\phi_j(x)\Big)\]
+(exponential family; the sign of $\lambda_j$ is chosen so that $f^*$ is normalisable). Equivalently, for any competitor $f$ with the same moments, $h(f^*)-h(f)=D(f\|f^*)\ge0$.
+
+\textbf{Cases.} No constraint beyond bounded support: uniform, $h=\ln(b-a)$. Mean $m$ on $x\ge0$: exponential, $h=1+\ln m$. Variance $\sigma^2$ on $\R$: Gaussian, $h=\frac12\ln(2\pi\ee\sigma^2)$. At unit variance, Gaussian $1.419$, Laplace $1.347$, uniform $1.242$ nats.
+
+\textbf{Statistical physics.} A classical ensemble of states has Gibbs entropy $S=-k_B\int\rho\ln\rho$, a differential entropy. Maximising $S$ at fixed mean energy $\langle E\rangle$ gives $\rho\propto\ee^{-\beta E}$ (canonical ensemble); for $E=p^2/2m$ that is a Gaussian momentum law with variance $mk_BT$. Without an energy constraint, a bounded phase-space region gives the uniform microcanonical law.
+
+\textbf{Link to channels.} $C=\max_{p(x)}I(X;Y)$ with a power constraint is attained by a Gaussian input exactly because the Gaussian maximises $h(Y)$ for fixed variance.
+\end{qa}

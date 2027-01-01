@@ -1,0 +1,613 @@
+%%CH 01
+\begin{qa}[interview; IQ01\#1]{Two fair six-sided dice give independent outcomes $X_1,X_2\in\{1,\dots,6\}$. How much entropy (in bits) does the pair $(X_1,X_2)$ have, how much does the sum $S=X_1+X_2$ have, and why is the second smaller?}\label{ch01:iq-1}
+\textbf{Intuition.} Entropy counts the average number of yes/no questions needed to pin down an outcome. The pair is a full description of the experiment; the sum is a \emph{coarse-grained} description, like replacing a velocity field by its spatial average. Coarse-graining throws information away.
+
+\textbf{Numbers.} Each die has $H(X_i)=\log_2 6=2.585$ bits, and by independence $H(X_1,X_2)=2\log_2 6=\log_2 36=5.170$ bits. The sum takes the values $2,\dots,12$ with probabilities $\frac{6-|s-7|}{36}$, i.e.\ $\frac1{36},\frac2{36},\dots,\frac6{36},\dots,\frac1{36}$. Then
+\[H(S)=-\sum_s P(s)\log_2P(s)=3.274\text{ bits}.\]
+So $H(S)<H(X_1,X_2)$ and the lost information is $H(X_1,X_2\mid S)=5.170-3.274=1.896$ bits.
+
+\textbf{Why it is smaller.} $S=g(X_1,X_2)$ is a function of the pair, and a function can never add uncertainty: $H(g(X))\le H(X)$, with equality only if $g$ is one-to-one (it merges outcomes with equal sums). Proof sketch: $H(X,g(X))=H(X)$ because $g(X)$ is determined by $X$; the chain rule gives $H(X,g(X))=H(g(X))+H(X\mid g(X))\ge H(g(X))$. Here the merging is severe: the sum $7$ hides $6$ different pairs, while $2$ and $12$ hide only one.
+
+\textbf{A trap.} $H(S)$ is not $H(X_1)+H(X_2)$, and it is also not $\log_2 11=3.459$ bits: the eleven sums are not equally likely, and entropy is maximal (equal to $\log_2$ of the alphabet size) only for the uniform distribution; $3.274<3.459$.
+
+\textbf{What to remember.} Entropy is a property of the \emph{distribution} of a description, not of the physical system; any deterministic summary (sum, mean, threshold) has less or equal entropy. Common mistake: adding the entropies of the summands to get the entropy of the sum.
+\end{qa}
+
+\begin{qa}[interview; IQ01\#2]{You store the outcomes of rolls of a fair six-sided die in binary, using a fixed number of bits per block of $k$ rolls. How many bits per roll are needed for $k=1,3,5,17$, why is $k=3$ so much better than $k=1$, and what is the limit when $k\to\infty$?}\label{ch01:iq-2}
+\textbf{Idea.} One roll has $6$ equally likely outcomes. A fixed-length code with $b$ bits has $2^b$ codewords, so one roll needs $b=\lceil\log_2 6\rceil=3$ bits and wastes the two unused codewords. If we code $k$ rolls together there are $6^k$ equally likely blocks and we need $b_k=\lceil k\log_2 6\rceil$ bits, i.e.\ $b_k/k$ bits per roll. This is block source coding with an error-free fixed-length code: the waste is rounding up \emph{once per block} instead of once per roll.
+
+\textbf{Numbers} (computed from $\log_2 6=2.58496$).
+\begin{center}\begin{tabular}{rrrr}\toprule
+$k$&$6^k$&bits $b_k$&bits per roll\\\midrule
+$1$&$6$&$3$&$3.0000$\\
+$3$&$216$&$8$&$2.6667$\\
+$5$&$7776$&$13$&$2.6000$\\
+$17$&$1.7\times10^{13}$&$44$&$2.5882$\\
+$41$&$\approx10^{31.9}$&$106$&$2.5854$\\\bottomrule\end{tabular}\end{center}
+$k=3$ is a lucky case: $216$ blocks fit into one byte ($256$ codewords), and $8/3=2.667$ is already within $3\%$ of the entropy $2.585$. The scan over $k\le60$ shows that the successive records are $k=1,3,5,17,29,41$: they come from the continued-fraction expansion of $\log_2 6$, because we want $k\log_2 6$ just below an integer. Since $b_k/k\in[\log_2 6,\log_2 6+1/k)$, the rate tends to $\log_2 6=H(X)$ from above.
+
+\textbf{Shannon's point.} Fixed-length coding of long blocks reaches the entropy for a \emph{uniform} source without any cleverness; the difficulty (and the theorem) is for non-uniform sources, where one codes only the typical blocks. For a uniform source every sequence is typical and the saving over $3$ bits is exactly the rounding waste.
+
+\textbf{What to remember.} Rounding is the only loss for a uniform source and it is $<1/k$ bit per symbol; the limit is $\log_2|\mathcal A|=H(X)$. Common mistake: concluding that $3$ bits per roll is ``optimal because bits are integers''.
+\end{qa}
+
+\begin{qa}[interview; IQ01\#3]{There are $12$ coins, one of which is counterfeit and is either heavier or lighter than the others, and a balance scale that can be used three times. How does information theory show that three weighings might suffice, and what does it say about $13$ or $14$ coins?}\label{ch01:iq-3}
+\textbf{Counting argument.} Before weighing, the unknown is a pair (which coin, heavy or light), so there are $12\times2=24$ equally likely hypotheses, i.e.\ $\log_2 24=4.585$ bits of uncertainty. A weighing has three outcomes (left heavier, right heavier, balance), so at most $\log_2 3=1.585$ bits are gained, and three weighings give at most $3^3=27$ distinguishable outcome sequences. Since $24\le27$, three weighings are \emph{not ruled out}; with only two weighings $9<24$ would be impossible. This is the same bound as ``$20$ questions need $\log_2 N$ questions''.
+
+\textbf{It is only a necessary condition.} Counting cannot show that a scheme exists. I checked this by an exhaustive search over all weighing strategies (state: how many coins are still ``possibly heavy'', ``possibly light'', ``either'' and ``known genuine''; every legal weighing was tried, with genuine coins allowed as fillers). Results: with three weighings the odd coin \emph{and its type} can be determined for $12$ coins but not for $13$ coins; if only the identity of the odd coin is wanted, $13$ coins are possible and $14$ are not. These are the known limits $(3^3-3)/2=12$ and $(3^3-1)/2=13$: the bound $2n\le27$ would allow $13$ coins with type, but the first weighing ($k$ against $k$ coins) cannot split the $26$ hypotheses into three groups of at most $9$ each, because a balanced first weighing leaves $n-2k$ unweighed coins with $2(n-2k)$ hypotheses and an unbalanced one leaves $2k$ hypotheses; no choice of $k$ gives both $\le9$ for $n=13$.
+
+\textbf{Strategy for $12$.} Weigh $4$ against $4$. If balanced, the culprit is among the other $4$ and the remaining two weighings (using genuine coins as fillers) resolve $8$ hypotheses in $\le9$ outcomes. If unbalanced, the culprit is a heavy coin on the heavy pan or a light coin on the light pan (still $8$ hypotheses) and the same pattern repeats.
+
+\textbf{What to remember.} Entropy/counting gives the \emph{lower bound on the number of experiments}; designing experiments that split the hypotheses evenly is what achieves it. Same logic: sensor placement or experiment design should aim at outcomes that are as equally likely as possible.
+\end{qa}
+
+\begin{qa}[interview; IQ01\#4]{Why must any algorithm that sorts $n$ distinct numbers using only pairwise comparisons make at least $\log_2(n!)$ comparisons in the worst case, how large is this for $n=10$ and $n=100$, and how does it compare with merge sort?}\label{ch01:iq-4}
+\textbf{Information argument.} The input can be in any of the $n!$ orderings. Each comparison has two outcomes and so reveals at most $1$ bit. A deterministic algorithm is therefore a binary decision tree with at least $n!$ leaves, whose depth $d$ satisfies $2^d\ge n!$, i.e.\ $d\ge\lceil\log_2(n!)\rceil$. If the orderings are equally likely, the \emph{average} number of comparisons is at least $\log_2(n!)$ too (the entropy of a uniform permutation).
+
+\textbf{Size.} Stirling: $\log_2 n!=n\log_2 n-n\log_2\ee+\frac12\log_2(2\pi n)+\dots$. Computed values of $\lceil\log_2 n!\rceil$ together with the worst-case number of comparisons of binary-insertion sort ($\sum_{k=1}^{n}\lceil\log_2 k\rceil$):
+\begin{center}\begin{tabular}{rrr}\toprule
+$n$&$\lceil\log_2 n!\rceil$&binary insertion\\\midrule
+$5$&$7$&$8$\\ $8$&$16$&$17$\\ $10$&$22$&$25$\\ $12$&$29$&$33$\\\bottomrule\end{tabular}\end{center}
+For $n=100$: $\log_2 100!=524.76$ against the leading Stirling terms $100\log_2100-100\log_2\ee=520.1$ (the difference $4.65=\frac12\log_2(2\pi\cdot100)$). So any comparison sort needs about $525$ comparisons and an $n\log_2 n=664$-comparison algorithm is only $\approx$ $1.27$ times the bound; the exact minimum is known to exceed the bound for some $n$ (for $n=12$ the true optimum is $30$, one above $29$; this value is quoted from the literature, not recomputed here).
+
+\textbf{Consequence.} Merge sort ($\Theta(n\log n)$) is asymptotically optimal among comparison sorts; faster sorting (radix, counting sort) is possible only because it does not use comparisons only, i.e.\ each probe of a key reveals more than $1$ bit.
+
+\textbf{What to remember.} Lower bound on cost $=$ (entropy of the unknown)/(bits per query). Common mistake: using $\log_2 n$ (a single element's position) instead of $\log_2 n!$ (the whole permutation).
+\end{qa}
+
+\begin{qa}[interview; IQ01\#5]{A source emits five symbols with probabilities $(0.4,0.2,0.2,0.1,0.1)$. Different tie-breaking in Huffman's algorithm gives different optimal codes. Show two of them, compare their expected lengths and the variance of their codeword lengths, and say which one you would prefer and why.}\label{ch01:iq-5}
+\textbf{Setting.} Huffman's algorithm repeatedly merges the two least likely nodes. When several nodes have the same probability, the choice is arbitrary, yet every choice yields an \emph{optimal} code (minimum expected length $\bar L=\sum_ip_i\ell_i$), because the optimality proof only needs the two least likely symbols to be siblings of maximal depth.
+
+\textbf{The two codes.} Merge the two $0.1$ symbols to a node of probability $0.2$. Now four nodes have probabilities $0.4,0.2,0.2,0.2$.
+\begin{itemize}
+\item \emph{Tie rule A: merge the newly created node with another $0.2$ as late as possible} (put the merged node above equal-probability nodes). The code lengths are $(2,2,2,3,3)$.
+\item \emph{Tie rule B: merge the new node first}. The lengths are $(1,2,3,4,4)$ up to relabelling the symbols.
+\end{itemize}
+Both give $\bar L=2.2$ bits (the entropy is $H=2.122$ bits, and $H\le\bar L<H+1$). But the variance $\sum_ip_i(\ell_i-\bar L)^2$ of the lengths differs: $0.16$ for A against $1.36$ for B (computed).
+
+\textbf{Which one?} Same average, different variability. A real-time system sends the bits at a constant rate through a buffer: with code B a run of rare symbols (length $4$) fills the buffer quickly while the likely symbol takes only $1$ bit, so buffer size and latency must be larger. Hence the standard recommendation: among Huffman codes choose the \emph{minimum-variance} one, obtained by placing merged nodes as high as possible in the sorting order (or, equivalently, the shallowest tree). It also has the shorter maximal codeword ($3$ against $4$), which makes decoding tables smaller.
+
+\textbf{Also.} Huffman codes are not unique even without ties (swapping $0$ and $1$ at any node gives another one); only the multiset of lengths up to tie-breaking is determined by the probabilities.
+
+\textbf{What to remember.} Optimal does not mean unique; equal mean length can hide very different length variance. Common mistake: believing that two optimal prefix codes must have the same codeword lengths.
+\end{qa}
+
+\begin{qa}[interview; IQ01\#6]{How does Huffman's algorithm change for a code alphabet of size $D=3$ (ternary digits instead of bits)? Why may dummy symbols of probability $0$ be needed, and what is the result for the source $(0.3,0.25,0.2,0.1,0.1,0.05)$?}\label{ch01:iq-6}
+\textbf{Change.} Binary Huffman merges the two least likely nodes because a full binary tree has all internal nodes with $2$ children. A $D$-ary tree should have all internal nodes with $D$ children, otherwise some codeword slots are wasted. So at each step we merge the $D$ least likely nodes. A full $D$-ary tree with $m$ leaves exists only if $m\equiv1\pmod{D-1}$ (each merge reduces the number of nodes by $D-1$ and we must finish with exactly one root). For $D=3$ this means $m$ odd. If not, add dummy symbols with probability $0$ until the condition holds, then run the algorithm and discard the dummies.
+
+\textbf{Example.} $m=6$ symbols, $D=3$: $6$ is even, so add one dummy. Sorted probabilities $(0,0.05,0.1,0.1,0.2,0.25,0.3)$.
+\begin{enumerate}
+\item Merge $0,0.05,0.1$ into $0.15$.
+\item Merge $0.1,0.15,0.2$ into $0.45$.
+\item Merge $0.25,0.3,0.45$ into the root.
+\end{enumerate}
+Ternary codeword lengths: $0.3$ and $0.25$ get $1$ digit, $0.2$ and one of the $0.1$'s get $2$ digits, the other $0.1$ and the $0.05$ get $3$ digits (the dummy takes the last slot). Expected length $\bar L=0.55\cdot1+0.3\cdot2+0.15\cdot3=1.6$ ternary digits. The entropy in ternary units is $H_3=H/\log_23=1.493$, and indeed $H_3\le\bar L<H_3+1$.
+
+\textbf{Without the dummy.} Merging the three least likely nodes at every step and accepting a final merge of only two nodes gives lengths $(1,2,2,3,3,3)$ in the order of the probabilities above and $\bar L=1.95$: the root has a free slot at depth $1$ that is never used, and the long codewords stay at depth $3$. Placing the free slots at the \emph{deepest} level (dummies are merged first, so they sit with the least likely symbols) is optimal; placing them near the root wastes the shortest codewords.
+
+\textbf{What to remember.} $D$-ary Huffman: pad to $m\equiv1\pmod{D-1}$ with zero-probability symbols, then merge the $D$ smallest. Check: the Kraft sum is exactly $1$ when the dummy is counted ($2\cdot\frac13+2\cdot\frac19+3\cdot\frac1{27}=1$, the three depth-$3$ leaves being $0.1$, $0.05$ and the dummy).
+\end{qa}
+
+\begin{qa}[interview; IQ01\#7]{Let $P_1,P_2$ be two pmfs on the same finite alphabet, and let a switch choose $P_1$ with probability $\pi$ and $P_2$ with probability $1-\pi$, so that the output has the mixture pmf $\pi P_1+(1-\pi)P_2$. Show that $\pi H(P_1)+(1-\pi)H(P_2)\le H(\pi P_1+(1-\pi)P_2)\le\pi H(P_1)+(1-\pi)H(P_2)+H(\pi)$, say when each bound is tight, and test it on an example.}\label{ch01:iq-7}
+\textbf{Setup.} Let $B\in\{1,2\}$ be the hidden switch position with $\Pr(B=1)=\pi$ and let $X$ be the output, so $X\mid B=i\sim P_i$ and $X\sim$ the mixture. Write $H(\pi)$ for the entropy of the switch, $H(B)=-\pi\log\pi-(1-\pi)\log(1-\pi)$.
+
+\textbf{Lower bound.} Conditioning reduces entropy: $H(X)\ge H(X\mid B)=\pi H(P_1)+(1-\pi)H(P_2)$ (this is concavity of entropy). Equality iff $X$ and $B$ are independent, i.e.\ $P_1=P_2$.
+
+\textbf{Upper bound.} $H(X)\le H(X,B)=H(B)+H(X\mid B)$ because adding the variable $B$ can only increase entropy. Equality iff $B$ is a function of $X$, i.e.\ the supports of $P_1$ and $P_2$ are disjoint (an observer can tell which source produced the sample).
+
+\textbf{Interpretation.} The gap $H(X)-H(X\mid B)=\I{X}{B}$ is the mutual information between the output and the switch: how much the output reveals about which source was used; it is at most $H(B)\le1$ bit. Fluid analogy: $B$ is the flow regime (laminar or turbulent), $X$ a binned velocity reading; the mixture entropy exceeds the average within-regime entropy by the information the reading carries about the regime.
+
+\textbf{Example.} $P_1=(0.9,0.1)$, $P_2=(0.2,0.8)$, $\pi=0.3$. The mixture is $(0.41,0.59)$ with $H=0.9765$ bit. The bounds: lower $=0.3\cdot0.469+0.7\cdot0.722=0.646$; upper $=0.646+H(0.3)=0.646+0.881=1.527$. Indeed $0.646\le0.9765\le1.527$, and the upper bound is not tight here (it even exceeds $\log_22=1$) because the two supports overlap fully.
+
+\textbf{What to remember.} Mixing raises entropy, by at most the entropy of the mixing variable; the mixture of Gaussians in later chapters has the same structure. Common mistake: believing that the entropy of a mixture is the mixture of entropies.
+\end{qa}
+
+\begin{qa}[IQ01\#8]{Why does Shannon's entropy use a logarithm? Starting from the requirements that the uncertainty of two independent experiments adds and that the uncertainty of an experiment with $n$ equally likely outcomes grows with $n$, show that the measure of uncertainty of $n$ equally likely outcomes must be $c\log n$, and state the grouping (recursivity) property that then fixes $H=-\sum_ip_i\log p_i$.}\label{ch01:iq-8}
+\textbf{Requirements (Shannon--Khinchin type axioms).} (i) Uncertainty $u(n)$ of $n$ equally likely outcomes is increasing in $n$. (ii) For independent experiments the uncertainties add: a die roll followed by a coin toss has $12$ equally likely outcomes, so $u(12)=u(6)+u(2)$; in general $u(mn)=u(m)+u(n)$. (iii) Grouping: if a choice is made in two stages, the total uncertainty is the uncertainty of the first stage plus the \emph{average} uncertainty of the second stage.
+
+\textbf{Step 1: $u(n)=c\log n$.} The equation $u(mn)=u(m)+u(n)$ with $u$ increasing forces a logarithm: put $m=n^{j}$ repeatedly to get $u(n^j)=j\,u(n)$. For integers $a,b>1$ and large $j$ choose $i$ with $a^i\le b^j<a^{i+1}$. Monotonicity gives $i\,u(a)\le j\,u(b)<(i+1)u(a)$, while the logarithm satisfies $i\log a\le j\log b<(i+1)\log a$. Dividing by $j$, both $\frac{u(b)}{u(a)}$ and $\frac{\log b}{\log a}$ lie in $[\frac ij,\frac{i+1}j)$, so $\bigl|\frac{u(b)}{u(a)}-\frac{\log b}{\log a}\bigr|\le\frac1j\to0$ as $j\to\infty$. Hence $u(b)/\log b$ is a constant $c$ (the choice of base of the logarithm, i.e.\ the unit: bits for base $2$).
+
+\textbf{Step 2: unequal probabilities.} Take outcomes with rational probabilities $p_i=n_i/N$ and imagine the same experiment performed in two stages: first choose a group $i$ with probability $p_i$, then one of $n_i$ equally likely members. Overall there are $N$ equally likely outcomes, so $c\log N=H(p_1,\dots,p_k)+\sum_ip_i\,c\log n_i$. Solve: $H=c\bigl[\log N-\sum_ip_i\log n_i\bigr]=-c\sum_ip_i\log\frac{n_i}N=-c\sum_ip_i\log p_i$. Continuity extends it to irrational $p_i$.
+
+\textbf{Check.} $H(\frac12,\frac13,\frac16)=1.4591$ bit and the two-stage value $H(\frac12,\frac12)+\frac12H(\frac23,\frac13)=1+\frac12\cdot0.9183=1.4591$ bit agree (computed).
+
+\textbf{What to remember.} The logarithm is not a convention but the only function making independent uncertainties additive; operationally the same $\log$ appears because $n$ equally likely outcomes need $\log_2n$ yes/no questions. Common mistake: thinking that any increasing function of the probabilities (e.g.\ $\sum p_i^2$) would do; $\sum_ip_i^2$ multiplies, rather than adds, for independent experiments.
+\end{qa}
+
+\begin{qa}[interview; IQ01\#9]{How many bits are needed to describe the order of a shuffled deck of $52$ distinct cards, and why can a random number generator seeded with a 64-bit number never produce most of the possible shuffles?}\label{ch01:iq-9}
+\textbf{Count.} A deck can be in $52!=8.07\times10^{67}$ orders. If all orders are equally likely, the entropy of the deck order is $\log_2 52!=225.58$ bits. By the source coding theorem for a uniform source, no scheme can describe a uniformly shuffled deck with fewer than $225.58$ bits on average, and a fixed-length description needs $226$ bits. Compare: writing down the card in each position separately (with repetition allowed) would take $52\log_2 52=296.4$ bits; the difference, $\approx71$ bits, is the redundancy of ignoring that each card occurs exactly once (the rule that removes already-used cards).
+
+\textbf{Consequence for software.} A pseudo-random number generator is a deterministic function of its seed. With a $b$-bit seed it can produce at most $2^b$ different shuffles. For $b=32$: $2^{32}=4.3\times10^9$ shuffles; for $b=64$ the fraction of all deck orders that can ever occur is $2^{64}/52!=2^{-161.6}\approx10^{-48.6}$. So the vast majority of decks, including every deck the generator can never produce, are \emph{unreachable}: the shuffle is statistically distinguishable from a uniformly random one by anyone who knows the generator, and an attacker who can guess a 32-bit seed can enumerate all decks. A uniform shuffle needs at least $226$ bits of seed entropy (and a good generator).
+
+\textbf{Related facts.} A correct Fisher--Yates shuffle consumes $\sum_{k=2}^{52}\log_2k=\log_2 52!$ bits (one uniform choice among $k$ positions at step $k$); a naive shuffle that swaps each card with a random position of the whole deck uses $52^{52}$ equally likely random choices, and these cannot be spread evenly over $52!$ orders because $52!$ contains prime factors (for example $47$) that do not divide $52^{52}=(2^2\cdot13)^{52}$, so the result is slightly non-uniform however many random bits are used. The same counting shows why seven riffle shuffles are about right to randomise a deck (see the riffle-shuffle question in the chapter on dependent sources and types).
+
+\textbf{What to remember.} Entropy of a permutation $=\log_2n!\approx n\log_2n-1.44n$; a source of randomness with fewer bits of entropy than that cannot be uniform on the permutations.
+\end{qa}
+%%CH 02
+\begin{qa}[interview; IQ02\#1]{A gambler repeatedly bets on a two-horse race. Horse $1$ wins with probability $p=0.6$ and horse $2$ with probability $0.4$ in every race, independently; each horse pays $2$ pounds for every pound staked on it (so the bookmaker's odds ignore the true probabilities). If the gambler stakes the fraction $b$ of the current wealth on horse $1$ and the rest on horse $2$ in every race, which $b$ maximises the long-run growth rate of wealth, and how is this related to relative entropy?}\label{ch02:iq-1}
+\textbf{Growth rate.} If the wealth is $W_n$ before race $n$, then after a race it is multiplied by $2b$ if horse $1$ wins and by $2(1-b)$ if horse $2$ wins. After $n$ races $\frac1n\log_2W_n\to G(b)=p\log_2(2b)+(1-p)\log_2\bigl(2(1-b)\bigr)$ by the law of large numbers: wealth grows (or decays) \emph{exponentially} at rate $G$ bits per race, and the typical wealth is $2^{nG}$. This is why the right objective is the expected \emph{logarithm}, not the expected wealth.
+
+\textbf{Maximiser.} Write $G=1+p\log_2b+(1-p)\log_2(1-b)=1-H(p)-\D{(p,1-p)}{(b,1-b)}$ (add and subtract $H(p)=-p\log_2p-(1-p)\log_2(1-p)$). Since $\D PQ\ge0$ with equality iff $P=Q$, the optimum is $b^\ast=p$ (proportional betting, Kelly's rule) and the maximal growth rate is $G^\ast=1-H(0.6)=0.0290$ bit per race. Betting with the wrong fractions costs exactly the relative entropy between the true and the assumed probabilities.
+
+\textbf{Numbers (computed).} $b=0.5$: $G=0$ (no edge used); $b=0.6$: $+0.0290$; $b=0.7$: $-0.0035$; $b=0.8$: $-0.122$; $b=1$ (all in): $-\infty$, since one losing race ruins the gambler. At the optimum wealth doubles every $1/G^\ast\approx34$ races. For the equivalent even-money coin bet with winning probability $0.6$ the Kelly fraction is $f^\ast=2p-1=0.2$ with the same rate. Simulation of $2000$ gamblers over $1000$ races: at $f=0.2$ the median final wealth is $10^{8.7}$ times the start and nobody ends below the start; at $f=0.4$ (twice Kelly) the growth rate is slightly negative ($-0.0035$ bit) and $56\%$ of the paths end below the start; at $f=0.6$ every path is ruined.
+
+\textbf{Pitfall.} Maximising expected wealth would say ``stake everything'' because $\E W_n=(1+f(2p-1))^n$ grows with $f$. The expected wealth at $f=0.2$ is $1.04^{1000}\approx10^{17}$ but is dominated by extremely rare lucky paths; the median is $10^{8.7}$. Betting more than twice the Kelly fraction has negative growth.
+
+\textbf{What to remember.} Growth rate $=$ (logarithm of the odds) $-H-\D{p}{b}$: information about the race is worth exactly the entropy deficit, and a wrong model costs a relative entropy per race. Common mistake: using the expected value rather than the expected logarithm.
+\end{qa}
+
+\begin{qa}[interview; IQ02\#2]{A hidden two-state Markov chain $X_1,X_2,\dots\in\{0,1\}$ flips its state with probability $0.1$ at every step, and we observe $Y_t=X_t\oplus N_t$, where $N_t$ are independent bits equal to $1$ with probability $0.1$. Is there a closed formula for the entropy rate of $Y$? Show how it can be sandwiched between two computable bounds and evaluate it.}\label{ch02:iq-2}
+\textbf{Why it is hard.} The observed process $Y_t$ is a \emph{hidden Markov} (noisy-observation) process and is not itself Markov: the best predictor of $Y_{t+1}$ uses the whole past of $Y$ through the posterior probability of the hidden state, which takes infinitely many values. There is no known closed formula for $\bar H(Y)$ except in special cases, although the limit exists and can be bracketed.
+
+\textbf{Bounds.} Since conditioning reduces entropy and the entropy rate of a stationary process equals $\lim_nH(Y_n\mid Y^{n-1})$, we have for all $n$
+\[H(Y_n\mid Y^{n-1},X_1)\le\bar H(Y)\le H(Y_n\mid Y^{n-1}).\]
+Upper: obvious (non-increasing in $n$). Lower: $H(Y_n|Y^{n-1},X_1)\le H(Y_n|Y^{n-1})$ and the difference tends to zero as $n\to\infty$ because the hidden state forgets its initial condition: $0\le H(Y_n|Y^{n-1})-H(Y_n|Y^{n-1},X_1)=\I{X_1}{Y_n\mid Y^{n-1}}\to0$. Both sides are computable by summing over all $2^n$ output sequences, using the forward algorithm $\alpha_t=(\alpha_{t-1}A)\odot B_{\cdot,y_t}$ with $A$ the state transition matrix and $B$ the observation matrix.
+
+\textbf{Computed values} ($n=1,\dots,6$ and then converged to $4$ decimals):
+\begin{center}\begin{tabular}{rcc}\toprule
+$n$&upper $H(Y_n|Y^{n-1})$&lower $H(Y_n|Y^{n-1},X_1)$\\\midrule
+$1$&$1.0000$&--\\ $2$&$0.8016$&$0.6801$\\ $3$&$0.7747$&$0.7514$\\ $4$&$0.7680$&$0.7635$\\ $5$&$0.7669$&$0.7660$\\ $6$&$0.7666$&$0.7665$\\ $\ge7$&$0.7666$&$0.7666$\\\bottomrule\end{tabular}\end{center}
+So $\bar H(Y)=0.7666$ bit per symbol. Crude estimates: the hidden chain alone has rate $h_b(0.1)=0.469$, the noise adds at most $h_b(0.1)=0.469$ more, so $\bar H(Y)\le0.938$ (here the true value is smaller because the observation partly averages out the flips); and treating $Y$ as an independent sequence would give $1$ bit.
+
+\textbf{Fluid analogy.} The hidden chain is the true flow regime, $Y$ a noisy probe reading; filtering (the posterior over the regime) is a Kalman/Wonham filter, and the predictability of the reading is bounded by how well the filter locks onto the regime.
+
+\textbf{What to remember.} Entropy rates of noisy observations of a Markov chain are computed (not guessed) by the sandwich above; the bounds converge exponentially fast when the chain forgets its past. Common mistake: using the transition probabilities of the \emph{observed} sequence as if $Y$ were Markov.
+\end{qa}
+
+\begin{qa}[interview; IQ02\#3]{A random walker on a connected undirected graph with $m$ edges moves at every step to a uniformly chosen neighbour of its current node, whose degree is $d_i$. Derive the entropy rate of the sequence of visited nodes, evaluate it for a few small graphs, and compare it with $\log_2\lambda_{\max}$ where $\lambda_{\max}$ is the largest eigenvalue of the adjacency matrix.}\label{ch02:iq-3}
+\textbf{Stationary law.} From node $i$ the walker picks each of its $d_i$ neighbours with probability $1/d_i$. The chain is reversible with stationary distribution $\pi_i=d_i/(2m)$ (check detailed balance: $\pi_iP_{ij}=\frac{d_i}{2m}\frac1{d_i}=\frac1{2m}=\pi_jP_{ji}$ for every edge).
+
+\textbf{Entropy rate.} For a stationary Markov chain $\bar H=\sum_i\pi_iH(P_{i\cdot})$, and the row $P_{i\cdot}$ is uniform over $d_i$ entries, so $H(P_{i\cdot})=\log_2d_i$. Hence
+\[\bar H=\sum_i\frac{d_i}{2m}\log_2d_i.\]
+It is the degree-weighted average of $\log_2$ degree: a walker sitting on a hub has many choices (high uncertainty) but visits hubs more often.
+
+\textbf{Examples (computed from the formula and, independently, from the full transition matrix).} Regular graphs: $\bar H=\log_2 d$, e.g.\ the complete graph $K_4$ ($d=3$): $1.585$ bits, a cycle ($d=2$): $1$ bit. The star with $4$ leaves: the centre has $d=4$ and each leaf $d=1$, $\pi_{\rm centre}=\frac12$, so $\bar H=\frac12\cdot2=1$ bit: half of the time the walker is at a leaf, where it has no choice. The path on $4$ nodes (degrees $1,2,2,1$): $\bar H=\frac4 6\cdot1=\frac23=0.667$ bit.
+
+\textbf{Comparison with the maximal rate.} Among \emph{all} stationary walks that only use edges of the graph, the maximal entropy rate is $\log_2\lambda_{\max}$ (the walk with transition probabilities $P_{ij}=A_{ij}\psi_j/(\lambda_{\max}\psi_i)$, $\psi$ the Perron eigenvector; this is the maximum-entropy random walk). The simple random walk attains it for regular graphs (and for a few irregular ones such as the star, where $\lambda_{\max}=2$ and $\log_2\lambda_{\max}=1$ equals the rate computed above), but it is strictly smaller in general: path on $4$ nodes: $0.667<\log_2\lambda_{\max}=0.694$; the graph made of $K_4$ with a tail of $3$ nodes: $1.459<1.631$. So ``choose uniformly among neighbours'' is in general \emph{not} the most random walk on an irregular graph, for the same reason as for constrained sequences: it ignores that some neighbours lead into dead ends.
+
+\textbf{What to remember.} $\bar H=\sum_i\pi_i\log_2d_i$ for the simple walk; $\bar H\le\log_2\lambda_{\max}$, with equality for regular graphs but not for irregular ones in general. Analogy: the walker is a passive tracer in a network of pipes; the entropy rate measures how unpredictable its route is.
+\end{qa}
+
+\begin{qa}[IQ02\#4]{State and prove the log-sum inequality $\sum_ia_i\log\frac{a_i}{b_i}\ge A\log\frac AB$ for positive numbers $a_i,b_i$ with $A=\sum a_i$, $B=\sum b_i$, and use it to prove that relative entropy $D(P\|Q)$ is jointly convex in the pair $(P,Q)$. Why is this inequality the engine behind many information-theoretic proofs?}\label{ch02:iq-4}
+\textbf{Statement and proof.} Let $a_1,\dots,a_k,b_1,\dots,b_k>0$, $A=\sum_ia_i$, $B=\sum_ib_i$. Then $\sum_ia_i\log\frac{a_i}{b_i}\ge A\log\frac AB$, with equality iff $a_i/b_i$ is the same for all $i$. Proof: the function $\varphi(t)=t\log t$ is strictly convex on $t>0$ ($\varphi''=1/(t\ln2)>0$). Take weights $w_i=b_i/B$ (they sum to $1$) and points $t_i=a_i/b_i$. Jensen's inequality $\sum_iw_i\varphi(t_i)\ge\varphi\bigl(\sum_iw_it_i\bigr)$ reads $\sum_i\frac{b_i}B\frac{a_i}{b_i}\log\frac{a_i}{b_i}\ge\frac AB\log\frac AB$. Multiply by $B$. Equality in Jensen holds iff all $t_i$ are equal.
+
+\textbf{Joint convexity.} Take pmfs $P_1,P_2,Q_1,Q_2$ on a finite alphabet and $0\le\lambda\le1$. For each symbol $x$ apply the log-sum inequality with $a=(\lambda P_1(x),(1-\lambda)P_2(x))$ and $b=(\lambda Q_1(x),(1-\lambda)Q_2(x))$:
+\[\lambda P_1\log\frac{P_1}{Q_1}+(1-\lambda)P_2\log\frac{P_2}{Q_2}\ge\bigl[\lambda P_1+(1-\lambda)P_2\bigr]\log\frac{\lambda P_1+(1-\lambda)P_2}{\lambda Q_1+(1-\lambda)Q_2}.\]
+Summing over $x$ gives $\lambda D(P_1\|Q_1)+(1-\lambda)D(P_2\|Q_2)\ge D(\lambda P_1+(1-\lambda)P_2\,\|\,\lambda Q_1+(1-\lambda)Q_2)$.
+
+\textbf{Numerical check.} For $20\,000$ random positive vectors the log-sum gap $\sum a_i\log\frac{a_i}{b_i}-A\log\frac AB$ was never negative (smallest value $0$ up to rounding), and for $20\,000$ random quadruples of pmfs on $5$ symbols the left side minus the right side of the joint-convexity statement was always $\le0$ (largest value $-1.3\times10^{-5}$ bit).
+
+\textbf{Why it matters.} Grouping the terms of a sum into bins is exactly the data-processing inequality: merging symbols (coarse-graining) can only decrease $D$; the log-sum inequality is the proof for a deterministic merge. Joint convexity gives concavity of mutual information in the input distribution for a fixed channel and convexity in the channel for a fixed input, which is why the capacity optimisation is a convex problem and Blahut--Arimoto converges. Also: equality condition $a_i/b_i=$ const is the statement that after merging no information was lost.
+
+\textbf{What to remember.} $\varphi(t)=t\log t$ convex $\Rightarrow$ log-sum $\Rightarrow$ joint convexity and data processing. Common mistake: forgetting that the inequality needs the \emph{same} index to appear in numerator and denominator (it is not a statement about independent sums).
+\end{qa}
+
+\begin{qa}[interview; IQ02\#5]{A random generator draws $N$ independent samples from an unknown pmf on a huge alphabet of size $M$, and we count the pairs of samples that coincide (``collisions''). Show how the collision count estimates $\sum_xp_x^2$ and hence the R\'enyi entropy of order $2$, $H_2=-\log_2\sum_xp_x^2$; how many samples are needed for a given accuracy; and how does the same idea estimate an unknown population size?}\label{ch02:iq-5}
+\textbf{Estimator.} Two independent samples coincide with probability $\sum_xp_x^2=:c$. Among $N(N-1)/2$ pairs the expected number of collisions is $c\,N(N-1)/2$. So with $n_x$ the number of times symbol $x$ was drawn, $\hat c=\sum_xn_x(n_x-1)/\bigl(N(N-1)\bigr)$ is an \emph{unbiased} estimator of $c$ and $\hat H_2=-\log_2\hat c$ estimates $H_2$ (slightly biased by the nonlinearity of $\log$). Only samples that coincide matter; one never needs to see all $M$ symbols, which is why it works when $M\gg N$.
+
+\textbf{Accuracy (simulated, 2000 repetitions each).} Uniform pmf on $M=10^4$ symbols, true $c=10^{-4}$, $H_2=13.29$ bits.
+\begin{center}\begin{tabular}{rccc}\toprule
+$N$&mean collisions&relative s.d. of $\hat c$&runs with no collision\\\midrule
+$200$&$2$&$73\%$&$13\%$\\ $1000$&$50$&$13.9\%$&$0$\\ $5000$&$1250$&$2.8\%$&$0$\\\bottomrule\end{tabular}\end{center}
+For the uniform case the relative standard deviation is $\approx\sqrt{2M}/N$ (the collision count is nearly Poisson with mean $N^2/(2M)$, so its relative fluctuation is $1/\sqrt{\text{mean}}$), i.e.\ one needs $N\gtrsim\sqrt{M}$ samples at all and $N\approx10\sqrt{2M}\approx1400$ for a $10\%$ accuracy in $c$, which is only $\pm0.14$ bit in $H_2$. With $N=200$ a fraction $e^{-2}\approx13.5\%$ of runs sees no collision and the estimate is useless. Compare the plug-in Shannon entropy, which needs $N\gg M$.
+
+\textbf{Warning on what is estimated.} $H_2\le H$ always; for a skewed pmf they differ a lot: for Zipf probabilities $p_k\propto1/k$ on $1000$ symbols, $H=7.49$ bits but $H_2=5.09$ bits (the collision rate is dominated by the few most likely symbols). With $N=300$ samples the relative error of $\hat c$ is $17\%$ ($\pm0.25$ bit).
+
+\textbf{Population size.} If the draws are uniform from an unknown population of size $M$ (capture--recapture, distinct IDs, hash space), then $c=1/M$ and $\hat M=N(N-1)/(2K)$ with $K$ the number of colliding pairs: after drawing $N=1000$ identifiers and seeing $K=50$ collisions, $\hat M\approx10^4$. This is the birthday paradox run backwards.
+
+\textbf{What to remember.} Collision counting estimates $\sum p^2$ unbiasedly with about $\sqrt M$ samples; Shannon entropy cannot be estimated that cheaply. Common mistake: reporting the collision entropy as if it were Shannon entropy.
+\end{qa}
+%%CH 03
+\begin{qa}[interview; IQ03\#1]{State and prove Fano's inequality: if $X$ takes values in a finite alphabet of size $m$, $Y$ is an observation of $X$ and $\hat X=g(Y)$ is any estimate of $X$ with error probability $P_e=\Pr(\hat X\ne X)$, then $H(X\mid Y)\le h_b(P_e)+P_e\log_2(m-1)$. When is it tight, and what does it say about the smallest possible error?}\label{ch03:iq-1}
+\textbf{Meaning.} If after seeing $Y$ some uncertainty $H(X|Y)$ about $X$ remains, no estimator can be right too often: the error probability cannot be tiny. It is the tool that turns ``information is missing'' (an entropy) into ``errors must occur'' (a probability), and is used in every converse proof in coding theory.
+
+\textbf{Proof.} Let $E=\mathbf 1\{\hat X\ne X\}$, so $\Pr(E=1)=P_e$. Expand $H(E,X\mid\hat X)$ in two ways. (i) $H(E,X|\hat X)=H(X|\hat X)+H(E|X,\hat X)=H(X|\hat X)$, because $E$ is a function of $(X,\hat X)$. (ii) $H(E,X|\hat X)=H(E|\hat X)+H(X|E,\hat X)$. Bound the two terms: $H(E|\hat X)\le H(E)=h_b(P_e)$, and $H(X|E,\hat X)=\Pr(E=0)\cdot0+\Pr(E=1)H(X|E=1,\hat X)\le P_e\log_2(m-1)$, since if $E=0$ then $X=\hat X$ is known, and if $E=1$ then $X$ is one of the $m-1$ symbols different from $\hat X$. Hence $H(X|\hat X)\le h_b(P_e)+P_e\log_2(m-1)$. Finally $X\to Y\to\hat X$ is a Markov chain, so by data processing $H(X|Y)\le H(X|\hat X)$. $\blacksquare$
+
+\textbf{Tightness.} Equality holds if, given the estimate, the wrong symbols are equally likely: $X$ uniform on $m=5$ symbols and $Y=X$ with probability $1-P_e=0.7$, otherwise a uniformly chosen other symbol. Then $H(X|Y)=1.4813$ bit and the right-hand side is $h_b(0.3)+0.3\log_24=0.8813+0.6=1.4813$ bit (computed). As a check I also drew $20\,000$ random joint pmfs ($2$ to $5$ values of $X$, up to $4$ of $Y$) and used the maximum-a-posteriori estimator: the inequality was never violated (the smallest slack was $0$ to rounding).
+
+\textbf{Using it.} Since the right side is increasing in $P_e$ for $P_e\le1-1/m$, it gives a lower bound on $P_e$. Example: $X$ uniform on $m=1024$ values (10 bits) and an observation that supplies only $\I XY=6$ bits, so $H(X|Y)=4$ bits. Fano: $h_b(P_e)+P_e\log_21023\ge4$, hence $P_e\ge0.311$. The popular weaker form $P_e\ge\frac{H(X|Y)-1}{\log_2m}$ gives $0.300$ (it drops $h_b\le1$). For a binary $X$ with $H(X|Y)=0.5$ bit, Fano gives $P_e\ge0.110$.
+
+\textbf{What to remember.} $H(X|Y)\le h_b(P_e)+P_e\log(m-1)$; tight when errors are uniformly spread over the other symbols. Common mistake: forgetting the $\log(m-1)$ (it is not $\log m$), or applying it to $H(X)$ instead of $H(X|Y)$.
+\end{qa}
+
+\begin{qa}[interview; IQ03\#2]{The data-processing inequality says that processing cannot increase information. But images are enhanced, compressed files are decompressed, and neural-network layers extract features, and these seem to produce more useful information. Resolve the apparent paradox, with numbers for what is lost by a threshold and what is not lost by a sufficient statistic.}\label{ch03:iq-2}
+\textbf{The statement.} If $X\to Y\to Z$ is a Markov chain (so $Z$ is computed from $Y$, possibly with extra randomness independent of $X$), then $\I XZ\le\I XY$. It concerns information \emph{about $X$} contained in $Z$, not usefulness, readability or computational accessibility.
+
+\textbf{Numbers.} Let $X=\pm1$ with equal probabilities and $Y=X+N$ with $N\sim\mathcal N(0,1)$. Then $\I XY=h(Y)-h(N)=0.486$ bit (numerical integration). The hard decision $Z=\mathrm{sign}(Y)$ is a binary symmetric channel from $X$ with flip probability $Q(1)=0.1587$, so $\I XZ=1-h_b(0.1587)=0.369$ bit: processing lost $0.117$ bit ($24\%$ of the information). In contrast, let $X\sim\mathcal N(0,1)$ and $Y_i=X+N_i$, $i=1,\dots,5$, with unit-variance noise. Then $\I X{Y_1}=\frac12\log_22=0.5$ bit, $\I X{Y_1,\dots,Y_5}=\frac12\log_2(1+5)=1.292$ bit, and the \emph{sample mean} $Z=\frac15\sum Y_i$ has exactly $\I XZ=\frac12\log_2(1+5)=1.292$ bit: no loss at all, because the mean is a sufficient statistic (equality in data processing iff $X\to Z\to Y$ is also Markov).
+
+\textbf{Resolutions of the paradox.}
+\begin{enumerate}
+\item \emph{Extra data are not processing.} Adding a second measurement, or combining the image with a prior model from a database, introduces information not contained in $Y$. The chain $X\to Y\to Z$ is then broken.
+\item \emph{Accessibility is not information.} Decompression does not create information: the compressed file already determined the content; unzipping makes the content readable. A deep network's last layer does not know more about the label than the input image; it has transformed the information into a form on which a linear classifier works. In the information-bottleneck view the layers can only lose information about the input, and the aim of training is to lose the part that is irrelevant for the label.
+\item \emph{Information about what?} A filtered velocity field has less information about the raw field but may have more information \emph{per bit} about the large-scale flow one wants, because the noise has been removed (a sufficient statistic keeps everything relevant).
+\item \emph{Randomisation does not help.} Adding noise inside the chain ($Z=Y+$ independent noise) is covered by the inequality; dithering improves the \emph{subjective} quality of a quantised signal but never the information.
+\end{enumerate}
+
+\textbf{What to remember.} Data processing: $\I XZ\le\I XY$ for any $Z$ computed from $Y$ alone, with equality for sufficient statistics. Common mistake: concluding that feature extraction ``creates'' information; it only discards the irrelevant information.
+\end{qa}
+
+\begin{qa}[interview; IQ03\#3]{A coin is either fair ($p=0.5$) or slightly biased ($p=0.51$). How many tosses are needed to tell the two apart with error probabilities of at most $5\%$ (both types), $1\%$ and $0.1\%$, and how do the normal approximation, the exact binomial calculation and the large-deviation (relative-entropy and Chernoff) exponents compare?}\label{ch03:iq-3}
+\textbf{Normal approximation.} With $n$ tosses the number of heads has mean $np$ and standard deviation $\sqrt{np(1-p)}\approx0.5\sqrt n$. The test ``decide biased if the head fraction exceeds $0.505$'' has equal error probabilities $\Pr(Z>\frac{0.005\sqrt n}{0.5})=\Pr(Z>0.01\sqrt n)$, $Z$ standard normal. For error $\varepsilon$ we need $0.01\sqrt n=z_\varepsilon$, i.e.\ $n=(z_\varepsilon/0.01)^2$ with $z=1.645$ ($5\%$), $2.326$ ($1\%$), $3.090$ ($0.1\%$): $n\approx27\,060$, $54\,120$, $95\,500$.
+
+\textbf{Exact binomial (computed).} Choose the threshold $t$ so that the false-alarm probability is $\le\varepsilon$, and find the smallest $n$ for which the miss probability is also $\le\varepsilon$: $n=27\,096$, $54\,183$ and $95\,569$. The normal approximation is accurate within $0.3\%$; the number of tosses scales as $(\text{effect}/\text{noise})^{-2}$: halving the bias quadruples the number of tosses.
+
+\textbf{Relative entropy.} $D(0.5\|0.51)=2.0004\times10^{-4}$ nat and $D(0.51\|0.5)=2.0001\times10^{-4}$ nat. Both are $\approx\frac{\delta^2}{2p(1-p)}=\frac{10^{-4}}2\cdot4$ with $\delta=0.01$ (the Fisher-information approximation; the two directions agree to $10^{-4}$ relative accuracy because the laws are so close). Stein's exponent says the miss probability decays like $\ee^{-nD}$ at fixed false-alarm level; $n\approx\ln(1/\varepsilon)/D=15\,000$ for $\varepsilon=0.05$ is only the leading order and underestimates because the false-alarm constraint costs an additional $\sqrt n$ term.
+
+\textbf{Chernoff information.} For the best symmetric (Bayes) test $C=5.0\times10^{-5}$ nat $=D/4$ (the optimal tilt is $\lambda^\ast=\frac12$). The rule of thumb $n\approx\ln(1/\varepsilon)/C$ gives $59\,900$ ($5\%$), $92\,100$ ($1\%$), $138\,000$ ($0.1\%$), i.e.\ $1.4$ to $2.2$ times larger than the exact answer, because the exponent ignores the polynomial prefactor; it is a good guide to the \emph{trend} (the cost grows only like $\ln(1/\varepsilon)$ while $\varepsilon$ falls) and not to the constant.
+
+\textbf{Caveat for measurements.} The calculation assumes independent tosses. In a correlated record (turbulence time series) the number of independent samples is roughly the record length divided by the integral time scale; detecting a change of $0.01$ in the mean of a signal with unit variance needs $(z_\alpha+z_\beta)^2\sigma^2/\delta^2=(3.29)^2/10^{-4}\approx1.1\times10^5$ \emph{independent} samples at $5\%$ error in both directions.
+
+\textbf{What to remember.} Sample size $\approx(z_\alpha+z_\beta)^2\sigma^2/\delta^2$ (normal), exponent $\approx D$ or $C$ (large deviations). Common mistake: dividing the record by one sample time instead of by the correlation time.
+\end{qa}
+
+\begin{qa}[interview; IQ03\#4]{You may place only $k$ noisy sensors among $12$ candidate positions on a line to learn a Gaussian field whose values at neighbouring positions are correlated. Define a mutual-information criterion for a set of sensors, explain why the greedy choice (add the sensor with the largest gain) works well, and compare it with the exhaustive optimum for $k=3,4,5$.}\label{ch03:iq-4}
+\textbf{Model.} The field values $f=(f_1,\dots,f_{12})$ are jointly Gaussian with unit variance and covariance $K_{ij}=\ee^{-|i-j|/3}$ (a correlation length of $3$ grid spacings). A sensor at position $i$ measures $y_i=f_i+n_i$ with independent noise of variance $\sigma^2=0.25$. For a set $S$ of sensors the information they carry about the field is $F(S)=\I f{y_S}=\frac12\log_2\det\bigl(I+K_S/\sigma^2\bigr)$, where $K_S$ is the covariance submatrix of the selected positions (mutual information of a Gaussian channel with correlated inputs).
+
+\textbf{Marginal gain.} Adding position $i$ to $S$ increases the information by $F(S\cup\{i\})-F(S)=\frac12\log_2\bigl(1+\mathrm{Var}(f_i\mid y_S)/\sigma^2\bigr)$: choose the location where the field is still the most uncertain after the data collected so far. A sensor next to an existing one adds little because its field value is already well predicted.
+
+\textbf{Why greedy works.} $F$ is monotone (more sensors never hurt) and \emph{submodular}: the gain of adding a sensor is smaller when the set it is added to is larger (diminishing returns), because the observations are independent given the field. For monotone submodular functions the greedy set is at least a fraction $1-1/\ee=0.632$ of the optimum (Nemhauser, Wolsey and Fisher), and in practice much closer.
+
+\textbf{Computed comparison (brute force over all $\binom{12}k$ sets).}
+\begin{center}\begin{tabular}{rllrr}\toprule
+$k$&optimal set&greedy set&$F_{\rm opt}$ (bit)&$F_{\rm greedy}/F_{\rm opt}$\\\midrule
+$3$&$\{0,5,11\}$&$\{0,5,11\}$&$3.458$&$1.000$\\
+$4$&$\{0,3,7,11\}$&$\{0,5,8,11\}$&$4.513$&$0.996$\\
+$5$&$\{0,3,6,9,11\}$&$\{0,2,5,8,11\}$&$5.474$&$1.000$\\\bottomrule\end{tabular}\end{center}
+Positions are numbered $0$ to $11$. Over $300$ random covariance matrices ($8$ positions, $k=3$) the worst greedy ratio was $0.963$, far above the guarantee $0.632$. The selected sensors spread out over the domain (spacings of $3$ to $6$ cells, i.e.\ one to two correlation lengths): the information criterion automatically avoids redundant neighbours, the same conclusion as classic sensor-placement heuristics for flow fields (placement at points of largest residual variance).
+
+\textbf{What to remember.} Optimal sensor selection is combinatorial, but the MI criterion is monotone submodular, so greedy is near-optimal and each step costs one conditional variance. Common mistake: choosing sensors by their individual information $F(\{i\})$ (all equal here), which would pick adjacent redundant points.
+\end{qa}
+
+\begin{qa}[interview; IQ03\#5]{We fit a parametric model $P_\theta$ by maximum likelihood to data that actually come from a different law $P$, so that the model is misspecified. To what does the maximum-likelihood estimate converge, what is lost, and what goes wrong with tail probabilities? Illustrate with exponentially distributed data fitted by a Gaussian.}\label{ch03:iq-5}
+\textbf{Limit of the MLE.} For i.i.d.\ data $x_1,\dots,x_n\sim P$ the average log-likelihood converges, by the law of large numbers, to $\E_P\log P_\theta(x)=-h(P)-\D P{P_\theta}$ where $h(P)=-\E_P\log P$ is the (differential) entropy of the truth, independent of $\theta$. So maximising the likelihood is, asymptotically, \emph{minimising the relative entropy $\D P{P_\theta}$}: $\hat\theta_n\to\theta^\ast=\argmin_\theta\D P{P_\theta}$, the model closest to the truth in KL (the ``pseudo-true'' parameter). If the model is correct, $\D P{P_{\theta^\ast}}=0$ and $\theta^\ast$ is the true parameter. If not, the MLE still converges, but to the best approximation, and a positive relative entropy $\D P{P_{\theta^\ast}}$ is the irreducible modelling error.
+
+\textbf{Gaussian fit.} For a Gaussian model $\mathcal N(\mu,s^2)$: $\D P{\mathcal N(\mu,s^2)}=-h(P)+\frac12\ln(2\pi s^2)+\frac{\mathrm{Var}_P+(m_P-\mu)^2}{2s^2}$ (nat), where $m_P,\mathrm{Var}_P$ are the mean and variance of the truth. Minimising over $\mu,s^2$ gives $\mu^\ast=m_P$, $s^{2\ast}=\mathrm{Var}_P$: Gaussian maximum likelihood is \emph{moment matching} whatever the truth is.
+
+\textbf{Example (computed).} True law: exponential with mean $1$ ($h=1$ nat, mean $1$, variance $1$). Gaussian MLE from $10^6$ samples: $\hat\mu=1.0007$, $\hat s=0.9994$, i.e.\ $\mathcal N(1,1)$, and $\D P{\mathcal N(1,1)}=-1+\frac12\ln(2\pi)+\frac12=0.419$ nat. Consequences: the fitted model assigns $15.8\%$ probability to \emph{negative} values although the data are non-negative; and the tail is wrong by an order of magnitude: $\Pr(X>4)=\ee^{-4}=0.0183$ for the truth, $0.00135$ for the Gaussian fit (13.6 times too small). The fit is excellent near the centre of the data and poor in the tails, because the KL criterion weighs the model error by the true density.
+
+\textbf{Practical consequences.} (i) A converging MLE with a good-looking likelihood does not show the model is right; check residuals, Q--Q plots or a relative-entropy estimate to a nonparametric fit. (ii) Standard errors from the Fisher information are wrong under misspecification; use the sandwich estimator $A^{-1}BA^{-1}$ (with $A$ the mean Hessian and $B$ the covariance of the score). (iii) Extreme-event probabilities (rare high shear stress, large gusts) need a model fitted to the tail, not to the bulk.
+
+\textbf{What to remember.} MLE under misspecification $\to\argmin\D P{P_\theta}$; Gaussian MLE matches the first two moments. Common mistake: trusting the fitted tail probabilities because the central fit looks good.
+\end{qa}
+
+\begin{qa}[interview; IQ03\#6]{A test for a rare condition has $99\%$ sensitivity and $99\%$ specificity and the condition has prevalence $1\%$. What is the probability of having the condition after a positive result? Explain it as ``adding weight of evidence in bits'', and use the same logic for a forensic match with a random-match probability of $10^{-6}$ in a population of $10^7$ possible sources (the prosecutor's fallacy).}\label{ch03:iq-6}
+\textbf{Bayes in odds form.} Posterior odds $=$ prior odds $\times$ likelihood ratio, where the likelihood ratio is $\mathrm{LR}=\Pr(\text{data}\mid H_1)/\Pr(\text{data}\mid H_0)$. Taking $\log_2$ turns the product into a sum: posterior log-odds $=$ prior log-odds $+$ weight of evidence $\log_2\mathrm{LR}$ (in bits; $10\log_{10}\mathrm{LR}$ in decibans or decibels, $1$ deciban $=0.332$ bit). Independent pieces of evidence add. This is the same log-likelihood ratio that the sequential probability ratio test accumulates.
+
+\textbf{Medical test.} A positive result has $\mathrm{LR}=\frac{0.99}{0.01}=99$, i.e.\ $\log_299=6.63$ bits of evidence. The prior odds are $\frac{0.01}{0.99}=\frac1{99}$, i.e.\ $-6.63$ bits. They cancel exactly: posterior log-odds $=0$, posterior probability $=50\%$. So of every two people testing positive only one has the condition, although the test is ``$99\%$ accurate''. Intuition: in $10\,000$ people, $100$ have the condition and $99$ are detected, while of the $9900$ healthy ones $99$ test positive falsely.
+
+\textbf{Forensics.} Let the matching feature occur by chance with probability $10^{-6}$ and always match the true source. Then $\mathrm{LR}=10^6$, i.e.\ $19.93$ bits ($60$ decibans). The prosecutor's fallacy is to read $10^{-6}$ as ``the probability that the suspect is innocent''. The posterior depends on the prior odds:
+\begin{center}\begin{tabular}{rr}\toprule
+prior: one of $N$ possible sources&posterior probability of being the source\\\midrule
+$10^4$&$99.0\%$\\ $10^6$&$50.0\%$\\ $10^7$&$9.1\%$\\ $6\times10^9$ (whole world)&$0.017\%$\\\bottomrule\end{tabular}\end{center}
+(computed from posterior odds $=10^6/(N-1)$). The evidence is strong, but a suspect picked only because of a database match among $10^7$ people has just a $9\%$ chance of being the source.
+
+\textbf{What to remember.} Evidence is measured by a likelihood ratio (bits), which is independent of the prior; the posterior probability needs the prior too. Screening for a rare condition needs a test whose error rate is much smaller than the prevalence (here a screening test with prevalence $1\%$ and error $1\%$ gives $50\%$ false positives among the positives). Common mistake: confusing $\Pr(\text{positive}\mid\text{healthy})$ with $\Pr(\text{healthy}\mid\text{positive})$.
+\end{qa}
+%%CH 04
+\begin{qa}[interview; IQ04\#1]{In a game of twenty questions with $N=10^6$ possible secrets the answerer lies independently with probability $0.1$ on every answer, and the questioner sees the answers immediately and can choose each new yes/no question adaptively. What is the smallest number of questions that could possibly work, how many does repetition need, and how well does a posterior-bisection strategy do?}\label{ch04:iq-1}
+\textbf{Channel view.} Each question is one use of a binary symmetric channel with flip probability $\delta=0.1$: the questioner chooses the input (the true answer to the question) and receives a noisy output. The adaptivity is noiseless feedback. The capacity is $C=1-h_b(0.1)=0.531$ bit per question, and feedback does not increase the capacity of a discrete memoryless channel. To identify one of $N$ secrets reliably we must extract $\log_2N$ bits, so the number of questions is at least about $\log_2N/C$: $19.93/0.531=37.5$ questions for $N=10^6$ (and $9.97/0.531=18.8$ for $N=10^3$). Without lying, $\log_2N=20$ questions suffice.
+
+\textbf{Repetition.} Ask each of the $20$ binary-digit questions $r$ times and take a majority vote. The error probability per digit is $\sum_{k>r/2}\binom rk0.1^k0.9^{r-k}$, which is $3.4\times10^{-5}$ for $r=15$, so the overall error is below $10^{-3}$: $15\times20=300$ questions, eight times the bound. Repeating is wasteful because it spends a full channel use on resolving an already settled digit.
+
+\textbf{Posterior bisection (a Horstein-type scheme).} Keep a posterior probability $w_i$ for each candidate $i$ (start uniform). At each step ask whether the secret lies in a set $S$ whose total posterior mass is as close to $1/2$ as possible; after the answer multiply the weights of the candidates consistent with it by $0.9$ and the others by $0.1$ and renormalise. Stop when a candidate has posterior probability $\ge0.999$. Simulation (the true secret drawn uniformly):
+\begin{center}\begin{tabular}{rrrr}\toprule
+$N$&mean questions&success&bound $\log_2N/C$\\\midrule
+$10^3$&$25.3$&$100\%$ ($200$ runs)&$18.8$\\ $10^4$&$30.5$&$99.5\%$ ($200$ runs)&$25.0$\\ $10^6$&$41.4$&$100\%$ ($40$ runs)&$37.5$\\\bottomrule\end{tabular}\end{center}
+The overhead of about $4$ to $6$ questions over the bound is the price of reaching a posterior of $0.999$ (the last digits need confirmation), which in the error-exponent picture costs of the order of $\log(1/P_e)/$(a divergence) extra uses. As $N$ grows the ratio to the bound tends to $1$, while repetition stays at about $8$ times the bound.
+
+\textbf{What to remember.} Capacity gives the number of questions $\approx\log_2N/C$; the adaptive, Bayesian strategy that always halves the posterior mass nearly reaches it, repetition does not. This is the variable-length feedback result in miniature (see the questions on variable-length feedback coding). Common mistake: dividing by the noiseless $1$ bit per question, or thinking that feedback raises the capacity.
+\end{qa}
+
+\begin{qa}[interview; IQ04\#2]{Do we need random \emph{unstructured} codebooks to reach the capacity of the binary symmetric channel, or do random \emph{linear} codes (a message vector multiplied by a random binary generator matrix) do just as well? Explain Elias' argument and why linearity makes the error probability the same for all messages, and compare the two numerically.}\label{ch04:iq-2}
+\textbf{Linear random code.} Choose a $k\times n$ matrix $G$ with independent fair-bit entries and send the codeword $c(m)=mG$ (arithmetic modulo $2$) for the message $m\in\{0,1\}^k$, rate $R=k/n$. Two properties replace independence of the codewords: (i) for every nonzero message $m$ the codeword $c(m)$ is uniformly distributed on $\{0,1\}^n$ (each coordinate is a sum of at least one fair bit), and (ii) for any two different messages $m\ne m'$, $c(m)+c(m')=(m+m')G=c(m+m')$ is again uniform. So the codewords are \emph{pairwise independent} and uniform. The union bound used in the proof of the coding theorem only needs probabilities of pairwise events ($c(m')$ being at least as close to the received word as $c(m)$), hence the random-coding error exponent and the capacity $1-h_b(\delta)$ are reached by random linear codes as well.
+
+\textbf{Same error for every message.} On a channel $y=x+z$ with additive noise $z$ independent of the message (the BSC), a minimum-distance decoder errs iff $z$ lies outside the decoding region of the transmitted codeword; for a linear code the decoding regions are translates of each other, $\mathcal D(c)=c+\mathcal D(0)$. Hence the probability of error is the same for all $2^k$ codewords: average error $=$ maximal error, with no expurgation step needed (for unstructured codes one throws away the worse half of the codewords to pass from average to maximal error).
+
+\textbf{Practical value.} Encoding is a matrix product ($nk$ operations), a code is described by $nk$ bits rather than $n2^{nR}$ bits, decoding is syndrome decoding. The same argument gives the existence of linear codes meeting the Gilbert--Varshamov bound. The catch: optimal decoding of a random linear code is as hard as general syndrome decoding (exponential in $n$), which is why practical codes add structure (LDPC, polar codes).
+
+\textbf{Numerical comparison.} Maximum-likelihood (minimum Hamming distance, ties broken at random) decoding of the BSC, with a new random code drawn every $25$ blocks:
+\begin{center}\begin{tabular}{rrrcc}\toprule
+$n$&$k$&$\delta$&linear code&unstructured code\\\midrule
+$24$&$8$&$0.08$&$0.0321$&$0.0308$\\ $30$&$10$&$0.06$&$0.0080$&$0.0068$\\\bottomrule\end{tabular}\end{center}
+($20\,000$ blocks each; the sampling standard errors are about $0.0012$ and $0.0006$.) The two kinds of code are statistically indistinguishable at these sizes.
+
+\textbf{What to remember.} Random linear codes achieve the BSC capacity; pairwise independence suffices; linearity gives equal error for all messages. Caveat: for channels where the best input distribution is not uniform, linear codes give only the rate for the uniform input.
+\end{qa}
+
+\begin{qa}[interview; IQ04\#3]{Compare maximum-likelihood decoding, minimum-distance decoding and the joint-typicality decoder used in Shannon's proof. When do the first two coincide, give an example in which they differ, and why is it legitimate to prove the coding theorem with a decoder that is not optimal?}\label{ch04:iq-3}
+\textbf{Definitions.} Given the received word $y^n$ and a codebook $\{x^n(1),\dots,x^n(M)\}$:
+\begin{itemize}
+\item \emph{Maximum likelihood (ML):} choose $\hat m=\argmax_mP(y^n\mid x^n(m))$. With equally likely messages this minimises the error probability among all decoders (it is the MAP rule).
+\item \emph{Minimum distance:} choose the codeword closest to $y^n$ in Hamming (or Euclidean) distance.
+\item \emph{Joint typicality:} output $m$ if $x^n(m)$ is the \emph{only} codeword jointly typical with $y^n$ (empirical joint type within $\epsilon$ of $P_XP_{Y|X}$), otherwise declare an error.
+\end{itemize}
+
+\textbf{When ML equals minimum distance.} On a BSC with $\delta<\frac12$: $P(y^n|x^n)=\delta^d(1-\delta)^{n-d}=(1-\delta)^n\bigl(\frac\delta{1-\delta}\bigr)^d$ with $d$ the Hamming distance, decreasing in $d$ because $\frac\delta{1-\delta}<1$. On the AWGN channel the likelihood is $\propto\exp(-|y-x|^2/2\sigma^2)$, so ML is minimum Euclidean distance. In both cases the noise is additive and symmetric.
+
+\textbf{Example where they differ.} Take the Z-channel in which a transmitted $1$ is received as $0$ with probability $0.9$ and a transmitted $0$ is never corrupted, and the two codewords $A=11111$, $B=00000$. For $y=00001$ the Hamming distances are $d(A,y)=4$ and $d(B,y)=1$, so minimum distance chooses $B$. But a $0$ can never become a $1$, so $P(y|B)=0$, while $P(y|A)=0.9^4\cdot0.1=0.0656$: ML correctly chooses $A$. For $y=00000$ ML chooses $B$ ($P=1$ against $0.9^5=0.59$). Using the wrong metric on an asymmetric channel throws away information and loses rate (mismatched decoding).
+
+\textbf{Typicality decoding is suboptimal but enough.} It can declare errors where ML would have found the right word, and it needs the channel law to define typicality. The argument is: ML is optimal, so $P_e(\text{ML})\le P_e(\text{typicality})$ for the same code; if the typicality decoder has average error $\to0$ over the random ensemble then so does ML. The typicality decoder is used because the error events (the true word is not typical; some other word is typical) have probabilities controlled directly by the AEP, namely $\le\epsilon$ and $\le2^{-n(\I XY-3\epsilon)}$ each.
+
+\textbf{Complexity.} All three decoders as stated compare $y^n$ with all $2^{nR}$ codewords, i.e.\ exponential effort. Practical decoders (Viterbi for convolutional codes, belief propagation for LDPC, successive cancellation for polar codes) approximate ML in polynomial time exploiting the code structure.
+
+\textbf{What to remember.} ML is optimal; it reduces to minimum distance only for symmetric additive noise; typicality is a proof device. Common mistake: using minimum Hamming distance for every binary channel.
+\end{qa}
+
+\begin{qa}[IQ04\#4]{In a deletion channel each transmitted bit is independently deleted with probability $d$ and the receiver gets the remaining bits in order, without any marker of where the deleted bits were. Why is its capacity so much harder to determine than that of the erasure channel with the same $d$, which bounds does one know, and what does a finite-length calculation show?}\label{ch04:iq-4}
+\textbf{Contrast with erasures.} In the binary erasure channel the receiver sees a flag at each lost position, so the survivors stay aligned with the transmitted positions, and the capacity is $1-d$. In the deletion channel the output is a \emph{subsequence} of the input: sending $0110100$ and deleting two bits may produce $01100$, and the receiver cannot tell which two positions disappeared. Synchronisation is lost. Fluid analogy: counting passing particles without knowing the timestamps of the missing ones.
+
+\textbf{Known bounds.} If a genie told the receiver the positions of the deletions the channel would become the erasure channel, which can only help, so $C(d)\le1-d$. A standard lower bound is $C(d)\ge1-h_b(d)$ (a random-coding argument going back to Gallager, valid for all $d$; quoted from the literature, not rederived here). For $d=0.1$: $0.531\le C\le0.900$; for $d=0.5$ the lower bound is $0$ and the best known bounds, taken from the literature and not recomputed here, are of the order $0.1$. No closed formula or single-letter expression is known: the capacity is $\lim_n\frac1n\max_{P_{X^n}}\I{X^n}{Y}$ with an output of random length, and the literature indicates that the best inputs are not i.i.d.\ (a deleted bit inside a run of equal symbols leaves the output unchanged, so inputs with a run structure behave differently).
+
+\textbf{Finite-length computation.} For uniform i.i.d.\ inputs of length $n$ and $d=0.1$, the transition probability is $P(y|x)=N(y;x)(1-d)^{|y|}d^{n-|y|}$ where $N(y;x)$ is the number of ways $y$ can be embedded in $x$ as a subsequence (computed by dynamic programming). Exact enumeration gives $\I{X^n}{Y}/n=0.900,\,0.855,\,0.825,\,0.801,\,0.782,\,0.767,\,0.753,\,0.742,\,0.732,\,0.723,\,0.715$ bit for $n=1,\dots,11$. The value for $n=1$ is $1-d$ (a single bit is either erased, giving no information, or received); the sequence is still falling at $n=11$ and cannot be extrapolated, so these numbers must \emph{not} be read as the capacity; all values merely lie inside the bounds $0.531$ to $0.900$ above (the rate of the best input law for long blocks has to be established by other methods).
+
+\textbf{What to remember.} Capacity is known for erasures (position known) and unknown for deletions (position not known); only the bounds $1-h_b(d)\le C\le1-d$ are easy. Common mistake: treating a dropped sample in a data stream like an erasure; without timing information an error-correcting code must also carry the synchronisation.
+\end{qa}
+
+\begin{qa}[interview; IQ04\#5]{A binary code is used on a channel in which an adversary, not random noise, may flip any $pn$ of the $n$ transmitted bits. How do the achievable rates compare with the capacity $1-h_b(p)$ of the binary symmetric channel with random flips of probability $p$, what are the Gilbert--Varshamov and Hamming bounds, and what does list decoding change?}\label{ch04:iq-5}
+\textbf{Random noise versus worst case.} Random noise with flip probability $p$ changes about $pn\pm\sqrt{np(1-p)}$ bits and, importantly, at positions which are not related to the code. An adversary that knows the code can choose the $pn$ positions to steer the received word towards another codeword. Guaranteeing correct decoding for every pattern of $\le pn$ errors needs minimum distance $d_{\min}\ge2pn+1$, i.e.\ relative distance $\delta=d_{\min}/n=2p$.
+
+\textbf{Bounds.} Gilbert--Varshamov (existence, e.g.\ by random linear codes): codes with relative distance $\delta$ exist with rate $R\ge1-h_b(\delta)$ for $\delta\le\frac12$; for $\delta=2p$ this gives $R_{\rm GV}=1-h_b(2p)$. Hamming (sphere packing, radius $pn$): $R\le1-h_b(p)$. The Plotkin bound gives rate $0$ for $\delta\ge\frac12$, that is for $p\ge\frac14$: no positive rate of \emph{unique} decoding against an adversary flipping a quarter of the bits. Computed values:
+\begin{center}\begin{tabular}{rrrr}\toprule
+$p$&random noise $1-h_b(p)$&adversary, GV $1-h_b(2p)$&Hamming upper bound\\\midrule
+$0.05$&$0.714$&$0.531$&$0.714$\\ $0.10$&$0.531$&$0.278$&$0.531$\\ $0.20$&$0.278$&$0.029$&$0.278$\\ $0.25$&$0.189$&$0$&$0.189$\\\bottomrule\end{tabular}\end{center}
+(The best known upper bounds for adversarial errors lie between the GV and Hamming values; exactly where is an open problem.) So worst-case guarantees cost a lot of rate: for $p=0.1$ the adversary-proof codes known to exist have rate $0.278$, about half of the random-noise capacity.
+
+\textbf{List decoding.} Allow the decoder to output a short list of $L$ candidate messages and call it a success if the true message is in the list. Then rates up to $1-h_b(p)-\epsilon$ are achievable against an adversary flipping $pn$ bits with list size $L=O(1/\epsilon)$ (random-coding argument: a Hamming ball of radius $pn$ around any word contains few codewords). The cost of ambiguity is thereby moved from the rate to a small list, which an outer check (CRC, a second stage) can resolve. The capacity of random noise is thus ``the list-decoding capacity'': unique decoding against random noise works at $1-h_b(p)$ only because typical noise patterns are far from the dangerous directions.
+
+\textbf{Engineering analogy.} Design for a worst-case disturbance (adversary) versus a typical stochastic disturbance (turbulence with a given spectrum): worst-case design with a guaranteed bound needs a safety factor of two in the correctable radius ($d_{\min}=2pn$ instead of $pn$), which is the origin of the rate loss.
+
+\textbf{What to remember.} Random noise: $1-h_b(p)$; adversary with unique decoding: at best between $1-h_b(2p)$ and $1-h_b(p)$; with list decoding: $1-h_b(p)$. Common mistake: using the minimum-distance rule $t=\lfloor(d_{\min}-1)/2\rfloor$ for random noise too, which is far too pessimistic.
+\end{qa}
+
+\begin{qa}[IQ04\#6]{What is a perfect code? Verify the sphere-packing equality for the $(7,4)$ Hamming code and the binary $(23,12)$ Golay code, and explain why a perfect code does not contradict the channel coding theorem even though it wastes no space.}\label{ch04:iq-6}
+\textbf{Definition.} A binary code of length $n$ is \emph{perfect} with radius $t$ if the Hamming spheres of radius $t$ around the codewords partition $\{0,1\}^n$: every word is within distance $t$ of exactly one codeword. Decoding to the nearest codeword then corrects every pattern of at most $t$ errors and nothing more is ever decodable; the sphere-packing (Hamming) bound $M\sum_{i=0}^t\binom ni\le2^n$ holds with equality.
+
+\textbf{Hamming code.} $n=7$, $M=2^4=16$ codewords, $t=1$: $16\,(1+7)=128=2^7$. I also checked by computer that each of the $128$ words of length $7$ lies within distance $1$ of exactly one of the $16$ codewords (the minimum and the maximum number of codewords at distance $\le1$ were both $1$), and that the $7$ single-error syndromes plus the zero syndrome are $8$ distinct vectors. The same holds for $n=2^r-1$, $M=2^{n-r}$: $2^{n-r}(1+n)=2^n$.
+
+\textbf{Golay code.} $n=23$, $M=2^{12}$, $t=3$: $\sum_{i=0}^3\binom{23}i=1+23+253+1771=2048=2^{11}$, so $2^{12}\cdot2^{11}=2^{23}$. Also the odd repetition code of length $n$ is perfect ($t=(n-1)/2$): for $n=5$: $2\,(1+5+10)=32=2^5$. By the theorem of van Lint and Tiet\"av\"ainen (quoted, not reproved here) these, together with trivial codes, are the only perfect binary codes.
+
+\textbf{No contradiction with Shannon.} Perfection is a statement about adversarial errors up to radius $t$, not about random noise at a fixed rate. For the Hamming codes the rate $1-\frac{r}{2^r-1}\to1$ but the correctable fraction $t/n=1/n\to0$; at fixed crossover probability $\delta$ the error probability tends to $1$ for large $n$. For example the $(7,4)$ code on a BSC with $\delta=0.1$ has block error probability $1-0.9^7-7\cdot0.1\cdot0.9^6=0.150$ (any pattern of $\ge2$ errors fails; with $\ge2$ errors the decoder miscorrects), and its rate $4/7=0.571$ exceeds the capacity $0.531$, so no code of that rate can have vanishing error. Reaching capacity needs the decoder to handle the typical noise weight $\approx\delta n$, far beyond a guaranteed radius; spheres of that radius around $2^{nR}$ codewords overlap heavily, but because almost all noise patterns are not worst-case the decoder is right with probability tending to $1$.
+
+\textbf{What to remember.} Perfect $\Rightarrow$ equality in the sphere-packing bound; examples: repetition (odd $n$), Hamming, Golay. Common mistake: believing that a perfect code is ``optimal'' for every channel; it only maximises the number of codewords for a given guaranteed correction radius.
+\end{qa}
+%%CH 05
+\begin{qa}[interview; IQ05\#1]{Real systems send symbols from a finite constellation (BPSK, 4-PAM, 8-PAM) rather than Gaussian symbols. For the real Gaussian channel $Y=X+Z$ with $Z\sim\mathcal N(0,\sigma^2)$ and equally likely constellation points scaled to $\E X^2=1$ (SNR $=1/\sigma^2$), how large is the mutual information $\I XY$ compared with the Shannon capacity $\frac12\log_2(1+\mathrm{SNR})$, how much extra SNR is needed, and why is binary signalling almost optimal at low SNR but not at high SNR?}\label{ch05:iq-1}
+\textbf{Setup.} For $X$ uniform on $M$ equally spaced points with unit average power, $\I XY=h(Y)-h(Z)$ with $h(Z)=\frac12\log_2(2\pi\ee\sigma^2)$ and $h(Y)$ the entropy of the Gaussian mixture $f_Y(y)=\frac1M\sum_m\mathcal N(y;x_m,\sigma^2)$. There is no closed formula; the integral is evaluated numerically. Bounds: $\I XY\le\min\{\log_2M,\frac12\log_2(1+\mathrm{SNR})\}$, because the input is at most $\log_2M$ bits and a Gaussian input is the best one for the given power.
+
+\textbf{Computed values (bit per real symbol).}
+\begin{center}\begin{tabular}{rcccc}\toprule
+SNR (dB)&Shannon&BPSK&4-PAM&8-PAM\\\midrule
+$-10$&$0.0688$&$0.0687$&$0.0687$&$0.0687$\\
+$0$&$0.5000$&$0.4859$&$0.4949$&$0.4959$\\
+$5$&$1.0287$&$0.8592$&$0.9866$&$0.9963$\\
+$10$&$1.7297$&$0.9968$&$1.5820$&$1.6343$\\
+$15$&$2.5139$&$1.0000$&$1.9643$&$2.3407$\\
+$20$&$3.3291$&$1.0000$&$2.0000$&$2.9007$\\\bottomrule\end{tabular}\end{center}
+\textbf{SNR (dB) needed for a target rate}, by solving $\I XY=R$:
+\begin{center}\begin{tabular}{rccccc}\toprule
+$R$&Shannon&BPSK&4-PAM&8-PAM&16-PAM\\\midrule
+$0.5$&$0.00$&$0.19$&$0.06$&$0.05$&$0.05$\\ $0.95$&$4.37$&$6.98$&$4.67$&$4.60$&$4.58$\\ $1.5$&$8.45$&--&$9.30$&$9.01$&$8.96$\\ $1.9$&$11.12$&--&$13.50$&$11.91$&$11.83$\\\bottomrule\end{tabular}\end{center}
+For example at $1.9$ bit per symbol 4-PAM needs $2.4$ dB more power than the Shannon limit, 8-PAM only $0.8$ dB and 16-PAM $0.7$ dB.
+
+\textbf{Low SNR.} Below about $-5$ dB the constellation hardly matters: at $-20$ dB the BPSK/Shannon ratio is $0.9999998$. Reason: for a weak signal $\I XY\approx\frac{\mathrm{SNR}}2\log_2\ee\cdot\E X^2$ depends only on the \emph{power} of the input (a second-order expansion of the mixture entropy), not on its shape. \textbf{High SNR.} At high SNR the cap $\log_2M$ bites: BPSK saturates at $1$ bit, $4$-PAM at $2$ bit, while Shannon's formula keeps growing by $1$ bit per $6.02$ dB; to use $b$ bits one needs a constellation with more than $2^b$ points. The remaining gap of a very large uniform constellation is the shaping gap, at most $\frac12\log_2\frac{\pi\ee}6=0.254$ bit or $1.53$ dB, closed only by making the points Gaussian-distributed (probabilistic or geometric shaping).
+
+\textbf{What to remember.} Constellation-constrained capacity follows Shannon's curve until it nears $\log_2M$; the choice $M\ge2^{R+1}$ (about one bit of headroom) costs under $\approx0.8$ dB. Common mistake: quoting the Shannon curve for a BPSK link at high rate.
+\end{qa}
+
+\begin{qa}[interview; IQ05\#2]{The capacity of the AWGN channel is written both as $\frac12\log_2(1+\mathrm{SNR})$ and as $\log_2(1+\mathrm{SNR})$, and as $W\log_2(1+P/N_0W)$ and as $2W\cdot\frac12\log_2(\cdots)$. Where do the factors $2$ come from, when is each form correct, and what are the typical factor-of-two mistakes? Give a worked example.}\label{ch05:iq-2}
+\textbf{Real versus complex signals.} For a \emph{real} channel $Y=X+Z$ with $\E X^2\le P$ and $Z\sim\mathcal N(0,\sigma^2)$ the capacity is $\frac12\log_2(1+P/\sigma^2)$ bit per real use. A complex baseband signal is two real signals (in-phase and quadrature): $Y=X+Z$ with complex $X$ of power $P$ and circular complex noise of total variance $\sigma^2$ ($\sigma^2/2$ per component). Each component has SNR $\frac{P/2}{\sigma^2/2}=P/\sigma^2$, so the capacity is $2\cdot\frac12\log_2(1+P/\sigma^2)=\log_2(1+P/\sigma^2)$ bit per complex use. The SNR is the same number in both; the capacity per use differs by exactly the number of real dimensions.
+
+\textbf{Per second.} A real signal of bandwidth $W$ (baseband $[-W,W]$ or passband of width $W$) has $2W$ real degrees of freedom per second (Nyquist). A complex baseband signal of bandwidth $W$ has $W$ complex samples per second. Both give $C=W\log_2(1+\mathrm{SNR})$ bit/s, with $\mathrm{SNR}=P/(N_0W)$ ($N_0/2$ is the two-sided noise density for real signals, $N_0$ for complex ones).
+\begin{center}\begin{tabular}{lcc}\toprule
+&real&complex\\\midrule
+uses per second&$2W$&$W$\\ bits per use&$\frac12\log_2(1+\mathrm{SNR})$&$\log_2(1+\mathrm{SNR})$\\ bits per second&$W\log_2(1+\mathrm{SNR})$&$W\log_2(1+\mathrm{SNR})$\\\bottomrule\end{tabular}\end{center}
+\textbf{Worked example.} $W=1$ MHz, SNR $=20$ dB $=100$: $C=10^6\log_2101=6.66$ Mbit/s. At SNR $=10$ dB: $\frac12\log_2 11=1.730$ bit per real use and $\log_211=3.459$ bit per complex use; both mean $3.46$ bit/s/Hz.
+
+\textbf{Typical mistakes.} (i) Taking the \emph{complex} formula $\log_2(1+\mathrm{SNR})$ per use and multiplying by $2W$ real samples per second: a factor $2$ too large ($13.3$ instead of $6.66$ Mbit/s). (ii) Taking $\frac12\log_2$ per use with only $W$ real samples: factor $2$ too small. (iii) Forgetting that the noise power in the denominator is proportional to the bandwidth: $\mathrm{SNR}=P/(N_0W)$, so that $C$ grows only like $\frac P{N_0}\log_2\ee$ as $W\to\infty$. (iv) Mixing the SNR per sample with $E_b/N_0$: $E_b/N_0=\mathrm{SNR}/\eta$ with $\eta=C/W$ bit/s/Hz the spectral efficiency; the minimum $E_b/N_0=\ln2$ ($-1.59$ dB) is the same in the real and complex pictures.
+
+\textbf{What to remember.} Count real dimensions: bits per second $=$ (real dimensions per second) $\times\frac12\log_2(1+\mathrm{SNR})$, with $\mathrm{SNR}$ the power ratio in each dimension. Check any formula against the limit $C\approx\mathrm{SNR}\cdot W\log_2\ee$ at low SNR.
+\end{qa}
+
+\begin{qa}[interview; IQ05\#3]{A fading link has an unknown complex gain $h\sim\mathcal{CN}(0,1)$ that stays constant for $T$ channel uses and then changes independently. The receiver learns $h$ by spending $\tau$ of the $T$ uses on known pilot symbols. How large is the achievable rate for SNR $=10$ dB, how should $\tau$ be chosen, and how does it compare with the rate when $h$ is known perfectly?}\label{ch05:iq-3}
+\textbf{Model.} Use $y=hx+n$ with $n\sim\mathcal{CN}(0,1)$ and signal power $\E|x|^2=\rho$ (so $\rho$ is the SNR). Pilot phase: send $x=\sqrt\rho$ for $\tau$ uses and form the minimum-mean-square-error estimate $\hat h$ of $h$. Its error variance is $e=\frac1{1+\tau\rho}$ and $\hat h\sim\mathcal{CN}(0,1-e)$ with $h=\hat h+\tilde h$, $\tilde h$ independent of $\hat h$. Data phase ($T-\tau$ uses): $y=\hat hx+(\tilde hx+n)$, and the term in brackets is uncorrelated with the signal and has variance $1+\rho e$. Replacing it by Gaussian noise of the same variance gives a \emph{lower bound} on the achievable rate (Gaussian noise is the worst noise for a given variance):
+\[R(\tau)=\frac{T-\tau}{T}\,\E\log_2\Bigl(1+\frac{\rho|\hat h|^2}{1+\rho e}\Bigr)=\frac{T-\tau}{T}\,\frac{\ee^{1/a}E_1(1/a)}{\ln2},\quad a=\frac{\rho(1-e)}{1+\rho e}.\]
+(Here $|\hat h|^2/(1-e)$ is exponentially distributed with mean $1$, $\E\ln(1+aG)=\ee^{1/a}E_1(1/a)$ with $E_1$ the exponential integral, and a Monte-Carlo check of the formula for $\rho=10$, $\tau=2$ gives $2.4186$ against $2.4196$.)
+
+\textbf{Numbers for $\rho=10$ (10 dB).} Known $h$ at the receiver (no pilot cost): $2.907$ bit per use. Pilot-based rate:
+\begin{center}\begin{tabular}{rrrr}\toprule
+$T$&best $\tau$&$R(\tau_{\rm best})$&fraction of $2.907$\\\midrule
+$5$&$1$&$1.684$&$58\%$\\ $10$&$2$&$1.936$&$67\%$\\ $20$&$2$&$2.178$&$75\%$\\ $50$&$4$&$2.421$&$83\%$\\ $200$&$9$&$2.650$&$91\%$\\\bottomrule\end{tabular}\end{center}
+The optimal number of pilots grows slowly with the coherence time ($\tau=1$ at $T=5$, $9$ at $T=200$). At $T=20$ the best $\tau$ is $4$ at $0$ dB (rate $0.517$ against $0.860$ with known $h$) and $2$ at $20$ dB ($4.79$ against $5.88$). For comparison, the non-fading AWGN channel at $10$ dB has $\log_2 11=3.459$ bit per use: fading costs $0.55$ bit even with perfect knowledge of $h$ (Jensen's inequality), and learning $h$ costs more.
+
+\textbf{Trade-off.} More pilots: better estimate (smaller $e$, higher effective SNR) but fewer data symbols. Too few pilots: effective SNR $\frac{\rho(1-e)}{1+\rho e}$ saturates (for $\tau=1$ at $10$ dB it is only $6.8$ dB). For $T\to\infty$ the loss vanishes: overhead $\tau/T\to0$ and $e\to0$.
+
+\textbf{What to remember.} Channel knowledge is not free: pilots cost $\tau/T$ of the resource and the estimation error acts as extra noise $\rho e$. Common mistake: quoting the coherent capacity $\E\log_2(1+\rho|h|^2)$ for a real receiver. The result is a lower bound (achievable rate), not the exact non-coherent capacity.
+\end{qa}
+
+\begin{qa}[interview; IQ05\#4]{A satellite navigation signal arrives about $20$ dB \emph{below} the thermal noise in the receiver bandwidth, yet the receiver decodes a data stream of $50$ bit/s from it. Is this consistent with Shannon's capacity formula, and what is the role of the spreading code?}\label{ch05:iq-4}
+\textbf{Numbers (typical values for the civil GPS signal, taken from memory as orders of magnitude).} Data rate $R_b=50$ bit/s, spreading (chip) rate $1.023\times10^6$ chip/s, signal bandwidth of order $B\approx2$ MHz, signal-to-noise power ratio in that bandwidth of order $-20$ dB, i.e.\ $\mathrm{SNR}=0.01$.
+
+\textbf{Capacity check.} Shannon: $C=B\log_2(1+\mathrm{SNR})=2.046\times10^6\log_2(1.01)=2.9\times10^4$ bit/s, almost $600$ times the data rate. The smallest SNR that supports $50$ bit/s in that bandwidth is $2^{R_b/B}-1$, i.e.\ $-47.7$ dB. So there is no paradox: the receiver could work at $28$ dB lower SNR. The energy per bit relative to the noise density is $E_b/N_0=\mathrm{SNR}\cdot B/R_b=0.01\times2.046\times10^6/50=409$, i.e.\ $26.1$ dB, far above the Shannon limit $-1.59$ dB.
+
+\textbf{Role of the spreading.} The bandwidth is far larger than the data rate needs ($2$ MHz for $50$ bit/s), so power is spread thinly over many dimensions and the SNR per dimension is tiny; the receiver recovers energy by correlating with the known code for the whole bit duration, a \emph{processing gain} $10\log_{10}(1.023\times10^6/50)=43.1$ dB. (Fluid analogy: a lock-in amplifier extracts a weak periodic signal buried in broadband noise by averaging over a long time; the gain is $10\log_{10}(BT)$ with $B$ the noise bandwidth and $T$ the integration time.) The spreading is chosen for ranging (precise timing) and for sharing the band between many satellites (code-division multiple access), not for rate: the system is far from capacity-limited, in the low-spectral-efficiency regime $\eta=R_b/B=2.4\times10^{-5}$ bit/s/Hz.
+
+\textbf{What to remember.} Being below the noise floor in a wide band says nothing about the rate: capacity depends on SNR \emph{and} bandwidth, and at low SNR capacity is proportional to bandwidth: $C\approx B\cdot\mathrm{SNR}\cdot\log_2\ee$ ($=2.9\times10^4$ bit/s here). Common mistake: reading ``negative dB'' as ``no information can be transmitted''.
+\end{qa}
+%%CH 06
+\begin{qa}[interview; IQ06\#1]{Derive the closed formula for the relative entropy $D(P\|Q)$ between two $d$-dimensional Gaussian densities $P=\mathcal N(\mu_0,\Sigma_0)$ and $Q=\mathcal N(\mu_1,\Sigma_1)$, check it numerically for a two-dimensional example, and explain what its three terms measure and why $D(P\|Q)\ne D(Q\|P)$.}\label{ch06:iq-1}
+\textbf{Derivation.} By definition $D(P\|Q)=\E_P[\ln p(x)-\ln q(x)]$ (nat). With $\ln\mathcal N(x;\mu,\Sigma)=-\frac d2\ln2\pi-\frac12\ln\det\Sigma-\frac12(x-\mu)^\top\Sigma^{-1}(x-\mu)$ we get
+\[D=\frac12\ln\frac{\det\Sigma_1}{\det\Sigma_0}-\frac12\E_P\bigl[(x-\mu_0)^\top\Sigma_0^{-1}(x-\mu_0)\bigr]+\frac12\E_P\bigl[(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1)\bigr].\]
+The first expectation is $\tr(\Sigma_0^{-1}\Sigma_0)=d$. For the second, write $x-\mu_1=(x-\mu_0)+(\mu_0-\mu_1)$; the cross term has zero mean, so $\E_P[\cdots]=\tr(\Sigma_1^{-1}\Sigma_0)+(\mu_1-\mu_0)^\top\Sigma_1^{-1}(\mu_1-\mu_0)$. Hence
+\[D\bigl(\mathcal N(\mu_0,\Sigma_0)\,\|\,\mathcal N(\mu_1,\Sigma_1)\bigr)=\frac12\Bigl[\tr(\Sigma_1^{-1}\Sigma_0)+(\mu_1-\mu_0)^\top\Sigma_1^{-1}(\mu_1-\mu_0)-d+\ln\frac{\det\Sigma_1}{\det\Sigma_0}\Bigr].\]
+Divide by $\ln2$ for bits.
+
+\textbf{What the terms mean.} The mean term is half the squared Mahalanobis distance of the means, measured in the metric of $Q$; the trace and determinant terms compare the shapes of the covariances. If $\Sigma_0=\Sigma_1=\Sigma$ the formula is $\frac12(\Delta\mu)^\top\Sigma^{-1}\Delta\mu$, symmetric. In one dimension with equal means: $D=\frac12\bigl[\frac{\sigma_0^2}{\sigma_1^2}-1+\ln\frac{\sigma_1^2}{\sigma_0^2}\bigr]$.
+
+\textbf{Numerical check.} $\mu_0=(0,0)$, $\Sigma_0=\begin{pmatrix}1&0.8\\0.8&1\end{pmatrix}$, $\mu_1=(1,0)$, $\Sigma_1=\mathrm{diag}(2,0.5)$: the formula gives $D(P\|Q)=1.0108$ nat; a Monte-Carlo average of $\ln p-\ln q$ over $2\times10^6$ samples from $P$ gives $1.0102\pm0.0009$. The reverse direction is $D(Q\|P)=3.3503$ nat: more than three times larger.
+
+\textbf{Asymmetry in one dimension (computed).} Truth $\mathcal N(0,1)$ against a model $\mathcal N(0,s^2)$: $D=0.153$ nat for $s^2=0.5$ (model too narrow), $0.097$ for $s^2=2$ (model too wide), $0.318$ for $s^2=4$. The forward divergence $D(P\|Q)$ punishes a model that assigns tiny probability where the truth has mass (too narrow) more than a model that is too wide. The reverse $D(Q\|P)$ is the opposite: $0.097$, $0.153$, $0.807$. Fitting by $\min_QD(P\|Q)$ (maximum likelihood) covers all of the data; fitting by $\min_QD(Q\|P)$ (variational inference) locks onto one mode.
+
+\textbf{What to remember.} Gaussian KL: half of [trace $+$ Mahalanobis mean shift $-d+$ log-determinant ratio]; asymmetric unless the covariances coincide. Common mistake: using the mean difference alone, or forgetting that the covariance of the \emph{second} argument appears in the inverse.
+\end{qa}
+
+\begin{qa}[interview; IQ06\#2]{What is the differential entropy of an equal mixture of two unit-variance Gaussians $\mathcal N(\pm s/2,1)$, which has no closed form? Give bounds, evaluate numerically for several separations $s$, and say when the variance-matched Gaussian is a good approximation.}\label{ch06:iq-2}
+\textbf{Bounds.} Let $B\in\{1,2\}$ be the hidden component. As in the discrete case, conditioning gives $h(X)\ge h(X|B)$ and adding $B$ gives $h(X)\le h(X|B)+H(B)$ (for a discrete $B$ the joint entropy bound still applies, in the mixed discrete--continuous sense). Here $h(X|B)=\frac12\log_2(2\pi\ee)=2.047$ bit and $H(B)=1$ bit, so $2.047\le h(X)\le3.047$ bit. A second upper bound follows from the maximum-entropy property of the Gaussian: $h(X)\le\frac12\log_2\bigl(2\pi\ee\,\mathrm{Var}(X)\bigr)$ with $\mathrm{Var}(X)=1+s^2/4$.
+
+\textbf{Computed values (numerical integration, bit).}
+\begin{center}\begin{tabular}{rcccc}\toprule
+$s$&$h(X)$&lower&upper $h(X|B)+1$&Gaussian, same variance\\\midrule
+$0$&$2.047$&$2.047$&$3.047$&$2.047$\\ $1$&$2.208$&&&$2.208$\\ $2$&$2.533$&&&$2.547$\\ $3$&$2.807$&&&$2.897$\\ $4$&$2.960$&&&$3.208$\\ $6$&$3.042$&&&$3.708$\\ $10$&$3.047$&&&$4.397$\\\bottomrule\end{tabular}\end{center}
+For well-separated components the entropy tends to the upper bound $2.047+1=3.047$ bit: the observer can tell the components apart, so the extra information is exactly the choice bit. For $s\lesssim2$ (the mixture is still unimodal: two equal Gaussians separated by $2\sigma$ have a flat top) the variance-matched Gaussian is an excellent approximation ($2.533$ against $2.547$). For $s=4$ the Gaussian bound overestimates by $0.25$ bit and for $s=10$ by $1.35$ bit: moments badly describe multimodal distributions.
+
+\textbf{Practical use.} For distributions made of a few Gaussian clusters (two flow regimes, or a probability density of a velocity with a laminar and a turbulent mode) use the bounds to bracket the entropy, or integrate numerically in one or two dimensions, or use a Monte-Carlo average of $-\log_2f(X)$ over samples from the mixture (the integrand is explicit).
+
+\textbf{What to remember.} $h(X|B)\le h(X)\le h(X|B)+H(B)$, with the upper bound reached for non-overlapping components; the variance-matched Gaussian is only good for unimodal densities. Common mistake: using $\frac12\log_2(2\pi\ee\,\mathrm{Var})$ as the entropy of a bimodal field.
+\end{qa}
+
+\begin{qa}[interview; IQ06\#3]{Why is the mutual information of two continuous variables unchanged when each variable is replaced by a strictly increasing function of itself, and how does this lead to the statement that the mutual information equals minus the entropy of the copula density? Illustrate with a Gaussian pair whose second member is passed through an exponential, where the correlation coefficient is nearly zero.}\label{ch06:iq-3}
+\textbf{Invariance.} For invertible smooth $g,k$ the density of $(U,V)=(g(X),k(Y))$ is $f_{XY}(g^{-1}(u),k^{-1}(v))\,|(g^{-1})'||(k^{-1})'|$, and the same Jacobian factors appear in the marginal densities, so they cancel inside $\ln\frac{f_{XY}}{f_Xf_Y}$. Equivalently, mutual information is a relative entropy $D(P_{XY}\|P_XP_Y)$, and relative entropy is invariant under invertible changes of variables (data processing in both directions). Differential entropies change by $\E\ln|g'|$ (units!), the \emph{mutual} information does not.
+
+\textbf{Copula form.} By Sklar's theorem $f_{XY}(x,y)=f_X(x)f_Y(y)\,c(F_X(x),F_Y(y))$ where $F$ are the CDFs and $c(u,v)$, the copula density, is a density on the unit square with uniform marginals. Therefore $\I XY=\E\ln c(U,V)=-h(c)$: the mutual information is minus the differential entropy of the copula (the entropy of a density on $[0,1]^2$ is $\le0$, with $0$ for independence, $c\equiv1$). The marginals have been factored out, only the dependence remains. For a Gaussian copula with correlation $\rho$: $\I XY=-\frac12\log_2(1-\rho^2)$.
+
+\textbf{Estimator that uses it.} Replace each sample by its rank divided by the sample size (this makes the marginals uniform) and compute the mutual information of the rank-transformed pairs.
+
+\textbf{Numerical illustration.} $X\sim\mathcal N(0,1)$, $W=0.8X+0.6Z$ with $Z$ independent standard normal, so $\rho(X,W)=0.8$ and $\I XW=-\frac12\log_2(0.36)=0.737$ bit. Let $Y=\ee^{3W}$ (a very skewed variable). From $10^6$ samples: Pearson correlation of $(X,W)$: $0.800$; Pearson correlation of $(X,Y)$: $0.051$ (nearly zero, outliers dominate). The rank-based histogram estimate ($60\times60$ cells) gives $0.732$ bit for \emph{both} pairs (identical because ranks of $W$ and $Y$ coincide; the slight shortfall from $0.737$ is the finite-bin bias).
+
+\textbf{Consequences.} A strictly monotone sensor calibration (a log-law, a saturation curve) cannot change the information between two measured variables, although it can change the correlation drastically; mutual information is the right tool for comparing signals with nonlinear sensors. The correlation coefficient is invariant only to linear maps.
+
+\textbf{What to remember.} $\I XY=-h(\text{copula})$ is invariant under monotone transformations of either variable. Common mistake: computing mutual information from a Gaussian correlation formula after a nonlinear transformation of the variables, or declaring variables unrelated because the Pearson correlation is small.
+\end{qa}
+
+\begin{qa}[interview; IQ06\#4]{The Cauchy density $f(x)=\frac1{\pi(1+x^2)}$ has no mean and no variance. Does it have a finite differential entropy, how does it compare with a Gaussian that has the same interquartile range, and what does this say about the relation between moments and entropy?}\label{ch06:iq-4}
+\textbf{Value.} $h=-\int f\ln f\,\dd x=\ln\pi+\E\ln(1+X^2)$ and $\E\ln(1+X^2)=2\ln2$ for the standard Cauchy law (a standard integral), so $h=\ln(4\pi)=2.531$ nat $=3.651$ bit. I verified it by numerical quadrature of $-f\ln f$ (the integrand decays like $x^{-2}\ln x$ and is integrable). So the entropy is finite although the variance is infinite.
+
+\textbf{Why moments are not needed.} Entropy requires only $\int f|\ln f|<\infty$. A heavy tail $f\sim|x|^{-1-\alpha}$ with any $\alpha>0$ has $f|\ln f|\sim x^{-1-\alpha}\ln x$, which is integrable. Entropy becomes infinite only for tails as extreme as $f\propto\frac1{x\ln^2x}$ (then $f|\ln f|\sim\frac1{x\ln x}$ diverges); this density is still normalisable. Conversely, a finite variance always bounds the entropy from above, $h\le\frac12\ln(2\pi\ee\,\mathrm{Var})<\infty$ (the entropy can be $-\infty$ for extremely spiky densities, but not $+\infty$).
+
+\textbf{Comparison.} The quartiles of the standard Cauchy law are at $\pm1$, which for a Gaussian corresponds to $\sigma=1/0.6745=1.483$ with $h=\frac12\ln(2\pi\ee\sigma^2)=1.813$ nat. The Cauchy entropy exceeds it by $0.72$ nat ($1.04$ bit): at the same bulk width the heavy tails carry more uncertainty. The maximum-entropy theorem does not contradict this: it fixes the \emph{variance}, which the Cauchy law does not have. Student-$t$ densities with $\nu$ degrees of freedom interpolate: entropy $2.531$ nat at $\nu=1$ (Cauchy), $1.960$ at $\nu=2$ (infinite variance), $1.773$ at $\nu=3$, and $1.4525$ at $\nu=30$; for $\nu>2$ it lies below the Gaussian with the same variance ($1.968$ at $\nu=3$, $1.674$ at $\nu=5$, $1.4534$ at $\nu=30$), as the maximum-entropy theorem demands.
+
+\textbf{Estimation.} The sample variance of Cauchy data never settles ($10^3$, $10^4$, $10^5$, $10^6$ samples gave $8.5\times10^3$, $3.8\times10^3$, $4.2\times10^4$, $1.7\times10^6$), whereas entropy estimators (histogram, nearest-neighbour) converge, since they depend on logarithms of the density. In turbulence, velocity-gradient and increment PDFs are usually modelled with stretched-exponential rather than power-law tails; the Cauchy law is an extreme example showing that heavy tails and a finite entropy are compatible.
+
+\textbf{What to remember.} $h(\text{Cauchy})=\ln4\pi$ nat; entropy is finite for any power-law tail; Gaussians maximise entropy only at fixed variance. Common mistake: concluding from an infinite variance that the entropy must be infinite.
+\end{qa}
+
+\begin{qa}[interview; IQ06\#5]{Hadamard's inequality says that the determinant of a positive semi-definite matrix is at most the product of its diagonal entries. Prove it using differential entropy, state when equality holds, and give the interpretation as a volume.}\label{ch06:iq-5}
+\textbf{Claim.} If $K$ is a symmetric positive semi-definite $n\times n$ matrix with diagonal entries $K_{11},\dots,K_{nn}$, then $\det K\le\prod_iK_{ii}$, with equality iff $K$ is diagonal (for positive definite $K$).
+
+\textbf{Proof by entropy.} Assume $K$ positive definite and let $X\sim\mathcal N(0,K)$. Its differential entropy is $h(X)=\frac12\log_2\bigl[(2\pi\ee)^n\det K\bigr]$. The components $X_i\sim\mathcal N(0,K_{ii})$ have $h(X_i)=\frac12\log_2(2\pi\ee K_{ii})$. For any random vector $h(X_1,\dots,X_n)\le\sum_ih(X_i)$ (chain rule plus ``conditioning reduces entropy''), i.e.\ $\frac12\log_2\bigl[(2\pi\ee)^n\det K\bigr]\le\frac12\log_2\bigl[(2\pi\ee)^n\prod_iK_{ii}\bigr]$. Cancelling the common factor gives the claim. Equality in subadditivity holds iff the $X_i$ are independent, and for a Gaussian vector this means $K$ is diagonal. The semi-definite case follows by a limit $K+\epsilon I$.
+
+\textbf{The gap is a mutual information.} $\sum_ih(X_i)-h(X)=\tfrac12\log_2\frac{\prod K_{ii}}{\det K}$ is the total correlation of the components (for $n=2$ it is $\I{X_1}{X_2}$). Example: $K=\begin{pmatrix}1&0.9\\0.9&1\end{pmatrix}$: $\det K=0.19$ against $\prod K_{ii}=1$; $h(X)=2.896$ bit, $\sum h(X_i)=4.094$ bit, gap $1.198$ bit $=-\frac12\log_2(1-0.81)$. In a Monte-Carlo test with $1000$ random $5\times5$ positive-definite matrices the largest ratio $\det K/\prod K_{ii}$ was $0.44<1$.
+
+\textbf{Geometric meaning.} $\sqrt{\det K}$ is the volume (in units of the $n$-dimensional ``box'') of the parallelepiped spanned by the columns of a square root of $K$ (for $K=A^\top A$ it is $|\det A|$, the volume of the parallelepiped with edge vectors the columns of $A$). Its edges have lengths $\sqrt{K_{ii}}$. Hadamard: a parallelepiped has the largest volume, equal to the product of edge lengths, when the edges are orthogonal. In terms of the covariance ellipsoid: the volume of the ellipsoid $\{x^\top K^{-1}x\le1\}$ is proportional to $\sqrt{\det K}$ and is largest, for given marginal variances, when the components are uncorrelated.
+
+\textbf{Meaning for data.} The determinant of a covariance matrix measures the volume of the cloud (the entropy of a Gaussian). Correlations between the components compress the cloud, i.e.\ reduce the entropy below the sum of the marginal entropies; this is exactly why a decorrelating transform (POD/KLT) can compress data.
+
+\textbf{What to remember.} $\det K\le\prod K_{ii}$, and $\frac12\log_2\frac{\prod K_{ii}}{\det K}$ is the total correlation (in bits) of a Gaussian vector. Common mistake: believing that $\det K$ itself is a measure of dependence; it also depends on the marginal variances (use the ratio $\det K/\prod K_{ii}$).
+\end{qa}
+
+\begin{qa}[interview; IQ06\#6]{A flow snapshot has $d$ degrees of freedom (say $d=10$ modes) and one estimates the differential entropy $\frac12\ln\bigl[(2\pi\ee)^d\det\hat\Sigma\bigr]$ of the field from $N$ independent Gaussian snapshots using the sample covariance $\hat\Sigma$. What goes wrong when $N$ is not much larger than $d$, how large is the bias, and what happens when $N<d$?}\label{ch06:iq-6}
+\textbf{Bias.} Let the true covariance be the identity, so the true $\ln\det\Sigma=0$. The matrix $N\hat\Sigma$ has a Wishart distribution with $N$ degrees of freedom, and for such matrices $\E\ln\det(N\hat\Sigma)=\sum_{i=1}^d\psi\bigl(\frac{N-i+1}2\bigr)+d\ln2$, where $\psi$ is the digamma function. Hence $\E\ln\det\hat\Sigma=\sum_{i=1}^d\psi\bigl(\frac{N-i+1}2\bigr)+d\ln\frac2N<0$ and the plug-in entropy is \emph{biased low} by $\frac12\bigl|\E\ln\det\hat\Sigma\bigr|$ nat. Reason: the smallest eigenvalues of a sample covariance are biased downwards, and the determinant is dominated by them.
+
+\textbf{Numbers ($d=10$, bias in bits $=\frac12\E\ln\det\hat\Sigma/\ln2$).}
+\begin{center}\begin{tabular}{rccccccc}\toprule
+$N$&$11$&$12$&$15$&$20$&$50$&$200$&$1000$\\\midrule
+bias (bit)&$-6.26$&$-5.24$&$-3.64$&$-2.46$&$-0.86$&$-0.20$&$-0.04$\\\bottomrule\end{tabular}\end{center}
+A simulation with $N=20$ ($2000$ repetitions) gave $\E\ln\det\hat\Sigma=-3.417$ against $-3.410$ from the formula. Even $N=200$ snapshots, twenty times the number of modes, lose $0.2$ bit.
+
+\textbf{When $N\le d$.} The sample covariance has rank at most $N$ (or $N-1$ after subtracting the mean), so $\det\hat\Sigma=0$ and the plug-in entropy is $-\infty$. With $N=8$ samples in $d=50$ dimensions the computed rank was $8$. This is the usual situation for flow data: $d$ is the number of grid points ($10^5$ to $10^8$) and $N$ the number of snapshots ($10^3$), so the covariance of the raw field is singular and its entropy meaningless; the data live in an $N$-dimensional subspace.
+
+\textbf{Spread of the eigenvalues.} For $d=50$ and $N=100$ with true $\Sigma=I$ the sample eigenvalues ranged from $0.093$ to $2.77$ (Marchenko--Pastur edges $(1\pm\sqrt{d/N})^2=0.086$ and $2.914$), although every true eigenvalue is $1$. Inverting $\hat\Sigma$ (Mahalanobis distance, whitening, Gaussian likelihoods) amplifies the noise in the smallest ones.
+
+\textbf{Remedies.} (i) Keep only the first $r\ll N$ POD modes and compute the entropy in that subspace (the discarded modes contribute $\sum_{k>r}\frac12\log_2(2\pi\ee\lambda_k)$ from a spectral model if they are needed). (ii) Shrink: $\hat\Sigma_\alpha=(1-\alpha)\hat\Sigma+\alpha\,\tr(\hat\Sigma)I/d$. (iii) Subtract the bias above when the data are close to Gaussian. (iv) Use $N\gg d$, ideally $N\ge10d$ and independent snapshots (correlated time-steps count as fewer).
+
+\textbf{What to remember.} The plug-in entropy from a sample covariance is biased low by about $\frac{d(d+1)}{4N}\log_2\ee$ bit for $N\gg d$ ($0.20$ bit for $d=10$, $N=200$) and equals $-\infty$ for $N\le d$. Common mistake: counting correlated time-steps as independent snapshots.
+\end{qa}
+
+\begin{qa}[interview; IQ06\#7]{Why are two independent random directions in a high-dimensional space almost orthogonal, how many unit vectors in $\mathbb R^n$ can have all pairwise $|\cos|\le\varepsilon$, and how does this relate to Gaussian random codebooks and to the Johnson--Lindenstrauss random projection?}\label{ch06:iq-7}
+\textbf{Almost orthogonal.} For independent random unit vectors $u,v\in\mathbb R^n$ (for instance normalised Gaussian vectors) the cosine $u\cdot v$ has mean $0$ and variance $1/n$, and it is approximately $\mathcal N(0,1/n)$ with $\Pr(|u\cdot v|>\varepsilon)\le2\ee^{-n\varepsilon^2/2}$. In $n=1000$ dimensions a typical cosine is $\pm0.03$. Simulation with $M=2000$ random vectors in $\mathbb R^{1000}$: the standard deviation of the $2\times10^6$ pairwise cosines was $0.0316$ (prediction $1/\sqrt{1000}=0.0316$) and the largest $|\cos|$ was $0.157$ (the Gaussian-tail estimate $\sqrt{2\ln(2\times10^6)/n}=0.170$).
+
+\textbf{How many nearly orthogonal vectors?} Draw $M$ random unit vectors; the expected number of pairs with $|\cos|>\varepsilon$ is below $M^2\ee^{-n\varepsilon^2/2}$, which is less than $1$ when $M<\ee^{n\varepsilon^2/4}$. So a set of $M\approx\ee^{n\varepsilon^2/4}$ unit vectors with all pairwise $|\cos|\le\varepsilon$ \emph{exists}: exponentially many in $n$. For $n=1000$: $\varepsilon=0.2$ gives $\approx2\times10^4$ vectors, $\varepsilon=0.3$ gives $\approx6\times10^9$. (Orthogonal vectors would be only $n=1000$.) This is why high-dimensional embeddings can store far more concepts than they have coordinates.
+
+\textbf{Link to coding.} The Gaussian random codebook has the same property: codewords $x^n(m)$ of length $n$ are nearly orthogonal, and the received word $x^n+z^n$ has noise $z^n$ nearly orthogonal to every codeword, so the noise ball around the transmitted point does not reach the other codewords as long as their number is below $2^{n\,C}$. The counting $M\approx2^{nR}$ with $R=\frac12\log(1+\mathrm{SNR})$ is a refinement of the same argument.
+
+\textbf{Johnson--Lindenstrauss.} A random Gaussian matrix $R\in\mathbb R^{n\times k}$ with entries of variance $1/k$ maps $x\mapsto R^\top x\in\mathbb R^k$ and preserves squared lengths in expectation, with relative fluctuations $\approx\sqrt{2/k}$ for each vector. I projected $300$ random points from $\mathbb R^{2000}$ and looked at all pairwise distance ratios: for $k=50$ the ratio ranged over $[0.63,1.53]$ with standard deviation $0.099$ (predicted $1/\sqrt{2k}=0.100$); $k=200$: $[0.78,1.21]$, $0.050$; $k=800$: $[0.89,1.10]$, $0.025$. The lemma states that $k=O(\varepsilon^{-2}\log N)$ suffices to keep all distances among $N$ points within $1\pm\varepsilon$, independent of the ambient dimension $2000$; the rigorous constant is much larger than needed in practice.
+
+\textbf{What to remember.} In high dimensions randomness gives orthogonality for free: $\cos\sim1/\sqrt n$, exponentially many nearly orthogonal directions, and random projections preserve geometry. Common mistake: using low-dimensional intuition (at most $n$ orthogonal directions) for random codes or embeddings.
+\end{qa}
+%%CH 07
+\begin{qa}[interview; IQ07\#1]{A telephone line passes frequencies of about $3.1$ kHz bandwidth at a signal-to-noise ratio of $35$ dB. What is its Shannon capacity, what SNR would the famous dial-up modem rates of $33.6$ and $56$ kbit/s require on such an analogue channel, and why did $56$ kbit/s modems nevertheless exist?}\label{ch07:iq-1}
+\textbf{Capacity.} For an AWGN channel of bandwidth $W$ and signal-to-noise ratio $\mathrm{SNR}$ (power ratio), $C=W\log_2(1+\mathrm{SNR})$. With $W=3100$ Hz and $35$ dB $=10^{3.5}=3162$: $C=3100\cdot\log_2(3163)=3100\cdot11.63=36.0$ kbit/s. For $30$ dB: $30.9$ kbit/s; for $40$ dB: $41.2$ kbit/s. So each $5$ dB of SNR buys roughly $1.66$ bit/s/Hz, i.e.\ $5$ kbit/s on this line: capacity grows only logarithmically with the power.
+
+\textbf{Required SNR.} Inverting, $\mathrm{SNR}=2^{R/W}-1$: for $R=33.6$ kbit/s, $2^{10.84}-1$, i.e.\ $32.6$ dB; for $R=56$ kbit/s, $54.4$ dB. The first is attainable on a good analogue line (about $93\%$ of the $36.0$ kbit/s computed above, which is why this rate was the end of the analogue modem era); the second is not: $54$ dB is a power ratio of $2.7\times10^5$, which the analogue local loop, with its quantisation and noise, does not provide.
+
+\textbf{Why $56$ kbit/s?} In the downstream direction the Internet provider's side is already digital (the signal is a stream of $8$-bit samples of an $8$ kHz codec); only the last loop to the customer is analogue. A modem that controls the sample values on the provider's side removes the quantisation noise of the analogue-to-digital converter from the link: the receiver sees the PCM levels plus only the thermal noise of the local loop, so the noise term in the formula is smaller and the effective SNR higher. The upstream direction, which does pass an analogue-to-digital conversion, stayed near $33.6$ kbit/s. (The modem rates are quoted from common knowledge, not computed; the capacity numbers are.)
+
+\textbf{Lesson.} The capacity formula is exact only for the stated noise model; the engineering art lies in changing what counts as noise (here by removing a quantisation stage) or the bandwidth. Doubling the SNR from $35$ dB to $38$ dB adds just $1$ bit/s/Hz, i.e.\ $3.1$ kbit/s on this line, while a bandwidth increase from $3.1$ to $6.2$ kHz at the same total power (so the SNR halves, $-3$ dB, if noise is white) gives $C=6200\log_2(1+1581)=66$ kbit/s, nearly doubling the rate.
+
+\textbf{What to remember.} $C=W\log_2(1+P/N_0W)$: at high SNR bandwidth is worth much more than power. Common mistake: reading a quoted rate (kbit/s) as ``the capacity'' of the physical line; it is an engineering rate for one noise assumption.
+\end{qa}
+
+\begin{qa}[interview; IQ07\#2]{Oversampling an analogue-to-digital converter spreads the quantisation noise over a larger bandwidth, and a sigma-delta modulator also shapes it away from the signal band. How much does the in-band signal-to-quantisation-noise ratio improve per doubling of the sampling rate without and with first-order noise shaping, and does a simulation confirm $3$ dB and $9$ dB per octave?}\label{ch07:iq-2}
+\textbf{Uniform quantiser.} A quantiser with step $\Delta$ has an error that behaves like white noise of power $\Delta^2/12$ when the signal is busy compared with the step; for a full-scale sine and $b$ bits the signal-to-quantisation-noise ratio is $\mathrm{SQNR}\approx6.02\,b+1.76$ dB. I checked this by quantising a full-scale sine: $26.2$, $50.0$, $74.0$ dB for $b=4$, $8$, $12$ against $25.8$, $49.9$, $74.0$ dB from the formula. The ``white'' model fails for very coarse quantisers or signals smaller than a few steps (the error is then correlated with the signal), which is why dither is added.
+
+\textbf{Plain oversampling.} Sample at $\mathrm{OSR}$ times the Nyquist rate and keep only the signal band $[0,f_s/(2\,\mathrm{OSR})]$. The total noise power $\Delta^2/12$ is spread uniformly over $[0,f_s/2]$, so only the fraction $1/\mathrm{OSR}$ of it falls in the signal band: SQNR improves by $10\log_{10}2=3.01$ dB per doubling, half a bit.
+
+\textbf{First-order sigma-delta.} Feed back the previous quantisation error (an integrator in front of the quantiser). The noise transfer function is $1-z^{-1}$, with power gain $|1-\ee^{-\ii\omega}|^2\approx\omega^2$ at low frequency; integrating over the band $\omega<\pi/\mathrm{OSR}$ gives an in-band noise power proportional to $\mathrm{OSR}^{-3}$: SQNR improves by $30\log_{10}2=9.03$ dB per doubling, i.e.\ $1.5$ bit. Higher-order loops give $(6L+3)$ dB per octave for order $L$.
+
+\textbf{Simulation (computed).} A sine of amplitude $0.5$ (of full scale $\pm1$) through a $1$-bit quantiser, $2^{16}$ samples, SQNR measured in the signal band with a Hann window. ``Plain'' means a $1$-bit quantiser with uniform dither of $\pm1$ added (so that the error is white); ``$\Sigma\Delta$'' is the first-order modulator.
+\begin{center}\begin{tabular}{rcc}\toprule
+OSR&plain (dB)&$\Sigma\Delta$ (dB)\\\midrule
+$8$&$0.8$&$21.3$\\ $16$&$3.3$&$30.4$\\ $32$&$6.6$&$39.4$\\ $64$&$9.2$&$47.4$\\ $128$&$13.5$&$55.9$\\\bottomrule\end{tabular}\end{center}
+Increments per octave: plain $2.6,3.3,2.6,4.3$ dB (mean $3.2$; theory $3.0$), $\Sigma\Delta$ $9.1,8.9,8.0,8.5$ dB (mean $8.6$; theory $9.0$). At $\mathrm{OSR}=128$ a one-bit converter delivers $55.9$ dB, equivalent to about $9$ bits.
+
+\textbf{Information view.} Noise shaping does not change the raw rate $f_s\cdot1$ bit/s; it pushes the quantisation noise to frequencies where the signal has no content (in the spirit of water-filling: put the noise where the signal is absent), trading amplitude resolution for time resolution.
+
+\textbf{What to remember.} Oversampling: $+3$ dB (0.5 bit) per octave; first-order sigma-delta: $+9$ dB (1.5 bit) per octave. Common mistake: expecting oversampling alone to reach $9$ dB, or applying $6.02b+1.76$ dB to one-bit converters without dither.
+\end{qa}
+
+\begin{qa}[interview; IQ07\#3]{A channel has the frequency response $H(f)=1/(1+\ii f/f_c)$ of a first-order low-pass filter, white noise of density $N_0/2$ added at its output, and a transmit power $P$. How is the capacity obtained by water-filling in the frequency domain, how does it compare with a flat channel of bandwidth $f_c$, and what are the numbers for $f_c=1$ MHz?}\label{ch07:iq-3}
+\textbf{Reduction.} Dividing the output by $H(f)$ gives a flat channel with \emph{input-referred} noise of density $S(f)=\frac{N_0}2/|H(f)|^2=\frac{N_0}2\bigl(1+f^2/f_c^2\bigr)$, which grows with frequency: the filter attenuates high frequencies, so the noise is relatively larger there. The capacity of the colored-noise channel with a power constraint is given by water-filling over the (two-sided) frequency axis:
+\[P(f)=\bigl(\nu-S(f)\bigr)^+,\qquad\int P(f)\,\dd f=P,\qquad C=\int_{P(f)>0}\tfrac12\log_2\frac{\nu}{S(f)}\,\dd f.\]
+The water level $\nu$ is fixed by the power. $P(f)>0$ only for $|f|<f^\ast$ with $\nu=\frac{N_0}2(1+f^{\ast2}/f_c^2)$, i.e.\ $f^\ast=f_c\sqrt{2\nu/N_0-1}$. Integrating, $P=2\bigl[\nu f^\ast-\frac{N_0}2\bigl(f^\ast+\frac{f^{\ast3}}{3f_c^2}\bigr)\bigr]$ and $C=\int_0^{f^\ast}\log_2\frac\nu{S(f)}\dd f$. Solve for $\nu$ numerically (monotone), then integrate.
+
+\textbf{Numbers ($f_c=1$ MHz; $x=P/(N_0f_c)$ is a dimensionless power).}
+\begin{center}\begin{tabular}{rcccc}\toprule
+$x=P/(N_0f_c)$&$0.5$&$2$&$20$&$200$\\\midrule
+used bandwidth $f^\ast$ (MHz)&$0.91$&$1.44$&$3.11$&$6.69$\\
+$C$ (Mbit/s)&$0.494$&$1.378$&$5.332$&$15.21$\\
+flat channel, bandwidth $f_c$ (Mbit/s)&$0.585$&$1.585$&$4.392$&$7.651$\\\bottomrule\end{tabular}\end{center}
+(The values were obtained from the formulas above and cross-checked by discretised water-filling on a fine frequency grid.) At low power the roll-off \emph{loses} against the flat channel of bandwidth $f_c$ (the attenuation costs signal power, $0.494$ against $0.585$), but at high power the water-filling signal uses frequencies far beyond $f_c$ where the channel is attenuated but not dead: at $x=200$ it uses $6.7$ times the cut-off frequency and gets $2$ times the flat-channel capacity. The cut-off frequency is not a hard limit; the logarithm makes the weak high-frequency channels still worth using.
+
+\textbf{Fluid analogy.} Same as pouring into a vessel whose bottom is the noise spectrum $S(f)$: the bottom rises quadratically, water fills the lowest part first and spreads sideways as the volume $P$ increases.
+
+\textbf{What to remember.} Capacity of a linear filter channel $=$ water-filling on $|H(f)|^2/S_n(f)$; the used band grows with power. Common mistake: using the $3$ dB bandwidth $f_c$ as the channel bandwidth in $W\log_2(1+\mathrm{SNR})$.
+\end{qa}
+
+\begin{qa}[IQ07\#4]{How many independent real numbers does a signal of duration $T$ and bandwidth $W$ contain, given that no signal can be exactly zero outside a time interval and exactly band-limited at the same time? Show the number $2WT$ emerge from the eigenvalues of the time- and band-limiting operator and explain how sharp the transition between ``used'' and ``unused'' degrees of freedom is.}\label{ch07:iq-4}
+\textbf{Problem.} The capacity derivation uses $n=2WT$ real coordinates, but a time-limited signal has an unbounded spectrum, so strictly it is not band-limited. The resolution (Slepian, Landau and Pollak): ask for the signals supported on $[0,T]$ that have the largest fraction of their energy inside the band $[-W,W]$. Maximising that energy fraction $\lambda=\int_{[-W,W]}|\hat x|^2/\int|\hat x|^2$ over time-limited $x$ leads to the eigenvalue problem for the operator
+\[(\mathcal Kx)(t)=\int_0^T\frac{\sin 2\pi W(t-s)}{\pi(t-s)}x(s)\,\dd s,\qquad\mathcal Kx=\lambda x.\]
+The eigenfunctions are the prolate spheroidal wave functions, the eigenvalues satisfy $0<\lambda_k<1$, are orthogonal in both time and band, and their sum is the trace of $\mathcal K$: the diagonal of the kernel equals $\lim_{t\to s}\frac{\sin2\pi W(t-s)}{\pi(t-s)}=2W$, so $\sum_k\lambda_k=\int_0^T2W\,\dd t=2WT$.
+
+\textbf{Numerical diagonalisation} (Gauss--Legendre quadrature with $400$ nodes). Number of eigenvalues above a level:
+\begin{center}\begin{tabular}{rcccc}\toprule
+$2WT$&$\lambda>0.99$&$\lambda>0.5$&$0.01<\lambda<0.99$&$\lambda>10^{-6}$\\\midrule
+$10$&$8$&$10$&$5$&$16$\\ $20$&$17$&$20$&$6$&$27$\\ $40$&$37$&$40$&$6$&$48$\\\bottomrule\end{tabular}\end{center}
+For $2WT=20$ the sorted eigenvalues are $1.000$ ($15$ times), $0.9997$, $0.9974$, $0.982$, $0.907$, $0.674$, $0.325$, $0.093$, $0.018$, $0.0028$, $0.0004,\dots$, and they sum to $20$. So there are almost exactly $2WT$ eigenvalues close to $1$ (signals that are essentially both time- and band-limited), then a short transition region of width of a few eigenvalues, then eigenvalues that collapse super-exponentially to $0$. The transition width grows only logarithmically with $2WT$ (I saw $5,6,6$ for $2WT=10,20,40$); the number with $\lambda>0.5$ equals $2WT$ exactly in these runs.
+
+\textbf{Consequence.} The space of signals that are essentially limited to time $T$ and bandwidth $W$ has dimension $2WT+O(\log WT)$: this justifies counting $n=2WT$ channel uses in the capacity theorem, the Nyquist rate $2W$, and the statement that bandwidth and duration are interchangeable resources. It also explains why an experiment with finite record length $T$ cannot resolve a frequency band narrower than $1/T$: only $\approx2WT$ numbers exist in a band of width $W$.
+
+\textbf{What to remember.} Degrees of freedom of $(T,W)$-limited signals: $2WT$, with a sharp (logarithmic-width) cut. Common mistake: concluding that the sampling theorem ``fails'' because exact limits are impossible; the corrections are of relative size $\log(WT)/WT$.
+\end{qa}
+
+\begin{qa}[interview; IQ07\#5]{A Gaussian signal $X$ of variance $\sigma_x^2$ is measured by a noisy sensor $Y=X+N$ with independent Gaussian noise of variance $\sigma_n^2$, and only $Y$ (not $X$) can be compressed at $R$ bits per sample; the decoder must estimate $X$ with the smallest mean-square error $D$. How does $D$ depend on $R$, and why is there an error floor even at $R\to\infty$?}\label{ch07:iq-5}
+\textbf{Remote (indirect) rate--distortion.} The encoder sees $Y$, the decoder outputs $\hat X$, and the distortion is measured against $X$. The chain is $X\to Y\to\hat X$. Write $S=\E[X|Y]=\frac{\sigma_x^2}{\sigma_x^2+\sigma_n^2}Y$ (the MMSE estimate of $X$ from $Y$). By the orthogonality principle $X-S$ is uncorrelated with every function of $Y$, in particular with $S-\hat X$, so
+\[\E(X-\hat X)^2=\E(X-S)^2+\E(S-\hat X)^2.\]
+The first term is the irreducible estimation error $\mathrm{mmse}=\frac{\sigma_x^2\sigma_n^2}{\sigma_x^2+\sigma_n^2}$. The second term is an \emph{ordinary} rate--distortion problem for the Gaussian source $S$ of variance $v=\frac{\sigma_x^4}{\sigma_x^2+\sigma_n^2}$ with mean-square distortion, whose optimum at rate $R$ is $v\,2^{-2R}$. Therefore
+\[D(R)=\frac{\sigma_x^2\sigma_n^2}{\sigma_x^2+\sigma_n^2}+\frac{\sigma_x^4}{\sigma_x^2+\sigma_n^2}\,2^{-2R}.\]
+(Variances split between ``what $Y$ can tell about $X$'' and ``what was lost in compression''.)
+
+\textbf{Numbers.} $\sigma_x^2=1$, $\sigma_n^2=0.5$: $\mathrm{mmse}=\frac13$, $v=\frac23$. $D(R)=\frac13+\frac23\,2^{-2R}$: $R=0$: $1.000$; $0.5$: $0.667$; $1$: $0.500$; $2$: $0.375$; $4$: $0.3359$; $8$: $0.33334$. If the sensor were noise-free the distortion would be $2^{-2R}$: $0.25$ at $R=1$, $0.0039$ at $R=4$. Simulation of the optimal Gaussian test channel at $R=1$ (the reproduction is $\hat X=aS+\sqrt{aD_q}\,\xi$ with $\xi$ standard normal independent of everything, $D_q=v2^{-2R}=\frac16$ and $a=(v-D_q)/v$, which realises the optimal test channel; $10^6$ samples) gave $D=0.4999$ against the formula $0.500$.
+
+\textbf{Interpretation.} Beyond a point extra bits are wasted: with $4$ bits per sample the error is within $0.8\%$ of the floor $\frac13$. Compressing at a rate that resolves the signal beyond the sensor's noise floor ($2^{-2R}\ll\sigma_n^2/\sigma_x^2$) buys nothing. This is the information-theoretic form of the rule ``choose the quantiser resolution (bits, step) near the sensor noise level''. The SNR of the sensor ($\sigma_x^2/\sigma_n^2=2$ here) sets the useful number of bits: $\frac12\log_2(1+2)=0.79$ bit per sample is the information the sensor delivers about $X$.
+
+\textbf{What to remember.} Remote source coding adds the MMSE floor: $D(R)=\mathrm{mmse}+v\,2^{-2R}$. Common mistake: using $\sigma_x^22^{-2R}$ for noisy data, which would suggest that the error can be made arbitrarily small by spending more bits.
+\end{qa}

@@ -1,0 +1,116 @@
+%%CH 05
+\begin{qa}[notebook Q1123]{State the source--channel separation theorem for a point-to-point channel and explain how it is built from (a) Shannon's source coding theorem (lossless compression of a source with entropy rate $\bar H$ to $\bar H$ bits per symbol), (b) the noisy channel coding theorem (reliable communication at any rate below the capacity $C$ in bits per channel use), and (c) rate--distortion theory (the minimum rate $R(D)$ needed to reproduce the source with average distortion at most $D$).}\label{ch05:cp-q1123}
+\emph{Idea.} A pipeline in a wind tunnel has two independent constraints: the amount of data the probe produces and the amount the cable can carry. Separation says that these two numbers are all that matter, and that no clever coupling of probe and cable can do better.
+
+\textbf{(a) Lossless case.} The source coding theorem says that $n$ source symbols can be described by $n\bar H$ bits, no fewer. The channel coding theorem says that $nk$ message bits can be sent with vanishing error in $n$ channel uses whenever $k<C$. Cascade the two: compress to $\approx n\bar H$ bits, protect these bits with a good channel code of rate just below $C$. The cascade works if $\bar H<C$. Conversely, Fano's inequality and the data-processing inequality show that error probability cannot vanish when $\bar H>C$. So $\bar H<C$ is necessary and sufficient, and the achievability part is exactly (a) followed by (b).
+
+\textbf{(b) The channel half.} Theorem (b) is what makes the bit interface possible: once the compressed bits are treated as a uniform message, the channel looks like a noiseless pipe of $C$ bits per use, whatever the details of the noise.
+
+\textbf{(c) Lossy case.} If reproduction with distortion $D$ is acceptable, the source is first quantised at rate $R(D)$ bits per symbol (rate--distortion theorem) and the resulting bits are sent as in (b). The condition becomes $R(D)<C$, and the smallest achievable distortion is $D^\star=R^{-1}(C)$. The converse follows from $R(D)\le I(U;V)\le I(X^n;Y^n)/n\le C$ (data processing). The lossless case is $D=0$.
+
+\textbf{Numerical check.} A Gaussian source of variance $1$ with squared-error distortion has $R(D)=\tfrac12\log_2(1/D)$. Over an AWGN channel with $\mathrm{SNR}=15$, $C=\tfrac12\log_2 16=2$ bits per use. With one source sample per channel use, $R(D)=C$ gives $D^\star=2^{-4}=0.0625=1/(1+\mathrm{SNR})$.
+
+\emph{Remember.} Separation $=$ source theorem $+$ channel theorem $+$ data processing; the interface between them is the stream of bits. It is an asymptotic, point-to-point statement.
+\end{qa}
+
+%%CH 04
+\begin{qa}[notebook Q1125]{For a block code of length $n$ with $M=\ee^{nR}$ codewords ($R$ nats per channel use) on a memoryless channel with capacity $C$, let $P_{\rm e}^{(n)}$ be the decoding error probability. Define the error exponent $E(R)$ (the reliability function) and explain what it measures and how it refines Shannon's channel coding theorem.}\label{ch04:cp-q1125}
+\emph{Idea.} Shannon's theorem is a yes/no statement: for $R<C$ the error probability goes to zero. The error exponent is the speed of that approach, like asking not only whether a boundary layer is laminar but also how fast a disturbance decays.
+
+\textbf{Definition.} Let $P_{\rm e,opt}^{(n)}(R)$ be the smallest error probability over all codes of length $n$ and rate (about) $R$. The reliability function is
+\[E(R)=\limsup_{n\to\infty}-\frac1n\ln P_{\rm e,opt}^{(n)}(R)\]
+(lim inf or lim when it exists). Informally $P_{\rm e}^{(n)}\approx\ee^{-nE(R)}$: $E(R)$ is the slope of $-\ln P_{\rm e}$ against blocklength.
+
+\textbf{Meaning.} $E(R)>0$ means that the error probability falls exponentially, not just to zero. $E(R)=0$ means the decay is sub-exponential or absent. The coding theorem says $E(R)>0$ for $0\le R<C$ and the strong converse says $P_{\rm e}\to1$ for $R>C$.
+
+\textbf{Example.} If $E(R)=0.05$ nats per use, then $P_{\rm e}\approx\ee^{-0.05n}$: $n=100$ gives about $6.7\times10^{-3}$ and $n=276$ gives $10^{-6}$ (since $\ln10^{6}=13.8$ and $13.8/0.05=276$). Doubling $n$ squares the error probability.
+
+\textbf{Rate trade-off.} A larger rate means more codewords to separate in the same $n$ dimensions, so $E(R)$ is a decreasing function of $R$, positive below $C$, and vanishing at $C$ (see the questions on the reliability function and on the limit $R\to C$).
+
+\emph{Remember.} $E(R)$ is defined through a best-over-all-codes limit, with prefactors (powers of $n$) hidden; it is an asymptotic slope, not an exact formula for $P_{\rm e}$.
+\end{qa}
+
+\begin{qa}[notebook Q1126]{Why does the decoding error probability of a good code on a memoryless channel decay exponentially with the blocklength $n$, $P_{\rm e}^{(n)}\approx\ee^{-nE(R)}$? Give the mechanism (sums of $n$ independent terms and rare large deviations, and a union bound over $\ee^{nR}$ competing codewords) and check it on a binary symmetric channel with crossover probability $0.05$.}\label{ch04:cp-q1126}
+\emph{Idea.} A turbulent velocity average over $n$ independent samples is almost always close to its mean; the probability of a large excursion shrinks like $\ee^{-n\,I}$ with a rate function $I$ (Cramer). Decoding errors are such excursions.
+
+\textbf{Step 1: products become sums.} For a memoryless channel $W^n(y^n|x^n)=\prod_iW(y_i|x_i)$, so the log-likelihood of any codeword is a sum of $n$ independent terms $\ln W(y_i|x_i)$. The decoder compares such sums for different codewords.
+
+\textbf{Step 2: concentration and large deviations.} By the law of large numbers each sum is close to $n$ times its mean, and the true codeword wins. A competitor wins only if the sums deviate far from their means, and for sums of independent variables $\Pr(\text{sum}/n\text{ deviates by }a)\approx\ee^{-nI(a)}$.
+
+\textbf{Step 3: competition among $\ee^{nR}$ wrong codewords.} Suppose a fixed wrong codeword beats the true one with probability at most $\ee^{-nA}$. The union bound gives $P_{\rm e}\le\ee^{nR}\ee^{-nA}=\ee^{-n(A-R)}$. Exponentially many competitors are balanced against exponentially small pairwise confusion.
+
+\textbf{Check on BSC($0.05$) (logs base 2).} Random codewords, Bhattacharyya bound: for a pair of independent uniform words, $\mathbb E\sum_y\sqrt{W(y|x)W(y|x')}=\tfrac12+\tfrac12\cdot2\sqrt{\delta(1-\delta)}$ per symbol, i.e.\ $(1+z)/2$ with $z=2\sqrt{0.05\cdot0.95}=0.436$, so $A=1-\log_2(1+z)=0.478$ bits. At $R=0.3$ bit per use the bound is $2^{-n(0.478-0.3)}=2^{-0.178n}$, which coincides with the random-coding exponent $E_r(0.3)=0.178$ because $0.3$ is below the critical rate $0.306$. At $R=0.5>0.478$ the union bound is useless ($A-R<0$), yet the true exponent is still positive ($E_r=0.041$), showing that Gallager's refinement (with $\rho<1$) is needed above the cutoff rate.
+
+\emph{Remember.} Exponential decay needs independence (a rate function) plus exponentially many competitors; the exponent is a difference of two exponential rates.
+\end{qa}
+
+\begin{qa}[notebook Q1127]{For the reliability function $E(R)$ of a channel of capacity $C$, describe how it depends on the rate $R$: where it is large, where it vanishes, what is known about it (random-coding, expurgated and sphere-packing bounds), and what happens for $R>C$. Illustrate with the binary symmetric channel with crossover probability $0.05$.}\label{ch04:cp-q1127}
+\textbf{Qualitative shape.} $E(R)$ is non-increasing and convex in $R$. At low rate there are few codewords, they can be placed far apart, and errors are very unlikely: $E$ is large. As $R\uparrow C$ the codewords are packed at the limit that the channel can distinguish and $E(R)\downarrow0$. For $R\ge C$ no exponent exists: $P_{\rm e}$ does not go to zero (strong converse: it tends to $1$), so $E(R)=0$ in the sense of vanishing error.
+
+\textbf{Bounds.} $E(R)$ is known exactly only for part of the range. For all $R$: $\max(E_r,E_{\rm ex})\le E(R)\le E_{\rm sp}(R)$, with Gallager's forms $E_r=\max_{0\le\rho\le1}[E_0(\rho)-\rho R]$ and $E_{\rm sp}=\max_{\rho\ge0}[E_0(\rho)-\rho R]$. The two coincide above the critical rate $R_{\rm cr}=E_0'(1)$, so $E(R)$ is exact on $[R_{\rm cr},C)$. Below $R_{\rm cr}$ the random-coding exponent is a straight line of slope $-1$; expurgation improves it at low rate and a gap remains.
+
+\textbf{BSC($0.05$) (bits).} Computing $E_0(\rho)=\rho-(1+\rho)\log_2[\delta^{1/(1+\rho)}+(1-\delta)^{1/(1+\rho)}]$ and maximising numerically gives $C=0.7136$, $R_{\rm cr}=0.306$ and
+\begin{center}\begin{tabular}{cccccc}\hline $R$ & $0.1$ & $0.3$ & $0.5$ & $0.65$ & $0.70$\\\hline $E_r(R)$ & $0.378$ & $0.178$ & $0.0414$ & $0.00346$ & $1.56\times10^{-4}$\\ $E_{\rm sp}(R)$ & $0.516$ & $0.178$ & $0.0414$ & $0.00346$ & $1.56\times10^{-4}$\\\hline\end{tabular}\end{center}
+For $R\ge0.306$ the two rows agree, so $E(R)$ is exact there; at $R=0.1$ the true value lies in $[0.378,0.516]$ (expurgation raises the lower end). The exponent drops by a factor of order $10^{4}$ from $R=0.3$ to $R=0.7$.
+
+\textbf{Design reading.} Each increase of rate costs reliability, and near $C$ the cost is steep: a given $P_{\rm e}$ needs blocklength $\sim\ln(1/P_{\rm e})/E(R)$.
+
+\emph{Remember.} $E(R)$ decreases with $R$, is positive iff $R<C$, and is exactly known only between $R_{\rm cr}$ and $C$ for typical channels.
+\end{qa}
+
+\begin{qa}[notebook Q1131]{Why does the error exponent $E(R)$ of a discrete memoryless channel tend to zero as the rate $R$ approaches the capacity $C$? Derive how fast, using Gallager's function $E_0(\rho)$ with $E_0'(0)=C$ for the capacity-achieving input.}\label{ch04:cp-q1131}
+\textbf{Operational reason.} Capacity is the largest rate at which error can vanish. If $E(C)>0$ held, rates slightly above $C$ would also have error probability going to zero by continuity of the exponent in $R$, contradicting the strong converse. So $E$ must reach $0$ at $C$.
+
+\textbf{Derivation.} Near capacity, $E(R)=\max_\rho[E_0(\rho)-\rho R]$ is dominated by small $\rho$ (the optimal $\rho^\star\to0$ as $R\to C$; for the BSC $\rho^\star=0.023$ at $R=0.7$). Expand about $\rho=0$ for the capacity-achieving input: $E_0(0)=0$, $E_0'(0)=I(X;Y)=C$, and $E_0''(0)=-V$ where $V$ is the variance of the information density (the channel dispersion). Then
+\[E_0(\rho)-\rho R\approx\rho(C-R)-\tfrac12V\rho^2.\]
+Maximising over $\rho$ gives $\rho^\star=(C-R)/V$, hence
+\[E(R)\approx\frac{(C-R)^2}{2V}\quad\text{(nats, with $V$ in nats$^2$)}.\]
+The exponent vanishes quadratically, and the first-order term is exactly the mutual information, which is why capacity (not any other number) is the zero.
+
+\textbf{Check, BSC($0.05$).} $C=0.7136$ bits and $V=\delta(1-\delta)\log_2^2\frac{1-\delta}{\delta}=0.857$ bits$^2$. In bits the formula reads $E\approx(C-R)^2/(2V\ln2)$: at $R=0.65$ it gives $3.40\times10^{-3}$ against the exact $3.46\times10^{-3}$, and at $R=0.7$ it gives $1.557\times10^{-4}$ against $1.562\times10^{-4}$.
+
+\textbf{Consequence.} Communication near capacity is possible but needs very long blocks, $n\gtrsim 2V\ln(1/P_{\rm e})/(C-R)^2$; the finite-blocklength (normal) approximation is then the better tool.
+
+\emph{Remember.} $E(R)\propto(C-R)^2$: the approach to capacity is quadratic, with the dispersion as coefficient.
+\end{qa}
+
+\begin{qa}[notebook Q1132]{Give the random-coding error exponent in explicit form for (a) a binary symmetric channel with crossover probability $\delta$ and (b) a Gaussian channel $Y=X+Z$, $Z\sim\mathcal N(0,N)$, with power constraint $P$ and $A=P/N$. State their capacities, the qualitative behaviour, and evaluate each numerically.}\label{ch04:cp-q1132}
+\textbf{General recipe.} $E_r(R)=\max_{0\le\rho\le1}[E_0(\rho)-\rho R]$, where the function $E_0$ depends on the channel (logs in the same base as $R$).
+
+\textbf{(a) BSC.} The uniform input is optimal, and $E_0(\rho)=\rho-(1+\rho)\log_2\!\big[\delta^{1/(1+\rho)}+(1-\delta)^{1/(1+\rho)}\big]$ in bits, with $C=1-h(\delta)$. Sphere packing gives $E_{\rm sp}(R)=D(\delta_R\|\delta)$ with $h(\delta_R)=1-R$: an error needs the channel to behave as if its crossover probability were $\delta_R>\delta$, whose large-deviation cost is the divergence. For $\delta=0.05$: $C=0.7136$ bits, $R_{\rm cr}=0.306$, and at $R=0.5$ both exponents equal $0.0414$ bits ($\rho^\star=0.41$, $\delta_R=0.110$), at $R=0.3$ both equal $0.178$.
+
+\textbf{(b) Gaussian channel.} With Gaussian codewords of variance $P$, Gallager's function is
+\[E_0(\rho)=\frac\rho2\ln\!\Big(1+\frac{A}{1+\rho}\Big)\ \text{nats},\qquad C=\tfrac12\ln(1+A).\]
+Check: $E_0'(0)=\tfrac12\ln(1+A)=C$, so the exponent again vanishes at capacity. Geometry: codewords lie on a sphere of radius $\sqrt{nP}$, noise vectors have length $\approx\sqrt{nN}$ and a decoding error requires the noise to carry the received point nearer to another codeword; this is a Gaussian (chi-square) large deviation, in place of the binomial one for the BSC. For $A=3$ ($C=1$ bit $=0.693$ nats) evaluating $\max_\rho[E_0-\rho R]$ in bits gives $E_r=0.166$ at $R=0.5$ ($\rho^\star=0.82$), $0.0209$ at $R=0.8$ ($\rho^\star=0.22$) and $1.19\times10^{-3}$ at $R=0.95$ ($\rho^\star=0.048$).
+
+\textbf{Common structure.} $E(R)>0$ for $R<C$, decreasing, and $\to0$ quadratically at $C$; Hamming distance and binomial deviations for the BSC, Euclidean geometry and Gaussian deviations for the Gaussian channel. The exact $E(R)$ is known only above the critical rate; the formula for the sphere-packing exponent of the Gaussian channel (Shannon 1959) is more involved and is not reproduced here.
+
+\emph{Remember.} Same recipe $\max_\rho[E_0-\rho R]$, different $E_0$: the BSC $E_0$ is a sum over two letters, the Gaussian one is closed form because of the quadratic exponent.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook Q1133]{How are the error exponent $E(R)$ and finite-blocklength coding theory related, and how should each be used in the design of a practical communication system? Use the BSC with crossover probability $0.05$ and a target error probability $10^{-6}$ to compare the blocklength predicted by the exponent with that predicted by the normal (dispersion) approximation.}\label{ch21:cp-q1133}
+\textbf{Exponent view.} $P_{\rm e}\approx\ee^{-nE(R)}$ suggests $n\approx\ln(1/P_{\rm e})/E(R)$. With $P_{\rm e}=10^{-6}$, $\ln(1/P_{\rm e})=13.8$; if $E=0.05$ nats per use then $n\approx276$ (prefactors ignored). The exponent answers: how much does reliability fall when the rate rises, and how long must the code be?
+
+\textbf{Normal approximation.} The maximal rate at blocklength $n$ and error probability $\epsilon$ is $R^\star\approx C-\sqrt{V/n}\,Q^{-1}(\epsilon)+\frac{\log_2n}{2n}$, with $V$ the channel dispersion and $Q^{-1}$ the inverse Gaussian tail function. It captures the backoff from capacity at finite $n$ and is most accurate near $C$ at moderate $n$, where $E$ is tiny.
+
+\textbf{BSC($0.05$) (bits).} $C=0.7136$, $V=0.857$, $Q^{-1}(10^{-6})=4.75$. Solving each relation for $n$:
+\begin{center}\begin{tabular}{cccc}\hline $R$ & $E_r(R)$ & $n$ from $\log_2(1/P_{\rm e})/E_r$ & $n$ from normal approx.\\\hline $0.50$ & $0.0414$ & $482$ & $383$\\ $0.65$ & $0.00346$ & $5760$ & $4590$\\ $0.70$ & $1.56\times10^{-4}$ & $1.28\times10^{5}$ & $1.03\times10^{5}$\\\hline\end{tabular}\end{center}
+The two agree in order of magnitude and in the $(C-R)^{-2}$ growth; the exponent ignores the polynomial prefactor and the $\log n/(2n)$ term and is here about $25\%$ conservative.
+
+\textbf{Practical lessons.} Lower rate and longer blocks both help; operating near capacity costs very long codes. Real codes (LDPC, turbo, polar) additionally depend on decoder complexity and latency, so exponents give a benchmark and a trend, not a design formula.
+
+\emph{Remember.} Exponent: best for fixed $R<C$ and tiny $P_{\rm e}$; dispersion: best for $R$ near $C$ and moderate $n$.
+\end{qa}
+
+\begin{qa}[notebook Q1134]{What do error exponent analyses tell us, and what can they not tell us, about modern capacity-approaching codes (LDPC, turbo and polar codes)? State the benchmark inequalities and five limitations.}\label{ch21:cp-q1134}
+\textbf{What exponents give.} For a channel of capacity $C$ and any rate $R<C$, the reliability function obeys $E_r(R)\le E(R)\le E_{\rm sp}(R)$ (random-coding lower bound, sphere-packing upper bound, with expurgation improving the lower bound at low rates). This is a code-independent benchmark: no code can have a faster exponential decay than $E_{\rm sp}$, and random-like codes achieve $E_r$. Two codes both reaching capacity can still differ greatly in $P_{\rm e}$ at a given $n$; the exponent quantifies this.
+
+\textbf{The three code families.} \emph{LDPC} codes (sparse graphs, belief propagation) approach capacity; they are analysed by density-evolution thresholds, stopping/trapping sets and minimum distance. \emph{Turbo} codes (concatenated convolutional codes, iterative decoding) show a steep waterfall and then an error floor dominated by low-weight codewords. \emph{Polar} codes use channel polarisation and, with successive-cancellation decoding, achieve capacity with $P_{\rm e}\approx2^{-N^{\beta}}$ for any $\beta<1/2$ at fixed rate (Arikan--Telatar), a different scaling from $\ee^{-nE(R)}$.
+
+\textbf{Limitations.} (1) $E(R)$ is known exactly only for some channels and for $R\ge R_{\rm cr}$. (2) It is asymptotic in $n$; at moderate $n$ prefactors matter. (3) It assumes optimal (maximum-likelihood) decoding of an ideal ensemble; belief propagation or successive cancellation may not reach it. (4) Real error curves have several regimes (waterfall and floor) that one exponent cannot describe. (5) Near capacity $E\propto(C-R)^2$ is tiny, so dispersion-based finite-blocklength analysis is more informative.
+
+\textbf{Practical use.} Exponents explain the trend rate--reliability--length; the design of an actual code needs decoder complexity, simulation and finite-length analysis as well.
+
+\emph{Remember.} Exponent bounds say what is possible; they do not predict the finite-length error curve of a specific iterative-decoded code.
+\end{qa}

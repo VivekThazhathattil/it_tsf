@@ -1,0 +1,138 @@
+%%CH 40
+\begin{qa}[notebook Q345]{Find the harmonic function $u(r,\theta)$ in the unit disk $r<1$ that equals a given continuous function $f(\theta)$ on the boundary circle $r=1$ (Laplace's equation $\nabla^2u=0$, $u(1,\theta)=f(\theta)$). Derive the Poisson integral formula by separation of variables, sum the Poisson kernel in closed form, and show that the result satisfies the mean value property and the boundary condition.}\label{ch40:cp-q345}
+\textbf{Separation of variables.} In polar coordinates $\nabla^2u=u_{rr}+u_r/r+u_{\theta\theta}/r^2=0$. A product $R(r)\Theta(\theta)$ with $\Theta$ $2\pi$-periodic gives $\Theta=\cos n\theta,\sin n\theta$ and the Euler equation $r^2R''+rR'-n^2R=0$, so $R=r^{n}$ or $r^{-n}$ ($n\ge1$), and $R=1$ or $\ln r$ for $n=0$. Regularity at $r=0$ discards $r^{-n}$ and $\ln r$:
+\[ u(r,\theta)=a_0+\sum_{n\ge1}r^n(a_n\cos n\theta+b_n\sin n\theta). \]
+Setting $r=1$ requires $a_n,b_n$ to be the Fourier coefficients of $f$: $a_0=\frac1{2\pi}\int_0^{2\pi}f\,\mathrm d\varphi$, $a_n=\frac1\pi\int f\cos n\varphi\,\mathrm d\varphi$, $b_n=\frac1\pi\int f\sin n\varphi\,\mathrm d\varphi$.
+
+\textbf{Poisson kernel.} Insert the coefficients and interchange sum and integral (allowed for $r<1$ since $r^n$ makes the series converge uniformly):
+\[ u(r,\theta)=\frac1{2\pi}\int_0^{2\pi}P_r(\theta-\varphi)f(\varphi)\,\mathrm d\varphi,\qquad P_r(\alpha)=1+2\sum_{n\ge1}r^n\cos n\alpha. \]
+Because $\sum_{n\ge1}(re^{i\alpha})^n=re^{i\alpha}/(1-re^{i\alpha})$, we get $P_r(\alpha)=\mathrm{Re}\,\frac{1+re^{i\alpha}}{1-re^{i\alpha}}=\frac{1-r^2}{1-2r\cos\alpha+r^2}$. Hence
+\[ u(r,\theta)=\frac1{2\pi}\int_0^{2\pi}\frac{1-r^2}{1-2r\cos(\theta-\varphi)+r^2}\,f(\varphi)\,\mathrm d\varphi. \]
+
+\textbf{Properties of the kernel.} $P_r>0$ (numerator and denominator $=|1-re^{i\alpha}|^2$ are positive) and $\frac1{2\pi}\int P_r\,\mathrm d\alpha=1$ (all $\cos n\alpha$ terms integrate to zero). So $u$ is a weighted average of boundary values with positive weights of total mass one.
+
+\textbf{Mean value property.} Each term $r^n\cos n\theta$, $r^n\sin n\theta$ is harmonic, so $u$ is harmonic. Setting $r=0$ gives $u(0)=a_0=\frac1{2\pi}\int_0^{2\pi}f\,\mathrm d\varphi$: the centre value is the circle average. The same argument on any disk $B_\rho(z_0)\Subset D$ (rescale and translate) gives $u(z_0)=\frac1{2\pi}\int_0^{2\pi}u(z_0+\rho e^{i\psi})\,\mathrm d\psi$.
+
+\textbf{Boundary condition.} For $r\to1^-$ the kernel becomes an approximate identity: $P_r\ge0$, unit mean, and for any $\delta>0$, $\sup_{|\alpha|>\delta}P_r(\alpha)\le\frac{1-r^2}{1-2r\cos\delta+r^2}\to0$. Split $u(r,\theta_0)-f(\theta_0)=\frac1{2\pi}\int P_r(\theta_0-\varphi)[f(\varphi)-f(\theta_0)]\,\mathrm d\varphi$ into $|\varphi-\theta_0|<\delta$ (small by continuity of $f$, since the weights have mass at most one) and the rest (small because $P_r\to0$ uniformly and $f$ is bounded). Hence $u\to f(\theta_0)$.
+
+\textbf{Numerical check.} For $f=\cos2\theta+\tfrac12\sin\theta$ the integral at $r=0.5$, $\theta=0.6$ gives $0.23175$, equal to the exact harmonic extension $r^2\cos2\theta+\tfrac12r\sin\theta$; at $r=0.999$ it gives $0.6437$ against $f(0.6)=0.6447$. \textbf{Remember:} fluid analogy, the disk interior value is a nonlocal average of the boundary forcing, the weight peaking at the nearest boundary point.
+\end{qa}
+
+\begin{qa}[notebook Q347]{Explain Perron's method for the Dirichlet problem $\nabla^2u=0$ in a bounded domain $\Omega\subset\mathbb R^n$ with $u=g$ on $\partial\Omega$ ($g$ continuous): how the solution is built as a supremum of subharmonic functions, why the supremum is harmonic, and what condition on the boundary points guarantees that it takes the boundary values.}\label{ch40:cp-q347}
+\textbf{Idea.} Instead of solving the problem by a formula, take the largest function lying below the data in the sense of the maximum principle. A continuous function $v$ is \emph{subharmonic} if on every ball $B\Subset\Omega$ it lies below the harmonic function $h_B$ with the same values on $\partial B$ (equivalently $v(x_0)\le$ its average over every sphere about $x_0$; for $v\in C^2$, $\nabla^2v\ge0$). Subharmonic functions are the ``sub-solutions'' of an equilibrium problem.
+
+\textbf{Construction.} Let $S_g$ be the set of subharmonic $v$ in $\Omega$ with $\limsup_{x\to\xi}v(x)\le g(\xi)$ for every $\xi\in\partial\Omega$. It is non-empty (the constant $\min g$ belongs to it) and bounded above by $\max g$, by the maximum principle for subharmonic functions. Define
+\[ u(x)=\sup_{v\in S_g}v(x). \]
+
+\textbf{Step 1: $u$ is harmonic.} Two facts. (a) The maximum of two members of $S_g$ is a member. (b) Harmonic lifting: if $v\in S_g$ and $B\Subset\Omega$ is a ball, let $h$ be the harmonic function in $B$ with $h=v$ on $\partial B$ (Poisson formula) and put $V=h$ in $B$, $V=v$ outside. Then $V\ge v$ and $V\in S_g$, so no member is optimal unless it is already harmonic inside every ball. Now fix a ball $B$, pick $v_k\in S_g$ with $v_k(x_0)\to u(x_0)$, replace them by their liftings (still $\le u$, still tending to $u(x_0)$), and use Harnack's inequality: a bounded sequence of harmonic functions has a locally uniformly convergent subsequence with harmonic limit $w\le u$, $w(x_0)=u(x_0)$. Repeating the argument at any other point of $B$ with a lifted competitor built from $w$ shows $w\equiv u$ in $B$. So $u$ is harmonic.
+
+\textbf{Step 2: boundary values.} This is where geometry enters. A boundary point $\xi$ is \emph{regular} if there is a barrier at $\xi$: a superharmonic function $b>0$ in $\Omega$ (continuous up to $\bar\Omega$, near $\xi$) with $b(\xi)=0$. Given $\varepsilon$, the functions $g(\xi)-\varepsilon-Kb$ (sub-solutions in $S_g$ for $K$ large) and $g(\xi)+\varepsilon+Kb$ (super-solutions bounding every member of $S_g$ from above) squeeze $u$ to $g(\xi)\pm\varepsilon$ as $x\to\xi$. Smooth domains and domains with an exterior cone or ball condition have all points regular; a counter-example is a punctured ball, whose isolated boundary point is irregular (the solution ignores the value prescribed there).
+
+\textbf{Uniqueness and meaning.} If $u_1,u_2$ are both solutions, $u_1-u_2$ is harmonic with zero data and the maximum principle gives $u_1=u_2$. Perron's method is nonlinear in construction even though Laplace's equation is linear, needs no explicit geometry, and extends to nonlinear elliptic equations and viscosity solutions. \textbf{Remember:} existence rests on comparison plus boundary regularity, not on formulas.
+\end{qa}
+
+\begin{qa}[notebook Q348]{If a function $u$ solves Poisson's equation $\nabla^2u=f$ in an open set $\Omega\subset\mathbb R^n$ and the source $f$ is smooth, how smooth is $u$? State the Hölder, Sobolev and analytic versions of the regularity result, explain why solutions gain two derivatives, and say where regularity can fail.}\label{ch40:cp-q348}
+\textbf{Result.} Elliptic regularity: if $u$ is a distribution with $\nabla^2u=f$ in the weak sense, then $u$ is exactly two derivatives smoother than $f$ in the interior.
+\begin{itemize}
+\item $f\in C^\infty(\Omega)\Rightarrow u\in C^\infty(\Omega)$ (even if $u$ was only assumed to be a distribution).
+\item Hölder (Schauder): $f\in C^{k,\alpha}_{loc}$, $0<\alpha<1$ $\Rightarrow$ $u\in C^{k+2,\alpha}_{loc}$, with $\|u\|_{C^{k+2,\alpha}(B_r)}\le C(\|u\|_{L^\infty(B_R)}+\|f\|_{C^{k,\alpha}(B_R)})$ for $r<R$.
+\item Sobolev: $f\in H^k_{loc}\Rightarrow u\in H^{k+2}_{loc}$.
+\item Analytic: $f$ real analytic $\Rightarrow$ $u$ real analytic (in particular harmonic functions, $f=0$, are analytic).
+\end{itemize}
+The Hölder exponent $\alpha$ is essential: $f$ merely continuous does not give $u\in C^2$ (a counter-example is $u=x_1x_2\ln|\ln r|$ near the origin in the plane).
+
+\textbf{Why two derivatives.} Write locally $u=-\int\Phi(x-y)f(y)\,\mathrm dy+h$, where $\Phi$ is the fundamental solution ($\Phi\propto|x|^{2-n}$ for $n\ge3$) and $h$ is harmonic, hence analytic. The convolution with $\Phi$ is smoothing: $\Phi\sim|x|^{2-n}$ is locally integrable and $D^2\Phi\sim|x|^{-n}$ is a singular integral kernel that is bounded on Hölder and $L^p$ spaces. Equivalently, in Fourier space $-|\xi|^2\hat u=\hat f$, so $\hat u=-\hat f/|\xi|^2$: the symbol $|\xi|^2$ is nonzero for $\xi\neq0$, which damps high frequencies by $|\xi|^{-2}$ and turns two orders of smallness into two derivatives.
+
+\textbf{Where it fails.} Near the boundary regularity also depends on $\partial\Omega$ and the boundary data; at a re-entrant corner of angle $\omega>\pi$ the solution behaves like $r^{\pi/\omega}$, whose gradient is singular, even for smooth $f$. By contrast, hyperbolic equations transport singularities along characteristics without smoothing, whereas elliptic equations smooth everything at once because they have no characteristic directions. \textbf{Remember:} $f\in C^{k,\alpha}\Rightarrow u\in C^{k+2,\alpha}$, and $f\in C^\infty$ or analytic $\Rightarrow$ the same for $u$.
+\end{qa}
+
+%%CH 41
+\begin{qa}[notebook Q350]{On a uniform grid $x_i=ih$ derive the central second-difference approximation $f''(x_i)\approx[f_{i+1}-2f_i+f_{i-1}]/h^2$ from Taylor series, find its order of accuracy and leading error term, and compare it with the one-sided approximations $[f_i-2f_{i+1}+f_{i+2}]/h^2$ and $[f_i-2f_{i-1}+f_{i-2}]/h^2$.}\label{ch41:cp-q350}
+\textbf{Derivation.} Expand about $x_i$: $f_{i\pm1}=f_i\pm hf'_i+\frac{h^2}2f''_i\pm\frac{h^3}6f'''_i+\frac{h^4}{24}f^{(4)}_i\pm\dots$. Adding the two expansions, all odd derivatives cancel (the stencil is symmetric about $x_i$):
+\[ f_{i+1}+f_{i-1}-2f_i=h^2f''_i+\frac{h^4}{12}f^{(4)}_i+O(h^6). \]
+Dividing by $h^2$,
+\[ f''_i=\frac{f_{i+1}-2f_i+f_{i-1}}{h^2}-\frac{h^2}{12}f^{(4)}_i+O(h^4). \]
+The formula is therefore \emph{second-order accurate}, with leading truncation error $-\frac{h^2}{12}f^{(4)}$: halving $h$ reduces the error by a factor of four.
+
+\textbf{One-sided versions.} Expanding $f_{i+1}$ and $f_{i+2}$ about $x_i$ gives $f_i-2f_{i+1}+f_{i+2}=h^2f''_i+h^3f'''_i+O(h^4)$, so $[f_i-2f_{i+1}+f_{i+2}]/h^2=f''_i+hf'''_i+O(h^2)$: only \emph{first-order} accurate, since the odd term $f'''$ no longer cancels. The backward version is $f''_i-hf'''_i+O(h^2)$. A second-order one-sided formula needs a fourth point: $[2f_i-5f_{i+1}+4f_{i+2}-f_{i+3}]/h^2=f''_i-\frac{11}{12}h^2f^{(4)}_i+O(h^3)$ (coefficients found by solving the Taylor conditions).
+
+\textbf{Numerical check} for $f=\sin x$ at $x=1$ (exact $f''=-0.84147$), error of each formula: central $7.0\times10^{-4}$ at $h=0.1$ and $1.75\times10^{-4}$ at $h=0.05$ (ratio 4); the three-point one-sided formula $-4.9\times10^{-2}$ and $-2.6\times10^{-2}$ (ratio 1.9). The central formula is about 70 times more accurate at the same $h$. \textbf{Remember:} symmetric stencils cancel odd Taylor terms and gain one order; one-sided stencils (needed at boundaries) cost an extra point to recover second order.
+\end{qa}
+
+\begin{qa}[notebook Q351]{Finite-difference approximations are built from Taylor series. Explain how, for a stencil of grid points $x_i+m_jh$ with weights $c_j$, one chooses the weights so that the stencil approximates $f^{(d)}(x_i)$, and how the order of accuracy and the leading truncation error are read off from the Taylor expansion. Illustrate with a three-point stencil for $f'$.}\label{ch41:cp-q351}
+\textbf{Method of undetermined coefficients.} Seek $f^{(d)}(x_i)\approx h^{-d}\sum_jc_jf(x_i+m_jh)$. Expanding each value, $f(x_i+m_jh)=\sum_{k\ge0}\frac{(m_jh)^k}{k!}f^{(k)}_i$, so the sum equals $\sum_k\frac{h^k}{k!}\big(\sum_jc_jm_j^k\big)f^{(k)}_i$. Matching the target requires the moment conditions
+\[ \sum_jc_jm_j^k=0\ (k<d),\qquad \sum_jc_jm_j^d=d!, \]
+a linear (Vandermonde) system. A stencil with $N$ points can satisfy $N$ conditions ($k=0,\dots,N-1$); if it satisfies them for all $k\le d+p-1$ the \emph{order of accuracy} is $p$.
+
+\textbf{Truncation error.} After the conditions are met, the first moment that does not vanish, $\mu_{d+p}=\sum_jc_jm_j^{d+p}$, gives the leading error term
+\[ \tau=\frac{\mu_{d+p}}{(d+p)!}\,h^{p}f^{(d+p)}_i+O(h^{p+1}), \]
+so the scheme is of order $p$ and the coefficient is the \emph{leading truncation error coefficient}.
+
+\textbf{Example: first derivative, points $-1,0,1$.} Conditions: $c_{-1}+c_0+c_1=0$, $-c_{-1}+c_1=1$, $c_{-1}+c_1=0$ (that is $k=2$, to kill $f''$), giving $c_{-1}=-\frac12,\ c_0=0,\ c_1=\frac12$: the central difference. The next moment is $\mu_3=c_{-1}(-1)^3+c_1=1$, so $\tau=\frac{1}{3!}h^2f'''=\frac{h^2}6f'''$ and $p=2$. The extra point with a free weight was ``spent'' on the extra vanishing moment $k=2$. With points $0,1$ only two conditions are available and the result is the forward difference with $\mu_2=1$, $\tau=\frac h2f''$, $p=1$. With points $-2,\dots,2$ one gets $\frac1{12h}[f_{-2}-8f_{-1}+8f_1-f_2]$, $p=4$.
+
+\textbf{Numerical check.} For $\sin x$ at $x=1$ the observed errors fall by factors $2$, $4$ and $16$ when $h$ is halved for the two-, three- and five-point formulas, matching $p=1,2,4$ and a predicted central error $\frac{h^2}6|f'''|=9.0\times10^{-4}$ at $h=0.1$ (observed $9.0\times10^{-4}$). \textbf{Remember:} order = number of vanishing Taylor moments beyond the first needed; symmetry gives free cancellations; the error coefficient tells which derivative of the solution will appear as the numerical (diffusive or dispersive) artefact.
+\end{qa}
+
+\begin{qa}[notebook Q352]{What does it mean for a finite-difference approximation to be first-order or second-order accurate? Use the forward/backward and central difference formulas for $f'$ as examples, say what happens to the error when the grid spacing is halved, and explain the consequences for numerical simulations of fluid flow (numerical diffusion and dispersion).}\label{ch41:cp-q352}
+\textbf{Definition.} An approximation $D_hf$ of a derivative $Df$ is of order $p$ if $D_hf-Df=Ch^p+O(h^{p+1})$ with $C\neq0$ independent of $h$ (for smooth $f$). The error is then proportional to $h^p$.
+
+\textbf{Examples.} Taylor expansion gives
+\[ \frac{f(x+h)-f(x)}h=f'+\frac h2f''+O(h^2),\quad \frac{f(x)-f(x-h)}h=f'-\frac h2f''+O(h^2),\quad \frac{f(x+h)-f(x-h)}{2h}=f'+\frac{h^2}6f'''+O(h^4). \]
+Forward and backward differences are first order ($p=1$); the central difference is second order ($p=2$), because the symmetric stencil cancels the $h$ term.
+
+\textbf{Halving the grid.} The error of a first-order scheme is halved ($h\to h/2$ gives $C(h/2)=\frac12Ch$), of a second-order scheme quartered. Numerically, for $f=\sin x$ at $x=1$: forward error $-4.29\times10^{-2}$, $-2.13\times10^{-2}$, $-1.06\times10^{-2}$ for $h=0.1,0.05,0.025$; central $-9.0\times10^{-4}$, $-2.25\times10^{-4}$, $-5.6\times10^{-5}$. To get a $10^{-4}$ error in one dimension the first-order scheme needs $h\sim2\times10^{-4}$, the second-order one $h\sim0.02$; in three dimensions and time the cost ratio is enormous.
+
+\textbf{Consequences for flow simulation.} Take $u_t+au_x=0$ ($a>0$ the advection speed) discretised in space. The first-order upwind difference $(u_i-u_{i-1})/h$ makes the scheme solve $u_t+au_x=\frac{ah}2u_{xx}-\frac{ah^2}6u_{xxx}+\dots$: an artificial \emph{diffusion} of size $\nu_{num}=ah/2$ ($=5\times10^{-3}$\,m$^2$/s for $a=1$\,m/s, $h=0.01$\,m, comparable to a physical viscosity of a viscous liquid) that smears shear layers, vortices and wave amplitudes. The central difference gives $u_t+au_x=-\frac{ah^2}6u_{xxx}$: no damping but a \emph{dispersive} error, so short waves travel at the wrong speed and oscillations appear near steep gradients. First-order methods are robust (monotone) but over-dissipative; second-order methods resolve smooth structures far better but need stabilisation or limiters near shocks and under-resolved regions. \textbf{Remember:} the order sets how fast the error shrinks under refinement; the leading error term (even or odd derivative) tells whether it acts as diffusion or dispersion.
+\end{qa}
+
+\begin{qa}[notebook Q353]{Derive a second-order accurate one-sided (forward) approximation to the first derivative $f'(x_i)$ on a uniform grid of spacing $\Delta x$ using the points $x_i,x_{i+1},x_{i+2}$, and its backward counterpart. State its truncation error and how many extra grid points it needs compared with the first-order forward or backward difference.}\label{ch41:cp-q353}
+\textbf{Setup.} Write $f'_i\approx(af_i+bf_{i+1}+cf_{i+2})/\Delta x$ and expand about $x_i$:
+\[ f_{i+1}=f_i+\Delta xf'_i+\tfrac12\Delta x^2f''_i+\tfrac16\Delta x^3f'''_i+\dots,\quad f_{i+2}=f_i+2\Delta xf'_i+2\Delta x^2f''_i+\tfrac43\Delta x^3f'''_i+\dots \]
+Then $af_i+bf_{i+1}+cf_{i+2}=(a+b+c)f_i+(b+2c)\Delta xf'_i+(\tfrac b2+2c)\Delta x^2f''_i+(\tfrac b6+\tfrac{4c}3)\Delta x^3f'''_i+\dots$.
+
+\textbf{Conditions.} To reproduce $f'_i$ we need the $f_i$ coefficient to vanish, the $f'_i$ coefficient to equal one, and (for second order) the $f''_i$ coefficient to vanish:
+\[ a+b+c=0,\qquad b+2c=1,\qquad \tfrac b2+2c=0. \]
+The last gives $b=-4c$; then $-4c+2c=1\Rightarrow c=-\tfrac12$, $b=2$, $a=-\tfrac32$. Therefore
+\[ f'_i=\frac{-3f_i+4f_{i+1}-f_{i+2}}{2\Delta x}+\frac{\Delta x^2}{3}f'''_i+O(\Delta x^3),\]
+so the truncation error is $\frac{\Delta x^2}3f'''_i$ and the scheme is second order. Reflecting the stencil ($\Delta x\to-\Delta x$) gives the backward formula
+\[ f'_i=\frac{3f_i-4f_{i-1}+f_{i-2}}{2\Delta x}+\frac{\Delta x^2}3f'''_i+O(\Delta x^3). \]
+
+\textbf{Extra points.} The first-order difference uses two points; this one uses three, i.e.\ \emph{one additional point}: the extra weight gives one more degree of freedom, spent on cancelling the $O(\Delta x)$ error term $\frac{\Delta x}2f''$.
+
+\textbf{Numerical check.} For $\sin x$ at $x=1$ the error is $1.58\times10^{-3}$ at $\Delta x=0.1$ and $4.2\times10^{-4}$ at $0.05$ (ratio $3.7\approx4$), whereas the two-point forward difference gives $-4.3\times10^{-2}$ and $-2.1\times10^{-2}$. The predicted $\frac{\Delta x^2}3|f'''|=1.8\times10^{-3}$ at $\Delta x=0.1$ agrees to leading order. \textbf{Use:} such formulas close the stencil at walls and inflow boundaries where a central stencil would need a point outside the domain; the weights are not symmetric, so the error is of different sign than the central scheme's.
+\end{qa}
+
+\begin{qa}[notebook Q354]{Compare the forward, backward and central difference approximations of a first derivative with respect to accuracy, stability (for the advection equation $u_t+au_x=0$ with $a>0$ constant), computational cost and treatment at boundaries.}\label{ch41:cp-q354}
+Notation: $D_+u_i=(u_{i+1}-u_i)/\Delta x$, $D_-u_i=(u_i-u_{i-1})/\Delta x$, $D_0u_i=(u_{i+1}-u_{i-1})/(2\Delta x)$.
+
+\textbf{Accuracy.} $D_\pm u=u'\pm\frac{\Delta x}2u''+O(\Delta x^2)$ (first order), $D_0u=u'+\frac{\Delta x^2}6u'''+O(\Delta x^4)$ (second order). The central stencil is symmetric, so the even-order Taylor terms cancel.
+
+\textbf{Stability for advection.} Information travels with speed $a>0$ from the left, so $D_-$ (taking values from upwind) is the physically consistent choice. For explicit Euler in time with $\nu=a\Delta t/\Delta x$ and a Fourier mode $e^{i\theta j}$, the amplification factors are
+\begin{itemize}
+\item upwind $D_-$: $G=1-\nu(1-e^{-i\theta})$, $|G|^2=1-2\nu(1-\nu)(1-\cos\theta)\le1$ for $0\le\nu\le1$: stable (with numerical diffusion $\frac{a\Delta x}2(1-\nu)u_{xx}$);
+\item downwind $D_+$: $G=1-\nu(e^{i\theta}-1)$, $|G|^2=1+2\nu(1+\nu)(1-\cos\theta)>1$: unstable for every $\nu>0$;
+\item central $D_0$: $G=1-i\nu\sin\theta$, $|G|^2=1+\nu^2\sin^2\theta>1$: unstable with forward Euler (mildly: growth rate $O(\Delta t)$), although stable with Runge--Kutta schemes whose stability region contains part of the imaginary axis (e.g.\ RK4 up to $\nu\lesssim2.8$).
+\end{itemize}
+For $\nu=0.5$ the maxima of $|G|$ over $\theta$ are $1.0$ (upwind), $2.0$ (downwind) and $1.12$ (central, forward Euler), checked numerically. So one-sided differences are dissipative and, if oriented upwind, robust; central differences are non-dissipative (the error is dispersive) and need a suitable time integrator or filtering. For diffusion ($u_{xx}$) the centred second difference is the natural choice.
+
+\textbf{Cost.} All are $O(1)$ operations per point; the central stencil uses 3 points and $D_\pm$ two, a negligible difference except for the larger ghost-cell layers and communication in parallel codes.
+
+\textbf{Boundaries.} A central stencil at the first grid point needs $u_{-1}$ outside the domain, so a one-sided formula (or a ghost value from a boundary condition) is needed there; one-sided differences are natural at physical boundaries. To keep second-order accuracy use $(-3u_0+4u_1-u_2)/(2\Delta x)$. \textbf{Remember:} accuracy favours central; causality and robustness favour upwind-biased; boundaries force one-sided.
+\end{qa}
+
+\begin{qa}[notebook Q356]{How is a higher-order finite-difference scheme for the first or second derivative derived? Obtain the fourth-order five-point central formulas for $f'$ and $f''$ on a uniform grid of spacing $\Delta x$, and then the fourth-order compact (implicit, Pad\'e) scheme $\alpha f'_{i-1}+f'_i+\alpha f'_{i+1}=\frac a{2\Delta x}(f_{i+1}-f_{i-1})$, with $\alpha$ and $a$ determined by Taylor series. Compare the two approaches.}\label{ch41:cp-q356}
+\textbf{Principle.} Expand all stencil values about $x_i$, then choose the weights so that the target derivative is retained and as many lower error terms as possible vanish.
+
+\textbf{Five-point $f'$.} For a first derivative the weights are antisymmetric, so $f'_i\approx[A(f_{i+1}-f_{i-1})+B(f_{i+2}-f_{i-2})]/\Delta x$. With $f_{i+1}-f_{i-1}=2\Delta xf'+\frac{\Delta x^3}3f'''+\frac{\Delta x^5}{60}f^{(5)}+\dots$ and $f_{i+2}-f_{i-2}=4\Delta xf'+\frac{8\Delta x^3}3f'''+\frac{8\Delta x^5}{15}f^{(5)}+\dots$ the result is $(2A+4B)f'+(\frac A3+\frac{8B}3)\Delta x^2f'''+\dots$. Requiring $2A+4B=1$ and $A+8B=0$ gives $A=\frac23$, $B=-\frac1{12}$:
+\[ f'_i=\frac{-f_{i+2}+8f_{i+1}-8f_{i-1}+f_{i-2}}{12\Delta x}+\frac{\Delta x^4}{30}f^{(5)}_i+O(\Delta x^6). \]
+
+\textbf{Five-point $f''$.} The weights are symmetric: $[A(f_{i+1}+f_{i-1})+B(f_{i+2}+f_{i-2})+Cf_i]/\Delta x^2$. Matching $f_i$, $f''$ and $f^{(4)}$ coefficients: $2A+2B+C=0$, $A+4B=1$, $\frac A{12}+\frac{4B}3=0$, so $A=\frac43$, $B=-\frac1{12}$, $C=-\frac52$:
+\[ f''_i=\frac{-f_{i+2}+16f_{i+1}-30f_i+16f_{i-1}-f_{i-2}}{12\Delta x^2}+\frac{\Delta x^4}{90}f^{(6)}_i+O(\Delta x^6). \]
+(Both verified by solving the Taylor conditions symbolically; for $\sin x$ at $x=1$ the errors fall by a factor $16$ per halving of $\Delta x$.)
+
+\textbf{Compact scheme.} Allow unknown derivatives at neighbours to enter implicitly. Expanding $f'_{i\pm1}$ and $f_{i\pm1}$ about $x_i$, the symmetric terms give $(1+2\alpha)f'+\alpha\Delta x^2f'''+\frac{\alpha\Delta x^4}{12}f^{(5)}=af'+\frac{a\Delta x^2}6f'''+\frac{a\Delta x^4}{120}f^{(5)}+\dots$. Matching the $f'$ and $f'''$ terms: $a=1+2\alpha$ and $\alpha=a/6$, so $\alpha=\frac14$, $a=\frac32$:
+\[ \tfrac14f'_{i-1}+f'_i+\tfrac14f'_{i+1}=\frac{3}{4\Delta x}(f_{i+1}-f_{i-1}),\]
+with remaining error $O(\Delta x^4)$ (the residual of the $\Delta x^4$ terms is $\frac{\alpha}{12}-\frac a{120}=\frac1{48}-\frac1{80}=\frac1{120}\neq0$, i.e.\ an error constant $\frac1{180}$ after dividing by $1+2\alpha=\frac32$). Numerically the residual falls by $16$ per halving ($7.2\times10^{-6},4.5\times10^{-7},2.8\times10^{-8}$ at $\Delta x=0.2,0.1,0.05$).
+
+\textbf{Comparison.} Both are fourth order. The explicit scheme widens the stencil to five points (more boundary closures, leading error constant $\frac1{30}$); the compact scheme keeps a three-point right-hand side but couples all $f'_i$ through a tridiagonal system, solved in $O(N)$ by the Thomas algorithm, and has a six times smaller error constant ($\frac1{180}$), so it resolves short waves (wide range of modified wavenumber) better, which matters for turbulence and vortex simulations. \textbf{Remember:} wider stencil buys accuracy locally; implicit coupling buys it globally.
+\end{qa}

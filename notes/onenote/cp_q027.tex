@@ -1,0 +1,212 @@
+%%CH 41
+\begin{qa}[notebook Q458]{A linear finite-difference scheme with constant coefficients, $u_j^{n+1}=\sum_{m=-M}^{M}a_m u_{j+m}^n$ on a uniform grid $x_j=j\Delta x$, $t_n=n\Delta t$, is used to advance a PDE. Explain the von Neumann stability analysis: why a Fourier mode $\hat e^{\,n}\ee^{\mathrm i\theta j}$ with $\theta=k\Delta x$ is the natural test function, how the amplification factor $G(\theta)$ is defined, and why stability requires $|G(\theta)|\le1$ for every $\theta\in[-\pi,\pi]$. Illustrate with first-order upwind for $u_t+au_x=0$, $a>0$.}\label{ch41:cp-q458}
+\textbf{What is tested.} Let $u^n_j$ be the numerical solution. The error $e^n_j=u^n_j-u(x_j,t_n)$ obeys the same difference equation with an extra forcing by the truncation error, $e^{n+1}_j=\sum_m a_me^n_{j+m}-\Delta t\,\tau^n_j$. Stability asks whether a disturbance that is already present grows under repeated updates, i.e.\ the behaviour of the homogeneous equation $d^{n+1}_j=\sum_m a_md^n_{j+m}$ (the difference of two numerical solutions). Below $e^n_j$ denotes such a disturbance.
+
+\textbf{Why Fourier modes.} Define the shift $(S_+e)_j=e_{j+1}$. For $\varphi_j=\ee^{\mathrm i\theta j}$ we get $S_+\varphi=\ee^{\mathrm i\theta}\varphi$ and $S_-\varphi=\ee^{-\mathrm i\theta}\varphi$: a discrete wave is an eigenvector of every shift, only its complex amplitude changes. Since a constant-coefficient scheme is built from shifts with $j$-independent weights, it maps each mode into a multiple of itself; different $\theta$ do not talk to each other (the fluid analogue is that linear constant-coefficient equations decouple into independent Fourier modes). Hence we may write $e^n_j=\hat e^{\,n}\ee^{\mathrm i\theta j}$ with $\theta=k\Delta x\in[-\pi,\pi]$ (shorter waves than $2\Delta x$ cannot exist on the grid), and the update becomes the scalar relation
+\[ \hat e^{\,n+1}=G(\theta)\hat e^{\,n},\qquad G(\theta)=\sum_{m}a_m\ee^{\mathrm i m\theta},\qquad e^n_j=G(\theta)^n\hat e^{\,0}\ee^{\mathrm i\theta j}. \]
+\textbf{Why $|G|\le1$.} Stability means that the growth over a fixed time $T=n\Delta t$ stays bounded independently of $n$ (equivalently of $\Delta t$, $\Delta x$): $|G|^n|\hat e^0|\le C|\hat e^0|$. If $|G(\theta_0)|>1$ for even one $\theta_0$, then $|G|^n$ grows geometrically and, with $n=T/\Delta t\to\infty$, exceeds any $C$ (a tiny round-off component at $\theta_0$ is amplified without bound). If $|G|\le1$ for all $\theta$, no mode grows. (A bounded factor $|G|\le1+O(\Delta t)$ is also allowed, because $(1+K\Delta t)^n\le \ee^{KT}$.)
+
+\textbf{Example.} Upwind: $u_j^{n+1}=u_j^n-C(u_j^n-u_{j-1}^n)$, $C=a\Delta t/\Delta x$. Then $G=1-C(1-\ee^{-\mathrm i\theta})$ and
+\[ |G|^2=(1-C+C\cos\theta)^2+C^2\sin^2\theta=1-2C(1-C)(1-\cos\theta). \]
+Since $1-\cos\theta\ge0$ (zero only at $\theta=0$), $|G|\le1$ for all $\theta$ if and only if $C(1-C)\ge0$, i.e.\ $0\le C\le1$: the CFL restriction.
+
+\textbf{Remember.} $G(\theta)$ is the symbol of the update operator; $\max_\theta|G|\le1$ means that no smooth or grid-scale disturbance is amplified. The criterion is exact for constant coefficients, uniform grid, periodic or infinite domain.
+\end{qa}
+
+\begin{qa}[notebook Q459]{For the linear advection equation $u_t+cu_x=0$ ($c$ a constant speed) the forward-time centred-space (FTCS) scheme is $u_j^{n+1}=u_j^n-\tfrac r2(u_{j+1}^n-u_{j-1}^n)$ with $r=c\Delta t/\Delta x$. Derive its amplification factor with a Fourier mode, show that $|G|>1$ for some wavenumbers whenever $r\neq0$, and explain physically why centred differences combined with forward Euler are unconditionally unstable.}\label{ch41:cp-q459}
+Insert $u_j^n=G^n\ee^{\mathrm i j\theta}$, $\theta=k\Delta x$, and divide by $G^n\ee^{\mathrm ij\theta}$:
+\[ G=1-\frac r2\big(\ee^{\mathrm i\theta}-\ee^{-\mathrm i\theta}\big)=1-\mathrm i\,r\sin\theta,\qquad |G|^2=1+r^2\sin^2\theta. \]
+For every $r\ne0$ the modes with $\sin\theta\ne0$ (for example $\theta=\pi/2$, wavelength $4\Delta x$) have $|G|>1$ and grow as $(1+r^2\sin^2\theta)^{n/2}$. No choice of $\Delta t>0$ removes this, since only $r^2\sin^2\theta$ enters; with $\Delta t\to0$ the growth per step shrinks but the number of steps grows, and the growth after fixed time $T$ is $\approx\exp(\tfrac12 r^2\sin^2\theta\,T/\Delta t)=\exp(\tfrac12c^2\sin^2\theta\,T\,\Delta t/\Delta x^2)$, which stays large when $\Delta t\sim\Delta x$ is kept ($r$ fixed) and tends to zero only if $\Delta t=o(\Delta x^2)$. So FTCS is unstable under any CFL-type step choice; it is called unconditionally unstable.
+
+\textbf{Physical reason, two ingredients.} (i) The centred derivative has symbol $\dfrac{\ee^{\mathrm i\theta}-\ee^{-\mathrm i\theta}}{2\Delta x}=\dfrac{\mathrm i\sin\theta}{\Delta x}$, purely imaginary: it only rotates the phase of each mode and adds no damping. (ii) Forward Euler for an oscillation $\dot y=-\mathrm i\omega y$ gives $y^{n+1}=(1-\mathrm i\omega\Delta t)y^n$ with $|1-\mathrm i\omega\Delta t|=\sqrt{1+\omega^2\Delta t^2}>1$, whereas the exact factor $\ee^{-\mathrm i\omega\Delta t}$ has modulus one. Forward Euler's stability region does not contain the imaginary axis, so a purely oscillatory (non-dissipative) spatial operator is always amplified. In FTCS $\omega\Delta t=r\sin\theta$, which reproduces $G$ above.
+
+\textbf{Remember.} Central differences need either a time integrator whose stability region contains part of the imaginary axis (Runge--Kutta of order 3 or 4, leapfrog) or added dissipation; it is the pairing with forward Euler that fails.
+\end{qa}
+
+\begin{qa}[notebook Q460]{State the Lax equivalence theorem for a linear, well-posed initial-value problem $u_t=Lu$ approximated by a linear finite-difference scheme $u^{n+1}=Qu^n$. Show why consistency and stability imply convergence, why convergence implies stability, and explain the role of the von Neumann condition $|G(\theta)|\le1$.}\label{ch41:cp-q460}
+\textbf{Setting.} The problem is \emph{well-posed} if a solution exists, is unique and depends continuously on the data: $\|E(t)u_0-E(t)v_0\|\le C_T\|u_0-v_0\|$ for $0\le t\le T$, with $E(t)$ the exact evolution operator. Without it no approximation can be expected to converge. The scheme $u^{n+1}=Q_{\Delta t,\Delta x}u^n$ is \emph{consistent} if the exact solution $v$, inserted into it, leaves a local truncation error $\tau^n=\frac1{\Delta t}(v^{n+1}-Qv^n)\to0$ as $\Delta t,\Delta x\to0$; it is \emph{stable} if $\|Q^n\|\le C\ee^{\alpha t_n}$ uniformly as $\Delta t,\Delta x\to0$; it \emph{converges} if $\|u^n-v^n\|\to0$ at fixed $t_n$ for all admissible initial data.
+
+\textbf{Theorem (Lax--Richtmyer).} For a well-posed linear initial-value problem, a consistent scheme converges if and only if it is stable.
+
+\textbf{Consistency + stability $\Rightarrow$ convergence.} The global error $e^n=u^n-v^n$ satisfies $e^{n+1}=Qe^n-\Delta t\,\tau^n$, because $v^{n+1}=Qv^n+\Delta t\,\tau^n$. Iterating with $e^0=0$,
+\[ e^n=-\Delta t\sum_{m=0}^{n-1}Q^{\,n-1-m}\tau^m,\qquad \|e^n\|\le\Delta t\sum_{m}\|Q^{n-1-m}\|\,\|\tau^m\|\le C\ee^{\alpha T}\,t_n\max_m\|\tau^m\|\to0. \]
+So: global error = sum of local errors, each propagated by powers of $Q$; consistency makes the sources small, stability keeps the propagation bounded.
+
+\textbf{Convergence $\Rightarrow$ stability.} If $\|Q^n\|$ were unbounded as the mesh is refined, the uniform boundedness principle (Banach--Steinhaus) would give an initial datum for which $\|Q^nu_0\|$ is unbounded, contradicting convergence (the numerical solution must stay close to the bounded exact solution). Hence convergence forces $\|Q^n\|\le C\ee^{\alpha T}$.
+
+\textbf{Role of von Neumann.} For constant-coefficient periodic problems the discrete Fourier modes diagonalise $Q$, so $\|Q^n\|_2=\max_\theta|G(\theta)|^n$ (Parseval); stability then reduces to the algebraic test $|G(\theta)|\le1+O(\Delta t)$. A consistent scheme that violates it is not convergent: round-off and truncation errors in the growing mode are amplified exponentially. Thus the practical recipe for linear problems is: check consistency by Taylor expansion, check stability by von Neumann, and convergence follows.
+
+\textbf{Remember.} The theorem is for linear problems; it says nothing about nonlinear problems (shocks) and does not give the rate: the order of convergence equals the order of consistency when the scheme is stable.
+\end{qa}
+
+\begin{qa}[notebook Q461]{For the linear advection equation $u_t+cu_x=0$ with $r=c\Delta t/\Delta x$, perform the von Neumann analysis of the first-order upwind scheme ($c>0$), the Lax--Friedrichs scheme $u_j^{n+1}=\tfrac12(u_{j+1}^n+u_{j-1}^n)-\tfrac r2(u_{j+1}^n-u_{j-1}^n)$ and the Lax--Wendroff scheme $u_j^{n+1}=u_j^n-\tfrac r2(u_{j+1}^n-u_{j-1}^n)+\tfrac{r^2}2(u_{j+1}^n-2u_j^n+u_{j-1}^n)$, and derive the stability condition of each.}\label{ch41:cp-q461}
+In all cases substitute $u_j^n=G^n\ee^{\mathrm ij\theta}$, $\theta=k\Delta x$.
+
+\textbf{Upwind.} $G=1-r(1-\ee^{-\mathrm i\theta})=1-r(1-\cos\theta)-\mathrm i\,r\sin\theta$, so
+\[ |G|^2=[1-r(1-\cos\theta)]^2+r^2\sin^2\theta=1-2r(1-r)(1-\cos\theta). \]
+Stable for all $\theta$ iff $r(1-r)\ge0$, i.e.\ $0\le r\le1$ (for $c<0$ the backward difference is replaced by the forward one and the condition is $|r|\le1$).
+
+\textbf{Lax--Friedrichs.} $G=\tfrac12(\ee^{\mathrm i\theta}+\ee^{-\mathrm i\theta})-\tfrac r2(\ee^{\mathrm i\theta}-\ee^{-\mathrm i\theta})=\cos\theta-\mathrm i\,r\sin\theta$, so
+\[ |G|^2=\cos^2\theta+r^2\sin^2\theta=1-(1-r^2)\sin^2\theta. \]
+Stable iff $1-r^2\ge0$: $|r|\le1$. Replacing $u_j^n$ in FTCS by the neighbour average has added the term $\tfrac12\Delta x^2u_{xx}/\Delta t$ of artificial viscosity that cures the FTCS instability.
+
+\textbf{Lax--Wendroff.} Using $\ee^{\mathrm i\theta}-\ee^{-\mathrm i\theta}=2\mathrm i\sin\theta$ and $\ee^{\mathrm i\theta}-2+\ee^{-\mathrm i\theta}=-2(1-\cos\theta)$,
+\[ G=1-r^2(1-\cos\theta)-\mathrm i\,r\sin\theta. \]
+With $a=1-\cos\theta\in[0,2]$ and $\sin^2\theta=a(2-a)$,
+\[ |G|^2=(1-r^2a)^2+r^2a(2-a)=1-r^2(1-r^2)a^2=1-4r^2(1-r^2)\sin^4\tfrac\theta2. \]
+Stable iff $r^2(1-r^2)\ge0$, i.e.\ $|r|\le1$.
+
+\textbf{Result.} All three have the same condition $|r|\le1$ (checked numerically: $\max_\theta|G|=1$ at $r=0.5$ and $r=1$, and $>1$ at $r=1.01$ for all three). The reason is the same for all: the numerical domain of dependence must contain the characteristic through the point. The mechanisms differ: upwind and Lax--Friedrichs are first-order and strongly diffusive ($|G|<1$ for most $\theta$), whereas Lax--Wendroff is second-order, nearly non-dissipative ($1-|G|^2=O(\theta^4)$) but dispersive.
+\end{qa}
+
+\begin{qa}[notebook Q462]{Apply von Neumann analysis to the explicit (FTCS) scheme $u_j^{n+1}=u_j^n+r(u_{j+1}^n-2u_j^n+u_{j-1}^n)$ for the heat equation $u_t=\alpha u_{xx}$ with diffusivity $\alpha>0$ and $r=\alpha\Delta t/\Delta x^2$. Derive the stability restriction on $r$ and compare it with the CFL condition of the explicit scheme for the advection equation $u_t+cu_x=0$.}\label{ch41:cp-q462}
+With $u_j^n=G^n\ee^{\mathrm ij\theta}$:
+\[ G=1+r(\ee^{\mathrm i\theta}-2+\ee^{-\mathrm i\theta})=1-2r(1-\cos\theta)=1-4r\sin^2\tfrac\theta2 . \]
+$G$ is real and, for $r\ge0$, satisfies $G\le1$ automatically. The condition $G\ge-1$ reads $4r\sin^2(\theta/2)\le2$ for all $\theta$; the worst case is the grid-scale sawtooth $\theta=\pi$ (neighbouring points of opposite sign), where $\sin^2=1$. Hence
+\[ 4r\le2\ \Longleftrightarrow\ 0\le r\le\tfrac12\ \Longleftrightarrow\ \Delta t\le\frac{\Delta x^2}{2\alpha}. \]
+Numerical check: $\max_\theta|G|=1$ for $r=0.4,0.5$ and $1.04$ for $r=0.51$.
+
+\textbf{Comparison.} For advection the explicit limit is $c\Delta t/\Delta x\le C_0$ (order one), i.e.\ $\Delta t=O(\Delta x)$; halving $\Delta x$ halves the step. For diffusion $\Delta t=O(\Delta x^2)$: halving $\Delta x$ cuts the step by four, and a 3-D computation costs $O(\Delta x^{-5})$. Two ways to see the difference. (i) Time scales: a disturbance crosses a cell in $\Delta x/c$, but the fastest diffusive decay of a grid-scale mode takes $\Delta x^2/\alpha$, much shorter, and an explicit scheme must resolve the fastest process. (ii) Spectrum: the largest eigenvalue magnitude of the discrete operator is $\sim c/\Delta x$ for advection (imaginary) and $4\alpha/\Delta x^2$ for diffusion (real negative), and forward Euler needs $\Delta t\cdot|\lambda|_{\max}=O(1)$. The physical infinite speed of heat diffusion is not the cause; the restriction comes from the grid-scale decay rate. This is why implicit schemes (Crank--Nicolson, backward Euler) are used for diffusion terms.
+\end{qa}
+
+\begin{qa}[notebook Q463]{The Crank--Nicolson scheme for the heat equation $u_t=\alpha u_{xx}$ averages the second difference over the old and new time levels: $\dfrac{u_j^{n+1}-u_j^n}{\Delta t}=\dfrac\alpha2\Big[\dfrac{u_{j+1}^{n+1}-2u_j^{n+1}+u_{j-1}^{n+1}}{\Delta x^2}+\dfrac{u_{j+1}^{n}-2u_j^{n}+u_{j-1}^{n}}{\Delta x^2}\Big]$. Use von Neumann analysis to show that $|G|\le1$ for all $r=\alpha\Delta t/\Delta x^2>0$ (unconditional stability) and comment on the behaviour of high-wavenumber modes for large $r$.}\label{ch41:cp-q463}
+Insert $u_j^n=G^n\ee^{\mathrm ij\theta}$. The second difference of a mode is $\ee^{\mathrm i\theta}-2+\ee^{-\mathrm i\theta}=-4\sin^2(\theta/2)$ in both time levels, so
+\[ G-1=\frac r2(G+1)\big(-4\sin^2\tfrac\theta2\big)=-\mu(G+1),\qquad \mu=2r\sin^2\tfrac\theta2\ge0, \]
+and solving, $G=\dfrac{1-\mu}{1+\mu}$. For every $\mu\ge0$: $-1<G\le1$ because $|1-\mu|<1+\mu$ for $\mu>0$. Hence $|G(\theta)|\le1$ for all $\theta$ and all $r$: unconditional stability (no time-step limit; the step is chosen for accuracy only).
+
+\textbf{Interpretation.} With $\lambda\le0$ an eigenvalue of the semi-discrete operator $\alpha D_{xx}$ ($\dot u=\alpha D_{xx}u$), Crank--Nicolson is the trapezoidal rule, $G=\dfrac{1+\frac{\Delta t}2\lambda}{1-\frac{\Delta t}2\lambda}$, and $|G|\le1$ whenever $\mathrm{Re}\,\lambda\le0$: the stability region is the whole left half-plane (A-stability).
+
+\textbf{Caveat.} For large $r$ the grid-scale modes ($\theta\to\pi$, $\mu\approx2r$) have $G\to-1$ (numerically $G=-0.33,-0.90,-0.99$ at $r=1,10,100$). They are bounded but hardly damped and change sign each step, whereas the exact solution damps them like $\ee^{-\alpha k^2t}\to0$. So rough initial data or discontinuities produce persistent non-physical oscillations unless $r$ is moderate or a few backward-Euler steps (for which $G=1/(1+2\mu)\to0$) are used first.
+\end{qa}
+
+\begin{qa}[notebook Q464]{What are the limitations of von Neumann stability analysis? Explain when it fails or is only approximate: variable coefficients, nonlinear equations, boundary conditions, non-uniform grids, multidimensional problems, and what it does not measure.}\label{ch41:cp-q464}
+The method rests on one fact: discrete Fourier modes diagonalise a linear, constant-coefficient, translation-invariant operator on a uniform grid with periodic or infinite domain. Everything outside this class is a limitation.
+
+\textbf{Variable coefficients} ($u_t+a(x)u_x=0$). The update depends on $x_j$, translation invariance is lost, a mode $\ee^{\mathrm ij\theta}$ couples to other wavenumbers and no single $G(\theta)$ exists. The usual remedy is ``frozen coefficients'': analyse with $a(x_0)$ at each $x_0$; this gives a necessary local condition (the time step is then set by $\max|a|$) but not a proof.
+
+\textbf{Nonlinear equations} (Burgers $u_t+uu_x=0$, Euler $U_t+F(U)_x=0$). The update $u^{n+1}=Q(u^n)$ is nonlinear; products such as $\ee^{\mathrm ik_1x}\ee^{\mathrm ik_2x}=\ee^{\mathrm i(k_1+k_2)x}$ transfer energy between wavenumbers, so modes do not evolve independently. One linearises about a smooth state $u=\bar u+\epsilon u'$ and freezes $\bar u$: valid for small perturbations only; near shocks the solution is not smooth and linear analysis does not guarantee nonlinear stability (one uses TVD or entropy-stability arguments).
+
+\textbf{Boundaries.} A finite domain with boundary closures is not translation invariant. Interior $|G|\le1$ does not exclude growing modes confined to the boundary (outflow instabilities, reflections). Needed: matrix/eigenvalue analysis of the full operator, energy estimates, or the Gustafsson--Kreiss--Sundstr\"om normal-mode theory.
+
+\textbf{Non-uniform grids.} With $\Delta x=\Delta x_j$ the stencil weights vary with $j$, wavenumber is not defined globally; only local Fourier analysis is possible.
+
+\textbf{Multidimensions.} The factor is $G(\theta_x,\theta_y,\theta_z)$, and a 1-D criterion can miss multidimensional instabilities (for instance in splitting methods); all combinations must be scanned.
+
+\textbf{What it does not give.} It is about growth of $|G|$ only: it does not measure accuracy, dispersion or phase error (a scheme with $|G|=1$ can still give badly wrong wave speeds), and for non-normal operators eigenvalue/amplification bounds do not control transient growth: $\|Q^n\|$ may be large for some $n$ although every $|G|\le1$.
+
+\textbf{Remember.} Von Neumann is a necessary condition for general problems and sufficient only in the ideal class; use it as a cheap first screening and complement it by matrix or energy methods when boundaries, nonlinearity or variable coefficients matter.
+\end{qa}
+
+\begin{qa}[notebook Q465]{How is von Neumann analysis extended to two space dimensions? Use the mode $u^n_{i,j}=G^n\ee^{\mathrm i(\theta_xi+\theta_yj)}$ to derive the amplification factor and the stability condition of (a) the explicit scheme for the two-dimensional heat equation $u_t=\alpha(u_{xx}+u_{yy})$ and (b) the first-order upwind scheme for $u_t+au_x+bu_y=0$ with $a,b>0$.}\label{ch41:cp-q465}
+\textbf{Extension.} On the grid $x_i=i\Delta x$, $y_j=j\Delta y$ use the mode $\ee^{\mathrm i(\theta_xi+\theta_yj)}$ with $\theta_x=k_x\Delta x$, $\theta_y=k_y\Delta y$. Shifts in each direction multiply by phase factors, $u_{i\pm1,j}=\ee^{\pm\mathrm i\theta_x}u_{i,j}$, $u_{i,j\pm1}=\ee^{\pm\mathrm i\theta_y}u_{i,j}$, so $G=G(\theta_x,\theta_y)$ and stability needs $|G|\le1$ for all $(\theta_x,\theta_y)\in[-\pi,\pi]^2$.
+
+\textbf{(a) Heat equation.} With $r_x=\alpha\Delta t/\Delta x^2$, $r_y=\alpha\Delta t/\Delta y^2$ the scheme is $u^{n+1}_{i,j}=u^n_{i,j}+r_x\delta_x^2u^n+r_y\delta_y^2u^n$ ($\delta^2$ the second difference), giving
+\[ G=1+r_x(\ee^{\mathrm i\theta_x}-2+\ee^{-\mathrm i\theta_x})+r_y(\ee^{\mathrm i\theta_y}-2+\ee^{-\mathrm i\theta_y})=1-4r_x\sin^2\tfrac{\theta_x}2-4r_y\sin^2\tfrac{\theta_y}2. \]
+$G$ is real and $\le1$. The most negative value is at the checkerboard $\theta_x=\theta_y=\pi$: $1-4r_x-4r_y\ge-1$, i.e.
+\[ r_x+r_y\le\tfrac12,\qquad\text{equivalently}\quad \Delta t\le\frac{1}{2\alpha(\Delta x^{-2}+\Delta y^{-2})}; \]
+on a square grid $r=\alpha\Delta t/h^2\le\tfrac14$ (half of the 1-D limit; in $d$ dimensions $r\le1/(2d)$).
+
+\textbf{(b) Upwind advection.} With $r_x=a\Delta t/\Delta x$, $r_y=b\Delta t/\Delta y$, $u^{n+1}_{i,j}=u^n_{i,j}-r_x(u^n_{i,j}-u^n_{i-1,j})-r_y(u^n_{i,j}-u^n_{i,j-1})$,
+\[ G=(1-r_x-r_y)+r_x\ee^{-\mathrm i\theta_x}+r_y\ee^{-\mathrm i\theta_y}. \]
+If $r_x,r_y\ge0$ and $r_x+r_y\le1$, all three weights are non-negative and sum to one, so $|G|\le1$ (triangle inequality). Necessity: at $\theta_x=\theta_y=\pi$, $G=1-2(r_x+r_y)\ge-1$ forces $r_x+r_y\le1$. For general signs of $a,b$: $\dfrac{|a|\Delta t}{\Delta x}+\dfrac{|b|\Delta t}{\Delta y}\le1$. (Checked numerically: $\max|G|=1$ at $r_x+r_y=1$ and $1.1$ at $1.05$; the heat limit at $r_x+r_y=0.5$ is $1$ and $1.04$ at $0.51$.)
+
+\textbf{Meaning.} In both cases the directional parameters add: information (advection) or smoothing (diffusion) must be controlled along all grid directions simultaneously, so the 2-D time step is smaller than the 1-D one, and the condition for the unsplit 2-D upwind scheme is $r_x+r_y\le1$, not $\max(r_x,r_y)\le1$.
+\end{qa}
+
+\begin{qa}[notebook Q466]{Distinguish von Neumann stability from other notions of stability for a linear scheme $u^{n+1}=Qu^n$: strong (uniformly bounded) stability, weak (algebraic-growth) stability, asymptotic stability, and the energy (Lyapunov) method.}\label{ch41:cp-q466}
+Let $Q$ be the discrete evolution operator and $\|\cdot\|$ a norm (usually the discrete $L^2$ norm).
+
+\textbf{Von Neumann (spectral) stability.} Decompose into Fourier modes $G(\theta)^n\ee^{\mathrm ij\theta}$ and require $|G(\theta)|\le1$ for all $\theta$ (more precisely $\le1+O(\Delta t)$). It is modal, easy to evaluate, and exact only for constant coefficients and periodic/infinite domains.
+
+\textbf{Strong (uniform) stability.} $\|Q^n\|\le C$ for all $n$ with $C$ independent of $n,\Delta t,\Delta x$: perturbations stay bounded for arbitrarily long times. This is a property of the operator norm, not only of eigenvalues. The classical Lax--Richtmyer stability allows $\|Q^n\|\le C\ee^{\alpha t_n}$ on finite time intervals.
+
+\textbf{Weak stability.} The bound allows algebraic growth, $\|Q^n\|\le Cn^p$ ($p\ge0$): errors can grow polynomially but not exponentially. This may still give convergence on a finite interval if truncation errors are small enough. (Terminology varies between textbooks; this is the sense used here.) Such behaviour arises when $|G|=1$ with a Jordan block (non-normal case) or for non-normal operators where $\|Q^n\|$ has large transient growth though $\rho(Q)\le1$.
+
+\textbf{Asymptotic stability.} $\|u^n\|\to0$ as $n\to\infty$ for the homogeneous problem; it requires spectral radius $\rho(Q)<1$ (in Fourier form $|G(\theta)|<1$ for all relevant $\theta$). It is stronger than boundedness: stability forbids growth, asymptotic stability forces decay. It is appropriate for diffusion (which damps) but not for pure advection or waves, where the exact solution conserves energy and neutral stability $|G|=1$ is the correct behaviour.
+
+\textbf{Energy (Lyapunov) method.} Define $E^n=\|u^n\|^2$ and show $E^{n+1}\le E^n$ (or $E^{n}\le CE^0$) directly, for instance by summation by parts, mimicking the continuous identity $\frac{\mathrm d}{\mathrm dt}\int u^2\,\mathrm dx=-2\alpha\int u_x^2\,\mathrm dx\le0$ for the heat equation. It needs no periodicity, applies to variable coefficients, non-uniform grids, nonlinear problems and incorporates boundary conditions through the boundary terms of the summation by parts.
+
+\textbf{Relation.} For normal operators on a periodic grid, Parseval gives $\|u\|^2=\sum_\theta|\hat u(\theta)|^2$ and $\|Q^n\|=\max_\theta|G|^n$, so von Neumann stability is equivalent to $L^2$ energy stability. For non-normal operators or problems with boundaries, $\rho(Q)\le1$ (spectral stability) does not imply $\|Q^n\|\le C$, and the norm/energy methods are the more reliable.
+\end{qa}
+
+\begin{qa}[notebook Q467]{How is von Neumann analysis performed for a linear hyperbolic system $U_t+AU_x=0$ with $U\in\mathbb R^m$ and a constant Jacobian matrix $A$ (for example linear acoustics or the linearised one-dimensional Euler equations)? Define the amplification matrix $G(\theta)$, explain the role of its spectral radius, and apply the analysis to the upwind scheme.}\label{ch41:cp-q467}
+\textbf{Amplification matrix.} For a linear scheme $U_j^{n+1}=\sum_pB_pU^n_{j+p}$ with constant $m\times m$ matrices $B_p$, take $U_j^n=\hat U^n\ee^{\mathrm ij\theta}$. Then $\hat U^{n+1}=G(\theta)\hat U^n$, $G(\theta)=\sum_pB_p\ee^{\mathrm ip\theta}\in\mathbb C^{m\times m}$, and $\hat U^n=G^n\hat U^0$. Stability needs $\|G(\theta)^n\|$ bounded uniformly in $n$ and $\theta$. A necessary condition is that the spectral radius $\rho(G)=\max_i|\lambda_i(G)|\le1$ for all $\theta$ (if $|\lambda_i|>1$ the eigenvector grows like $\lambda_i^n$). It is also sufficient if $G$ is normal ($\|G^n\|=\rho(G)^n$) or if $G$ can be diagonalised by a $\theta$-independent matrix, as below; for non-normal $G$ with strongly non-orthogonal eigenvectors there can be transient growth.
+
+\textbf{Decoupling.} If $A=R\Lambda R^{-1}$, $\Lambda=\mathrm{diag}(\lambda_1,\dots,\lambda_m)$ (real eigenvalues = characteristic speeds, hyperbolicity), the change of variables $W=R^{-1}U$ decouples the system into $m$ scalar advection equations $W_{i,t}+\lambda_iW_{i,x}=0$, and a scheme built from $A$ only through polynomial/rational functions has eigenvalues equal to the scalar amplification factors evaluated at $\lambda_i$.
+
+\textbf{Acoustics.} For density perturbation $\rho$ and velocity perturbation $u$ about a state of density $\rho_0$ and sound speed $c$: $\rho_t+\rho_0u_x=0$, $u_t+(c^2/\rho_0)\rho_x=0$, so $A=\begin{pmatrix}0&\rho_0\\ c^2/\rho_0&0\end{pmatrix}$ with eigenvalues $\pm c$ (right- and left-running sound waves).
+
+\textbf{Upwind scheme: a pitfall.} Applying the backward difference to the whole system, $U_j^{n+1}=U^n_j-r A(U^n_j-U^n_{j-1})$, $r=\Delta t/\Delta x$, gives $G=I-rA(1-\ee^{-\mathrm i\theta})$ with eigenvalues $g_i=1-r\lambda_i(1-\ee^{-\mathrm i\theta})$. For $\lambda=+c$ this is the scalar upwind factor, stable for $rc\le1$; but for $\lambda=-c$ the backward difference is \emph{downwind}, $g=1+rc(1-\ee^{-\mathrm i\theta})$ with $|g|>1$ (it equals $1+2rc$ at $\theta=\pi$). The numerical test gives $\rho(G)=2$ at $rc=0.5$. The correct upwind scheme splits $A=A^++A^-$ (parts with positive/negative eigenvalues, $A^\pm=R\Lambda^\pm R^{-1}$) and uses $U_j^{n+1}=U_j^n-rA^+(U_j^n-U_{j-1}^n)-rA^-(U_{j+1}^n-U_j^n)$; then $g_i=1-r|\lambda_i|(1-\ee^{\mp\mathrm i\theta})$, $\rho(G)\le1$ iff $r\max_i|\lambda_i|\le1$ (numerically $\rho=1$ at $rc=0.5$).
+
+\textbf{CFL for systems.} Every characteristic family must satisfy the scalar condition, so the step is set by the fastest wave: $\Delta t\max_i|\lambda_i|/\Delta x\le C$. For the linearised 1-D Euler equations $\lambda=u-c,\,u,\,u+c$ (two acoustic waves and the entropy wave), hence $\Delta t(|u|+c)/\Delta x\le C$.
+
+\textbf{Remember.} Scalar stability tests extend to systems by applying them to every characteristic speed, but the discretisation itself must respect the direction of each wave.
+\end{qa}
+
+\begin{qa}[notebook Q468]{How is the von Neumann amplification factor $G(\theta)$ related to the modified-equation view of a scheme, and to numerical dissipation and dispersion? Illustrate with first-order upwind and Lax--Wendroff for $u_t+cu_x=0$, $c>0$, $r=c\Delta t/\Delta x$.}\label{ch41:cp-q468}
+\textbf{Two views of one error.} A scheme $u^{n+1}=Qu^n$ approximates the PDE only to some order. (A) Von Neumann: each mode is multiplied by $G(\theta)$ per step, whereas the exact PDE multiplies $\ee^{\mathrm ikx}$ by $G_{\rm exact}=\ee^{-\mathrm ick\Delta t}$, which has modulus 1 and phase $-ck\Delta t=-r\theta$. (B) Modified equation: expand the scheme in Taylor series around $(x_j,t_n)$; it solves exactly, to higher order, a perturbed PDE $u_t+cu_x=E$ with $E$ made of higher derivatives. Both describe the same error.
+
+\textbf{Dictionary.} Write $G=|G|\ee^{-\mathrm i\varphi}$. The modulus measures \emph{dissipation} ($|G|<1$ damping), the phase measures \emph{propagation speed}: the numerical phase speed is $c_p^{(n)}=\varphi/(k\Delta t)$, to be compared with $c$ (error = \emph{dispersion}). In the modified equation, an even derivative term $u_{xx},u_{xxxx}$ has real symbol $(\mathrm ik)^{2m}=(-1)^mk^{2m}$ and changes amplitudes; an odd derivative $u_{xxx},\dots$ has imaginary symbol and changes phases only.
+
+\textbf{Upwind.} $G=1-r(1-\ee^{-\mathrm i\theta})$ gives $|G|^2=1-2r(1-r)(1-\cos\theta)<1$ for $0<r<1$, $\theta\ne0$. Taylor expansion of the scheme gives the modified equation
+\[ u_t+cu_x=\frac{c\Delta x}2(1-r)\,u_{xx}+O(\Delta x^2), \]
+an advection--diffusion equation with numerical diffusivity $\nu_{\rm num}=\tfrac12c\Delta x(1-r)>0$ (positive iff $r<1$, the same stability range). Check: a mode with small $\theta$ decays over one step by $1-\nu_{\rm num}k^2\Delta t=1-\tfrac12 r(1-r)\theta^2$, which is the small-$\theta$ expansion of $|G|$. High wavenumbers are damped most, as in physical diffusion. For $r=1$ the diffusion vanishes and the scheme is exact.
+
+\textbf{Lax--Wendroff.} $|G|^2=1-4r^2(1-r^2)\sin^4(\theta/2)$, so $1-|G|=O(\theta^4)$: very little damping (modified equation has a fourth-order dissipative term at next order). The leading error is a third derivative,
+\[ u_t+cu_x=-\frac{c\Delta x^2}{6}(1-r^2)\,u_{xxx}+\dots, \]
+which is dispersive: for $u_t+cu_x=\mu u_{xxx}$ one gets $\omega=ck+\mu k^3$, so waves of wavenumber $k$ move at $c\,[1-\tfrac16(1-r^2)k^2\Delta x^2]$, slower for short waves. This matches the phase of $G$: numerically $-\arg G/(r\theta)=0.995,0.980$ at $\theta=0.2,0.4$ for $r=0.5$, versus $1-\tfrac16(1-r^2)\theta^2=0.995,0.980$. Short waves lag behind the front and produce oscillations (wiggles) behind sharp gradients. (The source sign of this $u_{xxx}$ term was reversed; the correct sign is as written, consistent with the lagging phase speed.)
+
+\textbf{Meaning.} Numerical dissipation behaves as artificial viscosity (stabilises, smears), numerical dispersion as a wavenumber-dependent speed (wiggles). Shock-capturing schemes accept controlled dissipation; high-order wave solvers try to keep both small over the resolved range of $\theta$.
+\end{qa}
+
+\begin{qa}[notebook Q469]{For the one-dimensional wave equation $u_{tt}=c^2u_{xx}$ ($c$ the wave speed), the leapfrog scheme (centred in time and space) is $u_j^{n+1}-2u_j^n+u_j^{n-1}=r^2(u_{j+1}^n-2u_j^n+u_{j-1}^n)$ with $r=c\Delta t/\Delta x$. Derive the equation for the amplification factors $G$ with a Fourier mode, show that the scheme is stable and neutrally stable ($|G|=1$) iff $|r|\le1$, and give the numerical dispersion relation.}\label{ch41:cp-q469}
+The scheme has three time levels, so $G$ is a root of a quadratic. Put $u_j^n=G^n\ee^{\mathrm ij\theta}$, divide by $G^{n-1}\ee^{\mathrm ij\theta}$ and use $\ee^{\mathrm i\theta}-2+\ee^{-\mathrm i\theta}=-4\sin^2(\theta/2)$:
+\[ G^2-2G+1=-4r^2\sin^2\tfrac\theta2\,G\ \Longrightarrow\ G^2-2AG+1=0,\quad A(\theta)=1-2r^2\sin^2\tfrac\theta2,\quad G_\pm=A\pm\sqrt{A^2-1}. \]
+The two roots satisfy $G_+G_-=1$, so both lie in the closed unit disk only if both lie on the unit circle (if one is inside the other is outside).
+
+\textbf{Case $|A|\le1$.} Then $\sqrt{A^2-1}$ is imaginary: $A=\cos\omega\Delta t$, $G_\pm=\ee^{\pm\mathrm i\omega\Delta t}$, $|G|=1$: neutral stability, modes are neither damped nor amplified, like the exact wave equation which conserves energy.
+
+\textbf{Case $|A|>1$.} The roots are real, $G_+G_-=1$, $|G_+|>1$: exponential growth.
+
+$A\le1$ always. The condition $A\ge-1$ means $r^2\sin^2(\theta/2)\le1$ for all $\theta$; the worst case is $\theta=\pi$, giving $r^2\le1$. Thus the scheme is stable iff $|r|\le1$ (numerically $\max|G|=1$ for $r=0.9,1$ and $2.43$ for $r=1.1$). For $|r|\le 1$, the scheme is non-dissipative.
+
+\textbf{Dispersion relation.} From $\cos\omega\Delta t=A$,
+\[ \sin\frac{\omega\Delta t}2=r\sin\frac\theta2, \]
+where $\omega$ is the numerical frequency of the wave number $k=\theta/\Delta x$; it is real exactly when $|r\sin(\theta/2)|\le1$. Expanding for small $\theta$: $\omega\approx ck\,[1-\tfrac{1}{24}(1-r^2)k^2\Delta x^2]$, so the scheme is dispersive (short waves slower) except at $r=1$, where $\omega=ck$ exactly for every $k$ (the scheme then reproduces d'Alembert's solution).
+
+\textbf{Physical meaning.} $|r|\le1$ is the CFL condition: the stencil must see the points from which the waves $x\pm ct$ arrive.
+\end{qa}
+
+\begin{qa}[notebook Q470]{What is the Fourier symbol of a finite-difference operator or scheme, and how is it related to the amplification factor? Give the symbols of the centred first difference and of the three-point second difference, and show how the amplification factor of a time-stepping scheme is built from the symbol of the spatial discretisation.}\label{ch41:cp-q470}
+\textbf{Definition.} For a constant-coefficient operator $(Qu)_j=\sum_{m=-p}^{q}a_mu_{j+m}$ and a mode $u_j=\ee^{\mathrm ij\theta}$, $\theta=k\Delta x$, the shift property $u_{j+m}=\ee^{\mathrm im\theta}u_j$ gives $Qu=\hat Q(\theta)u$ with
+\[ \hat Q(\theta)=\sum_ma_m\ee^{\mathrm im\theta}. \]
+$\hat Q$ is the symbol: it turns a discrete convolution into a multiplication, which is why the analysis becomes algebraic. For a one-step scheme $u^{n+1}=Qu^n$ the symbol \emph{is} the amplification factor, $G(\theta)=\hat Q(\theta)$.
+
+\textbf{Examples (symbol versus exact derivative).} The centred difference $D_0u_j=(u_{j+1}-u_{j-1})/(2\Delta x)$ has $\hat D_0=\mathrm i\sin\theta/\Delta x=\mathrm ik\,[1-\tfrac16\theta^2+\dots]$, to be compared with the exact symbol $\mathrm ik$ of $\partial_x$: the agreement to $O(k^3\Delta x^2)$ is consistency and second-order accuracy, and the pure imaginary value means no dissipation. The second difference $\delta_{xx}u_j=(u_{j+1}-2u_j+u_{j-1})/\Delta x^2$ has $\hat\delta_{xx}=-\dfrac4{\Delta x^2}\sin^2\dfrac\theta2=-k^2[1-\tfrac1{12}\theta^2+\dots]$, versus the exact $-k^2$.
+
+\textbf{From spatial symbol to amplification factor.} Semi-discretise $\dot u_j=(L_{\Delta x}u)_j$ with spatial symbol $\hat L(\theta)$, so each mode obeys $\dot{\hat u}=\hat L\hat u$. A time integrator replaces $\ee^{\hat L\Delta t}$ by a function $R(\hat L\Delta t)$ of its stability polynomial: forward Euler $G=1+\Delta t\hat L$; Crank--Nicolson $G=\dfrac{1+\frac{\Delta t}2\hat L}{1-\frac{\Delta t}2\hat L}$; backward Euler $G=1/(1-\Delta t\hat L)$. For instance FTCS for advection has $\hat L=-c\,\mathrm i\sin\theta/\Delta x$, $G=1-\mathrm ir\sin\theta$.
+
+\textbf{Reading the symbol.} The modulus $|G|$ measures dissipation ($|G|<1$ damps, $=1$ neutral, $>1$ grows); the phase $\arg G$ compared with the exact phase measures dispersion. For multidimensions $\hat Q(\theta_x,\theta_y,\theta_z)$; for systems it is an $m\times m$ matrix whose eigenvalues are the amplification factors of the characteristic modes. Small $\theta$ (long waves) is controlled by consistency; $\theta\approx\pi$ (grid-scale) by stability and artificial dissipation.
+\end{qa}
+
+\begin{qa}[notebook Q471]{Compare von Neumann (Fourier) stability analysis with the matrix stability method, in which a linear scheme is written $u^{n+1}=Qu^n$ with a matrix $Q$ acting on the vector of grid values. When do they coincide, and what can the matrix method treat that the Fourier method cannot? Illustrate with the explicit scheme for $u_t=\alpha u_{xx}$.}\label{ch41:cp-q471}
+\textbf{Matrix method.} Write $u^{n+1}=Qu^n$, $u^n\in\mathbb R^N$, so $u^n=Q^nu^0$. Stability means $\|Q^n\|\le C\ee^{\alpha t_n}$ (strong stability: $\|Q^n\|\le C$) uniformly as the mesh is refined; it needs powers of $Q$ in a norm, including the boundary rows. No Fourier decomposition is used.
+
+\textbf{Von Neumann.} For constant coefficients, a uniform grid and periodic domain, $Q$ is circulant, the discrete Fourier modes $\ee^{\mathrm ij\theta}$ are exact eigenvectors, $Q\ee^{\mathrm ij\theta}=G(\theta)\ee^{\mathrm ij\theta}$, and the eigenvectors are orthonormal (so $Q$ is normal). Then $\rho(Q)=\max_\theta|G(\theta)|$ and $\|Q^n\|_2=\rho(Q)^n$: the two methods are identical, von Neumann being the Fourier diagonalisation of the matrix problem.
+
+\textbf{Example.} Heat equation $u^{n+1}_j=u^n_j+r(u^n_{j+1}-2u^n_j+u^n_{j-1})$ with $u=0$ at both ends and $N$ interior points: $Q$ is tridiagonal with diagonal $1-2r$ and off-diagonals $r$. Its eigenvalues are $\lambda_k=1-4r\sin^2\dfrac{k\pi}{2(N+1)}$, $k=1,\dots,N$ (verified numerically for $N=10$), the Dirichlet-type counterparts of $G(\theta)=1-4r\sin^2(\theta/2)$ with $\theta=k\pi/(N+1)$ (the source had $2N$ in the denominator, which is the wrong grid for $N$ interior points). Hence $\rho(Q)\le1\iff r\le\tfrac12$, the same as von Neumann; here $Q$ is symmetric so the criterion is exact.
+
+\textbf{Differences.} Von Neumann needs constant coefficients, a uniform grid and periodic/infinite domain, and in practice tests only the interior. The matrix method handles variable coefficients, non-uniform grids, boundary closures (including unstable boundary modes) and finite domains; it also captures non-normality: for a non-normal $Q$, $\rho(Q)\le1$ allows $\|Q^n\|\gg1$ for intermediate $n$, so norms, energy estimates or pseudospectra are needed, whereas Fourier analysis sees only the eigenvalues. Its cost is that it is numerical or case by case for general $Q$, whereas $G(\theta)$ is analytic and gives conditions in closed form.
+
+\textbf{Remember.} Von Neumann $=$ spectrum of $Q$ for the model problem; matrix/energy analysis $=$ behaviour of $Q^n$ for the real problem.
+\end{qa}
+
+\begin{qa}[notebook Q472]{Derive the CFL (Courant--Friedrichs--Lewy) condition for the explicit upwind scheme $u_j^{n+1}=u_j^n-r(u_j^n-u_{j-1}^n)$ for $u_t+cu_x=0$, $c>0$, with $r=c\Delta t/\Delta x$, first from the von Neumann amplification factor and then from the domain-of-dependence argument. Why is $r\le1$ necessary?}\label{ch41:cp-q472}
+\textbf{Von Neumann.} Rewrite the scheme as $u_j^{n+1}=(1-r)u_j^n+ru_{j-1}^n$ and put $u_j^n=\hat u^n\ee^{\mathrm ij\theta}$: $G=1-r+r\ee^{-\mathrm i\theta}$, so
+\[ |G|^2=(1-r+r\cos\theta)^2+r^2\sin^2\theta=1-2r(1-r)(1-\cos\theta). \]
+Since $1-\cos\theta\ge0$ and is positive for $\theta\ne0$, $|G|\le1$ for all $\theta$ iff $r(1-r)\ge0$, i.e.\ $0\le r\le1$, or $\Delta t\le\Delta x/c$. For $r>1$ the worst mode is $\theta=\pi$ with $G=1-2r$, $|G|=2r-1>1$.
+
+\textbf{Domain of dependence.} The exact solution is $u(x,t)=u_0(x-ct)$: the value at $(x_j,t_{n+1})$ comes from the foot $x_j-c\Delta t$ of the characteristic. The scheme uses only $x_{j-1}$ and $x_j$, so it can transport information by at most $\Delta x$ per step. If $c\Delta t>\Delta x$ the foot lies outside $[x_{j-1},x_j]$ and the numerical value cannot depend on the correct datum: the scheme extrapolates instead of interpolating. With $r\le1$ the foot lies inside the stencil and the update is a \emph{convex combination} $(1-r)u_j^n+ru_{j-1}^n$ of upstream values (weights $\ge0$, sum $1$), so $\min u^n\le u^{n+1}\le\max u^n$ (monotone, no new extrema). For $r>1$ the weight $1-r$ is negative, the update extrapolates, and high-wavenumber modes are amplified.
+
+\textbf{Remember.} CFL: $|c|\Delta t/\Delta x\le1$ is a necessary condition for any explicit three-point-or-narrower scheme (a physical requirement on dependence), and for upwind it is also sufficient. For a wider stencil or an implicit scheme the allowed Courant number differs.
+\end{qa}

@@ -1,0 +1,205 @@
+%%CH 21
+\begin{qa}[notebook P542]{An idealised Lempel--Ziv code for a stationary ergodic source with finite alphabet $\mathcal A$ and entropy rate $\bar H$ works as follows: encoder and decoder both know the infinite past $\dots,X_{-1},X_0$, and to describe $(X_1,\dots,X_n)$ the encoder sends $R_n$, the distance back to the most recent earlier occurrence of that string, at a cost of about $\log R_n+2\log\log R_n$ bits. In a variant, the encoder instead sends $R_{n-1}$ (the recurrence index of $(X_1,\dots,X_{n-1})$) together with the last symbol $X_n$ uncoded. How many bits per symbol does this use, and why is it still asymptotically optimal, i.e.\ why does the expected number of bits per symbol tend to $\bar H$?}\label{ch21:cp-p542}
+All logarithms are to base $2$. \textbf{Why the variant works.} The decoder knows the past, so from $R_{n-1}$ it knows where $(X_1,\dots,X_{n-1})$ occurred before and copies those $n-1$ symbols; the extra symbol $X_n$ is sent literally, which costs $\log|\mathcal A|$ bits. So the string $(X_1,\dots,X_n)$ is reconstructed exactly.
+
+\textbf{(a) Cost.} The length of the description is
+\[ \ell_n=\log R_{n-1}+2\log\log R_{n-1}+\log|\mathcal A|\ \text{bits},\qquad\text{i.e.}\quad \frac{\ell_n}{n}\ \text{bits per symbol}.\]
+Compared with the original scheme, $R_n$ is replaced by $R_{n-1}$ and the price of the last symbol, $\log|\mathcal A|$, is added. For large $n$ this extra constant is spread over $n$ symbols.
+
+\textbf{(b) Asymptotic optimality.} The key tool is Kac's lemma: for a stationary ergodic source, given $X^{m}=x^{m}$, the expected recurrence index is $\E[R_m\mid X^m=x^m]=1/p(x^m)$. (Proof idea: with $A$ the event that $x^m$ occurs at time $1$, $p(x^m)\,\E[R_m|A]=\sum_{k\ge1}\Pr(A,R_m\ge k)$, and by stationarity the $k$-th term is the probability that the \emph{first} forward occurrence of $x^m$ is at time $k$; these probabilities sum to $1$ by ergodicity.)
+Now average and use Jensen's inequality, since $\log$ is concave:
+\[\E\log R_{n-1}=\sum_{x^{n-1}}p(x^{n-1})\,\E[\log R_{n-1}\mid x^{n-1}]\le\sum p(x^{n-1})\log\frac1{p(x^{n-1})}=H(X^{n-1}),\]
+and, using Jensen once more, $\E\log\log R_{n-1}\le\log\E\log R_{n-1}\le\log H(X^{n-1})$. Therefore
+\[\frac1n\E\,\ell_n\le\frac{H(X^{n-1})}n+\frac2n\log\bigl(H(X^{n-1})+1\bigr)+\frac{\log|\mathcal A|}n .\]
+As $n\to\infty$, $H(X^{n-1})/n\to\bar H$, and the other two terms are $O(\log n/n)\to0$. So $\limsup\frac1n\E\,\ell_n\le\bar H$. Conversely the description is a uniquely decodable code for $X^n$ (given the past), so its expected length cannot be below $H(X^n)$ and $\liminf\frac1n\E\,\ell_n\ge\bar H$. Hence $\frac1n\E\ell_n\to\bar H$.
+
+\textbf{What to remember.} Kac's lemma (mean recurrence time $=1/\text{probability}$) plus Jensen turns ``bits to point back into the past'' into the entropy; the literal last symbol costs only $O(1/n)$ per symbol.
+\end{qa}
+
+\begin{qa}[notebook P543]{In the LZ77 compressor of Storer and Szymanski, the text is compressed using a sliding window of the last $W$ symbols, and a match with the window is sent as a triple (flag $F$, pointer $P$, length $L$), where the flag is one bit, the pointer says where in the window the match starts and the length is at most $M$; a symbol that is not matched is sent as (flag, character $C$) with $C$ taking $8$ bits. (a) How many bits are needed for $P$ and for $L$? (b) As a function of $W$ and $M$, what is the shortest match that is worth sending as a match instead of as uncompressed characters? (c) What is it for $W=4096$ and $M=256$?}\label{ch21:cp-p543}
+\textbf{(a) Field sizes.} The pointer must distinguish the $W$ starting positions in the window, so $P$ needs $\lceil\log_2W\rceil$ bits. The match length takes one of $M$ values ($1,\dots,M$), so $L$ needs $\lceil\log_2M\rceil$ bits (a slightly smaller field is enough if short lengths below the minimum worthwhile match are never sent, but this does not change the order of magnitude).
+
+\textbf{(b) Break-even length.} A match costs $1+\lceil\log_2W\rceil+\lceil\log_2M\rceil$ bits (flag, pointer, length) whatever its length $k$. Sending the same $k$ symbols uncompressed costs $k(1+8)=9k$ bits, since each character needs its own flag. So a match of length $k$ is worthwhile when $9k>1+\lceil\log_2W\rceil+\lceil\log_2M\rceil$, giving the shortest useful length
+\[k_{\min}=\Bigl\lfloor\frac{1+\lceil\log_2W\rceil+\lceil\log_2M\rceil}{9}\Bigr\rfloor+1 .\]
+(If the flag overhead is ignored the condition reads $8k>\lceil\log_2W\rceil+\lceil\log_2M\rceil$, essentially the same.)
+
+\textbf{(c) Numbers.} $\lceil\log_24096\rceil=12$ and $\lceil\log_2256\rceil=8$, so a match costs $1+12+8=21$ bits. Literals cost $9$ bits each: $k=1$ gives $9<21$, $k=2$ gives $18<21$ (still better uncompressed), $k=3$ gives $27>21$. So the shortest match worth coding as a match has \textbf{$k=3$ symbols}.
+
+\textbf{What to remember.} A match must save more than its fixed overhead; with a $4096$-symbol window and lengths up to $256$ matches shorter than $3$ symbols should be sent as literals.
+\end{qa}
+
+\begin{qa}[notebook P544]{In Lempel--Ziv (LZ78) coding a binary sequence is parsed into phrases, each phrase being the shortest string that has not occurred earlier as a phrase. (a) The sequence $0,00,001,00000011010111$ has been parsed so far as $0,00,001$ (commas mark phrase ends); continue the parsing of the rest, $00000011010111$. (b) Give a binary sequence of length $n$ for which the number of phrases grows as fast as possible. (c) Give a sequence for which it grows as slowly as possible.}\label{ch21:cp-p544}
+\textbf{(a) Parsing.} Keep a list of phrases and cut the remaining string each time at the first prefix that is not yet in the list. The list starts with $0,\ 00,\ 001$. The rest is $00000011010111$:
+\begin{itemize}
+\item $0$ and $00$ are in the list, $000$ is new: phrase $000$.
+\item the rest $00011010111$: $0,00,000$ are listed, $0001$ is new: phrase $0001$.
+\item the rest $1010111$: $1$ is new: phrase $1$.
+\item the rest $010111$: $0$ is listed, $01$ is new: phrase $01$.
+\item the rest $0111$: $0$ and $01$ are listed, $011$ is new: phrase $011$.
+\item the rest is $1$, which equals the earlier phrase $1$, so the parsing ends with an incomplete last phrase.
+\end{itemize}
+The full parse is $0,00,001,000,0001,1,01,011,(1)$, that is $8$ complete phrases plus a leftover $1$ (checked by running the algorithm).
+
+\textbf{(b) Fastest growth.} The phrases are all distinct, and there are only $2^\ell$ binary strings of length $\ell$. The number of phrases is largest when the phrases are as short as possible, i.e.\ when the sequence is the concatenation of \emph{all} binary strings of length $1$, then all of length $2$, then length $3$, and so on: $0\,1\,00\,01\,10\,11\,000\,001\dots$ Every phrase is then exactly one of these blocks, and the count satisfies $c(n)\approx n/\log_2n$ (in a run of $n=10^4$ symbols we get $c=1202$, against $n/\log_2n=753$; the ratio tends to $1$ only slowly). One cannot do better: $c$ distinct phrases need total length $n\gtrsim c\log_2c$.
+
+\textbf{(c) Slowest growth.} The all-zero sequence $0000\dots$ parses as $0,\,00,\,000,\,0000,\dots$, one new phrase per increase of the length by one, so $c$ phrases need $n=1+2+\dots+c=c(c+1)/2$ symbols and $c(n)\approx\sqrt{2n}$ (check: $n=10^4$ gives $140$ phrases, $\sqrt{2n}=141$). No sequence can have fewer: each phrase is an earlier phrase plus one symbol, so the phrases form a tree with $c$ nodes, and the total length $n$ (the sum of the node depths) is largest when the tree is a single path of depths $1,\dots,c$, so $n\le c(c+1)/2$.
+
+\textbf{What to remember.} $c(n)$ ranges from order $\sqrt n$ (highly regular data) to order $n/\log n$ (data of full entropy); the LZ code length $c(\log c+1)$ is proportional to $n$ only in the latter case.
+\end{qa}
+
+\begin{qa}[notebook P545]{A source emits i.i.d.\ symbols from a finite alphabet $\mathcal A$ ($|\mathcal A|=A$) with entropy $H$. Its target sequence is cut into blocks of length $l$, and each block is encoded by giving the binary index of its last appearance in a fixed database $D$ known to the decoder; if there is no match, the block is sent uncompressed with $l\log A$ bits, and a flag tells the decoder which case applies. Let $R_l(X^l)$ be the recurrence index of the block in the infinite past $\dots,X_{-2},X_{-1}$. (a) For an $l$-typical $x^l$ (that is, $p(x^l)\ge2^{-l(H+\delta)}$) show $\E[R_l(X^l)\mid X^l=x^l]\le2^{l(H+\delta)}$. (b) Show that for any $\epsilon>0$, $\Pr\bigl(R_l(X^l)>2^{l(H+\epsilon)}\bigr)\to0$ as $l\to\infty$. (c) Show that the scheme is asymptotically optimal, that is the expected number of bits per symbol tends to $H$, for the two databases $D_1$ = all $\delta$-typical $l$-vectors and $D_2$ = the most recent $\tilde L=2^{l(H+\delta)}$ symbols of the infinite past.}\label{ch21:cp-p545}
+All logarithms are to base $2$.
+
+\textbf{(a) Mean recurrence time.} Kac's lemma states that for a stationary ergodic source, $\E[R_l\mid X^l=x^l]=1/p(x^l)$ (the rarer the block, the longer one has to look back; the proof sums the probabilities that the first forward occurrence of $x^l$ is at times $1,2,\dots$, which add to $1$, giving $p(x^l)\E[R_l|x^l]=1$). For a typical block $p(x^l)\ge2^{-l(H+\delta)}$, so
+\[\E[R_l\mid X^l=x^l]=\frac1{p(x^l)}\le2^{l(H+\delta)}.\]
+
+\textbf{(b) Typical and atypical blocks.} Take $\delta<\epsilon$ and let $A_\delta^{(l)}$ be the typical set. Condition on the block and use Markov's inequality on the typical ones:
+\[\Pr(R_l>2^{l(H+\epsilon)})\le\Pr(X^l\notin A_\delta^{(l)})+\sum_{x^l\in A_\delta^{(l)}}p(x^l)\frac{\E[R_l|x^l]}{2^{l(H+\epsilon)}}\le\Pr(X^l\notin A_\delta^{(l)})+2^{-l(\epsilon-\delta)}.\]
+The first term tends to $0$ by the AEP and the second because $\epsilon>\delta$.
+
+\textbf{(c) Database $D_1$ (typical blocks).} It has at most $2^{l(H+\delta)}$ entries, so a match is indicated by an index of at most $l(H+\delta)$ bits plus one flag bit. A block fails to match only if it is not typical, which has probability $\eta_l\to0$, and then costs $l\log A+1$ bits. The expected cost per symbol is at most
+\[\frac1l\bigl[1+l(H+\delta)\bigr]+\eta_l\Bigl(\log A+\frac1l\Bigr)\ \xrightarrow[l\to\infty]{}\ H+\delta .\]
+
+\textbf{Database $D_2$ (most recent $\tilde L$ symbols).} A block that recurs within $\tilde L$ symbols is found in $D_2$ and is described by an index of at most $\log\tilde L=l(H+\delta)$ bits plus a flag. By (b) with $\epsilon=\delta$, the probability that it does \emph{not} recur within $\tilde L=2^{l(H+\delta)}$ symbols tends to $0$; those blocks cost $l\log A+1$ bits. Hence again the expected number of bits per symbol is at most $H+\delta+o(1)$.
+
+\textbf{Lower bound and conclusion.} In both cases the description is a prefix-free code for the block, whose expected length cannot be below $H(X^l)=lH$ bits. So the rate lies between $H$ and $H+\delta+o(1)$, and as $\delta$ is arbitrary it tends to $H$.
+
+\textbf{What to remember.} A fixed database of $2^{l(H+\delta)}$ entries is enough, because typical blocks are about $2^{lH}$ in number or recur within about $2^{lH}$ symbols.
+\end{qa}
+
+\begin{qa}[notebook P546]{A variable-to-fixed-length code for an i.i.d.\ source $X_i\sim p(x)$ on $\mathcal X=\{0,1,\dots,m-1\}$ uses a prefix-free set $A_D$ of $D$ phrases (strings of source symbols) such that every source sequence can be parsed into phrases from $A_D$; each phrase is sent as a $D$-ary symbol (one of $D$ labels, i.e.\ $\log D$ bits). Its efficiency is $R(A_D)=\log D/\E L(A_D)$, where $\E L(A_D)$ is the expected phrase length. (a) Prove that $R(A_D)\ge H(X)$. (b) For $D=1+k(m-1)$, Tunstall's algorithm starts with the $m$ one-symbol phrases and repeatedly replaces the most probable phrase by its $m$ one-symbol extensions until there are $D$ phrases. Prove that it maximises $\E L(A_D)$ and therefore gives the best $R(A_D)$ for the given $D$. (c) Show that for some $D$ the Tunstall code has $R(A_D^*)<H(X)+1$.}\label{ch21:cp-p546}
+Logs are to base $2$. Think of $A_D$ as the leaves of an $m$-ary tree; the root is the empty string, each internal node has all $m$ children, and a leaf $w$ has probability $P(w)=\prod_ip(w_i)$, the leaf probabilities summing to $1$.
+
+\textbf{(a) $R\ge H(X)$.} Let $W$ be the phrase obtained by parsing, with law $P(w)$ on $D$ values. Then $H(W)\le\log D$. On the other hand $-\log P(w)=\sum_{x}N_x(w)\log\frac1{p(x)}$ where $N_x(w)$ counts the symbol $x$ in $w$, and by Wald's identity $\E N_x=p(x)\E L$ (each symbol of the phrase is an independent draw with probability $p(x)$ of being $x$, and the phrase length is a stopping time). Hence
+\[H(W)=\sum_xp(x)\,\E L\,\log\frac1{p(x)}=\E L\cdot H(X).\]
+Therefore $\E L\cdot H(X)\le\log D$, i.e.\ $R(A_D)=\log D/\E L\ge H(X)$.
+
+\textbf{(b) Tunstall maximises $\E L$.} Every phrase passes through the internal nodes on its path, so $L$ equals the number of internal nodes on its path, and $\E L=\sum_{\text{internal nodes }v}P(v)$. Expanding one leaf into $m$ children adds $m-1$ leaves, so $D=1+k(m-1)$ leaves correspond to exactly $k$ internal nodes (the root plus $k-1$ expansions), and we must choose $k$ internal nodes forming a subtree that contains the root, to maximise the sum of their probabilities. The probability of a node is never larger than that of its parent, so the $k$ largest probabilities among all nodes of the infinite tree automatically form such a subtree (up to ties), and any $k$-node subtree has probability sum at most their total. Tunstall's rule always expands the largest current leaf, and that leaf is the largest among all not yet chosen nodes (descendants of leaves are smaller), so after $k$ steps it has chosen precisely the $k$ largest-probability nodes. Hence it attains the maximum $\E L$ for the given $D$, and since $\log D$ is fixed, the minimum $R$.
+
+\textbf{(c) $R<H+1$ for some $D$.} Assume all $p(x)>0$ and let $p_{\min}=\min_xp(x)$. At the end of Tunstall's construction let $P_{\max}$ be the largest leaf probability, which is the probability of the node expanded next. Every leaf is the child of an expanded node whose probability is at least that of the last expanded node, and in turn at least $P_{\max}$ (nodes are expanded in decreasing order). So every leaf has probability $P(w)\ge p_{\min}P_{\max}$. Summing over the $D$ leaves, $1\ge Dp_{\min}P_{\max}$, i.e.\ $\log\frac1{P_{\max}}\ge\log D-\log\frac1{p_{\min}}$. Since all $P(w)\le P_{\max}$, $H(W)\ge\log\frac1{P_{\max}}$, and with (a):
+\[\E L\cdot H(X)=H(W)\ge\log D-\log\frac1{p_{\min}}\quad\Longrightarrow\quad R=\frac{\log D}{\E L}\le\frac{H(X)}{1-\log(1/p_{\min})/\log D}\ \xrightarrow[D\to\infty]{}\ H(X).\]
+For large enough $D$ the right-hand side is below $H(X)+1$. Numerical check for $p=(0.9,0.1)$ ($H=0.469$ bit): $D=3,5,10,50,200,1000,5000$ give $R=0.834,0.675,0.542,0.514,0.495,0.491,0.485$, always above $H$ and below $H+1$ for $D\ge3$, approaching $H$ slowly.
+
+\textbf{What to remember.} Tunstall is the dual of Huffman: maximise the mean phrase length for $D$ phrases by always splitting the most probable phrase; the rate approaches the entropy at speed $1/\log D$.
+\end{qa}
+
+%%CH 16
+\begin{qa}[notebook P547]{In a two-user multiple-access channel $p(y|x_1,x_2)$ the users normally cannot cooperate. Suppose instead that both transmitters know both messages $W_1\in\{1,\dots,2^{nR_1}\}$ and $W_2\in\{1,\dots,2^{nR_2}\}$, so that the codewords $X_1^n(W_1,W_2)$ and $X_2^n(W_1,W_2)$ may depend on both. (a) Find the capacity region of this cooperative channel. (b) Evaluate it for the binary adder channel $Y=X_1+X_2$ with $X_i\in\{0,1\}$ (so $Y\in\{0,1,2\}$) and compare with the non-cooperative region.}\label{ch16:cp-p547}
+\textbf{(a) Region.} With full cooperation the two encoders together form a single sender whose input is the pair $(X_1,X_2)$ and whose message is $(W_1,W_2)$, of total rate $R_1+R_2$. The channel $(X_1,X_2)\to Y$ is a point-to-point channel, whose capacity is $C_{\rm coop}=\max_{p(x_1,x_2)}I(X_1,X_2;Y)$, where now \emph{any} joint law of the pair is allowed (no independence). Achievability: split the rate arbitrarily between the two messages and use an ordinary capacity-achieving code over the pair alphabet. Converse: by Fano's inequality, $n(R_1+R_2)\le I(W_1,W_2;Y^n)+n\epsilon_n\le\sum_iI(X_{1i},X_{2i};Y_i)+n\epsilon_n\le nC_{\rm coop}+n\epsilon_n$ (memoryless channel). So the cooperative capacity region is the triangle
+\[\{(R_1,R_2):R_1,R_2\ge0,\ R_1+R_2\le\max_{p(x_1,x_2)}I(X_1,X_2;Y)\}.\]
+There are no separate individual constraints: one user can use the whole joint input alone.
+
+\textbf{(b) Binary adder.} The channel is noiseless, so $I(X_1,X_2;Y)=H(Y)\le\log_23=1.585$ bits, with equality iff $Y$ is uniform on $\{0,1,2\}$. That is possible with cooperation: choose the joint law $\Pr(0,0)=\Pr(1,1)=\Pr(0,1)=\tfrac13$ (or put the middle mass on $(1,0)$), giving $\Pr(Y=0)=\Pr(Y=2)=\Pr(Y=1)=\tfrac13$. The cooperative region is $R_1+R_2\le\log_23=1.585$.
+
+\textbf{Comparison.} Without cooperation the inputs are independent and the region is the pentagon $R_1\le1$, $R_2\le1$, $R_1+R_2\le\frac32$ (maximal $H(Y)=1.5$ for independent uniform inputs, probabilities $\tfrac14,\tfrac12,\tfrac14$). Cooperation raises the sum rate only from $1.5$ to $1.585$ bits (about $6\%$), but it removes the individual caps: a single user can now send up to $1.585$ bits per use and the two together are no longer limited to $1$ bit each.
+
+\textbf{What to remember.} Cooperation turns the MAC into a point-to-point channel with a joint input, so only the sum-rate bound survives, now maximised over correlated inputs.
+\end{qa}
+
+\begin{qa}[notebook P549]{For the two-user multiple-access channel $p(y|x_1,x_2)$ with independent inputs $X_1,X_2$, the rate pairs satisfying $R_1<I(X_1;Y|X_2)$, $R_2<I(X_2;Y|X_1)$ and $R_1+R_2<I(X_1,X_2;Y)$ are achievable. Show for independent $X_1,X_2$ that $I(X_1;Y|X_2)=I(X_1;Y,X_2)$, and interpret the three bounds as bounds on the flow of information across three cuts of the network formed by the two senders and the receiver.}\label{ch16:cp-p549}
+\textbf{The identity.} By the chain rule for mutual information, $I(X_1;Y,X_2)=I(X_1;X_2)+I(X_1;Y|X_2)$. Because $X_1$ and $X_2$ are independent, $I(X_1;X_2)=0$, so
+\[I(X_1;Y,X_2)=I(X_1;Y|X_2).\]
+In words: giving the decoder the other user's input for free does not tell it anything about $X_1$ by itself; it only helps by letting the decoder remove user~2's contribution from $Y$.
+
+\textbf{Cut sets.} Draw the network as three nodes: sender~1, sender~2 and the receiver (node~3), with the channel carrying information from nodes $1,2$ to node $3$. A \emph{cut} splits the nodes into a set $S$ and its complement, and the rate of information that must flow from $S$ to $S^c$ is bounded by the mutual information between what $S$ sends and everything on the $S^c$ side.
+\begin{itemize}
+\item \textbf{Cut $S_1=\{1\}$} (node~1 on one side, nodes~2 and~3 on the other): message $W_1$ must cross to the side containing the receiver, and the other side also knows $X_2$ (node~2 is on it). So $R_1\le I(X_1;Y,X_2)=I(X_1;Y|X_2)$, which is the first bound.
+\item \textbf{Cut $S_2=\{2\}$}: in the same way $R_2\le I(X_2;Y,X_1)=I(X_2;Y|X_1)$.
+\item \textbf{Cut $S_3=\{1,2\}$} (both senders versus the receiver): both messages cross, $R_1+R_2\le I(X_1,X_2;Y)$.
+\end{itemize}
+Thus the MAC region consists exactly of the rate pairs allowed by the cut-set bound when the inputs are restricted to be independent. The cut-set bound for the MAC would allow arbitrarily correlated inputs, which is why it is only an outer bound in general (here the independence of the encoders makes the achievable region smaller).
+
+\textbf{What to remember.} Independence of the inputs is exactly what makes ``decoder also knows $X_2$'' equal ``conditioned on $X_2$''; the three MAC inequalities are the three cuts of the two-sender one-receiver network.
+\end{qa}
+
+\begin{qa}[notebook P550]{Two users send over the additive white Gaussian noise multiple-access channel $Y=X_1+X_2+Z$, where $Z\sim\mathcal N(0,N)$ is independent noise and user $k$ obeys the power constraint $\frac1n\sum_{i}x_{ki}^2\le P_k$. Prove, using typical sequences, that any rate pair with $R_1<\frac12\log(1+\frac{P_1}N)$, $R_2<\frac12\log(1+\frac{P_2}N)$ and $R_1+R_2<\frac12\log(1+\frac{P_1+P_2}N)$ is achievable, in the same way as the proof for the discrete multiple-access channel extends to the single-user Gaussian channel.}\label{ch16:cp-p550}
+Logs are to base $2$ (rates in bits per real channel use); $h$ denotes differential entropy.
+
+\textbf{Codebooks.} Fix $\epsilon>0$. User $k$ draws $2^{nR_k}$ codewords $x_k^n(w_k)$ with all components i.i.d.\ $\mathcal N(0,P_k-\epsilon)$. If a codeword violates $\frac1n\sum x_{ki}^2\le P_k$, the encoder sends the all-zero word (an error event whose probability tends to $0$ by the law of large numbers, since $P_k-\epsilon<P_k$).
+
+\textbf{Decoding.} Call $(x_1^n,x_2^n,y^n)$ jointly $\epsilon$-typical if for every subset $S$ of the three sequences $\bigl|-\frac1n\log f(s^n)-h(S)\bigr|<\epsilon$, with $f$ the true joint density. The decoder outputs the unique $(\hat w_1,\hat w_2)$ for which $(x_1^n(\hat w_1),x_2^n(\hat w_2),y^n)$ is jointly typical, and declares an error if there is none or more than one.
+
+\textbf{Error events} (for true messages $(1,1)$): $E_0$: the true triple is not typical (probability $\to0$ by the AEP) or a power violation. $E_1$: another $w_1\ne1$ together with the true $x_2^n(1)$ is typical with $y^n$. $E_2$: the same with $w_2\ne1$. $E_{12}$: both wrong.
+
+\textbf{Counting.} For a wrong $w_1$ the codeword $x_1^n(w_1)$ is independent of $(x_2^n,y^n)$, so the probability that the triple is typical is at most $2^{-n(I(X_1;X_2,Y)-3\epsilon)}$ (probability of a typical set times the density, $\le2^{n(h(X_1,X_2,Y)+\epsilon)}2^{-n(h(X_1)-\epsilon)}2^{-n(h(X_2,Y)-\epsilon)}$). By the union bound
+\[\Pr(E_1)\le2^{nR_1}\,2^{-n(I(X_1;Y,X_2)-3\epsilon)},\quad\Pr(E_2)\le2^{nR_2}2^{-n(I(X_2;Y,X_1)-3\epsilon)},\quad\Pr(E_{12})\le2^{n(R_1+R_2)}2^{-n(I(X_1,X_2;Y)-4\epsilon)}.\]
+Evaluate the information terms for independent Gaussians $X_k\sim\mathcal N(0,P_k)$: $I(X_1;Y,X_2)=I(X_1;Y|X_2)=h(X_1+Z)-h(Z)=\frac12\log(1+P_1/N)$, similarly $I(X_2;Y|X_1)=\frac12\log(1+P_2/N)$, and $I(X_1,X_2;Y)=h(Y)-h(Z)=\frac12\log(1+(P_1+P_2)/N)$ (the identity $I(X_1;Y,X_2)=I(X_1;Y|X_2)$ holds because the inputs are independent).
+
+\textbf{Conclusion.} If the three rate inequalities of the statement hold (with $\epsilon$ small enough), all of $E_1,E_2,E_{12}$ have probability tending to $0$ exponentially, so the average error probability over the random codebooks tends to $0$. Hence there is at least one codebook pair with small error, and the rates are achievable. For $P_1/N=10$ and $P_2/N=4$ this is the pentagon $R_1<1.730$, $R_2<1.161$, $R_1+R_2<1.953$ bits per use.
+
+\textbf{What to remember.} It is the discrete MAC proof with differential entropies and an added power check; Gaussian inputs are used because they make all three mutual informations maximal at the same time.
+\end{qa}
+
+\begin{qa}[notebook P551]{Prove the converse for the two-user Gaussian multiple-access channel $Y=X_1+X_2+Z$ with $Z\sim\mathcal N(0,N)$ and power constraints $\frac1n\sum_ix_{ki}^2(w_k)\le P_k$: every achievable pair $(R_1,R_2)$ must satisfy $R_k\le\frac12\log(1+P_k/N)$ and $R_1+R_2\le\frac12\log(1+(P_1+P_2)/N)$. Do it by extending the converse of the discrete multiple-access channel to include the power constraints.}\label{ch16:cp-p551}
+Logs are to base $2$. The messages $W_1,W_2$ are independent and uniform, the codewords are $X_1^n(W_1)$ and $X_2^n(W_2)$ (independent), and $Y^n=X_1^n+X_2^n+Z^n$. Let $P_{ki}=\E X_{ki}^2$ (average over the messages); the power constraint implies $\frac1n\sum_iP_{ki}\le P_k$.
+
+\textbf{Fano.} For a code with error probability $P_e^{(n)}\to0$, $nR_1\le I(W_1;Y^n|W_2)+n\epsilon_n$, $nR_2\le I(W_2;Y^n|W_1)+n\epsilon_n$ and $n(R_1+R_2)\le I(W_1,W_2;Y^n)+n\epsilon_n$, with $\epsilon_n\to0$.
+
+\textbf{Single-user bound.} Given $W_2$, the sequence $X_2^n$ is known and $Y^n$ differs from $X_1^n+Z^n$ by a known shift. Then, using that the noise is independent of the messages,
+\[I(W_1;Y^n|W_2)=h(Y^n|W_2)-h(Y^n|W_1,W_2)=h(Y^n|W_2)-h(Z^n).\]
+Bound the first term with $h(Y^n|W_2)\le\sum_ih(Y_i|W_2)\le\sum_ih(Y_i|X_{2i})=\sum_ih(X_{1i}+Z_i|X_{2i})=\sum_ih(X_{1i}+Z_i)$, where the last step uses that $X_{1i}+Z_i$ is independent of $X_{2i}$. A random variable of variance at most $P_{1i}+N$ has differential entropy at most $\frac12\log2\pi\ee(P_{1i}+N)$ (the Gaussian maximises entropy). With $h(Z^n)=\frac n2\log2\pi\ee N$ this gives
+\[nR_1\le\sum_i\tfrac12\log\Bigl(1+\frac{P_{1i}}N\Bigr)+n\epsilon_n\le\frac n2\log\Bigl(1+\frac{\frac1n\sum_iP_{1i}}N\Bigr)+n\epsilon_n\le\frac n2\log\Bigl(1+\frac{P_1}N\Bigr)+n\epsilon_n,\]
+where the middle step is Jensen's inequality (the function $\log(1+t)$ is concave) and the last step is the power constraint. The same argument gives the bound for user~2.
+
+\textbf{Sum-rate bound.} $I(W_1,W_2;Y^n)=h(Y^n)-h(Z^n)\le\sum_ih(Y_i)-h(Z^n)$. Because $X_{1i}$ and $X_{2i}$ are independent, $\mathrm{Var}(Y_i)=\mathrm{Var}X_{1i}+\mathrm{Var}X_{2i}+N\le P_{1i}+P_{2i}+N$ (entropy is invariant to the mean, so variances, not second moments, may be used; this avoids a spurious cross-term $2\E X_{1i}\E X_{2i}$). Hence $h(Y_i)\le\frac12\log2\pi\ee(P_{1i}+P_{2i}+N)$ and, again by Jensen and the power constraints,
+\[n(R_1+R_2)\le\frac n2\log\Bigl(1+\frac{P_1+P_2}N\Bigr)+n\epsilon_n.\]
+Dividing by $n$ and letting $n\to\infty$ gives the three bounds, which together with the achievability result describe the capacity region.
+
+\textbf{What to remember.} Use variance, not mean-square, in the maximum-entropy step; Jensen turns the per-symbol powers into the average-power constraint.
+\end{qa}
+
+\begin{qa}[notebook P552]{Consider the two-user multiple-access channel with binary inputs and output $X_1,X_2,Y\in\{0,1\}$: $(X_1,X_2)=(0,0)$ gives $Y=0$; $(0,1)$ and $(1,0)$ give $Y=1$; $(1,1)$ gives $Y=0$ or $Y=1$ with probability $\tfrac12$ each. (a) Show that the rate pairs $(1,0)$ and $(0,1)$ are achievable. (b) Show that for every nondegenerate product distribution $p(x_1)p(x_2)$, $I(X_1,X_2;Y)<1$. (c) Argue that some rate pairs in the capacity region are achievable only by time sharing, i.e.\ they lie in no region $R_1\le I(X_1;Y|X_2)$, $R_2\le I(X_2;Y|X_1)$, $R_1+R_2\le I(X_1,X_2;Y)$ of a single product distribution, so that taking the convex hull strictly enlarges the region.}\label{ch16:cp-p552}
+Logs are to base $2$.
+
+\textbf{(a) Corner points.} If user~2 always sends $X_2=0$, then $Y=X_1$: a noiseless binary channel for user~1, so $(R_1,R_2)=(1,0)$ is achievable. Symmetrically, with $X_1=0$ always, $Y=X_2$ and $(0,1)$ is achievable.
+
+\textbf{(b) Sum rate below $1$.} Let $X_1\sim\mathrm{Bern}(p)$ and $X_2\sim\mathrm{Bern}(q)$ be independent with $0<p,q<1$. The output is random only when $(X_1,X_2)=(1,1)$ (probability $pq$), where it carries one bit of noise, so $H(Y|X_1,X_2)=pq\cdot1$. Hence
+\[I(X_1,X_2;Y)=H(Y)-H(Y|X_1,X_2)=H(Y)-pq\le1-pq<1,\]
+since $H(Y)\le1$ for a binary output and $pq>0$.
+
+\textbf{(c) Time sharing is essential.} Time sharing between $(1,0)$ and $(0,1)$ achieves $(\tfrac12,\tfrac12)$, which is therefore in the capacity region. Is it in the pentagon of some product distribution? If $p$ or $q$ is $0$ or $1$, one input is deterministic and the corresponding single-user bound is $0$ (for example $X_2$ constant gives $I(X_2;Y|X_1)=0$), so $R_2\le0$ and $(\tfrac12,\tfrac12)$ is excluded. If both are nondegenerate, the sum bound is $<1$ by (b), but this alone does not exclude $(\tfrac12,\tfrac12)$, so we compute: numerically, maximising $\min\{I(X_1;Y|X_2),\,I(X_2;Y|X_1),\,\tfrac12I(X_1,X_2;Y)\}$ over $(p,q)$ gives only about $0.47$ (near $p\approx0.15$, $q\approx0.39$), less than $\tfrac12$. So the symmetric point $(\tfrac12,\tfrac12)$ lies in no pentagon of a single product distribution, only in the convex hull of the union, which strictly enlarges the region (the union of pentagons is not convex here).
+
+\textbf{What to remember.} Time sharing (the variable $Q$ in the MAC theorem) is not a technicality: for this channel it is the only way to reach the balanced rates $(\tfrac12,\tfrac12)$.
+\end{qa}
+
+\begin{qa}[notebook P553]{The capacity region $\mathcal C\subset\mathbb R^2$ of a broadcast channel (one transmitter sending message $W_1$ at rate $R_1$ to receiver~1 and an independent message $W_2$ at rate $R_2$ to receiver~2) is the set of all achievable rate pairs $(R_1,R_2)$. Show that $\mathcal C$ is convex by a time-sharing argument: if $R^{(1)}$ and $R^{(2)}$ are achievable then $\lambda R^{(1)}+(1-\lambda)R^{(2)}$ is achievable for every $0\le\lambda\le1$.}\label{ch16:cp-p553}
+\textbf{Idea.} Use the code for $R^{(1)}$ during a fraction $\lambda$ of the time and the code for $R^{(2)}$ during the rest, sending different parts of each message in the two phases.
+
+\textbf{Construction.} For $\lambda=0$ or $1$ there is nothing to prove, so let $0<\lambda<1$ and take a long block length $n$. Set $n_1=\lceil\lambda n\rceil$ and $n_2=n-n_1$ (both tend to infinity with $n$). Since $R^{(j)}=(R_1^{(j)},R_2^{(j)})$ is achievable there are codes $\mathcal C_j$ of block length $n_j$ with $2^{n_jR_1^{(j)}}$ messages for receiver~1, $2^{n_jR_2^{(j)}}$ messages for receiver~2 and error probability $P_e^{(n_j)}\to0$ as $n_j\to\infty$.
+Split the message of receiver~1 into two independent parts, $W_1=(W_1',W_1'')$, with $n_1R_1^{(1)}$ and $n_2R_1^{(2)}$ bits, and the message of receiver~2 likewise. Send $(W_1',W_2')$ with code $\mathcal C_1$ in the first $n_1$ channel uses and $(W_1'',W_2'')$ with code $\mathcal C_2$ in the last $n_2$ uses. Each receiver decodes the two parts from the corresponding segments of its output and joins them.
+
+\textbf{Rates.} Receiver~1 gets $n_1R_1^{(1)}+n_2R_1^{(2)}$ bits in $n$ uses, so its rate tends to $\lambda R_1^{(1)}+(1-\lambda)R_1^{(2)}$; likewise for receiver~2, so the rate pair is $\lambda R^{(1)}+(1-\lambda)R^{(2)}$.
+
+\textbf{Error.} The overall error event is contained in the union of the errors of the two sub-codes, so $P_e^{(n)}\le P_e^{(n_1)}+P_e^{(n_2)}\to0$. The channel is memoryless, so the two segments are independent uses of the same channel and the codes do not interact. Hence the combined pair is achievable, and $\mathcal C$ is convex.
+
+\textbf{What to remember.} Time sharing mixes both rates with the same weights; the argument works for any memoryless channel with independent messages (it fails for models where the codes would have to share state).
+\end{qa}
+
+\begin{qa}[notebook P558]{For the degraded broadcast channel $X\to Y_1\to Y_2$ (receiver~2 sees a degraded version of what receiver~1 sees), whose capacity region is the closure of the pairs with $R_1\le I(X;Y_1|U)$ and $R_2\le I(U;Y_2)$ for some $p(u)p(x|u)$ ($U\to X\to(Y_1,Y_2)$), find (a) the point $a$ where the capacity region meets the $R_1$ axis and (b) the point $b$ where it meets the $R_2$ axis, and show that $b\le a$.}\label{ch16:cp-p558}
+\textbf{(a) The $R_1$ axis ($R_2=0$).} Here nothing is sent to receiver~2, and the best choice is $U$ constant, giving $R_1\le I(X;Y_1)$. Any $U$ cannot do better: $I(X;Y_1|U)=H(Y_1|U)-H(Y_1|X)\le H(Y_1)-H(Y_1|X)=I(X;Y_1)$, because $U\to X\to Y_1$ and conditioning reduces entropy. Maximising over the input law, $a=C_1=\max_{p(x)}I(X;Y_1)$, the capacity of the channel $X\to Y_1$ alone.
+
+\textbf{(b) The $R_2$ axis ($R_1=0$).} Take $U=X$: then $I(X;Y_1|U)=0$ and $R_2\le I(X;Y_2)$. No $U$ does better: by the data-processing inequality for $U\to X\to Y_2$, $I(U;Y_2)\le I(X;Y_2)$. So $b=C_2=\max_{p(x)}I(X;Y_2)$, the capacity of $X\to Y_2$ alone.
+
+\textbf{Why $b\le a$.} Because $X\to Y_1\to Y_2$ is a Markov chain, data processing gives $I(X;Y_2)\le I(X;Y_1)$ for \emph{every} input law $p(x)$; maximising both sides over $p(x)$ gives $C_2\le C_1$, i.e.\ $b\le a$. In words, the degraded receiver can never get more through the channel than the better one.
+
+\textbf{Numbers.} For a BSC broadcast channel with $Y_1$ obtained from $X$ with crossover $0.1$ and $Y_2$ obtained from $Y_1$ with a further crossover $0.1$ (net crossover $0.1\cdot0.9+0.9\cdot0.1=0.18$): $a=1-h(0.1)=0.531$ bit and $b=1-h(0.18)=0.320$ bit, so indeed $b<a$.
+
+\textbf{What to remember.} The two ends of the degraded BC region are the single-user capacities, $C_2\le C_1$, and everything in between is a trade-off through the cloud variable $U$.
+\end{qa}
+
+%%CH 17
+\begin{qa}[notebook P555]{A source emits i.i.d.\ bits $X_i\sim\mathrm{Bernoulli}(p)$. Independent noise bits $Z_i\sim\mathrm{Bernoulli}(r)$ (independent of $X$) are added modulo $2$ to give $Y_i=X_i\oplus Z_i$. The sequence $X$ is described by one encoder at rate $R_1$ and $Y$ by another at rate $R_2$ (separate encoders, joint decoder). Which rate pairs $(R_1,R_2)$ allow both $X^n$ and $Y^n$ to be recovered with error probability tending to $0$?}\label{ch17:cp-p555}
+Logs are to base $2$, $h(a)=-a\log a-(1-a)\log(1-a)$ is the binary entropy, and $p*r=p(1-r)+(1-p)r$ is the probability that $X\oplus Z=1$.
+
+\textbf{Slepian--Wolf theorem.} Lossless separate coding of the correlated pair $(X,Y)$ is possible iff $R_1\ge H(X|Y)$, $R_2\ge H(Y|X)$ and $R_1+R_2\ge H(X,Y)$.
+
+\textbf{Entropies.} Given $X$, $Y=X\oplus Z$ differs from $X$ by the independent noise $Z$, so $H(Y|X)=H(Z)=h(r)$. The pair $(X,Y)$ and the pair $(X,Z)$ determine each other, so $H(X,Y)=H(X)+H(Z)=h(p)+h(r)$. The marginal of $Y$ is Bernoulli$(p*r)$, so $H(Y)=h(p*r)$ and $H(X|Y)=H(X,Y)-H(Y)=h(p)+h(r)-h(p*r)$.
+
+\textbf{Region.}
+\[R_1\ge h(p)+h(r)-h(p*r),\qquad R_2\ge h(r),\qquad R_1+R_2\ge h(p)+h(r).\]
+It is a region bounded by the corner points $\bigl(h(p)+h(r)-h(p*r),\,h(p*r)\bigr)$ and $\bigl(h(p),\,h(r)\bigr)$ on the sum-rate line (the second corner is the one where $X$ is sent at full rate and $Y$ at $H(Y|X)$).
+
+\textbf{Numbers.} For $p=0.3$, $r=0.1$: $p*r=0.3\cdot0.9+0.7\cdot0.1=0.34$; $h(0.3)=0.881$, $h(0.1)=0.469$, $h(0.34)=0.925$. Hence $R_1\ge0.425$, $R_2\ge0.469$ and $R_1+R_2\ge1.350$ bits. Separate coding would need $h(p)+h(p*r)=1.806$ bits in total, so Slepian--Wolf saves $I(X;Y)=0.456$ bit per source pair.
+
+\textbf{What to remember.} The decoder-side correlation is captured by $Z$: $H(Y|X)=h(r)$ and $H(X,Y)=h(p)+h(r)$ regardless of the way $p$ and $r$ combine in $Y$.
+\end{qa}

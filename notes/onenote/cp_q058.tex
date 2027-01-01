@@ -1,0 +1,117 @@
+%%CH 04
+\begin{qa}[notebook Q1174]{Mutual information $\I XY$ between the input $X$ and output $Y$ of a channel, and the relative entropy $D(P\|Q)$ between two probability laws, are the two central quantities of communication theory. Explain how they enter (a) the channel capacity $C=\max_{p(x)}\I XY$ of a channel $p(y|x)$ and its value $\frac12\log(1+P/N)$ for the additive Gaussian noise channel, (b) converse and error-exponent results, and (c) the rate-distortion function $R(D)$ of lossy compression, with a numerical example.}\label{ch04:cp-q1174}
+\textbf{Idea.} A channel is a noisy pipe; $\I XY$ counts how many bits per use the output reveals about the input, so it is the natural measure of what can be sent through it, the way the flux through a pipe measures what a flow can deliver.
+
+\textbf{(a) Capacity.} For a channel $p(y|x)$ and an input law $p(x)$, $\I XY=h(Y)-h(Y|X)$ (entropies replaced by differential entropies for continuous variables). The noisy-channel coding theorem says that rates below $C=\max_{p(x)}\I XY$ are achievable with vanishing error and rates above are not. For $Y=X+Z$ with noise $Z\sim\mathcal N(0,N)$ independent of $X$ and power constraint $\E X^2\le P$: $h(Y|X)=h(Z)=\frac12\log(2\pi\ee N)$ does not depend on the input, so one maximises $h(Y)$. The variance of $Y$ is at most $P+N$, and a Gaussian maximises $h$ at given variance, so $h(Y)\le\frac12\log(2\pi\ee(P+N))$, attained by $X\sim\mathcal N(0,P)$. Hence $C=\frac12\log(1+P/N)$ bits per real use. Example: $P/N=15$ gives $C=\frac12\log_2 16=2$ bits per use.
+
+\textbf{(b) Relative entropy.} $\I XY=D(p_{XY}\|p_Xp_Y)$ is itself a relative entropy. In hypothesis testing between two laws $P,Q$ the best error probability decays like $\ee^{-nD(P\|Q)}$ for $n$ independent observations (Stein's lemma), and in converse proofs the non-negativity $D\ge0$ gives $\I XY\ge0$, the data-processing inequality and Fano-type bounds. So $D$ measures how distinguishable two laws are and how fast errors die out.
+
+\textbf{(c) Rate-distortion.} For a source $X$ reconstructed as $\hat X$ with mean distortion $\E d(X,\hat X)\le D$, $R(D)=\min_{p(\hat x|x):\,\E d\le D}\I X{\hat X}$: capacity maximises $\I{}{}$ over the input law with the channel fixed, rate-distortion minimises it over the test channel with the source fixed. For a Gaussian source of variance $\sigma^2$ and squared error, $R(D)=\frac12\log(\sigma^2/D)$; example: reducing the error variance to $D=\sigma^2/4$ costs $\frac12\log_2 4=1$ bit per sample.
+
+\textbf{What to remember.} One functional, two optimisations: $\max_{p(x)}\I XY$ for transmission (how much can pass) and $\min_{p(\hat x|x)}\I X{\hat X}$ for compression (how little must be kept); $D(\cdot\|\cdot)\ge0$ underlies both converses.
+\end{qa}
+%%CH 06
+\begin{qa}[notebook Q1163]{For two continuous random variables $X,Y$ with joint density and finite differential entropies, is it always true that conditioning reduces differential entropy, $h(Y|X)\le h(Y)$, where $h(Y|X)=\int f_X(x)\,h(Y|X=x)\,\dd x$ with $h(Y|X=x)$ the entropy of the conditional density $f_{Y|X}(\cdot|x)$? Prove it, state when equality holds, and say what can and cannot go wrong, with a numerical example.}\label{ch06:cp-q1163}
+\textbf{Proof.} Start from $\I XY=D(f_{XY}\|f_Xf_Y)=\iint f_{XY}\log\frac{f_{XY}}{f_Xf_Y}$. Since $\frac{f_{XY}}{f_Xf_Y}=\frac{f_{Y|X}}{f_Y}$, splitting the logarithm and using the marginal $\int f_{XY}\dd x=f_Y$ gives $\I XY=-h(Y|X)+h(Y)$. Relative entropy is non-negative (Gibbs' inequality, $\log u\le u-1$), so $h(Y)-h(Y|X)\ge0$, i.e.\ $h(Y|X)\le h(Y)$, with equality iff $f_{XY}=f_Xf_Y$ almost everywhere, i.e.\ iff $X$ and $Y$ are independent. This is the exact analogue of $H(Y|X)\le H(Y)$.
+
+\textbf{What the inequality does not say.}
+\begin{itemize}
+\item It is a statement about the \emph{average} over $X$. For a particular value $x$, $h(Y|X=x)$ can exceed $h(Y)$. Example: $X\in\{0,1\}$ with $\Pr(X=1)=0.01$, $Y|X=0\sim\mathcal N(0,1)$ and $Y|X=1\sim\mathcal N(0,100^2)$. Numerical integration gives $h(Y)=1.519$ nats, $h(Y|X=0)=1.419$, $h(Y|X=1)=6.024>h(Y)$, but $h(Y|X)=0.99(1.419)+0.01(6.024)=1.465<1.519$.
+\item It does not imply $h(Y|X)\ge0$. Differential entropy depends on units ($h(cY)=h(Y)+\log|c|$) and can be negative, for instance $Y|X\sim U[x,x+a]$ with $a<1$ gives $h(Y|X)=\log a<0$.
+\item It needs the quantities to exist. If $Y=g(X)$ is a function of $X$, then $(X,Y)$ has no two-dimensional density and $h(Y|X)=-\infty$ by convention (the limit of a conditional density tending to a delta), so $\I XY=\infty$. If $h(Y)=-\infty$ already the inequality is empty.
+\end{itemize}
+\textbf{What to remember.} Non-negativity of mutual information \emph{is} the statement ``conditioning reduces entropy''; it holds on average, not for each $x$, and not as a statement about sign.
+\end{qa}
+\begin{qa}[notebook Q1164]{Joint and conditional differential entropies, $h(X,Y)$ and $h(Y|X)$, appear in applications. Give four concrete uses with the formulas: the additive Gaussian noise channel $Y=X+Z$, Bayesian inference about an unknown parameter $\Theta$ from data $D$, a Gaussian estimation problem, and the entropy rate of a stationary continuous-valued process, and say what warning applies to all of them.}\label{ch06:cp-q1164}
+\textbf{Channel.} For $Y=X+Z$ with $Z$ independent of $X$, $h(Y|X)=h(Z)$ (given $X$ the output only carries the noise), so $\I XY=h(Y)-h(Z)$: output uncertainty minus noise uncertainty. Maximising over Gaussian inputs gives $C=\frac12\log(1+P/N)$.
+
+\textbf{Bayesian inference.} $h(\Theta|D)$ is the average uncertainty left about the parameter after the data, and $\I\Theta D=h(\Theta)-h(\Theta|D)$ is the expected information gained, the quantity maximised in Bayesian experimental design. Example: $\Theta\sim\mathcal N(0,\tau^2)$ with $\tau^2=4$ observed through $n=5$ measurements of variance $\sigma^2=1$; the posterior variance is $(1/\tau^2+n/\sigma^2)^{-1}=0.190$, so $\I\Theta D=\frac12\ln(4/0.190)=\frac12\ln(1+n\tau^2/\sigma^2)=1.522$ nats.
+
+\textbf{Estimation.} If $X|Y=y$ is Gaussian with covariance $\Sigma_{X|Y}$ (not depending on $y$ in the Gaussian case), then $h(X|Y)=\frac12\log[(2\pi\ee)^d|\Sigma_{X|Y}|]$: a smaller conditional covariance means a smaller conditional entropy, i.e.\ a better estimator. A general bound (with $h$ in nats) is $\E\|X-\hat X(Y)\|^2\ge\frac{d}{2\pi\ee}\ee^{2h(X|Y)/d}$.
+
+\textbf{Stochastic processes.} The entropy rate of a stationary process is $\bar h=\lim\frac1nh(X_1,\dots,X_n)=\lim h(X_n|X_{n-1},\dots,X_1)$, equal by the chain rule $h(X^n)=\sum_ih(X_i|X^{i-1})$; for Gaussian processes it is given by the covariance matrices or the power spectrum.
+
+\textbf{Warning.} $h$ changes with units, can be negative and can be $-\infty$; hence applications use differences of entropies, mutual information or divergences, which do not.
+\end{qa}
+\begin{qa}[notebook Q1168]{For two continuous random variables $X,Y$ with joint density $f_{XY}$ and marginal densities $f_X,f_Y$, define the mutual information as the relative entropy $\I XY=D(f_{XY}\|f_Xf_Y)=\iint f_{XY}\log\frac{f_{XY}}{f_Xf_Y}\,\dd x\,\dd y$. Derive $\I XY=h(X)+h(Y)-h(X,Y)$ and the forms $h(Y)-h(Y|X)$, $h(X)-h(X|Y)$, interpret it as shared information, and say what $\I XY=0$ means.}\label{ch06:cp-q1168}
+\textbf{Derivation.} Expand the logarithm, $\log\frac{f_{XY}}{f_Xf_Y}=\log f_{XY}-\log f_X-\log f_Y$, so
+\[
+\I XY=\iint f_{XY}\log f_{XY}-\iint f_{XY}\log f_X-\iint f_{XY}\log f_Y .
+\]
+The first term is $-h(X,Y)$. In the second, integrating out $y$ with $\int f_{XY}\dd y=f_X(x)$ leaves $\int f_X\log f_X=-h(X)$; likewise the third term gives $-h(Y)$ after integrating out $x$. Therefore
+\[
+\I XY=h(X)+h(Y)-h(X,Y).
+\]
+With the chain rule $h(X,Y)=h(X)+h(Y|X)$ (take the log of $f_{XY}=f_Xf_{Y|X}$) this becomes $\I XY=h(Y)-h(Y|X)$, and by symmetry $=h(X)-h(X|Y)$.
+
+\textbf{Interpretation.} $h(X)+h(Y)$ is the uncertainty counted if the two variables were treated as unrelated; $h(X,Y)$ is the true uncertainty of the pair. The part that is counted twice, because the variables overlap, is exactly their shared information: the reduction of uncertainty about one when the other is observed. Think of two probes in a boundary layer: if they measure the same large eddy, their joint uncertainty is much less than the sum of the separate ones.
+
+\textbf{Independence.} Being a relative entropy, $\I XY\ge0$, with $\I XY=0$ iff $f_{XY}=f_Xf_Y$ almost everywhere, i.e.\ iff $X,Y$ are independent. Check: for a standard bivariate Gaussian with correlation $\rho=0.8$ numerical integration of the defining integral gives $0.5108$ nats, equal to $-\frac12\ln(1-\rho^2)=0.5108$.
+
+\textbf{What to remember.} The three entropy forms, the relative-entropy form and the ``overlap'' picture are one identity; unlike each $h$, the combination $h(X)+h(Y)-h(X,Y)$ is unit-free and non-negative.
+\end{qa}
+\begin{qa}[notebook Q1175]{State and prove the maximum entropy principle for a continuous random variable with density $f$ on a set $S\subseteq\R^d$ that must satisfy $\int_Sf=1$ and moment constraints $\int_Sc_i(x)f(x)\,\dd x=C_i$, $i=1,\dots,m$. Show with Lagrange multipliers that the maximiser of $h(f)=-\int f\log f$ has the exponential form $f^*\propto\exp\big(\sum_i\lambda_ic_i(x)\big)$, prove with relative entropy that it is the global maximiser, and work a numerical example.}\label{ch06:cp-q1175}
+\textbf{Principle.} Among all densities consistent with what is known (the constraints), choose the one of largest differential entropy: it assumes nothing else.
+
+\textbf{Stationarity (Lagrange multipliers).} Form $J[f]=-\int f\log f+\lambda_0(\int f-1)+\sum_i\lambda_i(\int c_if-C_i)$. Perturb $f\to f+\varepsilon\eta$; the first variation is $\int[-\log f-1+\lambda_0+\sum_i\lambda_ic_i(x)]\eta\,\dd x$, which must vanish for every admissible $\eta$, so the bracket is zero:
+\[
+f^*(x)=\exp\Big(\lambda_0-1+\sum_{i=1}^m\lambda_ic_i(x)\Big)=\frac1{Z(\lambda)}\exp\Big(\sum_i\lambda_ic_i(x)\Big),\qquad Z=\int_S\exp\Big(\sum_i\lambda_ic_i\Big)\dd x,
+\]
+with the $\lambda_i$ fixed by $\E_{f^*}c_i=C_i$ (a Gibbs or exponential-family density). With no moment constraint the bracket gives $f^*$ constant: the uniform density $1/|S|$.
+
+\textbf{Global maximum.} Let $f$ be any feasible density and $f^*$ the density above with the multipliers solving the constraints. Since $\log f^*$ is a linear combination of the $c_i$ plus a constant and $f,f^*$ have the same $\E c_i$, $\int f\log f^*=\int f^*\log f^*=-h(f^*)$. Then
+\[
+0\le D(f\|f^*)=\int f\log f-\int f\log f^*=-h(f)+h(f^*),
+\]
+so $h(f)\le h(f^*)$ with equality iff $f=f^*$ almost everywhere. (Equivalently, $h$ is concave in $f$ and the constraints are linear.)
+
+\textbf{Example.} $S=[0,1]$, constraint $\E X=0.3$ (uniform has mean $0.5$). Then $f^*=\lambda\ee^{\lambda x}/(\ee^{\lambda}-1)$, and the mean condition $\frac{\ee^\lambda}{\ee^\lambda-1}-\frac1\lambda=0.3$ gives $\lambda=-2.672$ and $h(f^*)=-0.253$ nats. A Beta density with the same mean, Beta$(2,4.67)$, has $h=-0.445$, lower, as the theorem requires; the unconstrained uniform has $h=0$.
+
+\textbf{Caveat.} The multipliers must exist (the exponential must be integrable on $S$ and the target $C_i$ attainable); on $\R$ a variance constraint needs $\lambda_2<0$, giving the Gaussian, and on $[0,\infty)$ a mean constraint needs a negative exponent, giving the exponential law with mean $m$ and $h=1+\ln m$.
+\end{qa}
+%%CH 22
+\begin{qa}[notebook Q1173]{Kullback--Leibler divergence $D(p\|q)=\int p\log(p/q)$ and mutual information $\I XY=D(p_{XY}\|p_Xp_Y)$ are used throughout statistical learning. Explain their roles in (a) the cross-entropy loss of classifiers, (b) variational inference with the evidence lower bound (ELBO), (c) Bayesian updating and experimental design, and check the ELBO identity numerically for a Gaussian example.}\label{ch22:cp-q1173}
+\textbf{(a) Cross-entropy.} With the true label law $p$ and the model law $q_\theta$, the cross-entropy is $H(p,q_\theta)=H(p)+D(p\|q_\theta)$. Since $H(p)$ does not depend on $\theta$, minimising the cross-entropy (the usual log loss, averaged over data) is minimising the divergence of the model from the data law; $D\ge0$ means the loss is bounded below by the intrinsic entropy.
+
+\textbf{(b) Variational inference.} The posterior $p(z|x)$ of latent variables is intractable, so one searches a simple family $q(z)$ minimising $D(q\|p(z|x))$. Because $\log p(x)=\mathrm{ELBO}(q)+D(q\|p(z|x))$ with $\mathrm{ELBO}=\E_q[\log p(x,z)-\log q(z)]$, and $\log p(x)$ is fixed, maximising the ELBO is the same as minimising this divergence, and ELBO $\le\log p(x)$ always. Check: $z\sim\mathcal N(0,1)$, $x|z\sim\mathcal N(z,1)$, observed $x=1.5$, so $\log p(x)=\log\mathcal N(1.5;0,2)=-1.8280$. Take $q=\mathcal N(0.4,0.3)$; the exact posterior is $\mathcal N(0.75,0.5)$. Then ELBO $=-2.0059$ and $D(q\|p(z|x))=0.1779$, and indeed $-2.0059+0.1779=-1.8280$.
+
+\textbf{(c) Bayesian statistics.} $D(p(\theta|\mathcal D)\|p(\theta))$ is the information gained from a particular data set; its average over data is $\I\theta{\mathcal D}$, which a Bayesian experimental design maximises. Feature relevance, informativeness of a feature $X$ about a label $Y$ and the information-bottleneck objective (compress $X$ to $Z$ keeping $\I ZY$ while limiting $\I XZ$) use the same quantity.
+
+\textbf{What to remember.} $D$ measures mismatch between two laws and is not symmetric: minimising $D(q\|p)$ (variational inference) gives mode-seeking, under-dispersed approximations, minimising $D(p\|q)$ (maximum likelihood) gives mass-covering ones.
+\end{qa}
+\begin{qa}[notebook Q1181]{In statistical mechanics a system has microstates $i$ with energies $E_i$ and probabilities $p_i$, and the only macroscopic information is the mean energy $\sum_ip_iE_i=U$. Show that maximising the Gibbs--Shannon entropy $-k_B\sum_ip_i\ln p_i$ under normalisation and this constraint gives the canonical (Boltzmann) distribution $p_i=\ee^{-\beta E_i}/Z$ with $\beta=1/(k_BT)$, work a three-level numerical example, and show how it leads to the Maxwell velocity distribution for classical particles.}\label{ch22:cp-q1181}
+\textbf{Derivation.} Maximise $-\sum_ip_i\ln p_i$ subject to $\sum_ip_i=1$ and $\sum_ip_iE_i=U$ with multipliers $\alpha$ and $\beta$ (a $\beta$-penalty on the energy): the stationarity condition $-(\ln p_i+1)+\alpha-\beta E_i=0$ gives $p_i=\ee^{\alpha-1}\ee^{-\beta E_i}$. Normalisation fixes $\ee^{\alpha-1}=1/Z$ with the partition function $Z(\beta)=\sum_i\ee^{-\beta E_i}$. The multiplier $\beta$ is fixed by the energy constraint, $-\partial\ln Z/\partial\beta=U$; identifying $\partial S/\partial U=1/T$ shows $\beta=1/(k_BT)$. Entropy is concave and the constraints are linear, so this stationary point is the global maximum.
+
+\textbf{Example.} Levels $E=0,1,2$ (energy units) with $U=0.8$: solving $\sum E_i\ee^{-\beta E_i}/Z=0.8$ gives $\beta=0.305$ and $p=(0.438,\,0.323,\,0.238)$ with entropy $1.068$ (in units of $k_B$), more than for any other distribution on these levels with mean $0.8$; the uniform distribution would have mean $1$, not $0.8$, so it is excluded by the constraint.
+
+\textbf{Maxwell distribution.} For a free classical particle of mass $m$ the energy is $E=\frac12m|\bm v|^2$, so the canonical density is $f(\bm v)\propto\exp(-m|\bm v|^2/2k_BT)$, which factorises into three independent Gaussians, each of variance $k_BT/m$: $f(\bm v)=(m/2\pi k_BT)^{3/2}\exp(-m|\bm v|^2/2k_BT)$. Check (units $m=k_BT=1$, sampling $10^6$ vectors): $\langle\frac12|\bm v|^2\rangle=1.499\approx\frac32$ (equipartition) and mean speed $1.595\approx\sqrt{8/\pi}=1.596$.
+
+\textbf{What to remember.} The canonical ensemble is the least biased law compatible with a known mean energy; additional conserved quantities (particle number, volume) add further multipliers and give the other ensembles.
+\end{qa}
+\begin{qa}[notebook Q1183]{How is the maximum entropy principle related to Bayesian inference, and how does it construct the least biased probability law from partial information? For a reference (prior) law $q$ and constraints $\E_p c_i(X)=C_i$, show that maximising the negative relative entropy $-D(p\|q)$ gives $p^*\propto q\exp(\sum_i\lambda_ic_i)$, and work an example with a loaded die.}\label{ch22:cp-q1183}
+\textbf{Two ways to use information.} Bayes' rule $p(\theta|\mathcal D)=p(\mathcal D|\theta)p(\theta)/p(\mathcal D)$ updates a prior using \emph{data}. Maximum entropy builds a distribution from \emph{constraints} (moments, averages) when no likelihood model is available: among all laws satisfying the constraints it picks the one that adds no further structure, the largest $H$ (discrete) or $h$ (continuous).
+
+\textbf{With a reference law.} When a prior or reference law $q$ exists, the right objective is $-D(p\|q)=-\sum_xp\ln\frac pq$; for uniform $q$ it reduces to entropy up to a constant. With multipliers, stationarity of $-\sum p\ln(p/q)+\lambda_0(\sum p-1)+\sum_i\lambda_i(\sum pc_i-C_i)$ gives $-\ln(p/q)-1+\lambda_0+\sum_i\lambda_ic_i=0$, so
+\[
+p^*(x)=\frac{q(x)}{Z(\lambda)}\exp\Big(\sum_i\lambda_ic_i(x)\Big).
+\]
+This is the I-projection of $q$ onto the constraint set: the closest law to $q$ in the sense of $D$ that satisfies the new information. It resembles a Bayesian update (the prior is reweighted by an exponential ``likelihood'' factor), and in fact the Bayes posterior is the solution of a variational problem of the same type, but the two are not identical principles: maximum entropy does not specify how to weigh data, it only encodes constraints.
+
+\textbf{Example.} A die has reference law $q=(0.3,0.2,0.15,0.15,0.1,0.1)$ and we learn only that the mean face value is $4.5$ (the reference mean is $2.85$). Solving $\sum k\,p^*_k=4.5$ for $p^*_k\propto q_k\ee^{\lambda k}$ gives $\lambda=0.567$ and $p^*=(0.065,0.076,0.101,0.178,0.210,0.370)$, with $D(p^*\|q)=0.456$ nats. With uniform $q$ the same constraint gives $\lambda=0.371$ and $p=(0.054,0.079,0.114,0.165,0.240,0.347)$ (Jaynes' die).
+
+\textbf{Priors.} Used for priors: known only the range gives a uniform prior, only a positive mean gives an exponential one, only mean and variance gives a Gaussian.
+
+\textbf{What to remember.} MaxEnt complements Bayes: it supplies least-biased priors or models from constraints, Bayes updates them with data; with a reference law, ``maximise entropy'' becomes ``minimise relative entropy to the reference''.
+\end{qa}
+%%CH 23
+\begin{qa}[notebook Q1184]{Give applications of maximum-entropy principles (maximise the entropy of a probability law or process subject to known constraints) in machine learning, signal processing, turbulence modelling and communication systems, stating clearly which results are exact and which are modelling choices, and check the signal-processing statement (autocorrelations up to lag $p$ fixed gives an autoregressive process of order $p$) numerically for $p=1$.}\label{ch23:cp-q1184}
+\textbf{Machine learning.} Maximising the conditional entropy subject to matching the average of feature functions $\phi$ gives the exponential-family form $p(y|x)=\exp(w_y^\top\phi(x))/\sum_{y'}\exp(w_{y'}^\top\phi(x))$: multinomial logistic regression (softmax) is the maximum-entropy classifier; entropy bonuses in reinforcement learning keep policies from collapsing to deterministic ones.
+
+\textbf{Signal processing.} Given autocovariances $R_0,\dots,R_p$ of a stationary process, the maximum-entropy-rate Gaussian process is the autoregressive process AR($p$) that has those autocovariances (Burg's maximum-entropy spectral estimate): it adds no correlations beyond lag $p$. Check for $p=1$: take $R_0=1$, $R_1=0.5$; the AR(1) process $x_t=\phi x_{t-1}+w_t$ with $\phi=R_1/R_0=0.5$ and innovation variance $1-\phi^2=0.75$ has spectrum $0.75/|1-0.5\ee^{\ii\theta}|^2$ whose integral gives $R_0=1.000$ and $R_1=0.500$ (numerically), and entropy rate $\frac12\ln(2\pi\ee\cdot0.75)=1.275$ nats, which agrees with the Kolmogorov--Szeg\H o integral of the log-spectrum.
+
+\textbf{Turbulence.} Only averaged quantities (energy, fluxes, Reynolds stresses) are known; a maximum-entropy law gives the least biased probability density consistent with them, for instance a Gaussian for fixed variance or the exponential form $\exp(\lambda_1u+\lambda_2u^2+\lambda_3u^3+\lambda_4u^4)$ when moments up to the flatness are given, and equilibrium statistical theories of inviscid truncated flows maximise entropy at fixed conserved energy and enstrophy. These are modelling hypotheses, not theorems about real turbulence, which is far from equilibrium; they provide a baseline for closures and for reduced-order models.
+
+\textbf{Communication.} Gaussian noise has the largest entropy at given power, hence is the worst additive noise for a fixed power, and Gaussian inputs maximise $\I XY$ for the Gaussian channel: $C=\frac12\log(1+P/N)$ per real use.
+
+\textbf{What to remember.} The principle is always ``encode exactly the stated constraints, add nothing else''; exact in information theory (Gaussian, AR($p$)), a hypothesis in physics.
+\end{qa}

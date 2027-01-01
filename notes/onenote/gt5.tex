@@ -1,0 +1,499 @@
+%%CH 36
+\begin{qa}[GT8\#1]{What does ``centrality'' of a node of a network mean, how are the degree $k_i=\sum_jA_{ij}$ and, for a directed network with arcs $i\to j$, the in-degree $k^{\rm in}_i=\sum_jA_{ji}$ and out-degree $k^{\rm out}_i=\sum_jA_{ij}$ used as centralities, and what is the difference between a local and a global centrality?}\label{ch36:gt-8-1}
+\textbf{Idea.} A centrality is a number $c_i$ assigned to node $i$ using only the wiring (the adjacency matrix $A$), so that relabelling the nodes only relabels the scores: structurally equivalent nodes (related by a symmetry of the graph) get equal scores. There is no ``the'' importance: one asks how much a node is connected (degree), how fast it reaches or is reached (closeness), how much traffic passes through it (betweenness), or how much it is endorsed by important nodes (eigenvector, PageRank). In a pipe network these are the number of pipes at a junction, the mean distance from the junction to all others, the flow carried through it, and its pressure influence.
+
+\textbf{Degree centrality.} $c_i=k_i$ (or $k_i/(n-1)$, which lies in $[0,1]$). For a directed network every arc has one tail and one head, so $\sum_ik^{\rm in}_i=\sum_ik^{\rm out}_i=m$, the number of arcs. Example with $6$ nodes and arcs $1\to2,\,1\to3,\,1\to4,\,2\to3,\,3\to1,\,4\to3,\,5\to3,\,3\to6$ ($m=8$): in-degrees $(1,1,4,1,0,1)$, out-degrees $(3,1,2,1,1,0)$. Node $3$ is the strongest receiver (in-degree $4$: popularity, as in citations received), node $1$ the strongest sender (out-degree $3$: gregariousness, as in references made), node $5$ is a pure source and node $6$ a pure sink (a dangling node). Both sums equal $8$, a quick check of any hand count.
+
+\textbf{Local versus global.} Degree is \emph{local}: it uses only the first neighbourhood, costs $O(1)$ per node from an adjacency list and can be known without seeing the whole network. A \emph{global} centrality (closeness, betweenness, eigenvector, PageRank) depends on the whole graph: changing a link far away can change $c_i$. Global measures cost at least $O(nm)$ (shortest paths) or a linear solve. The price of locality is blindness to position: in the $10$-node Krackhardt kite network (figure in \qref{ch36:gt-8-14}) the node with the highest betweenness has degree $3$ whereas the maximum degree is $6$. A single bridge node can be the most critical node although it has few links.
+
+\textbf{Centralisation.} Freeman's centralisation $\sum_i(c_{\max}-c_i)/\max_{G}\sum_i(c_{\max}-c_i)$ measures how unequal the scores are, equal to $1$ for a star and $0$ for a ring or any regular graph.
+
+\textbf{What to remember.} Degree is the cheap, local baseline; always split into in- and out-degree for directed networks (different roles). Common mistake: reading high in-degree as ``influential'' when the link meaning is reversed (a citation points to the cited paper, an information flow points from the source); decide the direction of the process first.
+\end{qa}
+
+\begin{qa}[GT8\#2]{For a network with $n$ nodes and shortest-path distances $d_{ij}$ (with $d_{ij}=\infty$ if $j$ cannot be reached from $i$), the closeness centrality of node $i$ is $c_i=(n-1)/\sum_{j\ne i}d_{ij}$ and the harmonic centrality is $h_i=\sum_{j\ne i}1/d_{ij}$, with $1/\infty=0$. Why does closeness fail on a disconnected network while harmonic centrality does not, and which one should be used?}\label{ch36:gt-8-2}
+\textbf{Idea.} Closeness is the inverse of the mean travel time from $i$ to everybody; harmonic centrality is the sum of the inverse travel times, a ``reachability-weighted'' score. The first averages distances and then inverts, the second inverts distances and then adds, and that order matters when some distances are infinite.
+
+\textbf{Disconnected example.} Take the path $1-2-3$ and, separately, the edge $4-5$ ($n=5$). The sum $\sum_jd_{ij}$ contains $\infty$ for every node, so $c_i=0$ for all nodes (or, summing only over reachable nodes, a node in a tiny component gets a high value because its few neighbours are near). The widely used fix of Wasserman and Faust multiplies by the fraction $(r_i-1)/(n-1)$ of reachable nodes, $r_i$ being the size of the component of $i$: $c_i=\frac{r_i-1}{n-1}\frac{r_i-1}{\sum_jd_{ij}}$. This gives $c=(\tfrac13,\tfrac12,\tfrac13,\tfrac14,\tfrac14)$. The harmonic centrality needs no fix: node $2$ has $h=1+1=2$, nodes $1,3$ have $h=1+\tfrac12=1.5$, nodes $4,5$ have $h=1$. Both agree here that the middle node of the path is best, but the fix for closeness is an ad hoc patch while $h_i$ is defined naturally.
+
+\textbf{Connected example.} On a path of $6$ nodes the closeness is $0.333,0.455,0.556$ from the end to the middle and the harmonic centrality $2.283,3.083,3.333$ (the end node has $h=1+\frac12+\dots+\frac15$). The ratio end/centre is $0.60$ for closeness and $0.685$ for harmonic: harmonic compresses the range slightly because far-away nodes contribute little.
+
+\textbf{Why harmonic is preferred in theory.} Boldi and Vigna (2014) propose axioms that a centrality should satisfy (how the score must respond to adding links and to the size of the network); harmonic centrality satisfies them while closeness violates some of them. In practice, in small-world networks $d_{ij}$ varies little ($\sim\ln n$), so closeness has a small spread and is sensitive to noise, whereas $h_i$ is dominated by near neighbours and is more stable.
+
+\textbf{Direction.} For directed networks use distances \emph{to} $i$ (how quickly $i$ is reached, ``in-closeness'') or \emph{from} $i$ (out-closeness); the two can differ greatly. Cost: one breadth-first search per node, $O(nm)$.
+
+\textbf{What to remember.} Closeness = inverse mean distance, harmonic = mean inverse distance. Common mistake: computing closeness on a graph with several components and comparing nodes of different components (software silently rescales); use harmonic centrality or restrict to the largest component.
+\end{qa}
+
+\begin{qa}[interview; GT8\#3]{Interview: ``What is the betweenness centrality $b_i=\sum_{s<t}\sigma_{st}(i)/\sigma_{st}$ of the centre of a star with $n-1$ leaves, of node number $i$ on a path of $n$ nodes and of a node on a cycle of $n$ nodes, and how is it normalised so that two networks of different size can be compared?'' (Here $\sigma_{st}$ is the number of shortest paths between $s$ and $t$ and $\sigma_{st}(i)$ the number of them through $i\ne s,t$.)}\label{ch36:gt-8-3}
+\textbf{Crisp answer.} Star: $b_{\rm centre}=\binom{n-1}{2}$. Path (nodes numbered $0,\dots,n-1$): $b_i=i(n-1-i)$. Cycle: $b=(n-1)(n-3)/8$ for odd $n$ and $(n-2)^2/8$ for even $n$. Normalise by the number of pairs not containing the node, $\binom{n-1}{2}=(n-1)(n-2)/2$ (undirected), so $b\in[0,1]$ and the star centre has exactly $1$.
+
+\textbf{Derivations.} (Star) Every pair of distinct leaves has a unique shortest path of length $2$ through the centre: there are $\binom{n-1}{2}$ such pairs, and no other pair uses it. (Path, a tree) In a tree every pair has a unique path, and a node $i$ lies on the path from $s$ to $t$ exactly when $s,t$ lie in different components of the tree after deleting $i$. If the components have sizes $s_1,s_2,\dots$ then $b_i=\sum_{a<b}s_as_b$. For the path the sizes are $i$ and $n-1-i$, so $b_i=i(n-1-i)$, maximal in the middle. (Cycle) By symmetry all nodes have equal $b$ and $\sum_ib_i=\sum_{s<t}(d_{st}-1)$ (each pair deposits $d_{st}-1$ units on its interior nodes, split equally when two shortest paths exist, as for antipodal nodes of even cycles). For odd $n$ every distance $d$ occurs for $n$ pairs, $d=1,\dots,(n-1)/2$, so the sum is $n\sum_{d}(d-1)=n(n-1)(n-3)/8$ and each node gets $(n-1)(n-3)/8$.
+
+\textbf{Numerical check.} I confirmed with a program: star with $n=7$ gives $15=\binom62$; path with $n=7$ gives $0,5,8,9,8,5,0$; cycle $n=7$ gives $3$ and cycle $n=8$ gives $4.5$, all equal to the formulas.
+
+\textbf{Follow-up traps.} (i) Ties: when several shortest paths exist the contribution is a fraction, so $b_i$ is generally not an integer. (ii) Directed networks count ordered pairs, doubling the values; always state the convention. (iii) The endpoint convention: some software counts paths in which $i$ is an endpoint, adding $n-1$. (iv) Betweenness is sensitive: adding one short-cut link can redistribute it over a large part of the network.
+
+\textbf{What to remember.} Betweenness of a node in a tree is $\sum_{a<b}s_as_b$ over the branches hanging off it; the star centre is the maximum possible. Common mistake: forgetting that unordered pairs are counted once.
+\end{qa}
+
+\begin{qa}[GT8\#4]{How does Brandes' algorithm compute the betweenness of all nodes of an unweighted graph with $n$ nodes and $m$ links in $O(nm)$ time instead of $O(n^3)$? Derive the recursion for the dependency $\delta_s(v)=\sum_{t}\sigma_{st}(v)/\sigma_{st}$ of a source $s$ on a node $v$, and work through a small example.}\label{ch36:gt-8-4}
+\textbf{Idea.} Instead of looking at each pair $(s,t)$ and each intermediate node $v$ (three nested loops), fix the source $s$ and sweep \emph{backwards} through the shortest-path (breadth-first) tree, accumulating how much of the traffic towards all targets passes through each node. The sum over all sources then gives $b(v)=\sum_{s\ne v}\delta_s(v)$ (divide by $2$ for undirected graphs, since each unordered pair appears from both ends).
+
+\textbf{Step 1: forward sweep.} A breadth-first search from $s$ gives the distance $d_s(v)$, the number $\sigma_{sv}$ of shortest paths from $s$ to $v$ and the predecessor list $P_s(w)=\{v:\ (v,w)\ \text{is a link},\ d_s(v)=d_s(w)-1\}$, using $\sigma_{sw}=\sum_{v\in P_s(w)}\sigma_{sv}$. Cost $O(m)$.
+
+\textbf{Step 2: the recursion.} A shortest path from $s$ to $t$ through $v$ splits into a shortest path $s\to v$ and one $v\to t$ (any shortest path through $v$ has shortest sub-paths), so $\sigma_{st}(v)=\sigma_{sv}\,\sigma_{vt}$ when $d_{st}=d_{sv}+d_{vt}$. Now group the targets $t$ by the first node $w$ after $v$ on the path, $w$ being a child of $v$ ($v\in P_s(w)$): every shortest path from $s$ to $w$ arrives through exactly one predecessor, and a fraction $\sigma_{sv}/\sigma_{sw}$ of them arrive through $v$; the same fraction of the traffic from $s$ to any target $t$ whose shortest paths all pass through $w$ (counted in $\delta_s(w)$) is therefore routed through $v$ as well. Counting $t=w$ itself (contribution $1$) and all targets beyond $w$ (contribution $\delta_s(w)$) gives
+$$\delta_s(v)=\sum_{w:\,v\in P_s(w)}\frac{\sigma_{sv}}{\sigma_{sw}}\bigl(1+\delta_s(w)\bigr).$$
+Process the nodes in order of decreasing distance from $s$ (the stack of the search), starting with $\delta_s=0$ at the leaves. Cost $O(m)$. Total $O(nm)$ (weighted graphs: Dijkstra, $O(nm+n^2\log n)$).
+
+\textbf{Example.} Diamond with links $0\!-\!1,0\!-\!2,1\!-\!3,2\!-\!3,3\!-\!4$ and $s=0$: $\sigma=(1,1,1,2,2)$ for nodes $0,\dots,4$. $\delta(4)=0$; $\delta(3)=\frac{\sigma_3}{\sigma_4}(1+0)=1$; $\delta(1)=\delta(2)=\frac{1}{2}(1+1)=1$; $\delta(0)=4$ as it must be (all $4$ targets are reached through $0$). For the $8$-node network with triangles $\{1,2,3\},\{5,6,7\}$, bridge node $4$ and pendant node $8$ (\qref{ch36:centrality}), the source $s=8$ gives $\delta_8(1)=6$, $\delta_8(3)=4$, $\delta_8(4)=3$, $\delta_8(5)=2$, the numbers of targets that must pass through each; summing over all sources reproduces $b=(6,0,12,12,10,0,0,0)$.
+
+\textbf{What to remember.} Betweenness is a dependency accumulation, the exact analogue of back-propagation. Common mistake: using only the predecessors with $d=d_w-1$ (ignoring them gives wrong counts when many shortest paths exist) or storing $O(n^2)$ path counts; Brandes needs only $O(n+m)$ memory.
+\end{qa}
+
+\begin{qa}[GT8\#5]{What is the edge betweenness of a link, $b_e=\sum_{s<t}\sigma_{st}(e)/\sigma_{st}$, why does a bridge have the largest possible value $n_1n_2$, and how does the Girvan--Newman method use it to find communities? Give a worked example and explain why it is slow.}\label{ch36:gt-8-5}
+\textbf{Idea.} Edge betweenness is the load carried by a link if every pair of nodes exchanges one unit of flow along shortest paths: the flux through a pipe rather than through a junction. Links that connect dense groups carry traffic between the groups and therefore have a high load, whereas links inside a group are short-cut by many parallel routes.
+
+\textbf{Bridge.} If removing a link $e$ splits the graph into parts of $n_1$ and $n_2$ nodes ($n_1+n_2=n$), every one of the $n_1n_2$ cross pairs has all its shortest paths through $e$, and no pair within a part uses it, so $b_e=n_1n_2$ exactly.
+
+\textbf{Example.} Two complete graphs $K_4$ (nodes $0$--$3$ and $4$--$7$) joined by the single link $3\!-\!4$. Computed: $b_{3-4}=16=4\times4$. The links from the junction nodes inside their cliques, e.g.\ $0\!-\!3$, have $b=5$ (their own pair plus the $4$ pairs from node $0$ to the other clique), and the links between non-junction nodes have $b=1$ (only their own pair).
+
+\textbf{Girvan--Newman algorithm.} (1) compute $b_e$ for all links; (2) remove the link of maximum $b_e$; (3) recompute \emph{all} $b_e$ (this step is essential: after one removal the traffic reroutes and the loads change); (4) repeat. The connected components appear as a dendrogram, and one cuts it at the level of maximum modularity. On the example the first removal is the bridge and the two cliques emerge. For the $8$-node network of \qref{ch36:centrality} the largest edge betweenness is $16$ on link $3\!-\!4$, then $15$ on $4\!-\!5$.
+
+\textbf{Cost.} One Brandes sweep gives all $b_e$ in $O(nm)$; repeating after each of $m$ removals gives $O(m^2n)$, about $O(n^3)$ on a sparse graph, practical only up to a few thousand nodes. Faster methods (Louvain, \qref{ch36:louvain}) have replaced it.
+
+\textbf{Pitfalls.} (i) Ties between links with equal $b_e$ (typical in symmetric graphs) make the result depend on the order of removal. (ii) The method assumes that communication follows shortest paths. (iii) It finds a hierarchy even in a random graph, so the modularity cut must be tested against a null model. (iv) A high $b_e$ also flags a \emph{structural bottleneck}: the link whose failure would disconnect or lengthen many routes.
+
+\textbf{What to remember.} Edge betweenness = flux through a link; bridge value $n_1n_2$. Common mistake: not recomputing after each removal.
+\end{qa}
+
+\begin{qa}[GT8\#6]{Why does eigenvector centrality $\lambda x_i=\sum_jA_{ji}x_j$ often break down on a directed network (for example a citation network, which has no cycles), what does the Perron--Frobenius theorem say in the directed case, and how do Katz centrality and PageRank repair it? Give a numerical example.}\label{ch36:gt-8-6}
+\textbf{Reminder.} For an undirected connected graph the leading eigenvector of $A$ is positive and unique (\qref{ch36:eigenvector}). A directed network has a non-symmetric $A$ ($A_{ij}=1$ for an arc $i\to j$) and the score of $i$ is the sum over the nodes $j$ that \emph{point to} $i$, so one needs the leading \emph{left} eigenvector, $A^{\top}x=\lambda x$ (the right one, $Ax=\lambda x$, gives the dual ``out-centrality'').
+
+\textbf{Perron--Frobenius, directed version.} A non-negative matrix has a real non-negative eigenvalue equal to its spectral radius $\rho(A)$ with a non-negative eigenvector. It is simple and the eigenvector strictly positive if and only if $A$ is irreducible, i.e.\ the digraph is strongly connected (every node reaches every other).
+
+\textbf{Failure 1: acyclic graphs.} If there is no directed cycle, $A$ is nilpotent: all eigenvalues are $0$. For the four nodes with arcs $1\to2,\,2\to3,\,3\to4,\,1\to3$ numerical computation returns four zero eigenvalues: no centrality exists at all (importance can only flow downward and drains out).
+
+\textbf{Failure 2: not strongly connected.} Take a bidirectional triangle $\{1,2,3\}$ ($\rho=2$), the arc $3\to4$, a directed $3$-cycle $4\to5\to6\to4$ and an extra node $7$ with the single arc $7\to4$. The leading left eigenvector (eigenvalue $2$, normalised to max $1$) is
+$x=(1,1,1,\,0.571,\,0.286,\,0.143,\,0)$:
+it is positive on the dominant strongly connected component and on the nodes reachable from it (importance trickles downstream with decaying weight), and exactly $0$ for node $7$, which has no in-links. The $3$-cycle, a perfectly good component, has its own eigenvalue $1<2$ and is ignored.
+
+\textbf{Repair 1: Katz.} Add a constant source: $x=\alpha A^{\top}x+\beta\mathbf1$, i.e.\ $x=(I-\alpha A^{\top})^{-1}\beta\mathbf1$, which converges for $0<\alpha<1/\rho(A)$ (here $\alpha<0.5$). With $\alpha=0.3,\ \beta=1$: $x=(2.5,2.5,2.5,2.51,1.75,1.53,1.00)$. Every node keeps at least the baseline $\beta$ and importance still propagates.
+
+\textbf{Repair 2: PageRank.} Replace $A$ by the stochastic Google matrix with teleportation (\qref{ch36:pagerank}); for the same graph, $\alpha=0.85$ gives $7$ the value $(1-\alpha)/n=0.0214$ and the cycle nodes $0.26,0.24,0.23$, higher than the triangle nodes $(0.082,0.082,0.091)$ because the 3-cycle collects the triangle's outflow and recirculates it.
+
+\textbf{What to remember.} Eigenvector centrality needs a strongly connected graph; for real directed data use Katz (a resolvent, $(I-\alpha A^{\top})^{-1}$) or PageRank. Common mistake: using $A$ instead of $A^{\top}$ (which measures out-influence), and choosing $\alpha$ above $1/\rho$ so that the Katz series diverges (the linear system then returns meaningless negative numbers). The hubs-and-authorities variant is in \qref{ch36:hits}.
+\end{qa}
+
+\begin{qa}[interview; GT8\#7]{Interview: ``PageRank is the stationary distribution $\pi^{\top}=\pi^{\top}G$ of the Google matrix $G=\alpha P+(1-\alpha)\frac1n\mathbf1\mathbf1^{\top}$ with $P$ the row-stochastic link matrix. How do you handle dangling nodes (no out-links) and spider traps, why does the iteration converge at rate $\alpha^t$, and what happens as $\alpha\to1$?''}\label{ch36:gt-8-7}
+\textbf{Basics.} The random-surfer derivation is in \qref{ch36:pagerank}; here are the points an interviewer probes.
+
+\textbf{Dangling nodes.} A row of $P$ with no out-links is not stochastic. Standard fix: replace it by the uniform row $\frac1n\mathbf1^{\top}$ (the surfer jumps anywhere). On the chain $1\to2\to3$ ($3$ dangling, $\alpha=0.85$) this gives $\pi=(0.184,0.341,0.474)$. Without the fix probability leaks out and the iteration decays to zero.
+
+\textbf{Spider traps.} A group of nodes with links only among themselves (here node $3$ with a self-link) swallows the surfer: on the graph $1\leftrightarrow2$, $1\to3$, $3\to3$, teleportation is the only way out and $\alpha=0.85$ gives $\pi=(0.145,0.112,0.744)$: the trap holds $74\%$ of the rank although it has the fewest in-links. With $\alpha=0.5$ the trap is weaker, $(0.286,0.238,0.476)$. The damping factor is thus also a regularisation controlling how much a trap can hoard.
+
+\textbf{Closed form.} Because $\frac1n\mathbf1\mathbf1^{\top}$ acts trivially on a probability vector, $\pi^{\top}=\frac{1-\alpha}{n}\mathbf1^{\top}(I-\alpha P)^{-1}=\frac{1-\alpha}{n}\sum_{t\ge0}\alpha^t\mathbf1^{\top}P^t$: a surfer starting uniformly who survives each step with probability $\alpha$ (geometric lifetime, mean $1/(1-\alpha)$) and is counted where it dies. Verified numerically on a $4$-node example: the closed form reproduces $(0.0967,0.1197,0.1392,0.6444)$ from the iteration. This is a Katz centrality on the normalised matrix.
+
+\textbf{Convergence.} The error of the power iteration $\pi_{t+1}^{\top}=\pi_t^{\top}G$ decays like $|\lambda_2(G)|^t$ and $|\lambda_2(G)|\le\alpha$, with equality when $P$ has more than one closed class: for two disjoint 2-cycles the spectrum of $G$ is $\{1,0.85,0.85,0.85\}$ (computed). For $10^{-8}$ accuracy at $\alpha=0.85$ one needs $\ln10^{-8}/\ln0.85\approx113$ iterations, each costing $O(m)$: independent of $n$, which made web-scale PageRank feasible.
+
+\textbf{Limit $\alpha\to1$.} The convergence slows ($1/(1-\alpha)$ iterations), the problem becomes ill-conditioned (the resolvent norm grows like $1/(1-\alpha)$ and the result becomes sensitive to tiny changes) and, for a reducible graph, the stationary vector is no longer unique: the rank concentrates in traps. Raising $\alpha$ makes the ranking more link-driven and less uniform; $\alpha=0.85$ is a convention, not a law.
+
+\textbf{What to remember.} Dangling fix + teleportation makes $G$ positive, hence a unique stationary vector (Perron--Frobenius). Common mistake: believing PageRank is proportional to in-degree; it is only roughly so, the weight of a link depends on the rank of its source divided by the source's out-degree.
+\end{qa}
+
+\begin{qa}[GT8\#8]{The subgraph centrality of node $i$ is $\mathrm{SC}_i=(e^{A})_{ii}=\sum_{k\ge0}(A^k)_{ii}/k!$ and the communicability between two nodes is $G_{ij}=(e^A)_{ij}$. What do they count, how are they computed from the eigenvalues of the adjacency matrix $A$, and how do they differ from degree, closeness and PageRank? Give a worked example.}\label{ch36:gt-8-8}
+\textbf{Idea.} $(A^k)_{ij}$ is the number of walks of length $k$ from $i$ to $j$ (\qref{ch35:walks}), so $(A^k)_{ii}$ counts closed walks that return to $i$. Subgraph centrality adds all closed walks, giving short ones (low $k$, small subgraphs such as triangles) larger weight through the factor $1/k!$; communicability $G_{ij}$ adds all walks from $i$ to $j$, again penalising long ones. This is the exponential of a matrix, the same object as a heat or diffusion kernel: for a $k$-regular graph $A=kI-L$ so $e^{A}=e^{k}e^{-L}$, and $G_{ij}$ is proportional to the diffusion propagator.
+
+\textbf{First terms.} $\mathrm{SC}_i=1+0+\frac{k_i}{2}+\frac{2T_i}{3!}+\dots$ where $k_i$ is the degree ($(A^2)_{ii}=k_i$) and $T_i$ the number of triangles through $i$ ($(A^3)_{ii}=2T_i$). So it rewards high degree and membership in triangles, motifs and cliques, but, unlike degree, is global through the higher terms.
+
+\textbf{Computation.} With the orthonormal eigenpairs $(\lambda_k,v_k)$ of the symmetric matrix $A$: $\mathrm{SC}_i=\sum_ke^{\lambda_k}v_k(i)^2$. For a large network the sum is dominated by the largest eigenvalues, so Lanczos methods suffice. The sum over all nodes $\sum_i\mathrm{SC}_i=\sum_ke^{\lambda_k}$ is the Estrada index.
+
+\textbf{Example.} Triangle $\{1,2,3\}$ with a tail $3\!-\!4\!-\!5$. Computed (matrix exponential and eigendecomposition agree): $\mathrm{SC}=(2.785,\,2.785,\,3.545,\,2.303,\,1.593)$ against degrees $(2,2,3,2,1)$. Nodes $1,2,4$ all have degree $2$ but $1,2$ lie in a triangle and score $2.785$ against $2.303$ for node $4$: SC breaks degree ties in favour of clustered nodes. The communicability $G_{12}=2.417$ is much larger than $G_{45}=1.391$ (the tail link) and $G_{15}=0.266$ (distance $3$). Star with $4$ leaves: $\mathrm{SC}_{\rm centre}=\cosh2=3.762$ and leaf $1.690$.
+
+\textbf{Compared with other measures.} Closeness and betweenness count only \emph{shortest} paths; SC and $G$ count \emph{all} walks, so they suit diffusion-like processes (heat, information leaks, epidemics at small transmission). Eigenvector and Katz centralities count walks of \emph{all} lengths starting at $i$ with different weights; SC counts only the closed ones. PageRank normalises by out-degree.
+
+\textbf{Extensions.} Communicability betweenness measures how much $G_{pq}$ falls when node $i$'s links are removed: a naive implementation costs $O(n^4)$.
+
+\textbf{What to remember.} $\mathrm{SC}_i$ = weighted number of closed walks at $i$. Common mistake: using $e^{A}$ on a signed or directed non-normal matrix without thinking: for directed networks $(e^{A})_{ii}$ still counts closed walks but the eigen-expression $\sum e^{\lambda_k}v_k^2$ no longer holds.
+\end{qa}
+
+\begin{qa}[GT8\#9]{What are the current-flow betweenness of Newman and the information centrality of Stephenson and Zelen, how are both computed from the pseudo-inverse $L^{+}$ of the graph Laplacian, and why can a node that is never on a shortest path still have positive current-flow betweenness? Give a worked example on a small network.}\label{ch36:gt-8-9}
+\textbf{Idea.} Shortest-path measures assume that traffic uses only the best route. In many systems (electric currents, laminar pipe flow, random walks) flow splits over \emph{all} routes in proportion to their conductance. Replace the graph by a resistor network with unit resistance on each link (\qref{ch35:reff}) and let a unit current enter at node $s$ and leave at $t$.
+
+\textbf{Current-flow betweenness.} Solving $Lv=e_s-e_t$ gives potentials $v=L^{+}(e_s-e_t)$ and currents $I_{ij}=A_{ij}(v_i-v_j)$ on each link. The throughput of an intermediate node is $\tau_i^{st}=\frac12\sum_j|I_{ij}|$ and $b^{\rm cf}_i=\sum_{s<t}\tau_i^{st}$ (endpoints excluded). Newman (2005) showed it equals the expected number of times a random walker going from $s$ to $t$ (with loops erased) passes through $i$, so it is also a ``random-walk betweenness''.
+
+\textbf{Information centrality.} $I_i=n/\sum_jR_{ij}$ with the effective resistances $R_{ij}=L^{+}_{ii}+L^{+}_{jj}-2L^{+}_{ij}$: the inverse mean resistance distance, i.e.\ closeness with resistance instead of shortest-path distance. (Stephenson and Zelen defined it through the harmonic mean of information along all paths; the two forms agree, checked numerically, and the software networkx omits the factor $n$, which does not change the ranking.) Cost: one pseudo-inverse $O(n^3)$.
+
+\textbf{Example.} Six links on $5$ nodes: $1\!-\!2,2\!-\!3,1\!-\!3,3\!-\!4,4\!-\!5,2\!-\!5$.
+\begin{center}\small\begin{tabular}{lccccc}\toprule node&1&2&3&4&5\\\midrule
+shortest-path betweenness&0&1.5&1.5&0.5&0.5\\
+current-flow betweenness&0.909&2.545&2.545&1.455&1.455\\
+information centrality $n/\sum R$&1.375&1.774&1.774&1.410&1.410\\
+closeness&0.667&0.800&0.800&0.667&0.667\\\bottomrule\end{tabular}\end{center}
+Node $1$ is never an interior node of a shortest path (between $2$ and $3$ the direct link wins) so its ordinary betweenness is $0$, but when current is driven from $2$ to $3$ a fraction flows around via node $1$ along $2\to1\to3$ in parallel with the direct link, giving $0.909>0$. Information centrality separates the nodes $\{1\}$, $\{4,5\}$, $\{2,3\}$ where closeness cannot (it lumps $1,4,5$ together).
+
+\textbf{Sanity checks.} On a path of $3$ nodes the middle node has $b^{\rm cf}=1$ (all current passes). On a tree both betweenness notions coincide (a unique path).
+
+\textbf{What to remember.} Current-flow betweenness = flux in a resistor (laminar-flow) network; information centrality = inverse mean effective resistance. Common mistake: expecting them to behave like shortest-path measures on dense graphs: redundancy of routes smooths the scores.
+\end{qa}
+
+\begin{qa}[GT8\#10]{What is random-walk centrality, defined through the mean first-passage time $H_{ij}$ (the expected number of steps of an unbiased random walker starting at node $i$ to reach node $j$ for the first time), why is $H_{ij}\ne H_{ji}$, how does it follow from $L^{+}$, and what is the Kemeny constant?}\label{ch36:gt-8-10}
+\textbf{Idea.} Noh and Rieger (2004) rank a node by how quickly a diffusing walker finds it (random-walk closeness, $1/\text{mean arrival time}$) or leaves it, replacing shortest paths by diffusion. In a fluid picture $H_{ij}$ is the mean time for a passive tracer released at $i$ to reach a sensor at $j$.
+
+\textbf{First-step analysis.} Let $P=D^{-1}A$ be the transition matrix. Conditioning on the first step, $H_{ij}=1+\sum_{k\ne j}P_{ik}H_{kj}$ for $i\ne j$, $H_{jj}=0$: a linear system $(I-P_{\hat j})h=\mathbf1$, where $P_{\hat j}$ is $P$ with row and column $j$ deleted. In terms of the pseudo-inverse $L^{+}$ of the Laplacian (with $M$ links and degrees $d_k$):
+$$H_{ij}=2M\,(L^{+}_{jj}-L^{+}_{ij})+\sum_kd_k\,(L^{+}_{ik}-L^{+}_{jk}).$$
+I verified this identity numerically against the linear system (agreement to $10^{-15}$).
+
+\textbf{Commute time.} Adding the two directions the second term cancels: $H_{ij}+H_{ji}=2M\,R_{ij}$, with $R_{ij}$ the effective resistance. So the \emph{commute time} is symmetric (a metric) while the single direction is not.
+
+\textbf{Why asymmetric.} A walker leaving a node of low degree attached to a hub reaches the hub in a few steps; the return trip from the hub must find one specific leaf among many neighbours. Example on the $5$-node network $1\!-\!2,2\!-\!3,1\!-\!3,3\!-\!4,4\!-\!5,2\!-\!5$ ($M=6$): $H_{1\to2}=2.636$ but $H_{2\to1}=5.0$; the sum $7.636=12R_{12}$ with $R_{12}=0.636$ (computed).
+
+\textbf{Centralities.} Random-walk closeness of node $j$: $(n-1)/\sum_iH_{ij}$ (arrival), giving $(0.167,0.303,0.303,0.167,0.167)$ here: nodes $2,3$ (the ends of the triangle edge shared with the rest of the network) are found most easily, nodes $1,4,5$ are almost equally hard to find by diffusion (the exact values are $0.1667,0.1673,0.1673$), although closeness (\qref{ch36:gt-8-9}) ranks them as $0.667$ each too. Random-walk betweenness is the current-flow betweenness of \qref{ch36:gt-8-9}.
+
+\textbf{Kemeny constant.} The average $\sum_j\pi_jH_{ij}$, with $\pi_j=d_j/2M$ the stationary probability, does \emph{not} depend on the start node $i$: for the example all rows give $3.712$. It measures the global mixing time of the network (related to the spectrum of $P$ by $\sum_{k\ge2}1/(1-\mu_k)$).
+
+\textbf{What to remember.} $H_{ij}$ depends on direction, commute times do not; both come from $L^{+}$. Common mistake: using $H_{ij}$ as a distance (it violates symmetry) or averaging over the start node when the constant above already says the weighted average is start-independent.
+\end{qa}
+
+\begin{qa}[GT8\#11]{What is percolation centrality, in which each node carries a ``percolation state'' $x_i\in[0,1]$ (for example the fraction of a population infected or the degree of contamination), how is it defined, how does it reduce to betweenness when all nodes have the same state, and how does it differ from betweenness in practice?}\label{ch36:gt-8-11}
+\textbf{Definition.} Piraveenan and co-workers (2013) weigh the shortest paths of betweenness by the state of the source. For $N$ nodes, with $\sigma_{sr}$ the number of shortest paths between $s$ and $r$ and $\sigma_{sr}(v)$ those through $v$,
+$$\mathrm{PC}(v)=\frac1{N-2}\sum_{s\ne v\ne r}\frac{\sigma_{sr}(v)}{\sigma_{sr}}\;\frac{x_s}{\sum_ix_i-x_v}.$$
+The factor $x_s/(\sum_ix_i-x_v)$ is the share of the source $s$ among all percolated nodes other than $v$: a path counts for much if it starts at a heavily percolated node. The sum runs over ordered pairs.
+
+\textbf{Interpretation.} Betweenness asks which node carries the most communication between all pairs; percolation centrality asks which node carries the most \emph{contagion} from the nodes that currently carry it. A node can have large betweenness but zero percolation centrality if all the percolated nodes are on one side and its paths do not lead away from them.
+
+\textbf{Reduction.} If every $x_i=1$ then $x_s/(\sum_ix_i-x_v)=1/(N-1)$ and $\mathrm{PC}(v)=\frac1{(N-1)(N-2)}\sum_{s\ne v\ne r}\sigma_{sr}(v)/\sigma_{sr}$, which is the standard normalised betweenness (ordered-pairs sum divided by $(N-1)(N-2)$). I checked this on the path of $5$ nodes: both give $(0,0.5,0.667,0.5,0)$.
+
+\textbf{Worked example.} Path $0\!-\!1\!-\!2\!-\!3\!-\!4$. (a) Only node $0$ percolated ($x_0=1$, others $0$): $\mathrm{PC}=(0,\,1,\,0.667,\,0.333,\,0)$: the nodes close to the source are the most critical, the farthest interior node the least, and node $4$ is $0$ as it is an end. (b) Nodes $0$ and $4$ percolated: $(0,0.667,0.667,0.667,0)$, symmetric. (c) $x=(1,0,0,0.5,0)$: $(0,0.778,0.667,0.333,0)$.
+
+\textbf{Uses and limits.} The measure is dynamic: recompute after the states change (as an epidemic spreads), so it can flag which node to protect now. It is built on shortest paths, so it inherits their assumption (spreading along shortest routes) and the $O(nm)$ cost of Brandes' algorithm with an extra pass for the state weights. The state $x_i$ must be supplied from data or a model; it is not derived from the network.
+
+\textbf{What to remember.} Percolation centrality = betweenness weighted by the source's contamination. Common mistake: confusing it with the percolation threshold of random-media theory: the word means the contagion state of a node, not the critical occupation probability (\qref{ch36:percolation}).
+\end{qa}
+
+\begin{qa}[GT8\#12]{What are the $k$-core, the coreness (core number) and the $k$-shell of a network, how does the peeling algorithm compute them in $O(m)$ time, and why does the coreness not simply equal the degree? Use the Krackhardt kite and the karate-club networks as examples.}\label{ch36:gt-8-12}
+\textbf{Definitions.} The \emph{$k$-core} of a graph is the largest subgraph in which every node has at least $k$ neighbours \emph{inside} the subgraph. It is unique (the union of any two such subgraphs also qualifies), the cores are nested, $\dots\supseteq$ $2$-core $\supseteq$ $3$-core, and a core may be disconnected. The \emph{coreness} $\kappa_i$ of a node is the largest $k$ such that $i$ belongs to the $k$-core; the \emph{$k$-shell} is the set of nodes with $\kappa_i=k$, i.e.\ in the $k$-core but not the $(k+1)$-core.
+
+\textbf{Peeling algorithm.} Set $k=1$. Repeatedly delete every node of current degree $<k$ (this lowers the degrees of its neighbours, so the deletion cascades); the nodes deleted at stage $k$ form the $(k-1)$-shell, then increase $k$ and continue. A bucket queue ordered by current degree (Batagelj--Zaversnik) makes the whole procedure $O(m)$ in time and $O(n)$ in memory. It is the same pruning as in a bootstrap-percolation or jamming process.
+
+\textbf{Why coreness $\ne$ degree.} A node's degree counts all neighbours; coreness counts only neighbours that themselves survive. A hub of a star has degree $n-1$ but coreness $1$: its leaves are peeled at once. Always $\kappa_i\le k_i$. Trees have $\kappa=1$ for all nodes, a cycle has $\kappa=2$, a complete graph $K_{r}$ has $\kappa=r-1$. A core is not dense: a long ring is a $2$-core.
+
+\textbf{Examples (computed).} Kite network ($10$ nodes): $\kappa=3$ for nodes $0$--$6$, $\kappa=2$ for node $7$, $\kappa=1$ for nodes $8,9$. Node $3$ has the highest degree ($6$) but the same coreness as its neighbour of degree $4$, and the bridge node $7$, which has the largest betweenness, sits in the $2$-shell: coreness measures embeddedness in the dense core, not brokerage. Karate club: shells of sizes $1,11,12,10$ for $\kappa=1,2,3,4$ (maximum coreness, the degeneracy, is $4$).
+
+\textbf{Uses.} Kitsak and co-workers (2010) argued that the best spreaders of an epidemic sit in the inner shells rather than being the highest-degree nodes. My own small experiment (\qref{ch36:gt-8-15}) found that in the karate-club and les-miserables networks the coreness and degree ranks correlate similarly with outbreak size and coreness is slightly worse, so the claim should be tested on each network rather than assumed. In a $m$-regular-attachment Barab\'asi--Albert network (every node has $\ge m$ links by construction) all nodes have the same coreness $m$ and the measure has no resolving power.
+
+\textbf{What to remember.} $k$-core = what survives iterative removal of nodes of degree $<k$; coreness $\le$ degree. Common mistake: treating the $k$-core as a clique (every node linked to every other) instead of a minimum-degree condition; every $(k+1)$-clique lies in the $k$-core but not conversely. A random-graph view of the same pruning is in \qref{ch36:gt-9-11}.
+\end{qa}
+
+\begin{qa}[GT8\#13]{How are centralities defined for weighted networks (link weights $w_{ij}$ meaning strength or cost) and why is it essential to decide whether a weight is a strength (large = close) or a cost (large = far)? Illustrate with strength, the Opsahl generalisation of degree, and shortest paths on a small example.}\label{ch36:gt-8-13}
+\textbf{Strength.} The weighted analogue of degree is the strength $s_i=\sum_jw_{ij}$ (total traffic, total conductance). It ignores the number of links.
+
+\textbf{Opsahl generalisation.} Opsahl, Agneessens and Skvoretz (2010) combine the two with a tuning exponent: $c_i^{(\alpha)}=k_i^{1-\alpha}s_i^{\alpha}$. At $\alpha=0$ one recovers the degree, at $\alpha=1$ the strength.
+
+\textbf{Example.} Links $1\!-\!2$ ($w=5$), $2\!-\!3$ ($5$), $1\!-\!3$ ($1$) and $3\!-\!4$ ($1$): degrees $(2,2,3,1)$, strengths $(6,10,7,1)$. For $\alpha=0,\tfrac12,1$ node $3$ is first ($3$) at $\alpha=0$ and $\tfrac12$ ($4.58$ versus $4.47$ for node $2$) and node $2$ first at $\alpha=1$ ($10$ against $7$): the leader flips with the exponent, so $\alpha$ must be chosen according to whether many weak contacts or a few strong ones matter.
+
+\textbf{Distance-based measures.} Dijkstra's algorithm needs a \emph{cost}. If $w$ is a strength (flow, correlation, number of contacts) the standard choice is $d_{ij}=1/w_{ij}$ (or $-\ln w_{ij}$ for multiplicative reliabilities), so that strong links are short. If $w$ is already a cost (length, resistance, travel time) use it directly. Mixing them up reverses the result. In the example with costs $1/w$ the betweenness is $b=(0,2,2,0)$ and the node with the highest strength (node $2$) ties with node $3$ for the highest betweenness; if the weights are wrongly treated as costs the betweenness becomes $(0,0,2,0)$ and the closeness of node $2$ is the \emph{lowest} of the four ($0.19$ against $0.43$ for node $3$).
+
+\textbf{Eigen- and walk-based measures.} They use the weighted adjacency matrix $W$ directly (strength-like): eigenvector centrality of $W$, PageRank with transition probabilities $w_{ij}/s_i$, Katz with $W$ in place of $A$. Here weights are always strengths; for costs one would convert first.
+
+\textbf{Directed and weighted together.} Use in-strength $s^{\rm in}_i=\sum_jw_{ji}$ (received) and out-strength; the distance matrix is not symmetric.
+
+\textbf{What to remember.} Say what the weight means before choosing the formula: strength $\to$ $1/w$ for paths, $W$ for walks; cost $\to$ $w$ for paths. Common mistake: feeding correlation coefficients or flow rates as ``weights'' into shortest-path routines that interpret them as distances, so that the strongest relations are treated as the longest.
+\end{qa}
+
+\begin{qa}[interview; GT8\#14]{Interview: ``Different centrality measures give different rankings, so which one should I use?'' Explain, with the Krackhardt kite graph on $10$ nodes, why degree, closeness and betweenness pick three different nodes, how strongly the measures correlate on real and model networks, and what the limitations of centrality measures are.}\label{ch36:gt-8-14}
+\textbf{The kite.} The kite network has a dense core of seven nodes $0$--$6$, a pendant chain $7\!-\!8\!-\!9$ attached to node $5$ and node $6$. The three classical measures name three different winners: degree picks node $3$ ($6$ neighbours, $0.667$ of $n-1=9$), closeness picks nodes $5$ and $6$ (tied at $0.643=9/14$), and betweenness picks node $7$ ($14$ pairs routed through it, $0.389$ normalised) although node $7$ has degree $3$ only. Each is right for its own question: node $3$ has the most contacts, nodes $5,6$ reach everybody fastest, node $7$ is the gatekeeper to the periphery.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\textwidth]{ch36_gt_kite}
+\caption{The Krackhardt kite graph coloured (dark = high) by degree, closeness and betweenness; the red ring marks the maximum in each panel. The winners differ: node $3$, node $5$ (tied with $6$), node $7$.}\label{ch36:fig-gt-kite}
+\end{figure}
+
+\textbf{Correlations.} Spearman rank correlations on the karate club ($34$ nodes): degree--closeness $0.89$, degree--betweenness $0.90$, degree--eigenvector $0.78$, degree--PageRank $0.94$, betweenness--eigenvector $0.69$, closeness--PageRank $0.74$. On a $500$-node scale-free clustered network (Holme--Kim model, seed $7$) closeness and degree correlate only $0.56$, while closeness and eigenvector centrality correlate $0.98$ and degree and PageRank $0.97$: measures group into families (local/degree-like, walk-based, path-based) whose mutual agreement is network-dependent.
+
+\textbf{Limitations.} (i) Each measure presupposes a process: shortest paths (information with full knowledge), walks (gossip, diffusion), or none (degree). Using betweenness for a system where flow does not follow shortest routes can mislead. (ii) Missing or noisy links change the ranks (\qref{ch36:gt-8-16}). (iii) Ties and compressed ranges in small-world graphs (closeness varies little). (iv) Scores are comparable only within one network unless normalised. (v) They say nothing about dynamics on the nodes: the most central node need not be the best spreader or the most critical for failure. (vi) Sampling: centralities of a subsampled network are biased.
+
+\textbf{Practical advice.} Compute several, look at where they agree (robust top nodes) and where they disagree (different roles), and check the choice against a simulation of the actual process.
+
+\textbf{What to remember.} No universal centrality exists; degree is local, closeness is speed of access, betweenness is control of flow, eigenvector/PageRank are endorsement. Common mistake: reporting a single ranking as ``the importance''.
+\end{qa}
+
+\begin{qa}[GT8\#15]{How can one identify influential spreaders and structural bottlenecks in a network, what is the difference between a node that is a good spreader and a node whose removal damages the network, and do degree, coreness, betweenness and PageRank predict the outcome of an epidemic started from a single node? Show a computed comparison.}\label{ch36:gt-8-15}
+\textbf{Two different questions.} A \emph{spreader} is a node from which a process (epidemic, rumour) started there reaches many nodes: the right test is a simulation of the process. A \emph{bottleneck} is a node or link whose removal disconnects or lengthens many routes: the right quantities are articulation points, bridges, edge betweenness and minimum cuts (\qref{ch35:maxflow}), and the Cheeger constant (\qref{ch35:cheeger}). A highly connected node is a good spreader but need not be a bottleneck (the network survives its loss), while a low-degree gatekeeper (node $7$ of the kite network, \qref{ch36:gt-8-14}) is a bottleneck but only a modest spreader.
+
+\textbf{Experiment.} For each node $v$ as the single initial infected, I simulated SIR spreading with transmission probability per link $\beta=1.5\beta_c$, where $\beta_c=\langle k\rangle/(\langle k^2\rangle-\langle k\rangle)$ is the standard mean-field threshold ($\langle k\rangle$ and $\langle k^2\rangle$ are the mean degree and mean squared degree), averaging $150$ to $300$ runs. Outbreak size is correlated (Kendall $\tau$, so $1$ means identical ranking) with four predictors:
+\begin{center}\small\begin{tabular}{lcccc}\toprule network&degree&coreness&betweenness&PageRank\\\midrule
+karate club ($34$)&0.65&0.61&0.54&0.48\\
+les-miserables ($77$)&0.84&0.78&0.56&0.58\\
+Holme--Kim scale-free ($400$)&0.49&n/a$^{\ast}$&0.43&0.31\\
+Barab\'asi--Albert $m=3$ ($400$)&0.52&n/a$^{\ast}$&0.53&0.34\\\bottomrule\end{tabular}\end{center}
+$^{\ast}$ every node has coreness $3$, so the predictor is constant and carries no information.
+
+On these networks degree is as good as or better than coreness, in contrast to what is sometimes claimed from the original study of Kitsak et al.; one should expect the best predictor to depend on the network and on $\beta$. Betweenness and PageRank, which are not designed for spreading, do worst.
+
+\textbf{Influence maximisation.} To pick a \emph{set} of $k$ seeds the best singles do not make the best set (they overlap). The expected outbreak size is a monotone submodular function of the seed set in the independent-cascade model, so the greedy algorithm (add the seed with the largest marginal gain) is within a factor $1-1/e\approx0.63$ of the optimum (Kempe, Kleinberg and Tardos 2003).
+
+\textbf{Finding bottlenecks.} Articulation points and bridges in $O(n+m)$ by one depth-first search (low-link values); the minimum edge cut between regions via max-flow; links with high edge betweenness (\qref{ch36:gt-8-5}).
+
+\textbf{What to remember.} Predictor choice depends on the process: simulate it. Common mistake: using one centrality for two different tasks (``who spreads best'' and ``who is critical for connectivity'').
+\end{qa}
+
+\begin{qa}[GT8\#16]{How robust are node rankings obtained from centrality measures to small errors in the data, for instance when $10\%$ of the links are missing, and how can this be quantified with rank correlation and overlap of the top-ranked nodes? Show a computed comparison for degree, closeness, betweenness, PageRank, eigenvector centrality and the HITS authority score.}\label{ch36:gt-8-16}
+\textbf{Idea.} Real networks are measured with errors (missing or spurious links). A ranking is useful only if it does not change much under small perturbations, just as a numerical result is trusted only if it is insensitive to grid noise. Two standard summaries are the Kendall rank correlation $\tau$ between the original and perturbed scores ($1$ = identical order), and the number of nodes shared by the two top-$10$ lists.
+
+\textbf{Protocol.} Remove a random $10\%$ of the links, keep the largest connected component, recompute each centrality, compare on the common nodes and average over $30$ random deletions. Networks: karate club ($34$ nodes), a clustered scale-free model (Holme--Kim, $300$ nodes) and an Erd\H{o}s--R\'enyi graph with $300$ nodes and $900$ links.
+\begin{center}\small\begin{tabular}{lccc}\toprule measure&karate $\tau$ (top-10)&scale-free $\tau$ (top-10)&random $\tau$ (top-10)\\\midrule
+degree&0.92 (8.6)&0.87 (9.7)&0.88 (7.2)\\
+closeness&0.81 (8.8)&0.81 (9.2)&0.79 (7.7)\\
+betweenness&0.84 (8.7)&0.77 (9.7)&0.79 (6.5)\\
+PageRank&0.90 (8.9)&0.80 (9.5)&0.82 (6.9)\\
+eigenvector&0.79 (8.9)&0.80 (9.2)&0.79 (7.5)\\
+HITS authority&0.79 (8.9)&0.80 (9.2)&0.79 (7.5)\\\bottomrule\end{tabular}\end{center}
+(For an undirected graph the HITS authority and hub scores equal the eigenvector centrality, so those rows coincide.)
+
+\textbf{Reading.} The ranking of the \emph{top} nodes is much more stable than the full ranking: in the scale-free graph $9$ to $10$ of the top-$10$ nodes survive, while in the random graph, where no node stands out, only $6.5$ to $7.7$ do. The full-rank correlation is bounded in part by ties and by the many nodes with near-identical scores. Degree is the most stable (it changes by the local loss only), betweenness the least in the scale-free graph (one lost link can reroute many shortest paths).
+
+\textbf{Directed theory.} Ng, Zheng and Jordan (2001) showed that PageRank is stable under perturbations of the links of a few pages (the teleportation damps the change by a factor related to $\alpha$) while HITS can be changed substantially when the graph has near-degenerate leading singular values (communities of similar strength). In an undirected graph the same idea applies to eigenvector centrality when $\lambda_1\approx\lambda_2$.
+
+\textbf{Other perturbations.} Replace random deletion by random addition of spurious links, by deletion biased towards low-weight links, or by subsampling of nodes; hub-targeted errors are much more harmful. Confidence intervals can be obtained by bootstrapping the edge list.
+
+\textbf{What to remember.} Report the top-$k$ overlap and $\tau$ together with the ranking itself. Common mistake: interpreting small differences between consecutive scores as meaningful when the perturbation analysis shows that they are within the noise.
+\end{qa}
+
+\begin{qa}[interview; GT9\#1]{Interview: ``What is the difference between the average of the local clustering coefficients $\bar C=\frac1n\sum_iC_i$ (with $C_i=2T_i/[k_i(k_i-1)]$, $T_i$ the number of triangles at node $i$ and $k_i$ its degree) and the global clustering coefficient or transitivity $T=3N_\triangle/N_\wedge$ ($N_\triangle$ the number of triangles, $N_\wedge$ the number of connected triples of nodes), when do they differ strongly, and what is the triangle density?''}\label{ch36:gt-9-1}
+\textbf{Definitions.} $C_i$ is the fraction of pairs of neighbours of $i$ that are themselves linked (a node of degree $k_i<2$ has no pair; conventionally $C_i=0$, and some authors drop such nodes: say which). A \emph{connected triple} is a node with two of its neighbours (a path of two links, centre at the node), so $N_\wedge=\sum_ik_i(k_i-1)/2$; every triangle contains three triples, hence $T=3N_\triangle/N_\wedge$ is the probability that two neighbours of a random node are linked. The \emph{triangle density} is $N_\triangle/\binom n3$, the fraction of all node triples that form a triangle (a different, much smaller number in sparse networks).
+
+\textbf{Key relation.} Because $T_i=C_ik_i(k_i-1)/2$ and $\sum_iT_i=3N_\triangle$,
+$$T=\frac{\sum_iw_iC_i}{\sum_iw_i},\qquad w_i=\frac{k_i(k_i-1)}2:$$
+the transitivity is a \emph{degree-weighted} average of the $C_i$ (weight = number of triples centred at $i$) whereas $\bar C$ weights all nodes equally. In networks with a broad degree distribution hubs dominate $T$ and low-degree nodes dominate $\bar C$; hubs usually have small $C_i$, so typically $T<\bar C$.
+
+\textbf{Examples (computed).} (i) Triangle with one pendant node (nodes $1,2,3$ in a triangle, node $4$ attached to $3$): $C=(1,1,\tfrac13,0)$, $\bar C=0.583$; the triples number $1+1+3+0=5$ so $T=3\cdot1/5=0.6$. (ii) A windmill: a hub joined to $6$ rim nodes that form $3$ disjoint pairs ($3$ triangles through the hub). Rim nodes have $C=1$, the hub $C=3/15=0.2$: $\bar C=(6+0.2)/7=0.886$ but there are $15+6\cdot1=21$ triples and $9$ closed ones, so $T=9/21=0.429$. (iii) A star with $9$ leaves plus one link between two leaves: $\bar C=0.203$ and $T=0.079$. (iv) The $8$-node network of \qref{ch36:centrality}: $\bar C=0.50$, $T=6/13=0.462$.
+
+\textbf{Random graphs.} In $G(n,p)$ both equal $p=c/n$ (expected values), so a real network is ``clustered'' when $C\gg c/n$. Ring lattices and social networks have $C$ of order $0.1$--$0.7$ (\qref{ch36:smallworld}).
+
+\textbf{When to use which.} $\bar C$ is the standard of the small-world literature and is easy to interpret per node; $T$ is less sensitive to many low-degree nodes (and a single node of degree $1$ lowers $\bar C$ by $1/n$ but changes $T$ not at all).
+
+\textbf{What to remember.} Same idea (closing probability of two-paths), different averaging; they can differ by a factor of two or more in heterogeneous networks. Common mistake: comparing a value of $\bar C$ with a value of $T$ from another paper, or forgetting the convention for degree-$1$ nodes.
+\end{qa}
+
+\begin{qa}[GT9\#2]{How is the clustering coefficient generalised to directed networks, where a triangle can have several orientations (cycle, middleman, in-pattern, out-pattern), and how does the formula of Fagiolo $C_i=\dfrac{[(A+A^{\top})^3]_{ii}}{2\,[\,d_i(d_i-1)-2d_i^{\leftrightarrow}]}$ work? Here $A_{ij}=1$ for an arc $i\to j$, $d_i$ is the total degree (in plus out) and $d_i^{\leftrightarrow}$ the number of reciprocated pairs at $i$.}\label{ch36:gt-9-2}
+\textbf{Idea.} In an undirected graph two neighbours are either linked or not. In a directed graph the triple $j\!-\!i\!-\!l$ can be closed by an arc in either direction and the arcs at $i$ can point in or out, giving four classes of directed triangle at node $i$: \emph{cycle} ($i\to j\to l\to i$), \emph{middleman} ($i$ lies on a feed-forward path $j\to i\to l$ with the shortcut $j\to l$), \emph{in} (both $j$ and $l$ point to $i$, with an arc between them) and \emph{out} ($i$ points to both, with an arc between them). In regulatory networks the \emph{out} type with $j\to l$ is the feed-forward loop, in social networks the cycle means ``a friend of my friend is my friend'' without a hierarchy.
+
+\textbf{The formula.} $A+A^{\top}$ is the symmetrised adjacency matrix with entries $0,1,2$ (two for a reciprocated pair). $[(A+A^{\top})^3]_{ii}$ counts closed walks of length three through $i$ in this multigraph, so it counts every directed triangle with the right multiplicity (twice per orientation of the walk). The denominator is the largest possible value: $2[d_i(d_i-1)-2d_i^{\leftrightarrow}]$, since a reciprocated pair of arcs to the same neighbour cannot form a triangle with itself. Check: an undirected network written as arcs in both directions has $A+A^{\top}=2A$, $d_i=2k_i$, $d_i^{\leftrightarrow}=k_i$, so $C_i=\frac{8(A^3)_{ii}}{2\cdot4k_i(k_i-1)}=\frac{2T_i}{k_i(k_i-1)}$, the ordinary coefficient (using $(A^3)_{ii}=2T_i$). A single arc between two neighbours scores only half of a reciprocated pair.
+
+\textbf{Worked example (computed).} Arcs $0\to1,\,0\to2,\,1\to2,\,2\to0,\,2\to3,\,3\to1$. Node $0$ has total degree $d_0=3$ (out $2$, in $1$) and one reciprocated pair ($0\leftrightarrow2$): denominator $2[3\cdot2-2\cdot1]=8$. The triple $1\!-\!0\!-\!2$ is closed by the arc $1\to2$ in two ways, the cycle $0\to1\to2\to0$ and the out-pattern ($0\to1$, $0\to2$, $1\to2$), each counted twice, so the numerator is $4$ and $C_0=0.5$. Software (networkx) gives $C=(0.5,0.5,0.3,0.5)$, equal to the formula for all four nodes.
+
+\textbf{Pitfalls.} (i) Treating a directed network as undirected throws away the fact that cycles and feed-forward loops mean different things (feedback vs hierarchy); (ii) reciprocity strongly affects clustering: one reciprocated pair already forms ``triangle-like'' structure; (iii) some definitions give one coefficient per triangle class, Fagiolo's value is their total.
+
+\textbf{What to remember.} Directed clustering = closed weighted walks of length three in $A+A^{\top}$ over the maximal possible number; the four triangle types can be reported separately. Common mistake: using the undirected formula on $A+A^{\top}$ so that reciprocated arcs are counted twice.
+\end{qa}
+
+\begin{qa}[GT9\#3]{What are the Barrat, Onnela and Zhang--Horvath weighted clustering coefficients, why do they give different answers for the same weighted network, and how do they reduce to the ordinary $C_i$ when all weights are equal? Compare them on a small example in which the weights are placed (a) on the triangle and (b) away from it.}\label{ch36:gt-9-3}
+\textbf{Notation.} Link weights $w_{ij}$, strength $s_i=\sum_jw_{ij}$, degree $k_i$, $\hat w_{ij}=w_{ij}/\max_{kl}w_{kl}$, adjacency $a_{ij}\in\{0,1\}$; sums over $j,h$ run over ordered pairs of neighbours.
+
+\textbf{Barrat et al.}\ (2004): $C_i^{B}=\dfrac1{s_i(k_i-1)}\sum_{j,h}\dfrac{w_{ij}+w_{ih}}2a_{ij}a_{ih}a_{jh}$. Each closed triple is weighted by the average weight of the two links at $i$ relative to the node's strength: it measures whether the strong links of $i$ go to linked neighbours.
+
+\textbf{Onnela et al.}\ (2005): $C_i^{O}=\dfrac1{k_i(k_i-1)}\sum_{j,h}(\hat w_{ij}\hat w_{ih}\hat w_{jh})^{1/3}$ (the \emph{intensity}: geometric mean of the three triangle weights); it uses all three links of the triangle.
+
+\textbf{Zhang--Horvath} (2005): $C_i^{Z}=\dfrac{\sum_{j,h}\hat w_{ij}\hat w_{ih}\hat w_{jh}}{(\sum_j\hat w_{ij})^2-\sum_j\hat w_{ij}^2}$, the ratio of the actual to the maximum possible triple product, so it is a weighted analogue of the original ratio of triangles to triples.
+
+With all $w=1$ the first two become $2T_i/[k_i(k_i-1)]$ and so does the third.
+
+\textbf{Example.} Node $0$ has $5$ neighbours $1,\dots,5$ and one triangle $0\!-\!1\!-\!2$; the ordinary $C_0=1/10=0.1$. (a) Weights $5$ on the three triangle links and $1$ on the other three spokes: $C^B=0.192$, $C^O=0.100$, $C^Z=0.431$. (b) Weights $1$ on the spokes $0\!-\!1,0\!-\!2$, $5$ on the closing link $1\!-\!2$ and $5$ on the other spokes: $C^B=0.029$, $C^O=0.034$, $C^Z=0.0094$. (All values computed numerically; the Onnela values agree with networkx.)
+
+\textbf{Reading.} In (a) the triangle carries most of the node's strength: Barrat rises to nearly $2\times$ the unweighted value; Onnela stays at $0.1$ because it normalises by the \emph{maximum} weight in the network and the triangle links are all maximal; Zhang--Horvath rises most. In (b) the node's strength is on spokes that do not belong to the triangle, and all coefficients fall below $0.1$. Thus the three measures answer different questions: Barrat -- where is the node's strength spent; Onnela -- how heavy are the triangles compared with the heaviest link anywhere; Zhang--Horvath -- how much of the possible triangle weight is realised.
+
+\textbf{What to remember.} There is no unique weighted $C$; specify the definition and the weight normalisation. Common mistake: comparing weighted clustering values of networks with different weight scales when the measure (Onnela) is normalised by the global maximum weight; or computing the unweighted $C_i$ of a dense, weighted similarity network, where almost every pair is linked and $C_i\approx1$ whatever the weights.
+\end{qa}
+
+\begin{qa}[GT9\#4]{How does the average clustering coefficient $C(k)$ of nodes of degree $k$ depend on $k$ in random graphs, in scale-free models and in hierarchical networks, why does $C(k)\propto k^{-1}$ signal hierarchical modularity, and how is it computed for a deterministic hierarchical network built from modules of $5$ fully connected nodes?}\label{ch36:gt-9-4}
+\textbf{Random graphs.} In $G(n,p)$ the neighbours of a node are linked with the same probability $p=c/n$ whatever $k$, so $C(k)=c/n$: flat and tiny. In a configuration model with a given degree sequence, $C=(\langle k^2\rangle-\langle k\rangle)^2/(n\langle k\rangle^3)$ is also independent of $k$ and decays with $n$ unless $\langle k^2\rangle$ grows with $n$; for a Barab\'asi--Albert network with $n=5000,\,m=3$ the formula gives $0.0077$, the measured value is $0.0086$ (same order; the model is not a configuration model). Real networks instead have $C$ of order $0.1$ that does not decrease with size.
+
+\textbf{Hierarchical modules.} A node in a module (a clique of $k+1$ nodes) has $C=1$. A hub connecting many independent modules has neighbours that are linked only within their own module, so the number of links among its $k$ neighbours grows \emph{linearly} in $k$ (each neighbour has $O(1)$ links to other neighbours of the hub): $T\approx ak$ and
+$$C(k)=\frac{2T}{k(k-1)}\approx\frac{2a}{k}\propto k^{-1}.$$
+The dense local modules of small-degree nodes and the sparse links of the hubs between modules give a decreasing $C(k)$; Ravasz and Barab\'asi (2003) used this as a signature of a hierarchical organisation (modules inside modules).
+
+\textbf{Construction and computation.} Start from $5$ fully connected nodes, one marked as root. At each step make $4$ copies of the whole network and join the peripheral nodes of the copies to the root of the original (the peripheral nodes of the copies become the new periphery). After $4$ iterations: $n=3125$ nodes, $12154$ links, average clustering $\bar C=0.792$, transitivity $T=0.035$, in the sense of \qref{ch36:gt-9-1} (hubs have small $C$ and dominate $T$). The degrees occurring are $4,5,6,7,8,20,84,340,1364$ and the measured mean $C(k)$ is $1,0.9,0.8,0.714,0.643,0.158,0.0361,0.0088,0.0022$. A fit gives $C(k)\propto k^{-1.09}$; more precisely, for the hubs the number of links among neighbours is exactly $1.5k$ ($0.158\times20\times19/2/20=1.5$ and the same at $84,340$), so $C(k)=3/(k-1)$. The random-graph value $\langle k\rangle/n$ is $0.0025$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{ch36_gt_ccurve}
+\caption{Mean clustering $C(k)$ against degree $k$ (log--log) for the hierarchical network with $3125$ nodes (circles), the law $3.1/k$ (dashed) and the value $\langle k\rangle/n$ of a random graph with the same mean degree (dotted). Read: the hubs at $k=340$ and $1364$ lie on the dashed line.}\label{ch36:fig-gt-ccurve}
+\end{figure}
+
+\textbf{Caveat.} $C(k)\propto k^{-1}$ is necessary for this hierarchical picture, not sufficient: other mechanisms (degree-correlated rewiring) can produce it. Compare with a null model.
+
+\textbf{What to remember.} Flat $C(k)$ = no structure beyond degree; $C(k)\sim1/k$ = hubs bridge many separate modules. Common mistake: averaging $C$ over all nodes and missing that clustering differs by orders of magnitude between low-degree and high-degree nodes.
+\end{qa}
+
+\begin{qa}[GT9\#5]{What is triadic closure, what does Granovetter's strong triadic closure property imply about weak ties and bridges, and how does a growth model with a triad-formation step (the Holme--Kim model) raise the clustering of a scale-free network without changing its degree exponent?}\label{ch36:gt-9-5}
+\textbf{Triadic closure.} If node $A$ is linked to $B$ and to $C$, then a link $B\!-\!C$ tends to appear over time: people introduce their friends to each other, share an opportunity and trust, and the closure is more likely the more common neighbours there are. It is the dynamical source of the high clustering coefficient of social networks (\qref{ch36:gt-9-1}): the rate at which open triples close.
+
+\textbf{Strong triadic closure.} Divide ties into strong and weak. The \emph{strong triadic closure property} (Easley and Kleinberg's formulation of Granovetter's idea): if $A$ has strong ties to $B$ and $C$, then $B$ and $C$ must be linked (at least weakly). A \emph{local bridge} is a link $A\!-\!B$ whose end points have no common neighbour (so deleting it increases their distance to more than $2$). \emph{Claim: if a node satisfies the property and has at least two strong ties, any local bridge at it must be a weak tie.} Proof: suppose $A\!-\!B$ is a strong local bridge and $A$ has another strong tie $A\!-\!C$. By the property $B\!-\!C$ exists, so $A$ and $B$ have the common neighbour $C$, contradicting that $A\!-\!B$ is a local bridge. Hence local bridges (the links that bring non-redundant information) are weak ties: Granovetter's ``strength of weak ties''.
+
+\textbf{Holme--Kim model.} Barab\'asi--Albert growth: every new node attaches by $m$ links to nodes chosen with probability proportional to degree. Modification: after each preferential link to a node $u$, with probability $p$ the next link goes to a random neighbour of $u$ (closing a triangle), otherwise to another preferential target. This keeps the heavy tail but creates triangles. Computed for $n=5000$ nodes and $m=3$ links per new node:
+\begin{center}\small\begin{tabular}{lccc}\toprule triad probability $p$&0&0.5&0.9\\\midrule
+average clustering $\bar C$&0.0078&0.271&0.524\\
+transitivity $T$&0.0045&0.055&0.087\\\bottomrule\end{tabular}\end{center}
+Without triad formation the clustering is tiny ($\bar C\approx0.008$, of order $(\ln n)^2/n$); with $p=0.9$ it is about $70$ times larger. Note that $T$ stays far below $\bar C$ because the hubs have small $C_i$.
+
+\textbf{Evidence and caution.} Triadic closure predicts that the probability of a new link between two nodes grows with their number of common neighbours, which can be tested on temporal data. But common neighbours also arise from homophily (similar people have similar friends) and from shared foci (same school), so a high $C$ does not by itself prove a closure mechanism.
+
+\textbf{What to remember.} Closure creates triangles; strong closure forces bridges to be weak. Common mistake: concluding from a high clustering coefficient that the network grew by triadic closure; homophily can produce the same clustering.
+\end{qa}
+
+\begin{qa}[GT9\#6]{What is a network motif (a small connected subgraph, for example the feed-forward loop, that occurs more often than expected by chance), how many different $3$-node directed subgraphs exist, how are motifs enumerated in a network with $m$ links, and how do the counts in a random directed graph $G(n,p)$ give the baseline? Check the baseline by simulation.}\label{ch36:gt-9-6}
+\textbf{Definition.} A subgraph pattern $M$ (a small directed or undirected graph) is counted as the number of node subsets of the network whose induced (or, depending on the convention, not necessarily induced) subgraph is isomorphic to $M$. A \emph{motif} is a pattern whose count is significantly larger than in an appropriate random ensemble (\qref{ch36:gt-9-7}). In the transcription networks of bacteria and yeast, Milo, Alon and co-workers found the \emph{feed-forward loop} over-represented: gene $a$ regulates $b$ and $c$, and $b$ also regulates $c$ ($a\to b$, $a\to c$, $b\to c$).
+
+\textbf{How many patterns.} Computed by exhaustive isomorphism testing: the weakly connected directed graphs have $13$ classes on $3$ nodes and $199$ on $4$ nodes; undirected connected graphs have $2,\,6,\,21$ classes on $3,4,5$ nodes. The 16 types of the directed triad census contain the $13$ connected ones plus three with fewer than two links. The explosion of the number of patterns limits motif analysis to sizes $3$--$5$ or $6$.
+
+\textbf{Enumeration.} Counting $3$-node patterns: for every node $i$ look at pairs of neighbours (in or out) and classify the triple by the arcs present: cost $O(\sum_ik_i^2)$, which is large for hubs; counting triangles can be done faster by orienting links by degree. For $k$-node patterns, the ESU algorithm of Wernicke grows each subgraph from a root node by adding only neighbours with larger label, so that each subset of nodes is found exactly once; the number of connected $k$-subsets grows roughly as $n\langle k\rangle^{k-1}$. Sampling methods estimate counts when full enumeration is too costly.
+
+\textbf{Baseline in $G(n,p)$.} In a directed random graph every ordered pair is an arc independently with probability $p$. A feed-forward loop is specified by an ordered triple of distinct nodes $(a,b,c)$ and three arcs, so $\mathbb E[N_{\rm FFL}]=n(n-1)(n-2)p^3$. For $n=200$ and $p=0.03$ this is $212.8$; the mean of $40$ simulated graphs is $218.3$ with standard deviation $21.1$. The same counting for any pattern with $v$ nodes, $e$ arcs and $a$ automorphisms gives $\mathbb E[N]=n(n-1)\cdots(n-v+1)p^{e}/a$ (the feed-forward loop has $a=1$).
+
+\textbf{Biological reading.} The FFL can filter short input pulses or accelerate a response, depending on the signs of the arcs: a function, not merely a pattern. One must still ask whether the over-representation is a consequence of the degree distribution (\qref{ch36:gt-9-7}).
+
+\textbf{What to remember.} Motif = overrepresented pattern; the counts of small patterns in $G(n,p)$ follow from the arc probability alone. Common mistake: mixing induced and non-induced counting (a feed-forward loop in a graph with the extra arc $c\to a$ becomes a different pattern if only induced subgraphs are counted).
+\end{qa}
+
+\begin{qa}[interview; GT9\#7]{Interview: ``How do you decide whether a motif is statistically significant?'' Define the Z-score $Z_i=(N_i^{\rm real}-\langle N_i^{\rm rand}\rangle)/\sigma_i^{\rm rand}$ of a pattern $i$ and the significance profile $\mathrm{SP}_i=Z_i/\sqrt{\sum_jZ_j^2}$, explain the role of the null model, and show with a computed example how a naive random-graph baseline gives a spurious significant motif.}\label{ch36:gt-9-7}
+\textbf{Procedure.} (1) Count the pattern in the real network, $N^{\rm real}$. (2) Generate many random networks that keep some features of the real one (the null model) and count the pattern in each: mean $\langle N^{\rm rand}\rangle$ and standard deviation $\sigma$. (3) Compute $Z$. Large positive $Z$ (say above $2$ to $3$ with an additional requirement of $N^{\rm real}$ being large enough) means over-represented, large negative under-represented. Because $Z$ grows with network size, networks of different size are compared with the normalised significance profile $\mathrm{SP}$, a unit vector over the patterns.
+
+\textbf{Null models.} (a) Erd\H{o}s--R\'enyi with the same $n$ and $m$: keeps only density. (b) Degree-preserving: randomise by repeated \emph{link swaps} (replace $a\to b,\,c\to d$ by $a\to d,\,c\to b$ if no multi-link or self-loop results), which keeps every node's in- and out-degree; swap about $10m$ times to mix. (c) Further constraints: reciprocal pairs, clustering, or spatial layout.
+
+\textbf{Computed example.} A directed random network of $300$ nodes and $1200$ arcs grown by preferential choice of tails and heads (so with broad in- and out-degrees but no designed structure) has $N^{\rm FFL}=232$ feed-forward loops. Against the Erd\H{o}s--R\'enyi null with the same $n,m$: mean $60.6$, $\sigma=8.0$, $Z=21.4$, an apparently overwhelming motif. Against the degree-preserving swap null: mean $213.3$, $\sigma=16.3$, $Z=1.15$, \emph{not} significant. The loops are just a consequence of hubs: a node with a large out-degree $k^{\rm out}$ and a node with a large in-degree make many triples. The wrong null model manufactured a significant result.
+
+\textbf{Further points.} Counts of overlapping patterns are strongly correlated, so $Z$-scores are not independent tests and the normal approximation fails for rare patterns; use empirical $p$-values or permutation tests. In a null model with constrained degrees the sub-pattern counts of $2$-node patterns are fixed. A motif can be significant yet biologically irrelevant, and a function can arise without over-representation. Because the null model fixes a feature, significance is always relative to it.
+
+\textbf{What to remember.} Always report the null model. Common mistake: using the Erd\H{o}s--R\'enyi baseline for a heterogeneous network.
+\end{qa}
+
+\begin{qa}[GT9\#8]{What are graphlets and orbits, how many graphlets are there on $2$ to $5$ nodes, what is the graphlet degree vector of a node and the graphlet degree distribution used to compare networks, and how do graphlets differ from motifs? Give a worked example.}\label{ch36:gt-9-8}
+\textbf{Graphlets.} Graphlets are small connected \emph{induced} subgraphs, considered up to isomorphism (Przulj and co-workers, 2004), without any null model: all of them are counted, not just the over-represented ones. By enumeration (isomorphism test) I find $1,2,6,21$ connected graphs on $2,3,4,5$ nodes, in total $30$ graphlets.
+
+\textbf{Orbits.} The nodes of a graphlet fall into classes (orbits) under its automorphism group, because nodes that are interchangeable by a symmetry play the same role. Counting orbits gives $1,3,11,58$ for $2,3,4,5$ nodes, in total $73$ (computed). For $3$ nodes the orbits are: orbit $0$ = an end of a single link, which is the node degree; orbit $1$ = an end node of a path on three nodes; orbit $2$ = the middle node of such a path; orbit $3$ = a node of a triangle.
+
+\textbf{Graphlet degree vector (GDV).} The GDV of node $v$ counts, for each orbit, the number of graphlets that touch $v$ at that orbit. It is a $73$-dimensional signature of the neighbourhood of $v$ up to distance $4$, a generalisation of the degree (orbit $0$) and of the clustering coefficient (related to orbit $3$).
+
+\textbf{Worked example.} Triangle $1,2,3$ plus tail $3\!-\!4\!-\!5$. Orbits $(0,1,2,3)$:
+\begin{center}\small\begin{tabular}{lccccc}\toprule node&1&2&3&4&5\\\midrule
+degree (orbit 0)&2&2&3&2&1\\
+path end (orbit 1)&1&1&1&2&1\\
+path middle (orbit 2)&0&0&2&1&0\\
+triangle (orbit 3)&1&1&1&0&0\\\bottomrule\end{tabular}\end{center}
+Node $4$ is the end of two paths ($4\!-\!3\!-\!1$, $4\!-\!3\!-\!2$) and the middle of $3\!-\!4\!-\!5$; node $3$ is in the middle of the two non-closed neighbour pairs $\{1,4\}$ and $\{2,4\}$ (the pair $\{1,2\}$ is closed and counted as a triangle).
+
+\textbf{Graphlet degree distribution (GDD) and agreement.} For each orbit $j$ let $d_j(k)$ be the number of nodes touching $k$ graphlets at that orbit. Scale $S_j(k)=d_j(k)/k$ and normalise by $T_j=\sum_kS_j(k)$ to $N_j(k)=S_j(k)/T_j$. The distance between two networks for orbit $j$ is $D_j=\frac1{\sqrt2}\bigl[\sum_k(N_j^G(k)-N_j^H(k))^2\bigr]^{1/2}$, the agreement $A_j=1-D_j$, and the GDD agreement is the mean of $A_j$ over orbits (arithmetic or geometric). It was used to test which random-graph model fits a protein-interaction network and to compare networks of different size.
+
+\textbf{Graphlets versus motifs.} Motifs are selected by significance against a null model and the interest is the function of a pattern; graphlets are an exhaustive descriptive fingerprint of local wiring. Graphlet counting is expensive ($4$--$5$ node graphlets need orbit-counting algorithms using combinatorial identities between counts).
+
+\textbf{What to remember.} $30$ graphlets and $73$ orbits for up to $5$ nodes; GDV = per-node orbit counts. Common mistake: confusing graphlets (induced, all patterns) with motifs (overrepresented, usually not required to be induced) and counting an orbit once per graphlet instead of once per node-orbit pair.
+\end{qa}
+
+\begin{qa}[interview; GT9\#9]{Interview: ``What is the difference between a maximal clique and a maximum clique, how many maximal cliques can a graph on $n$ nodes have, and how does the Bron--Kerbosch algorithm list them?'' Include the Moon--Moser bound, the connection between the clique number and the degeneracy and an example.}\label{ch36:gt-9-9}
+\textbf{Definitions.} A \emph{clique} is a set of nodes all of which are linked to each other. A clique is \emph{maximal} if no node can be added without destroying the clique property (it is not contained in a larger clique), and \emph{maximum} if it has the largest size $\omega(G)$ (the clique number) among all cliques. Every maximum clique is maximal, not conversely. Example: nodes $1,2,3,4$ forming $K_4$ plus node $5$ linked only to $4$: the maximal cliques are $\{1,2,3,4\}$ and $\{4,5\}$; only the first is maximum.
+
+\textbf{Counting.} A graph can have exponentially many maximal cliques. Moon and Moser (1965) proved that the maximum is $3^{n/3}$ (for $n$ divisible by $3$), attained by the complement of $n/3$ disjoint triangles, the complete multipartite graph with parts of size $3$ (choose one node from each part). I confirmed it: $n=9$ gives $27=3^3$ and $n=12$ gives $81=3^4$ maximal cliques. So no algorithm that lists all of them can be polynomial in the worst case.
+
+\textbf{Bron--Kerbosch.} Recursive: maintain $R$ (current clique), $P$ (candidates adjacent to all of $R$) and $X$ (nodes already treated that are adjacent to all of $R$). If $P$ and $X$ are both empty, $R$ is maximal: report it. Otherwise, for each $v$ in $P$: recurse with $R\cup\{v\}$, $P\cap N(v)$, $X\cap N(v)$, then move $v$ from $P$ to $X$. The set $X$ prevents reporting a clique twice or a non-maximal one. Tomita's pivoting (iterate only over $P\setminus N(u)$ for a well-chosen pivot $u$) gives the worst-case time $O(3^{n/3})$, matching the Moon--Moser bound, so it is optimal. Eppstein, L\"offler and Strash (2010) process the nodes in degeneracy order and get $O(d\,n\,3^{d/3})$, much faster on sparse real networks ($d$ is the degeneracy, below).
+
+\textbf{Hardness.} Finding $\omega(G)$ is NP-hard (it is one of Karp's original problems), and cannot be approximated within $n^{1-\varepsilon}$ unless unlikely complexity collapses occur; the decision problem is W[1]-hard in $\omega$. But real sparse networks have small degeneracy and clique enumeration is feasible.
+
+\textbf{Clique and degeneracy.} The degeneracy $d$ is the maximum coreness (\qref{ch36:gt-8-12}). A clique on $\omega$ nodes lies in the $(\omega-1)$-core, hence $\omega\le d+1$. Karate club: $36$ maximal cliques (sizes: $11$ of size $2$, $21$ of size $3$, $2$ of size $4$, $2$ of size $5$), $\omega=5$ and $d=4$, so the bound is attained.
+
+\textbf{What to remember.} Maximal $\ne$ maximum; the number of maximal cliques is up to $3^{n/3}$; Bron--Kerbosch with pivoting is output-sensitive in practice. Common mistake: believing greedy extension of a clique finds the maximum clique: it only finds a maximal one.
+\end{qa}
+
+\begin{qa}[GT9\#10]{What are $k$-cliques and the clique percolation method of Pall\'a et al.\ for finding overlapping communities, and how does the threshold $p_c(k)=1/[(k-1)n]^{1/(k-1)}$ of the emergence of a giant $k$-clique community in an Erd\H{o}s--R\'enyi graph $G(n,p)$ follow from a branching argument? Check it numerically.}\label{ch36:gt-9-10}
+\textbf{Method.} A \emph{$k$-clique} is a complete subgraph on $k$ nodes ($k=3$: triangle). Two $k$-cliques are \emph{adjacent} if they share $k-1$ nodes. A \emph{$k$-clique community} is the union of all $k$-cliques that can be reached from one another by a chain of adjacent $k$-cliques, like rolling a $k$-clique sphere around the network. Different communities may share nodes, so the method finds overlapping communities (a person belongs to a family and a workplace); nodes in no $k$-clique belong to none. It depends on $k$; $k=3$ to $6$ are typical. Algorithm: enumerate maximal cliques, build the overlap matrix and take its connected components (cost can be exponential in the worst case).
+
+\textbf{Percolation threshold (Der\'enyi, Pall\'a and Vicsek 2005).} Explore the clique network as a branching process. Take a $k$-clique and make a neighbouring one by dropping one of its $k$ nodes and adding a new node $w$ that must be linked to the $k-1$ remaining nodes: $np^{k-1}$ such nodes on average. Having arrived by such a step, the new clique cannot drop $w$ again without returning, so there are $k-1$ choices of the node to drop. The mean number of new adjacent cliques is $(k-1)\,n\,p^{k-1}$. The giant community appears when this reaches $1$:
+$$p_c(k)=\frac1{[(k-1)n]^{1/(k-1)}}.$$
+For $k=2$ this is the usual giant component threshold $p_c=1/n$ (\qref{ch35:giant}). For $k=3$, $p_c=(2n)^{-1/2}$: the mean degree at threshold is $c=np_c=\sqrt{n/2}$, which grows with $n$ (much denser than the $c=1$ for the giant component), since triangles are rare in sparse random graphs. For $k=4$: $c=n\,(3n)^{-1/3}$.
+
+\textbf{Numerical check.} $n=300$: $p_c=0.0408$ ($c=12.2$) for $k=3$. Mean over $6$ random graphs of the fraction of nodes in the largest $3$-clique community at $p=(0.5,0.8,1.0,1.3,1.6)p_c$: $0.017,\,0.036,\,0.093,\,0.81,\,0.99$. For $k=4$, $p_c=0.1036$ ($c=31.1$): $0.014,\,0.027,\,0.099,\,0.99,\,1.0$. The crossover is near $p_c$, rounded by the small size (a sharp transition only for $n\to\infty$), as expected for a threshold estimated by a branching argument.
+
+\textbf{Strengths and weaknesses.} Overlap is natural; the method can leave many nodes unassigned and fails for sparse networks without triangles. Real networks with high clustering (collaborations, protein complexes) are suitable.
+
+\textbf{What to remember.} Communities = chains of $k$-cliques sharing $k-1$ nodes; threshold from $(k-1)np^{k-1}=1$. Common mistake: thinking a $k$-clique community is itself a clique: it is a union of overlapping cliques and can be elongated.
+\end{qa}
+
+\begin{qa}[GT9\#11]{In an Erd\H{o}s--R\'enyi graph with mean degree $c$, at which mean degree does a giant $3$-core appear, why is the transition discontinuous (the core jumps from nothing to a finite fraction of all nodes) in contrast to the giant component, and how does it follow from the pruning process that defines the $k$-core?}\label{ch36:gt-9-11}
+\textbf{Setting.} The $k$-core is what remains after repeatedly deleting nodes with fewer than $k$ neighbours (\qref{ch36:gt-8-12}); in an Erd\H{o}s--R\'enyi graph (\qref{ch35:giant}) it is studied for $k\ge3$ (the $2$-core appears together with the giant component). A node survives if at least $k$ of its neighbours survive.
+
+\textbf{Self-consistent equation.} Follow a random link to a node. Let $q$ be the probability that this node has at least $k-1$ \emph{other} links leading to surviving nodes (so that it survives given the link back is in the core). Since the number of other neighbours of the node reached is Poisson with mean $c$ and each survives independently with probability $q$, the number of surviving ones is Poisson with mean $z=cq$, and
+$$q=\sum_{j\ge k-1}\mathrm e^{-z}\frac{z^j}{j!}\quad\Longleftrightarrow\quad \frac zc=1-\mathrm e^{-z}\Bigl(1+z+\dots+\frac{z^{k-2}}{(k-2)!}\Bigr).$$
+For $k=3$: $z/c=1-\mathrm e^{-z}(1+z)$. The fraction of nodes in the core is $S=1-\mathrm e^{-z}(1+z+z^2/2)$ evaluated at the largest solution $z>0$.
+
+\textbf{Why discontinuous.} For $k=2$ the right-hand side is $1-\mathrm e^{-z}\simeq z$ for small $z$, so $z/c=z$ has non-zero solutions for $c>1$ with a continuously growing $z$: a continuous transition. For $k=3$ the right-hand side behaves like $z^2/2$ at small $z$, which is always below the line $z/c$, so a nonzero solution first appears \emph{away from zero}, when the curve $z\mapsto c\,[1-\mathrm e^{-z}(1+z)]$ touches the line $z$ at a tangent point:
+$$c_c=\min_{z>0}\frac{z}{1-\mathrm e^{-z}(1+z)}=3.351\ \text{ at }z^{*}=1.793.$$
+At the threshold the core already contains $S=1-\mathrm e^{-z^*}(1+z^*+z^{*2}/2)=0.268$ of the nodes: a jump. Above it $S-S_c\propto\sqrt{c-c_c}$. This is a hybrid transition (jump plus critical square-root behaviour), typical of cooperative pruning processes (bootstrap percolation, jamming): the survival of every node depends on the survival of its neighbours, and below the threshold a small initial perturbation cascades to the collapse of the entire core.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{ch36_gt_core3}
+\caption{Fraction of nodes in the $3$-core of an Erd\H{o}s--R\'enyi graph against the mean degree $c$: theory from the self-consistent equation (line) and simulation (circles, $n=2\times10^4$, average of four graphs). The dotted line marks $c_c=3.351$.}\label{ch36:fig-gt-core3}
+\end{figure}
+
+\textbf{Checks.} Theory against simulation (core fraction): $c=3.5$: $0.451$ against $0.449$; $c=4$: $0.665$ against $0.664$; $c=5$: $0.853$ against $0.851$; no core found at $c=3.0$ and $3.3$.
+
+\textbf{Related facts.} Every $(k+1)$-clique lies in the $k$-core; the $k$-core threshold increases with $k$. Fluid analogy: pores that are only kept if they have enough open neighbours, as in rigidity or jamming.
+
+\textbf{What to remember.} $c_c(k=3)=3.35$ with a jump of $27\%$ of nodes. Common mistake: thinking all percolation-like transitions are continuous: the $k$-core ($k\ge3$) is not.
+\end{qa}
+
+\begin{qa}[interview; GT9\#12]{Interview: ``What is the rich-club phenomenon and why is the raw rich-club coefficient $\phi(k)=2E_{>k}/[N_{>k}(N_{>k}-1)]$ misleading?'' Here $N_{>k}$ is the number of nodes of degree larger than $k$ and $E_{>k}$ the number of links among them. Show how normalising by a degree-preserving null model $\rho(k)=\phi(k)/\phi_{\rm null}(k)$ changes the conclusion in a computed example.}\label{ch36:gt-9-12}
+\textbf{Idea.} A rich club exists if the high-degree nodes (``rich'') are more densely interconnected among themselves than one would expect. Examples: well-connected airports link to each other, collaboration among prominent scientists, hubs of the brain.
+
+\textbf{Why raw $\phi(k)$ misleads.} Hubs have many links, so even when links are placed at random, hubs are more likely to meet each other: $\phi(k)$ increases with $k$ automatically (in a configuration model the probability that two nodes of degrees $k_i,k_j$ are linked is about $k_ik_j/2m$, which grows with both degrees). An increasing $\phi$ is therefore not evidence of a club. The normalisation of Colizza et al.\ (2006) divides by $\phi_{\rm null}(k)$ computed on networks with the same degree sequence but otherwise random (obtained by repeated degree-preserving link swaps); $\rho(k)>1$ signals a rich club, $\rho<1$ a ``poor club'' in which hubs avoid each other.
+
+\textbf{Computed example.} A Barab\'asi--Albert network, $n=1000$, $m=3$ (degrees up to $91$). Raw $\phi$ grows steadily from $0.010$ at $k=3$ to $0.333$ at $k=30$, which looks like a club. Normalised by $20$ swap-randomised copies, $\rho=0.94,\,0.83,\,0.80,\,0.87,\,0.93,\,1.08$ at $k=3,6,10,15,20,30$: essentially $\rho\approx1$ and slightly below $1$ at intermediate $k$ (BA hubs mostly attach to low-degree nodes). Now I create a true club by linking the $20$ highest-degree nodes to one another: $\rho$ at $k=20$ becomes $1.91$ (raw $0.503$ against null $0.264$) and at $k=30$ becomes $2.60$ ($\phi=1.0$ against $0.385$), while at low $k$ it stays between $0.9$ and $1$.
+
+\textbf{Further issues.} (i) The null model is not unique (simple graphs only, weights, directions): state it. (ii) At the largest $k$ few nodes remain, so $\phi$ is noisy. (iii) The rich-club coefficient is related to, but not the same as, degree assortativity (\qref{ch36:assort}): a network can be disassortative overall yet have a rich club among its top hubs. (iv) Weighted versions use the strengths and weights.
+
+\textbf{What to remember.} Rich club means $\rho(k)>1$ relative to a degree-preserving null model. Common mistake: reading the rising raw $\phi(k)$ curve as evidence of a rich club.
+\end{qa}
+
+\begin{qa}[GT9\#13]{What does ``hierarchy'' mean in a network (hierarchical modularity, the directed notion of order, a tree-like structure), and how does the global reaching centrality $\mathrm{GRC}=\sum_i[C_R^{\max}-C_R(i)]/(N-1)$ of Mones, Vicsek and Vicsek, with $C_R(i)=\frac1{N-1}\sum_{j}1/d^{\rm out}_{ij}$, quantify the flow hierarchy of a directed network? Compute it for a star, a tree, a path, a cycle and a random digraph.}\label{ch36:gt-9-13}
+\textbf{Three meanings.} (1) \emph{Hierarchical modularity}: modules nested in modules, with a clustering coefficient that decays as $C(k)\sim1/k$ (\qref{ch36:gt-9-4}) and community dendrograms. (2) \emph{Order} in directed networks: links go preferentially from higher to lower levels (a chain of command, food chain, citation order); the extreme case is an acyclic graph but acyclicity alone is too weak. (3) \emph{Flow hierarchy}: the nodes differ strongly in how much of the network they can influence.
+
+\textbf{Reaching centrality.} The local reaching centrality of node $i$ is the share of the network it can reach, discounted by distance: $C_R(i)=\frac1{N-1}\sum_{j\ne i}1/d^{\rm out}_{ij}$ with $d^{\rm out}_{ij}$ the length of the shortest directed path (and $1/\infty=0$). For a hierarchy one expects a few nodes with large $C_R$ (the top) and many with small $C_R$. Define
+$$\mathrm{GRC}=\frac1{N-1}\sum_{i}\bigl[C_R^{\max}-C_R(i)\bigr],$$
+the mean gap to the best node, and $\mathrm{GRC}\in[0,1]$: it is $1$ for the directed out-star (the centre reaches everyone in one step, the leaves nobody), and $0$ if all nodes are equivalent (directed cycle, any vertex-transitive digraph).
+
+\textbf{Computed values.} Out-star with $8$ nodes: $1$. Binary out-tree with $15$ nodes (depth $3$): $0.395$. Directed path with $8$ nodes: $0.143$. Directed cycle with $8$ nodes: $0$. Random digraph, $100$ nodes with arc probability $0.05$: $0.089$. Bidirectional star with $8$ nodes: $0.429$ (the leaves can still reach the others via the centre, so the centre is less distinguished).
+
+\textbf{Reading.} A path is acyclic yet has a small GRC: every node reaches the others at comparable distance, so there is a chain of order but little concentration of influence. A tree has a larger value, a star the maximum. Random graphs are near zero. Note the trade-off with scale: for a large random tree or a power-law network GRC measures the difference between hubs and the rest.
+
+\textbf{Other measures.} Krackhardt's hierarchy (fraction of node pairs whose reachability is one-directional); the fraction of arcs not in cycles (flow hierarchy); the Newman--Girvan dendrogram for modular hierarchy; the tree depth.
+
+\textbf{What to remember.} ``Hierarchical'' needs a definition: nested modules, direction of links, or concentration of reach. Common mistake: calling any acyclic graph hierarchical or any scale-free network hierarchical because it has hubs.
+\end{qa}
+
+\begin{qa}[GT9\#14]{What is nestedness of a bipartite network (for example plants and the pollinators visiting them), how is it measured with the NODF index (nestedness based on overlap and decreasing fill), what values does it take for perfectly nested, modular and random matrices, and why must it be compared against a null model?}\label{ch36:gt-9-14}
+\textbf{Idea.} Write the bipartite network as a rectangular $0/1$ matrix $M$ (rows: one class of nodes, columns: the other, $M_{ij}=1$ for an interaction). It is \emph{nested} if the interaction partners of a low-degree node form a subset of the partners of every higher-degree node: reorder rows and columns by decreasing fill and the ones pack into the upper-left corner, a staircase. The specialists interact with the generalists' partners, and generalists with everyone. Contrast with a \emph{modular} (block) structure in which groups have their own partners.
+
+\textbf{NODF} (Almeida-Neto et al., 2008). For every pair of rows $r,r'$ with fills $k_r>k_{r'}$ define the paired overlap $\mathrm{N}_{rr'}=100\cdot|\{j:M_{rj}M_{r'j}=1\}|/k_{r'}$ (the percentage of the sparser row's ones that are also present in the denser row), and $\mathrm N_{rr'}=0$ if $k_r=k_{r'}$ (decreasing fill is required). Do the same for pairs of columns. NODF is the mean of all these paired values over all pairs of rows and all pairs of columns. It lies in $[0,100]$.
+
+\textbf{Computed values.} A $5\times5$ perfect staircase matrix (row $r$ has $5-r$ ones, nested): NODF $=100$. A block-modular matrix (two blocks, $2\times2$ and $3\times3$ filled): $0$. Random matrices with the same overall fill ($15$ ones in $25$ cells, no empty row or column, $2000$ samples): $56.4\pm14.6$. A second measure, the spectral radius (largest eigenvalue $\sqrt{\lambda_1(MM^{\top})}$ of the matrix), is $3.51$ for the staircase.
+
+\textbf{Why a null model.} The random matrix above has NODF about $56$, not $0$: nestedness is partly forced by unequal row and column fills (a high-fill row necessarily overlaps with others). A meaningful test compares the observed NODF with matrices randomised under constraints: equiprobable, fixed total fill, fixed row and column sums (swap algorithm), or probabilistic models with row/column propensity. A nested pattern can then be tested at $p<0.05$ against each. Significant nestedness against the weakest null may disappear against the stronger one.
+
+\textbf{Structural interpretation.} Nestedness is thought to reduce competition and increase robustness in mutualistic ecological networks, but the claims are debated: the effect on stability depends on interaction type and on the null model, and many mutualistic networks are both nested and modular. In non-ecological bipartite networks (countries--products in economics) a nested pattern indicates that the diversified countries export what the less diversified ones export plus more.
+
+\textbf{What to remember.} Nested = staircase, specialists' partners $\subset$ generalists' partners. Common mistake: reporting NODF without a null model or comparing NODF across matrices of different size and fill.
+\end{qa}
+
+\begin{qa}[GT9\#15]{Why are pairwise networks sometimes insufficient to describe interactions of groups of nodes, how does a hypergraph encode them through its incidence matrix $B$ (with $BB^{\top}=D_v+A_{\rm clique}$), why does projecting a hypergraph onto a pairwise graph lose information, and how can a three-body contagion term change an epidemic transition (a mean-field calculation)?}\label{ch36:gt-9-15}
+\textbf{Hypergraph.} A hypergraph has nodes $V$ and hyperedges, each an arbitrary subset of $V$ (a paper with its authors, a chemical reaction with its reagents, a group chat). The incidence matrix has $B_{ve}=1$ if node $v$ belongs to hyperedge $e$. The \emph{hyperdegree} of $v$ is the number of hyperedges containing it, the \emph{order} of a hyperedge is its size. Definitions of simplicial complexes and the Hodge Laplacian are in \qref{ch36:higher}.
+
+\textbf{Incidence algebra.} $(BB^{\top})_{vu}$ counts the hyperedges containing both $v$ and $u$, and $(BB^{\top})_{vv}$ is the hyperdegree. For the example with hyperedges $\{1,2,3\},\{3,4\},\{2,4,5\}$ one gets (computed)
+$$BB^{\top}=\begin{pmatrix}1&1&1&0&0\\1&2&1&1&1\\1&1&2&1&0\\0&1&1&2&1\\0&1&0&1&1\end{pmatrix}.$$
+Off the diagonal this is the weighted adjacency of the \emph{clique expansion} (replace each hyperedge by all pairwise links), $A_{\rm clique}=BB^{\top}-D_v$.
+
+\textbf{Information loss.} A hyperedge $\{1,2,3\}$ and the three pairs $\{1,2\},\{2,3\},\{1,3\}$ have exactly the same clique expansion, a triangle, so a pairwise network cannot say whether three nodes interact as a triple or as three separate pairs (I confirmed both expansions give the edges $12,13,23$). Spectral and random-walk analyses must therefore choose a hypergraph Laplacian (for example the normalised one of Zhou et al., $\Delta=I-D_v^{-1/2}BW D_e^{-1}B^{\top}D_v^{-1/2}$ with hyperedge weights $W$ and sizes $D_e$): for the example above its eigenvalues are $0,0.5,0.667,1,1$.
+
+\textbf{Three-body contagion, mean field.} Let $\rho$ be the fraction of infected nodes. Each node recovers at rate $1$; a susceptible node is infected through pairwise contacts at total rate $\lambda_1\rho$ (effective pairwise parameter $\lambda_1=\beta\langle k\rangle$) and through each triangle (hyperedge of order $3$) whose two other members are both infected at total rate $\lambda_2\rho^2$ ($\lambda_2=\beta_\Delta\langle k_\Delta\rangle$). Then
+$$\frac{\mathrm d\rho}{\mathrm dt}=-\rho+\lambda_1\rho(1-\rho)+\lambda_2\rho^2(1-\rho).$$
+Besides $\rho=0$, the stationary states satisfy $\lambda_2\rho^2+(\lambda_1-\lambda_2)\rho+(1-\lambda_1)=0$. Without the triple term ($\lambda_2=0$): the usual continuous threshold at $\lambda_1=1$. With $\lambda_2=3$ the discriminant $(\lambda_1-3)^2-12(1-\lambda_1)=\lambda_1^2+6\lambda_1-3$ vanishes at $\lambda_1=2\sqrt3-3=0.464$: for $0.464<\lambda_1<1$ two nonzero solutions exist, e.g.\ $\lambda_1=0.8$: $\rho=0.106$ (unstable) and $0.627$ (stable); $\lambda_1=0.95$: $0.025$ and $0.658$. The infection-free state is still stable ($\lambda_1<1$) so there is \emph{bistability}: a small seed dies, a large enough one ($\rho>0.106$) sustains an endemic state of $63\%$, and the transition is discontinuous with hysteresis. The qualitative result was found for simplicial contagion by Iacopini et al.\ (2019).
+
+\textbf{What to remember.} A hypergraph keeps the group membership that the pairwise projection forgets; group interactions can turn a continuous epidemic transition into an explosive one. Common mistake: replacing each hyperedge by a clique and assuming that the dynamics are unchanged.
+\end{qa}

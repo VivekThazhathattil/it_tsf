@@ -1,0 +1,11 @@
+# Audit log a_ch35_3 (ch35, qa blocks 99-147 = GT3#5 .. GT11#3)
+Numbers recomputed (numpy/networkx/sympy): connectivity table, diameters/centres, Hamiltonian/Dirac/Ore counts (994/443/55/98), Q4 Hamiltonian cycles 1344, Petersen chromatic polynomial with P(3)=120, P(4)=12960, |P(-1)|=16680, assignment cost 13, Kasteleyn 12988816, six-junction spectra/traces/walk sums, karate 45 triangles and 154 four-cycles, directed example (charpoly x(x^3-2), L_out spectrum, left null vector), defective walk counts, barbell lambda2/nu2, Poisson max-degree table. All agree. No substantive errors; only imprecisions below.
+## Corrections (minor)
+- 100: NP-hardness claim about disjoint paths stated too broadly; now restricted to several pairs with number of pairs part of the input.
+- 101: split graph has 2m+n arcs (undirected edge = 2 arcs), not m+n.
+- 102: removed wrong claim that Hamiltonicity can be decided block by block.
+- 140: Fiedler-vector connectedness now credited to Fiedler 1975 (quoted from memory) for {v_i>=0}; strict positivity only empirical.
+- 141: stability-limit formula used an undefined d; now D space dimensions and dt<2/lambda_max.
+## Per question (order number: tag)
+99 GT3#5 OK; 100 GT3#6 FIXED; 101 GT3#7 FIXED; 102 GT3#8 FIXED; 103 GT3#9 OK; 104 GT3#10 CLARIFIED (girth-diameter step); 105 GT3#11 OK; 106 GT3#12 OK; 107 GT3#13 GLOSS+1 (NP-complete); 108 GT3#14 OK; 109 GT3#15 GLOSS+1 (union-find); 110 GT3#16 CLARIFIED (1-indexed heap, comparison with unlabelled trees); 111 GT3#17 OK; 112 GT4#1 CLARIFIED (pendant node); 113 GT4#2 OK; 114 GT4#3 OK; 115 GT4#4 OK; 116 GT4#5 OK; 117 GT4#6 GLOSS+1 (Kempe chain), CLARIFIED (unavoidable set); 118 GT4#7 CLARIFIED (Gallai chain); 119-128 (GT4#8-#17) OK; 129 GT5#1 OK; 130 GT5#2 GLOSS+1 (detailed balance); 131 GT5#3 CLARIFIED (link of Graham-Pollak argument to signature); 132 GT5#4 OK; 133 GT5#5 OK; 134 GT5#6 OK; 135 GT5#7 GLOSS+1 (Cauchy-Binet); 136 GT5#8 OK; 137 GT5#9 GLOSS+1 (defective); 138 GT5#10 OK; 139 GT5#11 OK; 140 GT5#12 FIXED; 141 GT28#11 FIXED; 142 GT28#12 OK; 143 GT28#16 CLARIFIED (typo Bollob\'as); 144 GT28#17 GLOSS+1 (Galton-Watson); 145 GT11#1 OK; 146 GT11#2 OK; 147 GT11#3 OK.
+No figures added (existing figures suffice). Unverifiable simulation statements by the original author (random-graph simulations, timings) left as they are.

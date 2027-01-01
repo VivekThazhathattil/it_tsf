@@ -1,0 +1,115 @@
+%%CH 26
+\begin{qa}[notebook Q1712]{Derive the similarity solution for plane stagnation-point flow against a flat wall (Hiemenz flow). The outer inviscid flow near the wall is $U_e=ax$, where $x$ is the distance along the wall from the stagnation point and $a>0$ a constant strain rate; use the steady incompressible boundary-layer equations with kinematic viscosity $\nu$, find the similarity variable and streamfunction, and write the resulting ordinary differential equation and its boundary conditions.}\label{ch26:cp-q1712}
+\textbf{Setting.} The steady boundary-layer equations are $u_x+v_y=0$ and $uu_x+vu_y=U_eU_e'+\nu u_{yy}$, with $u(x,0)=v(x,0)=0$ and $u\to U_e$ far from the wall. For $U_e=ax$ the pressure-gradient term is $U_eU_e'=a^2x$ (the pressure falls along the wall, $-p_x/\rho=a^2x$).
+
+\textbf{Finding the scale.} Balance convection and diffusion: $u u_x\sim a^2x$ must match $\nu u/\delta^2\sim\nu ax/\delta^2$. Both are proportional to $x$, so $\delta\sim\sqrt{\nu/a}$ does not depend on $x$. Hence take $\eta=y\sqrt{a/\nu}$ and a streamfunction linear in $x$: $\psi=\sqrt{a\nu}\,x f(\eta)$ (so $u=\psi_y$, $v=-\psi_x$).
+
+\textbf{Velocities.} $u=\psi_y=axf'(\eta)$, so $u/U_e=f'(\eta)$, and $v=-\psi_x=-\sqrt{a\nu}\,f(\eta)$. Continuity holds identically: $u_x=af'$ and $v_y=-\sqrt{a\nu}\,f'\sqrt{a/\nu}=-af'$.
+
+\textbf{Substitution.} The needed derivatives are $u_x=af'$, $u_y=ax\sqrt{a/\nu}\,f''$, $u_{yy}=(a^2x/\nu)f'''$. Then
+\begin{equation}uu_x=a^2x\,f'^2,\qquad vu_y=-a^2x\,ff'',\qquad \nu u_{yy}=a^2x\,f''' .\end{equation}
+The momentum equation becomes $a^2x(f'^2-ff'')=a^2x+a^2xf'''$. Every term carries the same factor $a^2x$; it cancels exactly, which is the proof that a similarity solution exists. The result is
+\begin{equation}f'''+ff''+1-f'^2=0,\qquad f(0)=0,\quad f'(0)=0,\quad f'(\infty)=1 .\end{equation}
+The conditions are no penetration, no slip, and matching to $u\to ax$. This is the Falkner--Skan equation with $m=1$, $\beta=2m/(m+1)=1$.
+
+\textbf{Numbers} (boundary-value solution, computed): $f''(0)=1.2326$, $\eta_{99}=2.379$, and $f\to\eta-0.6479$ for large $\eta$. The wall shear is $\tau_w=\mu\,ax\sqrt{a/\nu}\,f''(0)$. For air ($\nu=1.5\times10^{-5}$ m$^2$/s) with $a=100$ s$^{-1}$: $\delta_{99}=2.379\sqrt{\nu/a}=0.92$ mm at every $x$.
+
+\textbf{Remark.} Because $u$ is linear in $x$ and $v$ is independent of $x$, the same functions also solve the full Navier--Stokes equations (no thin-layer approximation); see \qref{ch26:more-hiemenz}.
+
+\textbf{What to remember.} The scale $\sqrt{\nu/a}$ is fixed by strain against diffusion; the layer neither grows nor thins along the wall.
+\end{qa}
+
+\begin{qa}[notebook Q1713]{Compare the three similarity boundary layers of the steady incompressible Prandtl equations: Blasius (flat plate, $U_e=U_\infty$ constant), Falkner--Skan (wedge, $U_e=Cx^m$) and Hiemenz (stagnation point, $U_e=ax$, the case $m=1$). Contrast the pressure gradient, the velocity profiles, the wall shear stress and the growth of the layer thickness with the distance $x$ along the wall, give numbers for air, and explain why the stagnation-point layer is so important.}\label{ch26:cp-q1713}
+\textbf{Common structure.} All three solve $uu_x+vu_y=U_eU_e'+\nu u_{yy}$ with $u=U_ef'(\eta)$, $\eta=y\sqrt{(m+1)U_e/(2\nu x)}$, giving $f'''+ff''+\beta(1-f'^2)=0$, $\beta=2m/(m+1)$. Blasius is $m=0$ ($\beta=0$), Hiemenz is $m=1$ ($\beta=1$). The outer pressure gradient is $-p_x/\rho=U_eU_e'=mC^2x^{2m-1}$: zero for Blasius, favourable for $m>0$.
+
+\textbf{Scalings with $x$.} From $\delta\sim\sqrt{\nu x/U_e}$ and $\tau_w=\mu U_e f''(0)\sqrt{(m+1)U_e/(2\nu x)}$:
+\begin{equation}\delta\propto x^{(1-m)/2},\qquad \tau_w\propto x^{(3m-1)/2}.\end{equation}
+Blasius: $\delta\propto x^{1/2}$, $\tau_w\propto x^{-1/2}$ (largest at the leading edge, singular at $x=0$). Hiemenz: $\delta\propto x^0$, $\tau_w\propto x$ (zero at the stagnation point, growing linearly). Accelerating flows ($m>0$) grow slower, decelerating ($m<0$) faster.
+
+\textbf{Profiles.} Shape factor $H=\delta^*/\theta$ is $2.59$ (Blasius), $2.30$ ($\beta=0.5$), $2.22$ (Hiemenz): a favourable gradient feeds momentum to the wall, the profile is fuller and $H$ falls. A mild adverse gradient does the reverse, up to $\beta_s=-0.1988$ ($m_s=-0.0904$) where $\tau_w=0$.
+
+\textbf{Numbers} (computed). Take $U_e=1$ m/s at $x=1$ cm in air ($\nu=1.5\times10^{-5}$ m$^2$/s, $\mu=1.8\times10^{-5}$ Pa s). Blasius: $\delta_{99}=4.91\sqrt{\nu x/U}=1.90$ mm and $\tau_w=0.332\,\mu U\sqrt{U/(\nu x)}=0.0154$ Pa. Hiemenz with $a=U_e/x=100$ s$^{-1}$: $\delta_{99}=2.379\sqrt{\nu/a}=0.92$ mm and $\tau_w=1.2326\,\mu a x\sqrt{a/\nu}=0.0573$ Pa, i.e.\ $3.7$ times larger. Moving to $4x$: Blasius $\tau_w$ halves, Hiemenz $\tau_w$ quadruples.
+
+\textbf{Caution on the constants.} The numbers $f''(0)=0.332$ (Blasius variable $y\sqrt{U/\nu x}$) and $1.2326$ (Hiemenz variable $y\sqrt{a/\nu}$) use different length scales, so they cannot be compared directly; in the common Falkner--Skan scaling Blasius has $f''(0)=0.4696$. Compare dimensional shears, as above.
+
+\textbf{Why the stagnation point matters.} Near the nose of any smooth body the outer flow is $U_e\approx ax$ whatever the global shape ($a=4U/D$ for a cylinder of diameter $D$, from potential flow). So Hiemenz flow is the starting layer from which every body's boundary layer begins. It is an exact solution of the full Navier--Stokes equations, and it has the thinnest layer and strongest wall shear and heat transfer of the three, hence its role in aerodynamic heating, impinging jets and cooling.
+
+\textbf{What to remember.} $\beta$ (equivalently $m$) sets everything: $\delta\propto x^{(1-m)/2}$, $\tau_w\propto x^{(3m-1)/2}$; only the Hiemenz layer has constant thickness.
+\end{qa}
+
+\begin{qa}[notebook Q1715]{Similarity solutions of the laminar boundary-layer equations (Blasius, Falkner--Skan, Hiemenz) reduce the partial differential equations to an ordinary differential equation. Why do such solutions exist only for special outer flows, when do they break down, and what is done instead for arbitrary pressure gradients, separation and unsteady flow?}\label{ch26:cp-q1715}
+\textbf{Why they exist.} The Prandtl equations $uu_x+vu_y=U_eU_e'+\nu u_{yy}$, $u_x+v_y=0$ are invariant under a stretching of $x$ with a matching stretching of $y$ and velocity only if $U_e(x)$ is itself scale-free, i.e.\ a power law $Cx^m$. Then a single variable $\eta=y/\delta(x)$ with $\delta\propto x^{(1-m)/2}$ collapses all profiles. For an arbitrary $U_e(x)$ no such scaling exists, because $U_e$ brings its own length scale; the layer is \emph{non-similar} and the profile shape changes with $x$.
+
+\textbf{Where it breaks down.}
+\begin{enumerate}
+\item \emph{Arbitrary or changing pressure gradient}: e.g.\ a body whose $U_e$ rises then falls. Use marching: the equations are parabolic in $x$, so one integrates downstream from an initial profile (finite differences, Keller box), or approximate integral methods (momentum-integral, Thwaites) give $\theta(x)$ and $H(x)$ cheaply.
+\item \emph{Separation.} In Falkner--Skan flow $\tau_w\propto f''(0)\to0$ at $\beta_s=-0.1988$ ($U_e\propto x^{-0.0904}$: a velocity drop of only $1-3^{-0.0904}=9.5\%$ over a threefold increase in $x$ separates the layer). Beyond it $\partial_x^2u$ is no longer negligible against $\partial_y^2u$ and the thin-layer ordering fails. For a prescribed pressure the marching solution itself blows up at separation (the Goldstein singularity, \qref{ch26:separation}). Remedies: inverse methods (prescribe $\delta^*$ or $\tau_w$ instead of $p$), viscous--inviscid interaction in which the outer pressure responds to the displacement thickness, triple-deck asymptotics, and finally full Navier--Stokes or RANS.
+\item \emph{Unsteady flow}: a time scale $T$ adds a length $\sqrt{\nu T}$ and destroys self-similarity, except in special cases with $\delta\sim\sqrt{\nu t}$ (impulsively started plate, Stokes layer). General unsteady layers are integrated in $(x,y,t)$.
+\item \emph{Other physics}: turbulence (log-law/defect-law scalings replace exact similarity), strong compressibility, three-dimensionality, curvature, roughness, suction or blowing (each adds a scale or breaks the invariance).
+\end{enumerate}
+\textbf{Validity of the boundary layer itself.} The thin-layer assumption requires $\delta/x=4.91/\sqrt{\mathrm{Re}_x}\ll1$ (e.g.\ $0.049$ at $\mathrm{Re}_x=10^4$) and a pressure that does not vary across the layer.
+
+\textbf{What to remember.} Similarity is a symmetry statement: it needs scale-free outer flow and no extra scale (time, curvature, roughness). Real flows break it, but similarity solutions remain the benchmarks for marching codes and the local models near leading edges and stagnation points.
+\end{qa}
+
+\begin{qa}[notebook Q1716]{For the Blasius flat-plate boundary layer, $f'''+\tfrac12ff''=0$ with $f(0)=f'(0)=0$ and $f'(\infty)=1$ (where $u/U_\infty=f'(\eta)$ and $\eta=y\sqrt{U_\infty/\nu x}$), derive the asymptotic behaviour of $f$, $f'$ and $f''$ as $\eta\to\infty$ and relate the constant offset in $f$ to the displacement thickness.}\label{ch26:cp-q1716}
+\textbf{Leading order.} Since $f'\to1$, integrating gives $f(\eta)=\eta+C+\text{(exponentially small)}$ with a constant $C$ fixed only by the full solution. Numerically $C=-1.7208$.
+
+\textbf{Equation for $f''$.} Write $g=f''$. The Blasius equation is $g'=-\tfrac12fg$, a first-order linear equation for $g$ once $f$ is known. With $f\simeq\eta+C$ in the far field,
+\begin{equation}\frac{g'}g=-\tfrac12(\eta+C)\ \Longrightarrow\ f''(\eta)\simeq B\exp\!\Big[-\tfrac14(\eta+C)^2\Big].\end{equation}
+The wall shear is the only information needed to fix $B$; numerically $B=0.2337$ (the product $f''\,e^{(\eta+C)^2/4}$ is $0.2340$ at $\eta=6$ and $0.2337$ at $\eta=8$, computed).
+
+\textbf{Velocity defect.} Integrate from $\eta$ to $\infty$ using the Gaussian estimate $\int_\eta^\infty e^{-(s+C)^2/4}\mathrm ds\simeq\dfrac{2}{\eta+C}e^{-(\eta+C)^2/4}$:
+\begin{equation}1-f'(\eta)=\int_\eta^\infty f''\,\mathrm ds\simeq\frac{2B}{\eta+C}\,e^{-(\eta+C)^2/4}.\end{equation}
+The approach to the free stream is therefore super-exponential (Gaussian), because the effective diffusion is slowed by the outward convection $f/2\propto\eta$; it is the similarity form of the fact that vorticity cannot diffuse far beyond $\delta$. Check: at $\eta=8$ the ratio of the left side to $2B e^{-(\eta+C)^2/4}/(\eta+C)$ is $0.955$ (corrections are $O((\eta+C)^{-2})$).
+
+\textbf{Offset and displacement thickness.} $\int_0^\infty(1-f')\mathrm d\eta=\lim(\eta-f)=-C$, so $\delta^*=-C\sqrt{\nu x/U_\infty}=1.7208\sqrt{\nu x/U_\infty}$. The same constant fixes the outer outflow velocity: $v=\tfrac12\sqrt{\nu U_\infty/x}\,(\eta f'-f)\to\tfrac12(-C)\sqrt{\nu U_\infty/x}=0.8604\sqrt{\nu U_\infty/x}=U_\infty\,\mathrm d\delta^*/\mathrm dx$: the layer pushes the outer streamlines outward at exactly the rate $\delta^*$ grows. This $v$ is what the outer inviscid flow ``sees'' (displacement effect).
+
+\textbf{What to remember.} $f\sim\eta-1.7208$, $f''\sim0.2337\,e^{-(\eta-1.7208)^2/4}$, $1-f'\sim\dfrac{2f''}{\eta-1.7208}$; the thickness constants hide in the far-field offset. (A positive-amplitude form is used here; the sign of the amplitude constant is easy to get wrong because $f''=-(1-f')'$.)
+\end{qa}
+
+\begin{qa}[notebook Q1722]{In Jeffery--Hamel flow, the steady purely radial flow $u_r=f(\theta)/r$ in a wedge $-\alpha\le\theta\le\alpha$ with kinematic viscosity $\nu$, how is the Reynolds number defined, what does it mean physically, and why does the solution depend on both the half-angle $\alpha$ and the Reynolds number?}\label{ch26:cp-q1722}
+\textbf{Definition.} Continuity forces $u_r=f(\theta)/r$, so the volume flux per unit depth $Q=\int_{-\alpha}^{\alpha}f\,\mathrm d\theta$ is independent of $r$. Write $f=f_0F(\eta)$ with $\eta=\theta/\alpha$, $F(0)=1$ ($f_0$ the centreline value of $rU_r$). The Reynolds number is
+\begin{equation}\mathrm{Re}=\frac{\alpha f_0}{\nu}=\frac{u_{\max}(r)\,(\alpha r)}{\nu},\end{equation}
+the centreline speed times the wedge half-width $\alpha r$ over $\nu$. It does not depend on $r$ because speed falls as $1/r$ while the width grows as $r$. $\mathrm{Re}>0$ is a diverging channel (source at the apex), $\mathrm{Re}<0$ a converging one (sink); $\alpha>0$ is always the half-angle. A flux-based version is $R_Q=Q/(2\nu)=\mathrm{Re}\int_0^1F\,\mathrm d\eta$.
+
+\textbf{Equation.} The reduced equation is
+\begin{equation}F'''+\big(2\alpha\mathrm{Re}\,F+4\alpha^2\big)F'=0,\qquad F(\pm1)=0,\ F'(0)=0,\ F(0)=1 .\end{equation}
+Two groups appear. $K=\alpha\mathrm{Re}$ multiplies the nonlinear convective term: it measures inertia against cross-channel viscous diffusion ($F'''$). The $4\alpha^2$ term comes from the polar form of the viscous term and from the streamline divergence of the wedge; it matters only for a wide wedge. So the flow depends on two parameters, $K$ and $\alpha$, not on $\mathrm{Re}$ alone.
+
+\textbf{Limits.} \emph{Stokes} ($K\to0$): $F=(\cos2\alpha\eta-\cos2\alpha)/(1-\cos2\alpha)$; for $\alpha=15^\circ$ this gives $F''(0)=-2.05$ (checked against the numerical solution). \emph{Narrow wedge} ($\alpha\to0$ at fixed $K$): the geometric term drops and $F'''+2KFF'=0$ depends on $K$ alone, which is why $\alpha\mathrm{Re}$ is the natural group for narrow channels (this is the lubrication-plus-inertia limit). \emph{Converging flow} ($K<0$): near the core $F\approx1$, so $F'''\approx2|K|F'$ and the profile is flat with wall layers of thickness $\Delta\eta\sim(2|K|)^{-1/2}$ (e.g.\ $0.14$ for $\alpha=15^\circ$, $\mathrm{Re}=-100$, $K=-26$).
+
+\textbf{What to remember.} $\mathrm{Re}$ is the same at every radius; inertia is controlled by $\alpha\mathrm{Re}$ and geometry by $\alpha$. (In the notebook solution the converging wedge was labelled $\alpha<0$; the sign belongs to $\mathrm{Re}$, not to $\alpha$.)
+\end{qa}
+
+\begin{qa}[notebook Q1723]{Jeffery--Hamel flow in a diverging wedge of half-angle $\alpha$ admits more than one steady symmetric solution for the same flow rate. Explain how this multiplicity arises, show it with the numerical solution for $\alpha=15^\circ$, and describe the physical meaning of the different solution types (attached, with wall backflow, and more complicated ones).}\label{ch26:cp-q1723}
+\textbf{Setup.} The profile $u_r=f_0F(\theta/\alpha)/r$ obeys $F'''+(2\alpha\mathrm{Re}\,F+4\alpha^2)F'=0$, $F(0)=1$, $F'(0)=0$, $F(1)=0$, with $\mathrm{Re}=\alpha f_0/\nu$ based on the centreline value (positive for a diverging channel). The physically fixed quantity is the flux, $R_Q=Q/(2\nu)=\mathrm{Re}\,I$ with $I=\int_0^1F\,\mathrm d\eta$.
+
+\textbf{Computation} (shooting on $F''(0)$ for each $\mathrm{Re}$, $\alpha=15^\circ$, continuation along the branch). The wall shear $\propto F'(1)$ and the flux are:
+\begin{center}\begin{tabular}{cccc}\toprule$\mathrm{Re}$&$F''(0)$&$F'(1)$&$R_Q$\\\midrule$0$&$-2.05$&$-1.95$&$0$\\$20$&$-4.02$&$-0.89$&$11.3$\\$38.2$&$-6.8$&$0$&$17.5$\\$60$&$-10.9$&$+0.82$&$20.4$\\$67$&---&---&$20.49$ (maximum)\\$100$&$-19.1$&$+1.76$&$18.1$\\$120$&$-23.2$&$+2.08$&$15.0$\\\bottomrule\end{tabular}\end{center}
+Up to $\mathrm{Re}_c=38.2$ the wall shear has its attached sign ($F'(1)<0$: velocity decreases monotonically to zero at the wall). At $\mathrm{Re}_c$ the shear vanishes (incipient separation) and beyond it the profile has reversed flow near the walls ($F<0$ close to $\eta=1$, $F'(1)>0$) with a strengthening central jet.
+
+\textbf{Why this is multiplicity.} $R_Q$ does not grow monotonically along the branch: it reaches a maximum $R_Q\approx20.5$ near $\mathrm{Re}=67$ and then \emph{decreases} (the jet strengthens but the backflow carries fluid inward), as in a fold (saddle-node) bifurcation. So for a given flux $R_Q<20.5$ there are two symmetric solutions: for $R_Q=15$, an attached one at $\mathrm{Re}\approx31$ and a reversed-flow one at $\mathrm{Re}=120$. For $R_Q$ above the fold no solution of this family exists at all. Nonlinearity ($F F'$) allows this; in the Stokes limit the solution is unique.
+
+\textbf{Physical meaning of the types.} (i) \emph{Attached outflow}: viscosity is strong enough that diffusion supplies the wall region; the branch seen at low $R_Q$ and the one realised experimentally. (ii) \emph{Outflow core with symmetric wall backflow}: the branch computed above; the adverse pressure gradient of the diffuser has stopped the near-wall fluid, which returns inward, the profile has inflection points and the central jet is narrow. (iii) Further families with several alternating inflow and outflow layers are known in the literature (not computed here); they carry even more shear and are generally unstable. The labels ``Type I/II/III'' are not used uniformly, so the descriptive names are safer.
+
+\textbf{Stability remark.} Steady symmetric solutions do not guarantee a stable flow: experiments and stability analyses show that diverging-channel flow becomes asymmetric or unsteady well before large $\mathrm{Re}$, so the reversed branches are mainly of theoretical interest.
+
+\textbf{What to remember.} Multiplicity appears only in diverging flow, where the adverse pressure gradient can reverse the wall flow; plotted against flux the symmetric branch folds over.
+\end{qa}
+
+\begin{qa}[notebook Q1724]{In a diverging Jeffery--Hamel channel with half-angle $\alpha$ (radial flow $u_r=f_0F(\theta/\alpha)/r$, centreline Reynolds number $\mathrm{Re}=\alpha f_0/\nu$), what is the condition for flow separation, and how does the critical Reynolds number depend on $\alpha$? Compute it for several angles.}\label{ch26:cp-q1724}
+\textbf{Separation condition.} The wall shear stress on $\theta=\alpha$ is $\tau_w=\mu\,r^{-1}\partial_\theta u_r=\mu f_0F'(1)/(\alpha r^2)$. Attached outflow has $F\ge0$ decreasing to zero at the wall, so $F'(1)<0$. Separation (zero shear, as for a boundary layer) is $F'(1)=0$; beyond it $F'(1)>0$ and the wall fluid moves inward.
+
+\textbf{Eigenvalue problem.} The third-order equation $F'''+(2\alpha\mathrm{Re}\,F+4\alpha^2)F'=0$ with $F(0)=1$, $F'(0)=0$ and the wall condition $F(1)=0$ already determines a one-parameter family in $\mathrm{Re}$. Adding $F'(1)=0$ gives one extra condition, which fixes $\mathrm{Re}_c(\alpha)$ together with $F''(0)$. Solving by Newton iteration on $(\mathrm{Re},F''(0))$ with shooting (computed):
+\begin{center}\begin{tabular}{ccccccccc}\toprule$\alpha$ (deg)&2&5&10&15&20&30&45\\\midrule$\mathrm{Re}_c$&295.3&117.8&58.3&38.2&28.0&17.4&9.74\\$\alpha\mathrm{Re}_c$&10.31&10.28&10.18&10.01&9.78&9.12&7.65\\\bottomrule\end{tabular}\end{center}
+The value $38.2$ at $15^\circ$ agrees with the one quoted in \qref{ch24:jh}.
+
+\textbf{Dependence on $\alpha$.} $\mathrm{Re}_c$ falls monotonically with $\alpha$: a wider diffuser decelerates the flow faster, so the near-wall fluid reverses at a lower Reynolds number. For narrow channels the product is nearly constant, $\alpha\mathrm{Re}_c\to10.3$ as $\alpha\to0$ (extrapolating the $2^\circ$ and $5^\circ$ values, which are quadratic in $\alpha$), hence
+\begin{equation}\mathrm{Re}_c\simeq\frac{10.3}{\alpha}\quad(\alpha\ \text{in radians},\ \alpha\lesssim20^\circ).\end{equation}
+This matches the narrow-wedge limit in which only $K=\alpha\mathrm{Re}$ appears in the equation ($F'''+2KFF'=0$), so the separation criterion is a statement about $K$; the $4\alpha^2$ geometry term lowers $K_c$ slightly at large angles (to $7.65$ at $45^\circ$).
+
+\textbf{Example.} In air, $\alpha=15^\circ=0.262$ rad and $\mathrm{Re}_c=38.2$: $u_{\max}r=\mathrm{Re}\,\nu/\alpha=2.2\times10^{-3}$ m$^2$/s, so at $r=1$ cm the centreline speed at which the wall shear vanishes is $0.22$ m/s.
+
+\textbf{What to remember.} Separation: $F'(1)=0$, giving $\mathrm{Re}_c\approx10.3/\alpha$ for narrow diffusers; wide diffusers separate at lower $\mathrm{Re}$.
+\end{qa}

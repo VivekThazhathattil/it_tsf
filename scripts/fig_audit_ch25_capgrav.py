@@ -1,0 +1,22 @@
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt, numpy as np, datetime
+from scipy.optimize import brentq
+plt.rcParams.update({'font.size':10,'font.family':'serif','mathtext.fontset':'cm'})
+g,s,rho,U=9.81,0.0728,998.,0.5
+c=lambda k:np.sqrt(g/k+s*k/rho)
+cg=lambda k:0.5*c(k)*(1+3*s*k**2/rho/g)/(1+s*k**2/rho/g)
+km=np.sqrt(rho*g/s);k1=brentq(lambda k:c(k)-U,1,km);k2=brentq(lambda k:c(k)-U,km,1e5)
+k=np.logspace(0.5,4,600)
+fig,ax=plt.subplots(figsize=(6.2,3.8))
+ax.loglog(k,c(k),'k-',label=r'$c=\omega/k$');ax.loglog(k,cg(k),'r--',label=r'$c_g=\mathrm{d}\omega/\mathrm{d}k$')
+ax.axhline(U,color='b',ls='-.',lw=1,label=r'stream speed $U=0.5$ m/s')
+ax.plot([k1,k2],[U,U],'bo',ms=5);ax.plot([km],[c(km)],'ks',ms=5)
+ax.annotate(r'$k_m$, $c_{\min}=0.23$ m/s',(km,c(km)),xytext=(km*1.5,0.13),arrowprops=dict(arrowstyle='->',lw=0.8),fontsize=9)
+ax.text(k1,0.72,'gravity root $k_g$',ha='center',fontsize=9);ax.text(k2*0.8,0.72,'capillary root $k_c$',ha='center',fontsize=9)
+ax.set_xlabel(r'wavenumber $k$ (m$^{-1}$)');ax.set_ylabel(r'speed (m/s)')
+ax.set_xlim(3,1e4);ax.set_ylim(0.1,3);ax.set_xticks([10,100,1000,10000]);ax.set_xticklabels(['10','100','1000','10000'])
+ax.set_yticks([0.1,0.23,0.5,1,3]);ax.set_yticklabels(['0.1','0.23','0.5','1','3']);ax.minorticks_off()
+ax.legend(frameon=False,fontsize=9,loc='upper center')
+fig.tight_layout()
+fig.savefig('figures/ch25_audit_capgrav.pdf',metadata={'Title':'ch25 capillary-gravity phase and group speed','Subject':'script: scripts/fig_audit_ch25_capgrav.py; created '+datetime.datetime.now().isoformat()+'; params: g=9.81, sigma=0.0728, rho=998, U=0.5','Creator':'matplotlib'})
+print(k1,k2,km)

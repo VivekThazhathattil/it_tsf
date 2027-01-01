@@ -1,0 +1,286 @@
+%%CH 40
+\begin{qa}[notebook Q305]{For a linear differential operator $L$ acting on functions $y(x)$ on an interval $a<x<b$, with homogeneous linear boundary conditions $B_j[y]=0$, the Green's function $G(x,\xi)$ is used to solve $Ly=f$. Define $G$, state which equation and boundary conditions it satisfies, and explain why knowing $G$ immediately gives the solution for every forcing $f(x)$.}\label{ch40:cp-q305}
+\textbf{Definition.} $G(x,\xi)$ is the response at $x$ to a unit point forcing applied at $\xi$:
+\[ L_xG(x,\xi)=\delta(x-\xi),\qquad B_j[G(\cdot,\xi)]=0, \]
+where $L_x$ acts on the variable $x$ (with $\xi$ a fixed parameter) and $\delta$ is the Dirac delta, $\int\delta(x-\xi)g(x)\,\dd x=g(\xi)$. It is the impulse response of the system.
+
+\textbf{Why it solves everything.} Put
+\[ y(x)=\int_a^bG(x,\xi)f(\xi)\,\dd\xi. \]
+Because $L_x$ acts on $x$ only, it passes under the integral:
+$L_xy=\int_a^b L_xG(x,\xi)f(\xi)\,\dd\xi=\int_a^b\delta(x-\xi)f(\xi)\,\dd\xi=f(x)$.
+The boundary conditions hold as well, since $B_j[y]=\int B_j[G(\cdot,\xi)]f(\xi)\,\dd\xi=0$: every $G(\cdot,\xi)$ satisfies them. So $y$ solves $Ly=f$, $B_j[y]=0$ for \emph{any} $f$, and $G$ is the integral kernel of the inverse operator, $L^{-1}f=\int G(x,\xi)f(\xi)\,\dd\xi$.
+
+\textbf{Interpretation.} A distributed forcing is a continuum of point sources of strength $f(\xi)\,\dd\xi$; by linearity the response is the sum of the point responses. This is the continuum version of the matrix identity $A^{-1}f=\sum_jf_j\,(\text{column }j\text{ of }A^{-1})$: $G(x,\xi)$ plays the role of the entry $(A^{-1})_{x\xi}$. Once $G$ is known, changing $f$ costs only one integral.
+
+\textbf{Remember.} $G$ is built with \emph{homogeneous} boundary conditions; inhomogeneous boundary data need a separate treatment (see the question on boundary data below).
+\end{qa}
+
+\begin{qa}[notebook Q306]{Construct the Green's function of the boundary-value problem $-y''=f(x)$ on $0<x<1$ with $y(0)=y(1)=0$. Derive the jump condition satisfied at the source point $x=\xi$ and give the explicit formula for $G(x,\xi)$.}\label{ch40:cp-q306}
+\textbf{Equations.} $G$ solves $-G_{xx}(x,\xi)=\delta(x-\xi)$ with $G(0,\xi)=G(1,\xi)=0$.
+
+\textbf{Away from the source.} For $x\ne\xi$, $G_{xx}=0$, so $G$ is a straight line on each side:
+$G=A x+B$ for $x<\xi$ and $G=Cx+D$ for $x>\xi$ (coefficients depend on $\xi$).
+
+\textbf{Boundary conditions.} $G(0)=0$ gives $B=0$; $G(1)=0$ gives $C+D=0$, i.e.\ $D=-C$.
+
+\textbf{Continuity.} A finite point load cannot make the displacement jump, so $G$ is continuous at $x=\xi$: $A\xi=C\xi+D=C(\xi-1)$.
+
+\textbf{Jump condition.} Integrate $-G_{xx}=\delta(x-\xi)$ over $(\xi-\varepsilon,\xi+\varepsilon)$:
+$-\big[G_x\big]_{\xi-\varepsilon}^{\xi+\varepsilon}=1$, and letting $\varepsilon\to0$,
+\[ G_x(\xi^+,\xi)-G_x(\xi^-,\xi)=-1. \]
+With the lines above this reads $C-A=-1$.
+
+\textbf{Solve.} From $A\xi=C(\xi-1)$ and $C=A-1$: $A\xi=(A-1)(\xi-1)$, so $A=1-\xi$, $C=-\xi$, $D=\xi$. Hence
+\[ G(x,\xi)=\begin{cases}x(1-\xi),&0\le x\le\xi,\\ \xi(1-x),&\xi\le x\le1,\end{cases}\qquad\text{i.e. }G=\min(x,\xi)\,[1-\max(x,\xi)]. \]
+The solution is $y(x)=\int_0^1G(x,\xi)f(\xi)\,\dd\xi$.
+
+\textbf{Check.} For $f=\sin\pi x$ the exact solution is $\sin(\pi x)/\pi^2$; the integral at $x=0.3$ gives $0.081971$, equal to $\sin(0.3\pi)/\pi^2$ (numerical quadrature).
+
+\textbf{Picture.} $G$ is the shape of a taut string pinned at both ends and pushed by a unit point force at $\xi$: a tent with a kink of slope change $-1$ at the load and no displacement jump.
+\end{qa}
+
+\begin{qa}[notebook Q307]{What is the fundamental solution (free-space Green's function) $\Phi$ of the Laplace operator, defined by $-\Delta\Phi=\delta$ in unbounded space, in one, two and three dimensions? Derive the three-dimensional case from first principles using spherical symmetry.}\label{ch40:cp-q307}
+\textbf{Results} ($r=|\bm x|$):
+\[ \Phi=-\tfrac12|x|\ (n=1),\qquad \Phi=-\frac1{2\pi}\ln r\ (n=2),\qquad \Phi=\frac1{4\pi r}\ (n=3). \]
+(Each is determined up to an added constant; if one defines $\Delta\Phi=\delta$ all signs reverse. In 1D and 2D $\Phi$ cannot decay at infinity.) Check of $n=1$: $-\Phi''=\delta$ because $\Phi'=-\frac12\operatorname{sgn}x$ jumps by $-1$ at $0$.
+
+\textbf{Derivation for $n=3$.} The operator is isotropic and the source is a point, so $\Phi=\Phi(r)$.
+
+\emph{Step 1, away from the origin.} The radial Laplacian is $\Delta\Phi=r^{-2}(r^2\Phi')'$. For $r>0$, $-\Delta\Phi=0$, so $r^2\Phi'=C$ and $\Phi=A+B/r$. Requiring $\Phi\to0$ at infinity (free space) gives $A=0$: $\Phi=B/r$.
+
+\emph{Step 2, fix $B$ from the source.} Integrate $-\Delta\Phi=\delta$ over a ball $B_\varepsilon$ around the origin and use the divergence theorem:
+$1=-\int_{B_\varepsilon}\Delta\Phi\,\dd V=-\oint_{\partial B_\varepsilon}\nabla\Phi\cdot\bm n\,\dd S$.
+With $\nabla\Phi=\Phi'(r)\bm e_r=-(B/r^2)\bm e_r$, on the sphere $r=\varepsilon$ the flux is $-\big(-B/\varepsilon^2\big)\,4\pi\varepsilon^2=4\pi B$. Hence $4\pi B=1$, $B=1/4\pi$, and
+\[ \Phi(\bm x)=\frac1{4\pi|\bm x|}. \]
+
+\textbf{Meaning.} It is the potential of a unit point source (electrostatic charge, heat source, or a fluid source of unit strength in potential flow). The $1/r$ law is flux conservation: the unit flux of $-\nabla\Phi$ spreads over spheres of area $4\pi r^2$, so $|\nabla\Phi|=1/(4\pi r^2)$. The same argument in 2D uses circles of length $2\pi r$ and gives $\ln r$.
+\end{qa}
+
+\begin{qa}[notebook Q308]{Let $L$ be a linear differential operator on a domain $\Omega$ with homogeneous boundary conditions $B_j[u]=0$, and let $G(x,\xi)$ be the response to a unit point source at $\xi$. Explain the superposition principle: how is the solution for an arbitrary distributed source $f(x)$ built from $G$? Justify it with the delta function and say when it fails.}\label{ch40:cp-q308}
+\textbf{Setting.} $G$ is defined by $L_xG(x,\xi)=\delta(x-\xi)$ and $B_j[G(\cdot,\xi)]=0$ for each fixed $\xi\in\Omega$.
+
+\textbf{Step 1, decompose the forcing.} The sifting property of the delta gives
+$f(x)=\int_\Omega\delta(x-\xi)f(\xi)\,\dd\xi$: $f$ is a continuum of point sources, the one near $\xi$ having strength $f(\xi)\,\dd\xi$.
+
+\textbf{Step 2, superpose the responses.} By linearity the response to a sum of sources is the sum of responses, so
+\[ u(x)=\int_\Omega G(x,\xi)f(\xi)\,\dd\xi. \]
+
+\textbf{Step 3, verification.} $L_x$ acts on $x$ only and can be taken inside the integral:
+$L_xu=\int_\Omega\delta(x-\xi)f(\xi)\,\dd\xi=f(x)$. For the boundary conditions, $B_j[u]=\int_\Omega B_j[G(\cdot,\xi)]f(\xi)\,\dd\xi=0$ because every $G(\cdot,\xi)$ obeys them. So $u=L^{-1}f$ and $G$ is the kernel of $L^{-1}$.
+
+\textbf{Analogy.} For a matrix, $Au=f$ with $f=\sum_jf_je_j$ gives $u=\sum_jf_jA^{-1}e_j$; $G(\cdot,\xi)$ is the continuum version of the column $A^{-1}e_j$.
+
+\textbf{When it fails.} It needs linearity (for a nonlinear $L$ the response to $f_1+f_2$ is not the sum of the responses) and \emph{homogeneous} boundary conditions, so that the set of admissible functions is a linear space. Rigorously, the manipulations hold in the sense of distributions: one tests against smooth functions, and for reasonable $f$ (e.g.\ integrable) $u$ is the unique solution in the class defined by the boundary conditions.
+\end{qa}
+
+\begin{qa}[notebook Q309]{Let $L$ be a self-adjoint linear differential operator on a domain $\Omega$ with boundary conditions chosen so that Green's identity $\int_\Omega(u\,Lv-v\,Lu)\,\dd x=0$ holds for all admissible $u,v$, and let $G(x,\xi)$ be its Green's function ($L_xG=\delta(x-\xi)$ with the same boundary conditions). Prove that $G(x,\xi)=G(\xi,x)$ and explain the physical meaning (reciprocity).}\label{ch40:cp-q309}
+\textbf{Proof.} Fix two source points $\xi,\eta\in\Omega$ and take $u(x)=G(x,\xi)$, $v(x)=G(x,\eta)$. Both satisfy the boundary conditions, so Green's identity applies:
+\[ \int_\Omega G(x,\xi)\,L_xG(x,\eta)\,\dd x=\int_\Omega G(x,\eta)\,L_xG(x,\xi)\,\dd x. \]
+Insert the defining equations $L_xG(x,\eta)=\delta(x-\eta)$ and $L_xG(x,\xi)=\delta(x-\xi)$:
+\[ \int_\Omega G(x,\xi)\delta(x-\eta)\,\dd x=\int_\Omega G(x,\eta)\delta(x-\xi)\,\dd x. \]
+The sifting property gives $G(\eta,\xi)=G(\xi,\eta)$. Since $\xi,\eta$ were arbitrary, $G(x,\xi)=G(\xi,x)$. Check: $G=\min(x,\xi)[1-\max(x,\xi)]$ for $-y''$ on $(0,1)$ is manifestly symmetric.
+
+\textbf{What is needed.} Formal self-adjointness of $L$ is not enough: the boundary terms (bilinear concomitant) of Green's identity must vanish. Dirichlet, Neumann and self-adjoint Robin conditions do; operators with advection (e.g.\ $-y''+Uy'$) or non-self-adjoint boundary conditions give $G(x,\xi)\ne G(\xi,x)$ in general (then $G(x,\xi)=G^*(\xi,x)$ with the adjoint problem's Green's function).
+
+\textbf{Reciprocity.} The effect at $x$ of a unit source at $\xi$ equals the effect at $\xi$ of the same source at $x$: deflect a beam by a force at $\xi$ and measure at $x$, or swap the two points, and the reading is the same (Maxwell--Betti); likewise for acoustics, electrostatics and steady diffusion in a passive medium. A mean flow, gain or other non-reciprocal element breaks the symmetry.
+\end{qa}
+
+\begin{qa}[notebook Q310]{How is the Green's function of the one-dimensional heat equation $u_t-\alpha u_{xx}=f(x,t)$ on the whole line related to the heat kernel $K(x,t)=(4\pi\alpha t)^{-1/2}e^{-x^2/4\alpha t}$? Write the full solution with initial data $u(x,0)=u_0(x)$ using superposition in space and in time.}\label{ch40:cp-q310}
+\textbf{Relation.} The causal Green's function (response at $(x,t)$ to a unit impulse at $(\xi,\tau)$) is
+\[ G(x,t;\xi,\tau)=H(t-\tau)\,K(x-\xi,t-\tau),\qquad (\partial_t-\alpha\partial_{xx})G=\delta(x-\xi)\delta(t-\tau), \]
+with $H$ the Heaviside step and $G=0$ for $t<\tau$ (causality). Reason: for $t>\tau$ the kernel $K$ solves the homogeneous heat equation and tends to $\delta(x-\xi)$ as $t\downarrow\tau$ (unit area, width $\sqrt{\alpha(t-\tau)}\to0$); the step $H$ turns this initial condition into the delta source in time.
+
+\textbf{Solution.}
+\[ u(x,t)=\int_{-\infty}^\infty K(x-\xi,t)\,u_0(\xi)\,\dd\xi+\int_0^t\!\!\int_{-\infty}^\infty K(x-\xi,t-\tau)\,f(\xi,\tau)\,\dd\xi\,\dd\tau. \]
+Equivalently, $u=K(\cdot,t)*u_0+\int_0^tK(\cdot,t-\tau)*f(\cdot,\tau)\,\dd\tau$.
+
+\textbf{Reading the terms.} The first term spreads and smooths the initial data. The second is Duhamel's superposition: the source $f(\xi,\tau)\,\dd\xi\,\dd\tau$ released at $(\xi,\tau)$ then evolves freely for the time $t-\tau$, spreading over a width $\ell\sim\sqrt{\alpha(t-\tau)}$, so older sources are more spread out than recent ones. Diffusion is causal in time (only $\tau<t$ counts) but non-local in space (every $\xi$ contributes, Gaussian-weighted).
+\end{qa}
+
+\begin{qa}[notebook Q311]{Construct the Green's function of $-y''+k^2y=f(x)$ on the whole line ($k>0$) with $y\to0$ as $|x|\to\infty$. Treat the two regions $x<\xi$ and $x>\xi$ separately, apply the continuity and jump conditions at $x=\xi$, and write $G(x,\xi)$ explicitly.}\label{ch40:cp-q311}
+\textbf{Equation.} $-G_{xx}+k^2G=\delta(x-\xi)$ with $G\to0$ at $\pm\infty$.
+
+\textbf{Two regions.} For $x\ne\xi$, $-G_{xx}+k^2G=0$ with solutions $e^{\pm kx}$. Decay as $x\to-\infty$ excludes $e^{-kx}$, decay as $x\to+\infty$ excludes $e^{kx}$:
+\[ G=Ae^{kx}\ (x<\xi),\qquad G=De^{-kx}\ (x>\xi). \]
+
+\textbf{Matching.} Continuity at $x=\xi$: $Ae^{k\xi}=De^{-k\xi}$. Jump: integrating the equation across $(\xi-\varepsilon,\xi+\varepsilon)$, the term $k^2G$ is bounded and its integral vanishes, so
+$-[G_x]_{\xi^-}^{\xi^+}=1$, i.e.\ $G_x(\xi^+)-G_x(\xi^-)=-1$. With $G_x(\xi^-)=kAe^{k\xi}$ and $G_x(\xi^+)=-kDe^{-k\xi}$:
+\[ -kDe^{-k\xi}-kAe^{k\xi}=-1. \]
+Using $Ae^{k\xi}=De^{-k\xi}=:g$ this becomes $2kg=1$, $g=1/2k$, so $A=e^{-k\xi}/2k$ and $D=e^{k\xi}/2k$.
+
+\textbf{Result.}
+\[ G(x,\xi)=\frac1{2k}\,e^{-k|x-\xi|},\qquad y(x)=\int_{-\infty}^\infty G(x,\xi)f(\xi)\,\dd\xi. \]
+It is symmetric and depends only on $x-\xi$ (translation invariance). Check: for $f=e^{-x^2}$, $k=1.7$ the integral at $x=0.4$ satisfies $-y''+k^2y=f$ to six digits (finite differences).
+
+\textbf{Physics.} The response is exponentially screened over the length $1/k$ (Debye screening, or the decay of a disturbance in a medium with restoring term $k^2y$), in contrast to the unscreened Poisson operator, whose 1D Green's function $-|x-\xi|/2$ grows with distance. As $k\to0$ the result diverges, reflecting the lost decaying solution.
+\end{qa}
+
+\begin{qa}[notebook Q312]{What is the method of images, and how does it build the Green's function of a half-space or other bounded domain from the free-space fundamental solution? Give a concrete example: the Dirichlet Green's function of the Laplace operator in the upper half-plane $y>0$.}\label{ch40:cp-q312}
+\textbf{Idea.} Write $G=\Phi+\Phi_{\rm image}$, where $\Phi$ is the free-space fundamental solution ($-\Delta\Phi=\delta(\bm x-\bm\xi)$) and the correction is a field that is \emph{harmonic inside the domain} and is chosen so that $G$ obeys the boundary condition. The correction is generated by fictitious image sources placed \emph{outside} the domain; since they lie outside, they do not change $-\Delta G=\delta$ in the domain.
+
+\textbf{Example.} Upper half-plane $\Omega=\{y>0\}$, condition $G=0$ on $y=0$, source at $\bm\xi=(\xi,\eta)$ with $\eta>0$. The 2D fundamental solution is $\Phi=-\frac1{2\pi}\ln|\bm x-\bm\xi|$. Reflect the source in the boundary: $\bm\xi^*=(\xi,-\eta)$, and place a source of opposite sign there:
+\[ G(\bm x,\bm\xi)=-\frac1{2\pi}\ln|\bm x-\bm\xi|+\frac1{2\pi}\ln|\bm x-\bm\xi^*|=-\frac1{2\pi}\ln\frac{|\bm x-\bm\xi|}{|\bm x-\bm\xi^*|}. \]
+\emph{Check.} In $y>0$ the image term is harmonic (its singularity is at $y=-\eta$), so $-\Delta G=\delta(\bm x-\bm\xi)$. On $y=0$: $|\bm x-\bm\xi|=\sqrt{(x-\xi)^2+\eta^2}=|\bm x-\bm\xi^*|$, so the ratio is $1$ and $G=0$ exactly.
+
+\textbf{Use.} The solution of $-\Delta u=f$ in the half-plane with $u=0$ on the boundary is $u(\bm x)=\int_\Omega G(\bm x,\bm\xi)f(\bm\xi)\,\dd\bm\xi$.
+
+\textbf{Variants.} A Neumann condition ($\partial_yG=0$) needs an image of the \emph{same} sign, so that normal derivatives cancel. The boundary acts as a mirror: the field is odd (Dirichlet) or even (Neumann) under reflection. Two parallel walls need an infinite array of images; a circle or sphere needs an image at the inverse point. The method works only for simple geometries where reflections close on themselves.
+\end{qa}
+
+\begin{qa}[notebook Q313]{A student solves $-y''=f(x)$ on $(0,1)$ with the non-homogeneous boundary conditions $y(0)=\alpha$, $y(1)=\beta$ by writing $y(x)=\int_0^1G(x,\xi)f(\xi)\,\dd\xi$ with the Green's function $G$ of $-d^2/dx^2$. What is wrong, and how are non-homogeneous boundary conditions handled correctly?}\label{ch40:cp-q313}
+\textbf{What is wrong.} The Green's function is defined with \emph{homogeneous} boundary conditions, $G(0,\xi)=G(1,\xi)=0$. Hence the integral always satisfies $y(0)=y(1)=0$ and cannot reproduce $\alpha,\beta$ unless both vanish (a formula built from solutions of a linear \emph{homogeneous} boundary problem can only return functions in that same linear space).
+
+\textbf{Correct procedure (lifting).} Split $y=u+v$ with
+\[ -u''=f,\ u(0)=u(1)=0;\qquad -v''=0,\ v(0)=\alpha,\ v(1)=\beta. \]
+The sum satisfies $-y''=f$ and $y(0)=\alpha$, $y(1)=\beta$. The second problem is solved by a straight line, $v=\alpha(1-x)+\beta x$. The first has homogeneous conditions, so $u=\int_0^1G(x,\xi)f(\xi)\,\dd\xi$ with $G=\min(x,\xi)[1-\max(x,\xi)]$. Therefore
+\[ y(x)=\alpha(1-x)+\beta x+\int_0^1G(x,\xi)f(\xi)\,\dd\xi. \]
+Equivalently one defines $u=y-v$ for any smooth $v$ carrying the boundary values (then $-u''=f+v''$).
+
+\textbf{Check.} $f=0$: $y=\alpha(1-x)+\beta x$ obeys both conditions; for $\alpha=\beta=0$ it reduces to the pure Green's integral.
+
+\textbf{Meaning.} The integral is the response to volume forcing, the linear term the field imposed by the walls. Alternatively, boundary data can be represented by the Green's function itself: $y(x)=\int Gf\,\dd\xi+\alpha\,G_\xi(x,0)-\beta\,G_\xi(x,1)$ (from Green's identity), with $G_\xi(x,0)=1-x$ and $G_\xi(x,1)=-x$ giving the same lifting.
+\end{qa}
+
+\begin{qa}[notebook Q314]{For a self-adjoint Sturm--Liouville operator $L\varphi=-(p\varphi')'+q\varphi=\lambda w\varphi$ on $a<x<b$ with self-adjoint boundary conditions, how does the eigenfunction expansion $G(x,\xi)=\sum_n\varphi_n(x)\varphi_n(\xi)/\lambda_n$ of the Green's function arise? What does it reveal about the singularity of $G$ at $x=\xi$, and in what sense does the series converge?}\label{ch40:cp-q314}
+\textbf{Setting.} The eigenfunctions are orthonormal in the weighted inner product, $\int_a^b\varphi_m\varphi_nw\,\dd x=\delta_{mn}$, and complete in $L^2_w(a,b)$.
+
+\textbf{Derivation.} $G$ obeys $L_xG=\delta(x-\xi)$ with the same boundary conditions. Expand in the basis, $G=\sum_nc_n(\xi)\varphi_n(x)$. Then $L_xG=\sum_nc_n\lambda_nw(x)\varphi_n(x)$. Completeness also gives $\delta(x-\xi)=w(x)\sum_n\varphi_n(x)\varphi_n(\xi)$ (multiply by $\varphi_m$ and integrate with weight to check). Comparing coefficients of $w\varphi_n$: $c_n\lambda_n=\varphi_n(\xi)$, so
+\[ G(x,\xi)=\sum_{n\ge1}\frac{\varphi_n(x)\varphi_n(\xi)}{\lambda_n}\quad(\lambda_n\ne0). \]
+For non-normalized eigenfunctions divide by $\lambda_n\|\varphi_n\|_w^2$. In operator terms $L^{-1}\varphi_n=\varphi_n/\lambda_n$: $G$ is the inverse written in the eigenbasis, and the factor $1/\lambda_n$ damps high modes (elliptic smoothing).
+
+\textbf{Singularity.} Every term is smooth, but the sum must reproduce the delta when differentiated twice. For a second-order ODE in 1D, $\lambda_n\sim n^2$ and $|\varphi_n|$ is bounded, so $\sum1/\lambda_n<\infty$ and the series converges absolutely and uniformly: $G$ is continuous, with only a slope jump at $x=\xi$ (example: $G=\sum_n 2\sin n\pi x\,\sin n\pi\xi/(n\pi)^2$ for $-y''$ on $(0,1)$). In 2D and 3D the eigenvalues grow more slowly ($\lambda_n\sim n^{2/d}$): $\sum1/\lambda_n$ diverges, the pointwise series fails at $\bm x=\bm\xi$, which is exactly where $G$ is logarithmically or $1/r$ singular. High modes carry the local singular structure; low modes carry the long-range shape.
+
+\textbf{Convergence.} $G(\cdot,\xi)\in L^2_w$ iff $\sum1/\lambda_n^2<\infty$, true for $d\le3$ (since $\lambda_n\sim n^{2/d}$ and $4/d>1$). Away from $x=\xi$ convergence is pointwise and locally uniform by smoothness; at the source it is only in the $L^2$ (or distributional) sense.
+\end{qa}
+
+\begin{qa}[notebook Q315]{Solve the heat equation $u_t=\alpha u_{xx}$ on $0<x<L$ ($\alpha>0$) with $u(0,t)=u(L,t)=0$ and $u(x,0)=f(x)$ by separation of variables, deriving every step including the eigenvalues and the coefficients.}\label{ch40:cp-q315}
+\textbf{Separation.} Put $u=X(x)T(t)$: $XT'=\alpha X''T$, i.e.\ $T'/(\alpha T)=X''/X$. A function of $t$ equals a function of $x$, so both equal a constant $-\lambda$:
+$T'+\alpha\lambda T=0$, $X''+\lambda X=0$. The boundary conditions require $X(0)=X(L)=0$ (for nontrivial $T$).
+
+\textbf{Eigenvalue problem.}
+\begin{itemize}
+\item $\lambda=0$: $X=A+Bx$; $X(0)=0\Rightarrow A=0$, $X(L)=0\Rightarrow B=0$: trivial.
+\item $\lambda=-\mu^2<0$: $X=A\cosh\mu x+B\sinh\mu x$; $X(0)=0\Rightarrow A=0$; $B\sinh\mu L=0\Rightarrow B=0$: trivial.
+\item $\lambda=k^2>0$: $X=A\cos kx+B\sin kx$; $A=0$ and $B\sin kL=0$, so $kL=n\pi$.
+\end{itemize}
+Thus $\lambda_n=(n\pi/L)^2$, $X_n=\sin(n\pi x/L)$, $n=1,2,\dots$
+
+\textbf{Time part.} $T_n'=-\alpha\lambda_nT_n$ gives $T_n=C_ne^{-\alpha(n\pi/L)^2t}$.
+
+\textbf{Superposition.} The equation and boundary conditions are linear and homogeneous, so
+\[ u=\sum_{n=1}^\infty b_n\sin\frac{n\pi x}L\,e^{-\alpha(n\pi/L)^2t}. \]
+\textbf{Initial condition.} $f(x)=\sum b_n\sin(n\pi x/L)$. Multiply by $\sin(m\pi x/L)$ and integrate over $(0,L)$; orthogonality ($\int_0^L\sin\frac{m\pi x}L\sin\frac{n\pi x}L\dd x=\frac L2\delta_{mn}$) leaves
+\[ b_n=\frac2L\int_0^Lf(\xi)\sin\frac{n\pi\xi}L\,\dd\xi. \]
+\textbf{Interpretation.} Each sine mode is a spatial pattern compatible with zero end temperature and decays at its own rate $\alpha(n\pi/L)^2$; small scales (large $n$) die fastest, so for large $t$ only the gravest mode $n=1$ survives, $u\approx b_1\sin(\pi x/L)e^{-\alpha\pi^2t/L^2}$, with decay time $L^2/(\alpha\pi^2)$.
+\end{qa}
+
+\begin{qa}[notebook Q316]{How does the separation-of-variables solution of $u_t=\alpha u_{xx}$ on $0<x<L$ with initial data $u(x,0)=f(x)$ change when the homogeneous Dirichlet conditions are replaced by homogeneous Neumann conditions $u_x(0,t)=u_x(L,t)=0$? Give the physical meaning and the long-time behaviour.}\label{ch40:cp-q316}
+\textbf{Eigenvalue problem.} Separation $u=XT$ is unchanged ($T'+\alpha\lambda T=0$, $X''+\lambda X=0$) but now $X'(0)=X'(L)=0$.
+\begin{itemize}
+\item $\lambda=0$: $X=A+Bx$, $X'=B=0$, so $X_0=1$ is a \emph{nontrivial} eigenfunction (it was trivial for Dirichlet).
+\item $\lambda=-\mu^2<0$: $X'=\mu(A\sinh\mu x+B\cosh\mu x)$; $X'(0)=0\Rightarrow B=0$, $X'(L)=\mu A\sinh\mu L=0\Rightarrow A=0$: no solution.
+\item $\lambda=k^2>0$: $X=A\cos kx+B\sin kx$, $X'(0)=0\Rightarrow B=0$, $X'(L)=-Ak\sin kL=0\Rightarrow kL=n\pi$.
+\end{itemize}
+So $\lambda_n=(n\pi/L)^2$, $X_n=\cos(n\pi x/L)$ for $n\ge0$ (with $X_0=1$).
+
+\textbf{Solution.} A cosine series:
+\[ u=a_0+\sum_{n=1}^\infty a_n\cos\frac{n\pi x}L\,e^{-\alpha(n\pi/L)^2t},\quad a_0=\frac1L\int_0^Lf\,\dd x,\quad a_n=\frac2L\int_0^Lf(x)\cos\frac{n\pi x}L\,\dd x. \]
+The coefficients follow from orthogonality of the cosines ($\int_0^L\cos^2=L/2$, $\int_0^L1=L$). Changes from Dirichlet: sines $\to$ cosines, and a zero-eigenvalue mode appears.
+
+\textbf{Physics.} $q=-ku_x=0$ at both ends: an insulated rod, no heat enters or leaves. Total heat is conserved:
+$\frac{\dd}{\dd t}\int_0^Lu\,\dd x=\alpha[u_x]_0^L=0$.
+
+\textbf{Long time.} All modes $n\ge1$ decay exponentially, so
+\[ u(x,t)\to a_0=\frac1L\int_0^Lf(\xi)\,\dd\xi, \]
+the initial mean, not zero. Diffusion removes gradients but not the conserved heat; the final state is a uniform temperature equal to the initial average. The relaxation time is $L^2/(\alpha\pi^2)$.
+\end{qa}
+
+\begin{qa}[notebook Q318]{Derive the self-similar solution of the heat equation $u_t=\alpha u_{xx}$ on the infinite line using the similarity variable $\eta=x/\sqrt{4\alpha t}$. What dimensional and physical argument motivates this variable, and what solutions does the reduction give (a step in initial data, and a localized impulse)?}\label{ch40:cp-q318}
+\textbf{Motivation.} The diffusivity has dimensions $[\alpha]=L^2/T$. On the infinite line with no imposed length scale, the only length that can be formed from $\alpha$ and $t$ is $\ell(t)\sim\sqrt{\alpha t}$ (balance $u/t\sim\alpha u/\ell^2$). So profiles at different times should collapse when $x$ is measured in units of $\ell$: $u=F(\eta)$ with $\eta=x/\sqrt{4\alpha t}$ (the 4 is conventional). Diffusion spreads like $\sqrt t$, not like $t$.
+
+\textbf{Reduction.} With $u=F(\eta)$: $\eta_x=1/\sqrt{4\alpha t}$, $\eta_t=-\eta/(2t)$. Then
+$u_t=-\frac{\eta}{2t}F'$, $u_{xx}=\frac1{4\alpha t}F''$. Substituting, $-\frac\eta{2t}F'=\frac1{4t}F''$, so
+\[ F''+2\eta F'=0. \]
+Let $G=F'$: $G'/G=-2\eta$, $G=C_1e^{-\eta^2}$, hence $F=A+B\,\mathrm{erf}(\eta)$, $\mathrm{erf}(\eta)=\frac2{\sqrt\pi}\int_0^\eta e^{-s^2}\,\dd s$.
+
+\textbf{Step initial data.} For $u(x,0)=u_-$ ($x<0$), $u_+$ ($x>0$): far-field values give $A-B=u_-$, $A+B=u_+$, so
+\[ u=\frac{u_++u_-}2+\frac{u_+-u_-}2\,\mathrm{erf}\frac x{\sqrt{4\alpha t}}. \]
+\textbf{Localized impulse.} For total content $M=\int u\,\dd x$ (conserved) the shape must keep unit area, which requires amplitude $t^{-1/2}$: $u=t^{-1/2}F(\eta)$. The equation becomes $F''+2\eta F'+2F=0$, i.e.\ $(F'+2\eta F)'=0$, and the decaying solution is
+\[ u=\frac M{\sqrt{4\pi\alpha t}}\,e^{-x^2/4\alpha t}, \]
+the heat kernel; it is the $x$-derivative of the step solution, as it must be.
+
+\textbf{Remarks.} The factor 4 makes the reduced ODE integrate to $e^{-\eta^2}$. Every disturbance is felt everywhere at once (see the question on infinite propagation speed) but is concentrated within a distance $\sim\sqrt{\alpha t}$.
+\end{qa}
+
+\begin{qa}[notebook Q319]{State and prove the maximum principle for the one-dimensional heat equation $u_t=\alpha u_{xx}$ on $Q_T=(0,L)\times(0,T]$. What does it imply for uniqueness and for stability of solutions?}\label{ch40:cp-q319}
+\textbf{Statement.} Let $u$ be continuous on $\bar Q_T$, with $u_t,u_{xx}$ continuous in $Q_T$, and $u_t-\alpha u_{xx}=0$ ($\alpha>0$). Then the maximum (and minimum) of $u$ over $\bar Q_T$ is attained on the parabolic boundary $\Gamma=\{t=0\}\cup\{x=0\}\cup\{x=L\}$ (initial and side data, not the top $t=T$):
+$\max_{\bar Q_T}u=\max_\Gamma u$, $\min_{\bar Q_T}u=\min_\Gamma u$.
+
+\textbf{Proof.} \emph{Step 1: strict inequality.} Suppose first $u_t-\alpha u_{xx}<0$ and that $u$ has a maximum over $\bar Q_T$ at a point $(x_0,t_0)$ with $0<x_0<L$, $0<t_0\le T$. At a spatial interior maximum $u_{xx}\le0$; in time $u_t\ge0$ (equal to $0$ if $t_0<T$, and $\ge0$ if $t_0=T$ because $u(x_0,t)\le u(x_0,T)$ for $t<T$). Then $u_t-\alpha u_{xx}\ge0$, a contradiction. So the maximum lies on $\Gamma$.
+
+\emph{Step 2: the equation.} Set $v=u-\varepsilon t$ with $\varepsilon>0$: $v_t-\alpha v_{xx}=-\varepsilon<0$, so by Step 1, for all points, $u-\varepsilon t\le\max_\Gamma(u-\varepsilon t)\le\max_\Gamma u$. Letting $\varepsilon\to0$ gives $u\le\max_\Gamma u$. Apply this to $-u$ for the minimum.
+
+\textbf{Meaning.} Diffusion cannot create new extrema in the interior; peaks fall, troughs rise.
+
+\textbf{Uniqueness.} If $u_1,u_2$ solve the same problem (same initial and boundary data), $w=u_1-u_2$ solves the heat equation with $w=0$ on $\Gamma$, so $\max w=\min w=0$ and $w\equiv0$.
+
+\textbf{Stability.} For general data, the principle applied to $\pm(u_1-u_2)$ gives
+$\max_{\bar Q_T}|u_1-u_2|\le\max_\Gamma|u_1-u_2|$: the solution depends continuously (in the sup norm) on the initial and boundary data, with constant 1. Together with existence this makes the problem well posed in the sense of Hadamard. The same bound underlies the stability analysis of monotone finite-difference schemes (positivity when $\alpha\Delta t/\Delta x^2\le\frac12$).
+\end{qa}
+
+\begin{qa}[notebook Q320]{State Duhamel's principle for a linear evolution equation $u_t=Au+g(t)$, $u(0)=f$, and use it, together with the Dirichlet eigenfunctions, to solve the forced heat equation $u_t=\alpha u_{xx}+g(x,t)$ on $0<x<L$ with $u(0,t)=u(L,t)=0$, $u(x,0)=f(x)$. Write the solution with the Dirichlet heat kernel and say when the principle is used.}\label{ch40:cp-q320}
+\textbf{Duhamel's principle.} If $e^{tA}$ is the solution operator of the homogeneous problem ($v_t=Av$), then
+\[ u(t)=e^{tA}f+\int_0^te^{(t-s)A}g(s)\,\dd s. \]
+Each forcing increment $g(s)\,\dd s$ is created at time $s$ and then evolves freely for the time $t-s$; the response is the sum over all earlier impulses. Here $A=\alpha\partial_{xx}$ with Dirichlet conditions.
+
+\textbf{Eigenfunction form.} Let $\varphi_n=\sin(n\pi x/L)$, $\lambda_n=(n\pi/L)^2$ (so $-\varphi_n''=\lambda_n\varphi_n$, $\varphi_n(0)=\varphi_n(L)=0$) and expand $u=\sum u_n(t)\varphi_n$, $g=\sum g_n(t)\varphi_n$ with $g_n=\frac2L\int_0^Lg\,\varphi_n\,\dd x$. Insert in the PDE and use $\varphi_n''=-\lambda_n\varphi_n$ and orthogonality:
+\[ u_n'+\alpha\lambda_nu_n=g_n(t),\qquad u_n(0)=f_n=\frac2L\int_0^Lf\varphi_n\,\dd x. \]
+With the integrating factor $e^{\alpha\lambda_nt}$: $(e^{\alpha\lambda_nt}u_n)'=e^{\alpha\lambda_nt}g_n$, so
+\[ u_n(t)=f_ne^{-\alpha\lambda_nt}+\int_0^te^{-\alpha\lambda_n(t-s)}g_n(s)\,\dd s, \]
+and $u(x,t)=\sum_nu_n(t)\sin(n\pi x/L)$. The integral is Duhamel's principle mode by mode.
+
+\textbf{Kernel form.} Summing the series,
+\[ u=\int_0^LG_D(x,\xi,t)f(\xi)\,\dd\xi+\int_0^t\!\!\int_0^LG_D(x,\xi,t-s)g(\xi,s)\,\dd\xi\,\dd s,\quad G_D=\frac2L\sum_{n\ge1}e^{-\alpha\lambda_nt}\sin\frac{n\pi x}L\sin\frac{n\pi\xi}L. \]
+(On the infinite line $G_D$ is replaced by the Gaussian heat kernel.)
+
+\textbf{When used.} For time-dependent forcing, internal heat generation or any linear evolution problem whose homogeneous solution operator is known: the inhomogeneous problem reduces to a family of homogeneous ones, one per release time $s$. Steady forcing gives $u_n\to g_n/(\alpha\lambda_n)$ at long times.
+\end{qa}
+
+\begin{qa}[notebook Q321]{Define the error function $\mathrm{erf}(\eta)$ and explain why it appears in the self-similar solution of the heat equation on a semi-infinite domain. Solve $u_t=\alpha u_{xx}$ for $x>0$, $t>0$ with $u(0,t)=1$ and $u(x,0)=0$.}\label{ch40:cp-q321}
+\textbf{Definition.} $\mathrm{erf}(\eta)=\frac2{\sqrt\pi}\int_0^\eta e^{-s^2}\,\dd s$, with $\mathrm{erf}(0)=0$, $\mathrm{erf}(\infty)=1$, and $\mathrm{erfc}=1-\mathrm{erf}=\frac2{\sqrt\pi}\int_\eta^\infty e^{-s^2}\,\dd s$.
+
+\textbf{Why it appears.} The problem has no length scale, only $\alpha$ ($L^2/T$), so $u=F(\eta)$ with $\eta=x/\sqrt{4\alpha t}$. Substituting ($u_t=-\frac\eta{2t}F'$, $u_{xx}=\frac1{4\alpha t}F''$):
+$F''+2\eta F'=0$. Hence $F'=Ce^{-\eta^2}$, a Gaussian, and $F$ is the integral of a Gaussian:
+$F=A+B\,\mathrm{erf}(\eta)$.
+
+\textbf{Conditions.} The three conditions of the problem collapse to two because $x\to\infty$ and $t\to0^+$ both mean $\eta\to\infty$ and $x=0$ means $\eta=0$:
+$u(x,0)=0\Rightarrow F(\infty)=0$, $u(0,t)=1\Rightarrow F(0)=1$.
+So $A=1$ and $A+B=0$, $B=-1$:
+\[ u(x,t)=1-\mathrm{erf}\frac x{\sqrt{4\alpha t}}=\mathrm{erfc}\frac x{\sqrt{4\alpha t}}. \]
+\textbf{Check.} $u(0,t)=\mathrm{erfc}(0)=1$; $u\to0$ as $x\to\infty$ or $t\to0^+$ (for $x>0$); a numerical check of $u_t=\alpha u_{xx}$ with $\alpha=\frac12$ at $(0.8,0.6)$ gives $0.402856$ on both sides.
+
+\textbf{Physics.} A wall suddenly raised to unit temperature heats a thickness $\delta\sim\sqrt{\alpha t}$ (the temperature drops to $0.16$ at $x=\sqrt{4\alpha t}$, i.e.\ $\eta=1$). The wall flux $-\alpha u_x(0,t)=\sqrt{\alpha/(\pi t)}$ diverges as $t^{-1/2}$ at early times. The same mathematics gives Stokes' first problem of a suddenly moved plate in a viscous fluid ($\alpha\to\nu$).
+\end{qa}
+
+\begin{qa}[notebook Q322]{Why does the heat equation $u_t=\alpha u_{xx}$ exhibit infinite speed of propagation? Is this physically realistic, and how does it influence the choice of numerical scheme?}\label{ch40:cp-q322}
+\textbf{Why.} On the line the solution is $u=\int G(x-\xi,t)u_0(\xi)\,\dd\xi$ with the Gaussian $G=(4\pi\alpha t)^{-1/2}e^{-x^2/4\alpha t}>0$ everywhere. Even if $u_0\ge0$ is compactly supported, $u(x,t)>0$ at every $x$ for every $t>0$: a disturbance is felt arbitrarily far away at once (the tail is tiny, $\sim e^{-x^2/4\alpha t}$, but not zero). In Fourier space $\hat u=\hat u_0e^{-\alpha k^2t}$: every wavenumber survives for $t>0$, so no compact support persists, and the solution becomes smooth instantly. The cause is parabolicity (only one time derivative; there are no real characteristic speeds).
+
+\textbf{Realism.} Not strictly realistic. Fourier's law $q=-k\nabla T$ assumes the flux follows the gradient instantly; real media have a relaxation time $\tau$ (molecular collisions, phonons). The Cattaneo model $\tau q_t+q=-k\nabla T$ with energy conservation gives the telegraph equation $\tau u_{tt}+u_t=\alpha u_{xx}$, which is hyperbolic with finite speed $\sqrt{\alpha/\tau}$. For macroscopic conduction $\tau$ is so small that the classical equation is excellent, and the infinite-speed tail is negligibly small.
+
+\textbf{Numerical consequences.} Diffusion couples all points, damps the highest wavenumbers fastest ($e^{-\alpha k^2t}$, rate up to $\sim\alpha/\Delta x^2$ on a grid), so the semi-discrete system is stiff. For forward-time central-space, von Neumann analysis gives the amplification factor $1-4r\sin^2(k\Delta x/2)$, $r=\alpha\Delta t/\Delta x^2$, and $|{\rm factor}|\le1$ requires
+\[ \Delta t\le\frac{\Delta x^2}{2\alpha}\qquad(r\le\tfrac12), \]
+so halving $\Delta x$ cuts the time step by four (numerically the maximum modulus is $1$ at $r=0.5$ and $1.04$ at $r=0.51$). Implicit schemes (backward Euler, Crank--Nicolson) are unconditionally stable for the heat equation and allow $\Delta t\gg\Delta x^2$, making them the choice for fine grids and long integrations. Because diffusion smooths, central differences are appropriate here, whereas hyperbolic (advective) problems need upwinding or limiters.
+\end{qa}
+
+\begin{qa}[notebook Q323]{A student solves the heat equation $u_t=\alpha u_{xx}$ on $0<x<L$ with $u(x,0)=1$ and homogeneous Dirichlet conditions, writes $u=\sum B_n\sin(n\pi x/L)e^{-\alpha n^2\pi^2t/L^2}$ with $B_n=2/(n\pi)$ for odd $n$, observes $u(0,t)=0$, and then claims that $u(x,0)=1$ holds for all $x$ in $(0,L)$. Identify all the issues.}\label{ch40:cp-q323}
+\textbf{Issue 1: wrong coefficients.} They must be the sine coefficients of $f=1$:
+$B_n=\frac2L\int_0^L\sin\frac{n\pi x}L\,\dd x=\frac2{n\pi}\big(1-(-1)^n\big)$, i.e.\ $B_n=\frac4{n\pi}$ for odd $n$ and $0$ for even $n$. The student's $2/(n\pi)$ is a factor 2 too small. At $t=0$ the partial sums of $\sum_{n\ \rm odd}\frac4{n\pi}\sin\frac{n\pi x}L$ give $0.9998$ at $x=0.3L$ (4000 terms), confirming $B_n=4/(n\pi)$; with the student's value the series would converge to $\frac12$.
+
+\textbf{Issue 2: the series does not equal $1$ at the endpoints.} Every term vanishes at $x=0$ and $x=L$, so the sum is $0$ there, while the datum is $1$. The statement $u(x,0)=1$ holds only on the open interval $0<x<L$, and only in the pointwise sense of Fourier convergence.
+
+\textbf{Issue 3: compatibility at the corners.} The initial data $f(0)=f(L)=1$ contradict the boundary data $u(0,t)=u(L,t)=0$ at the corner points $(0,0)$ and $(L,0)$. The solution is smooth for $t>0$ and satisfies the boundary conditions exactly, and $u(x,t)\to1$ as $t\to0^+$ for each interior $x$, but $u$ is discontinuous at the corners.
+
+\textbf{Issue 4: convergence is not uniform.} The limit of continuous partial sums (all zero at the ends) cannot be uniform on $[0,L]$ if the limit function is $1$ in the interior and jumps to $0$ at the ends; near the ends there is a Gibbs overshoot (about 9\% of the jump) at small $t$.
+
+\textbf{Physical picture.} The rod starts at unit temperature inside, but the ends are clamped at $0$ from $t=0^+$: a thin thermal boundary layer of thickness $\sim\sqrt{\alpha t}$ grows at each end, while the interior is still $\approx1$. Correct statements: $u(x,0^+)=1$ for $0<x<L$; $u(0,t)=u(L,t)=0$ for $t>0$.
+\end{qa}

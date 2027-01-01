@@ -1,0 +1,519 @@
+%%CH 20
+\begin{qa}[PS\#P1]{A sequence of random variables $X_1,X_2,\dots$ on a probability space $(\Omega,\mathcal F,\Pr)$ is called monotone if $X_n(\omega)\le X_{n+1}(\omega)$ for (almost) every outcome $\omega$ and every $n$. What does it mean for such a sequence to be non-monotone, why does the word ``monotone'' appear in the monotone convergence theorem (MCT), and what goes wrong when the sequence is not monotone?}\label{ch20:ps-p1}
+\textbf{Intuition.} Monotonicity is a property of a \emph{sequence} (one number $X_n(\omega)$ per time index $n$ for each fixed outcome $\omega$), not of a single random variable. Think of $X_n$ as the reading of a probe after the $n$-th refinement of a measurement: monotone means that for every flow realisation the reading only ever creeps upwards, never overshooting and returning.
+
+\textbf{Definition.} $(X_n)$ is monotone (non-decreasing) if for almost every $\omega$ the real sequence $n\mapsto X_n(\omega)$ is non-decreasing. It is non-monotone if for a set of $\omega$ of positive probability it goes up and down. Example: let $U$ be uniform on $(0,1)$ and $X_n=n\,\mathbb 1\{U<1/n\}$. For a fixed outcome with $U=0.02$ we get $X_n=n$ while $n<50$ and $X_n=0$ for $n\ge50$: the sequence rises to $49$ and then collapses to $0$, so it is not monotone.
+
+\textbf{Why monotonicity matters.} The MCT says: if $0\le X_1\le X_2\le\cdots$ and $X_n\to X$ almost surely, then $\E X_n\to\E X$ (limit and expectation commute). Monotonicity prevents mass from escaping: each $X_n$ is below the final $X$, so $\E X_n\le\E X$, and the only question is whether the sup is reached; it is. Without it the interchange can fail. In the example $X_n\to0$ almost surely (every outcome with $U>0$ has $X_n=0$ for $n\ge1/U$), so $\E[\lim X_n]=0$, yet $\E X_n=n\cdot\frac1n=1$ for every $n$ (a simulation with $10^6$ samples gave $1.0000$, $1.0001$, $1.0035$, $0.991$ for $n=1,10,100,1000$). All the expectation sits in an event of probability $1/n$ on which $X_n$ is huge: the mean is carried by a rare spike that disappears in the limit.
+
+\textbf{Fluid analogy.} Kinetic energy concentrating into a smaller and smaller patch of the flow while the velocity at every fixed point tends to zero: the pointwise limit is zero, the energy of every member is not.
+
+\textbf{What to remember.} ``Monotone'' means monotone in $n$ for each $\omega$. Non-monotone sequences can lose expectation in the limit (spikes); the remedies are monotonicity (MCT), domination by an integrable variable (dominated or bounded convergence) or uniform integrability.
+\end{qa}
+
+\begin{qa}[PS\#P2]{The monotone convergence theorem (MCT) states that if $0\le X_1\le X_2\le\cdots$ are random variables with $X_n\to X$ almost surely then $\E X_n\to\E X$. Why is non-negativity required, and what can go wrong if the $X_n$ are allowed to be negative?}\label{ch20:ps-p2}
+\textbf{Intuition.} The expectation of a non-negative variable is always defined (possibly $+\infty$) and is built by adding positive pieces from below, so nothing can cancel. With signs, increasing sequences can hide an infinite negative mass that moves off to infinity, and the limit sees none of it.
+
+\textbf{Counterexample.} On $\R$ with Lebesgue measure take $f_n=-\frac1n\mathbb 1_{[0,n]}$. For each $x$ we have $f_n(x)=-1/n\uparrow0$, so the sequence is increasing with limit $f=0$, and $\int f=0$. But $\int f_n=-\frac1n\cdot n=-1$ for every $n$. The negative area is spread thinner and thinner over a longer and longer interval and escapes to $x=\infty$. (For a probability space the same happens if $\E X_1=-\infty$: $X_n=-\frac1U\mathbb 1\{U<1/n\}$ with $U$ uniform is increasing to $0$, but $\E X_n=-\infty$ for all $n$.)
+
+\textbf{The correct generalisation.} The MCT remains true for increasing sequences with $\E X_1^-<\infty$ (the first member has a finite negative part, equivalently $X_1\ge -Y$ with $Y$ integrable): apply the non-negative MCT to $X_n+Y\ge0$. So the real requirement is a lower bound by an integrable variable, and $X_n\ge0$ is the simplest case ($Y=0$).
+
+\textbf{Why the proof breaks.} The proof (the proof of MCT: show $\lim\E X_n\ge\E X$ by comparing with simple variables below $X$) uses that for a non-negative variable $\E X=\sup\{\E s: s\text{ simple},\,0\le s\le X\}$; this supremum over lower approximations is not a good definition when $X$ takes both signs without control of $\E X^-$.
+
+\textbf{What to remember.} Non-negativity (or an integrable lower bound) stops negative mass from escaping to infinity; the positive and negative parts of the expectation must be controlled separately.
+\end{qa}
+
+\begin{qa}[PS\#P3]{For non-negative random variables $X_1,X_2,\dots$ on a probability space, what does Fatou's lemma $\E[\liminf_nX_n]\le\liminf_n\E X_n$ say, how does it follow from the monotone convergence theorem, and when is the inequality strict?}\label{ch20:ps-p3}
+\textbf{Intuition.} Fatou says that taking a pointwise limit can lose expectation but never create it: ``mass can escape, but it cannot be generated''. The $\liminf$ is the eventual lower envelope of the sequence at each outcome.
+
+\textbf{Proof from MCT.} Let $Y_n=\inf_{k\ge n}X_k$. Then $0\le Y_1\le Y_2\le\cdots$ is monotone and $Y_n\uparrow\liminf_kX_k$. Since $Y_n\le X_k$ for every $k\ge n$, we get $\E Y_n\le\inf_{k\ge n}\E X_k$. By MCT, $\E[\liminf X_k]=\lim_n\E Y_n\le\lim_n\inf_{k\ge n}\E X_k=\liminf\E X_k$. (Step: take expectation of the inequality $Y_n\le X_k$; step: let $n\to\infty$ using MCT on the left.)
+
+\textbf{Strict inequality.} $X_n=n\mathbb 1\{U<1/n\}$ ($U$ uniform on $(0,1)$) has $\liminf X_n=0$ almost surely, so the left side is $0$, while $\E X_n=1$ for all $n$: $0<1$. Strictness is exactly the escape of mass into a vanishing event (or, on $\R$, off to infinity). Equality holds if the family is uniformly integrable (then $L^1$ convergence holds); the reverse inequality $\limsup\E X_n\le\E\limsup X_n$ needs a dominating integrable variable.
+
+\textbf{Fluid analogue.} Lower semicontinuity of kinetic energy: if velocity fields converge in a weak sense, the energy of the limit is at most the limit of the energies, because energy may be transferred into small scales or dissipated but cannot appear from nowhere. This is the same one-sided structure as Fatou.
+
+\textbf{What to remember.} Fatou: $\E\liminf\le\liminf\E$ for non-negative variables, proved by applying MCT to $\inf_{k\ge n}X_k$.
+\end{qa}
+
+\begin{qa}[PS\#P4]{The Lebesgue integral of a non-negative measurable function $f$ is constructed by approximating $f$ from below by simple functions (functions taking finitely many values) $f_n\uparrow f$ and defining $\int f=\lim\int f_n$. Give a concrete example of this construction and explain where the monotone convergence theorem (MCT) is used.}\label{ch20:ps-p4}
+\textbf{Intuition.} Riemann slices the \emph{domain} into intervals; Lebesgue slices the \emph{range} into levels and measures how much of the domain lies at each level, like counting the area of a flow region by iso-contour levels of a field instead of by grid cells.
+
+\textbf{Construction.} For $f\ge0$ put $f_n=\min\big(n,\ \lfloor2^nf\rfloor/2^n\big)$. Each $f_n$ takes finitely many values $j2^{-n}$, $f_n\le f_{n+1}\le f$ and $f_n\uparrow f$ pointwise. For a simple function $\int f_n=\sum_jj2^{-n}\,\mu(f_n=j2^{-n})=2^{-n}\sum_{j\ge1}\mu(f\ge j2^{-n})$ (the layer-cake form: stack horizontal slabs of thickness $2^{-n}$).
+
+\textbf{Example.} $f(x)=x^2$ on $[0,1]$ with Lebesgue measure: $\mu(f\ge c)=1-\sqrt c$, so $\int f_n=2^{-n}\sum_{j=1}^{2^n}(1-\sqrt{j2^{-n}})$. Computed: $n=1$: $0.1464$; $n=2$: $0.2317$; $n=3$: $0.2794$; $n=5$: $0.3188$; $n=10$: $0.3329$; the limit is $\int_0^1x^2\mathrm dx=1/3=0.3333$. The sequence increases, as monotonicity predicts.
+
+\textbf{Where MCT enters.} The definition $\int f:=\lim_n\int f_n$ must not depend on the chosen approximating sequence. If $g_n\uparrow f$ is another increasing simple sequence, then MCT-type reasoning (a simple function $s\le f$ satisfies $\int s=\lim\int(s\wedge g_n)\le\lim\int g_n$) shows $\lim\int f_n=\lim\int g_n$. In the usual textbook route one defines $\int f=\sup\{\int s: s\le f\ \text{simple}\}$ and then MCT is the theorem saying that \emph{any} increasing simple sequence reaches this supremum, and later that $\int\lim=\lim\int$ for increasing sequences of measurable functions, which gives linearity and all convergence theorems.
+
+\textbf{What to remember.} Increasing simple approximations $f_n\uparrow f$ give $\int f_n\uparrow\int f$; this is MCT used as the definition and consistency check of the Lebesgue integral.
+\end{qa}
+
+\begin{qa}[PS\#P5]{In the monotone convergence theorem the sequence must increase to its limit, $0\le X_n\uparrow X$ (``convergence from below''). Why does the theorem not hold for sequences decreasing to the limit, $X_n\downarrow X$?}\label{ch20:ps-p5}
+\textbf{Intuition.} The expectation of a non-negative variable is defined as the supremum of the integrals of simple variables lying \emph{below} it. Approaching from below uses exactly the same direction as the definition; approaching from above can keep infinite mass hanging on the sequence that vanishes in the limit.
+
+\textbf{Counterexample on the line.} $f_n=\mathbb 1_{[n,\infty)}$ decreases to $0$ pointwise, but $\int f_n=\infty$ for all $n$ while $\int0=0$. The mass sits on a tail that recedes to infinity. A probability version: $X_n=\frac1U\mathbb 1\{U<1/n\}$ ($U$ uniform) decreases to $0$ almost surely, but $\E X_n=\int_0^{1/n}\frac{\mathrm du}u=\infty$.
+
+\textbf{What is true.} If $X_n\downarrow X\ge0$ and $\E X_1<\infty$, then $\E X_n\downarrow\E X$. Proof: apply MCT to $X_1-X_n\uparrow X_1-X$ and subtract the finite number $\E X_1$. So decreasing convergence works under an integrable starting point, increasing convergence works without any further condition (apart from $X_n\ge0$). The asymmetry comes from the definition via lower approximations; infinities can appear only on the upper side.
+
+\textbf{Numerical check.} For $X_n=\mathbb 1\{U<1/n\}$ (decreasing to $0$, $\E X_1=1$ finite) $\E X_n=1/n\to0=\E X$: fine.
+
+\textbf{What to remember.} MCT: increase from below, no extra condition; decrease from above, only if $\E X_1<\infty$.
+\end{qa}
+
+\begin{qa}[PS\#P6]{Prove the monotone convergence theorem: if $0\le X_1\le X_2\le\cdots$ are random variables on a probability space and $X_n\to X$ almost surely, then $\E X_n\to\E X$ (the value $+\infty$ is allowed). Here $\E X$ for $X\ge0$ is defined as $\sup\{\E s: s\text{ simple},\ 0\le s\le X\}$.}\label{ch20:ps-p6}
+\textbf{Plan.} Show $\lim\E X_n\le\E X$ (easy) and $\lim\E X_n\ge\E X$ (the work). A simple random variable takes finitely many values, $s=\sum_{i=1}^ma_i\mathbb 1_{A_i}$ with $a_i\ge0$ and disjoint $A_i$, and $\E s=\sum a_i\Pr(A_i)$.
+
+\textbf{Step 1 (easy).} $X_n\le X_{n+1}\le X$, so $\E X_n$ is non-decreasing and bounded by $\E X$. Hence $L:=\lim\E X_n$ exists in $[0,\infty]$ and $L\le\E X$.
+
+\textbf{Step 2 (hard).} Fix a simple $s\le X$ and a number $c\in(0,1)$. Define $B_n=\{X_n\ge c\,s\}$. (i) $B_n\subseteq B_{n+1}$ because $X_n$ increases. (ii) $\bigcup_nB_n=\Omega$ (up to a null set): if $s(\omega)=0$ then $\omega\in B_1$; if $s(\omega)>0$ then $cs(\omega)<s(\omega)\le X(\omega)=\lim X_n(\omega)$, so eventually $X_n(\omega)\ge cs(\omega)$. (iii) Now $X_n\ge X_n\mathbb 1_{B_n}\ge c\,s\,\mathbb 1_{B_n}$, so $\E X_n\ge c\sum_ia_i\Pr(A_i\cap B_n)$. (iv) Since $A_i\cap B_n\uparrow A_i$, continuity of probability from below gives $\Pr(A_i\cap B_n)\to\Pr(A_i)$. Letting $n\to\infty$: $L\ge c\,\E s$.
+
+\textbf{Step 3.} Let $c\uparrow1$: $L\ge\E s$. Take the supremum over all simple $s\le X$: $L\ge\E X$. With Step 1, $L=\E X$. $\square$
+
+\textbf{Where each hypothesis is used.} Monotonicity: (i) and Step 1. $X_n\ge0$: the definition of $\E$ as a supremum and $c\,s\mathbb 1_{B_n}\le X_n$. Convergence $X_n\to X$: (ii). The factor $c<1$ avoids the problem that $s$ may equal $X$ at points where $X_n<s$ for all $n$.
+
+\textbf{What to remember.} MCT = continuity of probability from below, transported to expectations by simple functions.
+\end{qa}
+
+\begin{qa}[PS\#P7]{Prove the bounded convergence theorem (BCT): if random variables $X_n$ on a probability space satisfy $|X_n|\le K$ for a constant $K$ and $X_n\to X$ almost surely, then $\E X_n\to\E X$.}\label{ch20:ps-p7}
+\textbf{Plan.} Apply Fatou's lemma twice, once to $K+X_n\ge0$ and once to $K-X_n\ge0$, to get an upper and a lower bound for $\E X_n$. (Fatou: $\E\liminf Y_n\le\liminf\E Y_n$ for $Y_n\ge0$, proved from the monotone convergence theorem by applying it to $\inf_{k\ge n}Y_k$.)
+
+\textbf{Step 0.} $|X|\le K$ almost surely, since limits preserve the bound; so $X$ and all $X_n$ are integrable (a constant is integrable on a probability space).
+
+\textbf{Step 1 (lower bound).} $K+X_n\ge0$ and $\liminf(K+X_n)=K+X$. Fatou: $K+\E X\le\liminf(K+\E X_n)=K+\liminf\E X_n$, hence $\E X\le\liminf\E X_n$.
+
+\textbf{Step 2 (upper bound).} $K-X_n\ge0$ and $\liminf(K-X_n)=K-X$. Fatou: $K-\E X\le K-\limsup\E X_n$, hence $\limsup\E X_n\le\E X$.
+
+\textbf{Step 3.} $\limsup\E X_n\le\E X\le\liminf\E X_n$ forces $\lim\E X_n=\E X$. $\square$
+
+\textbf{Remarks.} (a) The proof works unchanged if $|X_n|\le Y$ with $\E Y<\infty$: this is dominated convergence. (b) The bound is essential and cannot be replaced by $\E|X_n|\le1$: $X_n=n\mathbb 1\{U<1/n\}$ has $\E X_n=1$ but converges to $0$ (the spike example $X_n=n\mathbb 1\{U<1/n\}$, $\E X_n=1$ for all $n$, $X_n\to0$ a.s.). (c) On a probability space (finite measure) a constant bound is automatically integrable; on $\R$ with Lebesgue measure it is not, which is why the theorem is stated with a dominating \emph{integrable} function there.
+
+\textbf{Example.} $X_n=U^n$ with $U$ uniform on $(0,1)$: $|X_n|\le1$, $X_n\to0$ a.s. and $\E X_n=1/(n+1)\to0=\E 0$ (simulation: $0.1667$ for $n=5$, $0.0476$ for $n=20$, $0.00992$ for $n=100$ against $1/(n+1)=0.1667,\ 0.0476,\ 0.00990$).
+\end{qa}
+
+\begin{qa}[PS\#P8]{Let $U$ be uniform on $(0,1)$ and $X_n=n\,\mathbb 1\{U<1/n\}$. Explain in detail how $X_n\to0$ almost surely can hold while $\E X_n=1$ for every $n$, and what this says about exchanging limits and expectations.}\label{ch20:ps-p8}
+\textbf{Intuition.} $X_n$ is a rare, tall spike: with probability $1/n$ it equals $n$, otherwise $0$. The spike gets taller exactly as fast as it gets rarer, so its mean stays at $1$; but any single realisation eventually sits in the quiet region forever.
+
+\textbf{Almost-sure convergence.} Fix an outcome $\omega$ with $U(\omega)=u>0$ (this has probability $1$). $X_n(\omega)\ne0$ only if $u<1/n$, i.e.\ $n<1/u$: for finitely many $n$. Hence $X_n(\omega)=0$ for all $n\ge1/u$ and $X_n\to0$. (For $u=0.02$: $X_n\ne0$ only for $n\le49$.) The only exceptional outcome is $u=0$, probability $0$. (Borel--Cantelli is not needed because the events $\{U<1/n\}$ are nested, not independent.)
+
+\textbf{Expectation.} $\E X_n=n\cdot\Pr(U<1/n)=n\cdot\frac1n=1$ for every $n$, so $\lim\E X_n=1\ne0=\E\lim X_n$. Simulated with $10^6$ samples: $\E X_{100}\approx1.0035$ while the fraction of non-zero values is $0.0100$.
+
+\textbf{What fails.} The sequence is not monotone (so MCT does not apply), not bounded by a constant (BCT fails), and not dominated: $\sup_nX_n(\omega)\approx1/u$, and $\E\sup_nX_n=\int_0^1\frac{du}u=\infty$. It is also not uniformly integrable: $\E[X_n\mathbb 1\{X_n>K\}]=1$ for all $n>K$. Convergence in probability holds ($\Pr(|X_n|>\epsilon)=1/n\to0$) but convergence in $L^1$ does not ($\E|X_n-0|=1$).
+
+\textbf{What to remember.} Almost-sure convergence alone never guarantees convergence of the mean; one needs domination or uniform integrability. In turbulence statistics the same issue appears when rare intense events carry a finite share of a moment, so sample means need not follow the typical value.
+\end{qa}
+
+\begin{qa}[PS\#P9]{Illustrate the bounded convergence theorem (BCT: $|X_n|\le K$, $X_n\to X$ almost surely, hence $\E X_n\to\E X$) with a concrete example, and explain what each hypothesis does. (The original item lost its formula in copying; the assumption here is the example $X_n=U^n$ with $U$ uniform on $(0,1)$, together with the contrasting unbounded sequence $Y_n=nU^n$.)}\label{ch20:ps-p9}
+\textbf{Setting.} $U\sim\mathrm{Unif}(0,1)$, $X_n=U^n$. For every $\omega$ with $U(\omega)<1$ (probability $1$) the power $U^n\to0$; the bound $|X_n|\le1=:K$ holds for all $n$.
+
+\textbf{Check of the conclusion.} $\E X_n=\int_0^1u^n\mathrm du=\frac1{n+1}\to0=\E[\lim X_n]$: limit and expectation commute, as BCT predicts. Numbers: $n=5$: $0.1667$; $n=20$: $0.0476$; $n=100$: $0.0099$.
+
+\textbf{Role of the bound.} Compare $Y_n=nU^n$. Still $Y_n\to0$ almost surely, but $\E Y_n=\frac n{n+1}\to1\ne0$. The reason is that $\sup_nY_n$ is not bounded: $Y_n$ is large ($\approx n/\ee$) near $U=1-1/n$. A bound $\E\sup_n|Y_n|<\infty$ would suffice for dominated convergence, but here $\sup_nnU^n\approx\frac1{\ee(1-U)}$ has infinite mean ($\int^1\frac{\mathrm du}{1-u}=\infty$).
+
+\textbf{Role of almost-sure convergence.} BCT also holds under convergence in probability (a.s. convergence along a subsequence plus a subsequence argument); pointwise convergence on a set of probability $<1$ would give no information.
+
+\textbf{Physical reading.} A bounded signal such as a normalised velocity $u/u_{\max}$ whose pointwise value converges has a converging mean. With unbounded intermittent signals one must instead check uniform integrability.
+
+\textbf{What to remember.} Bounded + a.s. convergent $\Rightarrow$ expectations converge, with no monotonicity needed.
+\end{qa}
+
+\begin{qa}[PS\#P10]{For random variables on a probability space with finite second moment (the space $L^2$ with inner product $\langle f,g\rangle=\E[fg]$ and norm $\|f\|_2=\sqrt{\E f^2}$; ``normalised'' because $\Pr(\Omega)=1$) prove the Cauchy--Schwarz inequality $|\E[fg]|\le\|f\|_2\|g\|_2$ and state when equality holds.}\label{ch20:ps-p10}
+\textbf{Idea.} Geometry: $\langle f,g\rangle=\|f\|\|g\|\cos\theta$ and $|\cos\theta|\le1$. The algebraic proof makes this precise using that squared lengths are non-negative.
+
+\textbf{Proof.} If $\|g\|_2=0$ then $g=0$ almost surely and both sides are $0$. Otherwise for every real $t$,
+\[0\le\E(f-tg)^2=\|f\|_2^2-2t\langle f,g\rangle+t^2\|g\|_2^2.\]
+This quadratic in $t$ is non-negative for all $t$, so its minimum is non-negative. The minimum is at $t^*=\langle f,g\rangle/\|g\|_2^2$ and equals $\|f\|_2^2-\langle f,g\rangle^2/\|g\|_2^2\ge0$. Hence $\langle f,g\rangle^2\le\|f\|_2^2\|g\|_2^2$. (Equivalently the discriminant is $\le0$.) $\square$
+
+\textbf{Equality.} $\E(f-t^*g)^2=0$ iff $f=t^*g$ almost surely: the two variables are proportional.
+
+\textbf{Meaning of ``normalised''.} Because $\E1=1$ one may take $g=1$: $\E|f|\le\sqrt{\E f^2}$. This inequality is false on a space of infinite measure and gives $L^2\subset L^1$ (convergence in $L^2$ implies convergence in $L^1$) on probability spaces.
+
+\textbf{Example.} On $[0,1]$ with Lebesgue measure take $f(x)=x$, $g=1$: $\langle f,g\rangle^2=\frac14\le\|f\|^2\|g\|^2=\frac13\cdot1$. Equality would need $f$ proportional to $g$, e.g.\ $f=2g$. For random variables, applying it to $X-\E X,\,Y-\E Y$ gives $|\rho_{XY}|\le1$.
+
+\textbf{What to remember.} Non-negativity of $\E(f-tg)^2$ for all $t$ is the whole proof.
+\end{qa}
+
+\begin{qa}[PS\#P11]{On a probability space, prove that convergence in $L^2$ ($\E|X_n-X|^2\to0$) implies convergence in $L^1$ ($\E|X_n-X|\to0$), and show with examples that the converse fails and that the implication fails on a space of infinite measure.}\label{ch20:ps-p11}
+\textbf{Proof.} Apply Cauchy--Schwarz to $|X_n-X|\cdot1$:
+\[\E|X_n-X|=\E\big[|X_n-X|\cdot1\big]\le\sqrt{\E|X_n-X|^2}\,\sqrt{\E1^2}=\|X_n-X\|_2,\]
+because $\E1^2=\Pr(\Omega)=1$. If the right side tends to $0$ so does the left. $\square$ More generally $\|\cdot\|_p\le\|\cdot\|_q$ for $p\le q$ on a probability space (Jensen or H\"older).
+
+\textbf{The converse fails.} $X_n=n\mathbb 1\{U<n^{-3/2}\}$ ($U$ uniform): $\E|X_n|=n\cdot n^{-3/2}=n^{-1/2}\to0$ so $X_n\to0$ in $L^1$, but $\E X_n^2=n^2n^{-3/2}=n^{1/2}\to\infty$. The $L^2$ norm weights rare large values more strongly.
+
+\textbf{Finite measure is essential.} On $\R$ with Lebesgue measure $f_n=n^{-1}\mathbb 1_{[0,n^{3/2}]}$ has $\|f_n\|_2^2=n^{-2}n^{3/2}=n^{-1/2}\to0$ but $\|f_n\|_1=n^{1/2}\to\infty$: the proof used $\E1=1$, i.e.\ $\mu(\Omega)<\infty$.
+
+\textbf{Numerical example of the inequality.} $f=x^{-1/3}$ on $(0,1)$: $\|f\|_1=\int x^{-1/3}=1.5$, $\|f\|_2=\sqrt{\int x^{-2/3}}=\sqrt3=1.732\ge1.5$.
+
+\textbf{Fluid reading.} The $L^2$ norm of a velocity fluctuation is $\sqrt{2K}$ (kinetic energy); small energy of the error means a small mean error in magnitude, but not conversely: a few intense bursts keep the energy error large while the mean error is small.
+\end{qa}
+
+\begin{qa}[PS\#P12]{A filtration on a sample space $\Omega$ is an increasing family $\mathcal F_0\subseteq\mathcal F_1\subseteq\cdots$ of subsets of the power set of $\Omega$. Is each member $\mathcal F_n$ individually a $\sigma$-algebra, and is the union $\bigcup_n\mathcal F_n$ also one?}\label{ch20:ps-p12}
+\textbf{Answer in one line.} Yes, each $\mathcal F_n$ is a $\sigma$-algebra by definition; the union $\bigcup_n\mathcal F_n$ is in general only an algebra (closed under complements and finite unions) and not a $\sigma$-algebra. The smallest $\sigma$-algebra containing it is called $\mathcal F_\infty=\sigma(\bigcup_n\mathcal F_n)$.
+
+\textbf{Why.} A filtration is defined as a family of sub-$\sigma$-algebras of $\mathcal F$ that are nested. Nesting makes the union closed under complements (an event in $\mathcal F_n$ has its complement in $\mathcal F_n$) and finite unions (two events lie in a common $\mathcal F_m$), but not under countable unions: infinitely many events can come from ever larger $\mathcal F_n$.
+
+\textbf{Example.} Infinite coin tossing, $\Omega=\{H,T\}^{\mathbb N}$, $\mathcal F_n=\sigma(X_1,\dots,X_n)$. The event $A_k=\{\text{toss }k\text{ is heads}\}\in\mathcal F_k$. The countable union $\bigcup_kA_k=\{\text{at least one head}\}$ is a countable union of events from $\mathcal F_1,\mathcal F_2,\dots$; it happens to be in no single $\mathcal F_n$ (whether a head ever appears is not decided by finitely many tosses). Hence $\bigcup_n\mathcal F_n$ is not closed under countable unions. A further event, $\{\text{heads infinitely often}\}$, belongs to $\mathcal F_\infty$ but to no $\mathcal F_n$.
+
+\textbf{Counting for the finite case.} With $n=3$ tosses the sizes are $|\mathcal F_k|=2^{2^k}$: $2,4,16,256$; the union is $\mathcal F_3$ itself, a $\sigma$-algebra, because the family stops. The failure needs infinitely many steps.
+
+\textbf{What to remember.} Each $\mathcal F_n$: yes. The union: only an algebra; take $\sigma(\bigcup\mathcal F_n)$ for the limiting information.
+\end{qa}
+
+\begin{qa}[PS\#P13]{In the master (forward) equation $\mathrm dP/\mathrm dt=QP$ of a continuous-time Markov chain on $N$ states, with $P(t)$ the vector of state probabilities and $Q$ a rate matrix, is $P(t)$ a probability vector for all times? What properties of $Q$ guarantee this?}\label{ch20:ps-p13}
+\textbf{Answer.} Yes, provided $P(0)$ is a probability vector and $Q$ is a proper rate matrix: off-diagonal rates non-negative and each \emph{column} summing to zero in the column-vector convention $\dot P=QP$ (equivalently, each row summing to zero if the rates $q_{ij}$ ``from $i$ to $j$'' are stored row-wise and one writes $\dot p=pQ$ for the row vector $p$, i.e.\ $\dot P=Q^{\mathsf T}P$).
+
+\textbf{Sum is conserved.} Let $\mathbf 1$ be the all-ones vector. $\frac{\mathrm d}{\mathrm dt}(\mathbf1^{\mathsf T}P)=\mathbf1^{\mathsf T}QP=0$ because $\mathbf1^{\mathsf T}Q=0$ (column sums vanish). So $\sum_iP_i(t)=1$.
+
+\textbf{Positivity is conserved.} Write $Q=A-\lambda I$ with $\lambda\ge\max_i|Q_{ii}|$ so that $A=Q+\lambda I$ has non-negative entries. Then $\mathrm e^{Qt}=\mathrm e^{-\lambda t}\mathrm e^{At}$ and $\mathrm e^{At}=\sum_kA^kt^k/k!$ has non-negative entries. Hence $P(t)=\mathrm e^{Qt}P(0)\ge0$.
+
+\textbf{Numerical example.} Three states with rates (from $i$ to $j$, row-wise) $q_{12}=2$, $q_{13}=1$, $q_{21}=1$, $q_{23}=1$, $q_{31}=q_{32}=\frac12$, so the diagonal is $-3,-2,-1$. Start in state 1: $p(0.5)=(0.3265,0.3574,0.3161)$, sum $1.0000$; $p(2)=(0.190,0.319,0.491)$; the stationary vector solves $pQ=0$: $(3/16,5/16,1/2)=(0.1875,0.3125,0.5)$.
+
+\textbf{What to remember.} Probability is conserved because column sums of $Q$ vanish (mass leaving a state arrives elsewhere), and non-negative because off-diagonal rates are non-negative.
+\end{qa}
+
+\begin{qa}[PS\#P14]{A probability space is $(\Omega,\mathcal F,\Pr)$ and a process $X_1,X_2,\dots$ generates the natural filtration $\mathcal F_n^X=\sigma(X_1,\dots,X_n)$. Is the natural filtration the same thing as the $\sigma$-algebra $\mathcal F$ used to define the probability space, and which one is a subset of which?}\label{ch20:ps-p14}
+\textbf{Answer.} They are different objects. $\mathcal F$ is the $\sigma$-algebra of \emph{all} events to which probabilities are assigned (the full ``universe of questions''). The natural filtration $(\mathcal F_n^X)$ is a nested family of sub-$\sigma$-algebras, each consisting of the events that can be decided by looking at $X_1,\dots,X_n$ only. For every $n$: $\mathcal F_0^X\subseteq\mathcal F_1^X\subseteq\cdots\subseteq\mathcal F_\infty^X\subseteq\mathcal F$.
+
+\textbf{Why the inclusion into $\mathcal F$ holds.} Each $X_k$ is by definition a measurable map $(\Omega,\mathcal F)\to\R$, so $\{X_k\in B\}\in\mathcal F$; the generated $\sigma$-algebra is therefore a sub-$\sigma$-algebra of $\mathcal F$.
+
+\textbf{Can the inclusion be strict?} Yes. Example: $\Omega=[0,1]$ with Lebesgue measure, $\mathcal F$ the Borel sets, $X_k=\mathbb 1\{\omega>1/2\}$ for all $k$. Then $\mathcal F^X_n=\{\emptyset,[0,\tfrac12],(\tfrac12,1],\Omega\}$ (four events) for all $n$, far smaller than $\mathcal F$: for example the event $\{\omega<1/4\}$ is in $\mathcal F$ but is never decided by watching $X$. For a flow: $\mathcal F$ contains every question one could ask about the full turbulent field, while $\mathcal F^X_n$ contains only questions answerable from the first $n$ readings of one probe.
+
+\textbf{Equality.} $\mathcal F_\infty^X=\mathcal F$ when the process determines the whole outcome (e.g.\ the canonical space $\Omega=\{H,T\}^{\mathbb N}$ with $X_k$ the $k$-th coordinate).
+
+\textbf{What to remember.} $\mathcal F$ = everything that could be asked; $\mathcal F_n^X\subseteq\mathcal F$ = what the first $n$ observations can answer.
+\end{qa}
+
+\begin{qa}[PS\#P16]{A filtration is any nested family $(\mathcal F_n)$ of sub-$\sigma$-algebras of $\mathcal F$, while the natural filtration of a process $X$ is $\mathcal F_n^X=\sigma(X_1,\dots,X_n)$. Is each member of an arbitrary filtration a natural filtration? When is a filtration ``natural'' and what is the relation between the two notions?}\label{ch20:ps-p16}
+\textbf{Answer.} No: ``natural'' describes the \emph{whole family} relative to a particular process, not a single member. A filtration is natural for $X$ if $\mathcal F_n=\sigma(X_1,\dots,X_n)$ for every $n$. Any other nested family is a filtration but not natural for that process. The natural filtration of $X$ is the smallest filtration to which $X$ is adapted.
+
+\textbf{Example of a non-natural filtration.} Let $X_1,X_2,\dots$ be independent fair coin tosses and let $Y$ be an extra independent variable (say the setting of a hidden switch). $\mathcal G_n=\sigma(X_1,\dots,X_n,Y)$ is a filtration, $X$ is adapted to it, but $\mathcal G_n\ne\sigma(X_1,\dots,X_n)$: the observer knows more than the process shows. Another example: $\mathcal H_n=\sigma(X_1,\dots,X_{n-1})$ (information delayed by one step); $X$ is not adapted to it.
+
+\textbf{Every $\sigma$-algebra is a natural one of \emph{some} variable.} A single $\mathcal F_n$ is generated by some collection of random variables, so (in nice cases) one can build a process with that natural filtration, but this is a statement about existence, not about an arbitrary filtration given in advance.
+
+\textbf{Fluid analogy.} The natural filtration is the information of one probe. A bigger filtration is the information of a whole probe array or of probe plus knowledge of the inflow condition: the probe signal is still adapted, but the observer knows more.
+
+\textbf{What to remember.} Natural filtration = smallest one to which $X$ is adapted. A general filtration may contain more information than $X$ reveals.
+\end{qa}
+
+\begin{qa}[PS\#P17]{A fair coin is tossed $n$ times, $X_k=+1$ for heads and $-1$ for tails, and $S_k=X_1+\dots+X_k$ is the running score. Write down the sample space, the $\sigma$-field, the filtration (which is also the natural filtration of $X$), say which processes are adapted, and show that $S_k$ is a martingale while $X_{k+1}$ is not adapted.}\label{ch20:ps-p17}
+\textbf{Sample space and $\sigma$-field.} $\Omega=\{-1,1\}^n$ has $2^n$ outcomes (e.g.\ $2^4=16$). The full $\sigma$-field $\mathcal F=2^\Omega$ (all subsets) has $2^{2^n}$ events: for $n=4$ it is $65536$.
+
+\textbf{Filtration.} $\mathcal F_k=\sigma(X_1,\dots,X_k)$ consists of all unions of ``prefix classes'' $\{\omega:(\omega_1,\dots,\omega_k)=\text{given}\}$; there are $2^k$ classes and $2^{2^k}$ events: $2,4,16,256,65536$ for $k=0,\dots,4$. Because $\mathcal F_k$ is generated by the process itself, it is the \emph{natural} filtration. $\mathcal F_0=\{\emptyset,\Omega\}$ is ``know nothing'' and $\mathcal F_n=\mathcal F$ is ``know everything''.
+
+\textbf{Adapted.} A process $Y_k$ is adapted if $Y_k$ is $\mathcal F_k$-measurable (a function of the first $k$ tosses). $X_k$, $S_k$, $S_k^2$, $\max_{j\le k}S_j$ are adapted. $X_{k+1}$, or $S_n$ for $k<n$, are not: they need later tosses. The ``bet'' $H_k=\mathbb 1\{S_{k-1}>0\}$ is even \emph{predictable} ($\mathcal F_{k-1}$-measurable).
+
+\textbf{Martingale.} $\E[S_{k+1}\mid\mathcal F_k]=S_k+\E[X_{k+1}]=S_k$ because $X_{k+1}$ is independent of $\mathcal F_k$ with mean $0$. Also $S_k^2-k$ is a martingale ($\E[S_{k+1}^2\mid\mathcal F_k]=S_k^2+1$), and $M_k=\E[S_n\mid\mathcal F_k]=S_k$ is the Doob martingale. For a biased coin with $\Pr(+1)=p$ the process $S_k-k(2p-1)$ is the martingale, $S_k$ itself is a submartingale if $p>\frac12$. Verified by exact enumeration for $n=4$: all $2^4$ prefix classes satisfy both identities.
+
+\textbf{What to remember.} Counts $2,4,16,256,\dots$; filtration = information after $k$ tosses; $S_k$ adapted and a martingale; $X_{k+1}$ not adapted.
+\end{qa}
+
+\begin{qa}[PS\#P18]{A stochastic process $Y_n$ is called adapted to a filtration $(\mathcal F_n)$ if $Y_n$ is determined by the information in $\mathcal F_n$. Why do we want a random process to be adapted, and how does adaptedness differ from predictability?}\label{ch20:ps-p18}
+\textbf{Intuition.} Adaptedness is causality: $Y_n$ is only allowed to depend on what has been revealed by time $n$. A forecast, a control action or a trading rule that uses tomorrow's data is not physically realisable; the mathematics must forbid it, otherwise results like ``no strategy beats a fair game'' are false.
+
+\textbf{Why it is needed.} (1) \emph{Conditional expectations and martingales:} $\E[Y_{n+1}\mid\mathcal F_n]=Y_n$ is meaningful and useful only if $Y_n$ is itself known at time $n$ (otherwise one cannot say what ``$Y_n$ given $\mathcal F_n$'' is). (2) \emph{Stochastic integrals:} $\sum H_k(M_{k+1}-M_k)$ is a martingale only if the integrand $H_k$ does not look into the future of $M$. (3) \emph{Stopping times:} the decision ``stop at $n$'' must be adapted, e.g.\ ``stop the first time the probe exceeds $3\sigma$''.
+
+\textbf{Numerical illustration.} A fair coin pays $+1$/$-1$. A bettor who stakes on the \emph{next} toss's outcome (not adapted: stake $=X_{k+1}$) wins exactly $+1$ per round, i.e.\ $+100$ after $100$ rounds. An adapted bettor whose stake is any function of the past ends with expected gain $0$. The difference in rules, not in luck, produces the sure win.
+
+\textbf{Adapted versus predictable.} Adapted: $H_n\in\mathcal F_n$. Predictable: $H_n\in\mathcal F_{n-1}$ (known one step ahead). A trading or control strategy must be predictable: the decision for the step $n-1\to n$ is made at time $n-1$. In discrete time, ``stake for the next toss, chosen after seeing the previous results'' is predictable; ``stake chosen after seeing the toss'' is merely adapted and again allows cheating. In continuous time the distinction is subtler (left-continuous adapted processes are predictable), which is why the It\^o integral uses the left-endpoint rule.
+
+\textbf{What to remember.} Adapted = no peeking at the future; predictable = decided one step before it acts.
+\end{qa}
+
+\begin{qa}[PS\#P20]{In a continuous-time Markov chain with transition rates $q_{ij}\ge0$ ($i\ne j$, the rate of jumps from state $i$ to state $j$) the diagonal entries of the rate matrix $Q$ are defined as $q_{ii}=-\sum_{j\ne i}q_{ij}$. Show that this convention precisely accounts for the loss of probability mass from state $i$ and its gain in the other states, so that total probability is conserved.}\label{ch20:ps-p20}
+\textbf{Intuition.} Probability is like fluid mass in a network of tanks: the diagonal entry records the total outflow of tank $i$; the off-diagonal entries are the pipes delivering that outflow to the other tanks. Nothing is created or destroyed.
+
+\textbf{Derivation.} In a short time $h$, $\Pr(X_{t+h}=j\mid X_t=i)=q_{ij}h+o(h)$ for $j\ne i$ and $\Pr(X_{t+h}=i\mid X_t=i)=1-\sum_{j\ne i}q_{ij}h+o(h)$ (the chain stays unless it jumps). Write $p_i(t)=\Pr(X_t=i)$. Gain in state $j$ per unit time: $\sum_{i\ne j}p_iq_{ij}$; loss: $p_j\sum_{k\ne j}q_{jk}$. So $\dot p_j=\sum_{i\ne j}p_iq_{ij}-p_j\sum_{k\ne j}q_{jk}=\sum_ip_iq_{ij}$ once we set $q_{jj}=-\sum_{k\ne j}q_{jk}$. This is $\dot p=pQ$ for the row vector $p$ (in column notation $\dot P=Q^{\mathsf T}P$).
+
+\textbf{Conservation.} $\sum_j\dot p_j=\sum_ip_i\sum_jq_{ij}=\sum_ip_i\big(q_{ii}+\sum_{j\ne i}q_{ij}\big)=0$. Each row of $Q$ sums to zero: the mass that leaves $i$ (the $q_{ii}$ term, counted negatively) equals the sum of the masses that arrive in the other states (the off-diagonal terms of row $i$). Equivalently, as $h\to0$ the rows of the transition matrix $P(h)=I+hQ+o(h)$ sum to one.
+
+\textbf{Example.} Rates $q_{12}=2$, $q_{13}=1$: leaving state 1 at total rate $3$, so $q_{11}=-3$. If $p_1=0.5$ the mass $1.5$ per unit time leaves state 1: $1.0$ arrives in state 2 and $0.5$ in state 3. The row $(-3,2,1)$ sums to zero.
+
+\textbf{What to remember.} Diagonal = minus the total exit rate; rows sum to zero; this is exactly mass conservation of the master equation.
+\end{qa}
+
+\begin{qa}[PS\#P21]{If a positive random variable $T$ (a waiting time) has an exponential distribution $\Pr(T>t)=\ee^{-\lambda t}$, does this indicate that some hidden memoryless property is at work, and conversely, if a waiting time is not exponential does it necessarily have memory?}\label{ch20:ps-p21}
+\textbf{Answer.} Yes in the precise sense that the exponential law is the \emph{only} continuous law with the memoryless property $\Pr(T>t+s\mid T>t)=\Pr(T>s)$, so an exponential waiting time is equivalent to a constant event rate (hazard rate $\lambda$) and independence of the past. It is a statement about the stochastic mechanism, not just the shape of a histogram.
+
+\textbf{Proof of the equivalence.} Let $G(t)=\Pr(T>t)$. Memorylessness says $G(t+s)=G(t)G(s)$; with $G$ monotone this Cauchy functional equation has the solution $G(t)=\ee^{-\lambda t}$. Conversely $\Pr(T>t+s)/\Pr(T>t)=\ee^{-\lambda s}$ does not depend on $t$. The hazard rate $h(t)=-\dot G/G=\lambda$ is constant: the instantaneous chance of the event is the same regardless of how long we have waited.
+
+\textbf{A second source: maximum entropy.} Among positive variables with a given mean, the exponential law has the largest differential entropy ($1+\ln\mu$ nats for mean $\mu$): it is the least informative law with that mean. So seeing exponential data may also mean ``we only know the mean''.
+
+\textbf{Non-exponential means memory (or heterogeneity).} A mixture of two exponentials (fast events $\lambda_1=1$, slow events $\lambda_2=0.1$ with equal probability, mean $5.5$) is not memoryless: $\Pr(T>t+1\mid T>t)=0.636$ at $t=0$, $0.829$ at $t=2$, $0.905$ at $t=10$ (approaching $\ee^{-0.1}=0.905$). The longer you have waited the more likely you are in the slow population: the hazard decreases although each individual component is memoryless. Heterogeneity mimics memory.
+
+\textbf{Fluid example.} Time between bubbles detaching at random from a nozzle at rate $50\,\mathrm s^{-1}$: exponential, mean $20$ ms. Periodic vortex shedding gives nearly constant gaps (hazard rising from $0$ to infinity): strong memory.
+
+\textbf{What to remember.} Exponential $\Leftrightarrow$ constant hazard $\Leftrightarrow$ memoryless; a decreasing or increasing hazard signals heterogeneity or memory.
+\end{qa}
+
+\begin{qa}[PS\#P22]{Why does standard Brownian motion $W_t$ have to be a centered Gaussian process (a process whose finite-dimensional distributions are jointly Gaussian with zero mean and covariance $\E[W_sW_t]=\min(s,t)$)? Why centered, and why Gaussian?}\label{ch20:ps-p22}
+\textbf{Intuition.} Brownian motion is the limit of a random walk with many tiny independent kicks: the central limit theorem forces Gaussian increments, and having no drift (and starting at $0$) forces mean zero. The covariance $\min(s,t)$ encodes independent increments.
+
+\textbf{Why centered.} Independent stationary increments with finite variance imply that the mean $m(t)=\E W_t$ satisfies $m(t+s)=m(t)+m(s)$ (increments have the same mean over equal times); with continuity this gives $m(t)=\mu t$. The standard Wiener process fixes $\mu=0$ (no drift): a general process with $\mu\ne0$ is the Brownian motion with drift $W_t+\mu t$, which is not a martingale. So ``centered'' is a normalisation, not a theorem about all stationary-independent-increment processes.
+
+\textbf{Why Gaussian.} Split $[0,t]$ into $n$ pieces: $W_t=\sum_{i}(W_{it/n}-W_{(i-1)t/n})$, a sum of $n$ i.i.d.\ variables of variance $t/n$. Continuity of paths forbids jumps (the Lindeberg condition holds), and the CLT then forces $W_t\sim N(0,t)$. Without path continuity other processes with independent stationary increments exist: the Poisson process (counts), the Cauchy process, general L\'evy processes.
+
+\textbf{Equivalent definition via covariance.} If $(W_t)$ is jointly Gaussian with mean zero and $\Cov(W_s,W_t)=\min(s,t)$ then for $s<t$: $\Cov(W_t-W_s,W_s)=s-s=0$. For jointly Gaussian variables zero covariance means independence, so increments are independent of the past, and $\mathrm{Var}(W_t-W_s)=t+s-2s=t-s$. Thus ``centered Gaussian with covariance $\min(s,t)$ and continuous paths'' is equivalent to the usual definition. The Gaussian property matters because a Gaussian law is entirely fixed by mean and covariance.
+
+\textbf{Contrast.} fBm keeps ``centered Gaussian'' but replaces the covariance by $\frac12(s^{2H}+t^{2H}-|t-s|^{2H})$, losing independence of increments for $H\ne\frac12$.
+
+\textbf{What to remember.} Centered: no drift, a convention. Gaussian: forced by independent stationary increments plus continuous paths.
+\end{qa}
+
+\begin{qa}[PS\#P23]{What is the Hurst parameter $H$ of a fractional Brownian motion, defined as the centered Gaussian process $B_H(t)$ with $B_H(0)=0$ and covariance $\E[B_H(s)B_H(t)]=\frac12\big(s^{2H}+t^{2H}-|t-s|^{2H}\big)$, and in which range can it lie?}\label{ch20:ps-p23}
+\textbf{Definition.} $H\in(0,1)$ is the single parameter that fixes the covariance above. For $H=\frac12$ the covariance is $\frac12(s+t-|t-s|)=\min(s,t)$: ordinary Brownian motion. Equivalent descriptions: (i) $\E(B_H(t)-B_H(s))^2=|t-s|^{2H}$ (variance of increments grows like lag$^{2H}$); (ii) $B_H(ct)\overset d=c^HB_H(t)$ (self-similarity with exponent $H$).
+
+\textbf{Why $0<H<1$.} The function $\frac12(s^{2H}+t^{2H}-|t-s|^{2H})$ is a legitimate (positive semi-definite) covariance only for $0<H\le1$; $H=1$ gives $B(t)=tZ$ with $Z$ a single Gaussian: every path is a straight line through the origin with random slope, a degenerate case without any roughness. For $H>1$ the formula cannot be a covariance: the triangle inequality for standard deviations, $\|B(2)\|\le\|B(2)-B(1)\|+\|B(1)\|$, would read $2^H\le1+1$, which fails. So the proper range of genuine fractional Brownian motion is $0<H<1$.
+
+\textbf{Name.} The scaling of range of reservoir levels with record length that the hydrologist H.\,E.\ Hurst found in his study of the Nile ($R/S\sim n^H$, a value near $0.7$) gave the parameter its name; Mandelbrot and van Ness introduced the process.
+
+\textbf{Three regimes.} $H=\frac12$: independent increments. $H>\frac12$: positively correlated increments (persistent, smoother paths, long memory). $H<\frac12$: negatively correlated increments (anti-persistent, rougher, jagged paths). Numerical sample paths for $H=0.3,0.5,0.7$ are shown below in the answer on what $H$ signifies.
+
+\textbf{What to remember.} $H$ controls the roughness of the path and the correlation of its increments; $H=\frac12$ is classical Brownian motion.
+\end{qa}
+
+\begin{qa}[PS\#P24]{What does the Hurst parameter $H\in(0,1)$ of fractional Brownian motion $B_H(t)$ (a centered Gaussian process with increment variance $\E(B_H(t+\tau)-B_H(t))^2=\tau^{2H}$) signify physically and geometrically?}\label{ch20:ps-p24}
+\textbf{Intuition.} $H$ tells you how a signal's typical change grows with the time over which you look: a fluctuation over a lag $\tau$ has size $\tau^H$. A small $H$ means the signal wiggles violently at small scales (rough, like a turbulent velocity time series), a large $H$ means it is smooth and drifts coherently (like a slowly varying mean).
+
+\textbf{Meanings.} (1) \emph{Roughness and fractal dimension:} paths are H\"older continuous with every exponent $<H$ (not with $H$ itself), and the graph has fractal dimension $D=2-H$: $D=1.7$ for $H=0.3$, $D=1.5$ for $H=0.5$ and $D=1.3$ for $H=0.7$. (2) \emph{Memory:} increments over adjacent windows of equal length have correlation $\rho=2^{2H-1}-1$: $-0.242$, $0$, $+0.320$ for $H=0.3,0.5,0.7$. (3) \emph{Spectrum:} the power spectrum scales like $f^{-(2H+1)}$; for $H=\frac13$ this is $f^{-5/3}$, the Kolmogorov inertial-range law. (4) \emph{Scaling:} $B_H(ct)\overset d=c^HB_H(t)$.
+
+\textbf{Numerical illustration.} The figure shows three paths driven by the same Gaussian numbers, and the measured increment variance against lag from $400$ simulated paths: log-log slopes $0.60,\ 1.00,\ 1.40$ for $H=0.3,0.5,0.7$, i.e.\ slope $=2H$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch20_ps_fbm_paths_scaling}
+\caption{Left: fractional Brownian paths with the same underlying random numbers; $H=0.3$ (blue, solid) is jagged, $H=0.5$ (black, dashed) is Brownian, $H=0.7$ (red, dash-dotted) is smooth. Right: mean squared increment against lag $\tau$ on log axes (symbols: simulation, lines: $\tau^{2H}$); the slope is $2H$, which is how $H$ is estimated from data.}\label{ch20:fig-ps-fbm1}\end{figure}
+
+\textbf{Caveat.} $H$ describes the scaling of a \emph{self-similar} model. A stationary velocity signal has $H$-like scaling only between the dissipation time and the integral time (increments saturate beyond).
+
+\textbf{What to remember.} Small $H$: rough, anti-persistent; $H=\frac12$: uncorrelated; large $H$: smooth, persistent. Exponent of the lag in the increment standard deviation.
+\end{qa}
+
+\begin{qa}[PS\#P25]{In texts on Brownian motion one meets ``classical'' and ``non-classical'' cases. What are they, i.e.\ how does ordinary Brownian motion ($H=\frac12$) differ from fractional Brownian motion with $H\ne\frac12$?}\label{ch20:ps-p25}
+\textbf{Caution on terminology.} These words are not a fixed technical standard. The usual usage is: \emph{classical} Brownian motion is the Wiener process ($H=\frac12$, independent increments), and \emph{non-classical} (or ``fractional'') refers to $H\ne\frac12$. Check the source's definition before relying on the labels.
+
+\textbf{Differences.}
+\begin{tabular}{lll}
+Property&classical ($H=\frac12$)&fractional ($H\ne\frac12$)\\\hline
+increments&independent&correlated ($2^{2H-1}-1$ at lag one)\\
+Markov property&yes&no (memory of the full past)\\
+martingale&yes&no\\
+semimartingale&yes&no\\
+It\^o calculus&applies&does not apply\\
+quadratic variation&$t$&$0$ ($H>\frac12$) or $\infty$ ($H<\frac12$)\\
+spectrum&$f^{-2}$&$f^{-(2H+1)}$
+\end{tabular}
+
+\textbf{What is shared.} Both are centered Gaussian, self-similar ($B(ct)\overset d=c^HB(t)$), with stationary increments and continuous paths. The only difference is the covariance of increments, set by $H$.
+
+\textbf{Numbers.} Correlation of unit increments: $-0.242$ ($H=0.3$), $0$ ($0.5$), $0.320$ ($0.7$). Sum of squared increments of paths with $n=1024$ steps on $[0,1]$: $16.0,\ 1.0,\ 0.063$ (formula $n^{1-2H}$): the classical case is the unique one with a finite non-zero quadratic variation.
+
+\textbf{Why it matters.} Classical Brownian motion models independent molecular kicks (Brownian particle); fractional models appear when a medium has memory (anomalous diffusion, hydrology, turbulent velocity records at small scales).
+
+\textbf{What to remember.} Classical: independent increments, Markov, semimartingale. Non-classical: dependent increments, memory, not a semimartingale.
+\end{qa}
+
+\begin{qa}[PS\#P26]{Prove that fractional Brownian motion $B_H$ (centered Gaussian, $B_H(0)=0$, covariance $\frac12(s^{2H}+t^{2H}-|t-s|^{2H})$) is self-similar: for every $c>0$ the process $(B_H(ct))_{t\ge0}$ has the same law as $(c^HB_H(t))_{t\ge0}$.}\label{ch20:ps-p26}
+\textbf{Plan.} Two centered Gaussian processes with the same covariance function have the same finite-dimensional distributions (a Gaussian law is determined by its mean and covariance), hence the same law. So compare covariances.
+
+\textbf{Step 1 (means).} Both $B_H(ct)$ and $c^HB_H(t)$ are centered Gaussian: for $B_H(ct)$ this is the definition, for $c^HB_H(t)$ it is a constant multiple of a centered Gaussian.
+
+\textbf{Step 2 (covariances).} For the first process,
+\[\E[B_H(cs)B_H(ct)]=\tfrac12\big((cs)^{2H}+(ct)^{2H}-|ct-cs|^{2H}\big)=c^{2H}\cdot\tfrac12\big(s^{2H}+t^{2H}-|t-s|^{2H}\big).\]
+For the second, $\E[c^HB_H(s)\,c^HB_H(t)]=c^{2H}\cdot\tfrac12(s^{2H}+t^{2H}-|t-s|^{2H})$: identical. (Each power $a^{2H}$ simply picks up a factor $c^{2H}$ when the arguments are scaled by $c$.)
+
+\textbf{Step 3 (conclusion).} For any times $t_1,\dots,t_m$ the vectors $(B_H(ct_i))_i$ and $(c^HB_H(t_i))_i$ are centered Gaussian with the same covariance matrix, hence equal in law. $\square$
+
+\textbf{Interpretation.} Zooming in by a factor $c$ in time and rescaling the amplitude by $c^H$ gives a statistically indistinguishable path: the paths have no characteristic scale. In terms of a velocity record: speeding up the playback by $c$ and scaling the amplitude by $c^{H}$ ($c^{1/3}$ in K41) returns the same statistics.
+
+\textbf{Example.} $H=0.3$, $c=8$: $\mathrm{Var}\,B_H(8t)=8^{0.6}t^{0.6}=3.48\,t^{0.6}$; amplitude factor $c^H=1.87$, squared $3.48$.
+
+\textbf{What to remember.} Self-similarity follows because the covariance is homogeneous of degree $2H$.
+\end{qa}
+
+\begin{qa}[PS\#P27]{Prove that fractional Brownian motion $B_H$ has stationary increments: for every $h>0$ the process $(B_H(t+h)-B_H(h))_{t\ge0}$ has the same law as $(B_H(t))_{t\ge0}$.}\label{ch20:ps-p27}
+\textbf{Plan.} Again compare the covariances of two centered Gaussian processes. The key identity is that the covariance of any two increments depends only on the four time points through differences.
+
+\textbf{Step 1 (increment covariance).} Let $C(s,t)=\frac12(s^{2H}+t^{2H}-|s-t|^{2H})$. For $a<b$ and $c<d$,
+\[\E[(B_b-B_a)(B_d-B_c)]=C(b,d)-C(b,c)-C(a,d)+C(a,c).\]
+Insert $C$: all the terms $b^{2H},d^{2H},c^{2H},a^{2H}$ appear once with sign $+$ and once with sign $-$ and cancel, leaving
+\[\tfrac12\big(|b-c|^{2H}+|a-d|^{2H}-|b-d|^{2H}-|a-c|^{2H}\big).\]
+
+\textbf{Step 2 (shift invariance).} The result depends only on differences of time points, so replacing $(a,b,c,d)$ by $(a+h,b+h,c+h,d+h)$ does not change it. (Checked numerically: $a=0.3,b=1.1,c=0.7,d=2.0,H=0.37$ gives $0.27796$ and the same for all four points shifted by $5$.)
+
+\textbf{Step 3 (conclusion).} The process $Y_t=B_H(t+h)-B_H(h)$ is centered Gaussian with $Y_0=0$ and, by Step 1 with $(a,b,c,d)=(h,s+h,h,t+h)$, covariance $\E[Y_sY_t]=\tfrac12\big(s^{2H}+t^{2H}-|t-s|^{2H}\big)=\E[B_H(s)B_H(t)]$ (Step 2 says this does not depend on $h$). So $Y\overset d=B_H$. $\square$
+
+\textbf{Special cases.} Taking $a=c=0$ ($b=d=t$) gives $\mathrm{Var}\,B_t=t^{2H}$; taking the same lag $\tau$ twice gives $\E(B_{t+\tau}-B_t)^2=\tau^{2H}$. For adjacent unit increments ($a=0,b=1,c=1,d=2$) the covariance is $\frac12(0+2^{2H}-1-1)=2^{2H-1}-1$: negative for $H<\frac12$, zero at $H=\frac12$ (Brownian), positive for $H>\frac12$.
+
+\textbf{What to remember.} Stationarity of increments does not mean independence: increments of fBm are stationary but correlated.
+\end{qa}
+
+\begin{qa}[PS\#P28]{Prove with the Kolmogorov--Chentsov continuity theorem that fractional Brownian motion with Hurst parameter $H\in(0,1)$ has a version with continuous sample paths, and state the H\"older exponent obtained. (Kolmogorov--Chentsov: if $\E|X_t-X_s|^p\le C|t-s|^{1+\beta}$ for some $p,\beta>0$ then $X$ has a modification with locally $\gamma$-H\"older paths for every $\gamma<\beta/p$.)}\label{ch20:ps-p28}
+\textbf{Intuition.} A process is defined only through its finite-dimensional laws, which say nothing about paths between countably many times. The theorem converts a moment bound on increments into continuity; fBm's increments are Gaussian with variance $|t-s|^{2H}$, so all moments are known exactly.
+
+\textbf{Step 1 (moments).} $B_H(t)-B_H(s)\sim N(0,|t-s|^{2H})$, so $\E|B_H(t)-B_H(s)|^p=c_p|t-s|^{pH}$ with $c_p=\E|N(0,1)|^p<\infty$ (e.g.\ $c_2=1$, $c_4=3$, $c_{10}=945$).
+
+\textbf{Step 2 (condition).} Need $pH=1+\beta$ with $\beta>0$: choose $p>1/H$. Then $\beta=pH-1$ and $\beta/p=H-\frac1p$.
+
+\textbf{Step 3 (conclusion).} For every $p>1/H$ there is a modification with locally $\gamma$-H\"older paths for all $\gamma<H-\frac1p$. Letting $p\to\infty$ (all moments exist) the exponent can be any $\gamma<H$. $\square$ For example $H=0.3$: $p=10$ gives $\gamma<0.2$; $p=100$ gives $\gamma<0.29$.
+
+\textbf{Remarks.} (a) The result is sharp in the sense that paths are not $H$-H\"older uniformly; a logarithmic correction (modulus of continuity $\tau^H\sqrt{\ln(1/\tau)}$) appears. (b) For $H=\frac12$ the paths are H\"older of every exponent $<\frac12$ but nowhere differentiable. (c) For $H<\frac12$ the paths are rougher than Brownian; for $H>\frac12$ more regular but still nowhere differentiable.
+
+\textbf{What to remember.} Gaussian increment moments $\propto|t-s|^{pH}$ with $p$ arbitrarily large give continuity with H\"older exponent arbitrarily close to $H$.
+\end{qa}
+
+\begin{qa}[PS\#P29]{Explain It\^o calculus to a non-specialist: why ordinary calculus fails for a quantity driven by Brownian motion, what the It\^o integral and It\^o's lemma say, and what the extra term means, with a numerical example.}\label{ch20:ps-p29}
+\textbf{Intuition.} A Brownian path wiggles so violently that over a tiny time step $\Delta t$ it moves by about $\sqrt{\Delta t}$, not $\Delta t$. In ordinary calculus $(\Delta x)^2\sim\Delta t^2$ is negligible; for Brownian motion $(\Delta W)^2\sim\Delta t$ is of the same order as the time step and must be kept. It\^o calculus is calculus with the rule $(\mathrm dW)^2=\mathrm dt$. Fluid analogy: the position of a tracer in turbulence over times longer than the correlation time performs a random walk; squared displacements grow linearly.
+
+\textbf{The integral.} $\int_0^tH\,\mathrm dW=\lim\sum_kH(t_k)\big(W(t_{k+1})-W(t_k)\big)$ with the integrand evaluated at the \emph{left} endpoint (it cannot depend on the future). Numerical test on one simulated path with $10^4$ steps on $[0,1]$: $W(1)=1.510$, $W(1)^2=2.279$. The left-endpoint sum $\sum W(t_k)\Delta W_k=0.639$; the right-endpoint sum is $1.640$; they differ by $1.001\approx\sum(\Delta W)^2\to t=1$. The Stratonovich (midpoint) value is $W(1)^2/2=1.139$. The ordinary rule would predict $W^2/2=1.139$; the It\^o result is $(W(1)^2-1)/2=0.639$, matching the left sum.
+
+\textbf{It\^o's lemma.} For $f$ smooth, $\mathrm df(W)=f'(W)\mathrm dW+\frac12f''(W)\mathrm dt$. The second term is the price of $(\mathrm dW)^2=\mathrm dt$. For $f=W^2$: $\mathrm d(W^2)=2W\mathrm dW+\mathrm dt$.
+
+\textbf{Consequence: geometric Brownian motion.} $\mathrm dS=\sigma S\,\mathrm dW$ has solution $S=\exp(\sigma W-\frac12\sigma^2t)$. For $\sigma=1,t=1$: $\E S=1$ (martingale) but the median is $\ee^{-1/2}=0.607$ and $\Pr(S<1)=0.691$ (simulated $0.691$): the typical path decays although the mean is constant.
+
+\textbf{Why It\^o and not ordinary integrals.} It\^o integrals of adapted integrands are martingales, so $\E\int H\mathrm dW=0$ and $\E(\int H\mathrm dW)^2=\E\int H^2\mathrm dt$ (the It\^o isometry). This is the cost-benefit: the chain rule changes, but expectations stay simple.
+
+\textbf{What to remember.} Left-endpoint integrals, and an extra $\frac12f''\mathrm dt$ term, because Brownian increments squared add up to time.
+\end{qa}
+
+\begin{qa}[PS\#P30]{Why does It\^o calculus not apply to fractional Brownian motion with Hurst parameter $H\ne\frac12$? Compute the quadratic variation $\sum_i(\Delta B_H)^2$ for $H<\frac12$, $H=\frac12$ and $H>\frac12$ and explain what goes wrong in each case.}\label{ch20:ps-p30}
+\textbf{Intuition.} It\^o calculus is built for semimartingales: a martingale part with finite quadratic variation plus a finite-variation part. Fractional Brownian motion for $H\ne\frac12$ is neither; its increments are correlated, so the martingale machinery (conditional expectations of future increments) does not hold.
+
+\textbf{Quadratic variation.} With $n$ equal steps on $[0,1]$, $\E\sum_i(\Delta B_H)^2=n\cdot n^{-2H}=n^{1-2H}$ (each increment has variance $n^{-2H}$). So as $n\to\infty$: $H=\frac12$: $1$ (the familiar $[W]_t=t$); $H>\frac12$: $\to0$; $H<\frac12$: $\to\infty$. Simulation ($100$ paths each): $H=0.3$: $3.82,5.31,7.08,9.12,12.1,16.0$ for $n=32,\dots,1024$ (theory $n^{0.4}=16.0$ at $n=1024$); $H=0.5$: $1.00$ throughout; $H=0.7$: $0.254,\dots,0.063$ (theory $n^{-0.4}=0.0625$).
+
+\textbf{Why this excludes semimartingales.} (i) $H<\frac12$: the quadratic variation is infinite; every continuous semimartingale has a finite one. (ii) $H>\frac12$: the quadratic variation is zero. A continuous semimartingale $X=M+A$ with $[X]=[M]=0$ must have $M$ constant, hence $X=A$ of finite variation. But $B_H$ has \emph{infinite} total variation (the sum $\sum|\Delta B_H|\sim n^{1-H}\to\infty$). Contradiction: not a semimartingale for any $H\ne\frac12$. (For $H=\frac12$ the total variation also diverges, as $\sqrt{2n/\pi}=79.8$ for $n=10^4$, but the martingale part carries it.)
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch20_ps_fbm_qv_corr}
+\caption{Left: sum of squared increments of fBm on $[0,1]$ against the number of steps $n$ (symbols: simulation, lines: $n^{1-2H}$) for $H=0.3$ (blue, solid), $0.5$ (black, dashed), $0.7$ (red, dash-dotted). Only $H=\frac12$ is flat: only there does a finite non-zero quadratic variation exist. Right: correlation $\rho(k)$ between increments $k$ steps apart, from $\frac12((k+1)^{2H}-2k^{2H}+|k-1|^{2H})$: negative for $H<\frac12$, positive and slowly decaying for $H>\frac12$.}\label{ch20:fig-ps-fbm2}\end{figure}
+
+\textbf{What replaces It\^o.} For $H>\frac12$ the paths are regular enough for pathwise Young (Riemann--Stieltjes) integration and the \emph{ordinary} chain rule, $\mathrm d(B_H^2)=2B_H\mathrm dB_H$, with no correction term. For $H<\frac12$ one needs rough-path theory. Alternatively a Skorokhod/Malliavin (Wick) integral restores zero mean at the price of a modified chain rule.
+
+\textbf{What to remember.} fBm is a semimartingale only for $H=\frac12$; zero or infinite quadratic variation elsewhere.
+\end{qa}
+
+\begin{qa}[PS\#P31]{What is a semimartingale (a process that can be written as the sum of a local martingale and a process of finite variation), why is the class important for stochastic integration, and which familiar processes are or are not semimartingales?}\label{ch20:ps-p31}
+\textbf{Definition.} A semimartingale is an adapted c\`adl\`ag process $X_t=X_0+M_t+A_t$ where $M$ is a local martingale (a ``fair game'' part, locally) and $A$ is adapted with paths of finite total variation (a ``drift'' part: finite length when you trace the path). Intuition: noise plus bounded-variation trend.
+
+\textbf{Why it is the right class.} The stochastic integral $\int H\mathrm dX=\int H\mathrm dM+\int H\mathrm dA$ is defined as an It\^o integral for the martingale part and an ordinary Stieltjes integral for the finite-variation part. A theorem of Bichteler and Dellacherie says semimartingales are \emph{exactly} the processes for which a sensible integral of predictable processes exists (the integral behaves continuously under uniform convergence of simple integrands). They also have a finite quadratic variation $[X]$ and obey It\^o's formula.
+
+\textbf{Examples.} Brownian motion; Brownian motion with drift $W_t+\mu t$; solutions of It\^o SDEs $\mathrm dX=a\,\mathrm dt+b\,\mathrm dW$ (e.g.\ the Ornstein--Uhlenbeck velocity model of a particle in turbulence); a compensated Poisson process plus drift; $|W_t|$ (Tanaka: $|W|=\beta+L$ with a Brownian $\beta$ and local time $L$); every adapted continuous finite-variation process.
+
+\textbf{Non-examples.} Fractional Brownian motion with $H\ne\frac12$ (zero or infinite quadratic variation; as computed above for $\sum(\Delta B_H)^2\sim n^{1-2H}$). Any continuous process with zero quadratic variation and infinite variation, such as $B_{0.7}$.
+
+\textbf{Numerical contrast.} Brownian path, $n=10^4$ steps: total variation $\sum|\Delta W|\approx n\sqrt{2/\pi}/\sqrt n=79.8$ (growing like $\sqrt n$, so the path has infinite variation: it is not itself of finite variation) but quadratic variation $\sum(\Delta W)^2=1.00$: the martingale part carries the infinite variation and has finite quadratic variation. The decomposition is needed for that reason.
+
+\textbf{What to remember.} Semimartingale = martingale + finite variation; it is the class where It\^o calculus works.
+\end{qa}
+
+\begin{qa}[PS\#P32]{What does the covariance $\Cov(X,Y)=\E[(X-\E X)(Y-\E Y)]$ of two random variables mean, how does it relate to the correlation coefficient, and how does it appear in fluid mechanics?}\label{ch20:ps-p32}
+\textbf{Intuition.} Covariance measures whether $X$ and $Y$ tend to be above their means at the same time (positive), on opposite sides (negative) or unrelated (zero). It is the average of the product of fluctuations, so its sign says ``same direction or opposite'' and its size also depends on the amplitudes (units are units of $X$ times units of $Y$).
+
+\textbf{Correlation.} Normalising by the standard deviations gives $\rho=\Cov(X,Y)/(\sigma_X\sigma_Y)\in[-1,1]$, with $\pm1$ iff $Y$ is a linear function of $X$ (Cauchy--Schwarz). Independent variables have $\Cov=0$, but zero covariance does not imply independence (e.g.\ $X$ symmetric and $Y=X^2$); for jointly Gaussian variables it does.
+
+\textbf{Fluid mechanics.} The Reynolds shear stress is $-\rho\,\overline{u'v'}$, minus density times the covariance of the streamwise and wall-normal velocity fluctuations. In a boundary layer, an ejection ($u'<0,v'>0$) and a sweep ($u'>0,v'<0$) both give $u'v'<0$: this negative covariance is the momentum flux towards the wall. Numerical example: $\sigma_u=1.0\ \mathrm{m/s}$, $\sigma_v=0.5\ \mathrm{m/s}$, $\rho=-0.4$: $\overline{u'v'}=-0.2\ \mathrm{m^2/s^2}$; for air ($1.2\ \mathrm{kg/m^3}$) $\tau=0.24$ Pa.
+
+\textbf{Properties.} $\Cov(X,X)=\Var X$; bilinear; $\Var(X+Y)=\Var X+\Var Y+2\Cov(X,Y)$ (with a positive covariance the sum fluctuates more than independent ones would); $\Cov$ is the inner product of the mean-removed variables in $L^2$, so $\rho$ is the cosine of the angle between them.
+
+\textbf{Processes.} The covariance function $C(s,t)=\Cov(X_s,X_t)$ specifies a Gaussian process completely; for stationary processes it depends on $t-s$ and its Fourier transform is the power spectrum.
+
+\textbf{What to remember.} Covariance = mean product of fluctuations: sign for direction, size for amplitude and linear dependence.
+\end{qa}
+
+\begin{qa}[PS\#P34]{How are the Hurst index $H$ of a fractional Brownian motion and the time lag $\tau$ (or the number of time steps separating two samples) related, and how is $H$ estimated from a measured record?}\label{ch20:ps-p34}
+\textbf{Relation.} By definition $\E(B_H(t+\tau)-B_H(t))^2=\sigma^2\tau^{2H}$: the root-mean-square change over a lag $\tau$ is $\sigma\tau^H$. A log-log plot of the mean squared increment against the lag is a straight line of slope $2H$ (second-order structure function). With $\tau=m\Delta t$ ($m$ time steps): $\mathrm{Var}(\Delta_m)=\sigma^2\Delta t^{2H}m^{2H}$.
+
+\textbf{Numerical check.} $400$ simulated paths with $512$ steps on $[0,1]$, lags $1$ to $160$ steps: fitted slopes $0.605,\ 1.002,\ 1.404$ for $H=0.3,0.5,0.7$ (exact $0.6,\ 1.0,\ 1.4$), giving $\hat H=0.302,\ 0.501,\ 0.702$.
+
+\textbf{Estimators in practice.} (i) \emph{Structure-function slope:} as above; (ii) \emph{rescaled range $R/S$:} $\E[R/S](n)\sim n^H$; (iii) \emph{detrended fluctuation analysis;} (iv) \emph{spectral slope:} PSD $\propto f^{-(2H+1)}$; (v) \emph{wavelets}. Each assumes the model holds over the fitted scales.
+
+\textbf{Caveats.} (a) Only the range of lags where the signal is self-similar may be fitted; for a stationary turbulence signal the increment variance saturates at $2\sigma_u^2$ beyond the integral time, so fitting there gives $H\to0$; at the smallest lags noise and the dissipation range give $H\to1$. (b) A single finite record yields a fluctuating estimate. (c) Heavy tails or non-stationarity mimic long memory. (d) For a fixed probe in the K41 inertial range (Taylor's hypothesis) one expects $H\approx\frac13$ for $u(t)$ (spectrum $f^{-5/3}$).
+
+\textbf{What to remember.} Increment standard deviation $\propto\tau^H$: $H$ is half the log-log slope of the mean squared increment versus lag.
+\end{qa}
+
+\begin{qa}[PS\#P35]{How is the Hurst index $H$ related to the correlation between increments of fractional Brownian motion, i.e.\ to the autocorrelation of fractional Gaussian noise?}\label{ch20:ps-p35}
+\textbf{Derivation.} Let $\xi_k=B_H(k+1)-B_H(k)$ (fractional Gaussian noise, unit steps). The increment-covariance identity gives, with $a=0,b=1,c=k,d=k+1$,
+\[\rho(k)=\E[\xi_0\xi_k]=\tfrac12\big((k+1)^{2H}-2k^{2H}+|k-1|^{2H}\big),\qquad\rho(0)=1.\]
+For $k=1$: $\rho(1)=2^{2H-1}-1$. The same value is the correlation between the increments over \emph{any} two adjacent windows of equal length, for all window sizes (self-similarity).
+
+\textbf{Numbers (computed).}
+\begin{tabular}{lcccc}
+$H$&$\rho(1)$&$\rho(2)$&$\rho(5)$&$\rho(10)$\\\hline
+$0.3$&$-0.242$&$-0.049$&$-0.0128$&$-0.0048$\\
+$0.5$&$0$&$0$&$0$&$0$\\
+$0.7$&$+0.320$&$+0.189$&$+0.107$&$+0.070$
+\end{tabular}
+
+\textbf{Large lags.} $\rho(k)\sim H(2H-1)k^{2H-2}$: positive for $H>\frac12$ and decaying so slowly (power with exponent $2H-2>-1$) that $\sum\rho(k)=\infty$: long-range dependence. For $H<\frac12$ the sum of correlations $1+2\sum\rho(k)$ equals $0$ (checked numerically: $0.0045$ with $2\times10^5$ terms for $H=0.3$): the spectrum of the noise vanishes at zero frequency; negative correlations exactly compensate.
+
+\textbf{Interpretation.} $H>\frac12$: if the signal went up in the last interval it tends to continue (persistent); $H<\frac12$: it tends to reverse (anti-persistent); $H=\frac12$: no information.
+
+\textbf{Relation to the covariance of $B_H$ itself.} The process values are always positively correlated, $\E[B_sB_t]/\sqrt{s^{2H}t^{2H}}>0$ for all $H$; it is the \emph{increments} whose correlation changes sign.
+
+\textbf{What to remember.} $\rho(1)=2^{2H-1}-1$: the sign of $H-\frac12$ fixes the sign of the correlation between successive increments.
+\end{qa}
+
+\begin{qa}[PS\#P37]{How is the Hurst exponent related to the probability distribution of the random variable (for instance to its tails), and does knowing $H$ tell you the distribution of the process values?}\label{ch20:ps-p37}
+\textbf{Short answer.} In fractional Brownian motion, not at all: for every $H$ the values and the increments are Gaussian. $H$ fixes the \emph{dependence structure and scaling}, not the shape of the marginal law. A self-similar process with exponent $H$ ($X(ct)\overset d=c^HX(t)$) has marginals $X(t)\overset d=t^HX(1)$: $H$ gives the way the scale of the law grows with $t$, while the shape is that of $X(1)$.
+
+\textbf{Examples with the same $H$ and different laws.} Fractional Brownian motion (Gaussian). Rosenblatt process (non-Gaussian, $H>\frac12$). Both are $H$-self-similar with stationary increments.
+
+\textbf{Examples where the tail and $H$ are linked.} For an $\alpha$-stable L\'evy motion ($0<\alpha<2$, heavy power-law tails $\Pr(|X|>x)\sim x^{-\alpha}$) self-similarity holds with $H=1/\alpha$: Cauchy motion ($\alpha=1$) has $H=1$, Brownian motion ($\alpha=2$) has $H=\frac12$. The variance is infinite for $\alpha<2$, so $H$ is measured through moments of order $q<\alpha$: $\E|\Delta X|^q\propto\tau^{qH}$.
+
+\textbf{Generalised Hurst exponents.} Define $H(q)$ by $\E|\Delta_\tau X|^q\sim\tau^{qH(q)}$. A monofractal process (fBm) has constant $H(q)=H$; a multifractal one (real turbulence) has $\zeta_q=qH(q)$ concave. K41 predicts $\zeta_q=q/3$ ($H=\frac13$ for all $q$); the She--Leveque form $\zeta_q=q/9+2(1-(2/3)^{q/3})$ gives $\zeta_2=0.696$, $\zeta_3=1$, $\zeta_4=1.28$, $\zeta_6=1.78$ instead of $0.667,1,1.33,2$, so the apparent $H$ decreases with $q$: tails of increments become heavier at small lags.
+
+\textbf{Two sources of apparent long memory.} Mandelbrot's ``Joseph effect'' (genuine correlation, $H>\frac12$ of a Gaussian) and ``Noah effect'' (heavy tails producing large jumps) both raise estimates of $H$ from rescaled-range analysis; one has to separate them by examining the marginal distribution as well.
+
+\textbf{What to remember.} $H$ measures how scale grows with lag and how strongly increments are correlated; the marginal shape (Gaussian or heavy-tailed) is a separate property, except for stable processes where $H=1/\alpha$.
+\end{qa}
+
+\begin{qa}[PS\#P38]{A random variable $X$ is called heavy-tailed if $\ee^{\lambda x}\Pr(X>x)\to\infty$ as $x\to\infty$ for every $\lambda>0$ (essentially equivalently, its moment generating function $\E\ee^{\lambda X}$ is infinite for all $\lambda>0$). Why is the definition made in terms of comparison with an exponential tail?}\label{ch20:ps-p38}
+\textbf{Intuition.} The exponential distribution is the natural dividing line: if a tail decays at least as fast as some exponential, the Chernoff--Cram\'er large-deviation machinery works and large sums are produced by many moderate contributions. A tail slower than every exponential means large deviations are produced by a \emph{single extreme} contribution.
+
+\textbf{Reasons.} (i) \emph{Chernoff bound:} $\Pr(X>x)\le\ee^{-\lambda x}\E\ee^{\lambda X}$. If $\E\ee^{\lambda X}<\infty$ for some $\lambda>0$ the tail is bounded by an exponential. The definition is exactly the failure of this bound for every $\lambda$, which is where Cram\'er's large-deviation theorem stops applying. (ii) \emph{Single big jump:} for heavy-tailed i.i.d.\ variables $\Pr(S_n>x)\sim n\Pr(X_1>x)$ for large $x$ (the sum is large because one term is large), whereas for light tails the cheapest way to reach a large sum is to share the excess among all terms. (iii) \emph{Moments are not the criterion:} the lognormal distribution has all moments finite yet is heavy-tailed in this sense; conversely the moment generating function criterion is the right one for sums.
+
+\textbf{Numbers.} $\lambda=0.1$ and $\ee^{0.1x}\Pr(X>x)$ at $x=20,50$: Gaussian $2\times10^{-88}$, $0$; exponential with unit rate $1.5\times10^{-8}$, $2.9\times10^{-20}$ (light); Pareto with $\Pr(X>x)=x^{-2}$: $0.018$, $0.059$ and growing (heavy); lognormal ($\sigma=1$): $0.010$ at $20$, $0.0068$ at $50$ but $0.045$ at $100$, $28$ at $200$, $2.4\times10^8$ at $400$ (heavy, but only visible at large $x$); stretched exponential $\Pr(X>x)=\ee^{-\sqrt x}$: $1.0$ at $100$, $350$ at $200$ (heavy).
+
+\textbf{Turbulence relevance.} Velocity increments at small separations have stretched-exponential tails, and the dissipation rate has lognormal-like tails: events far beyond $\sigma$ are much more frequent than a Gaussian predicts, so sample moments of high order converge very slowly.
+
+\textbf{What to remember.} Heavy-tailed means ``slower than every exponential'': the exponential is the boundary between large values caused by many small contributions and by one big one.
+\end{qa}
+
+%%CH 25
+\begin{qa}[PS\#P19]{Can aerodynamic noise (sound generated by turbulent flow, e.g.\ jet or wake noise) be modelled as white noise, i.e.\ a stationary random signal with a flat power spectrum and uncorrelated values at different times?}\label{ch25:ps-p19}
+\textbf{Short answer.} Only approximately and only over a limited frequency band. Ideal white noise has a flat spectrum up to infinite frequency, so it has infinite variance and no physical sound source can be exactly white. Aerodynamic noise is broadband, but its spectrum has a shape (a peak, a roll-off, tonal components).
+
+\textbf{Mathematics.} If the pressure fluctuation $p'(t)$ has the correlation $R(\tau)=\sigma^2\ee^{-|\tau|/T}$ with correlation time $T$, the (one-sided) power spectral density is $S(f)=4\sigma^2T/(1+(2\pi fT)^2)$. It is flat (``white'') for $f\ll f_c=1/(2\pi T)$ and falls as $f^{-2}$ above. For $T=1$ ms, $f_c=159$ Hz: the signal is effectively white below about $30$ Hz and not at all above $1$ kHz.
+
+\textbf{When ``white'' is a good model.} (1) The band of interest lies well below $f_c$ (the correlation time is much shorter than the time scales of the system that responds to the noise). (2) The signal is sampled so slowly that successive samples are independent: with sampling interval $\Delta t=5T$ the correlation between neighbours is $\ee^{-5}=0.0067$; a sampled coloured noise looks white. (3) As a driving term (the random forcing in a Langevin model) where the forcing correlation time is short compared with the response time.
+
+\textbf{When it is not.} Jet noise has a broad peak (Strouhal number $St=fD/U_j\approx0.2$ in the far field at small angles to the jet axis, a typical value not exact), wake and cavity flows produce tones, fan and airfoil noise combine broadband and tonal parts. Turbulent-boundary-layer pressure spectra fall as power laws over decades.
+
+\textbf{Related.} White noise as a data-analysis tool: for a given variance and band, a flat spectrum is the maximum-entropy choice; testing for whiteness of prediction residuals is the standard check of a model.
+
+\textbf{What to remember.} Aerodynamic noise is broadband, not white; it can be treated as white only inside a band where its spectrum is flat.
+\end{qa}
+
+%%CH 29
+\begin{qa}[PS\#P33]{Can the intensity of turbulence (the turbulence intensity $\mathrm{TI}=u_{\rm rms}/U$) be modelled by the Hurst exponent of a fractional Brownian motion, in particular with $H=1$, and is there any relation between $\mathrm{TI}$ and $H$?}\label{ch29:ps-p33}
+\textbf{Answer.} No to both parts. $\mathrm{TI}$ measures the \emph{amplitude} of velocity fluctuations; $H$ measures how the \emph{increments scale with lag}. And $H=1$ is not a valid fractional Brownian motion with non-degenerate paths.
+
+\textbf{Why $H=1$ is degenerate.} Setting $H=1$ in the covariance gives $\frac12(s^2+t^2-(t-s)^2)=st$: $B_1(t)=tZ$ with a single Gaussian $Z$: every realisation is a straight line, with no fluctuations whatsoever. A turbulent velocity signal has the opposite character (rough, with $H\approx\frac13$ in the inertial range).
+
+\textbf{Amplitude and exponent are independent parameters.} A model for a velocity record in the inertial range is $u(t)\approx\sigma B_H(t/T)$, with the amplitude $\sigma$ (related to $u_{\rm rms}$ and hence to TI) and the exponent $H$ (roughness) separate. In K41, $S_2(\tau)=\langle(u(t+\tau)-u(t))^2\rangle=C_2(\varepsilon\tau)^{2/3}$ (for a fixed probe, via Taylor's frozen-turbulence hypothesis $r=U\tau$; the \emph{Lagrangian} velocity along a fluid particle instead has $S_2=C_0\varepsilon\tau$, i.e.\ $H=\frac12$), so $H=\frac13$ is independent of $\varepsilon$, $\nu$ and the intensity; only the prefactor changes. With intermittency $\zeta_2=0.696$ (She--Leveque), $H\approx0.35$.
+
+\textbf{Indirect links.} Higher TI generally means larger $\varepsilon$ and a longer inertial range (larger $\mathrm{Re}_\lambda$), which can extend the range of lags where the $H\approx\frac13$ scaling holds, and make the intermittent departures (a lag-dependent $H$) more visible; but TI does not set $H$. The trend ``turbulence intensity rising $\Rightarrow$ lower $H$'' has no theoretical basis.
+
+\textbf{Sanity check with numbers.} Doubling the amplitude of $B_H$ doubles TI-like quantities and multiplies $S_2$ by $4$ at every lag, but leaves the log-log slope $2H$ unchanged. Compare TI$=5\%$ and $20\%$ records: both show $\zeta_2\approx0.7$ in their inertial ranges.
+
+\textbf{What to remember.} TI is the scale (amplitude), $H$ is the shape (roughness); $H=1$ is degenerate and $H\approx\frac13$ for inertial-range velocity.
+\end{qa}
+
+\begin{qa}[PS\#P36]{Check this argument. ``Large eddies persist for a long time and therefore have a long-lasting effect on the flow. A lower Hurst index corresponds to higher turbulence intensity, so the memory keeps increasing as the Hurst index decreases, but in a turbulent flow in which large scales dominate the two are equivalent.'' Which parts are right and which are wrong, when fractional Brownian motion with Hurst index $H$ is used as a model for turbulent velocity?}\label{ch29:ps-p36}
+\textbf{Verdict.} The first sentence is correct physics. The chain of reasoning that follows contains three errors: (i) lower $H$ does not mean higher turbulence intensity; (ii) memory \emph{increases} with $H$ ($H>\frac12$), not with decreasing $H$; (iii) the memory of large eddies is not described by the inertial-range $H$ at all.
+
+\textbf{Correct parts.} Large eddies have long turnover times: for integral length $L$ and velocity $u'$ the time scale is $T_L=L/u'$, much longer than the Kolmogorov time $\tau_\eta=(\nu/\varepsilon)^{1/2}$ (ratio $\sim\mathrm{Re}_L^{1/2}$). The velocity autocorrelation decays over $T_L$.
+
+\textbf{Error (i): intensity.} $\mathrm{TI}=u_{\rm rms}/U$ is the amplitude; $H$ is a scaling exponent (see the answer on turbulence intensity and $H$).
+
+\textbf{Error (ii): memory.} For fractional Gaussian noise, correlation of successive increments is $2^{2H-1}-1$: positive for $H>\frac12$ (persistent, long memory: correlations $\sim k^{2H-2}$ non-summable), negative for $H<\frac12$ (anti-persistent: $-0.242$ at lag one for $H=0.3$, correlations sum to zero, no long memory). A \emph{lower} $H$ means rougher, anti-persistent, less memory in the increments.
+
+\textbf{Error (iii): where large eddies live.} The inertial-range exponent of the velocity \emph{signal} is $H\approx\frac13<\frac12$. The statement ``the signal $u(t)$ is rough'' refers to \emph{small}-scale increments. The memory of large eddies appears at lags comparable to $T_L$: there $S_2(\tau)=2\sigma_u^2(1-\rho_u(\tau))$ saturates at $2\sigma_u^2$ (local $H\to0$), and the spectrum is flat below $f\sim1/T_L$. So a single fBm with $H=\frac13$ describes the velocity only for $\tau_\eta\ll\tau\ll T_L$, and ``more persistent than a random walk'' is not what $H=\frac13$ means. Illustration: $S_2(\tau)/S_2(T_L)=(\tau/T_L)^{2/3}$ gives $0.046$ at $\tau=0.01T_L$, $0.215$ at $0.1T_L$ and saturates at $1$.
+
+\textbf{Where persistence does appear.} In the \emph{integrated} velocity: the displacement $x(t)=\int u\,\mathrm dt$ of a fluid particle moves ballistically, $x\approx u\tau$ ($H=1$), for $\tau\ll T_L$, and diffusively ($\E x^2\propto\tau$, $H=\frac12$, Taylor 1921) for $\tau\gg T_L$. The long-lasting influence of large eddies is a property of correlation time and of integrated quantities, not of the small exponent of the velocity increments.
+
+\textbf{What to remember.} Memory grows with $H$ above $\frac12$; inertial-range velocity has $H\approx\frac13$ (rough); the persistence of large eddies shows in the correlation time $T_L$, not in a small $H$; $H$ is not turbulence intensity.
+\end{qa}

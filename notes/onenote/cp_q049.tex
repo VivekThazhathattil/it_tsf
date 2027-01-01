@@ -1,0 +1,190 @@
+%%CH 01
+\begin{qa}[notebook Q958]{A discrete memoryless source emits symbol $i$ with probability $p_i$ ($i=1,\dots,m$) and has entropy $H(X)=-\sum_ip_i\log_2p_i$ bits. Let $L_H=\sum_ip_i\ell_i$ be the average codeword length of a binary Huffman code for it. Prove that $H(X)\le L_H<H(X)+1$.}\label{ch01:cp-q958}
+\textbf{Lower bound.} Any binary prefix-free code with lengths $\ell_i$ obeys Kraft's inequality $K=\sum_i2^{-\ell_i}\le1$. Define the distribution $q_i=2^{-\ell_i}/K$. Then $\log_2q_i=-\ell_i-\log_2K$, and so
+\[L-H=\sum_ip_i\ell_i+\sum_ip_i\log_2p_i=\sum_ip_i\log_2\frac{p_i}{q_i}-\log_2K=\D pq+\log_2\frac1K .\]
+Both terms are non-negative: $\D pq\ge0$ (relative entropy) and $K\le1$. Hence $L\ge H$ for every prefix-free code, in particular for Huffman's. Equality needs $p=q$ and $K=1$.
+
+\textbf{Upper bound.} Compare with the Shannon code, which uses lengths $s_i=\lceil\log_2\frac1{p_i}\rceil$. These satisfy $\sum_i2^{-s_i}\le\sum_ip_i=1$, so a prefix-free code with these lengths exists. Since $\log_2\frac1{p_i}\le s_i<\log_2\frac1{p_i}+1$, averaging with weights $p_i$ gives $H\le L_{\rm Shannon}<H+1$.
+
+\textbf{Combine.} Huffman's code has the smallest average length among all binary prefix-free codes, so $L_H\le L_{\rm Shannon}<H+1$. Together with the lower bound, $H(X)\le L_H<H(X)+1$.
+
+\textbf{Meaning.} Per symbol, Huffman coding wastes less than one bit. Coding blocks of $n$ symbols of an i.i.d.\ source (entropy $nH$ per block) cuts the loss per source symbol below $1/n$: for $p=(0.9,0.1)$ the Huffman length per symbol is $1,\ 0.645,\ 0.533,\ 0.493$ for $n=1,2,3,4$, against $H=0.469$.
+\end{qa}
+\begin{qa}[notebook Q962]{A binary Huffman code for a source with probabilities $p_1,\dots,p_m$ has average length $L_H$ and the source has entropy $H(X)$ in bits. Under exactly which conditions is $L_H=H(X)$?}\label{ch01:cp-q962}
+\textbf{Claim.} $L_H=H(X)$ if and only if every probability is a negative power of two (the source is dyadic): $p_i=2^{-\ell_i}$ with integers $\ell_i$ (symbols with $p_i=0$ are dropped).
+
+\textbf{Why this is necessary.} For any binary prefix-free code with lengths $\ell_i$, $L-H=\D pq+\log_2\frac1K\ge0$, where $K=\sum_i2^{-\ell_i}\le1$ and $q_i=2^{-\ell_i}/K$ (relative entropy plus the Kraft slack). Equality needs $p=q$ and $K=1$, that is $p_i=2^{-\ell_i}$ with integer $\ell_i$. So if the Huffman code reaches $H$, the source is dyadic and the lengths are the ideal ones, $\ell_i=-\log_2p_i$.
+
+\textbf{Why it is sufficient.} If $p_i=2^{-\ell_i}$, then $\sum_i2^{-\ell_i}=\sum_ip_i=1$, so Kraft's inequality holds with equality and a (complete) prefix-free code with these lengths exists; its average length is $\sum_ip_i\ell_i=-\sum_ip_i\log_2p_i=H$. Huffman's code is optimal, so $L_H\le H$, and with $L_H\ge H$ we get equality.
+
+\textbf{Examples.} For $p=(\frac12,\frac14,\frac14)$ the Huffman code $\{0,10,11\}$ has $L=\frac12+\frac24+\frac24=1.5=H$. For $p=(0.6,0.3,0.1)$ the ideal lengths $0.74,1.74,3.32$ are not integers; the Huffman lengths $(1,2,2)$ give $L=1.4$, $H=1.2955$, a redundancy of $0.1045$ bit.
+
+\textbf{Remember.} Equality is a property of the source, not of the algorithm: for non-dyadic sources every binary symbol code has $L>H$ strictly, and only coding blocks (or arithmetic coding) closes the gap.
+\end{qa}
+\begin{qa}[notebook Q977]{An i.i.d.\ source with entropy $H(X)$ bits per symbol is encoded in blocks of $n$ symbols, treating each block $x^n$ as one super-symbol of probability $p(x^n)=\prod_kp(x_k)$ and applying Shannon--Fano--Elias coding (codeword length $\lceil\log_2\frac1{p(x^n)}\rceil+1$). Prove that the expected length per source symbol tends to $H(X)$ as $n\to\infty$.}\label{ch01:cp-q977}
+\textbf{Length of one block.} Using $a\le\lceil a\rceil<a+1$ with $a=\log_2\frac1{p(x^n)}$, the Shannon--Fano--Elias length $\ell(x^n)$ satisfies $\log_2\frac1{p(x^n)}+1\le\ell(x^n)<\log_2\frac1{p(x^n)}+2$.
+
+\textbf{Average over blocks.} Multiplying by $p(x^n)$ and summing, the expected block length $L_n=\sum_{x^n}p(x^n)\ell(x^n)$ obeys $H(X^n)+1\le L_n<H(X^n)+2$. For an i.i.d.\ source $H(X^n)=nH(X)$ (entropy adds over independent blocks), so
+\[nH(X)+1\le L_n<nH(X)+2 .\]
+
+\textbf{Per symbol.} Dividing by $n$: $H(X)+\frac1n\le\frac{L_n}n<H(X)+\frac2n$. The two outer bounds both tend to $H(X)$, so $L_n/n\to H(X)$. Since no uniquely decodable code can do better than $H(X)$ per symbol, the scheme is asymptotically optimal with redundancy below $2/n$ bit per symbol.
+
+\textbf{Intuition.} The tag construction always wastes between one and two bits, whatever the alphabet. By treating $n$ symbols as one letter, that fixed loss is shared over $n$ symbols.
+
+\textbf{Numbers} (computed exactly for a Bernoulli source with $\Pr(1)=0.1$, $H=0.469$): $L_n/n=2.30,\ 1.30,\ 0.716,\ 0.607,\ 0.551,\ 0.499,\ 0.484$ for $n=1,2,5,10,20,50,100$, always within $2/n$ of $H$. The price is that the alphabet of blocks has $2^n$ elements, which is why arithmetic coding, which builds the interval sequentially without listing blocks, is used in practice.
+\end{qa}
+%%CH 21
+\begin{qa}[notebook Q959]{Huffman's algorithm builds an optimal binary prefix-free code by repeatedly merging the two least probable symbols. Why is it called a greedy algorithm, and prove the greedy-choice property: for symbols with probabilities $p_1,\dots,p_m$ there is an optimal binary prefix code in which the two least probable symbols are siblings at maximum depth. Then show why this makes the merging step safe.}\label{ch21:cp-q959}
+\textbf{Greedy.} At each step the algorithm takes the locally best-looking move (merge the two smallest probabilities) and never reconsiders it, instead of searching all code trees. It works because that local move can always be extended to a global optimum.
+
+\textbf{Setting.} A prefix-free code is a binary tree whose leaves are the symbols; the cost is $L=\sum_ip_i\ell_i$ with $\ell_i$ the depth of leaf $i$. Let $a,b$ be two least probable symbols: $p_a,p_b\le p_i$ for all other $i$.
+
+\textbf{Greedy-choice lemma.} Take an optimal tree. It is full (every internal node has two children): an only child could be moved up, shortening a codeword. Hence at maximum depth $d$ there are two sibling leaves holding symbols $u,v$. Exchange the labels of $a$ and $u$. If $\ell_a<\ell_u=d$, the change in cost is
+\[p_a\ell_u+p_u\ell_a-p_a\ell_a-p_u\ell_u=(p_a-p_u)(\ell_u-\ell_a)\le0,\]
+since $p_a\le p_u$ and $\ell_u\ge\ell_a$. The cost did not increase, so the tree is still optimal. Repeat for $b$ and $v$. Now $a$ and $b$ are siblings at maximum depth in an optimal tree.
+
+\textbf{Safe merge.} Replace the sibling pair $a,b$ by their parent, a new symbol $c$ with probability $p_a+p_b$. A tree $T$ for the original source and the tree $T'$ for the reduced source are related by $L(T)=L(T')+p_a+p_b$ (every leaf below $c$ is one level deeper, and the weight below $c$ is $p_a+p_b$). Because the extra term is the same for all trees in which $a,b$ are siblings, minimising $L(T)$ over such trees is the same as minimising $L(T')$ over the reduced source; by the lemma such trees contain an optimal one.
+
+\textbf{Induction.} For $m=2$ the code $\{0,1\}$ is optimal. If Huffman is optimal for $m-1$ symbols, the reduction shows it is optimal for $m$. Hence the greedy merging yields an optimal prefix code.
+
+\textbf{Remember.} Optimal does not mean unique: ties among equal probabilities give different trees with the same $L$.
+\end{qa}
+\begin{qa}[notebook Q961]{A Huffman code is built by repeatedly merging the two least probable nodes and then labelling the two branches at each merge with $0$ and $1$. Why is the resulting code automatically prefix-free, and why does that make it uniquely and instantaneously decodable? Illustrate with the code $a=0,\ b=10,\ c=11$.}\label{ch21:cp-q961}
+\textbf{Tree picture.} Each merge creates a new internal node with two children; the algorithm never assigns a symbol to a merged node. At the end every original symbol is a leaf of a full binary tree, and its codeword is the string of branch labels read from the root to that leaf.
+
+\textbf{Prefix-free.} A codeword $u$ is a prefix of a codeword $w$ exactly when the node of $u$ lies on the root-to-leaf path of $w$, that is, when $u$ is an ancestor of $w$. A leaf has no descendants, so no symbol (leaf) can be an ancestor of another. Concretely, if $10$ is a codeword, the node reached by $10$ is a leaf, so no longer word such as $101$ can start with it.
+
+\textbf{Uniquely decodable.} Let a bit string be a concatenation of codewords. Two different codewords cannot both be prefixes of the same string: the shorter would be a prefix of the longer. So the first codeword in the string is determined; delete it and repeat on the rest. The parse is unique.
+
+\textbf{Instantaneous decoding.} Start at the root and read bits, going left on $0$ and right on $1$. On reaching a leaf output its symbol and return to the root. The decoder never needs to look ahead, because the codeword ends exactly at the leaf.
+
+\textbf{Example.} With $a=0,b=10,c=11$ the string $01011$ is read as $0\,|\,10\,|\,11=abc$ and there is no other parse.
+
+\textbf{Remember.} The prefix property comes from the tree structure (symbols only at leaves) and holds for every tie-breaking choice; it is not special to Huffman, but Huffman adds optimality of the lengths.
+\end{qa}
+\begin{qa}[notebook Q963]{Compare Huffman coding with Shannon coding (lengths $\lceil\log_2\frac1{p_i}\rceil$), arithmetic coding and fixed-length coding for a source with probabilities $p_i$ and entropy $H$ bits. Discuss optimality, complexity and compression efficiency, and give a numerical example for $p=(0.5,0.25,0.15,0.10)$.}\label{ch21:cp-q963}
+\textbf{Fixed-length.} Every symbol gets $\lceil\log_2m\rceil$ bits ($m$ symbols). It is the simplest and fastest scheme and is optimal only for a uniform source with $m$ a power of two. For skewed sources it ignores the probabilities.
+
+\textbf{Shannon code.} Lengths $\lceil\log_2\frac1{p_i}\rceil$ satisfy Kraft's inequality, so a prefix code exists, with $H\le L<H+1$. It needs no tree search but is not optimal: it can give a likely symbol more bits than necessary.
+
+\textbf{Huffman code.} Merging the two least probable nodes gives the shortest average length among all binary prefix codes, so $L_H\le L_{\rm Shannon}<H+1$. With a priority queue the construction costs $O(m\log m)$; encoding is a table lookup and decoding a tree walk. Its weakness is the integer-length constraint: $L_H=H$ only for dyadic $p_i$.
+
+\textbf{Arithmetic coding.} The whole message $x^n$ is mapped to a subinterval of $[0,1)$ of width $P(x^n)$, and about $-\log_2P(x^n)+2$ bits specify a point in it. For $n$ symbols this is within about $2/n$ bit per symbol of the entropy, with no integer-length loss per symbol, at the price of arithmetic on cumulative probabilities (finite-precision care) and a more intricate implementation.
+
+\textbf{Numbers.} For $p=(0.5,0.25,0.15,0.1)$: $H=1.743$ bits. Fixed-length: $2$ bits. Shannon lengths $(1,2,3,4)$: $L=1.85$. Huffman lengths $(1,2,3,3)$: $L=1.75$. Arithmetic: close to $1.743$ plus a $2/n$ overhead.
+
+\textbf{Remember.} Huffman never loses to the Shannon code and always satisfies $L_H\ge H$, with arithmetic coding removing the remaining integer loss; fixed-length coding can beat the Shannon code on skewed small alphabets but never Huffman. The choice in practice trades a few percent of compression against speed and simplicity.
+\end{qa}
+\begin{qa}[notebook Q964]{Discuss four limitations of symbol-by-symbol Huffman coding for a source with probabilities $p_i$ and entropy $H$ bits: (a) the integer codeword lengths when $-\log_2p_i$ is not an integer, (b) highly skewed distributions, (c) adaptive or time-varying sources, and (d) sources with memory. How can each be mitigated?}\label{ch21:cp-q964}
+\textbf{(a) Integer lengths.} The ideal length of symbol $i$ is $-\log_2p_i$, generally not an integer; Huffman lengths are integers, so $L_H>H$ unless all $p_i$ are powers of $1/2$. The redundancy $L_H-H$ lies in $[0,1)$. Remedy: code blocks of $n$ symbols (redundancy per symbol below $1/n$) or use arithmetic coding.
+
+\textbf{(b) Skewed distributions.} Every symbol, however likely, needs at least one bit when $m\ge2$. For $p=(0.99,0.01)$ the entropy is $0.081$ bit but Huffman spends $1$ bit per symbol, twelve times more than necessary. The redundancy approaches $1$ bit as $p_{\max}\to1$ (relative to $H\to0$ it is enormous). Remedies: blocks, run-length coding followed by Huffman, or arithmetic coding.
+
+\textbf{(c) Time-varying statistics.} A static code assumes known fixed $p_i$. If frequencies drift, the tree may give short words to symbols that have become rare. Remedies: adaptive Huffman coding, where encoder and decoder update the tree identically after every symbol (no table is transmitted), or re-estimating the code per block of data and sending the table.
+
+\textbf{(d) Memory.} A Huffman code for single symbols uses $P(X_n)$ and ignores $P(X_n|X_{n-1})$. The attainable rate is the entropy rate, not $H(X)$. Example: a binary Markov chain that repeats the previous bit with probability $0.9$ has stationary law $(\frac12,\frac12)$, so single-symbol Huffman spends $1$ bit per symbol, whereas the entropy rate is $h_b(0.1)=0.469$ bit. Remedies: block Huffman (costly in table size), context modelling with a separate code per context, arithmetic coding with an adaptive context model, or dictionary methods.
+
+\textbf{Overheads.} The code table must be stored or sent, errors in the estimated $p_i$ cost a relative-entropy penalty, and hardware standards often cap the maximum codeword length.
+
+\textbf{Remember.} Huffman is optimal only inside its class: memoryless known source, one codeword per symbol, integer lengths.
+\end{qa}
+\begin{qa}[notebook Q965]{Explain four extensions of Huffman coding for a source with probabilities $p_1,\dots,p_m$: D-ary Huffman coding, adaptive Huffman coding, length-limited Huffman coding and block Huffman coding. What does each change in the algorithm and why is each useful in practice?}\label{ch21:cp-q965}
+\textbf{D-ary.} The code alphabet has $D$ letters instead of $2$. Each step merges the $D$ least probable nodes. A full $D$-ary tree has $1+k(D-1)$ leaves, so if $m\not\equiv1\pmod{D-1}$ one adds dummy symbols of probability $0$ first. This gives an optimal $D$-ary prefix code and suits channels or storage with non-binary symbols (for example $D=3$ or $D=256$ bytes). Lower bound: $L\ge H/\log_2D$ in $D$-ary digits.
+
+\textbf{Adaptive.} The probabilities are unknown or drift. Encoder and decoder start from the same initial tree and update the symbol counts and rearrange the tree after each symbol in exactly the same way, so no table is sent. Used for streaming data and non-stationary sources; the cost is processing time and strict synchronisation (named algorithms are those of Faller--Gallager--Knuth and of Vitter).
+
+\textbf{Length-limited.} Add the constraint $\ell_i\le L_{\max}$. Ordinary Huffman can give a rare symbol a very long word, which complicates decoding tables and hardware. The constrained optimum costs slightly more: for $p=(\frac12,\frac14,\frac18,\frac1{16},\frac1{16})$ Huffman gives lengths $(1,2,3,4,4)$ with $L=1.875$, whereas the best code with $\ell_i\le3$ is $(1,3,3,3,3)$ with $L=2.0$.
+
+\textbf{Block.} Huffman coding is applied to blocks of $n$ symbols, so $H(X^n)\le L_n<H(X^n)+1$ and, for an i.i.d.\ source, $H\le L_n/n<H+1/n$. For $p=(0.9,0.1)$ the Huffman length per symbol is $1,\ 0.645,\ 0.533,\ 0.493$ for $n=1,\dots,4$ against $H=0.469$. Blocks also capture some dependence, at the price of a codebook of size $m^n$.
+
+\textbf{Why useful.} Each variant removes one assumption of the textbook algorithm: binary output, known fixed statistics, unbounded codeword length, and one-symbol-at-a-time coding.
+\end{qa}
+\begin{qa}[notebook Q968]{In Shannon--Fano--Elias coding a source with probabilities $p_i>0$ on an ordered alphabet has cumulative values $F_i=\sum_{j<i}p_j$ and midpoints $\bar F_i=F_i+p_i/2$. Symbol $i$ gets the first $\ell_i=\lceil\log_2\frac1{p_i}\rceil+1$ bits $c_i$ of the binary expansion of $\bar F_i$. Prove that the code is prefix-free and show how Kraft's inequality is satisfied.}\label{ch21:cp-q968}
+\textbf{Intervals.} Symbol $i$ owns the probability interval $I_i=[F_i,F_i+p_i)$ of length $p_i$; these intervals are disjoint and tile $[0,1)$. Writing $0.c_i$ for the binary fraction given by the codeword, the codeword stands for the dyadic interval $J_i=[0.c_i,\,0.c_i+2^{-\ell_i})$ (all bit strings that begin with $c_i$).
+
+\textbf{Slack from the extra bit.} From $\ell_i\ge\log_2\frac1{p_i}+1$ we get $2^{-\ell_i}\le p_i/2$.
+
+\textbf{$J_i\subset I_i$.} Truncating to $\ell_i$ bits gives $0\le\bar F_i-0.c_i<2^{-\ell_i}\le p_i/2$. Hence $0.c_i>\bar F_i-p_i/2=F_i$. Also $0.c_i+2^{-\ell_i}\le\bar F_i+p_i/2=F_i+p_i$. So $J_i\subset I_i$.
+
+\textbf{Prefix-free.} Suppose $c_i$ were a prefix of $c_j$, $i\ne j$. Then every string starting with $c_j$ starts with $c_i$, i.e. $J_j\subset J_i\subset I_i$, while also $J_j\subset I_j$. But $I_i\cap I_j=\emptyset$ and $J_j\ne\emptyset$: contradiction. Equal codewords are excluded in the same way.
+
+\textbf{Kraft.} $\sum_i2^{-\ell_i}\le\sum_i2^{-\log_2(1/p_i)-1}=\frac12\sum_ip_i=\frac12\le1$. This is implied anyway by prefix-freeness, but here it also shows that half the code space is unused, which is the price of the extra bit. For example, for $p=(0.9,0.1)$ the lengths are $2$ and $5$ and the Kraft sum is $0.28$.
+
+\textbf{Why the midpoint.} The midpoint is $p_i/2$ away from both ends of $I_i$, the largest possible margin for the truncation error.
+
+\textbf{Check.} A computer test on 200 random distributions with up to 8 symbols (with codewords actually constructed) confirmed prefix-freeness and Kraft sum $\le\frac12$.
+\end{qa}
+\begin{qa}[notebook Q969]{For Shannon--Fano--Elias coding (codeword length $\ell_i=\lceil\log_2\frac1{p_i}\rceil+1$ for symbol probabilities $p_i$), is it true that the expected length obeys $H(X)\le L<H(X)+1$? Derive the correct bounds for the expected length and for the redundancy $r_i=\ell_i-\log_2\frac1{p_i}$ of each individual symbol, and say how close the code gets to the entropy.}\label{ch21:cp-q969}
+\textbf{The bound $H+1$ is wrong.} $H\le L<H+1$ is the bound of the Shannon code (length $\lceil\log_2\frac1{p_i}\rceil$) and of Huffman's code. Shannon--Fano--Elias has one extra bit.
+
+\textbf{Per symbol.} From $a\le\lceil a\rceil<a+1$ with $a=\log_2\frac1{p_i}$:
+\[\log_2\tfrac1{p_i}+1\le\ell_i<\log_2\tfrac1{p_i}+2,\qquad\text{so}\qquad 1\le r_i<2 .\]
+More exactly $r_i=1+\big(\lceil a\rceil-a\big)$. It equals $1$ when $p_i$ is a power of $\frac12$ and approaches $2$ when $a$ is just above an integer. The value $2$ is never attained.
+
+\textbf{On average.} Multiply by $p_i$ and sum:
+\[H(X)+1\le L<H(X)+2,\qquad 1\le L-H<2.\]
+The source-coding converse ($L\ge H$) is thus not even needed; the lower bound $H+1$ is sharper. (The weaker statement $H\le L<H+2$ is true but loose.)
+
+\textbf{Numbers.} For $p=(0.9,0.1)$: lengths $(2,5)$, $L=2.3$, $H=0.469$, so $L-H=1.83$, within $[1,2)$. Per symbol: $r_1=2-0.152=1.848$, $r_2=5-3.322=1.678$.
+
+\textbf{Interpretation.} The loss is one bit from rounding the length up and one from the midpoint safety margin that makes the dyadic interval fit inside $[F_i,F_i+p_i)$. Therefore SFE is within $2$ bits of $H$ per symbol, not within $1$, and it needs blocks (or arithmetic coding) to be efficient.
+\end{qa}
+\begin{qa}[notebook Q970]{Compare Shannon--Fano--Elias coding (length $\lceil\log_2\frac1{p_i}\rceil+1$) with Shannon--Fano coding (recursively splitting the sorted symbols into two groups of nearly equal probability) and with Huffman coding in expected length. In which situations does each do better or worse? Use the five probabilities $(0.35,0.17,0.17,0.16,0.15)$ and the pair $(0.9,0.1)$ as numerical examples.}\label{ch21:cp-q970}
+\textbf{Guarantees.} Shannon--Fano--Elias (SFE): $H+1\le L<H+2$. Shannon code: $H\le L<H+1$. Huffman: optimal among binary prefix codes, so $L_H\le L_{\rm Shannon}<H+1$ and $L_H=H$ for dyadic $p$. Shannon--Fano: simple top-down partition, but not optimal and without a clean guarantee as strong as the others; it can be worse than Huffman.
+
+\textbf{SFE versus Shannon.} The SFE length is exactly the Shannon length plus one, so $L_{\rm SFE}=L_{\rm Shannon}+1\ge L_H+1$. The reason is the safety margin $p_i/2$ of the midpoint tag. SFE's advantage is conceptual and practical: it needs no sorting and no tree, only cumulative sums; each codeword is read from the binary expansion of one number; and it is the one-symbol case of arithmetic coding.
+
+\textbf{Numbers for $(0.35,0.17,0.17,0.16,0.15)$} ($H=2.233$ bits): Huffman lengths $(1,3,3,3,3)$, $L_H=2.30$; Shannon--Fano lengths $(2,2,2,3,3)$, $L=2.31$ (slightly worse than Huffman); Shannon code $2.65$; SFE $3.65$.
+
+\textbf{Skewed example $(0.9,0.1)$} ($H=0.469$): Huffman $1$ bit; SFE lengths $(2,5)$, $L=2.3$ bits. The relative penalty grows when $H$ is small.
+
+\textbf{When is SFE acceptable.} When an interval representation is wanted, when probabilities are updated on the fly and the cumulative distribution is the natural object, or as a stepping stone to arithmetic coding; SFE applied to long blocks has loss $2/n$ per symbol. For short symbol codes with a fixed known pmf, Huffman is the right choice.
+\end{qa}
+\begin{qa}[notebook Q973]{Describe how a Shannon--Fano--Elias codeword (the first $\ell_i=\lceil\log_2\frac1{p_i}\rceil+1$ bits of the midpoint $\bar F_i=F_i+p_i/2$, with $F_i=\sum_{j<i}p_j$) is decoded, and explain why this decoding is computationally heavier than decoding a Huffman code. Work an example for $p=(0.8,0.2)$.}\label{ch21:cp-q973}
+\textbf{Idea.} Each symbol $k$ owns the interval $I_k=[F_k,F_k+p_k)$. Any bit string beginning with its codeword $c_k$, read as a binary fraction $y=0.c_k\cdots$, lies in the dyadic interval $J_k\subset I_k$. So decoding means: find the interval containing $y$.
+
+\textbf{Procedure for a stream of codewords.}
+(1) Read the next $\ell_{\max}$ bits (pad with zeros at the end of the stream) and form $y=0.b_1b_2\dots b_{\ell_{\max}}$.
+(2) Search the cumulative table for the $k$ with $F_k\le y<F_k+p_k$ (binary search, or linear).
+(3) Output $x_k$ and discard exactly $\ell_k$ bits. Return to (1).
+This is correct because the following bits are arbitrary but the whole string still lies in $J_k\subset I_k$, and the intervals are disjoint, so exactly one $k$ matches.
+
+\textbf{Example.} $p=(0.8,0.2)$: $F=(0,0.8)$, $\bar F=(0.4,0.9)$, $\ell=(2,4)$, so the codewords are $01$ (since $0.4=0.0110\ldots_2$) and $1110$ ($0.9=0.1110\,0110\ldots_2$). Decode $01\,1110\,01$: window $0111$ is $0.4375\in[0,0.8)$, so $A$, discard $2$ bits; window $1110$ is $0.875\in[0.8,1)$, so $B$, discard $4$; window $01(00)$ is $0.25$, so $A$.
+
+\textbf{Why heavier than Huffman.} SFE decoding needs fixed-point numbers, a table of $F_k$ and comparisons or a binary search, i.e. $O(\log m)$ comparisons per symbol on multi-bit numbers. Huffman decoding is a walk down a tree, one bit per step with a branch, $O(\ell_k)$ simple operations (or a single table lookup in canonical-code implementations). Also the SFE codeword is longer on average by one bit.
+
+\textbf{Remember.} The geometric view generalises directly to arithmetic coding, where the same ``which interval contains $y$'' step is repeated with refined intervals.
+\end{qa}
+\begin{qa}[notebook Q975]{Explain how Shannon--Fano--Elias (SFE) coding connects Shannon--Fano coding with arithmetic coding, and show that SFE is a one-symbol special case of an arithmetic code. Compare, for the source $P(A)=0.8$, $P(B)=0.2$ and the message $AABA$, symbol-by-symbol SFE with SFE applied to the whole message.}\label{ch21:cp-q975}
+\textbf{Three viewpoints.} Shannon--Fano coding builds a binary tree by repeatedly splitting the sorted symbols into groups of nearly equal probability (a combinatorial viewpoint). SFE replaces the tree by geometry: symbol $i$ owns the interval $I_i=[F_i,F_i+p_i)$ of $[0,1)$ and is coded by a point (the midpoint) in it. Arithmetic coding applies the same geometry to the whole sequence.
+
+\textbf{Arithmetic coding as repeated refinement.} Starting from $[0,1)$, after the interval $[L,U)$ the next symbol $x$ selects the subinterval $[L+(U-L)F(x),\ L+(U-L)(F(x)+p(x)))$. After $n$ symbols the width is $P(x^n)=\prod_kp(x_k)$, and any point in the interval, specified with about $\log_2\frac1{P(x^n)}$ bits, identifies the sequence.
+
+\textbf{SFE is the first step.} For $n=1$, starting from $[0,1)$, the refinement gives exactly $I_i=[F_i,F_i+p_i)$. SFE then picks the midpoint and truncates it to $\lceil\log_2\frac1{p_i}\rceil+1$ bits. If SFE is applied to the super-symbol $x^n$ with probability $P(x^n)$ and cumulative value $F(x^n)$, it is an arithmetic code with length $\lceil\log_2\frac1{P(x^n)}\rceil+1$, so $L_n<H(X^n)+2$.
+
+\textbf{Difference.} Symbol-by-symbol SFE rounds at every symbol, losing $1$ to $2$ bits each time. Arithmetic coding postpones the rounding to the end, so the loss is at most about $2$ bits for the whole message.
+
+\textbf{Numbers.} Per-symbol lengths are $\ell(A)=\lceil0.322\rceil+1=2$ and $\ell(B)=\lceil2.322\rceil+1=4$, so $AABA$ costs $2+2+4+2=10$ bits. The message has probability $0.8^3\cdot0.2=0.1024$, so whole-message SFE uses $\lceil3.288\rceil+1=5$ bits, half as many.
+
+\textbf{Remember.} Interval refinement needs only the model $p(x_k|x_1^{k-1})$ at each step, so arithmetic coding also handles sources with memory and adaptive models, which one-symbol SFE cannot.
+\end{qa}
+\begin{qa}[notebook Q976]{Shannon--Fano--Elias coding gives a symbol of probability $p_i$ a codeword of length $\ell_i=\lceil\log_2\frac1{p_i}\rceil+1$. How does it behave for a uniform source on $M$ symbols and for a highly skewed source such as $p=(0.99,0.01)$? Compare the average lengths with the entropy and with Huffman coding.}\label{ch21:cp-q976}
+\textbf{Uniform source.} With $p_i=1/M$ every symbol gets $\ell=\lceil\log_2M\rceil+1$ bits and the entropy is $H=\log_2M$. If $M=2^k$, then $L=k+1=H+1$: exactly one wasted bit, because the intervals already tile $[0,1)$ perfectly and the safety margin is paid anyway. (Huffman and fixed-length coding give $L=H=k$.) For $M$ not a power of $2$, the loss is $\lceil\log_2M\rceil-\log_2M+1$; for $M=6$ it is $4-2.585=1.415$ bits. For $M=8$ the average is $4$ bits against $H=3$.
+
+\textbf{Skewed source.} If $p_1>\frac12$, then $\lceil\log_2\frac1{p_1}\rceil=1$ and so $\ell_1=2$, however close $p_1$ is to $1$. For $p=(0.99,0.01)$: $\ell=(2,8)$ and $L=0.99\cdot2+0.01\cdot8=2.06$ bits. The entropy is $0.081$ bit, so the code spends $25$ times the entropy. Huffman uses lengths $(1,1)$, $L=1$ bit. The redundancy of the dominant symbol is $\ell_1-\log_2\frac1{p_1}=2-0.0145=1.985$ bits, nearly the maximum of $2$.
+
+\textbf{Rare symbols.} For $p_i\ll1$ the length $\log_2\frac1{p_i}+1$ to $+2$ is small compared with the information content $\log_2\frac1{p_i}$ itself, so the relative loss is small, but the weight $p_i$ is also small.
+
+\textbf{Reason.} The redundancy $1\le r_i<2$ is the same for all probabilities, but compared to $H$ it matters most when $H$ is small, that is, for skewed sources. A source with $p_1\to1$ can be coded at nearly $0$ bits per symbol only if many symbols are coded jointly (blocks or arithmetic coding), where the cost is $-\log_2p_1^n=n\log_2\frac1{p_1}$ plus one fixed overhead.
+\end{qa}
+\begin{qa}[notebook Q978]{Compare the computational complexity and memory requirements of Shannon--Fano--Elias coding and Huffman coding for a source with $M$ symbols: code construction, encoding of one symbol, decoding of one symbol, and storage.}\label{ch21:cp-q978}
+\textbf{Both are symbol codes.} After construction each of the two codes is a table $x_i\mapsto c_i$ of $M$ codewords, so encoding is a table lookup, $O(1)$, plus writing out $\ell_i$ bits, in both cases. The differences are in construction and decoding.
+
+\textbf{Construction.} SFE: one pass of cumulative sums $F_i$, midpoints $F_i+p_i/2$, lengths $\lceil\log_2\frac1{p_i}\rceil+1$ and bit extraction, $O(M)$ operations (times the word length), and no sorting is needed. Huffman: repeatedly extract the two smallest nodes from a priority queue, $O(M\log M)$ (or $O(M)$ if the probabilities are already sorted).
+
+\textbf{Decoding.} Huffman: walk down the tree, one bit per step, $O(\ell_i)$ branch operations per symbol; or use a lookup table indexed by $\ell_{\max}$ bits. SFE: form a number from the next $\ell_{\max}$ bits and find the interval $F_k\le y<F_k+p_k$ by binary search, $O(\log M)$ multi-bit comparisons, or use the same $\ell_{\max}$-bit lookup table. In the table-driven implementation the two decoders cost about the same.
+
+\textbf{Memory.} Both $O(M)$: Huffman stores a tree with $2M-1$ nodes or a canonical code (lengths and ordering); SFE stores $\{F_i\}$ and $\{\ell_i\}$. Fast table decoders need up to $2^{\ell_{\max}}$ entries in both cases.
+
+\textbf{Correction to the usual claim.} The extra cost of SFE is not asymptotic: both have linear memory and cheap encoding. What SFE adds is the numerical care (the precision of $F_i$ must resolve $2^{-\ell_i}$) and a longer average code, $L_{\rm SFE}\ge L_H+1$ (indeed $L_{\rm SFE}\ge H+1$), without any complexity advantage. Its value lies in the interval picture that leads to arithmetic coding, not in speed. No timings were measured here.
+\end{qa}

@@ -1,0 +1,13 @@
+# Audit log a_ch36_3 (ch36, qa blocks 91-135)
+## Substantive errors (fixed)
+- 92 (GT24#3): dodecahedron Laplacian spectrum had 5^(5); correct multiplicity is 4 (checked numerically, 20 eigenvalues).
+- 109 (GT25#6): non-submodularity example for (0,6) quoted 0.094 vs 0.0145 (not comparable); recomputed: 0.339 alone, 0.419 after (0,2). 89 of 210 pairs confirmed.
+- 114 (GT25#11): ascending-auction narration at p_x=2 was wrong/garbled (b prefers only y; constricted set {a,b,c} with N={x,y}); "sellers take all the surplus" at prices (12,5,4) wrong (buyer b keeps 2). Fixed; prices (3,1,0), assignment, total 23 verified.
+- 129 (GT28#21): singleton modularity for karate -0.0511 -> -0.0498 (recomputed).
+- 97 (GT24#8): random-edge mean 12.88 is for distinct nodes (reproduced 12.8); with repeats it is 20.7; clarified.
+- 103 (GT24#15): Q up to 0.4449 only holds for networkx's weighted karate graph (unweighted max 0.4198); stated.
+- 113 (GT25#10): "reproducible to +-0.01" softened (re-run at b=1.9 gave 0.29-0.34).
+## Per question
+91 GLOSS+1 (Barnes-Hut). 92 FIXED, GLOSS+1 (Fiedler vector). 93 OK. 94 OK. 95 OK. 96 OK (disparity filter and Les Mis numbers reproduced). 97 FIXED. 98 GLOSS+1 (Foster); Foster, bridge, (1-1/59)^300 checked. 99 OK (sizes checked). 100 OK (ratios, bytes/link checked). 101 OK (MATLAB list from memory, already flagged unrun). 102 OK (all sizes recomputed). 103 FIXED. 104 OK (ranks and energies reproduced), GLOSS+1 (controllability Gramian). 105 OK (matchings, classes, Kalman ranks 4,3,4,1 reproduced). 106 OK (N_D order of magnitude reproduced; random realisations). 107 OK (ranks reproduced). 108 OK (table and eigenratios reproduced). 109 FIXED. 110 OK (optimum 64.69 reproduced). 111 OK (thresholds checked by algebra). 112 OK (formula values, snowdrift x* checked). 113 FIXED (Nowak-May re-simulated: matches). 114 FIXED. 115 OK (Eisenberg-Noe table reproduced exactly). 116 OK. 117 OK (roots, saddle node, mean-field values checked). 118 GLOSS+1 (nerve lemma). 119 OK. 120 OK (face vector, ranks, chi, triangles checked algebraically). 121 OK. 122 OK. 123 OK (node2vec probabilities checked). 124 OK (ranks checked). 125 OK (26 nodes within two hops checked). 126 OK (heavy-tail table reproduced). 127 OK. 128 OK (derivation product checked). 129 FIXED (resolution limit and spectral values reproduced). 130 OK. 131 OK. 132 OK (N_D checks), GLOSS+1 (maximum matching). 133 OK. 134 OK. 135 OK (transitivity 0.805, clustering 0.696 reproduced).
+Not verified: 101 MATLAB function list; 116, 119, 122, 125 simulation numbers (random data not reproducible); 127 scaling form quoted from literature.
+Totals: 7 fixes, 5 glosses, 0 figures.

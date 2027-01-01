@@ -1,0 +1,460 @@
+%%CH 33
+\begin{qa}[interview; JQ33\#1]{Interview question (multiple testing). You test $m=1000$ candidate features for association with a target, each with a $z$-test at level $\alpha=0.05$. Why is the raw $p<0.05$ rule useless, how do the Bonferroni correction and the Benjamini--Hochberg (BH) procedure differ in what they control, and which would you use for feature screening?}\label{ch33:jq-1}
+\textbf{Idea.} Think of scanning $1000$ probe positions in a flow for a feature: some will look significant by luck alone. The question is which kind of error rate you are willing to control. Symbols: $p_{(1)}\le\dots\le p_{(m)}$ are the sorted $p$-values, $m_0$ the (unknown) number of true nulls.
+
+\textbf{Why raw $p<0.05$ fails.} With $m_0$ true nulls each is rejected with probability $\alpha$, so the expected number of false positives is $m_0\alpha$ ($=50$ here) and the probability of at least one is $1-(1-\alpha)^{m}\approx1$.
+
+\textbf{Two controls.} \emph{Bonferroni} rejects $H_i$ if $p_i<\alpha/m$; it controls the family-wise error rate, $\Pr(\text{any false rejection})\le\alpha$, by the union bound, at a large loss of power. \emph{BH} finds the largest $k$ with $p_{(k)}\le \alpha k/m$ and rejects the $k$ smallest. It controls the false discovery rate $\mathrm{FDR}=\E[\text{false rejections}/\max(\text{rejections},1)]\le\alpha\,m_0/m$ for independent (or positively dependent) tests. Its cut-off grows with the number of small $p$-values, so it is more lenient when many hypotheses are truly non-null: it adapts to the amount of signal.
+
+\textbf{Simulation (run).} $m=1000$ with $100$ true effects of size $3$ standard deviations and $900$ nulls, averaged over $200$ repetitions: raw $0.05$ rule finds $85.3$ true and $45.2$ false effects (false discovery proportion $0.345$); Bonferroni finds only $14.9$ true effects (FDP $0.002$); BH finds $50.4$ true effects with $2.6$ false ones (FDP $0.049\approx\alpha$). BH therefore keeps $3.4$ times as many real discoveries as Bonferroni while holding the proportion of junk among the selected features near $5\%$.
+
+\textbf{Which to use.} For screening where later stages will re-check candidates, FDR control (BH) is the standard choice; Bonferroni suits confirmatory claims where a single false positive is costly (a safety case). Under arbitrary dependence use Benjamini--Yekutieli, which divides $\alpha$ by $\sum_{i\le m}1/i$.
+
+\textbf{What to remember.} FWER (any error) versus FDR (fraction of errors among discoveries). Common mistake: tuning on the same data and then reporting the smallest $p$-value without correcting for the number of looks.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#2]{Interview question (robust estimation). A latency or reward variable has heavy tails, so the sample mean of $n=1000$ observations is occasionally wildly wrong. What is the median-of-means estimator, why does it concentrate like a Gaussian mean even when the variance is infinite, and when would you prefer it to a trimmed mean or the median?}\label{ch33:jq-2}
+\textbf{Definition.} Split the $n$ observations at random into $k$ blocks of equal size, compute the mean $\bar x_j$ of each block, and return $\hat\mu=\mathrm{median}(\bar x_1,\dots,\bar x_k)$.
+
+\textbf{Why it works.} Suppose the target is the true mean $\mu$ and the data have finite variance $\sigma^2$. By Chebyshev's inequality a block mean of $n/k$ points lies outside $\mu\pm\varepsilon$ with probability at most $p_0=k\sigma^2/(n\varepsilon^2)$; choose $\varepsilon$ so that $p_0\le1/4$. The median is wrong only if at least half of the $k$ blocks are wrong, a Binomial$(k,1/4)$ event, which by Hoeffding has probability at most $\ee^{-k/8}$. Setting this to $\delta$ gives $k=8\ln(1/\delta)$ and an error $\varepsilon=\sigma\sqrt{32\ln(1/\delta)/n}$ with probability $1-\delta$: sub-Gaussian behaviour, although the mean itself obeys only the weak Chebyshev tail. (With only a moment of order $1+r$, $0<r<1$, the same argument still gives a rate $n^{-r/(1+r)}$.) The median-of-blocks never lets one huge value matter, because it can spoil at most one block.
+
+\textbf{Numbers (run, $4000$ repetitions, $n=1000$, Student-$t$ data with true mean $0$, $k=20$ blocks).} For $\nu=1.5$ degrees of freedom (infinite variance) the ordinary mean has a typical error $0.139$ but a $99$th percentile of $2.16$ and a worst case of $71$; median-of-means has typical error $0.091$, $99$th percentile $0.36$ and worst case $0.60$. For $\nu=1.2$ the $99$th percentiles are $9.8$ against $0.60$. With three gross outliers of size $10^3$ in $1000$ Gaussian points the mean is off by $3.00$ while median-of-means has root-mean-square error $0.039$. For $\nu=2.5$ (finite variance) the two are equal within noise ($0.068$ vs $0.070$), so one pays almost nothing for the safety.
+
+\textbf{Choice.} The sample median and trimmed mean are robust but \emph{biased} for a skewed distribution (they estimate the median or a trimmed mean, not $\mu$); median-of-means estimates the actual mean. It is also the building block of robust gradient estimators in learning with heavy-tailed losses.
+
+\textbf{What to remember.} Mean of blocks, median across blocks, $k\approx8\ln(1/\delta)$. Common mistake: taking $k=n$ (that is the median) or $k=1$ (that is the mean).
+\end{qa}
+
+\begin{qa}[interview; JQ33\#3]{Interview question (learning to rank). Search results carry graded relevance and you want a model that orders them. Define the pairwise RankNet loss for scores $s_i,s_j$ of two documents where $i$ should rank above $j$, derive its gradient, and explain how it connects to the area under the ROC curve and why a metric such as NDCG needs the LambdaRank modification.}\label{ch33:jq-3}
+\textbf{Loss.} For a pair with $i$ more relevant than $j$, model $\Pr(i\succ j)=\sigma(s_i-s_j)$ with $\sigma(t)=1/(1+\ee^{-t})$ and minimise the cross-entropy
+\[
+\ell_{ij}=-\ln\sigma(s_i-s_j)=\ln\!\big(1+\ee^{-(s_i-s_j)}\big).
+\]
+It is the logistic loss of Question~\ref{ch33:losses} applied to the score difference (the margin), so it is convex in the scores.
+
+\textbf{Gradient.} With $\rho=\sigma(-(s_i-s_j))=1-\sigma(s_i-s_j)$, $\partial\ell_{ij}/\partial s_i=-\rho$ and $\partial\ell_{ij}/\partial s_j=+\rho$. For a scoring network with parameters $\theta$ one adds $-\rho\,(\partial s_i/\partial\theta-\partial s_j/\partial\theta)$ over all pairs. Check (run): at $s=(0.3,-0.2)$ the loss is $0.4741$ and the analytic gradient $(-0.3775,+0.3775)$ equals the central-difference gradient to all printed digits.
+
+\textbf{Link to AUC.} For two groups (relevant and not relevant) the AUC is the fraction of correctly ordered pairs, $\frac1{n_1n_0}\sum\1[s_i>s_j]$. RankNet minimises a smooth convex surrogate of exactly this $0$--$1$ count, as logistic regression does for accuracy. So it optimises ``ordering of all pairs'' equally, wherever in the list they sit.
+
+\textbf{Why this is not enough for NDCG.} NDCG discounts position by $1/\log_2(1+\text{rank})$, so a swap near the top matters far more than one at rank $500$, but the pairwise loss weights all pairs alike. LambdaRank multiplies each pair's gradient by the change $|\Delta\mathrm{NDCG}_{ij}|$ that swapping $i$ and $j$ would cause, giving $\lambda_{ij}=-\rho\,|\Delta\mathrm{NDCG}_{ij}|$. No explicit loss is written down, yet the update is a good descent direction for the (non-differentiable) metric; LambdaMART puts these lambdas into gradient-boosted trees, a long-time industry standard.
+
+\textbf{Practical points.} Training pairs are formed within a query (never across queries), the number of pairs is quadratic in list length so sample them, and positional bias in click labels needs the correction of Question~\ref{ch33:iq-11}.
+
+\textbf{What to remember.} Pairwise $=$ logistic loss on score differences; $\mathrm{AUC}$ surrogate; metric weights come from $|\Delta\mathrm{metric}|$. Common mistake: comparing scores across different queries.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#4]{Interview question (probabilistic data structures). You must test membership in a set of $n=10^8$ items (for example ``has this user seen this item'') with no false negatives and with memory far below that of storing the items. How does a Bloom filter do this, how do its false-positive rate and best number of hash functions follow from a short calculation, and how does a count-min sketch estimate frequencies?}\label{ch33:jq-4}
+\textbf{Bloom filter.} Keep a bit array of $M$ bits, initially zero, and $k$ hash functions mapping an item to positions in $\{1,\dots,M\}$. To insert, set the $k$ positions to $1$; to query, answer ``present'' only if all $k$ positions are $1$. A present item is never missed (no false negatives); an absent item is reported present if its $k$ positions were all set by other items.
+
+\textbf{False-positive rate.} After $n$ insertions each bit is still $0$ with probability $(1-1/M)^{kn}\approx\ee^{-kn/M}$, assuming the hashes are independent and uniform. A false positive needs $k$ ones, so
+\[
+\varepsilon\approx\big(1-\ee^{-kn/M}\big)^k .
+\]
+For fixed $M/n$, setting the derivative to zero gives $k^\star=(M/n)\ln2$, at which exactly half of the bits are set and $\varepsilon=2^{-k^\star}$. Solving for $M$: $M/n=-\log_2\varepsilon/\ln2\approx1.44\log_2(1/\varepsilon)$ bits per item, independent of the item size.
+
+\textbf{Numbers.} For $\varepsilon=1\%$: $9.59$ bits per item, so $10^8$ items need $0.12$ GB (the bare $64$-bit keys alone would occupy $0.8$ GB, and a hash set several times that) with $k=7$. With $10$ bits per item and $k=7$ the formula gives $0.82\%$. A simulation (run) with $n=2\times10^4$ items, $M=10n$ bits and $k=7$ (BLAKE2 hashes) gave a measured false-positive rate of $0.89\%$ on $2\times10^4$ absent queries, against $0.82\%$ predicted. Deletion is impossible in the plain filter (counting variants exist), and the table cannot be resized without rehashing.
+
+\textbf{Count-min sketch (frequencies).} A $d\times w$ array of counters with one hash per row; an update adds $1$ to one counter per row and the estimate of an item's count is the \emph{minimum} over its $d$ counters. It never underestimates, and with $w=\lceil\ee/\epsilon\rceil$, $d=\lceil\ln(1/\delta)\rceil$ the overestimate is at most $\epsilon N$ ($N$ the total count) with probability $1-\delta$ (by Markov's inequality on the collisions in each row). For $\epsilon=10^{-4}$, $\delta=0.01$: $w\approx27\,200$, $d=5$.
+
+\textbf{Uses in ML systems.} Negative caching, deduplication of training data, ``already shown'' filters in recommenders, approximate counts of rare features for feature-frequency thresholds.
+
+\textbf{What to remember.} Bits per item depend on the error rate only: $\approx1.44\log_2(1/\varepsilon)$. Common mistake: believing a Bloom filter can report absent items as present with a rate independent of how full it is; the rate grows as $n$ grows.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#5]{Interview question (expected waiting times). A fair coin is tossed repeatedly. What is the expected number of tosses until the pattern HH first appears, and until HT first appears? Why are they different, and how does this generalise to any pattern?}\label{ch33:jq-5}
+\textbf{Answer.} $E[T_{HH}]=6$ and $E[T_{HT}]=4$, although both patterns have probability $1/4$ at any given pair of tosses.
+
+\textbf{Markov-chain derivation for HT.} Define states by the useful suffix: $S_0$ (nothing), $S_H$ (last toss H), done. From $S_0$ a toss leads to $S_H$ with probability $1/2$ and stays in $S_0$ with $1/2$; from $S_H$ a T completes the pattern ($1/2$) and an H stays in $S_H$ ($1/2$). With $a=E[T\mid S_0]$ and $b=E[T\mid S_H]$,
+\[
+a=1+\tfrac12 b+\tfrac12 a,\qquad b=1+\tfrac12 b\;\Rightarrow\;b=2,\;a=4 .
+\]
+For HH: from $S_H$ a T sends you back to $S_0$, so $b=1+\tfrac12\cdot0+\tfrac12a$ and $a=1+\tfrac12b+\tfrac12a$, which gives $a=6$.
+
+\textbf{Why the difference (overlap).} After a failed attempt at HT the last toss is H or T and you have lost nothing: the H you just tossed can start a new attempt. After a failed attempt at HH (an H followed by T) you must start again from scratch. The general rule (Conway's leading-number or martingale argument): $E[T]=\sum_{\ell}2^{\ell}$ over all lengths $\ell$ for which the pattern's prefix of length $\ell$ equals its suffix of length $\ell$ (including the full length). HH: prefixes equal to suffixes at $\ell=1,2$ gives $2+4=6$; HT: only $\ell=2$ gives $4$; HTH: $\ell=1,3$ gives $2+8=10$.
+
+\textbf{Check (run).} Simulating $40\,000$ sequences gave $5.97$ for HH and $4.01$ for HT.
+
+\textbf{A related surprise.} In a race HT versus HH (which appears first) HT wins with probability $3/4$, because HH can only come first if the first two tosses are HH. This non-transitivity of pattern races is Penney's game.
+
+\textbf{Why it is asked in ML interviews.} It tests setting up first-step equations (the same machinery gives expected hitting times for Markov chains, for reinforcement-learning episode lengths and for the burn-in of MCMC) and not trusting that equal probabilities imply equal waiting times.
+
+\textbf{What to remember.} Overlap (autocorrelation) of a pattern raises its mean waiting time. Common mistake: answering $4$ for both because $\Pr=1/4$.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#6]{Interview question (numpy). Write, without Python loops, the matrix of squared Euclidean distances between the rows of $A\in\R^{n\times d}$ and the rows of $B\in\R^{m\times d}$. Why is the expansion $\|a\|^2+\|b\|^2-2a\cdot b$ fast, what numerical trap does it contain, and what is the memory cost of the direct broadcasting version?}\label{ch33:jq-6}
+\textbf{Fast version.} Since $\|a_i-b_j\|^2=\|a_i\|^2+\|b_j\|^2-2\,a_i^\top b_j$, one writes
+\texttt{D = (A**2).sum(1)[:,None] + (B**2).sum(1)[None,:] - 2*A@B.T}.
+The expensive term is the matrix product $AB^\top$, which a BLAS library executes at close to peak speed with $2nmd$ floating-point operations.
+
+\textbf{Memory of the naive version.} Broadcasting \texttt{((A[:,None,:]-B[None,:,:])**2).sum(-1)} creates an $n\times m\times d$ temporary: for $n=m=3000$, $d=64$, double precision, $3000\cdot3000\cdot64\cdot8$ bytes $=4.6$ GB. The expansion needs only the $n\times m$ result ($72$ MB).
+
+\textbf{Timing (run, $3000\times3000$, $d=64$).} The matrix-product form took $0.07$ s; a row-by-row Python loop took $0.15$ s per $300$ rows, i.e.\ about $1.5$ s for all rows, twenty times slower (single run on one machine; the factor depends on hardware).
+
+\textbf{Numerical trap: cancellation.} If the points are far from the origin relative to their mutual distances, $\|a\|^2$ and $2a\cdot b$ are huge and nearly equal and the subtraction loses digits. Test (run): $200$ points scattered with spread $10^{-3}$ around the point $(10^4,10^4,10^4)$; the exact mean squared distance is $6.520\times10^{-6}$, the expansion returned $6.521\times10^{-6}$ on average but individual entries as low as $-1.2\times10^{-7}$, \emph{negative} squared distances (a fraction $0.1\%$ of entries), which then make \texttt{sqrt} return \texttt{nan}. Remedies: (i) subtract the common mean first (after centring the maximum relative error was $1.5\times10^{-16}$); (ii) clip with \texttt{np.maximum(D,0)}; (iii) set the diagonal explicitly to zero; (iv) use float64 for the accumulation even if the data are float32.
+
+\textbf{Follow-ups.} For nearest neighbours one can drop $\|a_i\|^2$ (it does not change the ranking along $j$). For $n,m\sim10^6$ process in row blocks to bound memory. This is the kernel of $k$-means, kNN and kernel matrices.
+
+\textbf{What to remember.} Use the expansion for speed, centre and clip for safety. Common mistake: taking \texttt{sqrt} of the unclipped result.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#7]{Interview question (annotation quality). Two annotators label $100$ items as positive or negative and agree on $85$ of them. Why is ``$85\%$ agreement'' not a good measure of annotation quality, what is Cohen's kappa, and why can kappa be low even when agreement is $91\%$?}\label{ch33:jq-7}
+\textbf{Why raw agreement misleads.} Even two annotators who label at random agree some of the time, and when one class is very common they agree most of the time. We want agreement beyond chance.
+
+\textbf{Definition.} Let $p_o$ be the observed fraction of agreement and $p_e=\sum_c\pi^{(1)}_c\pi^{(2)}_c$ the agreement expected if the two annotators labelled independently with their own marginal class frequencies $\pi^{(1)}_c,\pi^{(2)}_c$. Then
+\[
+\kappa=\frac{p_o-p_e}{1-p_e}.
+\]
+$\kappa=1$ is perfect agreement, $0$ is chance level, and negative values mean systematic disagreement.
+
+\textbf{Example 1 (balanced).} Counts $\begin{pmatrix}40&10\\5&45\end{pmatrix}$ (rows annotator~1, columns annotator~2): $p_o=0.85$, both annotators say ``positive'' $50\%$ of the time, so $p_e=0.5$ and $\kappa=0.70$ (computed).
+
+\textbf{Example 2 (rare positives).} Counts $\begin{pmatrix}90&5\\4&1\end{pmatrix}$: $p_o=0.91$, but each annotator calls about $95\%$ of the items negative, so $p_e=0.896$ and $\kappa=0.135$ (computed). They agree on almost every easy negative and nearly never on the positives that matter.
+
+\textbf{Reading the number.} Common (Landis--Koch) bands: $0.4$--$0.6$ moderate, $0.6$--$0.8$ substantial, above $0.8$ almost perfect; they are conventions, not theorems. Kappa has known quirks: it depends on prevalence (the same pair of annotators gets a lower $\kappa$ on a rarer class), and for ordinal labels a weighted kappa (penalising a $1$-step disagreement less than a $3$-step one) is used. For more than two annotators use Fleiss' kappa or Krippendorff's alpha, which also handle missing labels.
+
+\textbf{What it means for ML.} Label noise puts a ceiling on achievable accuracy: if human experts agree with $\kappa=0.6$ a model reporting ``$99\%$ accuracy'' against one annotator is fitting that annotator's idiosyncrasies. Report agreement on a double-labelled test subset, adjudicate disagreements, and compare model-versus-human agreement with human-versus-human agreement.
+
+\textbf{What to remember.} $\kappa=(p_o-p_e)/(1-p_e)$. Common mistake: celebrating $91\%$ agreement on a rare-positive task.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#8]{Interview question (optimal stopping, the secretary problem). Candidates (or hyper-parameter configurations, or offers) arrive one by one in random order. You can see only the rank of each relative to those already seen and must accept or reject at once, with no recall. Find the strategy that maximises the probability of choosing the single best one among $n$, and state its success probability.}\label{ch33:jq-8}
+\textbf{Strategy.} Reject the first $r$ items outright, remembering the best of them; afterwards accept the first item that beats all earlier ones (if none does, you end with the last item).
+
+\textbf{Derivation.} The best item is at position $i>r$ with probability $1/n$. The strategy picks it iff the best of the first $i-1$ items lies among the first $r$ (otherwise an earlier item, better than all of the first $r$, would have been accepted); that happens with probability $r/(i-1)$. Hence
+\[
+P_n(r)=\sum_{i=r+1}^{n}\frac1n\frac{r}{i-1}=\frac rn\sum_{j=r}^{n-1}\frac1j\;\xrightarrow{\;n\to\infty\;}\;x\ln\frac1x,\qquad x=\frac rn .
+\]
+Setting $\mathrm d/\mathrm dx\,[x\ln(1/x)]=\ln(1/x)-1=0$ gives $x=1/\mathrm e$ and success probability $1/\mathrm e\approx0.368$. The $37\%$ rule: look at the first $37\%$, then leap.
+
+\textbf{Check (run, $20\,000$ random orders each).} For $n=10$ the best cutoff is $r=3$ with success $0.404$ (exact value $0.3987$); for $n=100$ the best cutoff is $r\approx38$ with success $0.377$ (limit $n/\mathrm e=36.8$, $1/\mathrm e=0.368$, sampling error about $0.003$).
+
+\textbf{Remarkable feature.} The success probability does not go to zero as $n$ grows. If one instead minimises the \emph{expected rank} of the pick, the optimal (stage-dependent) rule has an expected rank that stays bounded, about $3.87$ for large $n$ (a known result quoted from the literature; not rerun here).
+
+\textbf{Relevance to ML.} It is the simplest model of explore-then-exploit with no recall: choosing a stopping point for a hyper-parameter search, picking a checkpoint in a sequence of evaluations you cannot return to, or hiring. Interviewers use it to test setting up a conditioning argument and recognising an optimisation in the continuum limit.
+
+\textbf{What to remember.} Skip $n/\mathrm e$, then accept the first record; win probability $\to1/\mathrm e$. Common mistake: using the ``skip half'' rule, which gives $\tfrac12\ln2\approx0.347$ in the limit, below $0.368$.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#9]{Interview question (selective prediction). A classifier is allowed to abstain at a cost $d$ lower than an error cost of $1$ (for example, hand the case to a human). What is the optimal rule (Chow's rule), what are the risk--coverage trade-off and the choice of threshold, and what does this assume about the model?}\label{ch33:jq-9}
+\textbf{Setting.} For input $x$ let $\eta(x)=\max_c\Pr(c\mid x)$ be the probability of the most likely class. Predicting that class has expected cost $1-\eta(x)$; abstaining costs $d$ with $0\le d<1/2$ for two classes (if $d$ exceeds the smallest possible error probability, abstaining never pays; for two classes this happens at $d\ge1/2$).
+
+\textbf{Chow's rule.} The cost-minimising decision is: predict the top class if $1-\eta(x)\le d$, otherwise abstain. Equivalently abstain when the top posterior is below $\tau=1-d$. For $d=0.2$, abstain whenever the top-class probability is below $0.8$.
+
+\textbf{Risk--coverage.} Define coverage $=\Pr(\text{answered})$ and selective risk $=\Pr(\text{error}\mid\text{answered})$. Raising $\tau$ lowers coverage and risk; the curve of risk against coverage is the analogue of the ROC curve for selective prediction. For two Gaussian classes $N(\mp1,1)$ with equal priors (posterior logit $2x$, Bayes error $15.9\%$; run on $10^5$ points per class):
+\begin{center}\small
+\begin{tabular}{lccccc}\hline threshold $\tau$ & $0.5$ & $0.7$ & $0.8$ & $0.9$ & $0.95$\\ coverage & $1.000$ & $0.794$ & $0.663$ & $0.477$ & $0.324$\\ selective risk & $0.159$ & $0.098$ & $0.069$ & $0.038$ & $0.021$\\\hline\end{tabular}
+\end{center}
+Answering only the $48\%$ of cases with confidence above $0.9$ cuts the error from $15.9\%$ to $3.8\%$.
+
+\textbf{Assumption.} The rule is optimal only if the scores are \emph{calibrated} posteriors; an over-confident network (Question~\ref{ch33:calibration}) abstains on the wrong cases. In practice one fixes $\tau$ on a validation set to hit a target selective risk, with a finite-sample guarantee from conformal or Learn-then-Test methods, and monitors for distribution shift, where the confidence ranking degrades. For deep networks, simple confidence (maximum softmax probability) is a strong baseline, and deep ensembles rank errors better.
+
+\textbf{Design question.} The cost $d$ equals the human reviewer's cost relative to a mistake; the system's total cost is $(\text{error rate among answered})\cdot\text{coverage}+d\cdot(1-\text{coverage})$.
+
+\textbf{What to remember.} Abstain if $\max_c\Pr(c|x)<1-d$; evaluate with a risk--coverage curve. Common mistake: using uncalibrated scores.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#10]{Interview question (adversarial validation). The validation score of a model is excellent but the performance in production is poor, and you suspect that the training and the deployment data differ. How can you test this with a classifier, what does its AUC mean, and how do you use the result to find the offending features and to build a better validation set?}\label{ch33:jq-10}
+\textbf{Method.} Stack the training features (label $0$) and the deployment (or test) features (label $1$) and fit a classifier to predict the label from the features alone, scored by cross-validated AUC. The target variable of the real task is never used.
+
+\textbf{Reading the AUC.} If the two samples come from the same distribution no classifier can do better than chance: $\mathrm{AUC}=0.5$. An AUC well above $0.5$ means covariate shift. For a single feature that is $N(0,1)$ in training and $N(\delta,1)$ in deployment, the best possible AUC is $\Phi(\delta/\sqrt2)$ (the probability that a deployment draw exceeds an independent training draw).
+
+\textbf{Experiment (run).} Five $N(0,1)$ features, $2000$ rows in each sample; random forest (minimum leaf $20$) with $5$-fold cross-validation. Without shift the AUC is $0.48$ (chance, noise $\pm0.02$). When feature~3 is shifted by $\delta=0.5$ in the deployment sample the AUC is $0.62$ against a theoretical optimum $\Phi(0.5/\sqrt2)=0.638$ for that single feature, so the classifier almost reached the bound.
+
+\textbf{Diagnosis and fixes.} (i) The feature importances (or SHAP values) of the adversarial classifier point to the shifted features, which are often leaky identifiers, time stamps, or sensors that were recalibrated. (ii) Remove or transform such features if they carry no causal information. (iii) \emph{Importance weighting:} the predicted odds $w(x)=\hat p(1\mid x)/\hat p(0\mid x)$ (times the sample-size ratio) estimate the density ratio $p_{\text{deploy}}(x)/p_{\text{train}}(x)$; weighting the training loss or the validation loss by $w$ corrects covariate shift, at the price of high variance if the weights are extreme (check the effective sample size $(\sum w)^2/\sum w^2$ and clip). (iv) Build the validation fold from the training rows that the adversarial classifier finds most deployment-like.
+
+\textbf{Limits.} It detects shifts in $p(x)$ only, not changes in $p(y\mid x)$ (concept drift), and a very high AUC from a trivial feature (row ID) is a data-leak signal, not a modelling difficulty.
+
+\textbf{What to remember.} $\mathrm{AUC}\approx0.5$ means no detectable shift; weights $=$ odds of the classifier. Common mistake: using the test labels in the adversarial classifier.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#11]{Interview question (numpy). Implement the AUC of a scoring model in $O(n\log n)$ using only sorting and ranks, handling tied scores correctly. Why does the rank formula equal the fraction of correctly ordered positive--negative pairs, and why is the naive double loop unusable on $10^6$ points?}\label{ch33:jq-11}
+\textbf{Idea.} Let there be $n_1$ positives and $n_0$ negatives with scores $s$. The AUC is $\Pr(s_+>s_-)+\tfrac12\Pr(s_+=s_-)$ for a random positive--negative pair. Rank all $n=n_0+n_1$ scores from $1$ (smallest) upward, giving tied scores the \emph{average} of the ranks they occupy ($r_i$). Then
+\[
+\mathrm{AUC}=\frac{\sum_{i\in\text{positives}}r_i-n_1(n_1+1)/2}{n_1n_0}.
+\]
+\textbf{Derivation.} The rank of a positive equals $1+\#\{\text{items with smaller score}\}$ (plus half the number of ties minus one, for average ranks). Summing over positives, the number of smaller items splits into smaller positives and smaller negatives. The positive--positive part sums to $n_1(n_1-1)/2$ (each unordered pair counted once; ties contribute half to each member), leaving $\sum r_i=n_1+n_1(n_1-1)/2+U$ with $U$ the number of positive-above-negative pairs (ties as half). So $U=\sum r_i-n_1(n_1+1)/2$, and dividing by the number of pairs $n_1n_0$ gives the AUC. This is the Mann--Whitney $U$ statistic.
+
+\textbf{Code (numpy/scipy).} \texttt{r = scipy.stats.rankdata(score); n1 = y.sum(); n0 = len(y)-n1; auc = (r[y==1].sum() - n1*(n1+1)/2)/(n1*n0)}. \texttt{rankdata} defaults to average ranks, which is the tie rule that matters: ordinary \texttt{argsort} ranks (ties broken by position) give a wrong answer for a classifier with few distinct scores, for example a decision tree.
+
+\textbf{Check (run).} Eight cases with scores $(0.1,0.4,0.4,0.8,0.35,0.4,0.9,0.2)$ and labels $(0,0,1,1,0,1,1,0)$ contain several ties; rank formula, explicit pair count (ties as $\tfrac12$) and \texttt{sklearn.metrics.roc\_auc\_score} all give $0.9375$. On $10^6$ points with Gaussian scores shifted by $0.8$ for the positives the formula gives $0.7145$ (theory $\Phi(0.8/\sqrt2)=0.7142$) in $0.08$ s, whereas $n_1n_0\approx2\times10^{11}$ pairs make the double loop impossible.
+
+\textbf{Related facts.} AUC depends only on the ordering of the scores, so it is unchanged by any monotone transformation (calibration does not change it), and it is insensitive to class prevalence; for rare positives look at average precision as well.
+
+\textbf{What to remember.} $\mathrm{AUC}=U/(n_1n_0)$ with average ranks for ties. Common mistake: tie-breaking by sort order.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#12]{Interview question (correlation measures). When would you use Spearman's or Kendall's rank correlation instead of Pearson's coefficient, how do the three behave for a monotone nonlinear relation, for an outlier, and for the dependence $y=x^2$, and what does ``zero correlation'' not imply?}\label{ch33:jq-12}
+\textbf{Definitions.} Pearson's $r$ measures \emph{linear} association, $\mathrm{Cov}(X,Y)/(\sigma_X\sigma_Y)$. Spearman's $\rho_s$ is Pearson's $r$ computed on the ranks of $X$ and of $Y$, so it measures \emph{monotone} association. Kendall's $\tau$ is $(C-D)/\binom n2$, where $C$ and $D$ count the concordant and discordant pairs of observations.
+
+\textbf{Monotone nonlinear (run).} For $y=\mathrm e^{x}+$ noise with $x\sim U(0,5)$ and $200$ points: Pearson $0.855$ (the relationship is perfect but curved), Spearman $1.000$, Kendall $0.990$. Rank methods are invariant to any increasing transformation of either variable, so they are the natural choice when a variable is arbitrarily scaled (a score, a questionnaire, a log-normal quantity).
+
+\textbf{Outlier (run).} For $100$ points with true linear correlation $0.91$, adding a single point at $(10,-10)$ reduces Pearson to $0.03$ whereas Spearman changes from $0.88$ to $0.82$ (a single point shifts the ranks of the others by at most one place each). Kendall's $\tau$, which is also rank-based, is similarly insensitive (not computed here).
+
+\textbf{Non-monotone dependence.} For $x\sim U(-3,3)$ and $y=x^2$ (a perfect functional relation) all three coefficients are near zero (sample Pearson $0.09$, Spearman $0.14$). Uncorrelated does not mean independent; Pearson is exactly zero for an even function on a symmetric range. To detect such dependence use mutual information, distance correlation or the maximal information coefficient.
+
+\textbf{Which one?} Kendall has a clean interpretation as a probability difference ($\tau=P(\text{concordant})-P(\text{discordant})$), better small-sample behaviour and handles ties explicitly (the $\tau_b$ variant); Spearman is cheaper and is more often reported; typically $|\tau|\approx\tfrac23|\rho_s|$ for moderate association. In ML: use rank correlation to evaluate rankings (predicted vs true ordering of items), for feature screening of monotone effects, and to evaluate surrogate models when only the ordering of designs matters.
+
+\textbf{What to remember.} Pearson = linear, Spearman and Kendall = monotone and robust; none detects non-monotone dependence. Common mistake: reading $r=0$ as ``no relationship''.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#13]{Interview question (random projection). Why can $n=500$ points in $d=10^4$ dimensions be mapped into $k\ll d$ dimensions by multiplying with a random Gaussian matrix with almost all pairwise distances preserved (the Johnson--Lindenstrauss lemma), how does the required $k$ depend on $n$ and on the accuracy $\varepsilon$ but not on $d$, and what is it used for?}\label{ch33:jq-13}
+\textbf{Construction.} Let $P\in\R^{d\times k}$ have independent $N(0,1/k)$ entries and map $x\mapsto P^\top x$. For a fixed vector $v$, each coordinate of $P^\top v$ is $N(0,\|v\|^2/k)$, so
+\[
+\frac{\|P^\top v\|^2}{\|v\|^2}\sim\frac{\chi^2_k}{k},\qquad \E=1,\quad\mathrm{std}=\sqrt{2/k}.
+\]
+The distance between two points is $\|P^\top(x_i-x_j)\|$, so each pairwise distance is preserved with relative squared error of order $\sqrt{2/k}$, independently of $d$.
+
+\textbf{Union bound.} The $\chi^2_k$ concentrates: $\Pr[\,|\chi^2_k/k-1|>\varepsilon\,]\le2\exp(-k(\varepsilon^2/2-\varepsilon^3/3)/2)$. Requiring this to hold simultaneously for all $\binom n2<n^2/2$ pairs (a union bound) leads to the standard statement (Dasgupta--Gupta): if
+\[
+k\ge\frac{4\ln n}{\varepsilon^2/2-\varepsilon^3/3}.
+\]
+then a random projection preserves all pairwise distances to within a factor $1\pm\varepsilon$ with probability at least $1/n$ (so one repeats the draw, or increases the constant, to make the success probability high). The dimension needed grows only logarithmically with the number of points and does not depend on $d$; the bound is conservative.
+
+\textbf{Numbers (run).} $n=500$ Gaussian points in $d=10^4$: with $k=50,200,800$ the ratio of projected to original distances has standard deviation $0.100$, $0.049$, $0.025$ (theory $1/\sqrt{2k}=0.100,0.050,0.025$) and ranges within $[0.62,1.47]$, $[0.79,1.23]$, $[0.89,1.11]$ over all $124\,750$ pairs. The guarantee formula for $n=10^6$ gives $k\approx11\,800$ for $\varepsilon=0.1$, $3200$ for $0.2$, $660$ for $0.5$: hence JL is useful for moderate accuracy, and in practice $k$ of a few hundred works because real data have low intrinsic dimension.
+
+\textbf{Uses.} Fast approximate nearest-neighbour search and locality-sensitive hashing, compression of features before a linear model, sketching in randomised linear algebra, compressed sensing (the restricted isometry property is a close relative), and as an explanation of why embedding dimensions of a few hundred are enough to separate millions of items. Sparse sign matrices with entries $0,\pm1$ give the same guarantee with much cheaper products.
+
+\textbf{What to remember.} $k=O(\varepsilon^{-2}\ln n)$, independent of $d$; error of one distance $\approx1/\sqrt{2k}$. Common mistake: believing a projection to $k<n$ dimensions can preserve \emph{all} angles exactly; only approximately.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#14]{Interview question (ranking with few ratings). An item with $5$ ratings of $5$ stars has an average $5.0$, another with $4800$ five-star ratings out of $5000$ has $4.8$ stars (96\% positive). Which should be ranked higher, and how do you build a score that handles this: a Bayesian (shrunk) average or the lower end of a confidence interval?}\label{ch33:jq-14}
+\textbf{Problem.} The raw mean of a small sample is noisy: ranking by it puts the items with the fewest ratings at the extremes (the same winner's-curse effect as in Question~\ref{ch33:winner}).
+
+\textbf{Method 1: Bayesian shrinkage.} Treat the item's ``positive'' probability as $\theta\sim\mathrm{Beta}(a,b)$ with a prior mean $a/(a+b)$ equal to the catalogue average and prior strength $a+b$ equal to the number of pseudo-ratings you want before trusting the item. After $u$ positives in $n$ ratings the posterior mean is $(u+a)/(n+a+b)$, a weighted average of the item's mean and the prior mean, with weight $n/(n+a+b)$ on the data. With a catalogue average $0.8$ and prior strength $20$ ($a=16,b=4$): the item with $5/5$ scores $(5+16)/25=0.840$; the item with $480/500$ scores $0.954$; the item with $4800/5000$ scores $0.959$. The short-history item drops below the proven ones.
+
+\textbf{Method 2: lower confidence bound.} Rank by a pessimistic quantile, for instance the lower end of the Wilson interval for a binomial proportion with $\hat p=u/n$ and $z=1.96$:
+\[
+\frac{\hat p+\frac{z^2}{2n}-z\sqrt{\frac{\hat p(1-\hat p)}n+\frac{z^2}{4n^2}}}{1+z^2/n}.
+\]
+Values: $5/5\to0.566$, $480/500\to0.939$, $4800/5000\to0.954$ (computed). Items with little evidence are penalised more, in proportion to the interval width ($\propto1/\sqrt n$).
+
+\textbf{Comparison.} Shrinkage estimates the quantity of interest and is easy to update and to calibrate (the prior can be fitted by empirical Bayes from all items); the lower bound is risk-averse and has no tuning parameter but a hidden confidence level, and it permanently disadvantages new items. A bandit view (Thompson sampling from the Beta posterior, or an upper bound) \emph{promotes} uncertain items to give them a chance to collect ratings, which solves the cold-start problem the other two cause. Also discuss ordinal $1$--$5$ ratings (use a Dirichlet prior), fake or biased reviewers (weight raters), and time decay.
+
+\textbf{What to remember.} Shrink toward the prior mean by $n/(n+n_0)$ or use the lower confidence bound; exploration is a separate decision. Common mistake: sorting by the average rating.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#15]{Interview question (coding and probability). A common ``shuffle'' implementation loops over $i=0,\dots,n-1$ and swaps element $i$ with an element at a uniformly random index $j\in\{0,\dots,n-1\}$. Is the result a uniformly random permutation? What is the Fisher--Yates shuffle, why is it uniform, and why does this matter for train--test splits and data loaders?}\label{ch33:jq-15}
+\textbf{Counting argument.} The naive algorithm makes $n$ independent choices each among $n$ values, so it has $n^n$ equally likely outcomes. There are $n!$ permutations. For uniformity each permutation must come from exactly $n^n/n!$ choice sequences, which is not an integer unless $n\le2$ (for $n=3$, $27/6=4.5$). Hence the output cannot be uniform.
+
+\textbf{Example $n=3$.} Enumerating the $27$ sequences (computed) gives the permutations $(0,1,2),(0,2,1),(1,0,2),(1,2,0),(2,0,1),(2,1,0)$ with counts $4,5,5,5,4,4$, i.e.\ probabilities $0.148,0.185,0.185,0.185,0.148,0.148$ against the uniform $0.1667$; a simulation of $600\,000$ shuffles gave frequencies $0.149,0.186,0.185,0.185,0.148,0.147$. The identity is the least likely outcome (the bias is $11\%$ relative); for larger $n$ the bias of the position of each element is also systematic.
+
+\textbf{Fisher--Yates (Knuth) shuffle.} For $i=n-1$ down to $1$, swap element $i$ with an element at a uniformly random index $j\in\{0,\dots,i\}$ (note the shrinking range). Uniformity by counting: there are $n\cdot(n-1)\cdots2\cdot1=n!$ equally likely choice sequences and each yields a different permutation, so each permutation has probability $1/n!$. Equivalent view: the element placed at position $n-1$ is uniform among all $n$, then recurse on the rest. It runs in $O(n)$ time, in place. Sorting by independent random keys also gives a uniform permutation (provided there are no ties); sorting with a random comparator \texttt{rand()-0.5} does not.
+
+\textbf{Why it matters in ML.} Subtle shuffle bias leaks structure of the original order (time, class) into splits and mini-batches; biased shuffles are a classic ``it worked on my sample'' bug. Practical rules: use the library routine (\texttt{numpy.random.Generator.permutation}), fix and record the seed, shuffle \emph{before} splitting, and do not shuffle time series or grouped data for validation (Question~\ref{ch33:leakage}). Also, a pseudo-random generator with $2^{64}$ states cannot generate all $n!$ permutations once $n>20$, so for large $n$ not all permutations are reachable, but this is harmless.
+
+\textbf{What to remember.} The swap range must shrink; $n^n$ is not divisible by $n!$. Common mistake: ``it looks random''.
+\end{qa}
+
+\begin{qa}[interview; JQ33\#16]{Interview question (errors in variables). A feature $x$ is measured with noise, $x_{\text{obs}}=x+\eta$, where $\eta$ is independent noise of variance $\sigma_\eta^2$, while the true relation is $y=\beta x+\varepsilon$. What does least squares of $y$ on $x_{\text{obs}}$ estimate, why is the slope biased towards zero (regression dilution), and what can be done if you also need the true slope?}\label{ch33:jq-16}
+\textbf{Derivation.} Let $\sigma_x^2=\mathrm{Var}(x)$. The least-squares slope on the observed feature is
+\[
+\hat\beta=\frac{\mathrm{Cov}(x_{\text{obs}},y)}{\mathrm{Var}(x_{\text{obs}})}=\frac{\beta\sigma_x^2}{\sigma_x^2+\sigma_\eta^2}=\lambda\beta,\qquad\lambda=\frac{\sigma_x^2}{\sigma_x^2+\sigma_\eta^2}\in(0,1],
+\]
+the \emph{reliability ratio}. The noise inflates the denominator but not the numerator (since $\eta$ is independent of $y$), so the slope is attenuated and the attenuation does not vanish as the sample size grows: it is a bias, not variance.
+
+\textbf{Check (run).} $200\,000$ points with $\sigma_x=1$, $\beta=2$ and response noise $0.5$. With $\sigma_\eta=0$ the fitted slope is $2.00$; for $\sigma_\eta=0.5$ it is $1.602$ (theory $2/(1+0.25)=1.6$); for $\sigma_\eta=1$ it is $1.00$ (theory $1.0$).
+
+\textbf{Consequences.} (i) A noisy sensor makes the model underestimate the effect and the importance of that feature. (ii) In multiple regression noise in one feature leaks the effect into correlated features, so coefficients can change sign. (iii) Prediction from $x_{\text{obs}}$ is still best \emph{given} $x_{\text{obs}}$ at the same noise level, so for pure prediction the attenuation is harmless: it is exactly the shrinkage of the conditional mean $\E[y\mid x_{\text{obs}}]$ toward the mean (the same as regression to the mean). The bias hurts when the noise level differs in deployment (cleaner sensor, different instrument) or when the coefficient is to be interpreted causally.
+
+\textbf{Remedies.} Correct with the known reliability ratio, $\hat\beta/\lambda$; measure the noise from repeated measurements; use an instrumental variable (a second noisy measurement of $x$ with independent noise gives a consistent slope); or use errors-in-variables methods such as total least squares (valid only if the noise ratio between $x$ and $y$ is known).
+
+\textbf{Connection to deep learning.} Input noise during training acts as a ridge-like regulariser (adding Gaussian noise of variance $\sigma^2$ to inputs of a linear model adds $\sigma^2\|w\|^2$ in expectation to the squared loss), which is exactly the shrinkage seen here.
+
+\textbf{What to remember.} Measurement noise in the predictor attenuates the slope by $\sigma_x^2/(\sigma_x^2+\sigma_\eta^2)$. Common mistake: concluding that a weak coefficient means a weak physical effect when the sensor is noisy.
+\end{qa}
+
+%%CH 34
+\begin{qa}[interview; JQ34\#1]{Interview question (coding, numpy). Implement multi-head causal self-attention for one sequence of $n$ tokens with model width $d$ and $h$ heads using only matrix operations. Which shapes appear, where does the causal mask go, and how would you test in three lines that no information leaks from future tokens?}\label{ch34:jq-1}
+\textbf{Algorithm.} Let $X\in\R^{n\times d}$ and $W_Q,W_K,W_V,W_O\in\R^{d\times d}$; $d_h=d/h$.
+(1) $Q=XW_Q$, $K=XW_K$, $V=XW_V$, each reshaped from $(n,d)$ to $(n,h,d_h)$ and transposed to $(h,n,d_h)$.
+(2) Scores $S=QK^\top/\sqrt{d_h}$ of shape $(h,n,n)$ (batched matrix product, \texttt{Q @ K.transpose(0,2,1)}).
+(3) Mask: set $S_{ij}=-\infty$ for $j>i$ (\texttt{np.where(np.tril(np.ones((n,n),bool)), S, -np.inf)}).
+(4) Row-wise softmax $A=\mathrm{softmax}(S)$, with the maximum of each row subtracted for stability.
+(5) $O=AV$ of shape $(h,n,d_h)$, transposed back and reshaped to $(n,d)$ (this concatenates the heads), output $OW_O$.
+The cost is $4nd^2$ multiply-adds for the projections and $2n^2d$ for scores and weighted sums.
+
+\textbf{Mask details.} The mask must be applied \emph{before} the softmax, so that masked entries get weight exactly zero and the remaining weights in each row still sum to one. Setting weights to zero after the softmax would leave rows that do not sum to one. In half precision $-\infty$ is safe, but a large finite negative such as $-10^{9}$ is not representable (the largest finite float16 value is $65\,504$) and becomes $-\infty$ anyway, while a moderate value such as $-10^4$ can be driven to $-\infty$ by adding two masks; every row must keep at least one unmasked entry, or the softmax returns \texttt{nan} (the usual cause of nans with padding masks).
+
+\textbf{Leak test (run).} Build $X$ with $n=6$, $d=16$, $h=4$; perturb the rows $4,5$ of $X$ and recompute. With the mask, the outputs of rows $0$--$3$ are changed by exactly $0$ (maximum absolute difference $0.0$) and rows $4$--$5$ by up to $0.71$; without the mask rows $0$--$3$ also change (by up to $0.82$). A second test: the vectorised implementation agrees with a per-head loop version to $0.0$. A third: with causal masking, scoring a full sequence at once equals feeding the prefixes one by one (the equivalence used by the key--value cache).
+
+\textbf{Follow-ups.} Complexity in memory is $O(hn^2)$ for $A$, which is what FlashAttention avoids (next questions); grouped-query attention shares $K,V$ among several query heads; and padding requires a second mask for the keys.
+
+\textbf{What to remember.} Reshape to $(h,n,d_h)$, scale by $\sqrt{d_h}$, mask then softmax, concatenate, project. Common mistake: scaling by $\sqrt d$ instead of $\sqrt{d_h}$ or masking after the softmax.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#2]{Interview question (coding, numpy). How can a two-dimensional convolution layer (with $C$ input channels, $F$ filters of size $k\times k$, stride $s$, padding $p$) be implemented as a single matrix multiplication (``im2col'')? What does it cost in memory, and why do GPU libraries still use variants of it?}\label{ch34:jq-2}
+\textbf{Idea.} The output at filter $f$ and position $(i,j)$ is the inner product of the $f$-th filter (flattened to a vector of length $Ck^2$) with the $Ck^2$ input values in the window at $(i,j)$. If every window is written as one column of a matrix, all outputs are a single product.
+
+\textbf{Algorithm.} (1) Pad the input to $(C,H+2p,W+2p)$. (2) Build the \emph{column matrix} $\mathrm{cols}\in\R^{Ck^2\times H_oW_o}$, with $H_o=\lfloor(H+2p-k)/s\rfloor+1$ (similarly $W_o$), whose column $(i,j)$ is the flattened window. In numpy use \texttt{as\_strided} to create a view of shape $(C,k,k,H_o,W_o)$ with strides $(s_C,s_H,s_W,s\,s_H,s\,s_W)$ and reshape (this reshape is the only copy). (3) Output $=W_{\text{flat}}\,\mathrm{cols}$ with $W_{\text{flat}}\in\R^{F\times Ck^2}$, reshaped to $(F,H_o,W_o)$. The multiply-add count is $F\,Ck^2H_oW_o$, as for the direct loops.
+
+\textbf{Check (run).} For $C=16$, $F=32$, $k=3$, $s=1$, $p=1$ on a $32\times32$ image the result agrees with a four-loop implementation to $2\times10^{-14}$; the columns matrix has shape $(144,1024)$; the loop version took $0.176$ s and the im2col version $0.001$ s ($180$ times faster, single run).
+
+\textbf{Memory.} Every input value appears in up to $k^2$ columns, so the buffer is about $k^2=9$ times the input for a $3\times3$ filter at stride $1$: for a $64\times56\times56$ fp32 activation $0.80$ MB becomes $7.2$ MB (per image; multiplied by the batch). That is why implementations tile the computation or use implicit GEMM (the gather is done on the fly while loading tiles into shared memory), the Winograd or FFT algorithms for small or large kernels, and direct convolution for depthwise layers, which have too little arithmetic per byte for a matrix product.
+
+\textbf{Backward pass.} The gradient with respect to the weights is $\partial\mathcal L/\partial O\cdot\mathrm{cols}^\top$ and the gradient with respect to the input is $W_{\text{flat}}^\top\,\partial\mathcal L/\partial O$ scattered back with the inverse operation (\texttt{col2im}), which \emph{adds} the contributions of overlapping windows; this is the transposed convolution (Question~\ref{ch34:jq-9}).
+
+\textbf{What to remember.} Convolution $=$ GEMM on unfolded patches; memory blow-up $\approx k^2$. Common mistake: forgetting that col2im accumulates (not overwrites) overlapping windows.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#3]{Interview question (LLM evaluation, code generation). A model is asked to solve a programming problem and $n$ independent samples are drawn, of which $c$ pass the unit tests. What is the pass@$k$ metric, why is $1-(1-c/n)^k$ a biased estimate of it, and what is the unbiased estimator?}\label{ch34:jq-3}
+\textbf{Definition.} For one problem, pass@$k$ is the probability that at least one of $k$ independently drawn samples is correct. If the per-sample success probability is $p$, the true value is $1-(1-p)^k$. The reported number is the average over problems.
+
+\textbf{Plug-in estimator and its bias.} With $n$ samples one can estimate $p$ by $\hat p=c/n$ and plug in: $1-(1-\hat p)^k$. Because $x\mapsto(1-x)^k$ is convex, Jensen's inequality gives $\E(1-\hat p)^k\ge(1-p)^k$, so the plug-in value is \emph{below} the truth: it underestimates pass@$k$ for $k>1$.
+
+\textbf{Unbiased estimator.} Draw $n\ge k$ samples. The probability that a random subset of $k$ of the $n$ samples contains no correct one is $\binom{n-c}{k}/\binom nk$, and averaging over subsets is unbiased because every subset of $k$ is itself an i.i.d.\ sample:
+\[
+\widehat{\text{pass@}k}=1-\frac{\binom{n-c}{k}}{\binom nk}.
+\]
+This is also $1$ if $n-c<k$. It can be computed stably as $1-\prod_{i=n-c+1}^{n}\big(1-\tfrac{k}{i}\big)$.
+
+\textbf{Numbers (computed).} $n=20$, $c=3$: pass@$1=0.150$, pass@$5=0.601$ (plug-in $0.556$), pass@$10=0.895$ (plug-in $0.803$). Simulation (run, $2\times10^5$ draws): true $p=0.15$, $n=10$, $k=5$: truth $0.556$; unbiased estimator averaged $0.555$; plug-in averaged $0.482$, an underestimate of $13\%$.
+
+\textbf{Points an interviewer wants.} (i) Draw $n>k$ (e.g.\ $n=200$ for $k\le100$) to reduce the variance, with sampling temperature stated since pass@$k$ increases with temperature for large $k$. (ii) pass@$1$ rewards reliability, pass@$k$ for large $k$ rewards coverage and is relevant when a verifier (tests) is available; majority voting needs a different estimator. (iii) The tests themselves can be too weak, so a ``pass'' can be a false positive; report the number of tests, use sandboxed execution, and watch for training-set contamination of benchmark problems.
+
+\textbf{What to remember.} $1-\binom{n-c}k/\binom nk$. Common mistake: computing pass@$k$ from only $k$ samples per problem (very noisy) or with the biased plug-in formula.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#4]{Interview question (training bug). You emulate a large batch by accumulating gradients over several micro-batches. Is the result identical to a single large batch? What goes wrong with the loss normalisation when the micro-batches contain different numbers of tokens, and which layers (such as batch normalisation) break the equivalence?}\label{ch34:jq-4}
+\textbf{Exact equivalence.} If the loss is a sum over examples divided by the total number $N$ of examples, $\mathcal L=\frac1N\sum_i\ell_i$, then $\nabla\mathcal L=\frac1N\sum_{b}\sum_{i\in b}\nabla\ell_i$, which is the sum over micro-batches $b$ of micro-batch sums, divided by the \emph{total} $N$. In code: scale each micro-batch loss so that all contributions add to the global mean.
+
+\textbf{The normalisation bug.} The common mistake is dividing each micro-batch loss by its \emph{own} size $N_b$ and then by the number of micro-batches $B$: this gives $\frac1B\sum_b\bar\ell_b$, the mean of means, which equals the global mean only if all $N_b$ are equal. Example (computed): per-token losses $(1,2,3,4)$ in one micro-batch and $(10)$ in the other. The global token mean is $(1+2+3+4+10)/5=4.0$; the mean of the two micro-batch means is $(2.5+10)/2=6.25$, a $56\%$ overestimate. In language-model training the micro-batches have different numbers of non-padding tokens, so the short sequence is over-weighted: the correct recipe is to sum the token losses and divide by the total number of non-padded tokens in the \emph{whole} batch (all micro-batches, and all data-parallel workers).
+
+\textbf{Numerical check (run).} For a linear least-squares model with $64$ examples: four equal micro-batches of $16$ reproduce the full-batch gradient to $1.1\times10^{-16}$; two unequal micro-batches ($48$ and $16$) combined as an unweighted mean of means differ by $0.38$ in the gradient (relative to gradient entries of order $1$).
+
+\textbf{What else breaks the equivalence.} (i) Batch normalisation: statistics are computed per micro-batch, so the forward pass differs from a large batch (use group/layer norm, or synchronised batch norm). (ii) Dropout masks and data-order are fine in expectation but not bitwise equal. (iii) Gradient clipping must be applied to the accumulated gradient, not each micro-gradient. (iv) With a data-parallel setup, the all-reduce should average over the global token count. (v) Learning-rate and warm-up schedules are counted in optimiser steps, not micro-steps. (vi) Floating-point: the accumulator should be fp32 even if the micro-gradients are bf16.
+
+\textbf{What to remember.} Accumulate the sum and divide by the global token count. Common mistake: dividing each micro-loss by its own length.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#5]{Interview question (optimisers). Why does Adam often train transformers faster than plain SGD with momentum, when the loss is ill-conditioned with different curvature in different parameter groups? Construct a small example, state the limitations of the explanation, and say when SGD is still preferred.}\label{ch34:jq-5}
+\textbf{Mechanism.} Adam divides each coordinate of the gradient by a running estimate $\sqrt{v_t}$ of its root-mean-square magnitude, so each coordinate moves by a step of roughly the learning rate $\eta$ regardless of the scale of its gradient (a diagonal preconditioner, close to ``sign descent'' with momentum). Plain gradient descent has a single step size that must be below $2/\lambda_{\max}$ for stability, so the stiffest direction sets the speed along all the others: the number of iterations grows like the condition number $\kappa=\lambda_{\max}/\lambda_{\min}$. In a transformer the parameter groups (embeddings, attention, feed-forward, layer-norm gains, output layer) have gradients that differ by orders of magnitude, and token frequencies are heavy-tailed, so rare tokens have small gradients, so a per-coordinate step size is a large gain.
+
+\textbf{Toy example (run).} Minimise $f(\theta)=\tfrac12\sum_{i=1}^{10}\lambda_i\theta_i^2$ with $\lambda_i$ spaced logarithmically from $1$ to $10^4$ ($\kappa=10^4$), starting at $\theta_i=1$ ($f_0=7805$), and iterate until $f<10^{-6}f_0$. Gradient descent with the best stable step ($\eta\approx1.9\times10^{-4}$) needs $10\,951$ iterations (the slowest mode contracts by $1-\eta\lambda_{\min}=0.99981$ per step). Adam ($\beta_1=0.9,\beta_2=0.999$) with learning rate $0.03$ needs $46$ iterations, with $0.01$ needs $269$ and with $0.001$ needs $2722$; a factor of up to $240$ fewer steps. Adam's coordinate scaling happens to coincide with the exact diagonal Hessian preconditioner for this problem, which is the best case; it only helps if the curvature varies \emph{across coordinates} (axis-aligned). For a rotated ill-conditioned quadratic Adam is not better than GD in the same way (not run here).
+
+\textbf{Further reasons given in the literature.} (i) Gradient noise in language models is heavy-tailed and heterogeneous, and normalisation acts like adaptive clipping; (ii) sign-like updates are less sensitive to outliers and to gradient scale across layers; (iii) the Hessian is nearly block-diagonal with blocks of very different scale. These are empirical findings, not theorems.
+
+\textbf{Costs and caveats.} Adam stores two extra state tensors (8 bytes per parameter in fp32 on top of 4 for the weights and 4 for the gradients, the reason for ZeRO sharding); it needs warm-up because early $v_t$ estimates are poor; weight decay must be decoupled (AdamW); and large adaptive steps can generalise worse than tuned SGD on convolutional networks for images. SGD with momentum remains common in vision and in very memory-limited training.
+
+\textbf{What to remember.} Adam is a diagonal preconditioner: it fixes scale disparities between coordinates, not rotated ill-conditioning. Common mistake: ``Adam is always better''.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#6]{Interview question (initialisation). Why can a network not be initialised with all weights equal (for example all zeros or all $0.5$)? Show by an explicit example what happens to the hidden units, and say which weights, if any, may safely be initialised to zero.}\label{ch34:jq-6}
+\textbf{Symmetry argument.} Consider a hidden layer whose units $j=1,\dots,m$ all have the same incoming weights and bias, and whose outgoing weights are also all equal. Then all hidden activations are equal, $h_1=\dots=h_m$. By the chain rule the gradient with respect to the incoming weights of unit $j$ is $\delta_j\,x^\top$ with $\delta_j=(\text{outgoing weight}_j)\,\partial\mathcal L/\partial o\;\phi'(z_j)$, which is again the same for every $j$. Every gradient step therefore changes all units identically, and they stay identical forever: the layer behaves as if it had a single unit with its output multiplied by $m$. The network never uses its width. This is called the symmetry-breaking problem and it holds for any deterministic update (also Adam, momentum, weight decay).
+
+\textbf{Experiment (run).} A network $x\in\R^3\to4$ tanh units$\to1$ output, all first-layer weights $0.5$, all output weights $0.3$, trained $100$ steps of gradient descent on one example. The four rows of $W_1$ remain equal to machine precision (\texttt{allclose} is true) and the final loss is $2\times10^{-23}$: it fits the single example but with one effective hidden unit; with several examples such a network cannot represent different features.
+
+\textbf{Zero initialisation of everything.} With all weights zero and tanh or ReLU units, $h=\phi(0)$: for ReLU the activations and hence the gradients of the output weights are $0$, and for the first layer the gradient $\delta_j\propto W_2$ is zero. Run: with both layers set to $0$ the gradients of both weight matrices are exactly $0$ (printed $0.0$), so training never starts. With $W_1=0$ but $W_2\neq0$ the first-layer gradient is nonzero but identical for all hidden units (the symmetric case above).
+
+\textbf{What is safe to set to zero.} Biases (the symmetry is broken by the weights), the final-layer weights in some designs (zero-initialised residual branches, so that every residual block starts as the identity and the gradient of earlier layers is not zero), and the shift parameters of normalisation layers. Weights must be random with a sensible scale: variance $2/n_{\text{in}}$ (He) for ReLU or $1/n_{\text{in}}$ (Glorot/LeCun) for tanh, as in the initialisation question of this chapter; the randomness breaks the symmetry and the scale keeps activations and gradients $O(1)$.
+
+\textbf{What to remember.} Identical units get identical gradients; random initial weights break the tie. Common mistake: saying zero initialisation fails only because ``the gradients vanish''; the deeper reason is symmetry.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#7]{Interview question (FlashAttention idea). Show that the softmax over a very long row of scores can be computed in a single pass over blocks with $O(1)$ extra memory (online softmax) and that the full attention output $\mathrm{softmax}(qK^\top/\sqrt d)V$ can be accumulated block by block without storing the $n\times n$ score matrix. How much memory does the naive method need for $n=32\,768$?}\label{ch34:jq-7}
+\textbf{Online softmax.} For scores $z_1,\dots,z_n$ keep a running maximum $m$ and a running normaliser $\ell=\sum_i\ee^{z_i-m}$. When a new score $z$ arrives, with $m'=\max(m,z)$:
+\[
+\ell\leftarrow\ell\,\ee^{m-m'}+\ee^{z-m'},\qquad m\leftarrow m'.
+\]
+The rescaling factor $\ee^{m-m'}$ converts the old sum, expressed relative to the old maximum, to the new maximum. At the end $\mathrm{softmax}(z)_i=\ee^{z_i-m}/\ell$ and $\ln\sum\ee^{z_i}=m+\ln\ell$. One pass, $O(1)$ extra memory, and no overflow because exponents are never positive.
+
+\textbf{Attention output.} Process keys and values in blocks. For each block $b$ with scores $s_b=K_bq/\sqrt d$ keep, besides $m$ and $\ell$, an unnormalised output accumulator $o$: with $m'=\max(m,\max s_b)$,
+\[
+\ell\leftarrow\ell\,\ee^{m-m'}+\textstyle\sum p_b,\qquad o\leftarrow o\,\ee^{m-m'}+p_b^\top V_b,\quad p_b=\ee^{s_b-m'},\qquad m\leftarrow m'.
+\]
+After the last block the output is $o/\ell$. Each block is processed in fast on-chip memory (SRAM); the scores are never written to slow memory.
+
+\textbf{Check (run).} For one query against $n=512$ keys of width $32$ in blocks of $64$ (scores scaled to a spread of about $3$), the blockwise result differs from the direct softmax result by $2.8\times10^{-16}$. For a row of $1000$ scores with standard deviation $20$ (where $\ee^{z}$ itself would overflow) the online normaliser matches the shifted reference to $7\times10^{-15}$ and the probabilities to $8\times10^{-16}$.
+
+\textbf{Why it matters.} The naive method writes and rereads an $n\times n$ matrix per head: for $n=32\,768$ and fp16 this is $32\,768^2\times2$ bytes $=2.1$ GB per head per sequence. Attention on a GPU is limited by memory traffic rather than arithmetic, so avoiding the round trip makes FlashAttention exact (not approximate) and several times faster, with memory linear in $n$. The backward pass recomputes the scores block by block from stored $m$ and $\ell$ (a form of checkpointing).
+
+\textbf{What to remember.} Keep $(m,\ell,o)$ and rescale by $\ee^{m-m'}$ when the maximum increases. Common mistake: believing FlashAttention approximates attention or reduces the arithmetic count; it reduces memory traffic.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#8]{Interview question (efficiency). Sequences in a training set have very different lengths (log-normal, mean about $200$ tokens, maximum $2048$). If a mini-batch is padded to the length of its longest sequence, how much computation is wasted, how do length bucketing and sequence packing reduce this, and what must be done to keep attention correct?}\label{ch34:jq-8}
+\textbf{Waste.} Padded tokens occupy memory and arithmetic but carry no training signal. If a batch of $B$ sequences has lengths $\ell_1,\dots,\ell_B$ the cost is proportional to $B\max_i\ell_i$ while the useful work is $\sum\ell_i$, so the efficiency is $\sum\ell_i/(B\max\ell_i)$.
+
+\textbf{Numbers (simulated, not from a real corpus).} $10^5$ sequence lengths drawn from a log-normal law clipped to $[8,2048]$ (mean $203.6$), batch size $32$.
+\begin{itemize}
+\item Random batches: padded tokens are $4.08\times$ the real tokens, a waste of $75.5\%$; padding every sequence to $2048$ would be $10.1\times$.
+\item Length bucketing (batches formed from sorted lengths): $1.00\times$, waste $0.2\%$.
+\item The quadratic attention cost scales with $\max\ell^2$ per batch and is $10.5\times$ the useful $\sum\ell^2$ for random batches.
+\end{itemize}
+
+\textbf{Remedies.} (i) \emph{Bucketing}: sort (or partially sort within large pools) by length and form batches of similar length, then shuffle the order of the batches. Cost: batches are no longer random samples, so the gradient noise is correlated with length; mitigate with large buckets and shuffling within them. (ii) \emph{Packing}: concatenate several short sequences into one row of fixed length (for example $2048$), separated by an end-of-text token, so that nearly all tokens are real. (iii) Token-budget batching: fix the number of tokens per batch instead of the number of sequences, with adjusted loss normalisation (Question~\ref{ch34:jq-4}). (iv) \emph{Dynamic shapes} or ragged tensors (``varlen'' attention kernels) that process each sequence at its own length.
+
+\textbf{Keeping attention correct.} With packing, tokens of one sequence must not attend to tokens of another: use a block-diagonal causal mask (or segment IDs passed to the attention kernel), reset position indices at the start of each sequence, and mask the loss on the separator and on padding. Without this, sequences contaminate each other (for short documents the model learns to condition on unrelated text); many pre-training pipelines accept this contamination for simplicity, but fine-tuning and evaluation should not. Padding on the \emph{left} is needed for batched generation, so that the last position of every row is a real token.
+
+\textbf{What to remember.} Efficiency $=\sum\ell/(B\max\ell)$; bucket or pack, and mask. Common mistake: normalising the loss by the padded length.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#9]{Interview question (generative models and upsampling). Why does a transposed convolution (``deconvolution'') with kernel size $3$ and stride $2$ produce checkerboard artefacts in generated images, how can one see this by counting overlaps, and what are the usual remedies?}\label{ch34:jq-9}
+\textbf{What the layer does.} A convolution with stride $s>1$ downsamples. Its transpose scatters each input value, multiplied by the kernel, into $k$ output positions spaced $1$ apart, with consecutive input values placed $s$ positions apart. The output is the sum of all these overlapping copies; it is the same operation as the backward pass of the strided convolution.
+
+\textbf{Counting overlaps.} Output position $t$ receives contributions from each input whose window of $k$ outputs, starting at multiples of $s$, covers $t$. For long inputs the number of contributions is periodic in $t$ with period $s$ (run, counting windows of $60$ inputs):
+\begin{center}\small
+\begin{tabular}{lcc}\hline kernel $k$, stride $s$ & overlap counts over one period & uniform?\\\hline
+$3,2$ & $1,2,1,2$ & no\\ $5,2$ & $2,3,2,3$ & no\\ $4,2$ & $2,2,2,2$ & yes\\ $6,3$ & $2,2,2,2,2,2$ & yes\\ $2,2$ & $1,1,1,1$ & yes\\\hline\end{tabular}
+\end{center}
+When $k$ is not divisible by $s$ some output positions are covered by more kernel taps than their neighbours. Even for a smooth input the output receives a periodic pattern: pixels with two contributions are brighter than pixels with one, which is the checkerboard. The effect is stronger in two dimensions (the overlap counts multiply) and even when kernel weights are arbitrary the network must learn to cancel the pattern, and it does not do so perfectly, especially at the start of training.
+
+\textbf{Remedies.} (i) Choose $k$ divisible by $s$ (for instance $k=4$, $s=2$), which equalises the overlap counts. (ii) Use resize-then-convolve: nearest-neighbour or bilinear upsampling followed by an ordinary convolution; every output pixel then sees the same number of taps. (iii) Sub-pixel convolution (pixel shuffle): a convolution to $s^2C$ channels followed by rearrangement of channels into space. (iv) For physics fields (super-resolution of velocity data) the artefact looks like a spurious high-wavenumber ripple at the grid scale and shows up as a spike in the energy spectrum: check the spectrum of predictions.
+
+\textbf{Related link.} The same count explains why strided convolution in the forward direction can alias (miss) pixels when $k<s$, and why gradient maps of strided networks show grid patterns.
+
+\textbf{What to remember.} Overlap counts are uniform only if $s$ divides $k$. Common mistake: attributing the pattern to the data or to the loss.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#10]{Interview question (LLM-as-a-judge). A language model is used to decide which of two answers (A or B) is better. What biases does such a judge show, how would you measure and reduce the position bias, and how many comparisons do you need to estimate a win rate of about $0.6$ to within $\pm0.02$?}\label{ch34:jq-10}
+\textbf{Biases reported in the literature.} (i) \emph{Position bias}: the judge prefers the first (or second) answer regardless of content. (ii) \emph{Verbosity bias}: longer answers are preferred. (iii) \emph{Self-preference}: a model rates its own style or outputs higher. (iv) Sensitivity to formatting and to confident tone; (v) weakness on tasks it cannot solve itself (maths, factual accuracy), where the judge may reward fluent but wrong answers.
+
+\textbf{Measuring position bias.} Present each pair in both orders. If the judge were unbiased the verdicts would agree (same winner in both orders) except where the two answers are of equal quality. The disagreement rate is a direct measure of bias and noise.
+
+\textbf{Toy model (a stated assumption, not a measurement).} Suppose that answer A is truly better in $60\%$ of the cases, and the judge adds a log-odds bonus $b=0.8$ for the answer in the first slot. If A is shown first it is picked with probability $\sigma(\mathrm{logit}\,0.6+0.8)=0.769$; if A is shown second it is picked with probability $1-\sigma(\mathrm{logit}\,0.4+0.8)=0.403$. A single-order experiment with A always first would report a win rate $0.769$, an overestimate by $0.17$. Averaging over both orders gives $0.586$, close to the true $0.6$ (the bias is nearly cancelled, not exactly in a nonlinear model), and the fraction of pairs on which the two orders give the same winner is only $0.45$ when verdicts are independent draws, showing how noisy the individual judgement is.
+
+\textbf{Mitigation.} Randomise or swap the order and average (or count as a tie when the two verdicts disagree); use a rubric or reference answer and ask for a score before the explanation; normalise or control for length (compare at matched length, or include length as a covariate in a Bradley--Terry regression); use a panel of different judge models; and calibrate the judge against a human-labelled subset: report the agreement and Cohen's kappa (Question~\ref{ch33:jq-7}), and re-check whenever the judge or the prompt changes.
+
+\textbf{Sample size.} The standard error of a win rate $p$ from $N$ independent comparisons is $\sqrt{p(1-p)/N}$. For $p=0.6$ and a $95\%$ half-width $0.02$: $N=(1.96/0.02)^2\cdot0.24\approx2305$ comparisons ($0.043$ with $N=500$). Comparisons on the same prompts are paired, so bootstrap over \emph{prompts} (not over repeated judgements), since repeated verdicts for one prompt are correlated; this normally widens the interval.
+
+\textbf{What to remember.} Swap positions, control length, validate on human labels, quote an interval. Common mistake: reporting a judge win rate as ground truth.
+\end{qa}
+
+\begin{qa}[interview; JQ34\#11]{Interview question (backpropagation through softmax). Derive the Jacobian of the softmax $p=\mathrm{softmax}(z)$ and the backward formula $\partial\mathcal L/\partial z=p\odot(g-p^\top g)$ where $g=\partial\mathcal L/\partial p$. Why does the backward pass of attention never need the full $K\times K$ Jacobian, and how is this used in a stable implementation?}\label{ch34:jq-11}
+\textbf{Jacobian.} With $p_i=\ee^{z_i}/\sum_k\ee^{z_k}$, differentiating gives $\partial p_i/\partial z_j=p_i(\delta_{ij}-p_j)$, that is
+\[
+J=\mathrm{diag}(p)-pp^\top .
+\]
+It is symmetric, positive semi-definite, and $J\mathbf 1=0$ (adding a constant to all logits changes nothing), so it has rank at most $K-1$ and a null direction $\mathbf 1$.
+
+\textbf{Vector--Jacobian product.} Backpropagation needs $\partial\mathcal L/\partial z=J^\top g=Jg$:
+\[
+(Jg)_i=p_ig_i-p_i\sum_jp_jg_j=p_i\big(g_i-p^\top g\big).
+\]
+This costs $O(K)$ (one dot product $p^\top g$ and an elementwise product), not $O(K^2)$ as forming $J$ would; for an attention matrix with $n$ rows it is applied row by row.
+
+\textbf{Check (run).} For $K=6$ random logits and a random upstream gradient, $Jg$ agrees with the formula to $7\times10^{-18}$ and with a central finite difference of $\sum_ip_i(z)g_i$ to $6\times10^{-11}$.
+
+\textbf{Special case: cross-entropy.} If $\mathcal L=-\ln p_y$ then $g=-e_y/p_y$, $p^\top g=-1$, and the formula gives $\partial\mathcal L/\partial z=p-e_y$ (the softmax-minus-label result), because the factors $1/p_y$ cancel. Computing the two steps separately would divide by a possibly tiny $p_y$; fused softmax-cross-entropy layers are more stable for this reason.
+
+\textbf{Attention.} For one query row $S_i=q_iK^\top/\sqrt d$, $P_i=\mathrm{softmax}(S_i)$, $O_i=P_iV$. Then $g=\partial\mathcal L/\partial P_i=(\partial\mathcal L/\partial O_i)V^\top$ and $\partial\mathcal L/\partial S_i=P_i\odot(g-P_i^\top g)$, where $P_i^\top g=\sum_jP_{ij}g_j=\partial\mathcal L/\partial O_i\cdot O_i$ (because $O_i=\sum_jP_{ij}V_j$). So the dot product needed is a row of an elementwise product between the output and its gradient, which FlashAttention precomputes ($D_i=\mathrm{rowsum}(dO\odot O)$) and thus avoids storing $P$: it recomputes $P_{ij}=\ee^{S_{ij}-m_i}/\ell_i$ from stored statistics block by block.
+
+\textbf{What to remember.} $J=\mathrm{diag}(p)-pp^\top$ and $J^\top g=p\odot(g-p^\top g)$ in $O(K)$. Common mistake: forming the Jacobian explicitly, or forgetting the $-p^\top g$ term (that term enforces invariance to a constant shift of the logits).
+\end{qa}
+
+\begin{qa}[interview; JQ34\#12]{Interview question (alignment, best-of-$n$). Sampling $n$ answers from a model and returning the one with the highest reward-model score is a simple alternative to RLHF. How much does the returned distribution deviate from the base model in KL divergence, and how does this compare with the KL budget of a policy trained by reinforcement learning?}\label{ch34:jq-12}
+\textbf{Setting.} Let $\pi_0$ be the base distribution over answers and let the reward $r(y)$ induce a ranking with no ties. Best-of-$n$ draws $n$ i.i.d.\ samples from $\pi_0$ and returns the one with the largest reward.
+
+\textbf{Distribution.} Let $u=F(y)$ be the base-model probability that a random answer has reward at most that of $y$ (a uniform quantile). The best of $n$ has quantile distribution $\Pr(U_{\max}\le u)=u^n$, i.e.\ density $nu^{n-1}$ with respect to the base distribution. Therefore the returned distribution $\pi_n$ satisfies $\mathrm d\pi_n/\mathrm d\pi_0=nu^{n-1}$, and
+\[
+\D{\pi_n}{\pi_0}=\int_0^1nu^{n-1}\ln\big(nu^{n-1}\big)\,\mathrm du=\ln n-\frac{n-1}{n}.
+\]
+(Check by integration: $\int_0^1nu^{n-1}\ln u\,\mathrm du=-1/n$, so $\ln n+(n-1)(-1/n)$.) This value is exact for continuous rewards (with ties it is known to be an upper bound). It is also the quantity usually plotted against reward in ``scaling laws for reward-model overoptimisation''.
+
+\textbf{Numbers.} The KL (in nats) is $0.193$ for $n=2$, $0.636$ for $n=4$, $1.835$ for $n=16$, $3.17$ for $n=64$ and $5.93$ for $n=1024$ (computed). A discrete check with $10^5$ equally likely answers and $n=8$ gave $1.2044415$ by summation against the formula's $1.2044415$ (run). So $n$ samples cost only about $\ln n$ nats, and the win rate against a sample of the base model is $n/(n+1)$ (for $n=4$: $0.8$).
+
+\textbf{Comparison with RL.} The RLHF objective maximises reward minus $\beta\,\D{\pi}{\pi_0}$, whose optimum is $\pi^\star\propto\pi_0\ee^{r/\beta}$. Best-of-$n$ is a non-parametric approximation to this tilting. Empirical studies of reward-model overoptimisation report that it is a strong baseline in terms of reward gained per nat of KL (cited from the literature, not rerun here). Its disadvantage is inference cost: $n$ times the compute per query, whereas an RL-trained policy pays the cost once in training; best-of-$n$ can also be distilled into the policy.
+
+\textbf{Overoptimisation.} The reward model is only a proxy: as $n$ (or the KL) grows, the proxy reward keeps rising while the true (gold) reward peaks and then falls (Goodhart's law); so choose $n$ or $\beta$ by a held-out gold reward or human evaluation, not by the proxy.
+
+\textbf{What to remember.} $\D{\pi_n}{\pi_0}=\ln n-(n-1)/n$. Common mistake: assuming best-of-$n$ with large $n$ is ``free'' because the model is not updated; it moves the output distribution just as much as a fine-tuned policy of the same KL.
+\end{qa}
+

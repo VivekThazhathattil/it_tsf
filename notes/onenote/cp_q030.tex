@@ -1,0 +1,342 @@
+%%CH 41
+\begin{qa}[notebook Q526]{A linear finite-difference scheme advances the grid vector by $U^{n+1}=GU^n$ with amplification matrix $G$ (time step $\Delta t$, mesh $\Delta x$). What is the difference between von Neumann stability (a condition on the spectral radius $\rho$ of the Fourier symbol $\widehat G(\theta)$) and Lax--Richtmyer stability (a uniform bound $\|G^n\|\le C_T$ for $0\le n\Delta t\le T$), and when do the two coincide?}\label{ch41:cp-q526}
+\textbf{Von Neumann stability} tests independent Fourier waves. For a constant-coefficient scheme on an infinite or periodic grid, a mode $\ee^{\ii j\theta}$ with $\theta=k\Delta x$ is mapped to $\widehat U^{n+1}(\theta)=\widehat G(\theta)\widehat U^n(\theta)$, where $\widehat G(\theta)$ is the Fourier symbol (a number for a scalar scheme, a small matrix for a system). The condition is $\sup_\theta\rho(\widehat G(\theta))\le1$ (up to $1+O(\Delta t)$ if the PDE itself allows growth). It is a condition on eigenvalues only.
+
+\textbf{Lax--Richtmyer stability} is a statement about the actual discrete evolution operator: there is a constant $C_T$, independent of $\Delta x,\Delta t$, with $\|G^n\|\le C_T$ for all $n\Delta t\le T$. This ``power-boundedness'' is the stability hypothesis of the Lax equivalence theorem (consistency plus stability $\Leftrightarrow$ convergence), so it is the property that really guarantees a convergent computation. Eigenvalues control $G^n$ only asymptotically, norms control it at every step.
+
+\textbf{When they coincide.} If $G$ is a Fourier multiplier (constant coefficients, periodic grid) it is diagonalised by the discrete Fourier transform, which is unitary in $\ell^2$. Then $\|G^n\|_2=\sup_\theta\|\widehat G(\theta)^n\|_2$. For a scalar scheme, or a system whose symbols are normal, this equals $\sup_\theta|\xi(\theta)|^n$, so the spectral condition is also the norm condition. For a non-normal symbol matrix one needs $\|\widehat G(\theta)^n\|$ bounded uniformly in $\theta$ and $n$, which is slightly more than $\rho\le1$ (for example, eigenvalues of modulus one must be non-defective).
+
+\textbf{When they differ.} For non-periodic boundaries, variable coefficients, non-uniform grids or non-normal matrices, $G$ is not diagonalised by Fourier modes: $\rho(G)\le1$ does not bound $\|G^n\|$, and good symbols do not account for boundary closures.
+
+Physically, von Neumann checks whether a single ideal wave can grow; Lax--Richtmyer checks whether any grid perturbation in the real, bounded domain can be amplified without limit as the mesh is refined.
+
+\textbf{What to remember.} Von Neumann stability is necessary in general and sufficient only for the clean (normal, periodic, constant-coefficient) case; the theorem needs the norm bound.
+\end{qa}
+
+\begin{qa}[notebook Q527]{For a nonlinear finite-difference scheme $U^{n+1}=\Phi_{\Delta}(U^n)$ there is no fixed amplification matrix. How does the spectral-radius stability condition $\rho(G)\le1$ change under linearised stability, and what does it fail to guarantee?}\label{ch41:cp-q527}
+\textbf{Linearisation.} Let $\bar U^n$ be a reference solution (a steady state or a smooth trajectory) and perturb it by $\delta U^n$. Taylor expansion of the map gives
+\[ \delta U^{n+1}=J^n\,\delta U^n+O(\|\delta U^n\|^2),\qquad J^n=D\Phi_\Delta(\bar U^n), \]
+where $J^n$ is the Jacobian matrix of the scheme evaluated on the reference state; it plays the role of the amplification matrix and depends on the state because wave speeds, diffusivities and source stiffness do.
+
+\textbf{Steady reference.} If $\bar U^n=\bar U$ is constant, $J^n=J$ and the local condition is the familiar $\rho(J)\le1$ (strictly $<1$ for asymptotic stability of the discrete fixed point, in the usual sense for iterated maps).
+
+\textbf{Time-dependent reference.} Perturbations are multiplied by a product, $\delta U^n\approx J^{n-1}J^{n-2}\cdots J^0\,\delta U^0$. The condition becomes the uniform bound $\|J^{n-1}\cdots J^0\|\le C_T$ for $n\Delta t\le T$. Even if every factor has $\rho(J^k)\le1$, the product can grow, because the spectral radius is not submultiplicative; one needs norms (or a common Lyapunov/energy norm).
+
+\textbf{What linearisation does not give.} It is a local statement about infinitesimal perturbations. It says nothing about finite-amplitude effects: shock selection, entropy admissibility, positivity of density or pressure, invariant domains, or the growth of large perturbations. Nonlinear stability therefore uses stronger properties, for instance a Lipschitz bound
+\[ \|\Phi_\Delta(U)-\Phi_\Delta(V)\|\le(1+C\Delta t)\|U-V\|, \]
+or total-variation, entropy or energy inequalities.
+
+\textbf{What to remember.} The scalar test $|G|\le1$ becomes state-dependent matrices $J^n$ and products of them; spectral radii of $J^n$ describe growth near a trajectory, not global nonlinear stability.
+\end{qa}
+
+\begin{qa}[notebook Q528]{Give an example of a finite-difference amplification matrix $G$ with spectral radius $\rho(G)\le1$ for which the scheme is still unstable (not power-bounded) because $G$ is non-normal.}\label{ch41:cp-q528}
+\textbf{Defective example.} Take
+\[ G=\begin{pmatrix}1&M\\0&1\end{pmatrix},\qquad M\ne0. \]
+Its only eigenvalue is $1$, so $\rho(G)=1$. But
+\[ G^n=\begin{pmatrix}1&nM\\0&1\end{pmatrix},\qquad \|G^n\|_2\sim n|M|\to\infty. \]
+(Numerically, for $M=5$: $\|G^{n}\|_2=5.19,\,50.0,\,500.0$ for $n=1,10,100$.) The matrix has a Jordan block on the unit circle: the eigenvalue is on the stability boundary but there is only one eigenvector, so the solution grows linearly with the number of steps. Over $n=T/\Delta t$ steps the growth is unbounded as $\Delta t\to0$, so the scheme is not Lax--Richtmyer stable although the eigenvalue test passes.
+
+\textbf{Diagonalisable but strongly non-normal.} If $G=V\Lambda V^{-1}$ with $\rho(\Lambda)<1$, then $\|G^n\|\le\kappa(V)\|\Lambda^n\|$ with $\kappa(V)=\|V\|\|V^{-1}\|$. If $\kappa(V)$ grows as the mesh is refined, no mesh-independent bound exists, even though every mode eventually decays. For $G=\begin{pmatrix}0.9&10\\0&0.8\end{pmatrix}$ ($\rho=0.9$) the norm $\|G^n\|_2$ rises to about $27$ at $n=6$ before decaying; with a coupling $\propto1/\Delta x$ the peak would grow without bound under refinement.
+
+In PDE discretisations this arises from advection-dominated operators with inflow--outflow boundaries, poor boundary closures, or distorted grids: the non-orthogonal numerical modes interfere constructively and produce large transient energy growth.
+
+\textbf{What to remember.} $\rho(G)\le1$ controls $G^n$ only as $n\to\infty$ for fixed $G$; stability needs a norm bound uniform in mesh size.
+\end{qa}
+
+\begin{qa}[notebook Q529]{For a large discretised system (for instance a two- or three-dimensional problem with $10^6$ unknowns) the amplification matrix is $G=R(\Delta t\,A)$ with $A$ the discrete spatial operator. How is the spectral radius $\rho(G)$ computed or estimated in practice without forming $G$ densely?}\label{ch41:cp-q529}
+\textbf{Reduce to eigenvalues of $A$.} If $G=R(\Delta t A)$ with $R$ the stability function of the time integrator, then $\rho(G)=\max_{\lambda\in\sigma(A)}|R(\Delta t\lambda)|$. One therefore needs the spectrum (or just its extent) of $A$, never $G$.
+
+\textbf{Separable operators on structured grids.} The 2D Dirichlet Laplacian on $N_x\times N_y$ cells is a Kronecker sum, so its eigenvalues are sums of one-dimensional ones:
+\[ \lambda_{mn}=-\frac4{\Delta x^2}\sin^2\frac{m\pi}{2N_x}-\frac4{\Delta y^2}\sin^2\frac{n\pi}{2N_y}. \]
+(I verified this against a dense eigenvalue solve for an $8\times8$ grid.) The extreme eigenvalue is close to $-8/\Delta x^2$ for equal spacings.
+
+\textbf{General sparse matrices.} Use iterative eigensolvers: power iteration for the dominant eigenvalue; Arnoldi (nonsymmetric) or Lanczos (symmetric) for extremal eigenvalues; shift-and-invert for eigenvalues near a chosen point. Only matrix--vector products are needed.
+
+\textbf{Cheap bounds.} Gershgorin discs, $\sigma(A)\subset\bigcup_i\{z:|z-A_{ii}|\le\sum_{j\ne i}|A_{ij}|\}$, field-of-values estimates and energy inequalities give a guaranteed region without any eigensolve (for the 2D Laplacian above the Gershgorin bound is $-8/\Delta x^2$, within a few percent of the exact value).
+
+\textbf{Implicit schemes.} The product $Gx$ is obtained by a solve, e.g. for the $\theta$-method $(I-\theta\Delta tA)y=(I+(1-\theta)\Delta tA)x$, so $G$ is never assembled; the iterative eigensolver just calls this solve.
+
+The aim is to locate the fastest-growing or least-damped numerical mode, which usually sits near fine cells, boundaries or coefficient jumps. For a non-normal $A$, eigenvalues alone are not enough; pseudospectra or $\|G^n\|$ estimates are needed.
+\end{qa}
+
+\begin{qa}[notebook Q530]{How does the matrix method of stability analysis treat a Neumann boundary condition $u_x(0,t)=0$ imposed with a ghost point? Show the resulting boundary row of the discrete Laplacian, the matrix, and the stability conditions for FTCS and BTCS applied to $u_t=\alpha u_{xx}$.}\label{ch41:cp-q530}
+\textbf{Ghost-point closure.} The centred condition $(U_1-U_{-1})/(2\Delta x)=0$ gives $U_{-1}=U_1$. Substituting into the second difference at $j=0$,
+\[ (LU)_0=\frac{U_1-2U_0+U_{-1}}{\Delta x^2}=\frac{2(U_1-U_0)}{\Delta x^2}. \]
+So the first (and, symmetrically, last) row differs from the interior row $(1,-2,1)/\Delta x^2$:
+\[ L=\frac1{\Delta x^2}\begin{pmatrix}-2&2&&\\1&-2&1&\\&\ddots&\ddots&\ddots\\&&2&-2\end{pmatrix}. \]
+
+\textbf{Matrix method.} Write the scheme as $U^{n+1}=GU^n$ with $G_{\mathrm{FTCS}}=I+\alpha\Delta tL$ and $G_{\mathrm{BTCS}}=(I-\alpha\Delta tL)^{-1}$, and study $\rho(G)$ (and $\|G^n\|$). The eigenvalues of $L$ follow from the cosine modes: $\lambda_m=-\frac4{\Delta x^2}\sin^2\frac{m\pi}{2N}$, $m=0,\dots,N$ (checked numerically for $N=10$; they are real, since $L$ is similar to a symmetric matrix by a diagonal scaling). In particular $\lambda_0=0$ with eigenvector $\mathbf 1$, i.e. $L\mathbf1=0$: the mean value is conserved by insulated boundaries, and the others are negative.
+
+\textbf{Consequences.} FTCS: $|1+\alpha\Delta t\lambda_m|\le1$ for all $m$ requires $\alpha\Delta t\cdot4/\Delta x^2\le2$, i.e. $r=\alpha\Delta t/\Delta x^2\le\tfrac12$ (at $r=0.5$ we find $\rho=1$, at $r=0.55$ $\rho=1.2$ for $N=10$). BTCS: $1/(1+\alpha\Delta t|\lambda_m|)\le1$ for every $\Delta t$: unconditionally stable, with $\lambda_0=0$ giving the neutral constant mode.
+
+\textbf{Caution.} $L$ is not symmetric in the Euclidean inner product; stability is cleanest in the weighted inner product that gives the boundary cells half weight (control-volume sizes), in which $L$ is self-adjoint. A wrong ghost relation (for example one that is not dissipative) can create boundary modes that grow even if the interior stencil is stable.
+
+\textbf{What to remember.} The Neumann boundary only changes two rows of $L$, but it is exactly this change that fixes the spectrum and the conservation of the mean.
+\end{qa}
+
+\begin{qa}[notebook Q531]{Define numerical dissipation and numerical dispersion for a finite-difference scheme applied to a wave-like problem $u_t+cu_x=0$, via the amplification factor $G(k)=|G(k)|\,\ee^{-\ii\varphi(k)}$ of a Fourier mode. How does each affect the numerical solution (amplitude decay versus wave distortion)?}\label{ch41:cp-q531}
+Consider a Fourier component $u_j^n=\hat u\,\ee^{\ii(kx_j-\omega t_n)}$. One step multiplies it by $G(k)=|G(k)|\ee^{-\ii\varphi(k)}$: the modulus changes the amplitude, the phase $\varphi$ is the phase advance per step. The exact solution has $|G|=1$ and $\varphi=ck\Delta t$.
+
+\textbf{Numerical dissipation} is $|G(k)|<1$ although the PDE conserves amplitude. After $n$ steps the amplitude is $|G|^n$. High wavenumbers are usually damped most. In the modified equation it shows up as an even-derivative term, $u_t+cu_x=\nu_{\mathrm{num}}u_{xx}+\cdots$ with $\nu_{\mathrm{num}}>0$, i.e. artificial viscosity. Effect: sharp fronts are smeared, extrema are flattened, small turbulent scales are removed, but the solution stays smooth and free of oscillations.
+
+\textbf{Numerical dispersion} is a wrong phase speed, $c_p^{\mathrm{num}}(k)=\varphi(k)/(k\Delta t)\ne c$, while $|G|$ may remain $1$. In the modified equation it is an odd-derivative term, $u_t+cu_x=\alpha_{\mathrm{num}}u_{xxx}+\cdots$. Effect: different wavelengths travel at different speeds, so a pulse (a sum of many modes) loses its shape, shows phase lag or lead, and develops trailing ripples and ringing near discontinuities.
+
+\textbf{Typical schemes.} First-order upwind is strongly dissipative and almost smooth; centred or Lax--Wendroff-type schemes are weakly dissipative but dispersive, hence oscillatory. Most schemes have both errors, one of which usually dominates.
+
+\textbf{What to remember.} $|G|$ measures damping, $\arg G$ measures dispersion; dissipation smooths, dispersion distorts and oscillates.
+\end{qa}
+
+\begin{qa}[notebook Q532]{What is the difference between physical dissipation or dispersion (a property of the PDE) and numerical dissipation or dispersion (an artefact of the discretisation)? Give examples for the heat equation $u_t=\alpha u_{xx}$ and the advection equation $u_t+cu_x=0$.}\label{ch41:cp-q532}
+\textbf{Dispersion relation.} For a linear PDE with mode $u=\hat u\,\ee^{\ii(kx-\omega t)}$ one obtains $\omega(k)=\omega_r+\ii\omega_i$. The imaginary part sets amplitude growth or decay ($\ee^{\omega_it}$), the real part sets propagation (phase speed $c_p=\omega_r/k$, group speed $c_g=\mathrm d\omega_r/\mathrm dk$). \emph{Physical} effects belong to $\omega(k)$ of the PDE; \emph{numerical} ones to the discrete $\omega_{\mathrm{num}}(k)$ of the scheme.
+
+\textbf{Physical dissipation: heat equation.} Substituting gives $\omega=-\ii\alpha k^2$, so $u=\hat u\,\ee^{\ii kx}\ee^{-\alpha k^2t}$. Every mode decays, short waves faster. This is real, irreversible diffusion and not an error.
+
+\textbf{Physical dispersion.} The linearised Korteweg--de Vries equation $u_t+cu_x+\beta u_{xxx}=0$ has $\omega=ck-\beta k^3$, so $c_p=c-\beta k^2$ depends on $k$: wave packets spread. Pure advection has $\omega=ck$, $c_p=c$ for all $k$: it is neither dissipative nor dispersive.
+
+\textbf{Numerical dissipation.} First-order upwind applied to pure advection (Courant number $\lambda=c\Delta t/\Delta x$) solves $u_t+cu_x=\tfrac{c\Delta x}2(1-\lambda)u_{xx}+\cdots$; the exact equation only transports, yet the numerical solution is smeared and damped: $|G|<1$.
+
+\textbf{Numerical dispersion.} Centred differencing of advection (for instance Lax--Wendroff or FTCS) has $|G|\approx1$ for small $k\Delta x$ but a phase $\varphi\ne ck\Delta t$, so $c_p^{\mathrm{num}}\ne c$ and a wave packet distorts, with oscillations and phase lag, although the PDE has no dispersion.
+
+\textbf{What to remember.} Physical effects are properties of the PDE and disappear as $\Delta x\to0$ with the same value; numerical ones vanish as $\Delta x,\Delta t\to0$.
+\end{qa}
+
+\begin{qa}[notebook Q534]{Perform a modified-equation analysis of the forward-time central-space (FTCS) scheme $\dfrac{u_j^{n+1}-u_j^n}{\Delta t}+c\dfrac{u_{j+1}^n-u_{j-1}^n}{2\Delta x}=0$ for $u_t+cu_x=0$ ($c>0$, Courant number $\lambda=c\Delta t/\Delta x$). Identify the leading dissipation and dispersion error terms and explain what they say about stability.}\label{ch41:cp-q534}
+\textbf{Taylor expansion} about $(x_j,t_n)$:
+\[ \frac{u^{n+1}_j-u^n_j}{\Delta t}=u_t+\frac{\Delta t}2u_{tt}+\frac{\Delta t^2}6u_{ttt}+\cdots,\qquad \frac{u_{j+1}-u_{j-1}}{2\Delta x}=u_x+\frac{\Delta x^2}6u_{xxx}+\cdots. \]
+The scheme therefore satisfies
+\[ u_t+cu_x=-\frac{\Delta t}2u_{tt}-\frac{\Delta t^2}6u_{ttt}-\frac{c\Delta x^2}6u_{xxx}+\cdots. \]
+
+\textbf{Eliminate time derivatives} using the equation itself, \emph{including its own corrections} (differentiating the modified equation, not only $u_t=-cu_x$). To the order needed, $u_{tt}=c^2u_{xx}+c^3\Delta t\,u_{xxx}$ and $u_{ttt}=-c^3u_{xxx}$. Substituting,
+\[ u_t+cu_x=-\frac{c^2\Delta t}2u_{xx}-\Big(\frac{c^3\Delta t^2}{3}+\frac{c\Delta x^2}6\Big)u_{xxx}+\cdots=-\frac{c\lambda\Delta x}2u_{xx}-\frac{c\Delta x^2}6(1+2\lambda^2)u_{xxx}+\cdots. \]
+(A common shortcut that uses only $u_{tt}=c^2u_{xx}$, $u_{ttt}=-c^3u_{xxx}$ gives the wrong cubic coefficient $-\frac{c\Delta x^2}6(1-\lambda^2)$, which is that of Lax--Wendroff. I checked the correct coefficient by expanding $\ln G$ with sympy.)
+
+\textbf{Interpretation.} The diffusion coefficient is $\nu_{\mathrm{num}}=-c^2\Delta t/2<0$: FTCS contains \emph{negative} diffusion (anti-dissipation). A mode $\ee^{\ii kx}$ grows as $\ee^{+(c^2\Delta t/2)k^2t}$, the fastest for the shortest waves, which explains why FTCS is unstable for advection at any $\Delta t$ (a result consistent with $|G|^2=1+\lambda^2\sin^2\theta>1$). The cubic term is dispersive: it gives a phase speed $c_p=c\,[1-\frac{(k\Delta x)^2}6(1+2\lambda^2)]<c$, so short waves lag. The fatal defect is the negative viscosity, not the phase error.
+
+\textbf{What to remember.} Even-order terms control amplitude (sign of the $u_{xx}$ coefficient decides stability); odd-order terms control phase.
+\end{qa}
+
+\begin{qa}[notebook Q535]{Carry out a modified-equation analysis of the Lax--Friedrichs scheme $u_j^{n+1}=\tfrac12(u_{j+1}^n+u_{j-1}^n)-\tfrac\lambda2(u_{j+1}^n-u_{j-1}^n)$ for $u_t+cu_x=0$, $\lambda=c\Delta t/\Delta x$. Show how the numerical viscosity appears, when it is positive, and how it compares with first-order upwind.}\label{ch41:cp-q535}
+\textbf{Rewrite} the scheme in a form that looks like FTCS with an averaged first term:
+\[ \frac{u_j^{n+1}-\tfrac12(u_{j+1}^n+u_{j-1}^n)}{\Delta t}+c\,\frac{u_{j+1}^n-u_{j-1}^n}{2\Delta x}=0. \]
+
+\textbf{Taylor expansion.} $\tfrac12(u_{j+1}+u_{j-1})=u+\tfrac{\Delta x^2}2u_{xx}+\cdots$, $u^{n+1}=u+\Delta tu_t+\tfrac{\Delta t^2}2u_{tt}+\cdots$, and the centred difference is $u_x+O(\Delta x^2)$. Hence
+\[ u_t+cu_x=\frac{\Delta x^2}{2\Delta t}u_{xx}-\frac{\Delta t}2u_{tt}+\cdots. \]
+With $u_{tt}=c^2u_{xx}$ at leading order,
+\[ u_t+cu_x=\frac{\Delta x^2}{2\Delta t}\,(1-\lambda^2)\,u_{xx}+\cdots,\qquad \nu_{\mathrm{num}}=\frac{c\Delta x}{2}\Big(\frac1\lambda-\lambda\Big). \]
+(An expansion of $\ln G$ for $G=\cos\theta-\ii\lambda\sin\theta$ reproduces this coefficient exactly.)
+
+\textbf{Meaning.} The averaging of the neighbours adds the diffusion $\Delta x^2/(2\Delta t)\,u_{xx}$, which beats the anti-diffusion $-c^2\Delta t/2$ of the FTCS part exactly when $\lambda^2<1$. So $\nu_{\mathrm{num}}\ge0$ is the CFL region $|\lambda|\le1$. The advection equation has been converted into an advection--diffusion equation: grid-scale oscillations are damped and discontinuities are stabilised, at the price of broadened shocks and contact surfaces, weakened extrema, and lost small scales.
+
+\textbf{Comparison with upwind.} First-order upwind has $\nu_{\mathrm{num}}=\frac{c\Delta x}2(1-\lambda)$ (derived in the same way). The ratio is $\nu_{LF}/\nu_{up}=(1+\lambda)/\lambda$, which exceeds 1 for every $\lambda\in(0,1]$ and becomes very large for small $\lambda$ (and $\nu_{LF}\approx\Delta x^2/(2\Delta t)$ grows without bound as $\Delta t\to0$ at fixed $\Delta x$). Lax--Friedrichs is therefore the more dissipative scheme, especially at small Courant number.
+\end{qa}
+
+\begin{qa}[notebook Q536]{What is numerical damping, how is it quantified by von Neumann analysis through $|G|<1$ for a Fourier mode, and for which schemes or applications is strong dissipation desirable or problematic? Use first-order upwind for $u_t+cu_x=0$ as the example.}\label{ch41:cp-q536}
+\textbf{Definition and quantification.} A mode $u_j^n=\hat u^n\ee^{\ii kx_j}$ ($x_j=j\Delta x$, $\theta=k\Delta x$) satisfies $\hat u^{n}=G(\theta)^n\hat u^0$ in a linear scheme, so the amplitude is $|\hat u^n|=|G|^n|\hat u^0|$. If $|G|<1$ the mode decays although the PDE does not damp it: numerical damping (dissipation). $|G|=1$ is non-dissipative, $|G|>1$ is instability. A convenient measure is the loss per step $1-|G(\theta)|$, or the effective viscosity from $|G|\simeq\ee^{-\nu_{\mathrm{eff}}k^2\Delta t}$.
+
+\textbf{Example: upwind.} With $\lambda=c\Delta t/\Delta x$, $G=1-\lambda(1-\ee^{-\ii\theta})$ and
+\[ |G|^2=1-2\lambda(1-\lambda)(1-\cos\theta). \]
+For $0<\lambda<1$ every nonzero mode is damped, most at $\theta=\pi$ (the grid-scale mode): for $\lambda=0.5$ the numbers are $|G|=0.981,\,0.924,\,0.707,\,0$ at $\theta=\pi/8,\pi/4,\pi/2,\pi$. Equivalently the modified equation has $\nu_{\mathrm{num}}=\frac{c\Delta x}2(1-\lambda)>0$.
+
+\textbf{Desirable} when it removes what should not be there: spurious oscillations, grid-scale noise, shocks and discontinuities (centred non-dissipative schemes produce Gibbs oscillations, so some dissipation is essential), under-resolved turbulence (implicit LES). Upwind and Lax--Friedrichs add it on purpose for robustness. For parabolic problems such as $u_t=\alpha u_{xx}$ moderate damping is harmless since the physics is already dissipative.
+
+\textbf{Problematic} when waves, vortices or turbulence must be preserved: amplitude decay, loss of spectral energy, smeared shocks and contacts, destroyed coherent vortices, long-time acoustics. For pure advection the exact solution keeps its amplitude, so any damping alters the physics.
+
+\textbf{What to remember.} Damping is a trade-off: too little permits oscillatory instability, too much removes physically important structure.
+\end{qa}
+
+\begin{qa}[notebook Q537]{Compare the dissipation of first-order upwind, Lax--Wendroff and FTCS for $u_t+cu_x=0$ ($c>0$, $\lambda=c\Delta t/\Delta x$, $\theta=k\Delta x$): derive $|G|^2$ for each, give the leading term of the modified equation, and explain why some of the schemes are more dissipative than others.}\label{ch41:cp-q537}
+Von Neumann analysis gives (mode $\ee^{\ii j\theta}$):
+\begin{itemize}
+\item \textbf{Upwind,} $u_j^{n+1}=u_j^n-\lambda(u_j^n-u_{j-1}^n)$: $G=1-\lambda(1-\ee^{-\ii\theta})$, $|G|^2=1-2\lambda(1-\lambda)(1-\cos\theta)$. Leading error $\frac{c\Delta x}2(1-\lambda)u_{xx}$: diffusive, $|G|<1$ for $0<\lambda<1$.
+\item \textbf{Lax--Wendroff,} $u_j^{n+1}=u_j^n-\frac\lambda2(u_{j+1}^n-u_{j-1}^n)+\frac{\lambda^2}2(u_{j+1}^n-2u_j^n+u_{j-1}^n)$: $G=1-\ii\lambda\sin\theta-\lambda^2(1-\cos\theta)$, $|G|^2=1-\lambda^2(1-\lambda^2)(1-\cos\theta)^2$. Leading error $-\frac{c\Delta x^2}6(1-\lambda^2)u_{xxx}$: dispersive; damping only enters at $O(\theta^4)$.
+\item \textbf{FTCS,} $u_j^{n+1}=u_j^n-\frac\lambda2(u_{j+1}^n-u_{j-1}^n)$: $G=1-\ii\lambda\sin\theta$, $|G|^2=1+\lambda^2\sin^2\theta>1$. Leading error $-\frac{c^2\Delta t}2u_{xx}$: negative diffusion.
+\end{itemize}
+Numbers for $\lambda=0.5$ at $\theta=\pi/4,\pi/2,\pi$: upwind $|G|=0.924,0.707,0$; Lax--Wendroff $0.992,0.901,0.500$; FTCS $1.061,1.118,1.000$ (checked with numpy).
+
+\textbf{Hierarchy} of damping at fixed $\theta$ and $0<\lambda<1$: upwind $>$ Lax--Wendroff $>$ 0 $>$ FTCS (negative damping, i.e. growth). The reasons: upwind uses a one-sided stencil, whose truncation error is a second derivative (artificial viscosity, and the viscosity is the price of stability). Lax--Wendroff adds the Taylor term $\frac{\Delta t^2}2u_{tt}=\frac{c^2\Delta t^2}2u_{xx}$ explicitly so that the central scheme's $-\frac{c^2\Delta t}{2}u_{xx}$ is cancelled at second order, leaving a dispersive error. FTCS has no stabilising term, and its forward-Euler time step produces $-\frac{c^2\Delta t}2u_{xx}$, so short waves grow.
+
+\textbf{What to remember.} The sign and order of the first uncancelled truncation term decide the behaviour: even order with positive coefficient smooths, odd order disperses, even order with negative coefficient blows up.
+\end{qa}
+
+\begin{qa}[notebook Q538]{What is dispersion (phase) error of a finite-difference scheme for $u_t+cu_x=0$? Define the numerical phase speed from the amplification factor $G=|G|\ee^{-\ii\varphi}$, measure the error by the relative phase speed, and discuss its consequences (phase lag or lead, trailing waves, distortion of wave packets). Use Lax--Wendroff as an example.}\label{ch41:cp-q538}
+\textbf{Definition.} The exact equation gives $\omega=ck$, so every wave has the same phase speed $c_p=\omega/k=c$ (non-dispersive). A scheme advances a mode by the phase $\varphi(\theta)$ per step ($\theta=k\Delta x$), the exact phase being $c k\Delta t=\lambda\theta$. Then
+\[ \omega_{\mathrm{num}}=\frac{\varphi(\theta)}{\Delta t},\qquad c_p^{\mathrm{num}}=\frac{\omega_{\mathrm{num}}}k=\frac{\varphi}{k\Delta t},\qquad \text{error}=\frac{c_p^{\mathrm{num}}-c}c=\frac{\varphi}{\lambda\theta}-1. \]
+If $c_p^{\mathrm{num}}<c$ the wave lags (phase lag); if $>c$ it leads.
+
+\textbf{Example.} For Lax--Wendroff, $G=1-\ii\lambda\sin\theta-\lambda^2(1-\cos\theta)$, so $\varphi=\arctan\!\big[\lambda\sin\theta/(1-\lambda^2(1-\cos\theta))\big]$. At $\lambda=0.5$, $c_p^{\mathrm{num}}/c=0.981,\,0.928,\,0.749,\,0$ for $\theta=\pi/8,\pi/4,\pi/2,\pi$: well-resolved waves ($\theta\ll1$) have small error (about $-\frac{1-\lambda^2}{6}\theta^2$), short waves lag strongly, and the $2\Delta x$ wave does not propagate at all. Its amplitude, by contrast, is nearly unchanged ($|G|=0.992$ at $\theta=\pi/4$).
+
+\textbf{Group velocity.} A packet centred at $k_0$ travels at $c_g=\mathrm d\omega/\mathrm dk$; the numerical $c_g^{\mathrm{num}}=\mathrm d\omega_{\mathrm{num}}/\mathrm dk$ differs from $c$ and, because it varies across the packet, the packet spreads and deforms.
+
+\textbf{Consequences.} Phase lag or lead, wave-packet spreading, a train of ripples \emph{behind} steep fronts (the short waves, which carry the sharpness, travel too slowly), ringing near discontinuities and loss of coherence. Dissipation error changes the size of Fourier coefficients; dispersion error changes their phase alignment. In acoustics, electromagnetics, vortex dynamics and turbulence, phase accuracy is often more critical than amplitude accuracy.
+\end{qa}
+
+\begin{qa}[notebook Q539]{Derive the numerical dispersion relation of the forward-time central-space scheme for $u_t+cu_x=0$ ($c>0$) by von Neumann analysis. Find the relative phase speed, its small-wavenumber expansion, and decide when the scheme exhibits phase lag or phase lead.}\label{ch41:cp-q539}
+\textbf{Amplification factor.} With $u_j^n=\hat u^n\ee^{\ii j\theta}$, $\theta=k\Delta x$, $\lambda=c\Delta t/\Delta x$, the scheme $u_j^{n+1}=u_j^n-\frac\lambda2(u_{j+1}^n-u_{j-1}^n)$ gives
+\[ G=1-\ii\lambda\sin\theta,\qquad |G|=\sqrt{1+\lambda^2\sin^2\theta},\qquad G=|G|\ee^{-\ii\varphi},\quad \varphi=\arctan(\lambda\sin\theta). \]
+\textbf{Dispersion relation.} $u_j^n=\hat u^0|G|^n\ee^{\ii(j\theta-n\varphi)}$ is compared with $\ee^{\ii(kx-\omega t)}$, giving $\omega_{\mathrm{num}}=\varphi/\Delta t$:
+\[ \omega_{\mathrm{num}}(k)=\frac1{\Delta t}\arctan\big[\lambda\sin(k\Delta x)\big],\qquad \frac{c_p^{\mathrm{num}}}c=\frac{\arctan(\lambda\sin\theta)}{\lambda\theta}. \]
+The exact dispersion relation is $\omega=ck$ (ratio $1$).
+
+\textbf{Expansion.} $\sin\theta=\theta-\theta^3/6$, $\arctan x=x-x^3/3$, so $\arctan(\lambda\sin\theta)=\lambda\theta-(\frac\lambda6+\frac{\lambda^3}3)\theta^3+\cdots$ and
+\[ \frac{c_p^{\mathrm{num}}}c=1-\Big(\frac16+\frac{\lambda^2}3\Big)\theta^2+O(\theta^4). \]
+(Sympy confirms this; it agrees with the cubic term $-\frac{c\Delta x^2}6(1+2\lambda^2)u_{xxx}$ of the modified equation.)
+
+\textbf{Lag or lead.} Since $\arctan x<x$ for $x>0$ and $\sin\theta\le\theta$, we have $\arctan(\lambda\sin\theta)<\lambda\theta$ for all $0<\theta<\pi$ when $c>0$. So $c_p^{\mathrm{num}}<c$ always: phase lag for all resolvable modes (numbers for $\lambda=0.5$: ratio $0.963,\,0.865,\,0.590,\,0$ at $\theta=\pi/8,\pi/4,\pi/2,\pi$). A phase lead never occurs; for $c<0$ the sign convention reverses but the magnitude of the speed is again under-predicted.
+
+\textbf{Practical meaning.} The scheme is also anti-dissipative, $|G|>1$ for every $\theta\neq0,\pi$, so the phase lag is accompanied by exponential growth: the dispersion relation is well defined but FTCS is unusable for advection.
+\end{qa}
+
+\begin{qa}[notebook Q540]{How do dissipation and dispersion errors interact in high-order schemes and in nonlinear problems with steep gradients (Burgers equation, compressible flow)? How does modified-equation analysis help to design schemes with controlled dissipation and dispersion, as in shock capturing and in wave propagation?}\label{ch41:cp-q540}
+\textbf{Structure of the error.} A scheme for $u_t+f(u)_x=0$ satisfies a modified equation
+\[ u_t+f(u)_x=\nu_{\mathrm{num}}u_{xx}+\alpha_{\mathrm{num}}u_{xxx}+\beta_{\mathrm{num}}u_{xxxx}+\cdots, \]
+in which even derivatives (with the right sign) damp and odd derivatives disperse. Each term acts as a factor $\ee^{-\nu k^2t}$ or a phase shift growing like $k^3$.
+
+\textbf{High-order schemes.} Raising the order pushes both errors to higher wavenumber: for a centred first derivative the modified wavenumber is $\sin\theta$ for 2nd order and $(8\sin\theta-\sin2\theta)/6$ for 4th order, so a 1\% error is reached at $\theta\approx0.078\pi$ versus $0.24\pi$ (numpy). But these schemes are nearly non-dissipative, so unresolved modes near the Nyquist limit carry large phase error and nothing removes them: dispersive ripples remain.
+
+\textbf{Nonlinear problems.} Steepening (in Burgers' equation $u_t+uu_x=0$, or a shock) transfers energy to high wavenumber, onto exactly the modes where the truncation errors are large. With too little dissipation one gets dispersive ringing, Gibbs oscillations, overshoots and shock instability; with too much one gets smeared shocks, lost contacts, damped turbulence and destroyed vortices. Nonlinear computations need dissipation just large enough to regularise the unresolved gradients.
+
+\textbf{Use of modified-equation analysis.} It exposes (i) the effective numerical viscosity, (ii) the dispersive phase corrections, and (iii) their scaling with $\Delta x$ and $\Delta t$; for example upwind gives $\nu_{\mathrm{num}}u_{xx}$ (robust, over-dissipative) and Lax--Wendroff $\alpha_{\mathrm{num}}u_{xxx}$ (accurate amplitudes, oscillations at shocks). Design follows:
+\begin{itemize}
+\item shock capturing (TVD, flux-limited, ENO/WENO, spectral filters): scale-selective, solution-dependent dissipation, $\nu_{\mathrm{num}}(k)\approx0$ for smooth resolved modes and large near discontinuities or grid-scale oscillations (WENO behaves like a high-order centred scheme in smooth regions and like upwind near steep gradients);
+\item wave propagation and aeroacoustics: minimise phase error, $c_p^{\mathrm{num}}(k)\approx c$, over a wide band, as in dispersion-relation-preserving (DRP) schemes whose coefficients are optimised to match the exact dispersion relation.
+\end{itemize}
+
+\textbf{What to remember.} Truncation error is not a vanishing remainder to be ignored but a designable operator: choose its even part (dissipation) and odd part (dispersion) separately for the problem at hand.
+\end{qa}
+
+\begin{qa}[notebook Q541]{How are numerical dissipation and dispersion quantified through Fourier analysis and diagrams of the amplification factor for $u_t+cu_x=0$? Define a dissipation error and a relative phase-speed error, say what the diagrams of $|G|$ versus $\theta=k\Delta x$ and of $c_p^{\mathrm{num}}/c$ versus $\theta$ show, and explain the role of group velocity.}\label{ch41:cp-q541}
+\textbf{Exact reference.} The solution $\ee^{\ii(kx-ckt)}$ is multiplied by $G_{\mathrm{ex}}=\ee^{-\ii ck\Delta t}$ per step: $|G_{\mathrm{ex}}|=1$, $\varphi_{\mathrm{ex}}=\lambda\theta$. Write the scheme's factor as $G(\theta)=|G|\ee^{-\ii\varphi}$ with $\theta=k\Delta x$, $\lambda=c\Delta t/\Delta x$.
+
+\textbf{Dissipation.} Use the deviation of $|G|$ from 1: the error per step $\epsilon_d=1-|G(\theta)|$, or the effective damping rate $\nu_{\mathrm{eff}}$ from $|G|=\ee^{-\nu_{\mathrm{eff}}k^2\Delta t}$. A \emph{dissipation diagram} plots $|G|$ against $\theta\in[0,\pi]$: $|G|=1$ no damping, $<1$ damped, $>1$ unstable.
+
+\textbf{Dispersion.} Define $\omega_{\mathrm{num}}=\varphi/\Delta t$ and the relative phase-speed error $\epsilon_p=(c_p^{\mathrm{num}}-c)/c=\varphi/(\lambda\theta)-1$. A \emph{dispersion diagram} plots $\omega_{\mathrm{num}}$ versus $k$ (compare with the straight line $\omega=ck$) or $c_p^{\mathrm{num}}/c$ versus $\theta$: below 1 is lag, above 1 is lead.
+
+\textbf{Group velocity.} A packet moves at $c_g^{\mathrm{num}}=\mathrm d\omega_{\mathrm{num}}/\mathrm dk$; wave packets distort when $c_g^{\mathrm{num}}\ne c$, so the slope of the curve (not only its height) matters.
+
+\textbf{Reading the diagrams} for $\lambda=0.5$ (computed values at $\theta=\pi/8,\pi/4,\pi/2,\pi$):
+\begin{center}\begin{tabular}{lcc}
+Scheme & $|G|$ & $c_p^{\mathrm{num}}/c$ \\
+Upwind & 0.981, 0.924, 0.707, 0 & 1, 1, 1, (undefined) \\
+Lax--Wendroff & 0.9995, 0.992, 0.901, 0.5 & 0.981, 0.928, 0.749, 0 \\
+\end{tabular}\end{center}
+Upwind at $\lambda=0.5$ is a special case: $G=\tfrac12(1+\ee^{-\ii\theta})=\cos(\theta/2)\ee^{-\ii\theta/2}$, whose phase is exactly $\lambda\theta$, so all the error is damping ($|G|=\cos(\theta/2)$, zero at $\theta=\pi$). For other $\lambda$ it also has a phase error. Lax--Wendroff is the opposite: almost no damping, but a phase speed that falls towards the grid scale.
+
+\textbf{Design targets.} Wave-propagation schemes aim at $|G|\approx1$ and $\omega_{\mathrm{num}}\approx\omega$ over as wide a $\theta$-range as possible; shock-capturing schemes accept damping at large $\theta$ while keeping low-$\theta$ phase accuracy.
+\end{qa}
+
+\begin{qa}[notebook Q542]{Compare the dissipation and dispersion of explicit and implicit time-stepping schemes, using $u_t+cu_x=0$ (forward Euler, Lax--Wendroff, backward Euler and Crank--Nicolson with central space differences) and the heat equation $u_t=\alpha u_{xx}$ as examples. What trade-off results?}\label{ch41:cp-q542}
+\textbf{Tool.} $|G(\theta)|$ measures dissipation and $\arg G$ measures dispersion (Fourier analysis, $\theta=k\Delta x$, $\lambda=c\Delta t/\Delta x$, $r=\alpha\Delta t/\Delta x^2$).
+
+\textbf{Advection, explicit.} Lax--Wendroff has $|G|\approx1$ for resolved waves and a dispersive leading error $-\frac{c\Delta x^2}6(1-\lambda^2)u_{xxx}$: weak damping, controlled phase error, trailing ripples. Upwind is deliberately dissipative ($\nu_{\mathrm{num}}=\frac{c\Delta x}2(1-\lambda)$). Forward-Euler/central (FTCS) is anti-dissipative, $\nu_{\mathrm{num}}=-c^2\Delta t/2$.
+
+\textbf{Advection, implicit.} Backward Euler with central space differences, $\frac{u^{n+1}-u^n}{\Delta t}+c\frac{u_{j+1}^{n+1}-u_{j-1}^{n+1}}{2\Delta x}=0$, gives
+\[ G=\frac1{1+\ii\lambda\sin\theta},\qquad |G|=\frac1{\sqrt{1+\lambda^2\sin^2\theta}}<1. \]
+Every mode is damped, the more so for large $\lambda$ and near $\theta=\pi/2$ (for $\lambda=2$: $|G|=0.79,\,0.58,\,0.45$ at $\theta=\pi/8,\pi/4,\pi/2$). Its modified equation is $u_t+cu_x=+\frac{c^2\Delta t}2u_{xx}+\cdots$, the mirror image of FTCS: positive numerical viscosity proportional to $\Delta t$. The damping increases with the time step, so a large step produces a strong amplitude loss \emph{and} a phase lag (the leading time-discretisation error is first order). Crank--Nicolson, $G=\frac{1-\frac\ii2\lambda\sin\theta}{1+\frac\ii2\lambda\sin\theta}$, has $|G|=1$ exactly (no dissipation at all) and only dispersive error.
+
+\textbf{Heat equation.} Dissipation is physical, so damping is acceptable. Backward Euler: $G=1/(1+4r\sin^2(\theta/2))$, always $|G|<1$, and high wavenumbers are damped strongly (at $r=10$, $\theta=0.99\pi$: $G=0.024$). Crank--Nicolson: $G=\frac{1-2r\sin^2(\theta/2)}{1+2r\sin^2(\theta/2)}$, which stays $|G|<1$ but tends to $-1$ for large $r$ (at $r=10$, $G=-0.905$): little damping and oscillating signs. Forward Euler has $G=-39$ there (unstable).
+
+\textbf{Trade-off.} Explicit schemes can have low dissipation and good phase accuracy but are limited by a CFL-type step restriction; this is why they are preferred for wave propagation, acoustics and turbulence where the dynamics must be resolved anyway. Implicit schemes remove the stability restriction but, with a large step, add damping (backward Euler) or oscillations and phase error (Crank--Nicolson); they are preferred for stiff or strongly diffusive problems where robustness matters more than spectral fidelity. High-order implicit (compact) schemes can regain accuracy, so the statement is a tendency rather than a rule.
+\end{qa}
+
+\begin{qa}[notebook Q543]{How does modified-equation analysis reveal the source of spurious oscillations or of excessive smoothing in a numerical solution of $u_t+cu_x=0$? Explain with the even and odd derivative terms of the modified equation and illustrate with upwind, Lax--Wendroff and FTCS.}\label{ch41:cp-q543}
+\textbf{Principle.} Taylor-expanding the stencil gives the PDE that the scheme actually solves,
+\[ u_t+cu_x=\nu_{\mathrm{num}}u_{xx}+\alpha_{\mathrm{num}}u_{xxx}+\beta_{\mathrm{num}}u_{xxxx}+\cdots. \]
+On a Fourier mode $\ee^{\ii kx}$ one has $u_{xx}\to-k^2u$ and $u_{xxx}\to-\ii k^3u$. An even term acts on amplitude, an odd term on phase, so the first nonzero error term classifies the numerical behaviour.
+
+\textbf{Excessive smoothing: $\nu_{\mathrm{num}}>0$ dominates.} The mode evolves as $\ee^{-\nu_{\mathrm{num}}k^2t}$: the shortest waves decay fastest, so gradients broaden and extrema flatten. Upwind has $\nu_{\mathrm{num}}=\frac{c\Delta x}2(1-\lambda)$: monotone but smeared solutions.
+
+\textbf{Oscillations: $\alpha_{\mathrm{num}}\ne0$ dominates.} The phase speed becomes $k$-dependent, $c_p=c+\alpha_{\mathrm{num}}k^2$, so a sharp profile, whose spectrum is broad, disintegrates into trailing ripples. Lax--Wendroff: $\alpha_{\mathrm{num}}=-\frac{c\Delta x^2}6(1-\lambda^2)$, so there are ripples behind steep fronts with good amplitude retention.
+
+\textbf{Instability: $\nu_{\mathrm{num}}<0$.} FTCS has $\nu_{\mathrm{num}}=-c^2\Delta t/2$, a backward heat equation; short waves grow like $\ee^{+|\nu|k^2t}$ and the grid-scale oscillations explode.
+
+\textbf{Numerical illustration} (step of width 40 cells, $\lambda=0.5$, 100 steps): upwind stays within $[0,1]$ (min 0, max 1) but the edges spread over many cells; Lax--Wendroff produces an undershoot of $-0.20$ and an overshoot of $1.20$ near the edges. Both behaviours are predicted by the sign and order of the leading term, before any computation.
+
+\textbf{In nonlinear problems} steepening transfers energy to high wavenumbers, so the analysis predicts whether the scheme over-damps the cascade, produces dispersive ringing at shocks, or develops unstable grid-scale oscillations. Dissipation, not dispersion, is what shock capturing has to add.
+\end{qa}
+
+\begin{qa}[notebook Q544]{What is a stiff system of ODEs $y'=f(y,t)$? Give a mathematical characterisation (stiffness ratio) and physical examples, such as chemical kinetics and a semi-discretised parabolic PDE, and explain why explicit methods fail on stiff problems.}\label{ch41:cp-q544}
+\textbf{Idea.} A system is stiff when it contains rapidly decaying modes that force the time step of an explicit method far below what the slowly varying solution of interest needs for accuracy. The solution is smooth, but the \emph{stability} of the method sets $\Delta t$.
+
+\textbf{Definition for linear systems.} For $y'=Ay$ with eigenvalues $\lambda_j$ ($\mathrm{Re}\,\lambda_j<0$), stiffness means a large stiffness ratio
+\[ \kappa_s=\frac{\max_j|\mathrm{Re}\,\lambda_j|}{\min_j|\mathrm{Re}\,\lambda_j|}\gg1. \]
+For nonlinear systems $A$ is replaced by the Jacobian $\partial f/\partial y$ along the solution. (Eigenvalues give the idea; for non-normal Jacobians the picture is more subtle.)
+
+\textbf{Examples.} (i) Chemical kinetics: fast reactions give large negative Jacobian eigenvalues (time scales of microseconds), while the species of interest evolve over seconds. (ii) Heat equation $u_t=\alpha u_{xx}$ on a grid: $\dot U=\alpha L_hU$ with $\lambda_{\min}(L_h)\approx-4/\Delta x^2$ for the shortest resolved wave but $-\pi^2$ for the slowest one, so $\kappa_s\sim\Delta x^{-2}$ grows under refinement.
+
+\textbf{Why explicit methods fail.} Their absolute-stability regions are bounded. Forward Euler on $y'=\lambda y$ gives $y_{n+1}=(1+z)y_n$ with $z=\lambda\Delta t$ and needs $|1+z|\le1$, i.e. $\Delta t\le2/|\lambda|$ for real negative $\lambda$. The largest eigenvalue therefore sets $\Delta t\lesssim1/|\lambda_{\max}|$ even after its mode has decayed to nothing and accuracy alone would allow a much larger step. For diffusion $\Delta t=O(\Delta x^2)$, so halving the mesh costs a factor $8$ in 1D ($2\times$ more points, $4\times$ more steps).
+
+\textbf{What to remember.} Stiffness is a property of the problem \emph{and} the accuracy requested: it is the case where stability, not accuracy, limits the step.
+\end{qa}
+
+\begin{qa}[notebook Q545]{Define the absolute stability region of a one-step method for ODEs in the complex plane, using the Dahlquist test equation $y'=\lambda y$. Derive and sketch the regions of Forward Euler, Backward Euler and Crank--Nicolson.}\label{ch41:cp-q545}
+\textbf{Definition.} For $y'=\lambda y$ ($\lambda\in\mathbb C$) and step $\Delta t$, write $z=\lambda\Delta t$. A one-step method gives $y_{n+1}=R(z)y_n$ with the stability function $R$. The absolute stability region is $S=\{z\in\mathbb C:|R(z)|\le1\}$: the set of $\lambda\Delta t$ for which the numerical solution does not grow, as the exact solution does not when $\mathrm{Re}\,\lambda\le0$. An eigenvalue $\lambda$ of a linear system is stably integrated if $\lambda\Delta t\in S$.
+\begin{itemize}
+\item \textbf{Forward Euler:} $y_{n+1}=y_n+\Delta t\lambda y_n$, $R=1+z$, so $S=\{|1+z|\le1\}$: the closed disc of radius 1 centred at $-1$. Only a bounded part of the left half-plane; on the real axis $-2\le z\le0$.
+\item \textbf{Backward Euler:} $y_{n+1}=y_n+\Delta t\lambda y_{n+1}$, $R=1/(1-z)$, so $|R|\le1\Leftrightarrow|1-z|\ge1$: the exterior of the disc of radius 1 centred at $+1$. It contains the entire left half-plane (and also part of the right half-plane, where it damps solutions that really grow).
+\item \textbf{Crank--Nicolson (trapezoidal rule):} $y_{n+1}=y_n+\frac{\Delta t\lambda}2(y_n+y_{n+1})$, $R=\frac{1+z/2}{1-z/2}$, so $|R|\le1\Leftrightarrow\mathrm{Re}\,z\le0$: exactly the left half-plane.
+\end{itemize}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch41_cp_stabreg}
+\caption{Absolute stability regions (shaded) in the $z=\lambda\Delta t$ plane for Forward Euler, Backward Euler and Crank--Nicolson.}\label{ch41:fig-cp-stabreg}\end{figure}
+\textbf{Meaning.} Forward Euler cannot integrate arbitrarily fast decay at a fixed step, while Backward Euler and Crank--Nicolson are stable for every exponentially decaying linear mode, for any $\Delta t$.
+\end{qa}
+
+\begin{qa}[notebook Q546]{Define A-stability and L-stability of a time-stepping method with stability function $R(z)$, $z=\lambda\Delta t$. Which common methods are A-stable and which L-stable, and why is L-stability often preferred for very stiff problems?}\label{ch41:cp-q546}
+\textbf{A-stability.} A method is A-stable if $\{z:\mathrm{Re}\,z\le0\}\subseteq\{z:|R(z)|\le1\}$: every decaying mode of $y'=\lambda y$ is non-amplified for \emph{any} $\Delta t>0$.
+
+\textbf{L-stability.} An A-stable method is L-stable if in addition $R(z)\to0$ as $z\to\infty$ in the left half-plane (usually checked as $\lim_{z\to-\infty}R(z)=0$): infinitely stiff decaying modes are annihilated in a single large step.
+
+\textbf{Common methods.}
+\begin{itemize}
+\item Backward Euler (and BDF1): A-stable and L-stable ($R=1/(1-z)\to0$).
+\item Crank--Nicolson / trapezoidal rule and the implicit midpoint rule: A-stable but not L-stable ($R\to-1$).
+\item BDF2: A-stable, with the principal root tending to $0$ as $z\to-\infty$, so it damps stiff modes (``stiffly stable''); higher BDF orders (3 to 6) are only $A(\alpha)$-stable, and by the Dahlquist barrier no A-stable linear multistep method has order above $2$.
+\item Radau IIA Runge--Kutta methods: A-stable and L-stable at any order; Gauss collocation methods: A-stable, not L-stable ($|R(\infty)|=1$).
+\item No explicit method is A-stable (its $R$ is a polynomial, unbounded as $|z|\to\infty$).
+\end{itemize}
+
+\textbf{Why L-stability for very stiff problems.} The fast modes of a stiff problem are physical and should die out almost immediately. A-stability only guarantees $|R|\le1$: with $R(-\infty)=-1$ (trapezoidal rule) a stiff transient is merely bounded and flips sign each step, so it stays visible as oscillation. With $R(-\infty)=0$ it is eliminated. In PDE terms, an L-stable scheme damps the grid-scale diffusion modes, while a merely A-stable one leaves them: for $u_t=\alpha u_{xx}$ with $r=\alpha\Delta t/\Delta x^2=10$ the highest mode is multiplied per step by $0.024$ (backward Euler) but by $-0.905$ (Crank--Nicolson), which also explains Crank--Nicolson oscillations next to non-smooth data.
+\end{qa}
+
+\begin{qa}[notebook Q547]{Prove that the Backward Euler method is both A-stable and L-stable: derive its stability function $R(z)$, show $|R(z)|\le1$ for $\mathrm{Re}\,z\le0$ and analyse the behaviour as $\mathrm{Re}\,z\to-\infty$.}\label{ch41:cp-q547}
+\textbf{Stability function.} Apply Backward Euler to $y'=\lambda y$ with $z=\lambda\Delta t$: $y_{n+1}=y_n+\Delta t\lambda y_{n+1}$, i.e. $(1-z)y_{n+1}=y_n$, so
+\[ R(z)=\frac{y_{n+1}}{y_n}=\frac1{1-z}. \]
+\textbf{A-stability.} Let $z=x+\ii y$ with $x\le0$. Then $|1-z|^2=(1-x)^2+y^2$. Since $x\le0$, $1-x\ge1$, so $|1-z|^2\ge1$ and
+\[ |R(z)|=\frac1{|1-z|}\le1 \]
+throughout the closed left half-plane (the numerical solution never grows when the exact one does not). Hence Backward Euler is A-stable.
+
+\textbf{L-stability.} Along the negative real axis, $\lim_{z\to-\infty}R(z)=\lim1/(1-z)=0$. More generally, for $|z|\to\infty$ inside the left half-plane, $|1-z|\ge|z|$ (because $|1-z|^2=(1-x)^2+y^2\ge x^2+y^2=|z|^2$ for $x\le0$), hence $|R(z)|\le1/|z|\to0$; indeed $R(z)\sim-1/z$. With A-stability this proves L-stability: infinitely stiff decaying modes are killed in one step. (For instance $R(-10^6)=10^{-6}$ numerically.)
+
+\textbf{Meaning.} Rapid stable relaxation is converted into numerical elimination rather than bounded oscillation. The price is accuracy: the method is only first order, and it also damps modes with $\mathrm{Re}\,z>0$ when $|1-z|>1$.
+\end{qa}
+
+\begin{qa}[notebook Q548]{Show that the Crank--Nicolson (trapezoidal) method is A-stable but not L-stable. What practical problem does the lack of L-stability cause when solving stiff systems, for example a semi-discretised heat equation?}\label{ch41:cp-q548}
+\textbf{Stability function.} For $y'=\lambda y$, $z=\lambda\Delta t$: $y_{n+1}=y_n+\frac{z}2(y_n+y_{n+1})$, so $(1-\frac z2)y_{n+1}=(1+\frac z2)y_n$ and
+\[ R(z)=\frac{1+z/2}{1-z/2}. \]
+\textbf{A-stable.} With $z=x+\ii y$, $|R|\le1\Leftrightarrow|1+z/2|^2\le|1-z/2|^2$, i.e. $(1+\frac x2)^2+\frac{y^2}4\le(1-\frac x2)^2+\frac{y^2}4$, which reduces to $2x\le-2x$, i.e. $x\le0$. So $|R|\le1$ exactly on the closed left half-plane (and $|R|=1$ on the imaginary axis).
+
+\textbf{Not L-stable.}
+\[ \lim_{z\to-\infty}R(z)=\lim\frac{1+z/2}{1-z/2}=-1\ne0. \]
+Very stiff modes are not damped in modulus: $|R|$ tends to $1$ (verified: $R=-0.9608$ at $z=-100$ and $-1.0000$ at $z=-10^6$), and the sign alternates every step.
+
+\textbf{Practical consequence.} When $\Delta t$ is much larger than the fastest time scale, the fast components of the error and of the initial data (for example the discontinuity of non-smooth or inconsistent initial and boundary data, or a sharp gradient) are not damped but flip sign each step, producing persistent non-physical grid-scale oscillations although the scheme is linearly stable. For $u_t=\alpha u_{xx}$ with $r=10$ the highest mode factor is $-0.905$, i.e. the mode decays by only $10\%$ per step while the exact decay of that mode over the same step is $\ee^{-\alpha k^2\Delta t}=\ee^{-r\theta^2}\approx\ee^{-97}\approx0$. Remedies: a few backward-Euler start-up steps (Rannacher time stepping), smaller $\Delta t$, or an L-stable method such as BDF2 or Radau.
+\end{qa}
+
+\begin{qa}[notebook Q549]{Why does semi-discretisation of a parabolic PDE such as the heat equation $u_t=\alpha u_{xx}$ lead to a stiff system of ODEs, and how does the stiffness ratio scale with mesh refinement $\Delta x\to0$ (and in $d$ dimensions)?}\label{ch41:cp-q549}
+\textbf{Semi-discretisation.} Discretising only in space with centred differences gives $\dot U=\alpha L_hU$, $(L_hU)_j=(U_{j+1}-2U_j+U_{j-1})/\Delta x^2$. For Dirichlet conditions on $(0,1)$ with $N$ cells, the eigenvalues of $L_h$ are
+\[ \lambda_m=-\frac4{\Delta x^2}\sin^2\frac{m\pi}{2N},\qquad m=1,\dots,N-1 . \]
+\textbf{Spread of time scales.} The largest magnitude is $|\lambda_{\max}|\approx4/\Delta x^2$ (the grid-scale mode $m=N-1$), while the smallest is $|\lambda_{\min}|\approx\pi^2$ for the lowest mode (independent of $\Delta x$ for a fixed domain). Hence
+\[ \kappa_s=\frac{|\lambda_{\max}|}{|\lambda_{\min}|}\approx\frac{4}{\pi^2\Delta x^2}=O(\Delta x^{-2}). \]
+(Numerically, for $N=10,20,40,80$ the exact ratio is $39.9,\,161.4,\,647.8,\,2593$, closely $4N^2/\pi^2$.) In $d$ dimensions with spacings $\Delta x_\ell$ the most negative eigenvalue is $\approx-4\alpha\sum_{\ell=1}^d\Delta x_\ell^{-2}$, so the ratio is still $O(\Delta x^{-2})$ with a prefactor growing with $d$.
+
+\textbf{Physical reason.} A wavelength $\ell$ diffuses away on a time scale $\ell^2/\alpha$. Refining the grid admits shorter waves, down to $\ell\sim\Delta x$ whose decay time is $\sim\Delta x^2/\alpha$, vastly shorter than the macroscopic time $L^2/\alpha$ of the solution. The fast modes are physical-looking but unimportant (they decay immediately), yet an explicit scheme must resolve them for stability: $\Delta t\lesssim\Delta x^2/(2\alpha)$. So the problem becomes stiffer exactly as it is made more accurate.
+\end{qa}
+
+\begin{qa}[notebook Q550]{Why are implicit methods such as Backward Euler, Crank--Nicolson and BDF2 preferred for stiff systems $y'=Ay$? Compare the computational cost with explicit methods when stability rather than accuracy dictates the time step, using the semi-discretised heat equation as an example.}\label{ch41:cp-q550}
+\textbf{Stability reasons.} A linear system is stably integrated if $\Delta t\,\sigma(A)\subset S$ (the stability region). Explicit methods have bounded $S$, so $\Delta t\lesssim1/|\lambda_{\max}|$ (for forward Euler $\Delta t\le2/|\lambda_{\max}|$). Backward Euler, Crank--Nicolson and BDF2 are A-stable: $S\supset$ left half-plane, so no step restriction exists from stability; accuracy alone decides $\Delta t$. For semi-discrete diffusion, $|\lambda_{\max}|\approx4\alpha/\Delta x^2$, so explicit stability needs $\Delta t=O(\Delta x^2)$.
+
+\textbf{Cost per step.} An implicit step solves $(I-\Delta tA)U^{n+1}=b$ (linear case) or $F(U^{n+1})=0$ by Newton iterations (nonlinear case): a sparse factorisation or Krylov solve per step. This is more costly per step than one evaluation of $AU^n$ for an explicit step.
+
+\textbf{Example.} 1D heat equation, $\alpha=1$, $\Delta x=0.01$, integrated to $T=0.1$. Explicit: $\Delta t\le\Delta x^2/(2\alpha)=5\times10^{-5}$, so $2000$ steps, each costing about $4N$ operations. Implicit with $\Delta t=10^{-3}$ ($r=10$, adequate if the slow modes only need to be resolved): $100$ steps, each a tridiagonal solve (Thomas algorithm) costing about $8N$ operations: overall roughly $10\times$ cheaper. The advantage grows with refinement: explicit work scales like $N\cdot N^2=N^3$ in 1D (and $N^{d+2}$ in $d$ dimensions) whereas for fixed accuracy-limited $\Delta t$ the implicit work stays $O(N)$ per step in 1D, though in 2D and 3D the linear solves (multigrid or preconditioned Krylov, about $O(N^d)$ per solve) matter.
+
+\textbf{Trade-off.} Many cheap explicit steps against fewer, expensive implicit ones; the implicit method wins when $\Delta t\gg\Delta x^2$ is acceptable for accuracy. Physically, stiff modes decay rapidly and need no temporal resolution: explicit methods must follow them for stability, implicit ones step over them. For very stiff problems L-stable choices (Backward Euler, BDF2) also damp those modes, whereas Crank--Nicolson leaves them oscillating.
+\end{qa}

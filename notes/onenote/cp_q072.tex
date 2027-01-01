@@ -1,0 +1,149 @@
+%%CH 24
+\begin{qa}[notebook Q1443]{A flow with density $\rho$ and velocity $\bm u$ is analysed with a control volume (CV) of volume $V$ and control surface (CS) with outward unit normal $\hat{\bm n}$. What is the difference between the integral and the differential forms of the conservation laws of mass, momentum and energy, how does one lead to the other, and how is the integral form used for devices such as nozzles, diffusers, bends and pipe junctions?}\label{ch24:cp-q1443}
+\textbf{Idea.} The integral form is a balance for a finite region treated as a black box: only what crosses the surface and what is applied to it matter. The differential form is the same balance shrunk to a point, and so describes the field everywhere inside. Fluid analogy: the integral form is the bank statement of a reservoir (inflow minus outflow equals change of storage), the differential form is the water level at every point.
+
+\textbf{Integral form.} For a property $B$ with value $\beta$ per unit mass, the Reynolds transport theorem for a fixed CV is $\frac{\mathrm dB_{\rm sys}}{\mathrm dt}=\frac{\mathrm d}{\mathrm dt}\int_{CV}\rho\beta\,\mathrm dV+\oint_{CS}\rho\beta\,\bm u\cdot\hat{\bm n}\,\mathrm dA$: the change of the property of the material system that fills the CV at time $t$ equals storage inside plus net flux out. Mass ($\beta=1$, no sources): $\frac{\mathrm d}{\mathrm dt}\int\rho\,\mathrm dV+\oint\rho\bm u\cdot\hat{\bm n}\,\mathrm dA=0$. Momentum ($\beta=\bm u$): $\sum\bm F=\frac{\mathrm d}{\mathrm dt}\int\rho\bm u\,\mathrm dV+\oint\rho\bm u(\bm u\cdot\hat{\bm n})\,\mathrm dA$, where $\sum\bm F$ includes pressure, viscous and body forces and the reaction of any solid walls. Energy: the heat added minus the work done equals the storage of total energy plus the net outflow of $\rho(e+\tfrac12u^2+gz)$, with the flow work $p\,\bm u\cdot\hat{\bm n}$ on the surface.
+
+\textbf{Differential form.} Apply Gauss' theorem $\oint\bm f\cdot\hat{\bm n}\,\mathrm dA=\int\nabla\!\cdot\bm f\,\mathrm dV$ to the surface terms, so every term becomes a volume integral. The CV is arbitrary, hence the integrand must vanish pointwise. For mass this gives $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$, for incompressible flow $\nabla\!\cdot\bm u=0$; for momentum $\rho(\partial_t\bm u+\bm u\cdot\nabla\bm u)=-\nabla p+\nabla\!\cdot\bm\tau+\rho\bm g$ (Navier--Stokes with viscous stress $\bm\tau$); for energy, a transport equation for internal energy containing $-p\nabla\!\cdot\bm u$, viscous dissipation and heat conduction.
+
+\textbf{Using the integral form on devices.} Steady flow: the storage terms vanish, leaving algebraic inlet--outlet balances. Mass: $\sum\dot m_{in}=\sum\dot m_{out}$, with $\dot m=\rho AV$. Momentum: $\sum\bm F=\sum\dot m\bm V_{out}-\sum\dot m\bm V_{in}$. Energy: $\dot Q-\dot W_s=\sum\dot m(h+\tfrac12V^2+gz)_{out}-\sum\dot m(\ldots)_{in}$. \emph{Nozzle:} $A_2<A_1$, continuity gives $V_2>V_1$, energy gives $h_2<h_1$ and $p_2<p_1$. \emph{Diffuser:} the reverse, $V_2<V_1$ and $p_2>p_1$. \emph{Bend:} the force needed to hold it is $\dot m(\bm V_2-\bm V_1)$ minus the pressure forces, nonzero even at constant speed because momentum is a vector. \emph{Junction:} continuity fixes the flow split, and momentum balance in each coordinate direction fixes the support force.
+
+\textbf{What the integral form cannot give.} It needs the inlet and outlet states and does not describe what happens inside: turbulence, separation, boundary layers and shock structure require the differential equations (with closure).
+
+\textbf{What to remember.} The two forms are the same law; only the differential form resolves the field. The integral form is exact for any flow, but it is useful only when the surface terms are known or can be modelled (uniform profiles, correction factors).
+\end{qa}
+
+\begin{qa}[notebook Q1444]{A fluid of density $\rho$ flows steadily through a nozzle whose cross-sectional area decreases from $A_1$ at the inlet to $A_2$ at the outlet, with mean velocities $V_1$ and $V_2$. Derive the continuity relation from conservation of mass for incompressible flow, and show how it changes for compressible flow, including the relation between the area change and the velocity change in terms of the Mach number $M=V/a$ ($a$ the speed of sound).}\label{ch24:cp-q1444}
+\textbf{Integral balance.} Take a fixed control volume enclosing the nozzle between the inlet and outlet planes. Mass conservation reads $\frac{\mathrm d}{\mathrm dt}\int_{CV}\rho\,\mathrm dV+\oint_{CS}\rho\bm u\cdot\hat{\bm n}\,\mathrm dA=0$. For steady flow the first term vanishes. The side walls are impermeable ($\bm u\cdot\hat{\bm n}=0$), and with uniform velocity and density over each port the surface integral is $\rho_2A_2V_2-\rho_1A_1V_1$. Hence $\rho_1A_1V_1=\rho_2A_2V_2=\dot m$.
+
+\textbf{Incompressible flow.} With $\rho_1=\rho_2$ the mass balance becomes $A_1V_1=A_2V_2=Q$ (volume flow rate): the velocity is inversely proportional to the area. Example: water entering a nozzle of diameter $10$ cm at $2$ m/s and leaving through a diameter of $4$ cm leaves at $V_2=2\,(10/4)^2=12.5$ m/s. The local form is $\nabla\!\cdot\bm u=0$, or $\mathrm d(AV)/\mathrm dx=0$ for quasi-one-dimensional flow.
+
+\textbf{Compressible flow.} Now only $\dot m=\rho AV$ is constant. Differentiating the logarithm of $\rho AV=\text{const}$ gives $\frac{\mathrm d\rho}{\rho}+\frac{\mathrm dA}{A}+\frac{\mathrm dV}{V}=0$. To eliminate $\rho$ use the momentum equation for frictionless flow, $V\,\mathrm dV=-\mathrm dp/\rho$, and isentropy, $\mathrm dp=a^2\,\mathrm d\rho$: then $\mathrm d\rho/\rho=-M^2\,\mathrm dV/V$, so
+\[\frac{\mathrm dA}{A}=(M^2-1)\frac{\mathrm dV}{V}.\]
+The density term is a fraction $M^2$ of the velocity change, so it matters only at high speed: at $M=0.3$ the density has dropped by $4.4\%$ relative to stagnation (computed from $\rho/\rho_0=(1+0.2M^2)^{-2.5}$ for air), at $M=0.5$ by $11.5\%$.
+
+\textbf{Consequences.} For $M<1$ the factor is negative: a shrinking area ($\mathrm dA<0$) increases $V$, as for water. For $M>1$ the sign flips: acceleration requires a growing area. At $M=1$, $\mathrm dA=0$, a throat. Hence a supersonic nozzle must converge and then diverge. For air ($\gamma=1.4$) the area ratio $A/A^*=\frac1M\big[\frac{2}{\gamma+1}(1+\frac{\gamma-1}{2}M^2)\big]^{(\gamma+1)/(2(\gamma-1))}$ equals $1.34$ at $M=0.5$ and $1.69$ at $M=2$ (computed), where $A^*$ is the sonic throat area.
+
+\textbf{What to remember.} Incompressible: $A_1V_1=A_2V_2$. Compressible: $\rho AV$ constant, and $\mathrm dA/A=(M^2-1)\mathrm dV/V$. Common mistake: using $A_1V_1=A_2V_2$ for gas above $M\approx0.3$.
+\end{qa}
+
+\begin{qa}[notebook Q1445]{Starting from the Reynolds transport theorem for linear momentum, derive the steady integral momentum equation for a fixed control volume and use it to find the force on a flat plate struck normally by a free water jet and the support forces on a nozzle and on a diffuser, with numbers.}\label{ch24:cp-q1445}
+\textbf{Derivation.} Newton's second law for the material system that fills the control volume (CV) at time $t$ is $\sum\bm F=\mathrm d(m\bm V)_{\rm sys}/\mathrm dt$. The transport theorem with $B=m\bm V$, $\beta=\bm V$ turns the right side into $\frac{\mathrm d}{\mathrm dt}\int_{CV}\rho\bm V\,\mathrm dV+\oint_{CS}\rho\bm V(\bm V\cdot\hat{\bm n})\,\mathrm dA$. For steady flow with uniform velocity over each port, $\sum\bm F=\dot m(\bm V_{out}-\bm V_{in})$, with $\sum\bm F$ the net force on the fluid inside: pressure on the ports, body force, and the reaction $\bm F_R$ of the solid surfaces. The force on the solid is $-\bm F_R$. Use gauge pressure throughout (a uniform atmosphere gives no net force).
+
+\textbf{Jet on a plate.} Water ($\rho=1000$ kg/m$^3$) leaves a nozzle of diameter $5$ cm at $20$ m/s and hits a plate normal to the jet. The CV encloses the jet from nozzle to plate and the splash; the pressure is atmospheric on the free surfaces, so the only force in the $x$ direction (jet axis) is the plate reaction. The fluid enters with momentum flux $\dot mV$ and leaves sideways with zero $x$-momentum: $F_{R,x}=-\dot mV_1$, so the plate feels $\dot mV_1=\rho AV_1^2=1000\times1.963\times10^{-3}\times400=785$ N ($\dot m=39.3$ kg/s).
+
+\textbf{Nozzle.} Water flows at $Q=0.02$ m$^3$/s through a nozzle from diameter $10$ cm to $4$ cm, discharging to atmosphere. Then $V_1=2.55$, $V_2=15.9$ m/s, and Bernoulli gives the gauge inlet pressure $p_1=\tfrac12\rho(V_2^2-V_1^2)=123.4$ kPa. In $x$: $F_{R,x}+p_1A_1=\dot m(V_2-V_1)$ with $p_2=0$ gauge, $\dot m=20$ kg/s, so $F_{R,x}=267-969=-702$ N. The nozzle is pulled downstream with $702$ N and the flange bolts carry it: the pressure force $p_1A_1$ is large because the momentum gain is small compared to the pressure needed to accelerate the water.
+
+\textbf{Diffuser.} Water at $V_1=8$ m/s enters a diffuser from diameter $5$ cm to $10$ cm. Continuity gives $V_2=2$ m/s and Bernoulli gives a pressure rise $p_2-p_1=\tfrac12\rho(V_1^2-V_2^2)=30$ kPa (ideal). With $p_1=0$ gauge, $F_{R,x}=\dot m(V_2-V_1)+p_2A_2=-94+236=+141$ N on the fluid, so the fluid pushes the diffuser back upstream with $141$ N: the pressure on the wide end exceeds the momentum release.
+
+\textbf{Limits.} Uniform profiles are assumed (otherwise momentum correction factors $\beta>1$ appear), and nothing is learned about separation inside the diffuser, which limits real recovery.
+
+\textbf{What to remember.} $\sum\bm F=\dot m\,\Delta\bm V$; keep track of whether the force is on the fluid or on the solid.
+\end{qa}
+
+\begin{qa}[notebook Q1447]{Derive the steady-flow energy equation for an open system (control volume with mass entering and leaving) from the first law of thermodynamics, and explain the roles of flow work, shaft work, kinetic and potential energy, and stagnation enthalpy $h_0=h+\tfrac12V^2$, where $h=e+p/\rho$ is the specific enthalpy ($e$ the internal energy per unit mass, $p$ the pressure, $\rho$ the density).}\label{ch24:cp-q1447}
+\textbf{First law for a control volume.} The energy of the material in the control volume changes because heat $\dot Q$ is added, work $\dot W$ is done by the fluid on its surroundings, and energy is carried in and out with the flowing mass: $\frac{\mathrm dE_{CV}}{\mathrm dt}=\dot Q-\dot W+\sum_{in}\dot m(e+\tfrac12V^2+gz)-\sum_{out}\dot m(e+\tfrac12V^2+gz)$, where $e$ is internal energy per unit mass, $\tfrac12V^2$ kinetic energy, $gz$ potential energy.
+
+\textbf{Flow work.} To push a unit mass into or out of the volume against the local pressure, work $p\,v=p/\rho$ per unit mass is needed: the force $pA$ acts over the distance travelled by the fluid, so the rate is $pA\,V=\dot m\,p/\rho$. Separate this from the other work, $\dot W=\dot W_s+\sum_{out}\dot m\,p/\rho-\sum_{in}\dot m\,p/\rho$, where the shaft work $\dot W_s$ is transferred through moving boundaries (turbine or pump shaft). Moving the flow-work terms into the mass-flux brackets turns $e+p/\rho$ into $h$: $\frac{\mathrm dE_{CV}}{\mathrm dt}=\dot Q-\dot W_s+\sum_{in}\dot m(h+\tfrac12V^2+gz)-\sum_{out}\dot m(h+\tfrac12V^2+gz)$.
+
+\textbf{Steady flow, one inlet and one outlet.} $\mathrm dE_{CV}/\mathrm dt=0$ and $\dot m$ is constant, so per unit mass $q-w_s=(h_2-h_1)+\tfrac12(V_2^2-V_1^2)+g(z_2-z_1)$, where $q=\dot Q/\dot m$, $w_s=\dot W_s/\dot m$. Heat added raises the right side; a turbine ($w_s>0$) lowers the energy of the flow.
+
+\textbf{Stagnation enthalpy.} $h_0=h+\tfrac12V^2$ is the enthalpy the fluid would have if brought to rest adiabatically. For an adiabatic device without shaft work and with negligible $\Delta z$, $h_0$ is constant along the flow: a nozzle converts $h_0$ into kinetic energy by lowering $h$, a diffuser raises $h$ by lowering $V$. Note that the flow work is already inside $h$; do not count it again as shaft work.
+
+\textbf{Example.} Air ($c_p=1005$ J/(kg K)) flows adiabatically through a turbine and cools from $800$ K to $600$ K with negligible change in kinetic and potential energy: $w_s=-(h_2-h_1)=c_p\Delta T=201$ kJ/kg; at $\dot m=2$ kg/s the shaft power is $402$ kW.
+
+\textbf{What to remember.} Flow work $p/\rho$ is the price of moving fluid across the boundary and is hidden in $h$; shaft work is the useful work. For incompressible frictionless flow the equation reduces to Bernoulli's equation.
+\end{qa}
+
+\begin{qa}[notebook Q1449]{A steady stream of water of density $\rho$ passes through a pipe bend and a pipe junction. Show how the integral momentum equation, with port pressures and momentum fluxes, gives the force needed to hold each in place, and compute it for a horizontal $T$-junction in which $40$ kg/s enters with velocity $4$ m/s along $x$ and splits into $15$ kg/s continuing along $x$ and $25$ kg/s leaving along $y$.}\label{ch24:cp-q1449}
+\textbf{Balance.} For a fixed control volume that cuts all ports, mass gives $\sum\dot m_{in}=\sum\dot m_{out}$ and momentum (steady, uniform velocity at each port) gives $\bm F_R+\bm F_p+\bm F_b=\sum_{out}\dot m\bm V-\sum_{in}\dot m\bm V$, where $\bm F_R$ is the force of the walls on the fluid, $\bm F_p=-\sum p_i A_i\hat{\bm n}_i$ the pressure force on the ports (outward normal $\hat{\bm n}_i$; use gauge pressure) and $\bm F_b$ the weight. The force on the pipe is $-\bm F_R$. Two parts act: a static one (pressure) and a dynamic one (momentum flux).
+
+\textbf{Bend.} With one port, $\bm F_R=\dot m(\bm V_2-\bm V_1)-\bm F_p$. For a $90^\circ$ bend with $\bm V_1=(V,0)$, $\bm V_2=(0,V)$ and ports of area $A$: $F_{R,x}=-\dot mV-p_1A$ and $F_{R,y}=\dot mV+p_2A$. Even at constant speed there is a force of size $\sqrt2\,\dot mV$ from momentum alone, because the direction changes.
+
+\textbf{$T$-junction numbers.} Take $\rho=1000$ kg/m$^3$, inlet area $0.01$ m$^2$ ($V_1=4$ m/s, $\dot m_1=40$ kg/s), the straight outlet and the side branch each $0.005$ m$^2$. Continuity gives $V_2=15/(1000\cdot0.005)=3$ m/s and $V_3=25/5=5$ m/s. Suppose the gauge pressures are $p_1=100$, $p_2=80$, $p_3=60$ kPa, so $p_1A_1=1000$ N, $p_2A_2=400$ N, $p_3A_3=300$ N. In $x$: pressure force on the fluid is $p_1A_1-p_2A_2=600$ N; momentum change $\dot m_2V_2-\dot m_1V_1=45-160=-115$ N, so $F_{R,x}=-115-600=-715$ N. In $y$: pressure force $-p_3A_3=-300$ N; momentum change $\dot m_3V_3=125$ N, so $F_{R,y}=125+300=425$ N. The junction is therefore pulled by $\bm F=(715,-425)$ N, magnitude $832$ N, which the supports must resist (the pressures were assumed, not derived).
+
+\textbf{Remarks.} If the pressures are not given they follow from Bernoulli plus a loss model for the junction. At high speed or with a developed profile, momentum fluxes need a correction factor $\beta>1$, and shock or separation losses make the 1D analysis approximate.
+
+\textbf{What to remember.} Forces on the support = momentum-flux difference plus port pressure forces; sign convention and gauge pressure are the usual error sources.
+\end{qa}
+
+\begin{qa}[notebook Q1451]{Compare how the conservation laws of mass, momentum and energy are applied to incompressible and compressible flows, and to steady and unsteady flows. Why do compressibility and unsteadiness make control-volume analysis harder?}\label{ch24:cp-q1451}
+\textbf{Same laws, different structure.} Mass, momentum and energy conservation hold universally; what changes is how many unknowns are coupled and whether storage terms survive.
+
+\textbf{Incompressible.} $\rho=$ const, so mass reduces to $\nabla\!\cdot\bm u=0$ or $\sum AV=0$ across ports. Density drops out and the momentum equation (velocity and pressure) decouples from energy: the temperature is a passive scalar unless buoyancy is important. Pressure acts as a Lagrange multiplier, redistributing momentum instantaneously (infinite sound speed).
+
+\textbf{Compressible.} $\rho=\rho(p,T)$, continuity is $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$, and $p,\rho,T,\bm u$ are all coupled through momentum, energy and an equation of state. Pressure now stores energy and radiates waves at speed $a=\sqrt{\gamma RT}$; shocks, expansion fans and choking occur. Rule of thumb: density variation is negligible for $M\lesssim0.3$ (it is $4\%$ at $M=0.3$ for air).
+
+\textbf{Steady.} All $\partial/\partial t$ terms vanish, so $\frac{\mathrm d}{\mathrm dt}\int_{CV}\rho\beta\,\mathrm dV=0$ and the laws become algebraic balances between inlet and outlet states: $\dot m_{in}=\dot m_{out}$, $\sum\bm F=\dot m\Delta\bm V$, the steady-flow energy equation. Nothing about the interior is needed.
+
+\textbf{Unsteady.} Storage $\frac{\mathrm d}{\mathrm dt}\int\rho\,\mathrm dV$, $\frac{\mathrm d}{\mathrm dt}\int\rho\bm u\,\mathrm dV$ and $\frac{\mathrm d}{\mathrm dt}\int\rho e_t\,\mathrm dV$ are nonzero and require the interior distribution, hence the history of the flow. Inlet and outlet data are no longer enough. Example: charging a rigid tank of volume $1$ m$^3$ with air at $0.5$ kg/s: $\mathrm d\rho/\mathrm dt=\dot m/V=0.5$ kg/(m$^3$s) in the mean, so the density rises from $1.2$ to $6.2$ kg/m$^3$ in $10$ s and the temperature and pressure follow from energy and the gas law.
+
+\textbf{Compressible unsteady flow.} Signals travel at finite speed, so a valve closing at one end is not felt at the other until a time $L/a$ later. Water hammer: a sudden change of velocity $\Delta V$ in a pipe produces a pressure jump $\Delta p=\rho a\Delta V$ (Joukowsky). With $\rho=1000$ kg/m$^3$, a pressure wave speed $a=1200$ m/s (typical order for water in a pipe, lower than the $1480$ m/s of unbounded water because of pipe elasticity; assumed) and $\Delta V=2$ m/s, $\Delta p=2.4$ MPa, far above the steady value $\tfrac12\rho V^2=2$ kPa that incompressible analysis would suggest.
+
+\textbf{What to remember.} Steady and incompressible: algebra. Compressible: coupled thermodynamics and waves. Unsteady: storage and propagation.
+\end{qa}
+
+\begin{qa}[notebook Q1452]{List the limitations of one-dimensional control-volume (integral) analysis applied to jets, nozzles, diffusers and pipe systems. Why do turbulence, boundary layers, separation, shocks and secondary flows need more detailed treatment, with a quantitative example?}\label{ch24:cp-q1452}
+\textbf{What the method assumes.} One-dimensional analysis replaces the profiles over each port by mean values $\bar V,\bar p,\bar\rho$. The integral balances (mass, momentum, energy) are exact, but they are only three scalar relations plus vector momentum. They give net forces, flow rates and energy changes, not internal fields, and they need the port states (including losses) as input.
+
+\textbf{Profile effects.} The momentum and kinetic energy fluxes of a non-uniform profile are $\beta\dot m\bar V$ and $\alpha\tfrac12\dot m\bar V^2$ with $\beta=\int u^2\mathrm dA/(\bar V^2A)$, $\alpha$ similarly with $u^3$. For laminar pipe flow $\beta=4/3$ and $\alpha=2$ (computed from the parabolic profile); for a turbulent $1/7$ power law $\beta=1.02$ and $\alpha=1.06$. Taking $\beta=1$ for a laminar pipe flow underestimates the momentum flux by $33\%$.
+
+\textbf{Turbulence.} Velocity splits into $\bar{\bm V}+\bm V'$; the Reynolds stresses $-\rho\overline{u_i'u_j'}$ carry momentum across the flow and are not determined by integral balances (closure problem). Production, anisotropy and coherent structures cannot be resolved.
+
+\textbf{Boundary layers.} The steep gradient $\partial u/\partial y\gg\partial u/\partial x$ gives wall shear and displacement. For a laminar plate boundary layer $\delta^*=1.72\,x/\sqrt{Re_x}$ (Blasius): at $x=1$ m, $U=10$ m/s, $\nu=1.5\times10^{-5}$ m$^2$/s, $Re_x=6.7\times10^5$ and $\delta^*=2.1$ mm. In a duct of height $50$ mm with walls on both sides the effective cross-section is reduced by $2\delta^*/h=8.4\%$, so a nozzle or diffuser analysis with the geometric area mispredicts velocity by the same order.
+
+\textbf{Separation.} In an adverse pressure gradient ($\mathrm dp/\mathrm dx>0$) the wall shear falls to zero and the flow separates: recirculation, mixing loss and unsteadiness. Integral analysis does not predict the onset, so the real pressure recovery of a diffuser (limited to half-angles of order $5^\circ$--$7^\circ$ before stall) needs empirical coefficients or CFD.
+
+\textbf{Shocks.} Across a shock $[p],[\rho],[T],[V]\neq0$ and entropy increases; the one-dimensional balances give the jump (Rankine--Hugoniot) but not its position, which depends on the back pressure and the flow field.
+
+\textbf{Secondary flows and jets.} Centrifugal effects in bends make cross-stream vortical motion. A jet entrains ambient fluid, so $\dot m(x)$ grows downstream (for round jets of order $0.3\,x/d$ times the initial flow); a control volume that cuts the jet needs the entrainment, which the analysis cannot supply.
+
+\textbf{What to remember.} The integral form is exact and indispensable for global loads, but it needs closure: profile factors, loss coefficients, entrainment laws; for internal structure use differential equations with turbulence modelling or simulation.
+\end{qa}
+
+%%CH 28
+\begin{qa}[notebook Q1446]{Explain the physical difference between a nozzle and a diffuser, and use the steady-flow energy equation to find how the pressure, velocity and enthalpy of a gas change through each, with numbers for air.}\label{ch28:cp-q1446}
+\textbf{Purpose.} A nozzle converts the fluid's thermal and pressure energy into kinetic energy (velocity rises); a diffuser converts kinetic energy back into pressure (velocity falls). Streamlines in a subsonic nozzle converge, in a subsonic diffuser they diverge.
+
+\textbf{Energy equation.} For steady adiabatic flow, no shaft work and negligible height change, the energy equation of one inlet and one outlet is $h_1+\tfrac12V_1^2=h_2+\tfrac12V_2^2=h_0$: stagnation enthalpy is constant. For a nozzle $V_2>V_1$, so $h_2<h_1$. For an ideal gas $h=c_pT$ so the gas cools, and for isentropic flow $\mathrm dh=\mathrm dp/\rho$, so $p_2<p_1$: pressure gradients accelerate the fluid. For a diffuser $V_2<V_1$, $h_2>h_1$, $T_2>T_1$ and $p_2>p_1$.
+
+\textbf{Numbers (air, $\gamma=1.4$, $c_p=1005$ J/(kg K), $R=287$ J/(kg K)).} Nozzle: air at rest at $p_0=300$ kPa, $T_0=300$ K expands isentropically to $p_2=200$ kPa. $T_2=T_0(p_2/p_0)^{R/c_p}=267.2$ K, so $V_2=\sqrt{2c_p(T_0-T_2)}=257$ m/s and $M_2=0.78$. Diffuser: air at $V_1=200$ m/s, $T_1=300$ K, $p_1=100$ kPa is decelerated to rest isentropically: $T_0=T_1+V_1^2/(2c_p)=319.9$ K, $p_0=p_1(T_0/T_1)^{c_p/R}=125.2$ kPa. The incompressible Bernoulli estimate $p_1+\tfrac12\rho V_1^2=123.5$ kPa is close because $M_1=0.58$ is moderate; the gap grows with Mach number.
+
+\textbf{Role of the area.} Combining mass and momentum, $\mathrm dA/A=(M^2-1)\mathrm dV/V$. For $M<1$: $\mathrm dA<0$ accelerates (nozzle), $\mathrm dA>0$ decelerates (diffuser); for $M>1$ the opposite holds, so a supersonic nozzle diverges and a supersonic diffuser converges, with a sonic throat between.
+
+\textbf{Real devices.} Viscous dissipation and mixing generate entropy ($s_2>s_1$), so stagnation pressure falls. A nozzle reaches slightly less than the ideal velocity. The diffuser suffers most, because deceleration means an adverse pressure gradient, and boundary layers thicken and separate: practical half-angles are small and the pressure recovery is below the ideal.
+
+\textbf{What to remember.} $h_0$ is conserved; nozzles trade enthalpy for velocity and diffusers do the reverse. Common mistake: thinking the diffuser is the mirror image of the nozzle in practice; it is the harder device.
+\end{qa}
+
+%%CH 26
+\begin{qa}[notebook Q1450]{How are head loss and irreversibility included in the energy equation for practical nozzles, diffusers and pipe systems? Define the loss coefficient $K$, the discharge coefficient $C_d$, the nozzle efficiency and the diffuser efficiency, and give a numerical example of each.}\label{ch26:cp-q1450}
+\textbf{Mechanical energy with losses.} For incompressible flow, $\frac{p_1}{\rho g}+\alpha_1\frac{V_1^2}{2g}+z_1+h_p=\frac{p_2}{\rho g}+\alpha_2\frac{V_2^2}{2g}+z_2+h_t+h_L$, where $h_p$ is the head added by a pump, $h_t$ that extracted by a turbine, $\alpha$ the kinetic-energy correction factor of the profile, and $h_L\ge0$ the head loss: the mechanical energy per unit weight irreversibly turned into internal energy (heat) by viscosity, turbulence, separation and mixing. Total energy is still conserved; the useful (mechanical) part is not.
+
+\textbf{Loss coefficient.} Local components (bends, valves, contractions, diffusers) are described by $h_L=K\,V^2/(2g)$, with $V$ a stated reference velocity. $K$ is empirical: large $K$ means strong separation or mixing. Example: a diffuser with area ratio $2$ and inlet speed $8$ m/s has ideal pressure recovery coefficient $C_{p,id}=1-1/\mathrm{AR}^2=0.75$. A measured $C_p=0.60$ gives $K=C_{p,id}-C_p=0.15$ (based on inlet dynamic head) and $h_L=0.15\times64/(2\times9.81)=0.49$ m.
+
+\textbf{Discharge coefficient.} $C_d=\dot m_{actual}/\dot m_{ideal}$, where the ideal flow assumes the full geometric area and frictionless Bernoulli flow. For an orifice with $d=5$ cm and $\Delta p=50$ kPa in water, $V_{id}=\sqrt{2\Delta p/\rho}=10$ m/s and $Q_{id}=19.6$ L/s; with $C_d=0.61$ (a typical sharp-edged orifice value), $Q=12.0$ L/s. $C_d<1$ because the jet contracts (vena contracta) and friction slows the flow.
+
+\textbf{Nozzle efficiency.} Compare the real kinetic energy gain with the isentropic one for the same pressure drop: $\eta_n=\dfrac{h_1-h_2}{h_1-h_{2s}}=\dfrac{V_2^2-V_1^2}{V_{2s}^2-V_1^2}$, where $2s$ is the isentropic exit state. If air in the nozzle above would ideally reach $257$ m/s and $\eta_n=0.95$ (from rest), $V_2=\sqrt{0.95}\times257=250$ m/s.
+
+\textbf{Diffuser efficiency.} Compare the real pressure rise with the isentropic one for the same deceleration: $\eta_d=\dfrac{h_{2s}-h_1}{h_2-h_1}$, where $2s$ has the same final pressure as the actual exit; it is the ideal enthalpy rise divided by the actual one, or equivalently $C_p/C_{p,id}$ (here $0.60/0.75=0.80$ for the incompressible diffuser above).
+
+\textbf{Entropy.} $T\,\mathrm ds=\mathrm dh-\mathrm dp/\rho$, so a real device has $\mathrm ds>0$; shocks give the largest stagnation-pressure loss.
+
+\textbf{What to remember.} $h_L$ is lost mechanical, not total, energy. Always state which velocity the loss coefficient refers to.
+\end{qa}
+
+%%CH 25
+\begin{qa}[notebook Q1453]{What is an irrotational flow, and why does the condition $\nabla\times\bm u=0$ guarantee the existence of a velocity potential $\phi$ with $\bm u=\nabla\phi$? Under what conditions on the flow domain is the potential single-valued, and what can go wrong otherwise?}\label{ch25:cp-q1453}
+\textbf{Definition.} A flow is irrotational when its vorticity $\bm\omega=\nabla\times\bm u$ vanishes everywhere: fluid elements do not rotate (no local rigid-body spin), although they may deform and travel along curved paths.
+
+\textbf{Construction of the potential.} Suppose $\nabla\times\bm u=0$ in a simply connected region (any closed loop can be shrunk to a point without leaving it). Stokes' theorem gives for any closed loop $C$ bounding a surface $S$ in the region $\oint_C\bm u\cdot\mathrm d\bm l=\int_S(\nabla\times\bm u)\cdot\hat{\bm n}\,\mathrm dS=0$: the circulation vanishes. Hence the line integral between two points does not depend on the path (two paths joined form a closed loop). Fix a reference point $\bm x_0$ and define $\phi(\bm x)=\int_{\bm x_0}^{\bm x}\bm u\cdot\mathrm d\bm l$, which is well defined. Its differential is $\mathrm d\phi=u_i\,\mathrm dx_i$, so $u_i=\partial\phi/\partial x_i$, i.e.\ $\bm u=\nabla\phi$. In components the condition is $\partial_ju_i=\partial_iu_j$: the integrability condition (the mixed second derivatives of $\phi$ agree). In the language of differential forms the 1-form $u_i\mathrm dx_i$ is closed, and the Poincar\'e lemma says that closed forms are exact on simply connected regions. The converse is trivial: $\nabla\times\nabla\phi=0$.
+
+\textbf{Example.} $\bm u=(2xy,\,x^2)$ has $\partial_xu_2-\partial_yu_1=2x-2x=0$ (checked symbolically). Integrate along the path from the origin along $x$ to $(x,0)$, where $u_1=0$ on $y=0$, then along $y$: $\phi=\int_0^yx^2\,\mathrm dy'=x^2y$, and indeed $\nabla\phi=(2xy,x^2)$.
+
+\textbf{Multiply connected domains.} The proof breaks when a loop cannot be shrunk to a point. The point vortex $\bm u=(-y,x)/(x^2+y^2)$ has zero curl everywhere except the origin, which is excluded from the domain, yet its circulation around the origin is $2\pi$. Then $\phi=\theta$ (the polar angle) exists locally but is multivalued, increasing by the circulation $\Gamma$ on each circuit. This is how lift on an airfoil arises in potential flow: irrotational everywhere in the fluid but with nonzero circulation about the body.
+
+\textbf{Consequences.} For incompressible flow, $\nabla\!\cdot\bm u=0$ yields Laplace's equation $\nabla^2\phi=0$, with the boundary condition $\partial\phi/\partial n=0$ at a fixed wall, and Bernoulli's constant is the same in the whole flow.
+
+\textbf{What to remember.} Curl-free means locally a gradient; globally a potential needs a simply connected region (or accepts a multivalued $\phi$ with circulation).
+\end{qa}

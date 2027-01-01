@@ -1,0 +1,272 @@
+%%CH 04
+\begin{qa}[notebook Q1072]{A binary symmetric channel (BSC) takes a bit $X\in\{0,1\}$ and delivers a bit $Y\in\{0,1\}$ that is flipped with crossover probability $p$ ($0\le p\le\frac12$). Define it precisely, and state which assumptions make it a discrete memoryless channel (DMC) used $n$ times.}\label{ch04:cp-q1072}
+\textbf{Definition.} The input and output alphabets are $\mathcal X=\mathcal Y=\{0,1\}$ and $P(Y=x\,|\,X=x)=1-p$, $P(Y\neq x\,|\,X=x)=p$. Equivalently $Y=X\oplus Z$ with $\oplus$ the addition modulo $2$ and $Z\sim\mathrm{Bernoulli}(p)$ a noise bit independent of $X$: $Z=1$ means ``this bit was flipped''. The restriction $p\le\frac12$ loses nothing, since for $p>\frac12$ the receiver can invert every output bit and obtain a BSC with $1-p$. Think of a probe that reads a two-state signal and gives the wrong state with probability $p$, equally for either state.
+
+\textbf{What ``discrete memoryless'' means.} Used $n$ times, the channel is described by the law $P(y^n|x^n)$ of the output string given the input string. It is a DMC when three assumptions hold.
+\begin{enumerate}
+\item \emph{Discrete}: the input and output alphabets are finite (here of size $2$).
+\item \emph{Memoryless}: the output at time $i$ depends only on the input at time $i$, not on earlier inputs or outputs, $P(y_i|x_i,x^{i-1},y^{i-1})=P(y_i|x_i)$. For the BSC this is the same as saying that the noise bits $Z_1,\dots,Z_n$ are independent of each other and of the input.
+\item \emph{Stationary (time-invariant)}: the same $p$ is used at every time.
+\end{enumerate}
+Together they give the product form
+\[
+P(y^n|x^n)=\prod_{i=1}^nP(y_i|x_i)=p^{d}(1-p)^{n-d},\qquad d=d_H(x^n,y^n),
+\]
+where $d_H$ is the Hamming distance (number of positions in which the two strings differ). Example: $n=5$, $p=0.1$, input $00000$, output $01000$ has $d=1$, so the probability is $0.1\cdot0.9^4=0.0656$; the all-correct output has probability $0.9^5=0.590$.
+
+\textbf{What to remember.} If the flips come in bursts (noise with memory, a fading link) or $p$ drifts with time, the channel is no longer a BSC and the product formula fails; capacity then depends on the memory.
+\end{qa}
+
+\begin{qa}[notebook Q1075]{In a binary symmetric channel with crossover probability $p$ (each bit is flipped with probability $p$) what is the physical meaning of $p$, and what happens to the transition matrix, the mutual information and the capacity $C=1-\Hb(p)$ in the limits $p=0$, $p=\frac12$ and $p=1$?}\label{ch04:cp-q1075}
+\textbf{Meaning.} $p=P(Y\neq X)$ is the probability that a transmitted bit is received wrongly: a measure of the noise strength (thermal noise, decision errors after thresholding). Small $p$ means a reliable link. The capacity is $C(p)=1-\Hb(p)$ bit per use with $\Hb(p)=-p\log p-(1-p)\log(1-p)$, because $I(X;Y)=H(Y)-\Hb(p)$ and $H(Y)\le1$.
+
+\textbf{(a) $p=0$.} The matrix is the identity, $Y=X$, $\Hb(0)=0$, so $C=1$ bit per use: a perfect wire.
+
+\textbf{(b) $p=\frac12$.} Both rows of the matrix equal $(\frac12,\frac12)$, so $P(Y|X=0)=P(Y|X=1)=P(Y)$: the output is independent of the input, $I(X;Y)=0$ for every input law, $\Hb(\frac12)=1$ and $C=0$. Every received bit is a fresh coin toss; the channel destroys all information. This is the worst case.
+
+\textbf{(c) $p=1$.} The matrix is $\begin{pmatrix}0&1\\1&0\end{pmatrix}$, $Y=1-X$: every bit is inverted with certainty. $H(Y|X)=0$, hence $C=1-\Hb(1)=1$ bit per use. The receiver simply inverts the output; the channel is noiseless up to a relabelling of the symbols.
+
+So $C(p)$ is symmetric, $C(p)=C(1-p)$, with its minimum $0$ at $p=\frac12$ and maximum $1$ at both ends. Noise is damaging only when the receiver cannot predict it. Numerically $C(0.01)=0.919$, $C(0.11)=0.500$, $C(0.5)=0$, $C(0.89)=0.500$.
+
+\textbf{Common mistake.} Treating $p=1$ as ``the worst channel''; certainty of an error is as informative as certainty of correctness.
+\end{qa}
+
+\begin{qa}[notebook Q1076]{For a binary symmetric channel with crossover probability $p$ and a binary input with $P(X=1)=q$, compute the mutual information $I(X;Y)$ as a function of $q$ and $p$, and explain how it depends on the input distribution and why $q=\frac12$ is optimal.}\label{ch04:cp-q1076}
+Write $Y=X\oplus Z$ with $Z\sim\mathrm{Bernoulli}(p)$ independent of $X$ and $\Hb(x)=-x\log x-(1-x)\log(1-x)$.
+
+\textbf{Output law.} $Y=1$ occurs when $X=1$ is not flipped or $X=0$ is flipped:
+\[
+P(Y=1)=q(1-p)+(1-q)p=p+q(1-2p)\equiv r.
+\]
+So $Y\sim\mathrm{Bernoulli}(r)$ and $H(Y)=\Hb(r)$.
+
+\textbf{Noise entropy.} Given $X=x$ the output is $x\oplus Z$, whose uncertainty is that of $Z$ whatever $x$ is. Hence $H(Y|X)=\Hb(p)$, independent of $q$.
+
+\textbf{Result.}
+\[
+I(X;Y)=H(Y)-H(Y|X)=\Hb\bigl(p+q(1-2p)\bigr)-\Hb(p).
+\]
+The input law enters only through the output bias $r$. The term $\Hb(p)$ is fixed by the channel (like the fixed turbulence level a probe adds to any signal), so one maximises $\Hb(r)$, which is largest, equal to $1$, at $r=\frac12$. Solving $p+q(1-2p)=\frac12$ gives $q=\frac12$ for every $p\neq\frac12$, hence $\max_qI=1-\Hb(p)=C$. A biased input makes the output more predictable, lowers $H(Y)$ and so lowers $I$.
+
+\textbf{Numbers.} For $p=0.11$ ($\Hb(p)=0.4999$): $q=0.1$ gives $0.197$ bit, $q=0.2$ gives $r=0.266$, $\Hb(r)=0.836$ and $I=0.336$ bit, $q=0.3$ gives $0.429$, and $q=0.5$ gives $0.500$ bit.
+\end{qa}
+
+\begin{qa}[notebook Q1077]{Why is the binary symmetric channel called a symmetric channel, and how does this symmetry simplify the computation of its capacity compared with a general discrete memoryless channel?}\label{ch04:cp-q1077}
+\textbf{Meaning of symmetry.} Write the channel as a matrix $W(y|x)$ with rows labelled by the input and columns by the output. A channel is (weakly) symmetric when all rows are permutations of each other and all column sums are equal. For the BSC the rows are $(1-p,p)$ and $(p,1-p)$, a permutation of one another, and each column sums to $1$. The channel treats $0$ and $1$ in the same way, so no input symbol is intrinsically better: swapping $0\leftrightarrow1$ at both input and output leaves the channel unchanged.
+
+\textbf{Simplification.} In general $C=\max_{P_X}[H(Y)-H(Y|X)]$ is a concave maximisation over $P_X$ with no closed form (it needs the Blahut--Arimoto algorithm or Lagrange multipliers). For a symmetric channel:
+\begin{enumerate}
+\item $H(Y|X=x)$ is the entropy of one row; since the rows are permutations, it is the same number for all $x$, so $H(Y|X)=\Hb(p)$ whatever $P_X$.
+\item The uniform input gives a uniform output (each output receives $\frac12(1-p)+\frac12p=\frac12$), so $H(Y)$ reaches its absolute maximum $\log|\mathcal Y|=1$.
+\end{enumerate}
+Hence $C=1-\Hb(p)$ without any optimisation: it equals $\log|\mathcal Y|$ minus the entropy of a row.
+
+\textbf{Contrast.} For the Z-channel (a $1$ is sometimes read as $0$, a $0$ is always correct) the rows are not permutations of each other, the optimal input is biased (for the flip probability $\frac12$ one finds $P(X=1)=0.4$, $C=0.322$ bit, slightly above the value $\Hb(\frac14)-\frac12=0.311$ bit obtained with a uniform input), and the capacity has to be found by calculus.
+
+\textbf{What to remember.} Symmetry removes the optimisation over $P_X$; it does not mean that errors are rare.
+\end{qa}
+
+\begin{qa}[notebook Q1078]{State Shannon's noisy-channel coding theorem for a binary symmetric channel with crossover probability $p$ (capacity $C=1-\Hb(p)$), and explain what ``reliable communication'' means and why long codes can achieve it although every single bit is flipped with probability $p$.}\label{ch04:cp-q1078}
+\textbf{Setting.} A block code of length $n$ has $M_n$ codewords $x^n(m)\in\{0,1\}^n$; its rate is $R=\frac1n\log M_n$ bits per channel use. The receiver sees $y^n=x^n\oplus z^n$, where $z^n$ is the noise string with about $np$ ones, and outputs a decision $\hat m$. The block error probability is $P_e^{(n)}=P(\hat m\neq m)$.
+
+\textbf{Theorem.} (Achievability) For every $R<C$ there is a sequence of codes with rate $R$ and $P_e^{(n)}\to0$ as $n\to\infty$. (Converse) For every sequence of codes with $P_e^{(n)}\to0$, $\liminf R\le C$. So $C$ is the largest asymptotically reliable rate.
+
+\textbf{Meaning of reliable.} For every tolerance $\varepsilon>0$ there is a block length $n$ and an encoder--decoder pair with $P_e^{(n)}<\varepsilon$. Reliability is asymptotic and per block: single channel uses remain noisy; the redundancy of the code lets the receiver infer the message with arbitrarily small error.
+
+\textbf{Counting picture.} By the asymptotic equipartition property (AEP), a transmitted word is hit by one of about $2^{n\Hb(p)}$ typical noise strings, that is, $y^n$ lies in a ``noise cloud'' (a Hamming ball of radius $\approx np$ around $x^n$) of that many points. The space has $2^n$ points, so about $2^n/2^{n\Hb(p)}=2^{n(1-\Hb(p))}$ clouds can be packed without overlap; with codewords chosen at random this is achieved with vanishing error, and no more clouds fit, which is the converse. Example: $p=0.11$, $n=100$: each cloud holds about $2^{50}\approx1.1\times10^{15}$ words, and rates up to $R=0.5$ are possible, that is, up to $2^{50}$ codewords.
+
+\textbf{Remark.} Distinct codewords must be far apart in Hamming distance so that typical noise does not carry one cloud onto another; the proof uses random coding and typical-set decoding (see the chapter on the channel coding theorem).
+\end{qa}
+
+\begin{qa}[notebook Q1079]{Compare the binary symmetric channel $\mathrm{BSC}(p)$ with (a) the binary erasure channel $\mathrm{BEC}(\epsilon)$, (b) the Z-channel in which a $0$ is always received correctly and a $1$ is received as $0$ with probability $q$, and (c) the additive white Gaussian noise channel $Y=X+N$, $N\sim\mathcal N(0,\sigma^2)$, with power constraint $\E X^2\le P$: describe the error model, give each capacity and say which input distribution achieves it.}\label{ch04:cp-q1079}
+\textbf{BSC.} Unknown, symmetric bit flips; $C=1-\Hb(p)$, uniform input. The receiver does not know which bits are wrong.
+
+\textbf{(a) BEC.} Output alphabet $\{0,1,\mathrm e\}$; a bit is correct with probability $1-\epsilon$ and replaced by the flag $\mathrm e$ with probability $\epsilon$; it is never flipped. $C=1-\epsilon$, uniform input. The receiver \emph{knows} where information was lost, so redundancy is not wasted on locating errors. For the same fraction of damaged symbols the BEC is far better: $\epsilon=p=0.1$ gives $0.9$ against $0.531$ bit per use.
+
+\textbf{(b) Z-channel.} Only the symbol $1$ is vulnerable: $P(0|0)=1$, $P(0|1)=q$, $P(1|1)=1-q$. The rows are not permutations of each other, so the optimal input is biased. With $a=P(X=1)$: $P(Y=1)=a(1-q)$, so $I=\Hb(a(1-q))-a\Hb(q)$. Setting the derivative to zero gives the capacity
+\[
+C_Z=\log_2\Bigl(1+(1-q)\,q^{q/(1-q)}\Bigr),\qquad a^*=\frac{1}{(1-q)\bigl(1+2^{\Hb(q)/(1-q)}\bigr)}.
+\]
+For $q=\frac12$: $C_Z=\log_2\frac54=0.322$ bit and $a^*=0.4$ (a numerical maximisation agrees), whereas the uniform input would give only $\Hb(\frac14)-\frac12=0.311$ bit. It models irreversible processes (decay, one-way storage errors, on--off optical signalling).
+
+\textbf{(c) AWGN.} Continuous input and output; errors are small additive amplitude perturbations rather than symbol swaps. $C=\frac12\log_2(1+P/\sigma^2)$ bit per use, achieved by Gaussian $X\sim\mathcal N(0,P)$. Unlike the binary channels it is not bounded by one bit: SNR $=1$ gives $0.5$, SNR $=10$ gives $1.73$ bit per use.
+
+\textbf{Summary.} BSC: unknown flips; BEC: known losses; Z: asymmetric corruption; AWGN: continuous perturbation. The error mechanism fixes the optimal input law and the capacity.
+\end{qa}
+
+\begin{qa}[notebook Q1080]{In which practical situations is the binary symmetric channel a good model, how does hard-decision detection of binary phase-shift keying (BPSK) in Gaussian noise lead to a BSC with crossover probability $p=Q(\sqrt{2E_b/N_0})$, and when does the BSC model fail?}\label{ch04:cp-q1080}
+\textbf{Idea.} Many real links are continuous and have memory, but after modulation, matched filtering and thresholding the receiver delivers a stream of bits whose errors are, to a good approximation, independent and equally likely in both directions, which is exactly a BSC with one parameter $p$.
+
+\textbf{BPSK with hard decisions.} A bit is sent as $\pm\sqrt{E_b}$ (energy $E_b$ per bit); after the matched filter the sample is $r=\pm\sqrt{E_b}+n$ with Gaussian noise of variance $N_0/2$. The receiver decides $0$ if $r<0$ and $1$ if $r>0$. A bit is wrong when the noise exceeds the signal amplitude and crosses the threshold, with probability
+\[
+p=Q\Bigl(\sqrt{2E_b/N_0}\Bigr),\qquad Q(t)=\int_t^\infty\tfrac1{\sqrt{2\pi}}\ee^{-u^2/2}\dd u,
+\]
+the same for both symbols, so the equivalent channel is a BSC. Numbers: $E_b/N_0=0$ dB gives $p=0.079$ ($C=0.603$ bit per use), $4$ dB gives $p=0.0125$ ($C=0.903$), $6.8$ dB gives $p\approx10^{-3}$ ($C=0.989$). Hard decisions discard the reliability of each sample, so a soft-decision decoder does better at the same $E_b/N_0$.
+
+\textbf{Other uses.} Isolated read errors in disks, flash and optical media; deep-space and satellite links analysed with hard decoding; low-power sensor links. In coding theory, maximum-likelihood decoding on a BSC is nearest-neighbour decoding in Hamming distance, which is why algebraic codes are analysed on it.
+
+\textbf{Where it fails.} Burst errors, non-stationary noise, fading, unequal reliability of the symbols, strong asymmetry (Z-channel type), and any case where soft information matters; models such as the Gilbert--Elliott, fading or AWGN channel are then needed.
+\end{qa}
+
+\begin{qa}[notebook Q1082]{Define the binary erasure channel with erasure probability $\epsilon$ (input alphabet, output alphabet, transition probabilities, channel diagram as a list of arrows), and explain why it is called an erasure channel and how it differs from the binary symmetric channel.}\label{ch04:cp-q1082}
+\textbf{Definition.} The input is $X\in\{0,1\}$; the output is $Y\in\{0,1,\mathrm e\}$, where $\mathrm e$ is an erasure flag. Each bit independently arrives correctly with probability $1-\epsilon$ and is erased with probability $\epsilon$:
+\[
+P(Y=x|X=x)=1-\epsilon,\qquad P(Y=\mathrm e|X=x)=\epsilon,\qquad P(Y=1-x|X=x)=0.
+\]
+\textbf{Diagram (arrows with probabilities).} $0\to0$ with $1-\epsilon$, $0\to\mathrm e$ with $\epsilon$; $1\to1$ with $1-\epsilon$, $1\to\mathrm e$ with $\epsilon$. The transition matrix, rows $0,1$ and columns $0,\mathrm e,1$, is $\begin{pmatrix}1-\epsilon&\epsilon&0\\0&\epsilon&1-\epsilon\end{pmatrix}$.
+
+\textbf{Why ``erasure''.} A bit is never converted into the other symbol; it is deleted and replaced by a marker. The receiver therefore either knows the bit exactly or knows that it was lost and also knows which positions were lost. Think of a data logger that writes ``no reading'' when a sensor drops out, instead of writing a wrong number.
+
+\textbf{Difference from the BSC.} In the BSC a flipped bit looks exactly like a correct one, so the position of the errors is unknown; in the BEC it is known. This is why the BEC has capacity $1-\epsilon$ while a BSC with $p=\epsilon$ has only $1-\Hb(\epsilon)$ (the cost of ``not knowing where''), and why erasures are cheaper to correct than errors.
+\end{qa}
+
+\begin{qa}[notebook Q1086]{Prove that every rate $R<1-\epsilon$ is achievable on the binary erasure channel with erasure probability $\epsilon$ (random coding with a union bound), and explain the role of random linear codes and of maximum-distance-separable (MDS) codes in constructing codes with rate close to $1-\epsilon$.}\label{ch04:cp-q1086}
+\textbf{Setting.} A code of length $n$ has $M=2^{nR}$ codewords. After the channel the receiver knows the set $S\subseteq\{1,\dots,n\}$ of non-erased positions and sees $x_S(W)$. Its decoder: output the unique codeword that agrees with the observation on $S$; declare an error otherwise.
+
+\textbf{Random code.} Draw all $nM$ code bits independently and uniformly from $\{0,1\}$. The number of surviving positions $|S|\sim\mathrm{Binomial}(n,1-\epsilon)$. Fix $\delta>0$ with $R<1-\epsilon-\delta$.
+\begin{enumerate}
+\item By the law of large numbers $P(|S|<n(1-\epsilon-\delta))\to0$.
+\item Given $|S|=s$, a wrong codeword $x(w')$ is independent of the sent one, so it agrees on all $s$ surviving positions with probability $2^{-s}$.
+\item Union bound over the $M-1$ wrong codewords, on the event $|S|\ge n(1-\epsilon-\delta)$:
+\[
+P_e\le P\bigl(|S|<n(1-\epsilon-\delta)\bigr)+2^{nR}2^{-n(1-\epsilon-\delta)}=o(1)+2^{-n(1-\epsilon-\delta-R)}\to0.
+\]
+\end{enumerate}
+Some code is at least as good as the average, so every $R<1-\epsilon$ is achievable; with the converse, $C_{\rm BEC}=1-\epsilon$.
+
+\textbf{Random linear codes.} Take $x^n=uG$ with $u\in\mathbb F_2^k$ and $G$ a random $k\times n$ binary matrix, $R=k/n$. The receiver observes $uG_S$ ($G_S$: the surviving columns) and recovers $u$ exactly when $\operatorname{rank}G_S=k$, that is, when a linear system is solved (Gaussian elimination). For $R<1-\epsilon$ we have $|S|>k$ with high probability and a random binary $k\times|S|$ matrix then has full row rank with probability near $1$ (it fails with probability about $2^{-(|S|-k)}$). The advantage is structure: encoding is matrix multiplication and decoding is linear algebra.
+
+\textbf{MDS codes.} An $(n,k)$ code over a field $\mathbb F_q$ with $d_{\min}=n-k+1$ (for example Reed--Solomon, needing $q\ge n$) recovers from \emph{any} $k$ surviving symbols, so it fails only if $|S|<k$. It is the deterministic, erasure-optimal construction; since $|S|\approx n(1-\epsilon)$, any rate $k/n<1-\epsilon$ works.
+\end{qa}
+
+\begin{qa}[notebook Q1088]{On a binary erasure channel with erasure probability $\epsilon$, derive the probability of decoding failure of the $n$-fold repetition code and of the single-parity-check code of length $n$, give their rates, and explain how they relate to the capacity $1-\epsilon$.}\label{ch04:cp-q1088}
+On the BEC the decoder knows which positions are lost, so failure happens only when the surviving symbols do not determine the message.
+
+\textbf{Repetition code.} One bit $U$ is sent as $(U,\dots,U)$, rate $1/n$. The decoder fails only if all $n$ copies are erased; erasures are independent, so
+\[
+P_{\rm fail}^{\rm rep}=\epsilon^n,\qquad R=\frac1n.
+\]
+For $\epsilon=0.1$: $n=3$ gives $10^{-3}$ at rate $0.33$, $n=8$ gives $10^{-8}$ at rate $0.125$. Reliability improves exponentially but the rate tends to zero, far below the capacity $0.9$.
+
+\textbf{Single parity check.} The code consists of all words with $x_1+\dots+x_n=0\pmod2$: $k=n-1$, rate $R=(n-1)/n$. One erased bit is recovered as the modulo-$2$ sum of the others; two or more erased bits give a single equation with two or more unknowns, which cannot be solved. With $N_e\sim\mathrm{Binomial}(n,\epsilon)$ the number of erasures,
+\[
+P_{\rm fail}^{\rm pc}=P(N_e\ge2)=1-(1-\epsilon)^n-n\epsilon(1-\epsilon)^{n-1}.
+\]
+For $\epsilon=0.1$: $n=3$ gives $0.028$ at rate $0.67$, $n=8$ gives $0.187$ at rate $0.875$. The failure probability tends to $1$ as $n$ grows because the number of erasures $\approx n\epsilon$ exceeds one.
+
+\textbf{Relation to capacity.} A linear $(n,k)$ code can be decoded only if the $\approx n(1-\epsilon)$ surviving symbols carry at least $k$ independent equations, so one needs $k\lesssim n(1-\epsilon)$, i.e.\ $R<1-\epsilon$. Repetition uses far more redundancy ($1-R\approx1$) than the necessary fraction $\epsilon$; single parity check uses far too little ($1-R=1/n\ll\epsilon$). Capacity-achieving codes (random linear, MDS) put the redundancy fraction just above $\epsilon$ and still repair almost every erasure pattern.
+\end{qa}
+
+\begin{qa}[notebook Q1089]{Compare the capacities $C_{\rm BEC}(\epsilon)=1-\epsilon$ and $C_{\rm BSC}(p)=1-\Hb(p)$ of the binary erasure channel and the binary symmetric channel. For which values of $\epsilon$ and $p$ is $C_{\rm BEC}>C_{\rm BSC}$, and how do the two capacity curves look?}\label{ch04:cp-q1089}
+\textbf{Condition.} $C_{\rm BEC}(\epsilon)>C_{\rm BSC}(p)$ means $1-\epsilon>1-\Hb(p)$, i.e.
+\[
+\epsilon<\Hb(p),\qquad 0\le p\le\tfrac12 .
+\]
+The binary entropy $\Hb(p)$ is the ``price'' of not knowing where the errors are; the BEC pays the observable price $\epsilon$. Equality holds on the curve $\epsilon=\Hb(p)$.
+
+\textbf{Curves.} $C_{\rm BEC}$ is a straight line from $1$ at $\epsilon=0$ to $0$ at $\epsilon=1$. $C_{\rm BSC}$ falls from $1$ at $p=0$ to $0$ at $p=\frac12$ with an infinite slope at $p=0$ (since $\Hb'(p)=\log\frac{1-p}p\to\infty$); a tiny flip probability costs a lot. Plotted against the same parameter the BEC is always above, $1-x>1-\Hb(x)$ for $0<x<\frac12$ because $\Hb(x)>x$.
+
+\textbf{Numbers.} $p=0.11$: $\Hb=0.500$, so the BEC wins for $\epsilon<0.5$; at $\epsilon=0.5$ the two channels have the same capacity $0.5$ bit per use although the BEC loses half of the symbols and the BSC corrupts only $11\%$. $p=0.05$: threshold $\epsilon<0.286$. $p=0.01$: $\epsilon<0.081$.
+
+\textbf{What to remember.} Equal damaged fractions are not equal channels: $\epsilon=p$ gives the BEC an advantage; to match a BSC one may allow the BEC far more losses ($\epsilon=\Hb(p)\ge p$).
+\end{qa}
+
+\begin{qa}[notebook Q1091]{What does it mean for a code family to be capacity-achieving on the binary erasure channel $\mathrm{BEC}(\epsilon)$, why do random linear codes and Reed--Solomon (MDS) codes achieve capacity there, and what is the role of the Singleton bound $d_{\min}\le n-k+1$?}\label{ch04:cp-q1091}
+\textbf{Definition.} A family of codes of rates $R_n\to1-\epsilon$ is capacity-achieving if the failure probability tends to $0$ as the length $n\to\infty$. For rate $R=k/n$ the channel leaves about $n(1-\epsilon)$ symbols, and one needs at least $k$ equations to find $k$ unknowns, so reliability requires $k<n(1-\epsilon)$, i.e.\ $R<1-\epsilon$. A capacity-achieving code can thus be decoded from almost any set of about $n(1-\epsilon)$ surviving positions.
+
+\textbf{Linear algebra view.} For $x=uG$ with $G$ a $k\times n$ generator matrix, the receiver knows $y_S=uG_S$ for the surviving column set $S$ and recovers $u$ if and only if $\operatorname{rank}G_S=k$ (otherwise several $u$ fit).
+
+\textbf{Random linear codes.} For random $G$ with $|S|>k$ the matrix $G_S$ has full rank with high probability, so for $R<1-\epsilon$ the failure probability goes to $0$ as $n\to\infty$.
+
+\textbf{Reed--Solomon codes.} An $(n,k)$ RS code over $\mathbb F_q$ ($q\ge n$) has $d_{\min}=n-k+1$, and every set of $k$ columns of $G$ is linearly independent. A code with minimum distance $d$ can always recover from $d-1$ erasures. Hence RS decodes if and only if $|S|\ge k$; with $|S|\approx n(1-\epsilon)$ this works for all $R<1-\epsilon$. The price is a large alphabet and $O(n^2)$-type decoding, a factor to consider in practice.
+
+\textbf{Singleton bound.} Every $(n,k,d)$ code satisfies $d\le n-k+1$. Since a code with distance $d$ corrects at most $d-1$ erasures, no code can repair more than $n-k$ erasures: the $n-k$ redundant symbols can repair at most $n-k$ lost ones. MDS codes meet it with equality and are therefore optimal for erasure correction, and the bound shows why $R<1-\epsilon$ is a hard limit: to survive $n\epsilon$ erasures one needs $n-k\ge n\epsilon$.
+
+\textbf{Example.} $\epsilon=0.2$, $n=1000$: about $800$ symbols survive on average, so an MDS code with $k=700$ fails only if more than $300$ symbols are erased, an event of probability below $10^{-9}$ (the standard deviation of the number of erasures is $\sqrt{160}\approx12.6$, so $300$ is $8$ deviations above the mean $200$).
+\end{qa}
+
+%%CH 05
+\begin{qa}[notebook Q1085]{Prove the converse for the binary erasure channel $\mathrm{BEC}(\epsilon)$: no sequence of codes of length $n$ with $2^{nR}$ messages and error probability tending to $0$ can have a rate $R>1-\epsilon$. Give the proof via Fano's inequality and a second, direct argument based on counting the unerased positions.}\label{ch05:cp-q1085}
+\textbf{Setup.} A message $W$ is uniform on $M_n$ values, $R_n=\frac1n\log M_n$, the encoder sends $X^n(W)$, the decoder outputs $\hat W(Y^n)$ with $P_e=P(\hat W\neq W)$.
+
+\textbf{Proof by Fano.}
+\begin{enumerate}
+\item Fano's inequality: $H(W|Y^n)\le1+P_e\log M_n$, since if the decoder errs, the true message is one of $M_n$ values and a bit tells whether it erred.
+\item $\log M_n=H(W)=I(W;Y^n)+H(W|Y^n)\le I(W;Y^n)+1+P_e\log M_n$.
+\item Data processing ($W\to X^n\to Y^n$): $I(W;Y^n)\le I(X^n;Y^n)$.
+\item Memoryless channel: $I(X^n;Y^n)\le\sum_iI(X_i;Y_i)$, because $H(Y^n|X^n)=\sum H(Y_i|X_i)$ and $H(Y^n)\le\sum H(Y_i)$.
+\item For the BEC, $I(X_i;Y_i)=(1-\epsilon)H(X_i)\le1-\epsilon$, since $H(X_i)\le1$ bit.
+\end{enumerate}
+Combining: $(1-P_e)\log M_n\le n(1-\epsilon)+1$, that is $(1-P_e)R_n\le1-\epsilon+\frac1n$. If $P_e\to0$ and $R_n\to R$, then $R\le1-\epsilon$.
+
+\textbf{Direct counting argument.} Let $E^n$ record which positions were erased; it is independent of the message and of $X^n$. Given $E^n$, the output reveals only the $N_n$ unerased coordinates of $X^n$, so $I(W;Y^n|E^n)\le H(Y^n|E^n)\le N_n$ bits, with $N_n\sim\mathrm{Binomial}(n,1-\epsilon)$. Since $E^n$ is independent of $W$,
+\[
+I(W;Y^n)\le I(W;Y^n,E^n)=I(W;Y^n|E^n)\le\E N_n=n(1-\epsilon).
+\]
+This gives the same bound. In words: erased coordinates carry nothing, each unerased binary coordinate at most one bit, and $n$ uses expose on average $n(1-\epsilon)$ unerased bits.
+
+\textbf{Note.} This is the weak converse (the error cannot go to $0$); the strong converse for the BEC is in the question on strong and weak converses and blocklength.
+\end{qa}
+
+\begin{qa}[notebook Q1094]{For the binary erasure channel $\mathrm{BEC}(\epsilon)$ with capacity $C=1-\epsilon$, distinguish the weak converse from the strong converse, show why the strong converse holds from the concentration of the number of unerased symbols, and state what this implies for performance at finite blocklength (channel dispersion $V=\epsilon(1-\epsilon)$).}\label{ch05:cp-q1094}
+\textbf{Weak converse.} If a sequence of codes has $P_e\to0$ then $\limsup\frac1n\log M_n\le1-\epsilon$ (proved by Fano's inequality, $(1-P_e)R_n\le1-\epsilon+\frac1n$). It says nothing about how the error behaves at $R>C$ except that it cannot vanish.
+
+\textbf{Strong converse.} For every $R>1-\epsilon$ the error tends to $1$: $P_e\to1$. Reason: the number of unerased positions $N_n\sim\mathrm{Binomial}(n,1-\epsilon)$ concentrates at $n(1-\epsilon)$ with fluctuation $\sqrt{n\epsilon(1-\epsilon)}$, so with probability $\to1$ we have $N_n<n(1-\epsilon+\delta)$. A code with $2^{nR}$ messages and $R>1-\epsilon+\delta$ has at most $2^{N_n}<2^{nR}$ distinct observations, so many codewords share the same unerased projection and the decoder must guess among them; the success probability is at most $2^{N_n-nR}\to0$.
+
+\textbf{Finite blocklength.} The strong converse is the sharp step in the error--rate curve; at finite $n$ the step is smoothed over a window of width $\propto1/\sqrt n$. The normal approximation for the best rate with error $\eta$ is
+\[
+R^*(n,\eta)\approx C-\sqrt{\frac Vn}\,Q^{-1}(\eta),\qquad V=\epsilon(1-\epsilon),
+\]
+where $V$ is the channel dispersion: the variance of the number of surviving symbols per use. The rate penalty is the number of standard deviations $Q^{-1}(\eta)$ times that standard deviation, since the code must survive the bad-luck erasure patterns.
+
+\textbf{Numbers.} $\epsilon=0.1$ ($C=0.9$, $V=0.09$) and $\eta=10^{-3}$ ($Q^{-1}=3.09$): $n=100$ gives $R^*\approx0.807$, $n=1000$ gives $0.871$, $n=10^4$ gives $0.891$. An exact calculation for an MDS code (fails only if fewer than $k$ symbols survive, $P(N_n<k)\le10^{-3}$) gives the maximum rate $0.80$, $0.870$ and $0.8906$ for the same $n$, in close agreement with the formula.
+
+\textbf{What to remember.} Capacity is reached only at $n\to\infty$; at finite $n$ the loss is $\sim\sqrt{V/n}$.
+\end{qa}
+
+\begin{qa}[notebook Q1095]{What does feedback mean in a communication system, how are a code with feedback and a code without feedback written, and what is the difference between causal (strictly causal) feedback and non-causal feedback, and between noiseless and noisy feedback?}\label{ch05:cp-q1095}
+\textbf{Idea.} Feedback sends information about the channel output back to the transmitter. A control analogy: a code without feedback is an open-loop actuation schedule fixed in advance; a code with feedback is a closed-loop controller that watches a sensor.
+
+\textbf{Without feedback.} For message $M$ the input at time $i$ is $X_i=f_i(M)$: the whole codeword is fixed before transmission.
+
+\textbf{With causal feedback.} The transmitter may use earlier outputs,
+\[
+X_i=f_i(M,Y_1,\dots,Y_{i-1}),
+\]
+so it knows what the receiver saw in previous uses. This is the physically realisable and standard model; the dependence on $Y_i$ itself (instantaneous feedback) would make $X_i$ and $Y_i$ depend on each other and is not used in the standard definition.
+
+\textbf{Noiseless and noisy feedback.} Noiseless: the transmitter receives $Y^{i-1}$ exactly. Noisy: it receives a corrupted version $Z_j$ through a feedback channel, for instance only acknowledgement bits.
+
+\textbf{Non-causal ``feedback''.} If $X_i=f_i(M,Y_1,\dots,Y_n)$ the encoder at time $i$ would know outputs from the future, including the noise that is still to happen. This is not physical feedback but side information known in advance (like knowing the future wave field before a control action); it can change the capacity qualitatively, because the noise is no longer unpredictable.
+
+\textbf{Effect.} For a discrete memoryless channel even noiseless causal feedback does not raise the capacity, but it can simplify coding (retransmission, ARQ), reduce delay, and raise the error exponent; for channels with memory it can increase the capacity.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook Q1081]{How are the modern error-correcting codes (Hamming, low-density parity-check (LDPC), turbo and polar codes) designed to approach the capacity $C=1-\Hb(p)$ of the binary symmetric channel, and which of them actually do?}\label{ch21:cp-q1081}
+\textbf{Goal.} A code of rate $R=k/n$ must have codewords that remain distinguishable after about $np$ random flips: roughly $2^{n\Hb(p)}$ typical noise patterns exist, so up to $2^{n(1-\Hb(p))}$ codewords can be separated. The families differ in structure and decoder; all are linear codes with parity checks $Hc^T=0$.
+
+\textbf{Hamming codes.} $(2^m-1,\,2^m-m-1)$ with minimum distance $3$; the syndrome $s=Hy^T$ gives the position of a single flip. They are algebraically elegant (perfect codes) but correct only one error per block, so at fixed $p$ the error rate does not vanish as $n$ grows and they are far from capacity (their rate tends to $1$). For $p=0.01$ the $(7,4)$ code fails with probability $0.002$ at rate $0.57$.
+
+\textbf{LDPC codes.} Sparse parity-check matrix with $O(1)$ ones per row and column, bipartite Tanner graph, iterative belief propagation between variable and check nodes (cost $O(n)$ per iteration). Density evolution predicts the threshold of an ensemble, and well-designed (irregular) ensembles have thresholds within a small fraction of a dB of capacity.
+
+\textbf{Turbo codes.} Two recursive convolutional encoders joined by an interleaver; two soft-input decoders exchange posterior probabilities iteratively. The interleaver turns local error patterns into nearly independent ones. They were the first practical codes within a fraction of a dB of capacity.
+
+\textbf{Polar codes.} Arikan's channel polarisation: with $G_n=B_nF^{\otimes m}$, $F=\begin{pmatrix}1&0\\1&1\end{pmatrix}$, $n=2^m$, the $n$ uses of the BSC are transformed into synthetic channels that become either almost noiseless or almost useless. Information bits go on the reliable ones, the rest are frozen. Polar codes provably achieve $C=1-\Hb(p)$ with $O(n\log n)$ encoding and successive-cancellation decoding.
+
+\textbf{Common principle.} Spread the redundancy over a long block with a structure that allows efficient (iterative or recursive) decoding that approximates maximum likelihood decoding. At the same time, short blocks pay the finite-length penalty.
+\end{qa}
+
+\begin{qa}[notebook Q1090]{Why is the binary erasure channel the natural model for packet transmission over the Internet, and how do fountain codes (LT codes, Raptor codes) exploit it? Include why erasures are easier to correct than errors.}\label{ch21:cp-q1090}
+\textbf{Why BEC.} A packet either arrives correctly or is declared missing: corrupted packets are detected by a cyclic redundancy check (CRC) and discarded, so the receiver sees either the packet or an erasure, and knows which. A packet-switched network is thus a BEC at packet level with erasure probability equal to the loss rate. The same model fits distributed storage (a failed disk is an erasure) and multicast, where different receivers lose different packets.
+
+\textbf{Erasures versus errors.} A code with minimum distance $d_{\min}$ corrects $d_{\min}-1$ erasures but only $\lfloor(d_{\min}-1)/2\rfloor$ errors: with erasures the positions are known, and decoding is solving linear equations $Hx^T=0$ for the unknown (erased) entries, instead of searching error patterns.
+
+\textbf{Fountain codes.} The sender generates an unbounded stream of encoding packets $c_i=\bigoplus_{j\in S_i}u_j$ (XOR of a random subset $S_i$ of the $k$ source packets). Any about $k(1+\text{small overhead})$ received packets suffice, regardless of which ones; no retransmission and no per-receiver feedback is needed. Since the rate is adapted automatically to the channel, the code is rateless.
+
+\textbf{LT code.} Each packet: draw a random degree $d$ from a designed distribution, choose $d$ source packets uniformly, XOR them. Decoding: peeling; find a received packet of degree one, recover that source packet, subtract it from all others, repeat. Missing packets are simply missing equations of a sparse random graph.
+
+\textbf{Raptor code.} A high-rate precode (e.g.\ LDPC) is applied to the source before the LT stage so that the LT stage only has to recover a fraction $1-\eta$ of the symbols (constant average degree), giving linear-time encoding and decoding with small overhead.
+
+\textbf{Example.} $k=1000$ packets and loss rate $\epsilon=0.1$: the capacity limit is $1000/0.9=1111$ transmissions; with a $2\%$ reception overhead a receiver needs $1020$ received packets, i.e.\ about $1133$ sent, close to capacity and independent of which packets were lost.
+\end{qa}

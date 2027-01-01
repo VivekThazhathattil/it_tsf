@@ -1,0 +1,98 @@
+%%CH 01
+\begin{qa}[notebook Q850]{For an i.i.d.\ source $X_1,X_2,\dots$ on a countably infinite alphabet with pmf $p(k)\propto\frac1{k(\log k)^2}$, $k\ge2$, why does the asymptotic equipartition property (AEP), $-\frac1n\log p(X^n)\to H(X)$, fail? What condition does the AEP really need, and what other mechanisms (non-stationarity, non-ergodicity, long-range dependence) also break it?}\label{ch01:cp-q850}
+\textbf{Step 1: the AEP is a law of large numbers.} Put $Z_i=-\log p(X_i)\ge0$. Since $p(X^n)=\prod_ip(X_i)$, $-\frac1n\log p(X^n)=\frac1n\sum_iZ_i$, a sample mean of i.i.d.\ variables with mean $\E Z_1=H(X)$. The AEP is exactly the statement that this sample mean converges to $H(X)$, and the typical set is the event that it is within $\epsilon$ of $H(X)$.
+
+\textbf{Step 2: what is needed.} The law of large numbers to a finite constant requires $\E|Z_1|<\infty$. As $Z_1\ge0$, this is just $H(X)<\infty$. If $H(X)=\infty$, a nonnegative i.i.d.\ sample mean tends to $+\infty$ (almost surely), so there is no finite entropy rate to which it can converge and the set $\{|{-\frac1n}\log p(x^n)-H|<\epsilon\}$ is meaningless.
+
+\textbf{Step 3: the example.} Here $p(k)=c/(k\log^2k)$ is normalisable (the integral of $dk/(k\log^2k)$ converges), and $Z=-\log p(k)=\log k+2\log\log k-\log c\sim\log k$. Then
+\[H=\sum_kp(k)Z_k\sim c\sum_{k\ge2}\frac{\log k}{k\log^2k}=c\sum_k\frac1{k\log k}=\infty,\]
+because $\int dk/(k\log k)=\log\log k$ diverges (very slowly: a numerical truncation of the alphabet at $10^3,10^4,10^5,10^6$ gives entropies $2.27,2.47,2.63,2.74$ nats, still growing). Rare large symbols give huge surprisals $Z\gg1$ and these spikes are not averaged out: the empirical information density $\frac1n\sum Z_i$ grows without bound and probability does not concentrate on sequences of one common exponential probability $e^{-nH}$. Note that the \emph{heavy tail itself} is not the culprit: a heavy-tailed pmf with finite entropy still obeys the AEP; what fails is $H<\infty$.
+
+\textbf{Step 4: consequences for coding.} The count of typical sequences $\approx2^{nH}$ no longer fixes the bits needed, so no finite entropy rate governs fixed-length block compression; one needs variable-length or universal codes for infinite alphabets.
+
+\textbf{Other failure mechanisms.} (i) Non-stationarity: no stable entropy density exists. (ii) Non-ergodicity: different realisations have different limiting $-\frac1n\log p$ (the limit is random). (iii) Strong long-range dependence: correlations prevent self-averaging.
+
+\textbf{Remember.} AEP $=$ LLN for $-\log p(X_i)$; it needs a finite mean of the information variable, not light tails.
+\end{qa}
+\begin{qa}[notebook Q857]{Why is the entropy rate $\bar H=\lim_n\frac1nH(X_1,\dots,X_n)$ of a stationary ergodic source the ultimate limit of lossless data compression, in bits per symbol? Explain why compression below $\bar H$ is impossible, why memory in the source helps, and illustrate with a binary Markov source that flips its value with probability $0.1$ at each step.}\label{ch01:cp-q857}
+\textbf{Achievability.} By the Shannon--McMillan--Breiman theorem (the AEP for stationary ergodic sources), $-\frac1n\log_2P(X_1^n)\to\bar H$, so almost all probability sits on a typical set of sequences with $P(x^n)\approx2^{-n\bar H}$. Because the probabilities are nearly equal and sum to nearly one, there are about $2^{n\bar H}$ typical sequences. Index them with $\lceil n(\bar H+\epsilon)\rceil$ bits and send an error flag for the rest: for any rate $R>\bar H$ the error probability tends to $0$.
+
+\textbf{Converse.} At rate $R<\bar H$ a block code has only $2^{nR}$ codewords, fewer than the $\approx2^{n\bar H}$ typical sequences. Each typical sequence has probability only $\approx2^{-n\bar H}$, so the codewords cover total probability at most $2^{nR}2^{-n(\bar H-\epsilon)}\to0$ and the error probability tends to one. Thus $\bar H$ is both achievable and the lower limit.
+
+\textbf{Why memory helps.} For a stationary source $\bar H=\lim H(X_n|X_{n-1},\dots,X_1)\le H(X_1)$, since conditioning reduces entropy. The gap $H(X_1)-\bar H$ is the redundancy produced by dependence, and a good compressor predicts each symbol from the past. For a first-order Markov source the limit is $H(X_n|X_{n-1})$, not $H(X_n)$.
+
+\textbf{Example.} A symmetric binary chain that flips with probability $a=0.1$ spends half of the time in each state, so $H(X_1)=1$ bit, but $\bar H=H(X_2|X_1)=h_b(0.1)=0.469$ bit (checked numerically). Treating symbols as independent costs $1$ bit per symbol, more than twice the optimum.
+
+\textbf{Why entropy rate and not single-symbol entropy.} Compression acts on sequences; $\bar H$ is the number of bits per symbol that remain unpredictable after every dependence has been used.
+\end{qa}
+%%CH 02
+\begin{qa}[notebook Q851]{How are the asymptotic equipartition property (AEP), the method of types and large-deviations theory (Sanov's theorem) related for an i.i.d.\ source $X_i\sim p$ on a finite alphabet? Show how the probability of a sequence depends on its type $Q$ (the empirical distribution), the size and probability of a type class, and why the relative entropy $D(Q\|p)$ ties the three together.}\label{ch02:cp-q851}
+\textbf{AEP (first order).} Since $-\frac1n\log p(X^n)=\frac1n\sum_i[-\log p(X_i)]$, the law of large numbers gives $-\frac1n\log p(X^n)\to H(p)$: almost all probability lies on the typical set where $p(x^n)\approx2^{-nH(p)}$.
+
+\textbf{Method of types (counting).} The type of $x^n$ is $\hat P_{x^n}(a)=\frac1n\#\{i:x_i=a\}$; the type class $T(Q)$ is the set of sequences with type $Q$. There are at most $(n+1)^{|\mathcal X|}$ types, a polynomial number. For $x^n\in T(Q)$, $p(x^n)=\prod_ap(a)^{nQ(a)}=2^{-n[H(Q)+D(Q\|p)]}$. The class has $|T(Q)|\doteq2^{nH(Q)}$ elements, so
+\[p^n(T(Q))\doteq2^{nH(Q)}\,2^{-n[H(Q)+D(Q\|p)]}=2^{-nD(Q\|p)}.\]
+The entropies cancel: only the divergence survives.
+
+\textbf{Large deviations (probabilities of atypical behaviour).} Summing over the polynomially many types gives Sanov's theorem, $\Pr(\hat P_{X^n}\approx Q)\doteq2^{-nD(Q\|p)}$ (Sanov: rate function is $D(\cdot\|p)$). The LLN only says $\Pr(|\frac1n\sum Z_i-H|>\epsilon)\to0$; large deviations give the exponential rate.
+
+\textbf{How they fit.} At $Q=p$ one has $D=0$ and $H(Q)=H(p)$: the dominant type classes are those near $p$, and their union is the typical set. So the AEP is the zeroth-order statement (concentration), types supply the combinatorial decomposition of sequence space into classes of equal-probability sequences, and large deviations quantify how fast probability falls away from $p$.
+
+\textbf{Operational meaning of $D$.} It is simultaneously the exponent of rarity of an empirical distribution, the extra bits per symbol when coding with the wrong law $q$ instead of $p$, and (through Stein's lemma) the error exponent for distinguishing two sources. Types give explicit universal codes; large deviations give error exponents.
+\end{qa}
+\begin{qa}[notebook Q852]{What is the entropy rate $\bar H(X)$ of a stochastic process $X_1,X_2,\dots$ and how does it differ from the entropy $H(X_1)$ of a single random variable? Give an example of a process whose entropy rate is much smaller than $H(X_1)$, and explain what ``rate of uncertainty generation'' means.}\label{ch02:cp-q852}
+\textbf{Definition.} The entropy rate is the joint entropy per symbol,
+\[\bar H(X)=\lim_{n\to\infty}\frac1nH(X_1,\dots,X_n),\]
+when the limit exists. By the chain rule $H(X_1^n)=\sum_{k=1}^nH(X_k|X_1^{k-1})$, so $\frac1nH(X_1^n)$ is the average, over the first $n$ steps, of the uncertainty of each new symbol given everything before it. For a stationary process the second form $\bar H=\lim_nH(X_n|X_{n-1},\dots,X_1)$ also holds (the conditional entropies decrease to their limit).
+
+\textbf{Difference from $H(X_1)$.} $H(X_1)$ is the one-time uncertainty of a single variable. It ignores dependence. The entropy rate measures how much new uncertainty each symbol brings once the past is known. Always $\bar H\le H(X_1)$ for stationary processes, with equality exactly when the symbols are independent.
+
+\textbf{Examples.} (i) Fair coin flips, i.i.d.: $H(X_1)=1$ bit and $\bar H=1$ bit per toss; the past tells nothing about the next toss. (ii) A frozen sequence $X_1=X_2=\dots$ with $X_1$ a fair coin: $H(X_1)=1$ bit, but $H(X_1^n)=1$ for every $n$, so $\frac1nH(X_1^n)=\frac1n\to0$ and $\bar H=0$: after the first symbol nothing new is produced. (iii) A symmetric two-state Markov chain that flips with probability $0.1$: $H(X_1)=1$ but $\bar H=h_b(0.1)=0.469$ bit.
+
+\textbf{Interpretation.} A high entropy rate means the process keeps producing genuinely new randomness (a chaotic or turbulent signal needs many bits per sample to be described); a low entropy rate means it is predictable from its past and highly compressible. It is a rate of randomness production, the information analogue of the entropy production rate of a dynamical system, and the correct measure for long sequences because it is what remains after all structure has been exploited.
+\end{qa}
+\begin{qa}[notebook Q854]{Show that the entropy rate of an i.i.d.\ process $X_1,X_2,\dots$ with common pmf $p(x)$ equals the entropy $H(X_1)=-\sum_xp(x)\log p(x)$ of one symbol, using both the block-entropy definition $\lim\frac1nH(X_1^n)$ and the conditional-entropy definition $\lim H(X_n|X_1^{n-1})$.}\label{ch02:cp-q854}
+\textbf{Block form.} Independence makes the joint entropy additive: $H(X_1,\dots,X_n)=\sum_{k=1}^nH(X_k)$, because the joint pmf is the product of the marginals and the logarithm of a product is a sum. The variables are identically distributed, so $H(X_k)=H(X_1)$ for every $k$ and $H(X_1^n)=nH(X_1)$. Therefore $\frac1nH(X_1^n)=H(X_1)$ for every $n$, and the limit is $\bar H=H(X_1)$.
+
+\textbf{Conditional form.} Independence means the past does not change the law of the present: $H(X_n|X_1^{n-1})=H(X_n)$ (conditioning on independent variables does not reduce entropy). Identical distribution gives $H(X_n)=H(X_1)$, so $\lim_nH(X_n|X_1^{n-1})=H(X_1)$, the same answer.
+
+\textbf{Intuition.} An i.i.d.\ source has no memory: every new symbol brings a fresh uncertainty equal to that of one symbol and there is no redundancy from dependence. Compression of such a source cannot do better than $H(X_1)$ bits per symbol, and is attained by coding single symbols (or blocks) with a code matched to $p$.
+
+\textbf{Remember.} For all other stationary processes $\bar H<H(X_1)$; the i.i.d.\ case is the only one with equality.
+\end{qa}
+\begin{qa}[notebook Q856]{When does the entropy rate $\lim_n\frac1nH(X_1,\dots,X_n)$ of a process exist? Explain the roles of stationarity (via subadditivity and Fekete's lemma) and of ergodicity (via the Shannon--McMillan--Breiman theorem), and give an example in which the limit does not exist.}\label{ch02:cp-q856}
+\textbf{Stationarity gives existence.} For any process, $H(X_1^{m+n})\le H(X_1^m)+H(X_{m+1}^{m+n})$ (subadditivity of joint entropy: the joint entropy is at most the sum of the entropies of the two blocks). If the process is stationary, $H(X_{m+1}^{m+n})=H(X_1^n)$, so $s_n=H(X_1^n)$ satisfies $s_{m+n}\le s_m+s_n$. \emph{Fekete's lemma}: a subadditive sequence has $\lim s_n/n=\inf_ns_n/n$. Hence the entropy rate exists (for finite entropies, e.g.\ a finite alphabet) and is the smallest block entropy per symbol. Equivalently, $H(X_n|X_1^{n-1})$ is non-increasing and bounded below by $0$, so it converges, and the running averages in $\frac1nH(X_1^n)=\frac1n\sum_kH(X_k|X_1^{k-1})$ converge to the same limit.
+
+\textbf{Ergodicity gives meaning for one record.} A stationary process is ergodic if time averages along one realisation equal ensemble averages (no hidden decomposition into separate regimes). Then the Shannon--McMillan--Breiman theorem says $-\frac1n\log P(X_1^n)\to\bar H$ with probability one: a single long sequence is typical and its empirical information rate is $\bar H$, so compression and estimation from one record work. For a stationary but non-ergodic process (a mixture of ergodic sources) $\bar H$ still exists as the ensemble average, but a single sample path converges to the rate of its own component.
+
+\textbf{Markov chains.} A stationary finite-state chain has $\bar H=H(X_2|X_1)$; if it is also irreducible and aperiodic it is ergodic and the rate is observed on every long trajectory.
+
+\textbf{Example without a limit (non-stationary).} Let the symbols be independent, fair bits on positions $i\in[4^k,2\cdot4^k)$ and deterministic zeros elsewhere. $H(X_1^n)$ counts the random positions, so $\frac1nH(X_1^n)$ oscillates forever between $\frac13$ (at $n=4^{k+1}-1$) and $\frac23$ (at $n=2\cdot4^k-1$); I verified this numerically. So stationarity is the standard sufficient condition, not a technicality.
+\end{qa}
+%%CH 04
+\begin{qa}[notebook Q859]{How are the entropy rate of a process, the mutual information rate between an input process $\{X_n\}$ and an output process $\{Y_n\}$, and the capacity of a channel related? Cover a memoryless channel and a channel with memory.}\label{ch04:cp-q859}
+\textbf{Entropy rate.} $\bar H(X)=\lim\frac1nH(X_1^n)$ is the average uncertainty produced per symbol.
+
+\textbf{Mutual information rate.} $\bar I(X;Y)=\lim\frac1nI(X_1^n;Y_1^n)$, the information per channel use that the output block carries about the input block. Because $I(X_1^n;Y_1^n)=H(Y_1^n)-H(Y_1^n|X_1^n)$, dividing by $n$ and letting $n\to\infty$ gives $\bar I(X;Y)=\bar H(Y)-\bar H(Y|X)$ whenever those rates exist: the sequence version of $I(X;Y)=H(Y)-H(Y|X)$. The channel does not change $\bar H(X)$; it removes the uncertainty about $X$ that is not resolved, so $\bar H(Y|X)$ measures the noise generated by the channel per use.
+
+\textbf{Capacity.} The channel capacity is the largest reliably achievable rate. For a channel with memory it is $C=\sup_{\{X_n\}}\lim_n\frac1nI(X_1^n;Y_1^n)$ (the supremum over input processes that satisfy the constraints, for example a power constraint), valid for information-stable channels.
+
+\textbf{Memoryless channel.} If $p(y_1^n|x_1^n)=\prod_kp(y_k|x_k)$, then $H(Y_1^n|X_1^n)=\sum_kH(Y_k|X_k)$ and $I(X_1^n;Y_1^n)\le\sum_kI(X_k;Y_k)$ (since $H(Y_1^n)\le\sum H(Y_k)$), with equality for independent inputs. Then the supremum is attained by i.i.d.\ inputs and the rate formula collapses to the single-letter $C=\max_{p(x)}I(X;Y)$.
+
+\textbf{Channels with memory.} Output symbols and noise are dependent, so single-letter entropies are not enough: entropy rates of the output and the noise (the conditional entropy rate $\bar H(Y|X)$) must be used, and the optimal input process is generally not i.i.d.\ (e.g.\ water-filling over frequencies for coloured Gaussian noise).
+
+\textbf{Prediction link.} For a stationary process $H(X_n)-\bar H(X)$ is the information the infinite past carries about the present: a mutual-information view of the entropy rate.
+\end{qa}
+%%CH 06
+\begin{qa}[notebook Q858]{Compare the entropy rate $\bar H=\lim\frac1nH(X_1^n)$ of a discrete-valued process with the differential entropy rate $\bar h=\lim\frac1nh(X_1^n)$ of a continuous-valued process. How does $\bar h$ change under scaling $Y_n=aX_n$, how is it connected to the entropy rate of a finely quantised process, and what is its value for a stationary Gaussian process with power spectral density $S(\omega)$?}\label{ch06:cp-q858}
+\textbf{Definitions.} Discrete: $\bar H=\lim\frac1nH(X_1^n)$ with $H$ the Shannon entropy; it is non-negative and is an absolute count of bits per symbol. Continuous: $\bar h=\lim\frac1nh(X_1^n)$ with $h(X_1^n)=-\int f(x_1^n)\log f(x_1^n)\,\dd x_1^n$, which for stationary processes also equals $\lim h(X_n|X_1^{n-1})$. The formulas are parallel, but the interpretations are not: $h$ can be negative and depends on units.
+
+\textbf{Scaling.} For $Y_n=aX_n$, $h(Y_1^n)=h(X_1^n)+n\log|a|$, since the density of $Y$ is stretched by $|a|^n$ in $n$ dimensions. Dividing by $n$: $\bar h(Y)=\bar h(X)+\log|a|$. Changing the unit of measurement changes $\bar h$ (but not $\bar H$ of a discrete process).
+
+\textbf{Link to quantisation.} Quantise each sample with step $\Delta$ to get $X^\Delta$. At fine resolution $H(X_1^{\Delta,n})\approx h(X_1^n)-n\log\Delta$, hence
+\[\bar H(X^\Delta)\approx\bar h(X)+\log\frac1\Delta\quad(\text{scalar samples}),\]
+and $+d\log\frac1\Delta$ for $d$-dimensional samples. The discrete entropy rate grows without bound as the resolution improves, while $\bar h$ is the finite, resolution-independent offset left after subtracting the cost $\log(1/\Delta)$ of the resolution. For digital lossless compression the relevant rate is that of the quantised process; $\bar h$ is its high-resolution approximation. For lossy coding of continuous sources the rate-distortion function is the fundamental quantity, not $\bar h$ alone.
+
+\textbf{Gaussian processes.} If $S(\omega)$ is the power spectral density (with $\frac1{2\pi}\int_{-\pi}^{\pi}S\,\dd\omega=$ variance), then
+\[\bar h=\frac1{4\pi}\int_{-\pi}^{\pi}\log\big(2\pi\ee\,S(\omega)\big)\,\dd\omega=\tfrac12\log(2\pi\ee)+\frac1{4\pi}\int_{-\pi}^{\pi}\log S(\omega)\,\dd\omega .\]
+For white noise of variance $\sigma^2$ ($S=\sigma^2$) it reduces to $\frac12\log(2\pi\ee\sigma^2)$, the entropy of one Gaussian variable; coloured spectra give a smaller $\bar h$ at the same variance, since predictable (correlated) signals bring less new uncertainty.
+\end{qa}

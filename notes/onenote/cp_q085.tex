@@ -1,0 +1,205 @@
+%%CH 26
+\begin{qa}[notebook Q1725]{Jeffery--Hamel flow is the steady radial flow $u_r=f(\theta)/r$, $u_\theta=0$ in a wedge with half-angle $\alpha$ and a source or sink at the apex. With $f=f_{\max}F(\eta)$ and $\eta=\theta/\alpha$ the profile obeys $F'''+2\alpha\Re\,FF'+4\alpha^2F'=0$ with $F(0)=1$, $F'(0)=0$, $F(1)=0$, where $\Re=\alpha f_{\max}/\nu$ ($\Re>0$ diverging channel or diffuser, $\Re<0$ converging channel or nozzle). Compare the converging and diverging profiles for $\alpha=15^\circ$ and explain why the converging flow is stable while the diverging flow can become unstable.}\label{ch26:cp-q1725}
+\textbf{Numbers first.} Solving the boundary-value problem numerically (collocation, continuation in $\Re$) gives the wall shear $F'(1)$ and the wall curvature $F''(1)$:
+\begin{center}\begin{tabular}{rcccccc}\toprule$\Re$&$-200$&$-100$&$0$&$10$&$30$&$60$\\\midrule$F'(1)$&$-8.34$&$-5.90$&$-1.954$&$-1.421$&$-0.383$&$+0.821$\\$F''(1)$&$-52.1$&$-26.0$&$-1.77$&$0.000$&$2.68$&$5.04$\\\bottomrule\end{tabular}\end{center}
+The wall shear changes sign at $\Re_c=38.25$ (separation); at $\Re=60$ the profile has a back-flow region with $F_{\min}=-0.067$.
+
+\textbf{Converging flow.} The profile is concave everywhere ($F''<0$ for all $\eta$: the maximum of $F''$ is $-0.09$ at $\Re=-100$), so it has no inflection point. As $|\Re|$ grows the core flattens into a plug and the wall layer thins: $F'(1)$ grows like $|\Re|^{1/2}$ (the ratio $8.34/5.90=1.41=\sqrt2$ when $|\Re|$ doubles). The pressure falls along the wall (favourable gradient), and fluid pushed off its path is re-accelerated.
+
+\textbf{Diverging flow.} The once-integrated equation gives $F''(1)=C$ at the wall (where $F=0$). The pressure is $p=2\rho\nu f/r^2+g(r)$ with $g'=\rho C_{\rm dim}/r^3$, where the dimensional constant has the sign of $C$ and $f=0$ at the wall, so $\partial p/\partial r$ at the wall has the sign of $F''(1)$: the wall pressure gradient is adverse exactly when $F''(1)>0$. This happens at $\Re\simeq10$, where an inflection point enters at the wall. Wall shear is lost at $\Re_c=38.25$ and reverse flow follows. Beyond that further steady branches appear (several solutions for the same $\Re$).
+
+\textbf{Why the stability difference.} A profile without an inflection point cannot be unstable to inviscid shear modes (Rayleigh's necessary condition), and a favourable pressure gradient suppresses disturbances; the converging profile is of this type. The diverging profile develops inflection points and reversed flow, both the ingredients of inviscid shear instability and of separation. This is a physical argument, not a full eigenvalue calculation: the flow is not strictly parallel and the Rayleigh criterion is only necessary.
+
+\textbf{Remember.} Three distinct events in a $15^\circ$ diffuser: adverse wall pressure gradient and inflection at $\Re\simeq10$, zero wall shear at $38.25$, then reverse flow ($F<0$ near the wall).
+\end{qa}
+
+\begin{qa}[notebook Q1726]{The Jeffery--Hamel similarity equation $F'''+2\alpha\Re\,FF'+4\alpha^2F'=0$ with $F(0)=1$, $F'(0)=0$, $F(1)=0$ ($\alpha$ the wedge half-angle, $\Re$ the Reynolds number) is nonlinear. Can it be solved in closed form for arbitrary $\Re$? Reduce it as far as possible analytically and name the numerical and semi-analytical methods used to finish the solution.}\label{ch26:cp-q1726}
+\textbf{Reduction by hand.} Write $R=\alpha\Re$. The equation is an exact derivative: integrating once gives $F''+RF^2+4\alpha^2F=C$. Multiply by $F'$ and integrate again (the equation is autonomous):
+$$\tfrac12F'^2=CF+D-\tfrac{R}{3}F^3-2\alpha^2F^2 .$$
+At $\eta=1$, $F=0$ gives $D=\tfrac12F'(1)^2$ (half the squared wall shear); at $\eta=0$, $F=1$, $F'=0$ gives $C+D=\tfrac R3+2\alpha^2$. The profile is then given by a quadrature, $\eta=\int_F^1\mathrm dF/\sqrt{P(F)}$ with $P$ a cubic polynomial, that is an elliptic integral (this is how Jeffery and Hamel wrote the solution). The wall condition $F(1)=0$ becomes the single scalar equation
+$$\int_0^1\frac{\mathrm dF}{\sqrt{P(F)}}=1,\qquad P=2\Big[CF+D-\tfrac R3F^3-2\alpha^2F^2\Big],\ C=\tfrac R3+2\alpha^2-D,$$
+for the unknown wall shear. I checked it at $\alpha=15^\circ$, $\Re=-100$, using $F'(1)$ from the collocation solution: the left side equals $1$ to $2\times10^{-10}$.
+
+\textbf{What is not closed form.} Elliptic integrals are special functions, but the constant $D$ is fixed by a transcendental equation, so there is no explicit formula $F(\eta;\alpha,\Re)$ in elementary functions. There are also several roots $D$ for the same $\Re$ (the multiple branches). Only limits are elementary: $R\to0$ gives the Stokes profile $F=(\cos2\alpha\eta-\cos2\alpha)/(1-\cos2\alpha)$, and the separation point $F'(1)=0$ gives a Beta function (see the narrow-wedge question).
+
+\textbf{Methods.} (i) Solve the scalar quadrature equation by root finding. (ii) Shooting on $F''(0)$ for the system $y_1'=y_2$, $y_2'=y_3$, $y_3'=-2Ry_1y_2-4\alpha^2y_2$; sensitive when several solutions exist. (iii) Finite differences with Newton iteration, or Chebyshev collocation (exponential convergence for smooth profiles), with continuation in $\Re$ to follow branches. (iv) Semi-analytical: regular perturbation in $R$, homotopy analysis, Adomian decomposition, matched asymptotics for $|\Re|\gg1$ (thin wall layers).
+
+\textbf{Remember.} The source answer states that the problem cannot be reduced to a known integrable class; that is too strong, because one integration plus the multiplier $F'$ gives an elliptic quadrature. Only the closed-form \emph{elementary} dependence is lacking.
+\end{qa}
+
+\begin{qa}[notebook Q1727]{Why is Jeffery--Hamel flow (steady radial flow $u_r=f(\theta)/r$ in a wedge, an exact solution of the full incompressible Navier--Stokes equations) used as a benchmark for Navier--Stokes solvers, especially for diverging channels? Describe how it is used to verify the order of accuracy and give an example of an observed convergence rate.}\label{ch26:cp-q1727}
+\textbf{Why it is a good benchmark.} It solves the full momentum equations, with viscous, pressure and nonlinear convective terms all active, in a curved (polar) geometry, yet it reduces to a one-dimensional problem that can be solved to machine accuracy by an independent method (the quadrature of the previous question, or a collocation solver). It has an exact pressure field, $p=2\rho\nu f/r^2+g(r)$ with $g'\propto1/r^3$, which tests incompressibility and pressure--velocity coupling. For $\Re>0$ the exact solution contains adverse pressure gradient, near-wall inflection and, above $\Re_c$, separation (back-flow), so a scheme with excessive numerical diffusion or poor near-wall resolution is detected.
+
+\textbf{How it is used.} (1) Run the 2D or 3D solver in a truncated wedge $r_1<r<r_2$, imposing the exact $u_r=f(\theta)/r$ at inflow (and outflow or pressure condition at the other end), no slip on the walls. (2) Compute the error norm $\|u-u_{\rm exact}\|$, the wall shear $\mu\,\partial_\theta u_r/r$ and the pressure drop against the exact values. (3) Repeat on grids of spacing $h,h/2,h/4,\dots$ and fit $\|e\|\propto h^p$; $p$ must equal the design order. (4) Continue in $\Re$ to check that the solver reproduces the loss of wall shear at $\Re_c$ (for $\alpha=15^\circ$, $\Re_c=38.25$).
+
+\textbf{Example (1D similarity solver, $\alpha=15^\circ$).} A second-order central-difference solver for $F''+\alpha\Re F^2+4\alpha^2F=C$ gave maximum errors
+\begin{center}\begin{tabular}{rcc}\toprule$N$ grid intervals&$\Re=0$ (exact Stokes profile)&$\Re=-50$ (collocation reference)\\\midrule$10$&$1.33\times10^{-6}$&$7.4\times10^{-4}$\\$20$&$3.32\times10^{-7}$&$1.76\times10^{-4}$\\$40$&$8.30\times10^{-8}$&$4.43\times10^{-5}$\\$80$&$2.08\times10^{-8}$&$1.11\times10^{-5}$\\\bottomrule\end{tabular}\end{center}
+The error ratios per halving of $h$ are $4.00$ and $3.98$: second order, as designed.
+
+\textbf{Cautions.} The $\Re>\Re_c$ separated branches are exact steady solutions but may be unstable, so a time-marching code may not reach them unless symmetry is imposed or a steady Newton solver is used; the finite truncation of the wedge introduces boundary effects that must be separated from discretisation error.
+\end{qa}
+
+\begin{qa}[notebook Q1728]{The Jeffery--Hamel flow in a wedge of half-angle $\alpha$ has profile $F(\eta)$ governed by $F'''+2R\,FF'+4\alpha^2F'=0$, $F(0)=1$, $F'(0)=0$, $F(1)=0$, with $R=\alpha\Re$ and $\Re>0$ for a diverging channel. Show that the loss of wall shear in the diverging channel is controlled by the product $\alpha\Re$ (so the critical Reynolds number is small for a wide diffuser), compute it, and explain how this relates to the stability and the separation seen in diffusers.}\label{ch26:cp-q1728}
+\textbf{Controlling parameter.} In the equation the Reynolds number appears only through $R=\alpha\Re$, plus the small term $4\alpha^2F'$. Physically $\Re=\alpha u_{\max}r/\nu=u_{\max}h/\nu$ is the Reynolds number based on the local half-width $h=\alpha r$, and $R=(dh/dr)\,\Re_h$ measures how fast the channel widens times how strong the inertia is. Separation requires the wall shear to vanish, $F'(1)=0$, which fixes a critical value of $R$.
+
+\textbf{Computation.} The first integral (see the closed-form-solution question) with $F'(1)=0$ gives $D=0$ and the single condition $\int_0^1\mathrm dF/\sqrt{P}=1$. Solving it for $R_c=\alpha\Re_c$:
+\begin{center}\begin{tabular}{rccccc}\toprule$\alpha$ (deg)&$1$&$5$&$10$&$15$&$30$\\\midrule$\alpha\Re_c$&$10.31$&$10.28$&$10.18$&$10.01$&$9.12$\\$\Re_c$&$591$&$117.8$&$58.3$&$38.25$&$17.4$\\\bottomrule\end{tabular}\end{center}
+So $\Re_c\simeq10.3/\alpha$ ($\alpha$ in radians): the wider the diffuser the lower the critical Reynolds number. This is the correct form of the source's $\Re_c\sim C/\alpha$ with $C\simeq10.3$.
+
+\textbf{Mechanism.} Expansion decelerates the core flow, so the pressure rises downstream. The near-wall fluid has the least momentum and fails first: the wall pressure gradient turns adverse at $F''(1)=0$, the wall shear vanishes at $R_c$, and reverse flow follows. Profiles also develop inflection points (before separation), which allow inviscid shear (Kelvin--Helmholtz-like) instability. Both effects are absent in a converging channel.
+
+\textbf{Experiments.} Straight-walled diffusers show attached flow at small included angles and stall (separation, then asymmetric, unsteady flow) at larger ones, at an included angle of order $10^\circ$ for many geometries; the Jeffery--Hamel $\Re_c\simeq10.3/\alpha$ explains the trend (wider and faster means separation), but the exact steady symmetric solution cannot describe the asymmetric, unsteady flow after separation.
+
+\textbf{Remember.} I give no Reynolds numbers for linear instability of the Jeffery--Hamel flow itself: those need a separate eigenvalue calculation not performed here. The numbers above are for steady separation.
+\end{qa}
+
+\begin{qa}[notebook Q1729]{Derive the exact creeping-flow solution ($\Re\ll1$) of Jeffery--Hamel flow in a wedge of half-angle $\alpha$: find the radial velocity $u_r=f(\theta)/r$ ($u_\theta=0$) for a given volume flux $Q=\int_{-\alpha}^{\alpha}f\,\mathrm d\theta$ per unit depth, and the pressure $p(r,\theta)$, for a fluid of density $\rho$ and kinematic viscosity $\nu$.}\label{ch26:cp-q1729}
+\textbf{Equation.} For $u_r=f(\theta)/r$ the radial and angular momentum equations are $\partial_rp/\rho=\nu f''/r^3+(\text{inertia})/r^3$ and $\partial_\theta p/\rho=2\nu f'/r^2$ (using $\nabla^2u_r-u_r/r^2=f''/r^3$). In the creeping limit the inertia $f^2/r^3$ is negligible. Equating the mixed derivatives of $p$ removes the pressure and gives
+$$f'''+4f'=0\ \Rightarrow\ f''+4f=C .$$
+
+\textbf{Solution.} The general solution is $f=A\cos2\theta+B\sin2\theta+C/4$. Symmetry about the centreline, $f'(0)=0$, kills $B$. No slip, $f(\pm\alpha)=0$, gives $C/4=-A\cos2\alpha$, so
+$$f=A(\cos2\theta-\cos2\alpha).$$
+The flux fixes $A$: $\int_{-\alpha}^{\alpha}(\cos2\theta-\cos2\alpha)\,\mathrm d\theta=\sin2\alpha-2\alpha\cos2\alpha$, hence
+$$u_r=\frac{Q}{r}\,\frac{\cos2\theta-\cos2\alpha}{\sin2\alpha-2\alpha\cos2\alpha}.$$
+
+\textbf{Pressure.} Integrating $\partial_\theta p=2\rho\nu f'/r^2=-4\rho\nu A\sin2\theta/r^2$ and then matching $\partial_rp=\rho\nu f''/r^3=-4\rho\nu A\cos2\theta/r^3$ gives
+$$p=\frac{2\rho\nu A\cos2\theta}{r^2}+p_0,$$
+with $p_0$ constant (checked: both derivatives are reproduced).
+
+\textbf{Check.} For $\alpha=15^\circ$: $\sin2\alpha-2\alpha\cos2\alpha=0.5-0.5236\times0.8660=0.0466$, so $A=21.4\,Q$ and the centreline value is $f(0)=A(1-\cos2\alpha)=2.87\,Q$, which is $1.50$ times the mean $Q/2\alpha=1.91\,Q$: the parabolic (Poiseuille) value $1.5$. Numerical integration returns $Q$ exactly. The wall shear $F'(1)=-1.954$ matches the collocation solution at $\Re=0$.
+
+\textbf{Remember.} The solution is linear, unique and symmetric: no inertia means no separation or branching. The pressure is highest at the centreline ray (when $A>0$) and decays like $1/r^2$, driving the flow outward.
+\end{qa}
+
+\begin{qa}[notebook Q1730]{Compare Jeffery--Hamel flow (radial flow in a wedge) with plane Couette flow, plane Poiseuille flow and Hiemenz stagnation-point flow as exact solutions of the incompressible Navier--Stokes equations: for each give the reduced equation and say which terms survive (convection, pressure gradient, viscosity) and what new phenomena the nonlinear cases have.}\label{ch26:cp-q1730}
+\textbf{Couette.} Plates at $y=0$ and $y=h$, upper plate moving at speed $U$: $u=u(y)$, $v=0$. Continuity is automatic, the convective term $u\,\partial_xu$ is zero, and $\mu u''=0$ gives $u=Uy/h$. No pressure gradient; the problem is exactly linear.
+
+\textbf{Poiseuille.} Plates at $y=\pm h$, constant pressure gradient: $0=-\mathrm dp/\mathrm dx+\mu u''$, so $u=\dfrac{-\mathrm dp/\mathrm dx}{2\mu}(h^2-y^2)$. Convection vanishes again; pressure and viscosity balance. Unique.
+
+\textbf{Jeffery--Hamel.} $u_r=f(\theta)/r$ with $\nu f''+4\nu f+f^2=C$; the term $f^2$ (convection) survives because streamlines are radial and the channel width $h=\alpha r$ changes. Pressure is geometry-induced and can be favourable or adverse. Consequences: nonlinearity, dependence on $\Re$, separation, several steady solutions.
+
+\textbf{Hiemenz.} Flow towards a flat wall with outer strain $U_e=ax$: $u=axf'(\eta)$, $v=-\sqrt{a\nu}f(\eta)$, $\eta=y\sqrt{a/\nu}$, giving
+$$f'''+ff''+1-f'^2=0,\quad f(0)=f'(0)=0,\ f'(\infty)=1 .$$
+Convection and viscosity both survive; the pressure gradient is favourable. Numerically (solved here) $f''(0)=1.2326$ and the profile reaches $99\%$ of the outer velocity at $\eta=2.38$. Correction to the source answer: Hiemenz flow is \emph{not} merely a boundary-layer approximation; it is an exact solution of the full Navier--Stokes equations because $\partial^2u/\partial x^2=0$ for $u\propto x$.
+
+\begin{center}\begin{tabular}{lllll}\toprule Flow&Reduced equation&Convection&Pressure gradient&Phenomena\\\midrule Couette&$u''=0$&zero&none&linear profile\\Poiseuille&$\mu u''=p_x$&zero&constant&parabolic profile\\Jeffery--Hamel&$\nu f''+4\nu f+f^2=C$&strong&favourable or adverse&separation, branches\\Hiemenz&$f'''+ff''+1-f'^2=0$&strong&favourable&unique, stabilising\\\bottomrule\end{tabular}\end{center}
+\textbf{Remember.} Couette and Poiseuille are exact because convection vanishes identically; the other two are exact because a similarity form reduces the PDE to an ODE, with the nonlinearity retained.
+\end{qa}
+
+\begin{qa}[notebook Q1731]{In Jeffery--Hamel flow in a wedge of half-angle $\alpha$, with profile equation $F'''+2R\,FF'+4\alpha^2F'=0$ ($R=\alpha\Re$, $F(0)=1$, $F'(0)=0$, $F(1)=0$), what happens as the angle $\alpha\to0$ and what well-known flow is approached? State precisely under what condition on $R$ the limit is plane Poiseuille flow.}\label{ch26:cp-q1731}
+\textbf{Limit with $R$ small.} If $\alpha\to0$ and $R=\alpha\Re\to0$ the equation reduces to $F'''=0$, so $F=A+B\eta+C\eta^2$; symmetry kills $B$ and $F(\pm1)=0$ gives $F=1-\eta^2$. With $y=r\theta$ and half-width $h=\alpha r$, $\eta=y/h$ and $u_r=u_{\max}(1-y^2/h^2)$: plane Poiseuille flow in a channel of slowly varying width, with $u_{\max}h=$ const in $r$ since $u_r\propto1/r$ and $h\propto r$.
+
+\textbf{The source answer is incomplete.} If $\alpha\to0$ at fixed $\Re$ then $R\to0$ and Poiseuille follows. But if $\alpha\to0$ at fixed $R=\alpha\Re$ (that is, $\Re\to\infty$ like $1/\alpha$), the term $4\alpha^2F'$ disappears while $2RFF'$ remains: the limit equation $F'''+2RFF'=0$ is still nonlinear. Physically $\Re$ is the Reynolds number based on the local width $h=\alpha r$, and $R=(\mathrm dh/\mathrm dr)\,\Re_h$ measures inertia from the slow widening; plane Poiseuille flow needs $R\ll1$.
+
+\textbf{Numbers.} For $\alpha=0.01$ the maximum difference from $1-\eta^2$ is $0.030$ at $\Re=100$ ($R=1$), $0.359$ at $\Re=1000$ ($R=10$) and $0.87$ at $\Re=3000$ ($R=30$). At $\Re=0$ the Stokes profile for $\alpha=15^\circ$ differs from the parabola by only $0.0058$ (correction of order $\alpha^2$).
+
+\textbf{Separation in the limit.} For $F'(1)=0$ the first integral gives $P=\tfrac{2R}3F(1-F^2)$, and the condition $\int_0^1\mathrm dF/\sqrt P=1$ becomes $\sqrt{3/(2R)}\cdot\tfrac12B(\tfrac14,\tfrac12)=1$, that is
+$$R_c=\tfrac32\Big[\tfrac12B(\tfrac14,\tfrac12)\Big]^2=10.31,$$
+confirmed numerically (the finite-angle values in the previous question approach $10.31$ as $\alpha\to0$). So separation persists for narrow wedges at $\Re_c\simeq10.3/\alpha$.
+\end{qa}
+
+%%CH 28
+\begin{qa}[notebook Q1732]{Derive the Ekman layer equations from the Navier--Stokes equations of a fluid of constant density $\rho$ and constant (eddy) viscosity $\nu$ on a rotating plane with Coriolis parameter $f=2\Omega\sin\varphi$ ($x$ east, $y$ north, $z$ up), above a flat horizontal boundary. State each assumption and say which terms vanish exactly and which are only small.}\label{ch28:cp-q1732}
+\textbf{Starting point.} In the rotating frame, with the centrifugal force absorbed in the pressure and gravity, $$\frac{\partial\bm u}{\partial t}+(\bm u\cdot\nabla)\bm u+f\hat z\times\bm u=-\frac1\rho\nabla p-g\hat z+\nu\nabla^2\bm u,\qquad\nabla\cdot\bm u=0 .$$
+
+\textbf{Assumptions.} (1) Constant $f$ (the $f$-plane) and the traditional approximation: the horizontal component of $\bm\Omega$ is dropped, which is justified because the vertical velocity turns out to vanish and the vertical Coriolis term is tiny against $g$. (2) Constant $\rho$ and $\nu$ (in the real ocean and atmosphere $\nu$ is an eddy viscosity, the subject of a later question). (3) Steady flow. (4) The velocity is horizontally homogeneous, $\bm u=(u(z),v(z),w(z))$.
+
+\textbf{Consequences.} Continuity gives $\mathrm dw/\mathrm dz=0$; with $w=0$ at the boundary, $w\equiv0$. Hence $(\bm u\cdot\nabla)\bm u=w\,\partial_z\bm u=0$: the nonlinear term is zero \emph{exactly}, not just small (the source answer invokes a small Rossby number here, which is not needed). Vertical momentum is hydrostatic, so $\nabla_hp$ is independent of $z$; for the velocity to be $x,y$-independent it must also be uniform in $x,y$. The horizontal equations are
+$$-fv=-\frac1\rho\frac{\partial p}{\partial x}+\nu u'',\qquad fu=-\frac1\rho\frac{\partial p}{\partial y}+\nu v'' .$$
+
+\textbf{Geostrophic subtraction.} Far above the layer viscosity vanishes and the flow is geostrophic: $-fv_g=-p_x/\rho$, $fu_g=-p_y/\rho$. Because the pressure gradient does not depend on $z$, these hold at every height, and subtracting gives the Ekman equations
+$$-f(v-v_g)=\nu u'',\qquad f(u-u_g)=\nu v''$$
+with boundary conditions $u=v=0$ at the wall (or a stress condition at a free surface) and $u\to u_g$, $v\to v_g$ at large height. Dimensionally $f\sim\nu/\delta^2$, so the layer has thickness $\delta\sim\sqrt{\nu/f}$.
+
+\textbf{Remember.} Ekman balance is Coriolis against viscous stress, with the pressure gradient entering only through the imposed geostrophic flow; no advection is involved.
+\end{qa}
+
+\begin{qa}[notebook Q1733]{In the steady Ekman layer over a wall (rotation $f$, constant viscosity $\nu$, geostrophic flow $(U_g,0)$ above), identify the three forces per unit mass (pressure-gradient, Coriolis and viscous) and show how they balance at each height, using the explicit solution $u=U_g(1-e^{-\zeta}\cos\zeta)$, $v=U_ge^{-\zeta}\sin\zeta$ with $\zeta=z/\delta_E$, $\delta_E=\sqrt{2\nu/f}$.}\label{ch28:cp-q1733}
+\textbf{Forces.} Per unit mass: pressure-gradient force $\bm F_p=-\nabla p/\rho=f\hat z\times\bm u_g=fU_g(0,1)$ (uniform with height); Coriolis force $\bm F_c=-f\hat z\times\bm u=f(v,-u)$; viscous force $\bm F_\nu=\nu\bm u''$. The steady balance is $\bm F_p+\bm F_c+\bm F_\nu=0$.
+
+\textbf{Explicit values.} Differentiating, $\nu u''=-fU_ge^{-\zeta}\sin\zeta$ and $\nu v''=-fU_ge^{-\zeta}\cos\zeta$ (using $\nu/\delta_E^2=f/2$). In units of $fU_g$:
+\begin{center}\begin{tabular}{rccc}\toprule$\zeta$&pressure force&Coriolis force&viscous force\\\midrule$0$&$(0,\,1)$&$(0,\,0)$&$(0,\,-1)$\\$\pi/4$&$(0,\,1)$&$(0.322,\,-0.678)$&$(-0.322,\,-0.322)$\\$\pi/2$&$(0,\,1)$&$(0.208,\,-1.000)$&$(-0.208,\,0)$\\$\pi$&$(0,\,1)$&$(0,\,-1.043)$&$(0,\,0.043)$\\\bottomrule\end{tabular}\end{center}
+Each row sums to zero.
+
+\textbf{Reading the table.} At the wall the fluid is at rest, so the Coriolis force vanishes and viscous drag is exactly equal and opposite to the pressure force: the near-wall fluid is pushed down the pressure gradient (towards low pressure, across the isobars). Moving up, the velocity grows and the Coriolis force turns the flow to the right of this push; the viscous force, decaying like $e^{-\zeta}$ and rotating with height, transmits the wall drag upward. At $\zeta\gtrsim\pi$ viscous force is below $5\%$ of the others and pressure and Coriolis forces balance: geostrophy.
+
+\textbf{Remember.} The friction-driven deficit $\bm u-\bm u_g$ is the part that does not satisfy geostrophic balance, and it points to the left of the geostrophic flow near the bottom in the Northern Hemisphere (the cross-isobar component $v$ is positive).
+\end{qa}
+
+\begin{qa}[notebook Q1736]{Define Ekman transport in the upper ocean. For a steady wind stress $\bm\tau=(\tau_x,\tau_y)$ acting on the sea surface (density $\rho$, Coriolis parameter $f$, any eddy viscosity profile), show that the depth-integrated horizontal transport of the Ekman layer is perpendicular to the stress, find its direction in the Northern Hemisphere and evaluate it for $\tau=0.1$ N/m$^2$ at $45^\circ$N.}\label{ch28:cp-q1736}
+\textbf{Derivation.} Let $z$ point up, the surface at $z=0$ and the layer below it. The ageostrophic equations for the horizontal velocity of the layer are $-fv=\partial_z(\nu u_z)$ and $fu=\partial_z(\nu v_z)$, where the stress is $\rho\nu\,\partial_z\bm u$. At the surface $\rho\nu\,\partial_z\bm u=\bm\tau$ and at depth the stress is zero. Define the transport $\bm M=(M_x,M_y)=\int_{-\infty}^0(u,v)\,\mathrm dz$. Integrating the equations over depth, the stress at depth vanishes:
+$$-fM_y=\tau_x/\rho,\qquad fM_x=\tau_y/\rho\ \Rightarrow\ \bm M=\frac{1}{\rho f}(\tau_y,-\tau_x)=\frac{\bm\tau\times\hat z}{\rho f}.$$
+This does not depend on the viscosity profile: it is the vertical integral of a force balance, so it holds even for turbulent mixing and even if there is no spiral.
+
+\textbf{Direction.} $\bm M\cdot\bm\tau=0$ and, for $f>0$ (Northern Hemisphere), $\bm M$ points $90^\circ$ to the \emph{right} of the stress (to the left for $f<0$). Check: a wind blowing towards $+x$ ($\tau_y=0$) gives $M_y=-\tau_x/(\rho f)<0$, that is to the right when looking along the wind.
+
+\textbf{Why $90^\circ$.} In the depth-integrated momentum budget the only force that can balance the wind stress is the Coriolis force on the transport, $-f\hat z\times\bm M\,\rho=-\bm\tau$; since Coriolis acts at right angles to the velocity, the transport must be at right angles to the stress. (The source's formula $\bm M=\hat z\times\bm\tau/(\rho f)$ has the wrong sign: it points to the left.)
+
+\textbf{Numbers.} $f=2\Omega\sin45^\circ=1.031\times10^{-4}$ s$^{-1}$, $\rho=1025$ kg/m$^3$: $|\bm M|=0.1/(1025\times1.031\times10^{-4})=0.946$ m$^2$/s. For constant $\nu=0.05$ m$^2$/s the Ekman depth is $31.1$ m and the surface current is $0.043$ m/s at $45^\circ$ to the right of the wind. A numerical depth integration of the spiral reproduces $M=0.946$ m$^2$/s at $90^\circ$ right.
+
+\textbf{Remember.} Surface Ekman transport is to the right of the wind in the Northern Hemisphere; the bottom Ekman layer transports fluid to the left of the interior geostrophic flow (cross-isobar transport $U_g\delta_E/2$, from $\int_0^\infty e^{-\zeta}\sin\zeta\,\mathrm d\zeta=\tfrac12$).
+\end{qa}
+
+\begin{qa}[notebook Q1737]{Compare the atmospheric Ekman layer (boundary layer over the ground), the oceanic surface Ekman layer (driven by wind stress) and the bottom Ekman layer (over a solid floor under a geostrophic flow). State the boundary conditions of each, typical depths from $\delta_E=\sqrt{2K/f}$, and how stable stratification modifies them.}\label{ch28:cp-q1737}
+\textbf{Boundary conditions.} Atmospheric layer and bottom layer: no slip or a rough-wall law at the ground ($u=v=0$ at $z=z_0$) and matching to the geostrophic wind $(u_g,v_g)$ aloft; the forcing is the geostrophic pressure gradient and the stress is a drag. Oceanic surface layer: a prescribed stress $\rho K\,\partial_z\bm u=\bm\tau$ at $z=0$ and decay of the ageostrophic velocity at depth; the forcing is the wind. The bottom layer and the atmospheric layer are mathematically the same problem; the ocean surface layer differs in its boundary condition, which gives a different spiral: the surface current is $45^\circ$ to the right of the wind in the constant-$K$ model, while the near-ground wind in the atmosphere is turned to the left of the geostrophic wind.
+
+\textbf{Depths.} For $f=10^{-4}$ s$^{-1}$: atmosphere with an illustrative eddy viscosity $K=5$ m$^2$/s gives $\delta_E=\sqrt{2\times5/10^{-4}}=316$ m, consistent with a boundary layer of order $10^2$--$10^3$ m; ocean with $K=0.05$ m$^2$/s gives $31.6$ m. Molecular viscosity would give only $0.55$ m in air, showing that turbulence sets the depth.
+
+\textbf{Transport.} Surface layer: net transport $\bm\tau\times\hat z/(\rho f)$, perpendicular to the wind. Bottom layer: transport $U_g\delta_E/2$ across the isobars towards low pressure (left of the interior flow, Northern Hemisphere), which feeds Ekman pumping into the interior.
+
+\textbf{Stratification.} Stable stratification (buoyancy frequency $N^2=-(g/\rho_0)\mathrm d\rho/\mathrm dz$) suppresses vertical mixing, reducing $K$ and the depth; empirical scalings of the type $h\sim u_*/\sqrt{fN}$ (with $u_*$ the friction velocity) replace the neutral $u_*/f$. In the ocean the layer can be limited by the mixed layer: if the mixed layer is thinner than $\delta_E$ the response is a slab driven by the wind and the spiral disappears, but the integrated transport $\bm\tau\times\hat z/(\rho f)$ is unchanged. Over sloping bottoms stratification can even shut the bottom layer down (buoyancy shutdown).
+
+\textbf{Remember.} Depth, spiral and angles depend on the mixing model; the integrated transports depend only on the stress and $f$.
+\end{qa}
+
+\begin{qa}[notebook Q1738]{Explain Ekman pumping and Ekman suction: show that a horizontally varying wind stress $\bm\tau$ produces a vertical velocity at the base of the surface Ekman layer equal to $w_E=\hat z\cdot\nabla\times(\bm\tau/\rho f)$, and evaluate it for a subtropical gyre wind $\tau_x=-\tau_0\cos(\pi y/L)$ with $\tau_0=0.1$ N/m$^2$, $L=3000$ km at $30^\circ$N.}\label{ch28:cp-q1738}
+\textbf{Derivation.} The Ekman transport is $\bm M=\bm\tau\times\hat z/(\rho f)=(\tau_y,-\tau_x)/(\rho f)$. Integrate continuity $\partial_xu+\partial_yv+\partial_zw=0$ over the layer from the base $z=-D$ to the surface $z=0$ where $w=0$ (flat surface): $\nabla_h\cdot\bm M+w(0)-w(-D)=0$. Hence the vertical velocity leaving the base of the layer is
+$$w_E=w(-D)=\nabla_h\cdot\bm M=\frac{1}{\rho f}\Big(\frac{\partial\tau_y}{\partial x}-\frac{\partial\tau_x}{\partial y}\Big)=\frac{(\nabla\times\bm\tau)_z}{\rho f}$$
+for constant $f$ (for variable $f$ write $\hat z\cdot\nabla\times(\bm\tau/\rho f)$).
+
+\textbf{Meaning.} $w_E>0$ (upward): the horizontal Ekman transport diverges, fluid is taken away from the region and must be replaced from below, Ekman suction (upwelling). $w_E<0$ (downward): the transport converges, fluid piles up and is forced downward, Ekman pumping (downwelling). Positive wind-stress curl (cyclonic) gives suction; negative curl gives pumping, in the Northern Hemisphere.
+
+\textbf{Numbers.} $\tau_x=-\tau_0\cos(\pi y/L)$ with $y=0$ at the southern edge (easterlies in the south, westerlies in the north). The curl is $-\partial_y\tau_x=-\tau_0(\pi/L)\sin(\pi y/L)$, with minimum $-1.047\times10^{-7}$ N/m$^3$. With $f=7.292\times10^{-5}$ s$^{-1}$ at $30^\circ$N and $\rho=1025$ kg/m$^3$: $w_E=-1.40\times10^{-6}$ m/s, about $44$ m per year downward: Ekman pumping over the whole gyre.
+
+\textbf{Why it matters.} A vertical velocity of $10^{-6}$ m/s is tiny, but it acts over thousands of kilometres. By vortex stretching, $f\,\partial w/\partial z=\beta v$ in the interior, so $w_E$ forces the large-scale interior circulation.
+
+\textbf{Remember.} Sign convention: Ekman \emph{pumping} is downward (convergence), Ekman \emph{suction} upward (divergence).
+\end{qa}
+
+\begin{qa}[notebook Q1739]{In a real, turbulent Ekman layer the Reynolds shear stress is modelled by an eddy viscosity $K(z)$: $(K\,W')'=\ii fW$ for the complex ageostrophic velocity $W=(u-u_g)+\ii(v-v_g)$. Why is a constant $K$ inadequate, and what happens to the spiral if $K=\kappa u_*z$ (with $\kappa=0.4$, friction velocity $u_*$) near a rough ground?}\label{ch28:cp-q1739}
+\textbf{Setting.} With Reynolds decomposition the stresses are $-\overline{u'w'}=K\,\partial_zu$ and $-\overline{v'w'}=K\,\partial_zv$, so the Ekman balance becomes $-f(v-v_g)=\partial_z(Ku_z)$ and $f(u-u_g)=\partial_z(Kv_z)$, which in complex form is $(KW')'=\ii fW$. $K$ represents the turbulent momentum flux, not molecular friction.
+
+\textbf{Why constant $K$ fails.} Turbulence is not uniform with height: it is intense near the wall where shear is strong and mixing length $\sim z$; stable stratification suppresses it aloft; convection or waves add nonlocal or surface-induced transport. Moreover the constant-$K$ spiral has features not seen in data: a surface wind turned by $45^\circ$ from the geostrophic wind and an exactly exponential envelope, whereas observed near-wall profiles are logarithmic.
+
+\textbf{A solvable variable-$K$ model.} Take $K=\kappa u_*z$. Then $zW''+W'=aW$ with $a=\ii f/(\kappa u_*)$, solved by $W=c\,K_0\big(2\sqrt{az}\big)$ (modified Bessel function of order $0$ decaying at large height). The boundary condition $u=v=0$ at $z=z_0$ fixes $c$. The stress direction at the ground is the direction of $W'(z_0)$. Computing it for $u_*=0.3$ m/s, $f=10^{-4}$ s$^{-1}$:
+\begin{center}\begin{tabular}{rccc}\toprule$z_0$ (m)&$0.01$&$0.1$&$1$\\\midrule turning angle (deg)&$8.5$&$10.7$&$14.4$\\\bottomrule\end{tabular}\end{center}
+So the near-ground wind (parallel to the stress) is turned to the left of the geostrophic wind by about $10^\circ$, far less than the $45^\circ$ of constant $K$, and the near-wall profile is logarithmic. The layer scale is $\kappa u_*/f\approx1.2$ km. Real observations show turning angles of order tens of degrees depending on stability; the linear $K$ is only an idealisation (it keeps growing with height, whereas real $K$ saturates).
+
+\textbf{Remember.} Eddy-viscosity closure is a model: the turning angle, thickness and even the existence of a spiral depend on $K(z)$, not just on $f$.
+\end{qa}
+
+\begin{qa}[notebook Q1740]{Compare the Ekman layer with a non-rotating boundary layer: contrast the governing balances, the thickness scalings ($\delta\sim\sqrt{\nu x/U}$ versus $\delta_E=\sqrt{2\nu/f}$), the structure of the velocity profile, and say how and when planetary rotation changes the momentum transport.}\label{ch28:cp-q1740}
+\textbf{Balances.} Non-rotating laminar boundary layer (Blasius): streamwise advection against vertical viscous diffusion, $u\,\partial_xu+v\,\partial_yu=\nu\,\partial_y^2u$. Momentum diffuses upward while being advected downstream, so the layer thickens with distance, $\delta\simeq5\sqrt{\nu x/U}$ (for $99\%$ of $U$). Ekman layer: Coriolis against vertical diffusion, $f\hat z\times(\bm u-\bm u_g)=\nu\,\partial_z^2\bm u$, with no advection; the thickness $\delta_E=\sqrt{2\nu/f}$ does not depend on position.
+
+\textbf{Structure.} The non-rotating profile is a monotonic approach to $U$ in a fixed direction. In the Ekman layer the velocity vector turns with height (a spiral), has a cross-stream component that produces a net transport across the isobars, and (for a wall) overshoots the geostrophic speed (by $4.3\%$ at $\zeta=z/\delta_E=\pi$). Momentum diffused upward is rotated by Coriolis force before it can reach the next layer, so the structure is three-dimensional even though the forcing is two-dimensional.
+
+\textbf{When rotation matters.} The advection time $x/U$ should be compared with the rotation time $1/f$: rotation dominates when $x/U\gg1/f$, that is, $\mathrm{Ro}=U/(fx)\ll1$. For air with $U=5$ m/s, $f=10^{-4}$ s$^{-1}$ this needs $x\gg U/f=50$ km. At $x=1$ m the Blasius thickness is $8.7$ mm ($\nu=1.5\times10^{-5}$ m$^2$/s), while the laminar Ekman thickness would be $0.55$ m: on laboratory scales rotation is irrelevant, on geophysical scales the layer is set by $\delta_E$ (with an eddy viscosity, hundreds of metres).
+
+\textbf{Remember.} The Ekman layer is a rotation--diffusion balance with a fixed thickness; the Blasius layer is an advection--diffusion balance that grows. The cross-isobar transport of the Ekman layer has no non-rotating counterpart.
+\end{qa}
+
+\begin{qa}[notebook Q1741]{List the assumptions of classical Ekman theory and discuss how stratification, anisotropic turbulence, time-dependent forcing, nonlinear advection and the variation of the Coriolis parameter with latitude modify real geophysical boundary layers. Give numbers for the inertial period, the Rossby number and the beta parameter at $45^\circ$N.}\label{ch28:cp-q1741}
+\textbf{Assumptions.} Steady flow, linear dynamics (no advection), constant $\nu$ (or $K$), uniform density, constant $f$, horizontally uniform forcing and a flat boundary.
+
+\textbf{Stratification.} A stable buoyancy frequency $N^2=-(g/\rho_0)\,\mathrm d\rho/\mathrm dz$ suppresses vertical turbulent mixing, thinning and altering the spiral (empirically the depth becomes of order $u_*/\sqrt{fN}$ rather than $u_*/f$); an ocean mixed layer shallower than $\delta_E$ gives a slab response.
+
+\textbf{Anisotropy and closure.} The Reynolds stress is not simply $K$ times the strain: $-\overline{u_i'u_j'}\neq K S_{ij}$, with stress and mean shear not aligned and with nonlocal transport by large eddies. The turning of the stress relative to the shear, absent in the scalar-$K$ model, changes the surface turning angle.
+
+\textbf{Transient forcing.} For a sudden wind on a slab of depth $H$, $\mathrm d V/\mathrm dt+\ii fV=T/H$ (complex $V=u+\ii v$, $T=\tau_x/\rho+\ii\tau_y/\rho$) gives $V=\dfrac{T}{\ii fH}\big(1-e^{-\ii ft}\big)$: the steady Ekman current plus an inertial oscillation of the same amplitude, with period $2\pi/f=16.9$ h at $45^\circ$N ($f=1.031\times10^{-4}$ s$^{-1}$). For $\tau=0.1$ N/m$^2$ and $H=30$ m the amplitude is $0.032$ m/s, so the peak speed is twice the steady value. The layer never settles if the wind keeps changing.
+
+\textbf{Nonlinearity.} Advection is negligible only if $\mathrm{Ro}=U/(fL)\ll1$; for $U=10$ m/s: $\mathrm{Ro}=1$ at $L=97$ km, $0.1$ at $970$ km, so at mesoscales advection generates secondary circulations, fronts and instabilities (inertial, roll-vortex) that linear theory lacks.
+
+\textbf{Variable $f$.} The planetary vorticity gradient $\beta=\mathrm df/\mathrm dy=2\Omega\cos\varphi/a=1.62\times10^{-11}$ m$^{-1}$s$^{-1}$ at $45^\circ$N. Ekman pumping $w_E=\hat z\cdot\nabla\times(\bm\tau/\rho f)$ gains a term from $\nabla f$, and the vertical velocity drives Rossby-wave and gyre dynamics through $\beta v=f\,\partial_zw$. Other omissions: surface waves, topography, baroclinicity, moist convection, intermittency.
+
+\textbf{Remember.} The classical spiral is a canonical idealisation of the rotation--friction balance; the robust result is the integral one, transport $\bm\tau\times\hat z/(\rho f)$.
+\end{qa}

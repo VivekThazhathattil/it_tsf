@@ -1,0 +1,217 @@
+%%CH 33
+\begin{qa}[interview; AQ2C\#1]{Interview question (statistical power). A two-group experiment compares a mean response between a control and a treatment group of $n$ subjects each (equal variance $\sigma^2$, independent Gaussian noise) with a two-sided $t$-test at significance level $\alpha=0.05$. What is the statistical power of the test, how does it depend on the effect size $d=(\mu_1-\mu_0)/\sigma$ and on $n$, and how many subjects per group are needed for power $0.8$ when $d=0.5$?}\label{ch33:ai2c-1}
+\textbf{Idea.} Power is the probability that the test detects an effect that really exists: $1-\beta=P(\text{reject }H_0\mid \mu_1\neq\mu_0)$. It is the detection rate of a probe: a small true signal in noisy data is found only if the record is long enough, just as a weak oscillation in a turbulent signal needs enough averaging time.
+
+\textbf{Mathematics.} The test statistic is $T=(\bar X_1-\bar X_0)/(s_p\sqrt{2/n})$ with pooled standard deviation $s_p$. Under $H_0$ it follows Student's $t$ with $2n-2$ degrees of freedom; under the alternative it follows a \emph{non-central} $t$ with non-centrality $\delta=d\sqrt{n/2}$. Power is the probability that $|T|$ exceeds the critical value $t_{1-\alpha/2,2n-2}$ under that law. For large $n$ the normal approximation gives
+\[n\approx\frac{2\,(z_{1-\alpha/2}+z_{1-\beta})^2}{d^2},\]
+with $z_{0.975}=1.96$ and $z_{0.8}=0.8416$. So the needed $n$ scales as $1/d^2$: halving the effect size quadruples the sample.
+
+\textbf{Numbers (computed with scipy).} For $d=0.5$ the exact non-central-$t$ power is $0.185$ at $n=10$, $0.338$ at $n=20$, $0.478$ at $n=30$, $0.801$ at $n=64$ and $0.94$ at $n=100$. The smallest $n$ with power at least $0.8$ is $64$ per group (the normal formula gives $62.8$, slightly optimistic because it ignores the uncertainty of $s_p$). A Monte Carlo check with $4000$ simulated experiments at $n=64$ rejected $79.6\%$ of the time. For $d=0.2$ the formula gives $392$ per group and for $d=0.8$ about $25$.
+
+\textbf{Why it matters.} An underpowered study (here $n=20$, power $0.34$) misses real effects two times in three, and the effects it does flag are overestimated (winner's curse). A ``non-significant'' result from a low-power test is therefore not evidence of no effect. Power analysis is done \emph{before} collecting data, from a plausible (not an optimistic) effect size.
+
+\textbf{What to remember.} Power rises with $n$, with $d$ and with $\alpha$; $n\propto1/d^2$; $d=0.5$ needs about $64$ per group for power $0.8$.
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#2]{Interview question (part-of-speech tagging). A hidden Markov model tags the words of a sentence with parts of speech: hidden tags $t_1,\dots,t_n$ form a Markov chain with start probabilities $\pi$ and transition matrix $A$, and each tag emits its word with probability $B$. For the three-word sentence ``the dog barks'' and tags $\{D,N,V\}$ (determiner, noun, verb) with probabilities you are given, how does the Viterbi algorithm find the most probable tag sequence, and why is it better than a table of the most frequent tag of each word?}\label{ch33:ai2c-2}
+\textbf{Idea.} Tagging assigns a grammatical label to every word. The best tag of a word depends on its neighbours (``barks'' is a verb after a noun, a plural noun after ``the''), so tags must be chosen jointly. Viterbi is dynamic programming over tag sequences, like finding the shortest path through a layered network of tag nodes.
+
+\textbf{Model.} The joint probability of a tag sequence and words is $p(t,w)=\pi_{t_1}B_{t_1}(w_1)\prod_{i\ge2}A_{t_{i-1}t_i}B_{t_i}(w_i)$. Define $\delta_i(t)$ as the largest probability of any tag sequence ending in tag $t$ at position $i$ that explains the first $i$ words; then $\delta_i(t)=\max_{t'}\delta_{i-1}(t')A_{t't}\,B_t(w_i)$, storing the arg-max as a back-pointer. The cost is $O(nT^2)$ for $T$ tags instead of $T^n$ sequences.
+
+\textbf{Worked example.} Take $\pi=(D,N,V)=(0.8,0.15,0.05)$; transitions from D: $(0.05,0.90,0.05)$, from N: $(0.10,0.20,0.70)$, from V: $(0.40,0.30,0.30)$; emissions $B_D(\text{the})=0.6$, $B_N(\text{dog})=0.30$, $B_V(\text{dog})=0.02$, $B_N(\text{barks})=0.05$, $B_V(\text{barks})=0.20$ (all other emissions zero). Then $\delta_1(D)=0.48$; $\delta_2(N)=0.48\cdot0.90\cdot0.30=0.1296$ and $\delta_2(V)=0.48\cdot0.05\cdot0.02=0.00048$; $\delta_3(V)=0.1296\cdot0.70\cdot0.20=0.018144$ against $\delta_3(N)=0.1296\cdot0.20\cdot0.05=0.001296$. Back-tracking gives D--N--V. The forward algorithm (sums instead of maxima) gives $p(w)=0.019476$, so the best sequence has posterior probability $0.93$.
+
+\textbf{Versus per-word frequency.} ``barks'' alone could be N or V, and a table choosing its commonest tag ignores context; here the transition N$\to$V ($0.70$) overrides a weak emission preference. Weaknesses: the model uses only the previous tag and the current word (no suffixes, capitalisation, wider context), which is why feature-based CRFs and neural taggers replaced it; unseen words need smoothing.
+
+\textbf{What to remember.} Viterbi = max-product dynamic programming, $O(nT^2)$, and it uses context that per-word majority tagging cannot (all numbers here computed in Python from the given toy probabilities).
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#3]{Interview question (parsing). What is the difference between constituency parsing and dependency parsing of a sentence, and how does a probabilistic context-free grammar (PCFG) with the CKY chart algorithm choose between two parses of an ambiguous sentence such as ``she saw stars with telescopes'', where the prepositional phrase ``with telescopes'' can attach to the verb phrase or to the noun ``stars''?}\label{ch33:ai2c-3}
+\textbf{Idea.} Parsing recovers the grammatical structure of a sentence. \emph{Constituency} parsing builds a nested bracketing of phrases (noun phrase NP, verb phrase VP, prepositional phrase PP) up to a sentence S; \emph{dependency} parsing instead links each word to its grammatical head by labelled arcs (``saw'' $\to$ ``stars'' as object), with no phrase nodes. The first is natural for grammars, the second for languages with free word order and for downstream information extraction.
+
+\textbf{PCFG.} Each rewriting rule carries a probability and the probabilities of the rules with the same left side sum to one. A parse tree has probability equal to the product of its rule probabilities. Take a toy grammar: $S\to NP\,VP\;(1)$; $VP\to V\,NP\;(0.6)$, $VP\to VP\,PP\;(0.4)$; $NP\to NP\,PP\;(0.2)$, $NP\to N\;(0.8)$; $PP\to P\,NP\;(1)$, and give every lexical rule (word given tag) probability $1$ to isolate the structure.
+
+\textbf{Two parses.} (a) PP attached to the verb phrase: $NP(\text{she})=0.8$, inner $VP=0.6\cdot0.8=0.48$, $PP=0.8$, outer $VP=0.4\cdot0.48\cdot0.8=0.1536$, total $1\cdot0.8\cdot0.1536=0.12288$. (b) PP attached to ``stars'': $NP(\text{stars with telescopes})=0.2\cdot0.8\cdot0.8=0.128$, $VP=0.6\cdot0.128=0.0768$, total $0.8\cdot0.0768=0.06144$. The grammar prefers (a) with relative probability $0.12288/(0.12288+0.06144)=2/3$. The ratio comes only from the rule choices $0.4$ vs $0.6\cdot0.2$ (with equal remaining factors), so it encodes how often the corpus attaches a PP to a verb rather than a noun.
+
+\textbf{CKY.} Put the grammar in binary form (Chomsky normal form), then fill a triangular chart: cell $(i,j)$ stores, for each nonterminal, the best probability of deriving words $i..j$, computed from all split points $k$ as $\max_k p(A\to BC)\,\mathrm{cell}(i,k)[B]\,\mathrm{cell}(k,j)[C]$. The cost is $O(n^3|G|)$. Keeping back-pointers recovers the best tree, like Viterbi for trees.
+
+\textbf{Limits.} Context-free independence assumptions ignore lexical information (``saw ... with telescopes'' is an instrument; ``stars with telescopes'' is odd), which lexicalised and neural parsers add.
+
+\textbf{What to remember.} Constituents vs head-dependency arcs; PCFG score = product of rule probabilities; CKY finds the best tree in cubic time (the two probabilities above were computed by hand and checked in Python; CKY itself was not coded).
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#4]{Interview question (word sense disambiguation). The word ``bank'' can mean a financial institution or the side of a river. How can a program decide which sense is meant in a given sentence, how does the simplified Lesk algorithm work, and why do contextual embeddings from a transformer do the job better?}\label{ch33:ai2c-4}
+\textbf{Idea.} Word sense disambiguation (WSD) assigns one dictionary sense to a word occurrence from its context. It is like inferring the regime of a flow (laminar or turbulent) from the neighbouring measurements rather than from one reading.
+
+\textbf{Simplified Lesk (dictionary overlap).} For each candidate sense take its dictionary gloss (definition text) and count how many content words it shares with the words around the target; choose the sense with the largest overlap (after removing stop words such as ``the'', ``at''). Toy example with glosses ``financial institution that accepts deposits and lends money'' and ``sloping land beside a body of water river'': for ``she deposits money at the bank on friday'' the shared words are \{deposits, money\} for the financial sense and none for the river sense, so the financial sense wins ($2$ to $0$); for ``the fisherman sat on the bank of the river fishing'' the overlap is \{river\} for the river sense and none for the other. I ran this check in Python; the glosses are my invention, not a real dictionary.
+
+\textbf{Weaknesses.} Glosses are short, so overlaps are often zero or tied; the method needs exact word matches (``deposit'' vs ``deposits'' fails without stemming); it ignores word order and syntax. Supervised classifiers on labelled data (for example a sense-annotated corpus) work better but need such data, and rare senses are poorly covered.
+
+\textbf{Embedding methods.} Static embeddings (word2vec) give ``bank'' one vector that blends all senses. A contextual model (BERT-like encoder) produces a different vector for each occurrence because attention mixes in neighbouring words. A simple recipe: average the contextual vectors of a sense's labelled examples into a prototype and assign a new occurrence to the nearest prototype by cosine similarity, or fine-tune a classification head. This captures that ``deposits'' and ``money'' tilt the representation toward the finance sense even without an exact gloss match. Large language models do this implicitly; WSD is rarely a stand-alone task now but appears in search, translation and ambiguity evaluation.
+
+\textbf{What to remember.} Context decides sense; Lesk counts gloss overlap, contextual embeddings compare occurrence vectors to sense prototypes; evaluate with accuracy on a sense-annotated test set against the most-frequent-sense baseline, which is hard to beat.
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#5]{Interview question (normalized cross-entropy for click prediction). An advertising model predicts the click probability $\hat p_i$ for each of $N$ impressions with labels $y_i\in\{0,1\}$, and the average click rate is $p\approx2\%$. What is normalized cross-entropy (NE), why is it divided by the entropy of the background click rate, how do you read its value, and why is it sensitive to calibration and to negative down-sampling?}\label{ch33:ai2c-5}
+\textbf{Definition.} The average log loss is $\mathrm{LL}=-\frac1N\sum_i[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)]$. NE divides it by the log loss of the best constant predictor, which always says $p$ (the empirical click rate): $\mathrm{NE}=\mathrm{LL}/H(p)$, with $H(p)=-p\ln p-(1-p)\ln(1-p)$. NE $=1$ means no better than the background rate; smaller is better; above $1$ is worse than predicting a constant.
+
+\textbf{Why normalise.} Raw log loss depends mostly on how rare clicks are: for $p=0.02$ the constant predictor already has $0.098$ nats, for $p=0.5$ it has $0.693$. Dividing makes numbers comparable across data sets, countries and days, and is like a non-dimensional skill score relative to a climatology forecast in weather prediction.
+
+\textbf{Simulation (computed).} I drew $2\times10^5$ impressions whose true click probabilities vary (Beta-distributed, mean about $2\%$), giving a click rate $0.0198$ and background log loss $0.0974$. A predictor that knows the true probabilities scores log loss $0.0804$, i.e.\ $\mathrm{NE}=0.825$, which is the floor for this data; it cannot reach $0$ because the click outcome stays random. Multiplying all predictions by $1.5$ raises NE to $0.849$ and by $0.5$ to $0.865$, even though the \emph{ranking} of impressions (and therefore the AUC) is unchanged. So NE penalises miscalibration, which matters because bids are computed from $\hat p$ and expected value $=\hat p\times\text{value per click}$.
+
+\textbf{Down-sampling trap.} To save compute, negatives are often kept with probability $w=0.1$. The trained model then outputs $q=p/(p+(1-p)w)$; evaluated against the real data without correcting, NE came out $1.86$, worse than the constant. The fix is to invert: $p=q/(q+(1-q)/w)$ (equivalently, correct $\ln$-odds by $\ln w$).
+
+\textbf{Practice.} Track NE on fresh data by slice (country, placement), together with AUC (ranking) and a calibration curve; a small NE change (0.1\%) can be significant on billions of impressions.
+
+\textbf{What to remember.} NE = log loss relative to a constant background predictor; it measures ranking and calibration together.
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#6]{Interview question (non-negative matrix factorisation for recommendation). A ratings matrix $R$ has $m$ users and $n$ items with non-negative entries (zero meaning ``no interaction''). What is non-negative matrix factorisation (NMF) $R\approx WH$ with $W,H\ge0$, how are $W$ and $H$ found, and how does it differ from a truncated SVD for finding user and item factors?}\label{ch33:ai2c-6}
+\textbf{Idea.} NMF approximates $R$ ($m\times n$) by $W$ ($m\times r$, user loadings) times $H$ ($r\times n$, item loadings) with $r\ll\min(m,n)$ and every entry non-negative. Since nothing can be subtracted, each rating is an \emph{additive} combination of $r$ ``parts'' (taste profiles), as a mixture concentration is a sum of positive contributions of sources, whereas SVD factors can have mixed signs and cancel.
+
+\textbf{Algorithm.} Minimise $\|R-WH\|_F^2$ over $W,H\ge0$. The classical multiplicative updates (Lee and Seung) are
+\[H\leftarrow H\odot\frac{W^\top R}{W^\top WH},\qquad W\leftarrow W\odot\frac{RH^\top}{WHH^\top},\]
+with products and ratios taken entrywise. Each step does not increase the error and keeps entries non-negative if started positive, but the problem is non-convex: the result depends on initialisation and is only a local minimum (alternating non-negative least squares is the usual faster alternative).
+
+\textbf{Toy computation.} A $6\times5$ matrix with two clear user groups (users 1,2,5 like items 1,2; users 3,4,6 like items 3,4,5; ratings $0$--$5$). With $r=2$ and $500$ updates from a random start, NMF gives error $\|R-WH\|_F=2.4037$, essentially equal to the best rank-2 SVD error $2.4037$ (the optimal unconstrained value). The factors are sparse and readable: $H$ has one row large only on items 3--5 (about $2.5$) and the other large only on items 1,2 ($3.3$), and each user loads on one of them. The SVD reconstruction contains small negative entries (minimum $-0.013$), and its singular vectors have mixed signs, which are harder to interpret as taste groups.
+
+\textbf{Practical caveats.} Treating missing ratings as zeros biases the fit toward ``dislike''; implicit-feedback models weight observed entries or use masked updates. The error is not unique (scaling between $W$ and $H$), and $r$ is chosen by held-out error. For recommendation at scale, regularised SVD-like models trained by SGD or ALS dominate; NMF is popular for interpretable topics, parts and spectra.
+
+\textbf{What to remember.} NMF = additive parts-based low-rank model, found by non-convex multiplicative updates; matches SVD error here but with interpretable non-negative factors (verified in numpy).
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#7]{Interview question (orthogonalisation in floating point). The Gram--Schmidt process turns the columns of a matrix $A$ into orthonormal vectors $Q$ with $A=QR$. Why does the classical version lose orthogonality on a nearly rank-deficient matrix such as the $12\times12$ Hilbert matrix, how does the modified version differ, and what do production codes use instead?}\label{ch33:ai2c-7}
+\textbf{Idea.} Orthogonalising means subtracting from each new column its components along the earlier ones. In exact arithmetic any ordering works; in floating point, subtracting nearly equal large numbers destroys the small remainder.
+
+\textbf{Algorithms.} \emph{Classical} Gram--Schmidt (CGS): $v_j=a_j-\sum_{k<j}(q_k^\top a_j)q_k$, using the \emph{original} column $a_j$ for all projections at once. \emph{Modified} Gram--Schmidt (MGS): after finding $q_k$, immediately remove its component from every remaining column, so later projections use the already-reduced vector, $v\leftarrow v-(q_k^\top v)q_k$ one $k$ at a time. In exact arithmetic they are identical; MGS is better because each subtraction corrects the rounding error left by the previous one.
+
+\textbf{Numerical test.} The Hilbert matrix $H_{ij}=1/(i+j-1)$ has $12\times12$ condition number $1.8\times10^{16}$, about $1/\varepsilon_{\text{mach}}$ for double precision. Measuring $\|Q^\top Q-I\|_F$ (zero means perfectly orthonormal): CGS gives $5.5$ (the columns are not orthogonal at all), MGS gives $0.33$ (still poor), and Householder QR (\texttt{numpy.linalg.qr}) gives $1.4\times10^{-15}$. Theory (stated from standard numerical-linear-algebra texts): CGS loses orthogonality like $\varepsilon\kappa^2$, MGS like $\varepsilon\kappa$, Householder stays near $\varepsilon$ regardless of $\kappa$.
+
+\textbf{Why Householder works.} It applies a sequence of exact orthogonal reflections to $A$; each is orthogonal to rounding accuracy, so the product $Q$ is orthogonal to rounding accuracy whatever the matrix. Cost is about $2mn^2-\tfrac23n^3$ flops, comparable to Gram--Schmidt.
+
+\textbf{Remedies in practice.} Re-orthogonalise (run Gram--Schmidt twice, ``twice is enough''); use Householder or Givens for least squares; for Krylov or Arnoldi iterations use MGS with re-orthogonalisation when needed. Rank-revealing options are QR with column pivoting or SVD, since the numerical rank is the number of singular values above $\varepsilon\sigma_1\max(m,n)$.
+
+\textbf{What to remember.} CGS: orthogonality error $\sim\varepsilon\kappa^2$; MGS: $\sim\varepsilon\kappa$; Householder: $\sim\varepsilon$ (all measured above in numpy for one ill-conditioned example).
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#8]{Interview question (change of basis and similar matrices). A linear map is represented in the standard basis by the matrix $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$. If we describe vectors in another basis whose columns form an invertible matrix $P$, what is the matrix of the same map, what stays unchanged, and why does choosing the eigenvector basis diagonalise $A$?}\label{ch33:ai2c-8}
+\textbf{Idea.} A matrix is a description of a linear map in a chosen coordinate system, as a velocity gradient tensor has different components in rotated axes but the same physical content. The map is the object; the matrix depends on the basis.
+
+\textbf{Rule.} Let the columns of $P$ be the new basis vectors written in old coordinates. A vector with new coordinates $x'$ has old coordinates $x=Px'$. Then $y=Ax$ becomes $y'=P^{-1}y=P^{-1}APx'$, so the same map has matrix $B=P^{-1}AP$ in the new basis. $A$ and $B$ are called \emph{similar}.
+
+\textbf{Invariants.} Similar matrices share the characteristic polynomial, hence eigenvalues, trace, determinant and rank, because $\det(B-\lambda I)=\det(P^{-1}(A-\lambda I)P)=\det(A-\lambda I)$. Entries, norms and symmetry are \emph{not} invariant unless $P$ is orthogonal.
+
+\textbf{Numerical example.} Eigenvalues of $A$: trace $7$, determinant $10$, so $\lambda^2-7\lambda+10=0$ gives $\lambda=5$ and $2$. With $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ I computed $B=P^{-1}AP=\begin{pmatrix}5&1\\0&2\end{pmatrix}$, upper triangular with the same eigenvalues, trace $7$ and determinant $10$ (up to rounding). Choosing instead the eigenvectors $(1,1)^\top$ for $\lambda=5$ and $(1,-2)^\top$ for $\lambda=2$ gives $P^{-1}AP=\mathrm{diag}(5,2)$.
+
+\textbf{Why diagonal.} If $Av_k=\lambda_kv_k$ and $P=[v_1\ v_2]$, then $AP=P\Lambda$, i.e.\ $P^{-1}AP=\Lambda$. Powers become trivial, $A^k=P\Lambda^kP^{-1}$, and a linear system $\dot x=Ax$ decouples into scalar equations $\dot x'_k=\lambda_kx'_k$ (normal modes of a stability analysis). A matrix is diagonalisable only if it has $n$ independent eigenvectors; defective matrices need Jordan form. For symmetric matrices $P$ can be orthogonal ($P^{-1}=P^\top$), which is why PCA uses an orthonormal eigenbasis.
+
+\textbf{Interview follow-up.} This $A$ is not symmetric, so its eigenvectors are not orthogonal (the angle between them is about $71.6^\circ$). For strongly non-normal matrices the eigenvectors become nearly parallel, the eigenbasis is badly conditioned, and transient growth can occur although all eigenvalues are stable, a classic feature of shear flows.
+
+\textbf{What to remember.} $B=P^{-1}AP$; eigenvalues, trace, determinant are basis-independent.
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#9]{Interview question (estimating a delivery time). Design a model that predicts the delivery time of a food order (preparation plus courier travel, mean about $30$ minutes, right-skewed). Which loss and which output should you choose (MSE, absolute error, percentage error, quantile), what does each optimise, and what should the app show the customer?}\label{ch33:ai2c-9}
+\textbf{Setup.} Delivery time $Y>0$ is right-skewed (a few very late orders). Inputs: restaurant prep-time history, queue length, distance and route estimate, courier availability, weather, time of day. A tree ensemble or a neural net on these features is standard; the key design decision is what the model should output.
+
+\textbf{What each loss estimates.} Squared error is minimised by the conditional \emph{mean}; absolute error by the \emph{median}; the pinball (quantile) loss at level $\tau$ by the $\tau$-quantile; mean absolute percentage error (MAPE) by a weighted median that is biased \emph{low}, since an error on a small $y$ costs more. I simulated a log-normal time, $\ln Y\sim\mathcal N(\ln30,0.5^2)$: the mean is $34.0$, the median $30.1$, the 90th percentile $57.0$ minutes, and the MAPE-optimal constant is $23.4$ (theory $e^{\mu-\sigma^2}=23.4$). Reporting $23.4$ minutes would make $69\%$ of orders late.
+
+\begin{center}\begin{tabular}{lrrr}\toprule constant&MAE&MSE&late fraction\\\midrule MAPE-optimal $23.4$&$14.3$&$443$&$0.69$\\median $30.1$&$13.0$&$345$&$0.50$\\mean $34.0$&$13.4$&$329$&$0.40$\\90th percentile $57.0$&$26.4$&$858$&$0.10$\\\bottomrule\end{tabular}\end{center}
+
+\textbf{What to ship.} The customer cares about asymmetric cost: being late is worse than being early, and the business wants few ``late'' promises. So predict a quantile (for example $\tau=0.8$ or $0.9$) or a pair of quantiles for a window (``25--35 minutes''), and calibrate it so that about the stated fraction arrives within the window; monitor the empirical coverage by city and hour. Dispatch and courier assignment use the median or mean instead, where unbiasedness matters.
+
+\textbf{Modelling tips.} Train on $\ln Y$ (turns multiplicative errors into additive ones, and a Gaussian loss then models the median), or use a distributional head. Beware leakage: only use information known at order time (not the actual courier assignment, if assigned later). Update the estimate as the order progresses (prep finished, courier picked up) because uncertainty shrinks.
+
+\textbf{What to remember.} Loss decides which statistic you predict; with skewed times and asymmetric costs promise a quantile, not the mean (numbers above computed in numpy).
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#10]{Interview question (ranking rental listings). A rental marketplace shows a guest a ranked list of listings for a search (dates, location, guests). Describe the learning-to-rank setup, which labels and features you would use, why position bias and the two-sided nature of the market make this harder than ranking web pages, and how you would debias click or booking data.}\label{ch33:ai2c-10}
+\textbf{Setup.} For a query $q$ (destination, dates, party size) retrieve available listings (a filter), then rank them with a model scoring $s(q,\text{listing})$. Labels come from the funnel: click $<$ wishlist $<$ booking request $<$ booking, with bookings rare and most informative. A pairwise or listwise objective (LambdaRank, with gain emphasising high ranks) optimises NDCG; a pointwise model predicting booking probability is simpler and gives a calibrated probability usable in business rules.
+
+\textbf{Features.} Listing: price versus similar listings, rating and count, photos quality, amenities, host response; query-listing: distance to the searched centre, price per night for the exact dates, fit to party size; user: past price range and history; context: season and lead time. Cold-start listings have no history, so rely on content features plus an exploration bonus.
+
+\textbf{Two-sided constraints.} A booking needs the host to accept; ranking a listing the host will reject wastes the guest's time, so include host acceptance probability and cancellation risk in the objective. Supply is limited and dates are exclusive (a listing booked for a night disappears), and fairness to new hosts matters for marketplace health.
+
+\textbf{Position bias.} Clicks depend on position as well as relevance: if the probability that position $k$ is examined is $e_k$ and relevance is $r$, then $P(\text{click})=e_kr$. A simulation with $e=(1,0.6,0.4,0.3,0.25)$ and listings of relevance $0.1$ or $0.3$ (mean $0.2$) shown uniformly at random positions gave raw click rates $0.199,0.122,0.080,0.060,0.049$ at positions $1$ to $5$, a spurious five-fold drop, while dividing each click by its $e_k$ (inverse propensity weighting) gave $0.199,0.203,0.199,0.200,0.196$, all about the true $0.2$. In practice $e_k$ is estimated by randomising a small share of traffic or by a position feature that is set to a fixed value at serving time.
+
+\textbf{Evaluation.} Offline NDCG on debiased logs, then online A/B tests on bookings per search, with guardrails (host acceptance, cancellation, latency).
+
+\textbf{What to remember.} Booking labels are sparse, clicks are biased by position, and the market has two sides; weight by inverse examination propensity and optimise bookings, not clicks.
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#11]{Interview question (k-means versus k-nearest neighbours). What is the difference between k-means clustering and the k-nearest-neighbours (kNN) classifier, and why does k-means depend on its initialisation? Compare random starting centres with k-means++ on five well-separated clusters.}\label{ch33:ai2c-11}
+\textbf{Different problems.} kNN is \emph{supervised}: it stores labelled points and classifies a query by a majority vote of its $k$ nearest stored points (no training, all cost at query time). k-means is \emph{unsupervised}: from unlabelled points it finds $K$ centres $\mu_j$ minimising the within-cluster sum of squares $\sum_i\min_j\|x_i-\mu_j\|^2$. The letter $k$ means a neighbour count in one and the number of clusters in the other.
+
+\textbf{Lloyd's algorithm.} Alternate (i) assign each point to its nearest centre and (ii) move each centre to the mean of its points. Each step cannot increase the objective, so it converges, but only to a \emph{local} minimum; the problem is non-convex and NP-hard in general.
+
+\textbf{Initialisation matters.} With random initial centres chosen from the data, two starting centres may land in one cluster and none in another, and Lloyd's iterations then never repair it. k-means++ picks the first centre at random and each next centre with probability proportional to its squared distance to the nearest chosen centre, spreading seeds apart; it is known to give an expected cost within a factor $O(\log K)$ of optimal (quoted from the literature).
+
+\textbf{Experiment (computed).} Five Gaussian clusters (standard deviation $0.5$, $100$ points each, centres at $(0,0),(6,0),(0,6),(6,6),(3,5.1)$), $300$ repeated single runs per method. The best objective found was $234.9$. Random starts reached within $5\%$ of it in $56\%$ of runs (mean final cost $579$), k-means++ in $82\%$ of runs (mean cost $313$). Hence practice: use k-means++ and several restarts (\texttt{n\_init}), keep the lowest objective.
+
+\textbf{Other cautions.} Euclidean distance assumes round clusters of similar size and scale features first; $K$ must be chosen (elbow, silhouette, or a stability test); outliers drag means (use k-medoids). For kNN, scale features, pick $k$ by cross-validation, and use KD-trees or approximate indexes when data is large.
+
+\textbf{What to remember.} kNN = lazy supervised vote; k-means = unsupervised local-minimum search sensitive to seeding; k-means++ and restarts cure most of it.
+\end{qa}
+
+%%CH 34
+\begin{qa}[interview; AQ2C\#12]{Interview question (convolution kernel size). Why are convolution kernels in image networks almost always of odd size ($3\times3$, $5\times5$, $7\times7$) rather than even ($2\times2$, $4\times4$), and why are stacks of $3\times3$ kernels preferred to one large kernel?}\label{ch34:ai2c-12}
+\textbf{Idea.} A convolution output at position $i$ summarises a neighbourhood of the input. With an odd kernel size $k$ there is a central tap, so the output is assigned to exactly the same pixel position as the centre of its neighbourhood.
+
+\textbf{Symmetric padding.} To keep the output size equal to the input at stride $1$ one pads $k-1$ values in total. For odd $k$ this is $(k-1)/2$ on each side (symmetric). For even $k$ the total is odd, so one side gets one more pad than the other.
+
+\textbf{Half-pixel shift (computed).} I convolved a single unit pixel at index $15$ with an averaging kernel. A $3$-tap kernel with padding $(1,1)$ gave an output centroid at $15.0$. A $4$-tap kernel with padding $(1,2)$ gave $14.5$: the response is shifted by half a pixel. Stacking four even layers with the same padding moved the centroid to $13.0$, a cumulative shift of two pixels; alternating the padding side layer by layer (as some libraries do) brought it back to $15.0$ but at the price of awkward code. In tasks that need pixel-accurate outputs (segmentation, detection, optical flow) misalignment hurts, so odd kernels are used and the output keeps a well-defined centre.
+
+\textbf{Why $3\times3$ stacks.} Two $3\times3$ layers see a $5\times5$ region; three see $7\times7$. For $C$ input and output channels, one $5\times5$ layer has $25C^2$ weights, two $3\times3$ layers have $18C^2$, i.e.\ $28\%$ fewer, and $3\times3$ with a non-linearity between them add expressiveness. $1\times1$ kernels mix channels cheaply (bottlenecks), and a larger kernel is kept only at the stem (for example $7\times7$ on the input, with stride) where the data is three channels and cost is low.
+
+\textbf{Counter-points.} Even kernels exist: $2\times2$ with stride $2$ for downsampling (average or max pooling, strided convolution) where a shift is intended; a window half-pixel shift does not matter when the output resolution is halved anyway. Dilated convolutions enlarge the receptive field without extra weights.
+
+\textbf{What to remember.} Odd kernels have a centre and symmetric padding, so no half-pixel drift; $3\times3$ stacks give the same field with fewer weights and more non-linearity.
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#13]{Interview question (dying ReLU). A hidden unit $\max(0,w^\top x+b)$ with the rectified linear activation outputs $0$ for every input in the training set and receives no gradient. How does that happen, how can you detect it, and what prevents it (learning rate, initialisation, leaky or smooth activations)?}\label{ch34:ai2c-13}
+\textbf{Mechanism.} The derivative of $\max(0,z)$ is $1$ for $z>0$ and $0$ for $z<0$. If $z=w^\top x+b<0$ for every training input, the unit's gradient with respect to $w$ and $b$ is exactly zero for all examples, so the weights never change again: the unit is permanently ``dead''. This usually follows one very large update (high learning rate, a large gradient from an outlier) that pushes the bias or weights far negative.
+
+\textbf{Experiment (computed).} A one-hidden-layer network with $64$ ReLU units ($5$ inputs, $512$ points, target $\sin(2x_1)$ plus noise) was trained by full-batch gradient descent for $400$ steps from one fixed random initialisation. At learning rate $0.01$ no unit was dead (final mean squared error $0.41$, slow progress). At $0.1$, $92\%$ of the units were dead (mean squared error $0.51$: the network had effectively collapsed). At learning rates $1$ and above training diverged to \texttt{nan}. So the same architecture is healthy or mostly dead depending on the step size (single seed, a qualitative demonstration, not a statistic).
+
+\textbf{Detection.} Log, per layer, the fraction of units whose activation is zero on a batch (healthy ReLU layers sit near $50\%$ at initialisation, not near $100\%$), and the fraction never active over an epoch; watch for a flat training loss.
+
+\textbf{Prevention.}
+\begin{itemize}\item Smaller learning rate, warm-up, gradient clipping, and normalisation (batch or layer norm keeps pre-activations centred).
+\item He initialisation $\mathrm{Var}(w)=2/n_{\text{in}}$, which keeps the ReLU signal scale; a slightly positive bias is sometimes used.
+\item Leaky ReLU $\max(\alpha z,z)$ with $\alpha\approx0.01$, parametric ReLU (learned $\alpha$), ELU, or GELU/SiLU, which have a non-zero gradient for $z<0$ so a unit can recover.
+\end{itemize}
+\textbf{Not all zeros are bad.} Sparsity of activation is a feature; a unit is a problem only if it is dead on \emph{all} inputs. A related issue is saturation of sigmoid or tanh, where the gradient is also near zero.
+
+\textbf{What to remember.} Dead ReLU = zero gradient for every input, caused by an oversized step or bad scaling; detect by activation fractions, prevent with lower step size, He init, normalisation, or leaky variants.
+\end{qa}
+
+%%CH 37
+\begin{qa}[interview; AQ2C\#14]{Interview question (Python decorators and closures). What is a decorator in Python, how does it work in terms of functions that return functions (closures), why should it use \texttt{functools.wraps}, and what is the ``late binding'' surprise when closures are created in a loop?}\label{ch37:ai2c-14}
+\textbf{Closures.} Functions are objects, so a function can be passed to another function and returned. An inner function that refers to a variable of the enclosing function keeps that variable alive: this is a \emph{closure}. The captured variable is shared by name, not copied by value.
+
+\textbf{Decorator.} The syntax \texttt{@dec} above \texttt{def f(...)} is shorthand for \texttt{f = dec(f)}. A typical decorator defines an inner \texttt{wrapper(*args, **kwargs)} that does something before and after calling the original function (timing, logging, caching, access control, retry) and returns \texttt{wrapper}. A decorator with arguments, such as \texttt{@retry(3)}, is a function that returns a decorator (three nested levels).
+
+\textbf{\texttt{functools.wraps}.} After decoration the name \texttt{f} refers to the wrapper, so \texttt{f.\_\_name\_\_} and \texttt{f.\_\_doc\_\_} describe the wrapper. I ran a bare decorator and got name \texttt{w} and docstring \texttt{None}; adding \texttt{@functools.wraps(f)} on the wrapper restored \texttt{g} and \texttt{doc}. This matters for debugging, documentation and tools using introspection. A counter kept as an attribute of the wrapper counted $2$ calls after two invocations.
+
+\textbf{Late binding.} \texttt{fs=[lambda: i for i in range(3)]} then \texttt{[f() for f in fs]} returned \texttt{[2, 2, 2]}, because all three lambdas refer to the same variable \texttt{i}, looked up when they are called, after the loop ended. The fix is to bind the value at definition time with a default argument, \texttt{lambda i=i: i}, giving \texttt{[0, 1, 2]} (both verified by running the code).
+
+\textbf{Useful built-in.} \texttt{functools.lru\_cache} is a decorator that memoises results. For recursive Fibonacci it turned the exponential recursion into $81$ cached calls: \texttt{fib(80)} $=23416728348467685$ with cache statistics of $78$ hits and $81$ misses. Arguments must be hashable; the cache grows without bound if \texttt{maxsize=None}; and a cached function must be pure.
+
+\textbf{What to remember.} \texttt{@dec} means \texttt{f = dec(f)}; use \texttt{wraps}; closures capture variables, not values.
+\end{qa}
+
+\begin{qa}[interview; AQ2C\#15]{Interview question (the C build pipeline). What are the stages between a C source file and a running program (preprocessing, compilation, assembly, linking), what does each produce, and what is the difference between a compile-time error and an ``undefined reference'' error at link time, and between static and dynamic linking?}\label{ch37:ai2c-15}
+\textbf{Not run:} no C compiler was available here, so the following describes the standard toolchain behaviour (for example GCC's \texttt{-E}, \texttt{-S}, \texttt{-c} flags) from knowledge and not from a session.
+
+\textbf{Stages.}
+\begin{itemize}\item \emph{Preprocessing} (\texttt{gcc -E}): textual processing of lines starting with \texttt{\#}: \texttt{\#include} pastes header files, \texttt{\#define} macros are substituted, \texttt{\#ifdef} removes inactive code. The output is a larger C file with no directives.
+\item \emph{Compilation} (\texttt{-S}): one translation unit (a \texttt{.c} file plus its headers) is parsed, type-checked, optimised and turned into assembly for the target CPU.
+\item \emph{Assembly} (\texttt{-c}): the assembler produces a relocatable \emph{object file} (\texttt{.o}) of machine code, with a symbol table listing functions and variables it defines and the ones it needs but does not define.
+\item \emph{Linking}: the linker combines object files and libraries, assigns final addresses, resolves each needed symbol to its definition, and writes an executable.\end{itemize}
+
+\textbf{Declaration versus definition.} A header normally holds \emph{declarations} (``a function \texttt{double f(double)} exists''), which satisfy the compiler's type checks; the \emph{definition} (the body) lives in one \texttt{.c} file. A call to a function with no visible declaration is a compile-time warning or error; a call to a declared function whose body is never supplied compiles fine but fails at link time with ``undefined reference''. Defining the same global in two files gives ``multiple definition''. This is why headers use include guards and why definitions should not sit in headers (except \texttt{inline} or \texttt{static} functions).
+
+\textbf{Static versus dynamic linking.} Static (\texttt{.a} archives): library code is copied into the executable, which is self-contained, larger, and not affected by later library updates. Dynamic (\texttt{.so} or \texttt{.dll}): the executable stores only a reference, and the loader maps the shared library at start-up; memory is shared among processes and security fixes arrive without a rebuild, but the program fails if the library is missing or of an incompatible version (``DLL hell'').
+
+\textbf{Why it matters for scientific code.} Large simulation codes compile modules independently (a build tool such as \texttt{make} recompiles only changed files), and mixing Fortran, C and Python libraries is a linking question (name mangling, calling conventions).
+
+\textbf{What to remember.} Preprocess $\to$ compile $\to$ assemble $\to$ link; compile errors concern one file, link errors concern missing definitions across files.
+\end{qa}

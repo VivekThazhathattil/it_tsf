@@ -1,0 +1,227 @@
+%%CH 34
+\begin{qa}[interview; AIQF\#1]{Interview question (voice agent latency). A voice assistant answers by running voice-activity detection, streaming speech recognition (ASR), a language model (LLM) and text-to-speech (TTS) in sequence. Build a latency budget from the moment the user stops speaking to the first audible sound, say where the time goes, and explain why time-to-first-audio (TTFA) is not the same quantity as the LLM's time-to-first-token (TTFT).}\label{ch34:ai-1}
+\textbf{Idea.} The user judges only one number: the gap between the end of their sentence and the first sound of the reply (voice-to-voice latency). It is a pipe flow in series: the stages add, and the slowest, mostly serial stage dominates. Natural human turn gaps are a few hundred milliseconds, so every stage is fought over.
+
+\textbf{Budget (assumed typical values, not measurements of any product).} Endpointing wait (the silence the system needs before it believes the turn is over) $500$ ms; final ASR hypothesis after the last audio $100$ ms; LLM TTFT $350$ ms; the LLM must then emit enough tokens for the first speakable chunk: $10$ tokens at $60$ tokens/s is $167$ ms; TTS time to first audio chunk $150$ ms; network, two legs of $40$ ms, $80$ ms; jitter buffer $60$ ms. Sum (computed): $500+100+350+167+150+80+60\approx1407$ ms. The largest single item is not a neural network but the endpointing wait.
+
+\textbf{TTFA versus TTFT.} TTFT is the time until the LLM emits its first token. TTFA adds everything downstream: the TTS cannot start on one token, it needs a prosodically sensible unit (a clause), so TTFA contains the generation time of that first clause, then the synthesis start-up, then transport and the playout buffer. A model with a fast TTFT but slow tokens, or a TTS that needs the whole sentence, still gives a bad TTFA.
+
+\textbf{Levers.} (i) Shorten endpointing: lowering the wait from $500$ to $250$ ms saves $250$ ms but raises false cut-offs (see the endpointing question). (ii) Speculative generation: start the LLM on the partial transcript and discard if the final text differs. (iii) Stream everything and chunk at clause boundaries. (iv) Co-locate ASR, LLM and TTS to remove inter-service hops. (v) Filler phrases only for slow tool calls, never to disguise the normal path. Not run: no real services; the figures above are an arithmetic budget.
+
+\textbf{What to remember.} Measure from the user's end of speech to the first audible sample, report percentiles (p50 and p95), and attack the serial wait first. Common mistake: quoting the LLM TTFT as ``the latency''.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#2]{Interview question (turn-taking). How does a voice agent decide that the user has finished speaking, why is a fixed silence timeout a poor compromise, and how can one quantify the trade-off between cutting people off and replying slowly?}\label{ch34:ai-2}
+\textbf{Idea.} Endpointing is a detection problem with two error types, like a threshold on a noisy signal. Declare end-of-turn too early and you interrupt a speaker who is only thinking (a false alarm); too late and you add dead air to every turn (a delay cost).
+
+\textbf{Model.} Let $\tau$ be the silence timeout. Pauses inside a turn have some distribution; the probability that a given pause exceeds $\tau$ is the survival function $S(\tau)$, and each turn with $m$ internal pauses is cut off with probability $1-(1-S(\tau))^m$. The delay cost is exactly $\tau$ added to every turn. Simulation (computed, $2\times10^5$ pauses, log-normal with median $0.25$ s and log-standard-deviation $0.8$, an assumed shape): $\tau=0.3$ s gives $S=0.41$, $\tau=0.5$ s $S=0.19$, $\tau=0.7$ s $0.10$, $\tau=1.0$ s $0.042$, $\tau=1.5$ s $0.013$. With $m=4$ internal pauses per turn the probability of at least one cut-off per turn is $88\%,\ 58\%,\ 34\%,\ 16\%,\ 5\%$. So a $0.5$ s timeout, which sounds snappy, would interrupt more than half of the multi-pause turns in this model.
+
+\textbf{Why a fixed timeout fails.} The pause distribution depends on context: after a complete question ``what is your name?'' a short gap is right; after ``my number is five five five\dots'' or a trailing ``and'' or ``um'', a long gap is right. Better systems (i) use a model on the transcript and the audio prosody (falling pitch, final lengthening) to output the probability that the turn is complete, with a short timeout when it is high and a long one when it is low; (ii) adapt to the speaker's rate; (iii) when unsure, respond with a very short backchannel rather than a full answer; (iv) allow barge-in so that a wrong early start can be interrupted cheaply.
+
+\textbf{What to remember.} Choose $\tau$ by minimising $c_{\text{cut}}P(\text{cut})+c_{\text{delay}}\tau$ on real pause data, and make it context-dependent. Common mistake: tuning only the average delay and ignoring the heavy tail of thinking pauses.
+\end{qa}
+
+\begin{qa}[AIQF\#3]{How should barge-in (the user speaking while the agent is talking) be implemented so that the agent stops at once, tells the model only what the user actually heard, and recovers from a false interruption such as a cough?}\label{ch34:ai-3}
+\textbf{Idea.} Three separate problems: stop the sound, fix the memory, and decide whether it was a real interruption. Think of an emergency valve in a pipe: it must close the pipe downstream (audio already buffered) as well as shut the source (generation).
+
+\textbf{Stop the sound.} Audio is queued in several places: the TTS producer, the network, the client playout buffer. A stop command must (i) cancel the LLM and TTS tasks, (ii) flush the server-side queue, and (iii) send a ``clear'' message so that the client discards what it has buffered. The visible delay is then one network leg plus the playout frame, not the length of the queue. Stopping with a short fade-out of $10$--$20$ ms avoids a click.
+
+\textbf{Fix the memory.} The LLM has generated, say, three sentences but the user heard only the first $1.4$ s. If the transcript passed back into the conversation contains all three sentences, the model will later believe the user heard things they did not. The client reports the played-out sample offset, the server maps this offset to the text through the word timestamps that the TTS produced, truncates the assistant message there, and appends a marker such as ``[interrupted]''.
+
+\textbf{Real or not.} Decide with a short confirmation window: require voice activity above an energy and model-probability threshold for about $200$--$300$ ms or a few recognised words, and use echo cancellation so that the agent's own voice from the speaker is not taken for the user. If the window ends and the sound was a cough or noise, resume the interrupted sentence (the audio is still available if kept) or continue from the next clause.
+
+\textbf{Demonstration.} A small \texttt{asyncio} program (run) in which a producer task streams chunks and the consumer cancels the producer after $10$ chunks shows the producer receiving \texttt{CancelledError} at chunk $10$ and no further chunks produced. That is the pattern: cancellation must propagate to every upstream task.
+
+\textbf{What to remember.} Stop upstream and downstream, truncate the context to what was played, confirm before deciding. Common mistake: cancelling the generation but leaving a second of audio in the client buffer.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#4]{Coding question (streaming proxy). Write a service that forwards streaming text-to-speech audio from a vendor to a browser and, when the browser disconnects or the user navigates away, stops the upstream request cleanly. What are the failure modes?}\label{ch34:ai-4}
+\textbf{Idea.} The proxy is a pipe with a valve at each end: bytes flow vendor $\to$ proxy $\to$ browser, and closing one end must close the other so that nothing keeps running (and billing) with nobody listening.
+
+\textbf{Pattern (Python \texttt{asyncio}; the upstream here is a stub).}
+\begin{flushleft}\small\ttfamily\raggedright
+\hspace*{0.0em}async def proxy(upstream, ws): \\
+\hspace*{2.4em}pump = asyncio.create\_task(pump\_audio(upstream, ws)) \\
+\hspace*{2.4em}watch = asyncio.create\_task(ws.wait\_closed()) \\
+\hspace*{2.4em}done, pending = await asyncio.wait(\{pump, watch\}, \\
+\hspace*{12.0em}return\_when=asyncio.FIRST\_COMPLETED) \\
+\hspace*{2.4em}for t in pending: t.cancel() \\
+\hspace*{2.4em}await asyncio.gather(*pending, return\_exceptions=True) \\
+\hspace*{2.4em}await upstream.aclose()
+\end{flushleft}
+The pump reads chunks with a bounded queue (back-pressure), writes to the socket, and on \texttt{CancelledError} runs its cleanup and re-raises. Tested (run, stub upstream emitting a chunk every $10$ ms): after $10$ chunks the client side returned and the upstream task logged cancellation at chunk $10$, producing no further chunks.
+
+\textbf{Failure modes.} (i) Swallowing \texttt{CancelledError} so the upstream keeps streaming. (ii) Unbounded buffering when the browser is slow: memory grows and cancellation takes long; bound the queue and drop or disconnect. (iii) Half-open TCP connections: the server only notices after a keep-alive timeout, so send application heartbeats. (iv) Cancelling the \emph{read} but not the vendor request, so the vendor continues synthesising and billing. (v) Races where the final chunk and the close arrive together; make cleanup idempotent. (vi) A retry layer that re-issues the request after cancellation.
+
+\textbf{What to remember.} Race the two sides with \texttt{FIRST\_COMPLETED}, cancel the loser, await it, close the upstream. Not run against a real vendor API.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#5]{Cascaded speech recognition + language model + speech synthesis versus a native speech-to-speech model: argue both sides, and say what half-duplex and full-duplex mean for each.}\label{ch34:ai-5}
+\textbf{Idea.} The cascade is a sequence of specialists with a text bottleneck between them; the native model works on audio tokens directly. The question is what the bottleneck costs and what it buys.
+
+\textbf{For the cascade.} (i) Each stage can be swapped, tuned and evaluated separately (WER for ASR, a text benchmark for the LLM). (ii) The best text LLMs, tool calling and structured output are available. (iii) The transcript is a natural audit log and the place for guardrails and PII redaction. (iv) Cost per minute is predictable. \textbf{Against.} The latencies add (see the budget question), the text bottleneck discards prosody, emotion, speaker identity, laughter and hesitation, and errors compound: if ASR, LLM and TTS are right with probabilities $0.97$, $0.95$ and $0.99$ the chain is right with $0.97\times0.95\times0.99\approx0.91$ (assuming independence, an optimistic simplification).
+
+\textbf{For native speech-to-speech.} Lower latency potential (no waiting for the final transcript), preserved paralinguistics, natural overlap and backchannels. \textbf{Against.} Less controllable tool calling and reasoning in many systems, harder to inspect, harder to guard (no clean text to filter before it is spoken), and more expensive per minute of audio tokens (several tens of tokens per second of audio versus roughly $3$ tokens per second of text).
+
+\textbf{Duplex.} Half-duplex means one party at a time: the system listens or speaks, with explicit turn-taking logic and barge-in as an exception. Full-duplex models listen and speak simultaneously, so interruptions and backchannels such as ``mm-hm'' are modelled rather than detected by rules. Cascades are naturally half-duplex; native models are the route to full-duplex. Quoted from memory: public products mix the two, with a speech-native model for chat and a cascade where tools or compliance dominate. Not run.
+
+\textbf{What to remember.} Cascade for control and inspectability, native for naturalness and speed; a hybrid (native front end, text tools behind it) is common. Common mistake: assuming ``end-to-end'' is automatically better without measuring tool-call accuracy.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#6]{Why do real-time voice products prefer WebRTC to WebSocket over a lossy network, and how large should the jitter buffer be? Use a model of packet delay to show the trade-off between added delay and discarded late packets.}\label{ch34:ai-6}
+\textbf{Idea.} Audio is a flow with a deadline: a frame that arrives after its playout time is useless. TCP (under WebSocket) guarantees delivery and order, which is exactly wrong for audio: one lost packet blocks everything behind it (head-of-line blocking) until it is retransmitted. WebRTC uses UDP-based RTP with loss concealment, congestion control, echo cancellation and a built-in jitter buffer.
+
+\textbf{Head-of-line numbers.} At $50$ packets/s (20 ms frames) and loss probability $p$, the chance of at least one loss in a second is $1-(1-p)^{50}$ (computed): $22\%$ at $p=0.5\%$, $40\%$ at $1\%$, $64\%$ at $2\%$, $92\%$ at $5\%$. Over TCP each loss stalls the stream for at least one round trip ($\gtrsim$ RTT, more if the timer fires), so audible stalls occur about once per second at $2\%$ loss; over RTP one $20$ ms frame is concealed.
+
+\textbf{Jitter buffer.} Let the one-way packet delay be $J$ with mean $20$ ms. A buffer of depth $B$ plays each packet at $20+B$ ms after sending and discards packets with $J>20+B$ (they arrive too late). Simulation (computed, gamma-distributed delay, shape $2$, an assumed shape; $5\times10^5$ packets): late-packet fraction for $B=0,20,40,60,80,120$ ms is $41\%,\,9.2\%,\,1.8\%,\,0.29\%,\,0.05\%,\,<0.001\%$. A good setting is therefore about the $99$th to $99.9$th percentile of the delay ($66$ ms here, $p_{99}$), and an adaptive buffer tracks it, growing during bursts and shrinking in quiet periods.
+
+\textbf{When WebSocket is fine.} Server-to-server legs on a clean network, where loss is negligible and simplicity wins; WebRTC for the last mile to browsers and phones. SIP/RTP is the telephone-network equivalent.
+
+\textbf{What to remember.} Latency budget and loss budget are traded through the buffer depth; use UDP-based transport for the last mile. Common mistake: choosing buffer size by the mean delay.
+\end{qa}
+
+\begin{qa}[AIQF\#7]{Explain streaming TTS with sentence (clause) chunking: how does it cut the time to first audio, what condition prevents the audio from stalling mid-reply, and what does it cost in naturalness?}\label{ch34:ai-7}
+\textbf{Idea.} The LLM produces text faster than people speak, so the TTS can start on the first clause and stay ahead of playback, like starting to drain a tank before it is full as long as the inflow exceeds the outflow.
+
+\textbf{Numbers (computed).} Speech at $150$ words/minute is $2.5$ words/s, about $3.25$ tokens/s. An LLM generating $60$ tokens/s is about $18$ times faster than playback. A first chunk of $8$, $15$ or $25$ tokens costs $133$, $250$ or $417$ ms of generation but yields $2.5$, $4.6$ or $7.7$ s of audio. So a short first chunk lowers TTFA while giving plenty of audio runway for the next chunk to be synthesised.
+
+\textbf{No-underrun condition.} Let the TTS real-time factor be $\mathrm{RTF}=$ synthesis time / audio duration. For chunk $k$ of audio duration $a_k$ the next chunk must be ready before the buffered audio runs out: $\mathrm{RTF}\cdot a_{k+1}+\text{overhead}\le a_k+\text{buffered}$. With $\mathrm{RTF}<1$ the buffer grows; with $\mathrm{RTF}>1$ the stream eventually starves regardless of chunking. An initial buffer of one chunk absorbs start-up jitter.
+
+\textbf{Costs.} (i) Prosody: each chunk is synthesised without knowing the sentence that follows, so intonation at boundaries can sound reset; systems keep a look-ahead window or condition on previous audio. (ii) Chunk boundaries must be at punctuation, otherwise numbers (``3.14'') or abbreviations are split. (iii) Text normalisation needs context (see the normalisation question). (iv) More requests per reply.
+
+\textbf{What to remember.} Small first chunk, larger later chunks, and $\mathrm{RTF}<1$ with a buffer. Common mistake: chunking by a fixed token count instead of at linguistic boundaries.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#8]{Interview question (evaluation). Word error rate (WER) is the standard score for speech recognition. Define it, compute it for an example, put a confidence interval on a test-set value, say what it hides (for example ``ten'' versus ``two'' milligrams), and describe how to evaluate TTS when there is no single correct output.}\label{ch34:ai-8}
+\textbf{Definition.} Align the hypothesis to the reference word sequence by minimum edit distance; with $S$ substitutions, $D$ deletions, $I$ insertions and $N$ reference words, $\mathrm{WER}=(S+D+I)/N$. It can exceed $1$.
+
+\textbf{Examples (computed with a dynamic-programming edit distance).} Reference ``give the patient ten milligrams of metformin twice a day'' against ``give the patient two milligrams of metoprolol twice a day'': two substitutions out of ten words, $\mathrm{WER}=0.20$. Reference ``give the patient ten milligrams'' against ``give the patient 10 mg'': $\mathrm{WER}=0.40$, although the meaning is identical, because the formats differ; scoring must normalise numbers and abbreviations on both sides. Reference ``the cat sat'' against ``the cat sat on the mat'': three insertions, $\mathrm{WER}=1.0$.
+
+\textbf{Uncertainty.} Words are not independent; utterances are the sampling unit. Bootstrap utterances: for $200$ utterances of $10$ words with a true error rate $8\%$ the measured WER was $8.35\%$ and the $95\%$ bootstrap interval $[7.25\%,\,9.45\%]$ (computed), so a difference of $0.5$ point between two systems on this set is not significant; use a paired bootstrap on the same utterances.
+
+\textbf{What WER hides.} All words weigh the same, but a wrong drug name matters more than a wrong ``the''; so add entity error rate, slot accuracy on names, numbers and dates, and a clinical or task metric. It also hides latency, punctuation and speaker attribution, and averages over accents, so report per-group WER.
+
+\textbf{TTS.} No single reference exists. Use (i) intelligibility: run an ASR on the output and compute WER against the input text (catches skipped and repeated words); (ii) naturalness by listening tests (mean opinion score with confidence intervals) or pairwise preference, analysed with a sign test or Bradley--Terry; (iii) speaker similarity by embedding cosine; (iv) prosody and pronunciation checks on a targeted set (numbers, names).
+
+\textbf{What to remember.} WER is a count, not meaning; add bootstraps, per-slice scores and entity metrics. Common mistake: comparing WER across data sets with different normalisation.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#9]{How can a speech recognizer be made to recognise domain words (drug names, product names, surnames) that it rarely saw in training, using keyword boosting or contextual biasing with a list of expected words, and how can the list backfire?}\label{ch34:ai-9}
+\textbf{Idea.} The decoder picks the word sequence with the highest combined score. A bias list adds a bonus to hypotheses that contain listed phrases, tilting the competition between acoustically similar words, like adding a small drift to a random walk near a decision boundary.
+
+\textbf{Methods.} (i) Shallow fusion with a context graph: the log score of a hypothesis becomes $\log p_{\text{ASR}}+\lambda\log p_{\text{LM}}+b\cdot(\text{number of listed words matched})$, where the phrase list is compiled into a trie or finite-state graph and the bonus is given as the path walks through it. (ii) Deep contextual biasing: a neural encoder of the phrase list attended to by the decoder. (iii) Post-correction by an LLM given the list. (iv) Fine-tuning on synthetic speech of the terms.
+
+\textbf{Toy model of the trade-off (computed).} Let the acoustic margin favouring the true word be Gaussian with mean $0.5$ and standard deviation $1.5$; half of the utterances truly contain the listed word and half a confusable common word. With bonus $b$ added to the listed word: for $b=0$ the miss rate of the listed word is $37\%$ and the false insertion rate (common word replaced by the listed word) $37\%$; $b=1$ gives $16\%$ and $63\%$; $b=2$ gives $4.8\%$ and $84\%$; $b=3$ gives $1\%$ and $95\%$. Raising $b$ trades missed domain words for spurious ones, and a large boost makes the output look right while being wrong.
+
+\textbf{Backfire.} (i) A chart listing ``metoprolol'' makes the system hear ``metformin'' as metoprolol, silently, in a safety-critical setting. (ii) Long lists (thousands of items) raise the chance that some listed word resembles a common word. (iii) Boosting short, common-looking phrases is dangerous. Mitigations: per-item bonuses scaled by length and rarity, boost only when the context is active (a medication section), keep the unboosted hypothesis and flag disagreements for review, and evaluate false insertions on held-out audio \emph{without} the listed words.
+
+\textbf{What to remember.} Biasing moves the operating point on a ROC-like curve; measure both misses and false insertions. Common mistake: reporting only recall of the boosted terms.
+\end{qa}
+
+\begin{qa}[AIQF\#10]{How does a Transformer speech encoder work in streaming mode, and what do chunk size and look-ahead mean for latency and compute? Illustrate with the attention mask.}\label{ch34:ai-10}
+\textbf{Idea.} Offline encoders let every frame attend to the whole utterance, which needs the end of the audio. For streaming, restrict each frame to a block of the past plus a small look-ahead, so a frame's output can be produced once its chunk has arrived, like a filter with a finite look-ahead window instead of a non-causal filter on the full record.
+
+\textbf{Mask.} Split the $T$ frames into chunks of $c$ frames. A frame in chunk $j$ attends to all frames in chunks $j-L,\dots,j$ (left context $L$ chunks) and to the first $l$ frames of chunk $j+1$ (look-ahead). Built numerically for $T=100$, $c=10$, $l=5$, $L=2$: $31.5\%$ of the entries of the full $T\times T$ mask are non-zero (computed). For a long utterance of $T=3000$ frames with $c=40$, $L=4$, $l=10$ the fraction is about $7\%$, so attention cost per layer is linear in $T$ ($\approx(L+1)c+l$ keys per query) instead of quadratic.
+
+\textbf{Latency.} The algorithmic delay is the time to collect a chunk plus the look-ahead: for $c=10$, $l=5$ frames (at, say, a $40$ ms frame rate after subsampling) the worst case is $15$ frames $=600$ ms and the average wait over a chunk is $(c-1)/2+l=9.5$ frames. Look-ahead accumulates over layers if every layer looks ahead; to avoid this, systems look ahead in the input features or in a few layers only. Smaller chunks reduce delay but lower accuracy (less context); a typical practice is to train with random chunk sizes so one model serves several latency settings (quoted from memory; not run on a real model).
+
+\textbf{Related decoders.} Streaming transducer (RNN-T) decoders emit tokens frame by frame, and the endpoint detector watches for the end-of-sentence token.
+
+\textbf{What to remember.} Streaming is chunked attention with a fixed finite left context; delay is chunk plus look-ahead. Common mistake: counting only the chunk size, not the cumulative look-ahead.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#11]{Why does speech recognition do worse on phone calls than on studio audio, and what can be done? Quantify the effect of the $8$ kHz sampling and of the $\mu$-law codec.}\label{ch34:ai-11}
+\textbf{Idea.} The phone channel is a band-limited, noisy, compressed measurement of the voice. Information lost in the channel cannot be recovered by the model, only guessed from priors.
+
+\textbf{Bandwidth.} Telephone speech is sampled at $8$ kHz, so by the Nyquist theorem (the highest representable frequency is half the sampling rate) content above $4$ kHz is gone, and in the analogue network the passband is about $300$--$3400$ Hz. Fricatives such as /s/ and /f/ carry much of their energy above $4$ kHz and distinguishing ``fifty'' from ``sixty'' or ``f'' from ``s'' on a letter-spelled code is harder. Wideband ($16$ kHz) models see more; narrowband input must be matched by training on band-limited data or by resampling.
+
+\textbf{Codec.} G.711 uses $\mu$-law companding with $\mu=255$ to code each sample in $8$ bits, giving a nearly constant signal-to-quantisation-noise ratio over the dynamic range. Computed on a Laplacian-distributed signal (a crude stand-in for speech amplitudes): at an rms level of $-10$ dB relative to full scale the SNR is $36.6$ dB for plain 8-bit linear quantisation versus $37.9$ dB for $\mu$-law; at $-30$ dB the linear SNR drops to $16.7$ dB while $\mu$-law gives $36.5$ dB; at $-40$ dB, $7.2$ dB versus $33.6$ dB. So the codec itself is benign for quiet talkers; the damage is elsewhere.
+
+\textbf{Other causes.} More aggressive mobile codecs (low-bit-rate, with packet loss concealment), clipping, line noise, echo, far-field speakerphones, transcoding between codecs, and short responses (``yes'', digits) with little context.
+
+\textbf{Remedies.} Fine-tune on in-domain telephone audio (real or simulated by band-limiting, codec round trips and noise), use a model trained at $8$ kHz or with bandwidth augmentation, enable contextual biasing for expected answers, confirm critical values by read-back, and use DTMF for digits when possible.
+
+\textbf{What to remember.} Train as you test: simulate the channel. Common mistake: upsampling $8$ kHz to $16$ kHz and expecting wideband accuracy.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#12]{A production speech recogniser must handle speakers who switch between languages inside a sentence (code-switching) and a range of accents. How would you detect the language per segment and avoid flip-flopping, and how would you evaluate it?}\label{ch34:ai-12}
+\textbf{Idea.} Language identification (LID) gives per-frame or per-segment posteriors that are noisy; true switches are rare compared with frames, so the right model is a hidden Markov chain with a switching penalty, which is a smoothing filter on a noisy two-state signal.
+
+\textbf{Toy demonstration (computed).} Take $60$ frames, language $0$ for the first $30$ and language $1$ for the next $30$, with per-frame posterior $P(\text{lang }0)$ equal to $0.5\pm0.12$ plus Gaussian noise of standard deviation $0.35$ (clipped). Frame-wise argmax gives $31$ switches and $33\%$ frame errors. A Viterbi decoder that charges a log-penalty for each switch gives, for penalty $0,2,4,8$: $31,2,1,1$ switches and $33\%,5\%,1.7\%,1.7\%$ frame errors. The penalty encodes the prior that a speaker does not change language every $20$ ms.
+
+\textbf{In practice.} (i) Use a multilingual acoustic model with a shared token set so that no hard language decision is needed; code-switched training data (real or synthesised by splicing) is crucial. (ii) Add language tokens as soft conditioning. (iii) Choose the switch penalty by cross-validation on code-switched data: too high merges a short English insert such as a brand name into the main language. (iv) Transliteration issues: the same word may be written in two scripts, so normalise before scoring.
+
+\textbf{Accents.} Accent is a distribution shift; test per accent group, add augmentation (speed, noise, accent-diverse data), and use speaker adaptation or contextual biasing for names. Evaluate with WER per language and per accent, a mixed-error rate (character errors for scripts without word spaces), and a switch-point accuracy (is the switch detected within a tolerance, say $300$ ms).
+
+\textbf{What to remember.} Smooth the LID decision with a switch prior; judge by slice-wise metrics. Common mistake: averaging WER over the whole set so that the code-switch slice disappears.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#13]{Design speaker diarisation (who spoke when) for a two- or three-person conversation, explain how the diarisation error rate (DER) is computed, and how clusters are turned into roles such as clinician and patient rather than speaker 0 and speaker 1.}\label{ch34:ai-13}
+\textbf{Pipeline.} (i) Voice-activity detection removes silence. (ii) Cut speech into short windows ($1$--$2$ s) and compute a speaker embedding for each, a vector whose cosine distance is small within a speaker. (iii) Cluster the embeddings (agglomerative or spectral clustering, the number of speakers estimated from the eigengap or a threshold); (iv) refine boundaries and handle overlapped speech with a segmentation model; (v) merge with the ASR words using timestamps.
+
+\textbf{DER.} $\mathrm{DER}=(\text{missed speech}+\text{false-alarm speech}+\text{speaker confusion})/\text{total reference speech}$, after the optimal one-to-one mapping between hypothesis and reference labels (labels are arbitrary). Worked example (computed): $750$ frames ($10$ ms each) of reference speech by two speakers; the hypothesis wrongly gives $10$ frames of speaker $0$ to speaker $1$ and relabels $30$ frames of speaker $0$ as a third speaker. No misses, no false alarm, confusion $40$, so $\mathrm{DER}=40/750=5.3\%$. A collar (ignore $\pm0.25$ s around boundaries) and treatment of overlap change the number, so always state the protocol.
+
+\textbf{From clusters to roles.} Clusters are anonymous. Assign roles by (i) enrolment (the clinician's voice embedding is known), (ii) content: a classifier on each cluster's text (who asks questions, who uses medical vocabulary, who says ``your symptoms''), combined with the cluster's total talk time; (iii) channel or device metadata when available. Treat it as a joint decision with a probability per role and flag low confidence. Errors are asymmetric: a symptom attributed to the wrong person in a medical note is worse than a boundary shifted by $200$ ms.
+
+\textbf{What to remember.} DER needs optimal label mapping; role attribution is a downstream classification on text plus enrolment. Common mistake: evaluating clusters while the product needs roles.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#14]{Why is text normalisation, converting ``\$12.50'', ``3/4/2025'', ``555-0199'', ``Dr.'' and ``1984'' to spoken words, the place where text-to-speech quality often fails in production, and how do you design and test it?}\label{ch34:ai-14}
+\textbf{Idea.} Written language is ambiguous until context is known, and a TTS model reads exactly what it is given. The mapping from written to spoken form is a context-dependent function, not a lookup.
+
+\textbf{Examples (a small rule-based normaliser, run).} ``\$12.50'' becomes ``twelve dollars and fifty cents''; ``555-0199'' becomes ``five five five, zero one nine nine'' (digit by digit for phone numbers); ``3/4/2025'' became ``month three day four year two thousand twenty-five'' under a US assumption, but is ``the third of April'' in many countries. The same rules read ``1984'' as ``one thousand nine hundred and eighty-four'' both for the year and for the price, wrong for the year (``nineteen eighty-four''); ``Dr.'' expanded correctly in ``Dr.\ Lee'' but would be ``drive'' in ``Baker Dr.''; and ``St.'' was left unexpanded. These failures show that rules need context.
+
+\textbf{Design.} (i) Tokenise into semiotic classes (cardinal, ordinal, date, time, money, phone, address, abbreviation, URL, units). (ii) Classify each token using context (a classifier or sequence tagger, or an LLM prompted with a strict output format), then verbalise with a deterministic grammar per class, so that numbers are never hallucinated. (iii) Make locale an explicit input. (iv) Allow user pronunciation dictionaries and SSML overrides for brands and names. (v) Keep a guard: if the classifier is uncertain, fall back to the safest reading or ask.
+
+\textbf{Testing.} Build a regression set of hard cases per class and locale, check that numbers read back to the same value by running ASR on the audio and comparing digits, and track the rate of ``value mismatch'' errors, which matter more than prosody.
+
+\textbf{What to remember.} Normalisation is classification plus a deterministic verbaliser. Common mistake: letting a language model rewrite numbers freely (it may drop a digit).
+\end{qa}
+
+\begin{qa}[interview; AIQF\#15]{Design the safety stack for a voice-cloning product: consent, watermarking and abuse response. Show how a watermark can be embedded and detected statistically and how robust it is to noise.}\label{ch34:ai-15}
+\textbf{Idea.} Cloning is dual-use, so layers are needed: prevent unauthorised cloning, make output traceable, detect abuse after the fact. No single layer is reliable.
+
+\textbf{Consent.} Verify the speaker: a live challenge phrase read aloud (so a replayed recording fails), liveness and voice match against the enrolment sample, an account with identity checks for high-quality cloning, a block list of public figures and a policy on political content, rate limits and logging of every clone with its creator. Third-party voices require documented permission.
+
+\textbf{Watermark (principle, demonstrated at toy scale).} Add to the audio $x$ a low-amplitude pseudo-random sequence $k$ known only to the provider: $y=x+\alpha k$. Detection correlates a high-passed copy of the signal with the key; under no watermark the statistic is approximately standard normal, under watermark it is large. Computed on $5$ s of synthetic coloured noise at $16$ kHz (key of $\pm1$ chips, one per sample): no watermark gives $z=-0.7$; $\alpha=0.01$ (about $-40$ dB relative to the unit-variance signal) gives $z=40$; $\alpha=0.02$ gives $z=79$; adding white noise of standard deviation $0.1$ gives $z=23$ and $46$. So a very quiet watermark is detected with huge margin here. Caveats (not run on real speech): real audio is lossy-compressed, resampled, re-recorded through loudspeakers and may be time-shifted, which a sample-level key does not survive; production schemes embed in a perceptually shaped spectral domain with synchronisation and error-correcting codes, and attackers can try to remove them.
+
+\textbf{Abuse response.} Classifiers for scam and impersonation patterns, a takedown path, a public detector tool, and cooperation with platforms. Detection of synthetic speech without a watermark is an arms race with false positives, so treat it as a signal only.
+
+\textbf{What to remember.} Defence in depth: verify consent, watermark, detect, respond. Common mistake: relying on a detector that is itself unvalidated against the newest generators.
+\end{qa}
+
+\begin{qa}[AIQF\#16]{Design an automatic dubbing pipeline that turns an English video into Spanish with the same speakers and the same timing. Where does the timing constraint bite, and how do you handle it?}\label{ch34:ai-16}
+\textbf{Pipeline.} Separate speech from music and effects; diarise; transcribe with word timestamps; translate with a length-aware model; synthesise each speaker with a cloned or matched voice; time-align; remix with the original background; optionally adjust lip movements.
+
+\textbf{Timing constraint.} The translation must fit in the same time slot. Spanish typically needs more syllables than English for the same content; with an assumed $15\%$ expansion, $180$ syllables per minute of English become $207$. If the speaking rate were forced to be the same this would not fit; a speed-up factor $1.15$ would be needed, which is already near the limit of natural speech (changes beyond about $\pm10$--$15\%$ sound hurried or slow).
+
+\textbf{Handling.} (i) Length-controlled translation: generate several candidates, score each by predicted duration (syllable count times a speaker rate) and choose the one that fits; (ii) allow modest rate change per segment, smoothed across neighbouring segments so it is not noticeable; (iii) borrow time from pauses; (iv) as a last resort let the segment overflow into silence or shorten the text; (v) keep the synchrony with on-screen events (a cut, a gesture) as hard anchors.
+
+\textbf{Quality checks.} Back-translate and compare meaning; run ASR on the output audio to check intelligibility; compare per-speaker embedding similarity to the original; check duration error per segment (target under about $100$--$200$ ms); human review for sensitive content. Consent for voice cloning applies here too.
+
+\textbf{What to remember.} Dubbing is constrained translation plus rate control. Common mistake: translating first and discovering afterwards that the audio is $20\%$ too long.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#17]{Interview question (capacity planning for voice). A voice-agent service receives $6000$ calls per hour, each lasting $3$ minutes on average. How many simultaneous call slots are needed so that at most $1\%$ of calls are blocked, why is this a different capacity problem from serving text chat, and what drives the cost per minute?}\label{ch34:ai-17}
+\textbf{Idea.} A voice call holds a stateful real-time stream for its whole duration: a slot (ASR stream, TTS stream, session state, a share of LLM capacity) is occupied even when nobody is talking. This is a telephone-trunk problem: Erlang's loss formula.
+
+\textbf{Offered load.} $A=\lambda\,\bar s=(6000/60)\ \text{calls/min}\times3\ \text{min}=300$ erlangs (average concurrency). The Erlang-B blocking probability for $N$ slots follows the recursion $B_0=1$, $B_k=AB_{k-1}/(k+AB_{k-1})$. Computed: $N=300$ gives $B=4.5\%$; $N=320$ gives $1.3\%$; $N=324$ is the smallest with $B\le1\%$; $N=340$ gives $0.17\%$; $N=360$ gives $0.0075\%$. Hence about $8\%$ headroom above the mean; the relative headroom shrinks as $1/\sqrt A$ for larger systems (the Poisson fluctuation of concurrency is $\sqrt A\approx17$ here).
+
+\textbf{Differences from text chat.} Text requests are short bursts that can be queued and batched, so the load is requests per second and latency tolerance is seconds. Voice is hard real time: audio frames every $20$ ms, no buffering of seconds, so overload must be rejected or degraded at admission, not queued. Peaks are tied to the clock (business hours), and TTS and ASR are served as streams on accelerators where concurrent streams per GPU are limited by real-time factor.
+
+\textbf{Cost per minute.} Sum of per-minute costs: telephony (carrier minutes), ASR (audio seconds), LLM (input tokens re-read every turn, so conversation history makes input cost grow with call length, and prompt caching helps), TTS (characters or seconds), plus the idle share of reserved capacity. Reduce by prompt caching, shorter prompts, small model for routine turns, avoiding silence billing, and autoscaling slots to the diurnal curve. Not run on real systems; formula and numbers are computed.
+
+\textbf{What to remember.} Use Erlang B for concurrency, add headroom for bursts, reject early. Common mistake: sizing to the average concurrency of $300$ and discovering $4.5\%$ of callers are turned away.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#18]{Forward-deployed scenario. A contact centre wants to replace its phone menu (IVR) with a voice agent, and a hospital group wants appointments confirmed by phone. How do you define success, protect against errors such as voicemail pick-ups, and decide when to hand over to a human?}\label{ch34:ai-18}
+\textbf{Success metrics.} Containment (fraction of calls resolved without a human) is attractive but can be gamed by frustrating callers into hanging up; pair it with task completion verified against the backend system, the repeat-call rate within $7$ days, transfer quality (does the human get the context), customer satisfaction, and cost per resolved call. Set a baseline from the existing IVR before the pilot.
+
+\textbf{Expected value of a hand-over rule.} Let $p$ be the agent's probability of completing the task correctly. A human costs $c_h$; an agent error costs $c_e$ (re-work, complaint, clinical risk); the agent costs $c_a\ll c_h$. Hand over when $(1-p)c_e+c_a>c_h$, that is when $p<1-(c_h-c_a)/c_e$. For appointments $c_e$ is moderate and the threshold lower; for medication instructions $c_e$ is huge and the agent should only collect information. Calibrate $p$ from held-out calls, since uncalibrated confidence makes the rule meaningless.
+
+\textbf{Outbound calls and voicemail.} Detecting an answering machine is a classification with costs: leaving a health-related message on a voicemail is a privacy problem, whereas hanging up on a human wastes a contact. Use early audio features (long greeting, beep), set the threshold asymmetrically, and never speak protected details until the identity of the person is verified (date of birth or a code).
+
+\textbf{Guardrails.} Confirm dates and names by read-back, constrain the agent to a scripted set of actions through tools with validation, log all calls with consent notices, make human escalation available at any time (``agent'' or ``operator'' always works), and run a shadow period where the agent proposes and a human decides.
+
+\textbf{What to remember.} Define success from outcomes, calibrate confidence, and keep the human exit. Common mistake: celebrating containment while repeat calls rise.
+\end{qa}

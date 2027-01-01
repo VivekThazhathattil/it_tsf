@@ -1,0 +1,409 @@
+%%CH 39
+\begin{qa}[notebook Q73]{The second-order linear homogeneous equation $ay''+by'+cy=0$ has constant coefficients ($a\neq0$) and a characteristic equation $ar^2+br+c=0$ with two distinct real roots $r_1\neq r_2$. Prove that $\ee^{r_1x}$ and $\ee^{r_2x}$ form a fundamental set of solutions (two independent solutions that generate every solution) and compute their Wronskian.}\label{ch39:cp-q73}
+\textbf{They are solutions.} Try $y=\ee^{rx}$; then $y'=r\ee^{rx}$ and $y''=r^2\ee^{rx}$, so
+\[ ay''+by'+cy=(ar^2+br+c)\ee^{rx}. \]
+This vanishes exactly when $r$ is a root of the characteristic polynomial. Hence $y_1=\ee^{r_1x}$ and $y_2=\ee^{r_2x}$ both solve the equation.
+
+\textbf{Wronskian.} The Wronskian of two functions is the determinant of the matrix of the functions and their first derivatives:
+\[ W(y_1,y_2)=\begin{vmatrix}\ee^{r_1x}&\ee^{r_2x}\\ r_1\ee^{r_1x}&r_2\ee^{r_2x}\end{vmatrix}=(r_2-r_1)\,\ee^{(r_1+r_2)x}. \]
+
+\textbf{Independence.} Because $r_1\neq r_2$ and the exponential is never zero, $W(x)\neq0$ for every real $x$. If $c_1y_1+c_2y_2\equiv0$, then also $c_1y_1'+c_2y_2'\equiv0$; this linear system has determinant $W\neq0$, so $c_1=c_2=0$ and the functions are linearly independent.
+
+\textbf{Fundamental set.} The solution space of a second-order linear homogeneous equation is two-dimensional (the initial data $y(x_0),y'(x_0)$ fix a solution uniquely), so two independent solutions span it. Therefore every solution is $y=C_1\ee^{r_1x}+C_2\ee^{r_2x}$.
+
+\textbf{Meaning.} Each exponential is an independent mode with its own growth or decay rate $r_i$, much like two normal modes of a linearised flow with different eigenvalues; neither is a multiple of the other.
+
+\textbf{What to remember.} $W=(r_2-r_1)\ee^{(r_1+r_2)x}$; it vanishes only when the roots coincide, which is exactly the repeated-root case needing a different second solution.
+\end{qa}
+
+\begin{qa}[notebook Q74]{The characteristic equation of $ay''+by'+cy=0$ ($a\neq0$) has a repeated root $\lambda$, that is $ar^2+br+c=a(r-\lambda)^2$. Derive the general solution, using reduction of order (substituting $y=v(x)\,y_1(x)$ with $y_1$ a known solution) to justify the extra solution $x\ee^{\lambda x}$.}\label{ch39:cp-q74}
+\textbf{Set-up.} Expanding $a(r-\lambda)^2$ gives $b=-2a\lambda$, $c=a\lambda^2$, so the equation is $y''-2\lambda y'+\lambda^2y=0$. The root supplies only one exponential solution, $y_1=\ee^{\lambda x}$; a second, independent solution is needed because the solution space is two-dimensional.
+
+\textbf{Reduction of order.} Look for $y_2=v(x)\ee^{\lambda x}$ with an unknown function $v$. Then
+\[ y_2'=(v'+\lambda v)\ee^{\lambda x},\qquad y_2''=(v''+2\lambda v'+\lambda^2v)\ee^{\lambda x}. \]
+Substituting into $y''-2\lambda y'+\lambda^2y$ and collecting terms:
+\[ \ee^{\lambda x}\big[(v''+2\lambda v'+\lambda^2v)-2\lambda(v'+\lambda v)+\lambda^2v\big]=\ee^{\lambda x}\,v''=0. \]
+All terms containing $v$ and $v'$ cancel, because $\ee^{\lambda x}$ already solves the equation. Since $\ee^{\lambda x}\neq0$, we need $v''=0$, so $v=C_1+C_2x$.
+
+\textbf{Result.} The $C_1$ part just reproduces $y_1$; the new independent function is $y_2=x\ee^{\lambda x}$, and
+\[ y=(C_1+C_2x)\ee^{\lambda x}. \]
+
+\textbf{Check by Wronskian.} $W(\ee^{\lambda x},x\ee^{\lambda x})=\ee^{\lambda x}(1+\lambda x)\ee^{\lambda x}-x\ee^{\lambda x}\lambda\ee^{\lambda x}=\ee^{2\lambda x}\neq0$, so they are independent.
+
+\textbf{Meaning.} The factor $x$ is the ``degenerate-mode'' correction: two modes with the same rate coalesce, and the second one grows linearly relative to the first, exactly as for a defective (Jordan-block) matrix.
+
+\textbf{What to remember.} Repeated root $\lambda$ gives $(C_1+C_2x)\ee^{\lambda x}$; never write $C_1\ee^{\lambda x}+C_2\ee^{\lambda x}$, which is a single constant.
+\end{qa}
+
+\begin{qa}[notebook Q75]{Solve $y''+6y'+9y=0$ and explain why the solution $(c_1+c_2x)\ee^{-3x}$ is necessary. What goes wrong if one incorrectly assumes two independent exponential solutions?}\label{ch39:cp-q75}
+\textbf{Solution.} Try $y=\ee^{rx}$: $r^2+6r+9=(r+3)^2=0$, a double root $r=-3$. This gives only the single solution $y_1=\ee^{-3x}$. Reduction of order, $y_2=v\ee^{-3x}$, leads to $v''\ee^{-3x}=0$ (as derived in general for a repeated root), so $v=A+Bx$ and the new solution is $y_2=x\ee^{-3x}$. Thus
+\[ y=(c_1+c_2x)\ee^{-3x}. \]
+
+\textbf{Check.} For $y_2=x\ee^{-3x}$: $y_2'=(1-3x)\ee^{-3x}$, $y_2''=(9x-6)\ee^{-3x}$, so $y_2''+6y_2'+9y_2=[9x-6+6-18x+9x]\ee^{-3x}=0$. The Wronskian is $W=\ee^{-6x}\neq0$.
+
+\textbf{Why it is necessary.} A second-order equation needs a two-parameter family to match two initial conditions $y(x_0)=y_0$, $y'(x_0)=v_0$. The double root yields only one exponential.
+
+\textbf{The wrong assumption.} Taking ``two'' exponentials $\ee^{-3x}$ and $\ee^{-3x}$ gives $y=(c_1+c_2)\ee^{-3x}=C\ee^{-3x}$, a one-parameter family. Its Wronskian is $0$, and it cannot satisfy arbitrary initial data: it forces $y'(x_0)=-3y(x_0)$, so, for example, $y(0)=1$, $y'(0)=0$ is unreachable, whereas the correct solution gives $y=(1+3x)\ee^{-3x}$.
+
+\textbf{What to remember.} Critical damping: both modes decay at rate $3$, and the missing degree of freedom is $x\ee^{-3x}$.
+\end{qa}
+
+\begin{qa}[notebook Q76]{Derive the real-valued general solution of $ay''+by'+cy=0$ (real coefficients, $a\neq0$) when the characteristic equation has complex conjugate roots $r=\alpha\pm\ii\beta$ with $\beta\neq0$. Start from the complex exponential solution and use Euler's formula to extract the real and imaginary parts.}\label{ch39:cp-q76}
+\textbf{Complex solution.} The function $z(x)=\ee^{(\alpha+\ii\beta)x}$ solves the equation because $\alpha+\ii\beta$ is a root (the substitution argument holds for complex $r$ as well). Euler's formula $\ee^{\ii\beta x}=\cos\beta x+\ii\sin\beta x$ gives
+\[ z(x)=\ee^{\alpha x}\cos\beta x+\ii\,\ee^{\alpha x}\sin\beta x. \]
+
+\textbf{Real and imaginary parts are solutions.} Write $z=u+\ii w$ with $u,w$ real. The operator $L=aD^2+bD+c$ has real coefficients, so $L z=Lu+\ii\,Lw=0$ and a complex number is zero only if both parts are zero: $Lu=0$ and $Lw=0$. Hence
+\[ y_1=\ee^{\alpha x}\cos\beta x,\qquad y_2=\ee^{\alpha x}\sin\beta x \]
+are real solutions. (The conjugate root gives $\bar z$, which adds nothing new: $u=(z+\bar z)/2$, $w=(z-\bar z)/2\ii$.)
+
+\textbf{Independence.}
+\[ W(y_1,y_2)=y_1y_2'-y_2y_1'=\beta\,\ee^{2\alpha x}(\cos^2\beta x+\sin^2\beta x)=\beta\,\ee^{2\alpha x}\neq0. \]
+
+\textbf{Result.}
+\[ y=\ee^{\alpha x}(C_1\cos\beta x+C_2\sin\beta x)=R\,\ee^{\alpha x}\cos(\beta x-\varphi). \]
+
+\textbf{Meaning.} $\alpha$ sets growth or decay of the envelope, $\beta$ the oscillation frequency. In the $(y,y')$ phase plane this is a spiral (inward for $\alpha<0$, outward for $\alpha>0$).
+
+\textbf{What to remember.} Real coefficients mean real and imaginary parts of one complex solution are two real solutions; do not keep both $\ee^{(\alpha\pm\ii\beta)x}$ separately with real constants.
+\end{qa}
+
+\begin{qa}[notebook Q77]{Solve $y''+2y'+5y=0$ and write the general solution in both complex-exponential and real trigonometric forms. Explain its interpretation as a damped oscillation.}\label{ch39:cp-q77}
+\textbf{Roots.} Substituting $y=\ee^{rx}$ gives $r^2+2r+5=0$, so $r=\dfrac{-2\pm\sqrt{4-20}}{2}=-1\pm2\ii$.
+
+\textbf{Complex form.} $y=C_1\ee^{(-1+2\ii)x}+C_2\ee^{(-1-2\ii)x}$ with complex constants $C_1,C_2$.
+
+\textbf{Real form.} Using $\ee^{(-1+2\ii)x}=\ee^{-x}(\cos2x+\ii\sin2x)$, the real and imaginary parts $\ee^{-x}\cos2x$ and $\ee^{-x}\sin2x$ are independent real solutions, so
+\[ y=\ee^{-x}(A\cos2x+B\sin2x)=R\,\ee^{-x}\cos(2x-\varphi),\quad R=\sqrt{A^2+B^2},\ \tan\varphi=B/A. \]
+(Real $A,B$ correspond to $C_2=\bar C_1$.)
+
+\textbf{Interpretation.} The real part $-1$ of the root gives the decaying envelope $\ee^{-x}$ (amplitude falls by a factor $\ee$ per unit of $x$); the imaginary part gives angular frequency $2$, period $\pi$. This is an underdamped oscillator: it crosses equilibrium repeatedly while damping removes energy, like a decaying oscillation in a damped spring or a ringing wake. For example, for $y(0)=1$, $y'(0)=0$: $A=1$, $-A+2B=0$, so $B=1/2$ and $y=\ee^{-x}(\cos2x+\tfrac12\sin2x)$.
+
+\textbf{What to remember.} Real part of the root = decay rate, imaginary part = frequency.
+\end{qa}
+
+\begin{qa}[notebook Q78]{Compare the three cases of roots of the characteristic equation $ar^2+br+c=0$ of the constant-coefficient equation $ay''+by'+cy=0$: distinct real roots, a repeated real root, and complex conjugate roots. Give the general solution in each case, the nature of the solutions, and the behaviour as $x\to\infty$.}\label{ch39:cp-q78}
+The case is decided by the sign of the discriminant $\Delta=b^2-4ac$.
+
+\textbf{$\Delta>0$, distinct real roots $r_1\neq r_2$.} $y=C_1\ee^{r_1x}+C_2\ee^{r_2x}$. Two independent non-oscillatory exponential modes (overdamped). A mode decays if its root is negative, grows if positive. As $x\to\infty$ the larger root dominates, $y\sim C_k\ee^{r_kx}$ with $r_k=\max(r_1,r_2)$, provided $C_k\neq0$. Decay to zero requires both roots negative.
+
+\textbf{$\Delta=0$, repeated root $r=-b/2a$.} $y=(C_1+C_2x)\ee^{rx}$ (critical damping). The factor $x$ is needed because only one pure exponential exists. For $r<0$ the solution still decays, since $x\ee^{rx}\to0$, but more slowly than $\ee^{rx}$ by a factor $x$ (the maximum of $x\ee^{rx}$ is at $x=1/|r|$). For $r>0$ it grows; for $r=0$ it grows linearly.
+
+\textbf{$\Delta<0$, complex roots $\alpha\pm\ii\beta$.} $y=\ee^{\alpha x}(C_1\cos\beta x+C_2\sin\beta x)$ (underdamped). Oscillation at angular frequency $|\beta|$ inside the envelope $\ee^{\alpha x}$: damped for $\alpha<0$, sustained for $\alpha=0$, growing for $\alpha>0$; always $|y|=O(\ee^{\alpha x})$.
+
+\textbf{Summary.}
+\begin{center}\begin{tabular}{lll}
+Case & General solution & Behaviour at large $x$\\\hline
+$\Delta>0$ & $C_1\ee^{r_1x}+C_2\ee^{r_2x}$ & dominated by the larger $r_i$\\
+$\Delta=0$ & $(C_1+C_2x)\ee^{rx}$ & governed by $x\ee^{rx}$\\
+$\Delta<0$ & $\ee^{\alpha x}(C_1\cos\beta x+C_2\sin\beta x)$ & oscillation in envelope $\ee^{\alpha x}$\\
+\end{tabular}\end{center}
+
+\textbf{What to remember.} Real parts of the roots control growth or decay, imaginary parts produce oscillation; stability needs all roots to have negative real part.
+\end{qa}
+
+\begin{qa}[notebook Q79]{For $ay''+by'+cy=0$ ($a\neq0$) with characteristic equation $ar^2+br+c=0$, how does the discriminant $\Delta=b^2-4ac$ determine the qualitative behaviour of the solutions, and how does this correspond to the classification of the equilibrium (critical point) of the equivalent two-dimensional first-order autonomous system?}\label{ch39:cp-q79}
+\textbf{Equivalent system.} Put $x_1=y$, $x_2=y'$. Then
+\[ \frac{d}{dx}\begin{pmatrix}x_1\\x_2\end{pmatrix}=A\begin{pmatrix}x_1\\x_2\end{pmatrix},\qquad A=\begin{pmatrix}0&1\\-c/a&-b/a\end{pmatrix}. \]
+The eigenvalues satisfy $\det(A-\lambda I)=\lambda^2+(b/a)\lambda+c/a=0$, which is the characteristic equation of the ODE divided by $a$. The trace and determinant are $\operatorname{tr}A=-b/a$, $\det A=c/a$, and
+\[ (\operatorname{tr}A)^2-4\det A=\frac{b^2-4ac}{a^2}=\frac{\Delta}{a^2}. \]
+So the sign of $\Delta$ is the sign of the discriminant of the eigenvalue problem, and the origin is the only equilibrium.
+
+\textbf{$\Delta>0$: real distinct eigenvalues.} Non-oscillatory exponential modes (overdamped). If $\det A<0$ (eigenvalues of opposite sign), saddle; if $\det A>0$ and $\operatorname{tr}A<0$, stable node; if $\det A>0$ and $\operatorname{tr}A>0$, unstable node.
+
+\textbf{$\Delta=0$: repeated eigenvalue.} A single eigendirection, degenerate (improper) node, corresponding to critical damping and the extra $x\ee^{rx}$ term.
+
+\textbf{$\Delta<0$: complex eigenvalues $\alpha\pm\ii\beta$.} Rotation with frequency $|\beta|$: stable spiral if $\alpha=-b/2a<0$, unstable spiral if $\alpha>0$, centre if $b=0$ (so $\alpha=0$; with $c/a>0$ this is the undamped oscillator).
+
+\textbf{Meaning.} Real eigenvalues give pure stretching or compression along eigendirections; complex eigenvalues add rotation. This is the same classification as the trace--determinant plane for the linearisation of any planar flow near a fixed point.
+
+\textbf{What to remember.} $\Delta$ chooses real versus complex (node versus spiral); the signs of trace and determinant choose stability.
+\end{qa}
+
+\begin{qa}[notebook Q80]{Prove that the set of solutions of the second-order linear homogeneous equation $ay''+by'+cy=0$ with constant coefficients ($a\neq0$) is a two-dimensional real vector space.}\label{ch39:cp-q80}
+\textbf{Vector space.} Let $S=\{y\in C^2(\mathbb R): ay''+by'+cy=0\}$ and $L=aD^2+bD+c$, with $D=d/dx$. $L$ is a linear operator, so for $y_1,y_2\in S$ and real $\alpha,\beta$: $L(\alpha y_1+\beta y_2)=\alpha Ly_1+\beta Ly_2=0$. Thus $S$ is closed under linear combinations (and contains $0$): it is a vector space, the kernel of $L$.
+
+\textbf{Dimension.} With $v=y'$ the equation is the first-order system
+\[ \frac{d}{dx}\begin{pmatrix}y\\v\end{pmatrix}=\begin{pmatrix}0&1\\-c/a&-b/a\end{pmatrix}\begin{pmatrix}y\\v\end{pmatrix}. \]
+For linear systems with constant (continuous) coefficients, the existence and uniqueness theorem says that for every $(\eta_1,\eta_2)\in\mathbb R^2$ there is exactly one solution with $y(x_0)=\eta_1$, $y'(x_0)=\eta_2$, defined for all $x$. Therefore the map $\Phi:S\to\mathbb R^2$, $\Phi(y)=(y(x_0),y'(x_0))$, is linear, injective (uniqueness: zero data gives $y\equiv0$) and surjective (existence). So $S\cong\mathbb R^2$ and $\dim S=2$.
+
+\textbf{An explicit basis.} Let $y_1,y_2$ be the solutions with data $(1,0)$ and $(0,1)$ at $x_0$. Their Wronskian at $x_0$ is $\begin{vmatrix}1&0\\0&1\end{vmatrix}=1\neq0$, so they are independent. Any solution with data $(\eta_1,\eta_2)$ equals $\eta_1y_1+\eta_2y_2$ by uniqueness.
+
+\textbf{Meaning.} A second-order system needs two pieces of initial information, displacement and velocity.
+
+\textbf{What to remember.} Linearity gives a vector space; uniqueness plus existence for initial data gives dimension exactly $2$ (the order of the equation).
+\end{qa}
+
+\begin{qa}[notebook Q81]{Once the general solution $y_h=C_1y_1+C_2y_2$ of the homogeneous equation $ay''+by'+cy=0$ is known, how is the non-homogeneous equation $ay''+by'+cy=f(x)$ solved? Compare the methods of undetermined coefficients and variation of parameters: how each works, for which forcing each is suitable, and their advantages and limitations.}\label{ch39:cp-q81}
+\textbf{Structure.} The difference of two solutions of the forced equation solves the homogeneous one, so $y=y_h+y_p$ with $y_p$ any particular solution; the solution set is the affine space $y_p+\operatorname{span}\{y_1,y_2\}$. The constants $C_1,C_2$ are then fixed by the initial or boundary conditions applied to the full $y$ (not to $y_h$ alone).
+
+\textbf{Undetermined coefficients.} Guess $y_p$ with the same functional type as $f$ (polynomial, $\ee^{rx}$, $\cos,\sin$ and finite products), with unknown coefficients, substitute, and match coefficients. It works because these functions form finite-dimensional spaces closed under differentiation. If the guess is already a homogeneous solution (resonance), multiply by $x^s$. Example: $y''-3y'+2y=\ee^x$, $y_h=C_1\ee^x+C_2\ee^{2x}$ contains $\ee^x$, so try $y_p=Ax\ee^x$: $y_p''-3y_p'+2y_p=-A\ee^x$, giving $A=-1$ and $y_p=-x\ee^x$.
+
+\textbf{Variation of parameters.} Let the constants vary: $y_p=u_1y_1+u_2y_2$, with $u_1'y_1+u_2'y_2=0$ and $u_1'y_1'+u_2'y_2'=f/a$. Solving with the Wronskian $W=y_1y_2'-y_2y_1'$:
+\[ u_1'=-\frac{y_2f}{aW},\quad u_2'=\frac{y_1f}{aW},\qquad y_p=-y_1\!\int\!\frac{y_2f}{aW}dx+y_2\!\int\!\frac{y_1f}{aW}dx. \]
+It needs no assumption on $f$ beyond integrability and works also for variable coefficients, at the price of integrals.
+
+\textbf{Comparison.}
+\begin{center}\begin{tabular}{lll}
+Method & Advantage & Limitation\\\hline
+Undetermined coefficients & algebra only, fast & constant coefficients; restricted $f$\\
+Variation of parameters & general $f$ and coefficients & integrals may be hard\\
+\end{tabular}\end{center}
+Undetermined coefficients is clearly better for polynomial, exponential and sinusoidal forcing (algebra versus integrals; e.g.\ for $y''+y=\sin3t$ it gives the answer from a $2\times2$ system instead of integrals of $\sin t\sin3t$ and $\cos t\sin3t$); for forcing such as $\tan x$, $\ln x$ or $\ee^{x^2}$ only variation of parameters works.
+
+\textbf{What to remember.} Constants fixed after adding $y_p$ to $y_h$; try undetermined coefficients first, fall back to variation of parameters.
+\end{qa}
+
+\begin{qa}[notebook Q82]{Extend the characteristic-equation method to the $n$-th order constant-coefficient equation $a_ny^{(n)}+\cdots+a_1y'+a_0y=0$: derive the form of the general solution for real roots of multiplicity $k$ and for complex conjugate roots of multiplicity $k$.}\label{ch39:cp-q82}
+\textbf{Characteristic polynomial.} Write the equation as $P(D)y=0$ with $D=d/dx$ and $P(\lambda)=a_n\lambda^n+\cdots+a_0$. Since $D^k\ee^{rx}=r^k\ee^{rx}$, we get $P(D)\ee^{rx}=P(r)\ee^{rx}$, so $\ee^{rx}$ is a solution exactly when $P(r)=0$. Factor $P(r)=a_n\prod_{j=1}^m(r-\lambda_j)^{k_j}$ with distinct roots $\lambda_j$ and $\sum k_j=n$.
+
+\textbf{Key identity.} Writing $y=\ee^{\lambda x}v(x)$ gives $(D-\lambda)y=\ee^{\lambda x}v'$, and by induction $(D-\lambda)^ky=\ee^{\lambda x}v^{(k)}$. Hence $(D-\lambda)^ky=0$ means $v^{(k)}=0$, i.e.\ $v$ is a polynomial of degree at most $k-1$. So the kernel of $(D-\lambda)^k$ is
+\[ \operatorname{span}\{\ee^{\lambda x},x\ee^{\lambda x},\dots,x^{k-1}\ee^{\lambda x}\}. \]
+For $P(D)=(D-\lambda)^kQ(D)$ these functions are still annihilated, because the factors commute.
+
+\textbf{Real root} $\lambda_j$ of multiplicity $k_j$ contributes $\sum_{\ell=0}^{k_j-1}C_{j\ell}\,x^\ell\ee^{\lambda_jx}$.
+
+\textbf{Complex roots.} For real coefficients, $\alpha+\ii\beta$ and $\alpha-\ii\beta$ have the same multiplicity $k$, and taking real and imaginary parts of $x^\ell\ee^{(\alpha+\ii\beta)x}$ gives the real solutions $x^\ell\ee^{\alpha x}\cos\beta x$ and $x^\ell\ee^{\alpha x}\sin\beta x$, $\ell=0,\dots,k-1$; the pair contributes
+\[ \sum_{\ell=0}^{k-1}x^\ell\ee^{\alpha x}(A_\ell\cos\beta x+B_\ell\sin\beta x). \]
+
+\textbf{Completeness.} The functions from all roots total $n$ and are linearly independent, and the solution space of an $n$-th order linear homogeneous equation has dimension $n$, so their combination is the general solution.
+
+\textbf{What to remember.} A root of multiplicity $k$ is multiplied by $1,x,\dots,x^{k-1}$; each real or complex pair of roots counts toward the total of $n$ solutions.
+\end{qa}
+
+\begin{qa}[notebook Q83]{For $L(D)y=g(t)$ with $D=d/dt$ and a constant-coefficient operator $L(D)=a_mD^m+\cdots+a_0$ with characteristic polynomial $L(\lambda)$, state and justify the rule for the form of a particular solution $y_p$ by undetermined coefficients when $g$ is (i) a polynomial, (ii) a polynomial times an exponential, (iii) an exponentially modulated sinusoid. Explain the role of the multiplier $t^s$.}\label{ch39:cp-q83}
+\textbf{Rule.} Choose $y_p$ in the smallest finite-dimensional space invariant under differentiation that contains $g$, multiplied by $t^s$, where $s$ is the multiplicity of the characteristic root associated with $g$ ($s=0$ if it is not a root):
+\begin{itemize}
+\item $g=P_n(t)$ (degree $n$): $y_p=t^sQ_n(t)$, $Q_n$ a general degree-$n$ polynomial; $s$ = multiplicity of $\lambda=0$.
+\item $g=P_n(t)\ee^{rt}$: $y_p=t^s\ee^{rt}Q_n(t)$; $s$ = multiplicity of $\lambda=r$.
+\item $g=\ee^{at}[P_n(t)\cos bt+R_n(t)\sin bt]$, $b\neq0$: $y_p=t^s\ee^{at}[S_n(t)\cos bt+T_n(t)\sin bt]$ with general degree-$n$ polynomials $S_n,T_n$ (both needed even if $g$ has only a cosine); $s$ = multiplicity of $\lambda=a+\ii b$ (the same as for $a-\ii b$, since the coefficients are real).
+\end{itemize}
+
+\textbf{Why $t^s$.} Use the shift identity $L(D)\big(\ee^{rt}v\big)=\ee^{rt}L(D+r)v$. If $L(r)\neq0$, then $L(D+r)$ is invertible on polynomials of degree $\le n$ (the constant term $L(r)$ makes the triangular matrix nonsingular), so a degree-$n$ polynomial $v$ exists. If $r$ is a root of multiplicity $s$, then $L(D+r)=D^sM(D)$ with $M(0)\neq0$; it lowers the degree by $s$ and annihilates polynomials of degree $<s$ (these are the homogeneous solutions $\ee^{rt},\dots,t^{s-1}\ee^{rt}$). To produce a degree-$n$ right-hand side one needs $v$ of degree $n+s$ with no terms below $t^s$, i.e.\ $v=t^sQ_n$. This is the minimal and sufficient correction. A trial lying in $\ker L(D)$ would give $L(D)y_p=0$ and could never generate $g$.
+
+\textbf{Meaning.} Resonance: the forcing has the same time structure as a natural mode, so the response gains extra algebraic growth $t^s$ rather than keeping the form of $g$.
+
+\textbf{What to remember.} Complete the trial polynomial, include both sine and cosine, and multiply by $t^s$ with $s$ the root multiplicity.
+\end{qa}
+
+\begin{qa}[notebook Q84]{Explain why the method of undetermined coefficients works for $L(D)y=g(t)$ (constant-coefficient operator $L(D)$) when the forcing $g$ lies in a family of functions closed under differentiation.}\label{ch39:cp-q84}
+\textbf{Idea.} Let $V$ be a finite-dimensional space of functions with $D(V)\subseteq V$ and $g\in V$; typical examples are $\operatorname{span}\{1,t,\dots,t^n\}$, $\operatorname{span}\{t^k\ee^{rt}\}_{k\le n}$ and $\operatorname{span}\{t^k\ee^{at}\cos bt,\ t^k\ee^{at}\sin bt\}_{k\le n}$.
+
+\textbf{Reduction to linear algebra.} If $D$ maps $V$ into itself, so does every power $D^k$ and any polynomial in $D$: $L(D)V\subseteq V$. So the differential problem restricts to the finite-dimensional linear map $L(D)|_V:V\to V$. With a basis $\phi_1,\dots,\phi_N$ of $V$ and $y_p=\sum c_j\phi_j$,
+\[ L(D)y_p=\sum_jc_jL(D)\phi_j\in V, \]
+and comparing coefficients with $g=\sum g_j\phi_j$ yields an $N\times N$ linear system for $c_1,\dots,c_N$. If $L(D)|_V$ is invertible there is exactly one solution.
+
+\textbf{Resonance = failure of invertibility.} $L(D)|_V$ is singular precisely when its kernel is nonzero, i.e.\ when a homogeneous solution lies in $V$. For $\ee^{rt}$: $L(D)\ee^{rt}=L(r)\ee^{rt}$, so $L(r)=0$ puts $\ee^{rt}$ in the kernel. More generally $L(D)(\ee^{rt}v)=\ee^{rt}L(D+r)v$; if $r$ is a root of multiplicity $s$, then $L(D+r)=D^sM(D)$ with $M(0)\neq0$. The remedy is to use the trial space $t^s\ee^{rt}\operatorname{span}\{1,\dots,t^n\}$, which is again closed under differentiation after adding the lower-degree terms and on which the operator is invertible.
+
+\textbf{Sinusoids.} $\ee^{at}\cos bt=\operatorname{Re}\,\ee^{(a+\ii b)t}$ and likewise for the sine, so the same argument applies with the complex root $a+\ii b$.
+
+\textbf{What to remember.} The method is linear algebra on a differentiation-invariant finite-dimensional space; $t^s$ repairs the singular (resonant) case.
+\end{qa}
+
+\begin{qa}[notebook Q85]{When does the method of undetermined coefficients fail or need modification for $L(D)y=g(t)$? Give resonance examples for polynomial, exponential and trigonometric forcing, and explain how the correct power of $t$ is determined.}\label{ch39:cp-q85}
+\textbf{Resonance.} The standard trial (same form as $g$) fails when it contains a homogeneous solution, since then $L(D)y_p=0$ for that part. The cure is to multiply the trial by $t^s$, where $s$ is the multiplicity of the characteristic root associated with the forcing: $\lambda=0$ for polynomials, $\lambda=r$ for $\ee^{rt}$, $\lambda=a\pm\ii b$ for $\ee^{at}\cos bt$, $\ee^{at}\sin bt$. If that number is not a root, $s=0$.
+
+\textbf{Polynomial.} $y''=1$: $L(\lambda)=\lambda^2$, so $0$ is a double root and $y_p=A$ (or $At+B$) fails since $1,t$ are homogeneous solutions. Use $y_p=At^2$: $2A=1$, $y_p=t^2/2$.
+
+\textbf{Exponential.} $y''-2y'+y=\ee^t$: $L(\lambda)=(\lambda-1)^2$, so $r=1$ has multiplicity $2$; both $\ee^t$ and $t\ee^t$ are homogeneous solutions. Use $y_p=At^2\ee^t$; substitution gives $2A=1$, $y_p=\tfrac12t^2\ee^t$.
+
+\textbf{Trigonometric.} $y''+y=\cos t$: $L(\lambda)=(\lambda-\ii)(\lambda+\ii)$, so $\pm\ii$ are simple roots, $s=1$. Use $y_p=t(A\cos t+B\sin t)$; substitution gives $A=0$, $B=\tfrac12$, so $y_p=\tfrac12t\sin t$ (amplitude growing linearly, the classical resonance).
+
+\textbf{Why the power is exactly $s$.} By the shift identity, $L(D)(\ee^{rt}v)=\ee^{rt}L(D+r)v$ and $L(D+r)=D^sM(D)$, $M(0)\neq0$; $D^s$ kills $1,t,\dots,t^{s-1}$, so the trial polynomial must start at $t^s$. Multiplying by a smaller power leaves part of the trial in the kernel; a larger power is unnecessary.
+
+\textbf{When the method does not apply at all.} If $g$ does not generate a finite-dimensional differentiation-invariant space, e.g.\ $\tan t$, $\ln t$, $1/t$, $\ee^{t^2}$, repeated differentiation produces ever new functions. Use variation of parameters, Green's functions, Laplace transforms or series.
+
+\textbf{What to remember.} Find the multiplicity of the root hidden in the forcing, and multiply the trial by $t$ to that power.
+\end{qa}
+
+\begin{qa}[notebook Q86]{Determine the correct form of the particular solution (without solving for the coefficients) for (a) $y''+4y'+4y=t^2\ee^{-2t}$, (b) $y''+y=t\sin t$, (c) $y^{(4)}+2y''+y=3t^2+4\ee^t+\sin2t$. Explain the role of the multiplicity $s$ of the relevant characteristic root.}\label{ch39:cp-q86}
+\textbf{(a)} $L(\lambda)=\lambda^2+4\lambda+4=(\lambda+2)^2$. The forcing $t^2\ee^{-2t}$ is polynomial of degree 2 times $\ee^{rt}$ with $r=-2$, a double root, so $s=2$. The naive form $\ee^{-2t}(A_2t^2+A_1t+A_0)$ lies inside the homogeneous solutions only in its lower terms ($\ee^{-2t},t\ee^{-2t}$), and fails. Correct form:
+\[ y_p=t^2\ee^{-2t}(A_2t^2+A_1t+A_0). \]
+
+\textbf{(b)} $L(\lambda)=\lambda^2+1$. Since $t\sin t=\operatorname{Im}(t\ee^{\ii t})$, the associated root is $\ii$ (and $-\ii$), a simple root: $s=1$. The polynomial has degree 1, and both cosine and sine need degree-1 polynomials:
+\[ y_p=t\big[(A_1t+A_0)\cos t+(B_1t+B_0)\sin t\big]. \]
+(Solving gives $y_p=-\tfrac14t^2\cos t+\tfrac14t\sin t$, checked by substitution.)
+
+\textbf{(c)} $L(\lambda)=\lambda^4+2\lambda^2+1=(\lambda^2+1)^2$, roots $\pm\ii$ each of multiplicity 2. By linearity treat each term separately.
+\begin{itemize}
+\item $3t^2$: root $0$, $L(0)=1\neq0$, $s=0$: $A_2t^2+A_1t+A_0$.
+\item $4\ee^t$: root $1$, $L(1)=4\neq0$, $s=0$: $B\ee^t$.
+\item $\sin2t$: roots $\pm2\ii$, $L(2\ii)=(1-4)^2=9\neq0$, $s=0$: $C\cos2t+D\sin2t$.
+\end{itemize}
+No resonance (the roots $\pm\ii$ would matter only for forcing $\cos t,\sin t$, which would need $t^2$). Hence
+\[ y_p=A_2t^2+A_1t+A_0+B\ee^t+C\cos2t+D\sin2t. \]
+
+\textbf{Role of $s$.} $s$ is the number of times the exponent of the forcing is a root of $L$; the trial is multiplied by $t^s$ to leave the homogeneous solution space.
+
+\textbf{What to remember.} Check $L(r)$ for each forcing term separately; $s=0$ when $L(r)\neq0$.
+\end{qa}
+
+\begin{qa}[notebook Q87]{For $y''-2y'+y=t\ee^t+\ee^t$, explain why the particular solutions for the two forcing terms cannot be assumed independently without care, and write the correct combined form of $y_p$.}\label{ch39:cp-q87}
+\textbf{Characteristic polynomial.} $L(\lambda)=(\lambda-1)^2$, so $y_h=(C_1+C_2t)\ee^t$ and $r=1$ is a double root, $s=2$.
+
+\textbf{Combine first.} $t\ee^t+\ee^t=(t+1)\ee^t$ is a polynomial of degree 1 times $\ee^t$. Both pieces belong to the same resonant space $\ee^t\operatorname{span}\{1,t\}$ and the same multiplier $t^2$ applies, so the single combined trial is
+\[ y_p=t^2\ee^t(At+B). \]
+
+\textbf{Why not independently.} Treating the terms separately gives trials $t^2\ee^t(A_1t+B_1)$ for $t\ee^t$ and $t^2\ee^tC$ for $\ee^t$; the second is already contained in the first (the term $B_1t^2\ee^t$), so the coefficients $B_1$ and $C$ would be redundant and the linear system would have a free parameter. Also, using the naive forms $\ee^t(At+B)$ (without $t^2$) would produce only homogeneous solutions, and with only one factor $t$ it would not remove the overlap with $t\ee^t$. The ansatz for forcing terms sharing the same exponential factor (and same $s$) should use one polynomial of the highest degree.
+
+\textbf{Check by solving.} Using $L(D)(\ee^tv)=\ee^tv''$, we need $v''=t+1$ and $v=t^2(At+B)=At^3+Bt^2$ gives $v''=6At+2B$. So $6A=1$, $2B=1$: $A=\tfrac16$, $B=\tfrac12$, and $y_p=\ee^t(\tfrac16t^3+\tfrac12t^2)$ (verified symbolically).
+
+\textbf{What to remember.} Group forcing terms by exponential and use one polynomial of the maximal degree, times $t^s$.
+\end{qa}
+
+\begin{qa}[notebook Q88]{Use undetermined coefficients to find a particular solution of (a) $y''+y'-2y=t^2+\ee^{3t}$ and (b) $y''+4y=\cos2t+3\sin2t$, showing the linear system for the coefficients in each case.}\label{ch39:cp-q88}
+\textbf{(a)} $L(\lambda)=\lambda^2+\lambda-2=(\lambda-1)(\lambda+2)$. Neither $0$ (for $t^2$) nor $3$ (for $\ee^{3t}$) is a root, so there is no resonance. Take $y_p=At^2+Bt+C+D\ee^{3t}$. Then $y_p'=2At+B+3D\ee^{3t}$ and $y_p''=2A+9D\ee^{3t}$, so
+\[ y_p''+y_p'-2y_p=-2At^2+(2A-2B)t+(2A+B-2C)+10D\ee^{3t}. \]
+Matching coefficients of $t^2,t,1,\ee^{3t}$ with $t^2+\ee^{3t}$:
+\[ -2A=1,\quad 2A-2B=0,\quad 2A+B-2C=0,\quad 10D=1. \]
+Solving: $A=-\tfrac12$, $B=-\tfrac12$, $C=\tfrac{2A+B}{2}=-\tfrac34$, $D=\tfrac1{10}$, so
+\[ y_p=-\tfrac12t^2-\tfrac12t-\tfrac34+\tfrac1{10}\ee^{3t}. \]
+
+\textbf{(b)} $L(\lambda)=\lambda^2+4$ has roots $\pm2\ii$, which match the forcing frequency: resonance, $s=1$. Take $y_p=t(A\cos2t+B\sin2t)$. Then
+\[ y_p''=-4A\sin2t+4B\cos2t-4t(A\cos2t+B\sin2t), \]
+so $y_p''+4y_p=4B\cos2t-4A\sin2t$ (the terms with $t$ cancel). Matching with $\cos2t+3\sin2t$:
+\[ 4B=1,\qquad -4A=3\ \Rightarrow\ A=-\tfrac34,\ B=\tfrac14. \]
+Thus
+\[ y_p=t\left(-\tfrac34\cos2t+\tfrac14\sin2t\right). \]
+Both results were verified by substitution (symbolic computation).
+
+\textbf{What to remember.} In case (b) a plain $A\cos2t+B\sin2t$ would give $0$ on the left; the factor $t$ produces the non-zero result and a linearly growing oscillation.
+\end{qa}
+
+\begin{qa}[notebook Q89]{Find a particular solution of $y''+y=\sin3t$ using the complex method (replace the sine by the imaginary part of a complex exponential) and compare its efficiency with the real trigonometric ansatz.}\label{ch39:cp-q89}
+\textbf{Complex method.} Since $\sin3t=\operatorname{Im}\ee^{3\ii t}$, solve $z''+z=\ee^{3\ii t}$ and take the imaginary part (valid because the equation has real coefficients: the real forcing $\cos3t$ and the imaginary forcing $\sin3t$ give the real and imaginary parts of the response). The frequency $3\ii$ is not a root of $\lambda^2+1$ (roots $\pm\ii$), so no resonance; try $z_p=C\ee^{3\ii t}$:
+\[ z_p''+z_p=\big[(3\ii)^2+1\big]C\ee^{3\ii t}=-8C\ee^{3\ii t}=\ee^{3\ii t}\ \Rightarrow\ C=-\tfrac18. \]
+Then $y_p=\operatorname{Im}z_p=-\tfrac18\sin3t$.
+
+\textbf{Real method.} Try $y_p=A\cos3t+B\sin3t$: $y_p''+y_p=-8A\cos3t-8B\sin3t$. Matching with $\sin3t$ gives $-8A=0$, $-8B=1$, so $A=0$, $B=-\tfrac18$, the same result $y_p=-\tfrac18\sin3t$.
+
+\textbf{Efficiency.} The complex method replaces a two-dimensional real ansatz $\operatorname{span}\{\cos3t,\sin3t\}$ and a $2\times2$ system by a single complex unknown, obtained by dividing by $L(3\ii)$: $C=1/L(3\ii)$. The saving is larger for higher-order operators and for modulated forcing $\ee^{at}\sin bt$, where product-rule differentiation couples many real coefficients; the formula $C=1/L(a+\ii b)$ handles it in one line. In engineering terms $1/L(\ii\omega)$ is the frequency-response function.
+
+\textbf{What to remember.} Complex forcing with $y_p=\ee^{\ii\omega t}/L(\ii\omega)$ unless $L(\ii\omega)=0$ (resonance).
+\end{qa}
+
+\begin{qa}[notebook Q91]{Discuss the limitations of the method of undetermined coefficients for $L y=g(t)$. Give several distinct cases in which it cannot be applied directly (non-closed forcing, variable coefficients, singular points, discontinuous or impulsive forcing, nonlinear equations) and suggest an alternative method for each.}\label{ch39:cp-q91}
+The method needs two things: (i) $L$ has constant coefficients, and (ii) $g$ lies in a finite-dimensional space closed under differentiation (so a finite trial family exists). When either fails, it breaks down.
+
+\textbf{1. Forcing not closed under differentiation.} $y''+y=\ln t$: derivatives $1/t,-1/t^2,2/t^3,\dots$ produce infinitely many new functions, so no finite trial exists. Same for $\tan t$, $\arctan t$, $\ee^{t^2}$, $1/(1+t^2)$. Use variation of parameters or a Green's function integral.
+
+\textbf{2. Variable coefficients.} $ty''+y=t$: the operator $tD^2+1$ is not a polynomial in $D$ with constant coefficients, and $\ee^{rt}$ is not an eigenfunction, so there are no exponential modes and the characteristic equation does not exist. Use variation of parameters (after finding homogeneous solutions) or series methods.
+
+\textbf{3. Singular points.} $t^2y''+ty'+y=t$ (Euler type): the leading coefficient vanishes at $t=0$ and solutions behave like $t^\lambda$ or $t^\lambda\ln t$. Use the substitution $t=\ee^s$ (Euler equation) or the Frobenius series with indicial equation.
+
+\textbf{4. Discontinuous or impulsive forcing.} $y''+y=H(t-a)$ (Heaviside step) or $\delta(t-a)$: differentiation yields distributions, and piecewise forcing is not in an exponential-polynomial space. Use Laplace transforms or Green's functions, which build in the jump conditions; alternatively solve piecewise and match $y,y'$ at $t=a$.
+
+\textbf{5. Nonlinear equations.} $y''+y+y^2=\ee^t$: superposition fails, so matching terms of $g$ separately with a linear trial is meaningless (the square of the trial generates new harmonics). Use perturbation or asymptotic expansions, fixed-point iteration, or numerical integration.
+
+\textbf{6. Extremely degenerate resonance (practical limit).} $(D-1)^5y=\ee^t$: the trial $At^5\ee^t$ is right in principle, but for such cases the annihilator or Laplace method (or the $v^{(5)}=1$ trick) is easier by hand.
+
+\textbf{What to remember.} Constant coefficients plus exponential-polynomial-sinusoid forcing is the only domain of the method; otherwise use variation of parameters, Green's functions or transforms.
+\end{qa}
+
+\begin{qa}[notebook Q92]{Consider $(D-r)^my=p(t)\ee^{rt}$ with $D=d/dt$, $m\ge1$ and $p$ a polynomial of degree $k$. Derive the form of the particular solution and explain how the multiplicity $m$ of the root $r$ determines the power of $t$.}\label{ch39:cp-q92}
+\textbf{Substitution.} Put $y=\ee^{rt}v(t)$. Since $(D-r)(\ee^{rt}v)=\ee^{rt}v'$, induction gives $(D-r)^m(\ee^{rt}v)=\ee^{rt}v^{(m)}$. The equation becomes
+\[ v^{(m)}(t)=p(t). \]
+
+\textbf{Integrate.} $m$-fold antiderivatives of a degree-$k$ polynomial give a polynomial of degree $k+m$. One choice is $v_p=\int\!\cdots\!\int p$ (with all integration constants zero), whose lowest power is $t^m$ since the constants of integration are exactly the polynomials of degree $<m$, i.e.\ the homogeneous solutions $\ee^{rt},t\ee^{rt},\dots,t^{m-1}\ee^{rt}$. Hence
+\[ y_p=t^m\ee^{rt}R_k(t),\qquad R_k=A_kt^k+\cdots+A_0, \]
+a polynomial of degree $k$ with $k+1$ coefficients to be fixed by $v^{(m)}=p$. Equivalently, $t^mR_k(t)$ is a degree-$(k+m)$ polynomial containing only the powers $t^m,\dots,t^{m+k}$.
+
+\textbf{Example.} $(D-r)^2y=t\,\ee^{rt}$ ($m=2$, $k=1$): $v''=t$, so $v=t^3/6$ and $y_p=\tfrac16t^3\ee^{rt}$, matching the form $t^2\ee^{rt}(A_1t+A_0)$ with $A_1=\tfrac16$, $A_0=0$.
+
+\textbf{Why $t^m$.} $(D-r)^m$ annihilates exactly $t^j\ee^{rt}$ for $0\le j\le m-1$, so any trial containing these terms cannot help; the smallest trial outside the kernel starts at $t^m\ee^{rt}$.
+
+\textbf{What to remember.} Multiplicity $m$ gives the factor $t^m$; the polynomial $R_k$ keeps the degree $k$ of the forcing.
+\end{qa}
+
+\begin{qa}[notebook Q93]{Explain the principle behind variation of parameters for $y''+p(x)y'+q(x)y=g(x)$: why is it natural to look for a particular solution $y_p=u_1(x)y_1(x)+u_2(x)y_2(x)$, where $y_1,y_2$ are independent solutions of the homogeneous equation, and why may one impose the extra condition $u_1'y_1+u_2'y_2=0$?}\label{ch39:cp-q93}
+\textbf{Why this ansatz.} The homogeneous solution is $c_1y_1+c_2y_2$ with constant $c_i$. The forcing $g$ continuously pushes the solution; the idea is to let the constants become functions of $x$, so that the solution is always a combination of the two natural modes but with slowly changing amplitudes. This works for every $g$ because $y_1,y_2$ form a basis of everything the operator can produce: at each $x$ the pair $(y,y')$ can be written as a combination of the vectors $(y_1,y_1')$ and $(y_2,y_2')$ when $W\neq0$.
+
+\textbf{Counting freedom.} We introduce two unknown functions $u_1,u_2$ but have only one equation (the ODE). So we are free to impose one extra condition, chosen to keep the algebra simple. Differentiating, $y_p'=u_1y_1'+u_2y_2'+(u_1'y_1+u_2'y_2)$. Requiring $u_1'y_1+u_2'y_2=0$ means $y_p'=u_1y_1'+u_2y_2'$, i.e.\ the first derivative has the same form as for constant $c_i$, so no $u_i''$ will appear in $y_p''$.
+
+\textbf{Second condition.} Then $y_p''=u_1'y_1'+u_2'y_2'+u_1y_1''+u_2y_2''$. Substituting in the ODE and using $y_i''+py_i'+qy_i=0$, all terms with $u_i$ (not derivatives) drop out, leaving
+\[ u_1'y_1'+u_2'y_2'=g. \]
+Together:
+\[ \begin{pmatrix}y_1&y_2\\y_1'&y_2'\end{pmatrix}\begin{pmatrix}u_1'\\u_2'\end{pmatrix}=\begin{pmatrix}0\\g\end{pmatrix}. \]
+The determinant is the Wronskian $W=y_1y_2'-y_2y_1'\neq0$, so $u_1'=-y_2g/W$, $u_2'=y_1g/W$, and integration gives $u_1,u_2$.
+
+\textbf{Meaning.} The forcing does not change the two-dimensional solution space; it only changes how the state moves in it. The method does not depend on the form of $g$.
+
+\textbf{What to remember.} Two unknowns, one ODE, so one free condition: choose it to eliminate $u_i'$ from $y_p'$.
+\end{qa}
+
+\begin{qa}[notebook Q94]{Derive the formula for a particular solution by variation of parameters for $y''+p(x)y'+q(x)y=g(x)$, given independent homogeneous solutions $y_1,y_2$. Show clearly how the Wronskian $W(y_1,y_2)$ appears in the expressions for $u_1'$ and $u_2'$.}\label{ch39:cp-q94}
+\textbf{Ansatz.} $y_p=u_1y_1+u_2y_2$ with the auxiliary condition $u_1'y_1+u_2'y_2=0$.
+
+\textbf{Derivatives.} $y_p'=u_1y_1'+u_2y_2'$ and $y_p''=u_1'y_1'+u_2'y_2'+u_1y_1''+u_2y_2''$.
+
+\textbf{Substitution.} Insert into the ODE:
+\[ u_1'y_1'+u_2'y_2'+u_1(y_1''+py_1'+qy_1)+u_2(y_2''+py_2'+qy_2)=g. \]
+The brackets vanish, so $u_1'y_1'+u_2'y_2'=g$.
+
+\textbf{Linear system for $u_1',u_2'$.}
+\[ \begin{pmatrix}y_1&y_2\\y_1'&y_2'\end{pmatrix}\begin{pmatrix}u_1'\\u_2'\end{pmatrix}=\begin{pmatrix}0\\g\end{pmatrix}. \]
+The coefficient determinant is the Wronskian $W=y_1y_2'-y_2y_1'$.
+
+\textbf{Cramer's rule.}
+\[ u_1'=\frac{\begin{vmatrix}0&y_2\\g&y_2'\end{vmatrix}}{W}=-\frac{y_2g}{W},\qquad u_2'=\frac{\begin{vmatrix}y_1&0\\y_1'&g\end{vmatrix}}{W}=\frac{y_1g}{W}. \]
+
+\textbf{Result.} Integrating,
+\[ y_p(x)=-y_1(x)\int\frac{y_2g}{W}\,dx+y_2(x)\int\frac{y_1g}{W}\,dx. \]
+
+\textbf{Role of $W$.} $W$ is the determinant of the system for the rates $u_i'$. If $W=0$ the two ``modes'' are dependent and the system cannot be solved; if $W\neq0$ the forcing determines uniquely how fast each mode is activated. Note that $W$ also appears in the denominator, so it must be nonzero on the interval (by Abel's identity $W=W(x_0)\exp(-\int p)$ never vanishes for independent solutions).
+
+\textbf{What to remember.} Use the normalised form with leading coefficient $1$; if the ODE has leading coefficient $a(x)$ replace $g$ by $f/a$.
+\end{qa}
+
+\begin{qa}[notebook Q95]{Prove that the variation-of-parameters formula gives a particular solution of $y''+p(x)y'+q(x)y=g(x)$ for any continuous $p,q,g$ on an interval $I$, even for forcing for which undetermined coefficients fails.}\label{ch39:cp-q95}
+\textbf{Setting.} Let $y_1,y_2$ be independent solutions of the homogeneous equation on $I$ and $W=y_1y_2'-y_2y_1'$.
+
+\textbf{$W$ never vanishes.} Abel's identity $W'=-pW$ gives $W(x)=W(x_0)\exp\!\big(-\int_{x_0}^xp\big)$. Independence means $W(x_0)\neq0$ at one point (if it vanished at a point, a combination with zero data there would be a nonzero solution with zero initial data, contradicting uniqueness), so $W\neq0$ throughout $I$.
+
+\textbf{Construction.} Define $u_1'=-y_2g/W$, $u_2'=y_1g/W$. Since $y_i,g,1/W$ are continuous, so are $u_i'$, and
+\[ u_1(x)=-\int_{x_0}^x\frac{y_2g}{W}\,ds,\qquad u_2(x)=\int_{x_0}^x\frac{y_1g}{W}\,ds \]
+are $C^1$ on $I$. Let $y_p=u_1y_1+u_2y_2$.
+
+\textbf{Verification.} By construction
+\[ u_1'y_1+u_2'y_2=\frac{g}{W}(-y_2y_1+y_1y_2)=0,\qquad u_1'y_1'+u_2'y_2'=\frac gW(y_1y_2'-y_2y_1')=g. \]
+The first identity gives $y_p'=u_1y_1'+u_2y_2'$, which is $C^1$; hence $y_p''=u_1'y_1'+u_2'y_2'+u_1y_1''+u_2y_2''$ exists. Applying $L[y]=y''+py'+qy$,
+\[ L[y_p]=u_1'y_1'+u_2'y_2'+u_1L[y_1]+u_2L[y_2]=g+0+0=g. \]
+So $y_p$ is a solution for every continuous $g$.
+
+\textbf{Contrast.} Undetermined coefficients needs $g$ in a finite-dimensional differentiation-invariant space (polynomials, exponentials, sinusoids). For $g=\ln x$, $\tan x$ or $\ee^{-x^2}$ there is no closed finite trial family. The variation-of-parameters formula only needs integrals of continuous functions, which exist.
+
+\textbf{What to remember.} Continuity of $g$ plus $W\neq0$ is all the construction needs; the price is that the integrals may not be elementary.
+\end{qa}
+
+\begin{qa}[notebook Q96]{Use variation of parameters to find a particular solution of $y''+y=\tan x$ on $(-\pi/2,\pi/2)$, showing the Wronskian and every step.}\label{ch39:cp-q96}
+\textbf{Homogeneous basis.} $y''+y=0$ has $y_1=\cos x$, $y_2=\sin x$, with
+\[ W=\begin{vmatrix}\cos x&\sin x\\-\sin x&\cos x\end{vmatrix}=\cos^2x+\sin^2x=1. \]
+
+\textbf{Rates.} Here $p=0$, $q=1$, $g=\tan x$, and
+\[ u_1'=-\frac{y_2g}{W}=-\sin x\tan x=-\frac{\sin^2x}{\cos x},\qquad u_2'=\frac{y_1g}{W}=\cos x\tan x=\sin x. \]
+
+\textbf{Integrate.} Using $\sin^2x=1-\cos^2x$, $u_1'=-(\sec x-\cos x)$, so
+\[ u_1=-\ln|\sec x+\tan x|+\sin x,\qquad u_2=-\cos x. \]
+
+\textbf{Assemble.}
+\[ y_p=u_1\cos x+u_2\sin x=-\cos x\ln|\sec x+\tan x|+\sin x\cos x-\cos x\sin x=-\cos x\,\ln|\sec x+\tan x|. \]
+The last two terms cancel.
+
+\textbf{Check.} $y_p'=\sin x\ln|\sec x+\tan x|-1$ (since $\frac{d}{dx}\ln|\sec x+\tan x|=\sec x$ and $\cos x\sec x=1$), and $y_p''=\cos x\ln|\sec x+\tan x|+\sin x\sec x=\cos x\ln|\sec x+\tan x|+\tan x$. Hence $y_p''+y_p=\tan x$. A symbolic check confirms this.
+
+\textbf{General solution.} $y=C_1\cos x+C_2\sin x-\cos x\ln|\sec x+\tan x|$.
+
+\textbf{What to remember.} $\tan x$ is not in any finite-dimensional differentiation-invariant family, so undetermined coefficients cannot be used; variation of parameters handles it with $W=1$ and elementary integrals.
+\end{qa}
+
+\begin{qa}[notebook Q97]{Write the general solution (homogeneous plus particular) of $y''+p(x)y'+q(x)y=g(x)$ obtained by variation of parameters, and explain why the arbitrary constants of integration in $u_1,u_2$ can be set to zero when constructing $y_p$.}\label{ch39:cp-q97}
+\textbf{General solution.} With independent homogeneous solutions $y_1,y_2$ and Wronskian $W$, variation of parameters gives $u_1'=-y_2g/W$, $u_2'=y_1g/W$ (from $u_1'y_1+u_2'y_2=0$, $u_1'y_1'+u_2'y_2'=g$ with determinant $W\neq0$). Hence
+\[ y(x)=C_1y_1+C_2y_2-y_1\int\frac{y_2g}{W}\,dx+y_2\int\frac{y_1g}{W}\,dx. \]
+
+\textbf{Constants of integration.} The indefinite integrals contain arbitrary constants: $u_1\to u_1+A$, $u_2\to u_2+B$. This changes $y_p$ by $Ay_1+By_2$, which is a homogeneous solution, so it only shifts $C_1\to C_1+A$, $C_2\to C_2+B$ in the general solution. They are redundant with $C_1,C_2$, so for finding one particular solution they may be set to zero without loss of generality.
+
+\textbf{Structure.} Any two particular solutions differ by a homogeneous solution (the difference solves the homogeneous equation), so the full solution set is the affine space $y_p+\operatorname{span}\{y_1,y_2\}$; $y_p$ is not unique, only the set is.
+
+\textbf{Meaning.} $y_p$ is one forced response, $C_1y_1+C_2y_2$ the free natural response that adjusts to initial conditions. Fix $C_1,C_2$ only after forming the complete sum, using the initial or boundary data on $y$ and $y'$.
+
+\textbf{What to remember.} Do not apply the initial conditions to $y_h$ alone; and keep a consistent choice of constants (for example, integrals starting from $x_0$ give $y_p(x_0)=y_p'(x_0)=0$).
+\end{qa}

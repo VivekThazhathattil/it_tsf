@@ -1,0 +1,10 @@
+# a_ch01_5 log (ch01 questions 173-214, Q756 ... user Q2)
+## Substantive errors (fixed)
+- Q775 (cp-q775): claimed cross-entropy 0.786 = H + D(0.2||0.1) = 0.469 + 0.317. Wrong: D(0.2||0.1)=0.064; 0.786 = h_b(0.2)+D = 0.722+0.064, and 0.317 is the shift above the model entropy. Caveat (iii) reworded accordingly.
+- user Q2 (uqb-2): numerical check listed R=0.469 -> 0.626, but 0.626 is for r=46 (2^46 messages); r=47 gives 0.686. Corrected (r must be an integer).
+- Q758: "atypical probability decays like V/(n eps^2) at best" was wrong (that is only the Chebyshev guarantee; true decay is exponential). Reworded.
+- Q928: repair step called symbol 3 "next cheapest" though ratios tie at 1.6 (symbols 1,3,4); explained the choice.
+- Q939: "fixed length wastes 0.68 bit" was ambiguous (0.68 above H, 0.6 above Huffman); fixed.
+## Per question (order, tag)
+173 Q756 GLOSS+1 (Legendre transform); numbers verified. 174 Q758 FIXED (above). 175 Q763 OK (verified). 176 Q771 OK (verified). 177 Q774 OK. 178 Q775 FIXED. 179 Q783 OK. 180 Q798 OK (verified 65.3, 47.4). 181 Q800 CLARIFIED (arithmetic-code length convention). 182 Q803 OK. 183 Q805 OK. 184 Q806 OK. 185 Q839 OK. 186 Q840 OK. 187 Q841 OK. 188 Q843 OK. 189 Q846 CLARIFIED (type overhead 0.12 exact vs 0.20 bound). 190 Q850 OK (entropy truncations verified). 191 Q857 OK. 192 Q894 OK. 193 Q895 OK. 194 Q896 OK. 195 Q898 CLARIFIED (dangling cross-reference removed). 196 Q914 OK. 197 Q925 OK. 198 Q928 FIXED. 199 Q929 OK. 200 Q931 GLOSS+1 (Lagrangian); numbers verified. 201 Q939 FIXED. 202 Q941 OK. 203 Q946 OK. 204 Q948 GLOSS+1 (Jensen) + wording. 205 Q953 OK. 206 Q958 OK. 207 Q962 OK. 208 Q977 OK (numbers verified). 209 Q1012 OK. 210 PS2.3 OK. 211 PS2.5 CLARIFIED (cross-entropy term made explicit). 212 PS3.10 OK. 213 PS4.1 OK. 214 user Q2 FIXED + FIG ch01_threshold_rate (scripts/fig_audit_ch01_threshold.py, label ch01:fig-audit-threshold); also epsilon slack made explicit.
+Not done: no blank lines inserted between Step paragraphs (already separated). Figures not compiled (no builds allowed).

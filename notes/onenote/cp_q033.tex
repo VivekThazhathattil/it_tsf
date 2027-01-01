@@ -1,0 +1,52 @@
+%%CH 01
+\begin{qa}[notebook Q593]{For two discrete random variables $X$ and $Y$ with joint pmf $p(x,y)$ and conditional pmf $p(y|x)$, the conditional entropy is $H(Y|X)=-\sum_{x,y}p(x,y)\log p(y|x)$. Prove that $H(Y|X)\ge0$, with equality if and only if $Y$ is a deterministic function of $X$ (that is, $Y=g(X)$ with probability one for some function $g$), and say how this relates to the joint entropy $H(X,Y)$.}\label{ch01:cp-q593}
+\textbf{Meaning.} $H(Y|X)=\sum_xp(x)H(Y|X=x)$ is the average, over the observed value $x$ of $X$, of the entropy of the conditional law $p(\cdot|x)$: the uncertainty that remains in $Y$ after $X$ has been measured.
+
+\textbf{Non-negativity.} Every term of the double sum has $p(x,y)\ge0$ and, when $p(x,y)>0$, $0<p(y|x)\le1$, so $-\log p(y|x)\ge0$. Terms with $p(x,y)=0$ contribute $0$ (convention $0\log0=0$). A sum of non-negative terms is non-negative, hence $H(Y|X)\ge0$.
+
+\textbf{Equality.} Because $H(Y|X)=\sum_xp(x)H(Y|X=x)$ is a weighted sum of non-negative numbers with positive weights, it vanishes iff $H(Y|X=x)=0$ for every $x$ with $p(x)>0$. An ordinary entropy is zero iff every term $-p\log p$ is zero, i.e.\ iff each $p(y|x)\in\{0,1\}$, so exactly one value $g(x)$ has $p(g(x)|x)=1$. Thus $Y=g(X)$ almost surely. Conversely, if $Y=g(X)$ then $p(y|x)=1$ for $y=g(x)$ and $0$ otherwise, so every term vanishes.
+
+\textbf{Relation to joint entropy.} The chain rule $H(X,Y)=H(X)+H(Y|X)$ together with $H(Y|X)\ge0$ gives $H(X,Y)\ge H(X)$: adding a variable never lowers the joint entropy, and $H(X,Y)=H(X)$ exactly when $Y$ is determined by $X$ (then the pair carries no more uncertainty than $X$ alone). The conditional entropy is the part of the joint uncertainty not already contained in $X$.
+
+\textbf{Check.} Let $X$ be a fair bit; if $X=0$ then $Y$ is $0$ or $1$ with probability $\frac12$ each, and if $X=1$ then $Y=1$. Then $H(Y|X=0)=1$ bit, $H(Y|X=1)=0$, so $H(Y|X)=\frac12$ bit (computed) and $H(X,Y)=1.5$ bits. For continuous variables the analogue $h(Y|X)$ can be negative.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook Q597]{Two continuous random variables $X,Y$ have a joint density $f(x,y)$ and joint differential entropy $h(X,Y)=-\iint f\log f\,\dd x\,\dd y$. Why is $h(X,Y)$ not simply the continuous version of the discrete joint entropy, what happens to it under a change of variables or of units, which discrete inequalities fail (for example $H(Y|X)\ge0$), and which quantity remains well behaved?}\label{ch06:cp-q597}
+\textbf{It is not a limit of discrete entropy.} Cut the plane into cells of area $\Delta_x\Delta_y$ and let $H_\Delta(X,Y)$ be the entropy of the cell label. For smooth $f$, $p_{ij}\approx f(x_i,y_j)\Delta_x\Delta_y$ and
+\[H_\Delta(X,Y)\approx h(X,Y)-\log(\Delta_x\Delta_y).\]
+As the resolution is refined ($\Delta\to0$) the discrete entropy grows without bound; $h$ is only the finite remainder, the logarithm of the effective area over which the pair is spread, measured relative to a unit cell.
+
+\textbf{Dependence on coordinates and units.} If $(U,V)=g(X,Y)$ is a smooth invertible map with Jacobian matrix $J_g$, then $h(U,V)=h(X,Y)+\E\log|\det J_g(X,Y)|$. Rescaling both variables by $2$ (changing units) adds $\log4=2$ bits. So $h$ has no absolute meaning; a discrete entropy, by contrast, is unchanged by relabelling outcomes.
+
+\textbf{Failing inequalities.} $h$ can be negative, and so can the conditional entropy $h(Y|X)=h(X,Y)-h(X)$. Example: $X\sim\mathcal N(0,1)$, $Y=X+Z$ with independent $Z\sim\mathcal N(0,0.1^2)$ (a good measurement). Then $h(Y|X)=h(Z)=\frac12\log_2(2\pi\ee\,0.01)=-1.275$ bits. Consequently the conclusion $h(X,Y)\ge h(X)$ fails, and entropy of a deterministic function is not bounded by that of its argument (a map with $|\det J|<1$ lowers $h$; $Y=g(X)$ gives $h=-\infty$, a singular law with no density).
+
+\textbf{What survives.} Mutual information $I(X;Y)=h(X)+h(Y)-h(X,Y)=D(f_{XY}\|f_Xf_Y)\ge0$: the unit-dependent terms cancel (the Jacobian factors of $X$ and $Y$ separately cancel against that of the pair under separate changes of variable). In the example $I=h(Y)-h(Y|X)=\frac12\log_2(1+100)=3.33$ bits (computed). Also relative entropy is invariant, and the chain rule $h(X,Y)=h(X)+h(Y|X)$ and subadditivity $h(X,Y)\le h(X)+h(Y)$ remain true.
+
+\textbf{Practical difficulties.} Mixed discrete--continuous laws, singular laws on lower-dimensional sets (no density), heavy tails (the integral may diverge), and estimation in many dimensions (histograms need exponentially many cells) all require care. Rule: quote differences of differential entropies, never one alone.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook Q583]{Describe the role of Shannon entropy in modern contexts beyond coding: cross-entropy and the information bottleneck in machine learning, von Neumann entropy in quantum information, Gibbs entropy in statistical physics, and mutual information in feature selection and active learning. Define every quantity used.}\label{ch20:cp-q583}
+\textbf{Machine learning.} A classifier with true label law $p(y|x)$ and model $q_\theta(y|x)$ is trained by minimising the cross-entropy $H(p,q_\theta)=-\sum_yp(y|x)\log q_\theta(y|x)=H(p)+D(p\|q_\theta)$. Since $H(p)$ does not depend on $\theta$, minimising cross-entropy (equivalently the negative log-likelihood) minimises the relative entropy to the truth. Example: $p=(0.7,0.3)$, $q=(0.5,0.5)$: $H(p,q)=1$ bit, $H(p)=0.881$, $D=0.119$ bit (computed). The information bottleneck seeks a representation $T$ of the input $X$ minimising $I(X;T)-\beta I(T;Y)$: compress the input while keeping information about the label $Y$; $\beta>0$ sets the trade-off.
+
+\textbf{Quantum information.} A quantum state is a density matrix $\rho$ (Hermitian, trace $1$, non-negative eigenvalues). Its von Neumann entropy is $S(\rho)=-\mathrm{tr}(\rho\log\rho)=-\sum_i\lambda_i\log\lambda_i$, the Shannon entropy of the eigenvalue distribution; it is $0$ for a pure state and measures mixedness (for a subsystem of an entangled pure state, the entanglement) and sets quantum compression limits.
+
+\textbf{Statistical physics.} The Gibbs entropy $S=-k_B\sum_ip_i\log p_i$ is Shannon entropy times Boltzmann's constant. Maximising it for fixed mean energy $\sum_ip_iE_i=\bar E$ gives (Lagrange multipliers) $p_i=\ee^{-\beta E_i}/Z$, $Z=\sum_i\ee^{-\beta E_i}$, the canonical ensemble with inverse temperature $\beta$.
+
+\textbf{Feature selection and active learning.} The relevance of a feature $X_j$ to the target $Y$ is $I(Y;X_j)=H(Y)-H(Y|X_j)$, the expected drop in uncertainty; features with large $I$ are kept and redundant ones (same information) discarded. In active learning the next query is the one with maximal expected entropy reduction (information gain).
+
+\textbf{Common thread.} In each case entropy quantifies uncertainty, and differences of entropies (mutual information, relative entropy) quantify what is learned.
+\end{qa}
+
+\begin{qa}[notebook Q598]{Explain, with the formulas, how joint entropies of several random variables enter four applications: the rate-distortion function, channel capacity (including the multi-input case), measuring feature dependence in machine learning, and the multivariate generalisation of mutual information known as total correlation.}\label{ch20:cp-q598}
+\textbf{Rate-distortion.} For a source $X$ reproduced as $\hat X$ with distortion measure $d$, the minimum rate at average distortion $D$ is $R(D)=\min_{p(\hat x|x):\,\E d(X,\hat X)\le D}I(X;\hat X)$, where $I(X;\hat X)=H(X)+H(\hat X)-H(X,\hat X)$. The joint law of source and reconstruction fixes both the distortion and the rate.
+
+\textbf{Channel capacity.} For input $X$ and output $Y$, $C=\max_{p(x)}I(X;Y)=\max_{p(x)}[H(Y)-H(Y|X)]$, with $H(Y|X)=H(X,Y)-H(X)$. Example: binary symmetric channel with flip probability $0.1$: $H(Y|X)=h_b(0.1)$ for any input and $H(Y)=1$ for the uniform input, so $C=1-h_b(0.1)=0.531$ bit (computed). With several inputs $X_1,\dots,X_k$ and outputs $Y_1,\dots,Y_m$ the relevant quantity is $I(X_1,\dots,X_k;Y_1,\dots,Y_m)=H(Y^m)-H(Y^m|X^k)$; joint (conditional) entropies of the outputs describe interference between users.
+
+\textbf{Feature dependence.} The information a subset of features $X_S$ carries about a label $Y$ is $I(Y;X_S)=H(Y)-H(Y|X_S)$. Comparing $I(Y;X_S)$ with the sum of single-feature informations distinguishes redundant features (the joint is less than the sum) from complementary ones (the joint exceeds the sum, e.g.\ $Y=X_1\oplus X_2$ with fair independent bits: each $I(Y;X_i)=0$ but $I(Y;X_1,X_2)=1$ bit).
+
+\textbf{Total correlation.} $T(X_1,\dots,X_n)=\sum_iH(X_i)-H(X_1,\dots,X_n)=D(p_{X^n}\|\prod_ip_{X_i})\ge0$, zero iff the variables are mutually independent. For $X_1,X_2$ fair independent bits and $X_3=X_1\oplus X_2$: $T=3-2=1$ bit although every pair is independent, which shows that pairwise measures miss higher-order dependence.
+
+\textbf{Remember.} The joint entropy measures the effective volume of the combined uncertainty; every quantity above is a difference between a sum of marginal (or conditional) entropies and a joint entropy.
+\end{qa}

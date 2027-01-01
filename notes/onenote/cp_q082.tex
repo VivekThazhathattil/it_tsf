@@ -1,0 +1,141 @@
+%%CH 26
+\begin{qa}[notebook Q1658]{Compare plane Couette flow (lower plate at rest, upper plate moving at speed $U$, gap $h$, no pressure gradient) with plane Poiseuille flow (both plates fixed, gap $h$, constant pressure gradient $\mathrm dp/\mathrm dx=-G<0$) of a Newtonian fluid of viscosity $\mu$: the velocity profile, the shear-stress distribution, how mechanical energy enters the flow, and the pressure variation. Give numbers for water ($\mu=10^{-3}$ Pa\,s), $h=2$ mm, $U=0.1$ m/s and bulk speed $0.05$ m/s.}\label{ch26:cp-q1658}
+\textbf{Setup.} For steady, fully developed flow $u(y)$ the $x$-momentum equation reduces to $\mu\,u''=\mathrm dp/\mathrm dx$ with $\mathrm dp/\mathrm dx$ constant; the two flows differ only in which term of the solution is driven. The shear stress is $\tau=\mu u'$.
+
+\textbf{Profiles.} Couette: $\mathrm dp/\mathrm dx=0$, so $u''=0$ and with $u(0)=0$, $u(h)=U$ the profile is linear, $u=Uy/h$. Poiseuille: $u''=-G/\mu$ with $u(0)=u(h)=0$ gives the parabola $u=\dfrac{G}{2\mu}y(h-y)$, maximum $Gh^2/(8\mu)$ at mid-gap and mean $Gh^2/(12\mu)$, so $u_{\max}=1.5\,U_b$.
+
+\textbf{Shear stress.} Couette: $\tau=\mu U/h$ is uniform (every layer transmits the same momentum flux). Poiseuille: $\tau=\mu u'=G(h/2-y)$ is linear, zero at mid-gap, $\pm Gh/2$ at the walls, because the pressure force on a slab of fluid grows with its thickness while only the two bounding stresses resist it.
+
+\textbf{Energy input.} In Couette flow the moving wall does work at the rate $\tau U=\mu U^2/h$ per unit wall area; there is no pressure work. In Poiseuille flow the walls do no work (they are at rest) and the energy comes from pressure work $Gq$ per unit width and length, $q=U_bh$ the flux. In both cases the whole input is dissipated, $\int_0^h\mu u'^2\mathrm dy$.
+
+\textbf{Pressure.} Couette: $p$ is uniform along the flow (apart from hydrostatics). Poiseuille: $p$ falls linearly, $G=12\mu U_b/h^2$, and must fall for the flow to go forward.
+
+\textbf{Numbers.} Couette: $\tau=10^{-3}\times0.1/0.002=0.05$ Pa, power $\mu U^2/h=5\times10^{-3}$ W/m$^2$. Poiseuille with $U_b=0.05$ m/s: $G=12\times10^{-3}\times0.05/(0.002)^2=150$ Pa/m, $\tau_w=Gh/2=0.15$ Pa, power $GU_bh=1.5\times10^{-2}$ W per m$^2$ of channel plan area per metre of length.
+
+\emph{Remember:} linear profile with constant stress is wall-driven; parabola with linear stress is pressure-driven; adding the two gives Couette--Poiseuille flow, whose profile is the sum because the equation is linear.
+\end{qa}
+
+\begin{qa}[notebook Q1659]{For steady fully developed flow between two parallel plates a distance $h$ apart, the lower plate at rest and the upper moving at speed $U$, with pressure gradient $\mathrm dp/\mathrm dx=-G$, explain how the boundary conditions fix the solution (Couette--Poiseuille flow). How does it change if the no-slip condition is replaced by the Navier slip condition $u_{\rm wall}-U_{\rm wall}=\lambda\,\partial u/\partial n$ with slip length $\lambda$ ($n$ the normal pointing into the fluid)? Give the Couette and Poiseuille limits.}\label{ch26:cp-q1659}
+\textbf{General solution.} The momentum equation $\mu u''=-G$ is second order, so its general solution $u=-\dfrac{G}{2\mu}y^2+C_1y+C_2$ carries two constants; two boundary conditions (one per wall) fix them and make the solution unique.
+
+\textbf{No slip.} $u(0)=0$, $u(h)=U$ give $u=\dfrac{Uy}{h}+\dfrac{G}{2\mu}y(h-y)$: the Couette line plus the Poiseuille parabola. Back-flow near $y=0$ appears if the pressure term opposes the wall motion strongly enough that $u'(0)=U/h+Gh/(2\mu)<0$, i.e. an adverse gradient $G<-2\mu U/h^2$.
+
+\textbf{Navier slip.} At the lower wall the normal into the fluid is $+y$, at the upper wall $-y$, so the conditions are $u(0)=\lambda u'(0)$ and $u(h)-U=-\lambda u'(h)$. Substituting the general solution (checked symbolically) gives
+$$u=\frac{U(y+\lambda)}{h+2\lambda}+\frac{G}{2\mu}\Big[y(h-y)+\lambda h\Big],$$
+so the pressure part is the no-slip parabola lifted by the constant $G\lambda h/(2\mu)$ (the wall slip velocity), and the Couette part has a smaller gradient $U/(h+2\lambda)$ because the fluid now slides on both walls.
+
+\textbf{Consequences.} Couette limit: the wall shear stress falls to $\mu U/(h+2\lambda)$, and the slip velocity is $U\lambda/(h+2\lambda)$ at the fixed wall. For $\lambda=0.1h$: slip velocity $0.083U$ and a stress reduction by $1/1.2=0.83$. Poiseuille limit: flux per unit width $q=\dfrac{Gh^3}{12\mu}\big(1+6\lambda/h\big)$, which for $\lambda=0.1h$ is $1.6$ times the no-slip value. Slip matters when $\lambda/h$ is not small: rarefied gases (where $\lambda$ is of order the mean free path), hydrophobic or nanometre-scale channels.
+
+\emph{Remember:} the number of boundary conditions equals the order of the equation; changing the wall condition changes only the constants $C_1,C_2$, not the structure of the solution.
+\end{qa}
+
+\begin{qa}[notebook Q1661]{A flat plate moves at speed $U$ over a fixed wall a distance $h$ away, with a Newtonian liquid of viscosity $\mu$ in between (simple Couette flow, no pressure gradient). Show that the power supplied by the moving wall equals the viscous dissipation integrated across the gap, explain where the energy goes, and evaluate it for oil with $\mu=0.1$ Pa\,s, $h=2$ mm and $U=1$ m/s.}\label{ch26:cp-q1661}
+\textbf{Flow.} The velocity is linear, $u=Uy/h$, so the shear rate is $\dot\gamma=U/h$ everywhere and the shear stress is the constant $\tau=\mu U/h$.
+
+\textbf{Power in.} The wall exerts the force $\tau$ per unit area on the fluid and moves at speed $U$, so it does work at the rate $P_w=\tau U=\mu U^2/h$ per unit area.
+
+\textbf{Dissipation.} The viscous dissipation per unit volume is $\Phi=\tau_{ij}\,\partial u_i/\partial x_j=\mu(\mathrm du/\mathrm dy)^2=\mu U^2/h^2$, uniform across the gap. Integrating over the gap, $\int_0^h\Phi\,\mathrm dy=\mu U^2/h$, exactly $P_w$.
+
+\textbf{Meaning.} The fluid kinetic energy does not change (steady flow, no net flux), so nothing is stored: the mechanical work is converted irreversibly to internal energy by molecular friction between layers moving at different speeds, and appears as heat (which the energy equation then conducts to the walls). Equivalently, in the kinetic-energy equation the stress working term $\partial(u\tau)/\partial y$ integrates to the wall power while $-\Phi$ is a sink.
+
+\textbf{Numbers.} $\tau=0.1\times1/0.002=50$ Pa, $P_w=50$ W/m$^2$, $\Phi=0.1\times(500\ \mathrm{s^{-1}})^2=2.5\times10^{4}$ W/m$^3$; $2.5\times10^4\times0.002=50$ W/m$^2$. If the heat cannot escape, the temperature of a layer rises at $\Phi/(\rho c_p)\approx2.5\times10^4/(900\times2000)\approx0.014$ K/s (for oil, $\rho\approx900$ kg/m$^3$, $c_p\approx2000$ J/(kg K), order-of-magnitude values).
+
+\emph{Remember:} the work done by the boundary and the dissipation inside always balance for steady incompressible shear flow.
+\end{qa}
+
+\begin{qa}[notebook Q1662]{Where are Couette and Couette--Poiseuille flows used as models (lubrication, microfluidics, polymer processing, rheometry, biomedical flows) and what limits them? Illustrate with the lubrication flux and with the viscosity measured by a concentric-cylinder (Couette) rheometer.}\label{ch26:cp-q1662}
+\textbf{Lubrication.} In a thin film of thickness $h\ll L$ the flow at each station is locally Couette--Poiseuille, so the flux per unit width is $q=\dfrac{Uh}{2}-\dfrac{h^3}{12\mu}\dfrac{\mathrm dp}{\mathrm dx}$ (the plane solution integrated across the gap). Steady flow requires $q$ constant; if the gap $h(x)$ converges, the Couette flux $Uh/2$ changes, and the pressure gradient must compensate, producing the pressure that carries the load. Pure Couette flow between parallel surfaces carries no load, so the converging gap is the essential element. Example: $U=1$ m/s, $h=50\ \mu$m gives $Uh/2=2.5\times10^{-5}$ m$^2$/s.
+
+\textbf{Microfluidics.} For water in a channel $100\ \mu$m wide at $1$ mm/s, $\Re=\rho Ud/\mu=0.1\ll1$: flow is laminar and steady, so exact solutions (including slip, \qref{ch26:cp-q1659}) give hydraulic resistance directly.
+
+\textbf{Polymer processing, coating.} Wall-driven shear sets film thickness and dissipation, but polymer melts and solutions are shear-thinning with normal-stress and yield effects, so the linear profile and $\tau=\mu\dot\gamma$ are replaced by the actual constitutive law.
+
+\textbf{Rheometry.} For inner cylinder rotating at $\Omega$ with outer at rest the torque is $T=\dfrac{4\pi\mu L R_i^2R_o^2}{R_o^2-R_i^2}\Omega$, so $\mu=T(R_o^2-R_i^2)/(4\pi LR_i^2R_o^2\Omega)$. Example: $R_i=20$ mm, $R_o=21$ mm, $L=60$ mm, $\Omega=10$ rad/s, $\mu=0.1$ Pa\,s gives $T=3.2\times10^{-3}$ N\,m (the thin-gap formula $2\pi\mu R_i^3L\Omega/d$ gives $3.0\times10^{-3}$). A narrow gap gives a nearly uniform shear rate, which is why it is used.
+
+\textbf{Biomedical.} Near vessel walls and in devices, local shear stress matters, but blood is a suspension, pulsatile, and non-Newtonian in small vessels, so the steady Newtonian profile is only a first estimate.
+
+\textbf{Limits.} The solutions assume steady, laminar, Newtonian, fully developed, two-dimensional flow with no entrance, end or curvature effects. Real systems are limited by turbulence (and, in curved geometry, by Taylor vortices once the rotation is fast enough), viscoelasticity, viscous heating, roughness and three-dimensionality.
+\end{qa}
+
+\begin{qa}[notebook Q1669]{What assumptions define fully developed laminar flow in a circular pipe, how does the entrance region differ from it, and how long is the entrance region? Estimate the entrance length and the extra pressure force for water at $\Re_D=1000$ in a pipe of diameter $D=10$ mm.}\label{ch26:cp-q1669}
+\textbf{Fully developed flow.} Assumptions: steady, incompressible, Newtonian fluid, straight pipe of constant radius $R$, axisymmetric, no swirl ($u_\theta=0$), no-slip at the wall, and, above all, $\partial u_z/\partial z=0$, so that $u_z=u(r)$ and $u_r=0$ by continuity. Then the radial momentum equation gives $p=p(z)$ and the axial equation is the balance $0=-\mathrm dp/\mathrm dz+\mu\,r^{-1}\mathrm d(r\,\mathrm du/\mathrm dr)/\mathrm dr$, whose solution is the parabola (\qref{ch26:poiseuille}). The inertial term $u\,\partial u/\partial z$ is zero because the profile does not change.
+
+\textbf{Entrance region.} If the fluid enters with a nearly uniform profile, wall boundary layers grow inward, $u=u(r,z)$: the fluid near the wall is retarded, so by continuity the core must accelerate (the centreline speed rises from $U_b$ to $2U_b$). Convection $u\,\partial u/\partial z$ and the radial velocity $u_r\neq0$ are now significant, the wall shear stress is above its final value and falls downstream, and the pressure gradient is steeper. The layers merge when viscous diffusion has reached the axis, $\delta\sim\sqrt{\nu z/U_b}\sim D$, which gives the scale $L_e\sim D^2U_b/\nu\sim\Re_DD$; the usual textbook correlation is $L_e\approx0.05\,\Re_DD$ (a value of order $0.05$--$0.06$, depending on how nearly ``developed'' is defined).
+
+\textbf{Numbers.} $\Re_D=1000$, $D=10$ mm: $L_e\approx0.05\times1000\times0.01=0.5$ m, i.e. $50D$; at $\Re_D=2000$, $L_e\approx100D$. The flux of axial momentum rises from $\rho U_b^2\pi R^2$ (uniform) to $\tfrac43$ of that (parabolic, since $\int u^2\mathrm dA/(U_b^2A)=4/3$), so the pressure force alone must supply an extra $\tfrac13\rho U_b^2\pi R^2$ in the entrance, besides the larger wall friction.
+
+\emph{Remember:} in a short pipe ($L<L_e$) the Hagen--Poiseuille pressure drop underestimates the real one.
+\end{qa}
+
+\begin{qa}[notebook Q1671]{Compare laminar pipe (Hagen--Poiseuille) flow with plane Poiseuille flow, plane Couette flow and turbulent pipe flow: the shape of the velocity profile, the shear-stress distribution and the ratio of the peak velocity to the bulk (mean) velocity $U_b$. How do geometry and driving mechanism change each?}\label{ch26:cp-q1671}
+\textbf{Laminar pipe (radius $R$, pressure driven).} $u=u_{\max}(1-r^2/R^2)$, shear stress $\tau=-\tfrac r2\mathrm dp/\mathrm dz$ linear in $r$ (zero on the axis, maximum at the wall). Mean $U_b=u_{\max}/2$, so $u_{\max}/U_b=2$.
+
+\textbf{Plane Poiseuille (half-gap $H$).} $u=u_{\max}(1-y^2/H^2)$, $\tau$ linear in the distance from the centreline; the mean is $\tfrac23u_{\max}$, so $u_{\max}/U_b=1.5$. The profile is again parabolic because the equation $\mu u''=\mathrm dp/\mathrm dx$ has constant right-hand side; only the factor changes from $\nabla^2$ in the cylinder, $u''+u'/r$, to $u''$ in the slab (hence $1/4$ versus $1/2$ in the coefficient).
+
+\textbf{Plane Couette (gap $h$, wall-driven).} $u=Uy/h$, $\tau=\mu U/h$ uniform, mean $U/2$, so $u_{\max}/U_b=2$ (it is the wall speed). There is no pressure gradient.
+
+\textbf{Turbulent pipe flow.} The mean momentum equation contains the Reynolds shear stress $-\rho\overline{u'_ru'_z}$; the total stress is still linear in $r$ but is carried mainly by turbulence away from the wall, which mixes momentum and flattens the core. A power-law fit $u/u_{\max}=(1-r/R)^{1/n}$ with $n=7$ (Blasius-range empirical fit) gives $U_b/u_{\max}=\dfrac{2n^2}{(n+1)(2n+1)}=0.82$, i.e. $u_{\max}/U_b\approx1.22$, with steep gradients confined to a thin wall layer, so the wall shear is much larger than the laminar value at the same $U_b$.
+
+\textbf{Summary.} Geometry (cylinder or slab) sets the coefficient and the area weighting; the driver (pressure or moving wall) sets whether the stress is linear with a sign change or uniform; the molecular versus turbulent transport sets how flat the profile is. Laminar values: pipe $2$, channel $1.5$, Couette $2$; turbulent pipe $\approx1.2$.
+\end{qa}
+
+\begin{qa}[notebook Q1672]{When is Hagen--Poiseuille theory ($Q=\pi R^4\Delta p/(8\mu L)$ for a circular tube) useful, and when does it fail? Discuss microfluidics, blood vessels, porous media, lubrication and industrial pipes, and explain why it fails for turbulent and non-Newtonian flow. Give numbers.}\label{ch26:cp-q1672}
+\textbf{Conditions.} Steady, laminar, Newtonian, incompressible, fully developed flow in a long straight tube (length $L\gg L_e\approx0.05\,\Re D$).
+
+\textbf{Microfluidics.} For water in a $100\ \mu$m channel at $1$ mm/s the Reynolds number is $0.1$, so the theory (or its plane analogue) gives the hydraulic resistance $\Delta p/Q=8\mu L/(\pi R^4)$ accurately; the resistance is very sensitive to size: halving $R$ multiplies it by $16$.
+
+\textbf{Blood vessels.} The $R^4$ law means that a $20\%$ reduction of radius lowers the flow at fixed $\Delta p$ to $0.8^4=0.41$, or needs $2.44$ times the pressure to keep $Q$ (a stenosis). It is only approximate: blood is a suspension (non-Newtonian and cell-depleted at the wall in small vessels) and the flow is pulsatile.
+
+\textbf{Porous media.} A bundle of straight capillaries of radius $R$ and porosity $\phi$ has the superficial velocity $\phi U_b=\phi R^2\Delta p/(8\mu L)$, i.e. Darcy's law $\mathbf{q}=-(k/\mu)\nabla p$ with permeability $k=\phi R^2/8$; real pores are tortuous, so $k$ is smaller and is measured.
+
+\textbf{Lubrication, industrial lines.} Thin films behave like plane Poiseuille flow (\qref{ch26:cp-q1662}); for viscous oils, polymers and slow flows the law gives pump power $Q\Delta p$.
+
+\textbf{Failures.} Turbulence: Reynolds stresses $-\rho\overline{u'_iu'_j}$ add to the viscous stress, the profile is flat, and the loss law changes from $f=64/\Re$ to roughly $f\approx0.3164\,\Re^{-1/4}$ (Blasius, smooth pipe); $Q$ is no longer $\propto\Delta p$ ($\Delta p\propto Q^{1.75}$). Non-Newtonian fluids: $\tau\neq\mu\dot\gamma$ (power-law, yield stress), so the profile is not parabolic (blunt for shear-thinning, plug in the Bingham case). Also unsteady, compressible, rough-walled, entrance-dominated or slip flows.
+\end{qa}
+
+\begin{qa}[notebook Q1674]{In laminar Taylor--Couette flow between concentric rotating cylinders the azimuthal velocity is $u_\theta(r)=Ar+B/r$. What do the two terms mean physically (angular velocity, vorticity, angular momentum), and why does the solution contain both a solid-body and an irrotational-vortex part?}\label{ch26:cp-q1674}
+\textbf{Equation.} For $u_r=u_z=0$, $u_\theta=u_\theta(r)$ the azimuthal Navier--Stokes equation is $\dfrac{\mathrm d^2u_\theta}{\mathrm dr^2}+\dfrac1r\dfrac{\mathrm du_\theta}{\mathrm dr}-\dfrac{u_\theta}{r^2}=0$, a linear second-order ODE whose two independent solutions are $r$ and $1/r$ (try $r^m$: $m^2-1=0$). Two cylinders impose two velocity conditions, which need both solutions.
+
+\textbf{Term $Ar$.} Angular velocity $\Omega=u_\theta/r=A$ is uniform: solid-body rotation. There is no deformation, so no viscous stress, but the axial vorticity is $\omega_z=r^{-1}\mathrm d(ru_\theta)/\mathrm dr=2A$, a uniform value (twice the rotation rate).
+
+\textbf{Term $B/r$.} Here $ru_\theta=B$ is constant (conservation of angular momentum per unit mass, as for a free vortex) and $\omega_z=0$ away from the axis: an irrotational vortex. It does deform the fluid: the strain-rate shear is $r\,\mathrm d\Omega/\mathrm dr=-2B/r^2$ and the viscous stress is $\tau_{r\theta}=-2\mu B/r^2$; the stress is not zero, yet the net viscous force on a fluid element vanishes since $r^2\tau_{r\theta}$ is constant, which is why the term solves the equation. Its torque on each cylinder, $2\pi r^2L\tau_{r\theta}$, is independent of $r$: the torque is transmitted unchanged between the cylinders.
+
+\textbf{Sum.} The coefficients are $A=(\Omega_oR_o^2-\Omega_iR_i^2)/(R_o^2-R_i^2)$ and $B=R_i^2R_o^2(\Omega_i-\Omega_o)/(R_o^2-R_i^2)$. When the cylinders rotate together, $B=0$ (pure solid body). For a thin gap the profile is nearly linear (plane Couette), the curvature appearing only through $B$.
+
+\emph{Remember:} $B$, not $A$, carries the viscous torque.
+\end{qa}
+
+%%CH 27
+\begin{qa}[notebook Q1678]{Explain how Taylor vortices form in the flow between concentric cylinders when the inner cylinder rotates (outer at rest) faster than the critical speed: how does centrifugal instability produce toroidal cells that are stacked along the axis, and why does the instability select a finite axial wavelength?}\label{ch27:cp-q1678}
+\textbf{Driving force.} The base flow has angular momentum per unit mass $\Gamma=r^2\Omega$ falling outward when the inner cylinder alone rotates. A ring of fluid displaced outward keeps $\Gamma$ (axisymmetric, inviscid), while the pressure gradient it meets is set by the surrounding $\Gamma$; since the ring now has more angular momentum than its new surroundings, its centrifugal force exceeds the radial pressure force and it continues outward, while inward-displaced rings are pushed inward. The local ``epicyclic'' growth rate squared is $-\kappa^2$ with $\kappa^2=r^{-3}\mathrm d\Gamma^2/\mathrm dr$. For $\eta=R_i/R_o=0.5$ and the outer cylinder at rest, $\kappa^2=-\tfrac43\Omega_i^2$ at the inner wall (calculated from $\Omega=A+B/r^2$, $A=-\Omega_i/3$), so the inviscid growth rate cannot exceed $1.15\,\Omega_i$.
+
+\textbf{Cells.} Continuity in axisymmetric form, $r^{-1}\partial(ru_r)/\partial r+\partial u_z/\partial z=0$, forces an outflow jet to be fed by axial motion: outward motion at one axial position is balanced by inward motion at the next, and the result is closed meridional circulation, a stack of counter-rotating toroidal vortices, each of axial height about the gap $d$ (a pair has period $\approx2d$, critical $kd\approx3.12$ for a narrow gap). Their effect is to carry high-$\Gamma$ fluid outward and low-$\Gamma$ fluid inward, i.e. to flatten the $\Gamma$ profile that drove them.
+
+\textbf{Wavelength.} Very long axial wavelengths have little radial motion (stay close to the stable parallel flow, the ring displacement is spread over a long distance, and there is little restoring-force imbalance), while very short wavelengths have large viscous damping, $\nu k^2$. Marginal stability occurs at a finite $k$, which gives a minimum critical rotation rate; the numbers (critical $\Ta\approx1708$ for narrow gap) are in \qref{ch27:tc}.
+
+\emph{Remember:} viscosity delays the onset but cannot remove the Rayleigh instability: it fixes the threshold and the cell size.
+\end{qa}
+
+\begin{qa}[notebook Q1679]{Compare plane Couette flow between parallel plates with Taylor--Couette flow between rotating cylinders. Why does curvature change the stability so fundamentally, and what happens as the gap becomes thin ($\eta=R_i/R_o\to1$)?}\label{ch27:cp-q1679}
+\textbf{Plane Couette.} $U=Sy$ has zero curvature ($U''=0$), so Rayleigh's inflection-point criterion is satisfied and there is no inviscid instability; viscous linear stability analysis finds all disturbances decay at every Reynolds number (non-normal transient growth and finite-amplitude transition are discussed in \qref{ch27:couettepipe}). Streamlines are straight, so no centrifugal force acts.
+
+\textbf{Taylor--Couette.} The streamlines are circles, with radial equilibrium $\partial p/\partial r=\rho u_\theta^2/r$. The relevant stability quantity is the angular momentum $\Gamma=r^2\Omega$: stable if $\mathrm d\Gamma^2/\mathrm dr>0$ everywhere (Rayleigh). With $\Omega=A+B/r^2$, $\Gamma=Ar^2+B$ and the sign of $A\Gamma$ decides. For the outer cylinder at rest $A<0$, $\Gamma>0$, so the flow is unstable; Taylor vortices appear above a finite viscous threshold. It is stable if $\Omega_o/\Omega_i>\eta^2$ (co-rotation fast enough). The curvature term $u_\theta^2/r$ is what couples radial displacement to energy extraction from the rotation.
+
+\textbf{Thin-gap limit.} For $\eta\to1$ the threshold in terms of $\Ta=\Re_i^2d/R_i$ tends to $1708$, so the critical $\Re_i=\Omega_iR_id/\nu\approx41\sqrt{R_i/d}\to\infty$: the instability is pushed to infinite shear Reynolds number, in agreement with the stability of plane Couette flow (curvature effect parameter $d/R_i\to0$). In terms of the gap, curvature adds the destabilising term at relative order $d/R_i$, balanced by viscosity.
+
+\emph{Remember:} stability of plane Couette flow is a property of straight streamlines; in rotating geometry, it is the radial gradient of angular momentum, not the shear itself, which matters.
+\end{qa}
+
+\begin{qa}[notebook Q1682]{Why is Taylor--Couette flow regarded as one of the canonical flows of fluid mechanics? Discuss its role in hydrodynamic stability theory, turbulence research, accretion disks (including the magnetorotational instability), mixing and chemical reactors, and magnetohydrodynamic experiments.}\label{ch27:cp-q1682}
+\textbf{Why canonical.} It is an exact solution of the Navier--Stokes equations (\qref{ch24:tc}) in a simple closed geometry, so that theory and experiment can be compared directly; the control parameters ($\Omega_i,\Omega_o$, radius ratio, aspect ratio) are easily set; and as they increase it passes through every stage: laminar flow, linear instability, pattern formation (Taylor vortices), secondary instabilities (wavy and modulated vortices), chaos and turbulence (\qref{ch27:tc}).
+
+\textbf{Stability theory.} Taylor (1923) calculated the critical speed from linear theory and confirmed it by experiment, an early quantitative success of the method; Rayleigh's circulation criterion (1917) is the inviscid prototype. The system is the standard test for nonlinear amplitude equations and pattern selection.
+
+\textbf{Turbulence.} At large rotation, the flow has an exact relation between torque and the dissipation rate (global balance), so the torque as a function of the Reynolds number is a precise measure of transport. It is used for turbulence with curved streamlines, angular-momentum transport and coherent structures.
+
+\textbf{Astrophysical disks.} In a Keplerian disk $\Omega\propto r^{-3/2}$, so $r^2\Omega\propto r^{1/2}$ increases outward: Rayleigh stable. Taylor--Couette experiments with conducting fluids are therefore used to study the magnetorotational instability (Velikhov, Chandrasekhar; Balbus and Hawley), which destabilises such flows in a weak magnetic field and is thought to drive angular-momentum transport in accretion disks.
+
+\textbf{Mixing and reactors.} Taylor vortices increase the radial transport of heat and solute compared with molecular diffusion; the closed cells and controlled shear are used in some reactors, filtration and cell-culture devices.
+
+\textbf{Dynamos.} Rotating liquid-metal shear flows are used to look for magnetic-field generation and induction, but a laboratory self-excited dynamo in a cylindrical Couette device is difficult because the magnetic Reynolds number is limited ($\mathrm{Rm}=\Omega R^2/\eta$ must be of order $10^2$ or higher for liquid metals); other geometries have so far produced the dynamo experiments.
+\end{qa}

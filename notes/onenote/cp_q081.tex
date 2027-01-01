@@ -1,0 +1,139 @@
+%%CH 24
+\begin{qa}[notebook Q1637]{Why does the incompressible Navier--Stokes equation $\rho(\partial_t\bm u+\bm u\cdot\nabla\bm u)=-\nabla p+\mu\nabla^2\bm u$ ($\bm u$ velocity, $p$ pressure, $\rho$ density, $\mu$ viscosity) reduce to the linear Stokes equations at low Reynolds number $\Re=\rho UL/\mu\ll1$ ($U$, $L$ typical speed and length), and under what physical conditions is inertia negligible?}\label{ch24:cp-q1637}
+\textbf{Scaling.} Measure lengths by $L$, velocity by $U$, time by $L/U$ and pressure by $\mu U/L$ (the viscous scale, not $\rho U^2$). With stars for dimensionless quantities the momentum equation becomes
+\[\Re\Big(\partial_{t^*}\bm u^*+\bm u^*\cdot\nabla^*\bm u^*\Big)=-\nabla^*p^*+\nabla^{*2}\bm u^*,\qquad\nabla^*\!\cdot\bm u^*=0 .\]
+Dividing the dimensional inertia $\rho U^2/L$ by the dimensional viscous force $\mu U/L^2$ gives exactly $\Re$, so for $\Re\to0$ the left side drops out and what remains is the Stokes system $-\nabla p+\mu\nabla^2\bm u=0$, $\nabla\!\cdot\bm u=0$: linear (solutions superpose), no time derivative, elliptic (the velocity everywhere depends on all the boundary data).
+
+\textbf{When is inertia negligible?} Two separate conditions are needed. (i) The convective term is small: $\Re=UL/\nu\ll1$, i.e.\ small bodies, slow motion or very viscous fluid. (ii) The local acceleration $\rho\partial_t\bm u$ is small: if the boundary data change on a time $T$, this needs the viscous diffusion time $L^2/\nu\ll T$, i.e.\ a small Womersley-type number $\omega L^2/\nu\ll1$ ($\omega=1/T$). Viscosity does not act instantaneously; it is just fast compared with the forcing, so the flow follows the boundaries quasi-steadily.
+
+\textbf{Example.} A bacterium-sized body $L=10\ \mu$m moving at $U=100\ \mu$m/s in water ($\nu\approx10^{-6}$ m$^2$/s): $\Re=10^{-5}\cdot10^{-4}/10^{-6}=10^{-3}$, and the viscous time $L^2/\nu=10^{-4}$ s, far shorter than any motion of the organism. Both conditions hold. Also relevant: microfluidics and sedimentation of fine particles.
+
+\textbf{Caution.} The approximation holds near the body; at distance $r\gtrsim L/\Re$ (the Oseen length) inertia returns, so the Stokes solution cannot be used in the far field of an unbounded flow.
+
+\textbf{What to remember.} Use the viscous pressure scale $\mu U/L$: then the Reynolds number multiplies all inertia, and both $\Re\ll1$ and slow forcing are required.
+\end{qa}
+
+\begin{qa}[notebook Q1639]{The Stokes equations $-\nabla p+\mu\nabla^2\bm u=0$, $\nabla\!\cdot\bm u=0$ for creeping flow are kinematically reversible: reversing the motion of the boundaries reverses the flow. Explain why, and why this property is lost at finite Reynolds number $\Re=UL/\nu$.}\label{ch24:cp-q1639}
+\textbf{Reversibility of Stokes flow.} The system is linear and contains no time derivative. If $(\bm u,p)$ solves it with boundary velocities $\bm u_b$, then $(-\bm u,-p)$ solves it with boundary velocities $-\bm u_b$, because every term is odd under the sign change. (The source of confusion: it is not that the equations are invariant under $t\to-t$; there is no time in them. The flow at each instant is fixed by the instantaneous boundary velocities.) Hence if the boundaries run through a motion and then retrace it backwards, every fluid particle retraces its path and returns to its starting point: a dye blob stirred by turning a handle ten revolutions in very viscous glycerine reforms when the handle is turned back ten revolutions.
+
+\textbf{Finite Reynolds number.} The momentum equation now has $\rho\,\bm u\cdot\nabla\bm u$ and $\rho\partial_t\bm u$. Under $\bm u\to-\bm u$ the viscous and pressure terms change sign, but $\bm u\cdot\nabla\bm u$ is quadratic and does not, so $(-\bm u,-p)$ is not a solution; the term $\rho\partial_t\bm u$ also needs $t\to-t$, which turns the viscous term $\mu\nabla^2\bm u$ into anti-diffusion (impossible: diffusion cannot be undone). In physical terms inertia gives the fluid memory: momentum already convected downstream stays there when the boundary stops, vorticity shed from a body is carried into a wake, and the flow can separate or become unstable. Small errors are amplified, so the retraced motion differs from the forward one, and the flow is not reversible.
+
+\textbf{Order of magnitude.} A sphere of radius $a=1$ mm moved at $1$ mm/s in a liquid with $\nu\sim10^{-3}$ m$^2$/s has $\Re\sim10^{-3}$: reversibility holds to a fraction of a percent of the displacement. In water at the same speed $\Re\sim1$ and the flow is only approximately reversible; at $1$ m/s, $\Re\sim10^3$, not at all.
+
+\textbf{What to remember.} Reversibility needs both linearity (no convective term) and no memory (no $\partial_t$): it is the absence of $\Re$-terms, not a property of viscosity itself.
+\end{qa}
+
+%%CH 26
+\begin{qa}[notebook Q1633]{Under what conditions can the incompressible Navier--Stokes equations $\nabla\!\cdot\bm u=0$, $\rho(\partial_t\bm u+\bm u\cdot\nabla\bm u)=-\nabla p+\mu\nabla^2\bm u$ ($\bm u$ velocity, $p$ pressure, $\rho$ density, $\mu$ viscosity) be solved exactly? Explain the role of symmetry, unidirectional (parallel, fully developed) flow and low Reynolds number $\Re=\rho UL/\mu\ll1$.}\label{ch26:cp-q1633}
+\textbf{The obstacle.} The only nonlinear term is the convective acceleration $\bm u\cdot\nabla\bm u$ (and pressure is fixed by incompressibility). Exact solutions exist only when this term vanishes, is balanced by something simple, or is dropped consistently.
+
+\textbf{Symmetry.} If a flow is invariant under translation along $x$, then $q(x+\ell)=q(x)$ for every scalar field $q$, and differentiating in $\ell$ gives $\partial_xq=0$. Similarly axisymmetry removes $\partial_\theta$. Each symmetry removes one independent variable; when only one spatial variable remains (steady flow between parallel plates: $y$; in a pipe: $r$) the PDE becomes an ODE. The pressure need not share the symmetry: only its gradient must be constant, $p=p_0+(\mathrm dp/\mathrm dx)x$.
+
+\textbf{Unidirectional, fully developed flow.} Let $\bm u=(u(y,z,t),0,0)$. Continuity gives $\partial_xu=0$, so $\bm u\cdot\nabla\bm u=u\,\partial_xu\,\bm e_x=0$ even though viscosity is present. The momentum equation then is linear:
+\[\rho\,\partial_tu=-\frac{\mathrm dp}{\mathrm dx}+\mu\Big(\partial_y^2u+\partial_z^2u\Big),\]
+and the transverse components give $p=p(x,t)$ only. Fully developed does not mean $\partial_xp=0$: in plane Poiseuille flow the profile is the same at every $x$ while the pressure falls linearly; in Couette flow the pressure gradient may vanish. Streamlines parallel to one axis means momentum is exchanged across the flow by viscosity alone. Steady, one-dimensional cases give $\mu u''=\mathrm dp/\mathrm dx$ (plane) or $\mu r^{-1}(ru')'=\mathrm dp/\mathrm dz$ (pipe).
+
+\textbf{Low Reynolds number.} Dividing inertia $\rho U^2/L$ by viscous force $\mu U/L^2$ gives $\Re$; for $\Re\ll1$ and slow forcing the equations reduce to linear Stokes flow (unsteady Stokes if the forcing time is not long compared with $L^2/\nu$). A change of boundary data then spreads over the viscous time $L^2/\nu$ (the ratio of viscous to convective time is $\Re$), so the response is quasi-steady, not truly instantaneous.
+
+\textbf{Summary.} Exact solutions arise from geometry and symmetry (parallel or axisymmetric), which kills the convective term, or from asymptotic scaling ($\Re\ll1$) that linearises the equation.
+
+\textbf{What to remember.} Fully developed means $\partial_xu=0$, not $\partial_xp=0$.
+\end{qa}
+
+\begin{qa}[notebook Q1640]{Why are exact solutions of the incompressible Navier--Stokes equations $\partial_t\bm u+\bm u\cdot\nabla\bm u=-\rho^{-1}\nabla p+\nu\nabla^2\bm u$, $\nabla\!\cdot\bm u=0$ rare, and which mathematical features of the equations prevent general closed-form solutions?}\label{ch26:cp-q1640}
+Here $\bm u$ is velocity, $p$ pressure, $\rho$ density and $\nu$ kinematic viscosity.
+
+\textbf{1. Nonlinearity.} The convective term $\bm u\cdot\nabla\bm u$ is quadratic. If $\bm u_1,\bm u_2$ are solutions, $\bm u_1+\bm u_2$ is not, so the powerful tools for linear problems (superposition, Fourier or eigenfunction expansion of the full problem, Green's functions) fail. Terms of different wavenumbers interact, $\hat u(\bm k)\hat u(\bm q)\to\bm k+\bm q$, and the nonlinearity generates all scales from a smooth start.
+
+\textbf{2. Nonlocal pressure.} Taking the divergence gives $\nabla^2p=-\rho\,\partial_iu_j\partial_ju_i$, a Poisson equation: the pressure at one point depends instantaneously on the velocity everywhere, and it enforces $\nabla\!\cdot\bm u=0$. There is no evolution equation for $p$ and no local closure.
+
+\textbf{3. Vortex stretching.} The vorticity $\bm\omega=\nabla\times\bm u$ obeys $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\cdot\nabla)\bm u+\nu\nabla^2\bm\omega$. In three dimensions the stretching term amplifies vorticity and moves energy to ever smaller scales until viscosity acts; in two dimensions it vanishes, which is why 2-D flows are better behaved (but still nonlinear).
+
+\textbf{4. Boundaries and scales.} Boundary conditions couple to the whole field; for $\Re\gg1$ thin layers (viscous thickness $\sim L/\sqrt{\Re}$) and finally a continuum of scales from $L$ to the Kolmogorov scale appear, so there is no low-order closed form. Smooth data may also develop sensitivity to initial conditions (chaos).
+
+\textbf{Consequence.} Closed forms survive only where the nonlinear term vanishes identically (unidirectional or axisymmetric flows), is exactly balanced (similarity solutions such as Hiemenz or von K\'arm\'an flows, which reduce to ODEs), or is negligible ($\Re\ll1$). The existence and smoothness of general 3-D solutions is itself an open problem.
+
+\textbf{What to remember.} Nonlinearity plus a nonlocal pressure plus 3-D vortex stretching: any one of them removed gives a solvable case.
+\end{qa}
+
+\begin{qa}[notebook Q1641]{Compare the exact or analytical solutions of the Navier--Stokes equations obtained from three different simplifications: inviscid flow (Euler equations, $\mu=0$), low-Reynolds-number viscous flow ($\Re\ll1$, Stokes equations) and fully developed parallel flow ($\bm u=(u(y,z),0,0)$, $\partial_xu=0$). What physical effect does each neglect?}\label{ch26:cp-q1641}
+Notation: $\bm u$ velocity, $p$ pressure, $\rho$ density, $\mu$ viscosity, $\Re=\rho UL/\mu$.
+
+\textbf{Inviscid flow.} Set $\mu=0$: $\rho(\partial_t\bm u+\bm u\cdot\nabla\bm u)=-\nabla p$. Inertia and pressure remain, so solutions include waves, potential flow, vortex dynamics and Bernoulli's equation; the equations are still nonlinear, but irrotational flow reduces to the linear Laplace equation. Neglected: viscous diffusion and dissipation, hence the no-slip condition and the boundary layer, vorticity generation at walls, wakes and drag (d'Alembert's paradox). Valid away from walls at $\Re\gg1$.
+
+\textbf{Stokes flow.} Set $\Re\ll1$: $-\nabla p+\mu\nabla^2\bm u=0$. The equations are linear, elliptic and have no time derivative, so the flow follows the boundaries instantly and reversibly; the sphere drag is $6\pi\mu aU$. Neglected: all inertia, so no wake, separation, turbulence, or sensitivity to history; invalid at large distance where the Oseen length $L/\Re$ is reached.
+
+\textbf{Fully developed parallel flow.} With $\partial_xu=0$ the convective term vanishes identically and $0=-\mathrm dp/\mathrm dx+\mu(\partial_y^2+\partial_z^2)u$: viscosity stays fully active and the equations are linear, at any $\Re$. Neglected: streamwise development (entrance region), any transverse velocity, and any instability; physically the profile is a pure balance of pressure force and viscous diffusion (Poiseuille, Couette). The solution holds at arbitrarily large $\Re$ in the laminar state but is observed only below the transition Reynolds number.
+
+\textbf{Comparison.} In each case one mechanism is kept as dominant: inertia (Euler), viscosity (Stokes) or the pressure--viscous balance (parallel flow). Exact solutions exist because the missing mechanism is what made the equations nonlinear and hard.
+
+\textbf{What to remember.} Euler loses viscosity, Stokes loses inertia, parallel flow loses streamwise change; only the last keeps both viscosity and finite $\Re$.
+\end{qa}
+
+\begin{qa}[notebook Q1642]{What are the uses and the limitations of exact solutions of the Navier--Stokes equations (Couette flow, Poiseuille flow, Stokes flow, similarity solutions) for validating numerical codes, for asymptotic analysis, for physical intuition and as benchmarks?}\label{ch26:cp-q1642}
+\textbf{Verification of numerical codes.} An exact solution $\bm u_{\rm ex}$ gives the true error $\varepsilon=\|\bm u_{\rm num}-\bm u_{\rm ex}\|$ in a chosen norm. Computing $\varepsilon$ on a sequence of grids with spacing $h$ and fitting $\varepsilon\propto h^p$ confirms the observed order of accuracy $p$ and finds programming errors. Typical tests: Poiseuille and Couette flows for the wall treatment and viscous term, the decaying Taylor--Green vortex (an exact 2-D solution, $\ee^{-2\nu t}$ decay) for time integration and pressure projection, the Stokes first problem for unsteady diffusion. They test the code against the equations (verification), not against nature (validation).
+
+\textbf{Asymptotic analysis.} Exact solutions are the leading terms of perturbation expansions: the Blasius, Hiemenz and Stokes-layer solutions are inner solutions of matched asymptotics for $\Re\to\infty$, and the Stokes solution is the leading term for $\Re\to0$, corrected by Oseen's and Proudman--Pearson's analysis.
+
+\textbf{Physical insight.} Each isolates a mechanism: Poiseuille flow is pressure--viscous balance (parabolic profile, $Q\propto h^3$), Couette flow is diffusion of momentum from a moving wall, the Stokes layer is viscous penetration depth $\sqrt{2\nu/\omega}$, Stokes flow is reversible viscous flow. They also supply scaling laws such as $\tau_w\propto\mu U/h$.
+
+\textbf{Limitations.} Nearly all need high symmetry, simple geometry and either parallel flow or vanishing convection, so they exclude turbulence, complex boundaries, free surfaces, multiphase flow and strongly unsteady dynamics. Many are unstable above a critical $\Re$ and so not realised in experiments (plane Poiseuille flow at $\Re\approx5772$ linearly, lower in practice). A numerical code that passes only these tests has not been tested on nonlinear convection, so manufactured solutions are added to cover it.
+
+\textbf{What to remember.} Exact solutions test and explain a model; they never prove that it is adequate for the full problem.
+\end{qa}
+
+\begin{qa}[notebook Q1648]{In steady, fully developed plane Poiseuille flow between plates $y=\pm h$ driven by the pressure gradient $-\mathrm dp/\mathrm dx=G$ in a fluid of viscosity $\mu$, derive the mechanical energy balance and show that the work done by the pressure force is exactly converted into viscous dissipation. Where is the dissipation largest?}\label{ch26:cp-q1648}
+\textbf{Local balance.} For $u(y)$ the momentum equation is $\mu u''=-G$. Multiply by $u$ and write the viscous stress as $\tau=\mu u'$: $u\,\tau'=-Gu$, so
+\[\frac{\mathrm d}{\mathrm dy}(u\tau)=u\tau'+\tau u'=-Gu+\mu u'^2 .\]
+Here $\mu u'^2=\Phi$ is the viscous dissipation per unit volume (rate at which mechanical energy becomes heat) and $Gu$ is the work of the pressure force per unit volume.
+
+\textbf{Integral balance.} Integrate over $-h<y<h$. The left side is $[u\tau]_{-h}^{h}=0$ because $u(\pm h)=0$ (no-slip: the stationary walls do no work). Therefore
+\[\int_{-h}^{h}\mu u'^2\,\mathrm dy=G\int_{-h}^{h}u\,\mathrm dy=GQ,\]
+with $Q$ the flow rate per unit span. The pressure work $GQ$ is dissipated entirely: the kinetic energy does not change in steady fully developed flow, so none is stored.
+
+\textbf{Explicit result.} $u=\dfrac{G}{2\mu}(h^2-y^2)$, $u'=-Gy/\mu$, so $\Phi=G^2y^2/\mu$, zero on the centreline and equal to $G^2h^2/\mu$ at the walls. Then $\int\Phi\,\mathrm dy=2G^2h^3/(3\mu)=GQ$ with $Q=2Gh^3/(3\mu)$ (checked symbolically). The mean dissipation is one third of the wall value, so the walls are where energy is lost: the velocity gradient, not the velocity, is largest there.
+
+\textbf{Example.} Water ($\mu=10^{-3}$ Pa s), plates $1$ mm apart ($h=0.5$ mm), $G=1000$ Pa/m: $u_{\max}=0.125$ m/s, $Q=8.33\times10^{-5}$ m$^2$/s, power $GQ=0.0833$ W per metre width and per metre length, i.e.\ $83$ W/m$^3$ on average.
+
+\textbf{What to remember.} Pressure work $=\int\mu u'^2\,\mathrm dy$; it is dissipated near walls, and the power per unit volume of channel is $G\,U_{b}$ with $U_b$ the mean speed.
+\end{qa}
+
+\begin{qa}[notebook Q1650]{Compare plane Poiseuille flow (channel of half-height $h$), plane Couette flow (gap $h$, upper plate moving at $U$) and Hagen--Poiseuille pipe flow (radius $R$): how do the geometry and the forcing (pressure gradient $G=-\mathrm dp/\mathrm dx$ or wall motion) shape the velocity profile, the shear-stress distribution and the flow rate?}\label{ch26:cp-q1650}
+Each is an exact solution of the unidirectional momentum equation $\mu\nabla^2u=-G$ with no-slip walls.
+
+\textbf{Plane Poiseuille} (plates $y=\pm h$): $u=\dfrac{G}{2\mu}(h^2-y^2)$, a parabola with $u_{\max}=Gh^2/(2\mu)$ and mean $U_b=\tfrac23u_{\max}$; stress $\tau=\mu u'=-Gy$, linear and zero on the axis; wall stress $|\tau_w|=Gh=3\mu U_b/h$; flow rate per unit span $Q=2Gh^3/(3\mu)\propto h^3$.
+
+\textbf{Plane Couette} (plates $y=0$ at rest and $y=h$ moving, $G=0$): $u=Uy/h$, linear; stress $\tau=\mu U/h$ uniform across the gap; $Q=Uh/2$. There is no stagnant interior layer and no stress minimum because the stress gradient $\tau'=-G=0$ is zero.
+
+\textbf{Pipe} (radius $R$): the Laplacian is $r^{-1}(ru')'$, giving $u=\dfrac{G}{4\mu}(R^2-r^2)$, $u_{\max}=GR^2/(4\mu)$, $U_b=\tfrac12u_{\max}$, $\tau=-Gr/2$ (linear), $\tau_w=GR/2=4\mu U_b/R$ and $Q=\pi GR^4/(8\mu)\propto R^4$.
+
+\textbf{How geometry and forcing act.} Forcing sets the stress law: a pressure gradient produces a stress gradient $\tau'=-G$ (plane) or $(r\tau)'=-Gr$ (pipe), hence a linear stress vanishing on the symmetry line/axis and a parabolic profile; wall motion gives constant stress and a linear profile. Geometry sets the numerical factors: the extra area weighted at large $r$ in the pipe lowers $U_b/u_{\max}$ from $2/3$ to $1/2$ and raises the radius exponent from $3$ to $4$. Superposition of Couette and plane Poiseuille flow gives the general $u=Uy/h+\frac{G}{2\mu}y(h-y)$, and back-flow near the fixed wall appears for an adverse pressure gradient $\mathrm dp/\mathrm dx>2\mu U/h^2$.
+
+\textbf{What to remember.} Pressure-driven: linear stress, zero at the centre, parabolic $u$; shear-driven: constant stress, linear $u$.
+\end{qa}
+
+\begin{qa}[notebook Q1651]{What role do the boundary conditions play in the exact solution for plane Poiseuille flow between plates $y=\pm h$ driven by $G=-\mathrm dp/\mathrm dx$ in a fluid of viscosity $\mu$, and how is the solution changed if the no-slip condition is replaced by a Navier slip condition $u=-L_s\,\partial u/\partial n$ with slip length $L_s$ ($n$ the outward normal of the wall)?}\label{ch26:cp-q1651}
+\textbf{Role of the boundary conditions.} The momentum equation $\mu u''=-G$ has the general solution $u=-\dfrac{G}{2\mu}y^2+C_1y+C_2$ with two free constants. It is the boundary data, not the equation, that select one flow: without conditions any $C_1,C_2$ (including a uniform stream) would be admissible. Symmetry about $y=0$ gives $C_1=0$ and no-slip $u(\pm h)=0$ gives $C_2=Gh^2/(2\mu)$, i.e.\ the parabola $u=\dfrac{G}{2\mu}(h^2-y^2)$. The pressure gradient only supplies the forcing; walls fix the amplitude.
+
+\textbf{Slip.} At $y=h$ the outward normal is $+y$, so $u(h)=-L_su'(h)$ with $u'(h)=-Gh/\mu$ (the slope is unchanged because the equation is unchanged). Then the wall velocity is
+\[u_w=\frac{GL_sh}{\mu}\qquad\Rightarrow\qquad C_2=\frac{G}{2\mu}(h^2+2L_sh),\quad u=\frac{G}{2\mu}\big(h^2-y^2+2L_sh\big).\]
+The slip adds a uniform plug flow $u_w$ to the parabola. The centreline speed is $\dfrac{Gh^2}{2\mu}\big(1+\dfrac{2L_s}{h}\big)$, and the flow rate is
+\[Q=\int_{-h}^{h}u\,\mathrm dy=\frac{2Gh^3}{3\mu}\Big(1+\frac{3L_s}{h}\Big),\]
+enhanced by $1+3L_s/h$ (verified symbolically). For $L_s/h=0.01,0.1,0.5$ the factor is $1.03,1.3,2.5$.
+
+\textbf{Wall stress.} The force balance on a half-channel gives $\tau_w=Gh$ regardless of slip, which agrees with $\mu u'(h)=-Gh$ in magnitude. The flow rate is larger, so for a given flow rate the pressure gradient required, and hence the wall stress, is lower by the factor $1+3L_s/h$.
+
+\textbf{Remark.} Slip matters only when $L_s$ is a fraction of the channel width: rarefied gas, hydrophobic microchannels. Note the pipe analogue has $1+4L_s/R$.
+
+\textbf{What to remember.} Slip leaves the curvature $u''=-G/\mu$ unchanged and adds only a uniform plug flow.
+\end{qa}
+
+\begin{qa}[notebook Q1652]{Why is the plane Poiseuille flow solution still valuable in microfluidics, lubrication theory, biomedical flows and direct numerical simulation of turbulence, and what are the assumptions that limit its use?}\label{ch26:cp-q1652}
+The solution is the profile $u=\frac{G}{2\mu}(h^2-y^2)$ between plates $y=\pm h$ with pressure gradient $G=-\mathrm dp/\mathrm dx$ and viscosity $\mu$.
+
+\textbf{Where it is used.} \emph{Microfluidics:} flow in a shallow rectangular channel of width $w\gg$ depth $2h$ is plane Poiseuille away from the side walls, giving the hydraulic resistance $\Delta p/Q=3\mu L/(2h^3w)$ per channel length $L$; this is used to design pumps and to focus particles. \emph{Lubrication theory:} in a thin film of gap $H(x)\ll L$, the Reynolds equation says that locally the velocity is a Couette--Poiseuille profile in the gap, so bearing load and friction follow from the local plane solution. \emph{Biomedical flows:} thin liquid layers (airway lining, synovial fluid) and wall shear in large vessels are estimated from it as a baseline before non-Newtonian effects are added. \emph{DNS and turbulence:} plane channel flow is the canonical wall-bounded turbulent flow; the laminar parabola is the base state of transition studies (Orr--Sommerfeld), the initial condition of simulations and the reference for the mean turbulent profile and friction ($\tau_w=Gh$ holds also in the turbulent mean).
+
+\textbf{Limitations.} It assumes a Newtonian fluid (blood and polymer solutions are shear-thinning or viscoelastic), steady, fully developed, unidirectional flow (not valid in the entrance region, whose length grows in proportion to $\Re$ times the channel size), no-slip walls (fails at hydrophobic or rarefied walls), strictly two-dimensional geometry (a real duct has side walls, the 2-D result needing aspect ratio $\gg1$) and laminar state (above $\Re\approx5772$ linearly, and at lower $\Re$ finite disturbances, the profile is not realised).
+
+\textbf{What to remember.} It is the local building block of thin-film flows and the benchmark for wall-bounded flow, as long as the flow is laminar, Newtonian and parallel.
+\end{qa}

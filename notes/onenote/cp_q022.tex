@@ -1,0 +1,250 @@
+%%CH 41
+\begin{qa}[notebook Q357]{A finite-difference scheme replaces a differential equation $L(u)=f$ by discrete equations $L_{\Delta x}(u_i)=f_i$ on a grid $x_i=i\Delta x$. What does it mean for the scheme to be consistent, how is the local truncation error defined, how does it behave as $\Delta x\to0$ (examples: forward and central differences), and why does consistency alone not guarantee that the numerical solution converges to the exact one?}\label{ch41:cp-q357}
+\textbf{Idea.} A scheme is consistent if, when the exact smooth solution is fed into the discrete equations, the discrete operator reproduces the differential operator in the limit of fine grids. It is a purely \emph{local} property: it asks whether the stencil approximates the right equation, not whether errors stay under control as they are carried from step to step.
+
+\textbf{Definition.} Substitute the exact solution $u(x)$ into the scheme and measure the residual,
+\begin{equation}
+\tau_i=L_{\Delta x}\big(u(x_i)\big)-L\big(u(x_i)\big),
+\end{equation}
+the local truncation error. The scheme is consistent if $\tau_i\to0$ as $\Delta x\to0$ (and $\Delta t\to0$ for time-dependent problems), for every sufficiently smooth $u$. Taylor expansion gives $\tau_i=C(\Delta x)^p+O((\Delta x)^{p+1})$, and $p>0$ is the order of accuracy.
+
+\textbf{Examples.} Forward difference: $\dfrac{u(x_i+\Delta x)-u(x_i)}{\Delta x}=u'+\dfrac{\Delta x}2u''+O(\Delta x^2)$, so $\tau_i=\tfrac12\Delta x\,u''(x_i)+\dots$, first order. Central difference: $\dfrac{u(x_i+\Delta x)-u(x_i-\Delta x)}{2\Delta x}=u'+\dfrac{\Delta x^2}6u'''+O(\Delta x^4)$, so $\tau_i=\tfrac16\Delta x^2u'''(x_i)+\dots$, second order. Halving $\Delta x$ divides $\tau$ by $2^p$, i.e.\ by $2$ and $4$ here. The leading terms are the neglected higher derivatives, and in flow solvers they act as artificial diffusion (even derivatives) or dispersion (odd derivatives). If $\tau$ does \emph{not} vanish (for example the Du~Fort--Frankel scheme for the heat equation, whose truncation error contains $(\Delta t/\Delta x)^2u_{tt}$, if $\Delta t/\Delta x$ is held fixed) the scheme solves a different equation however fine the grid is.
+
+\textbf{Why consistency is not enough.} Let $e_i=U_i-u(x_i)$ be the global error of the numerical solution $U$. Subtracting the exact equations from the scheme gives the error equation $L_{\Delta x}(e)=-\tau$: the truncation error is the \emph{source} of the global error, and the discrete dynamics propagate and may amplify it. If perturbations grow with the number of steps, a scheme can approximate the equation perfectly at each step and still diverge (the centred-in-space, forward-in-time scheme for advection, treated in a separate question on the Lax theorem, is an example). The theorem that closes the gap is Lax equivalence: for a well-posed linear initial-value problem, consistency plus stability gives convergence, and then $\|e\|=O((\Delta x)^p)$ for a stable $p$-th order scheme.
+
+\textbf{What to remember.} Consistency: $\tau\to0$. Convergence: $e\to0$. The bridge is stability. \emph{Common mistake}: concluding that a high-order scheme must converge.
+\end{qa}
+
+\begin{qa}[notebook Q358]{For the heat equation $u_t=\alpha u_{xx}$ or the wave equation $u_{tt}=c^2u_{xx}$ on a grid $x_i=i\Delta x$, how is the second spatial derivative discretised with finite differences, and how must the formula be changed at a boundary node $x_0$ where the neighbour $x_{-1}$ outside the domain does not exist? Compare the ghost-point (centred) closure with a one-sided formula, in accuracy, advantages and drawbacks.}\label{ch41:cp-q358}
+\textbf{Interior.} Add the Taylor series of $u(x_i\pm\Delta x)$: the odd terms cancel and $u_{i+1}-2u_i+u_{i-1}=\Delta x^2u_{xx}+\tfrac1{12}\Delta x^4u_{xxxx}+O(\Delta x^6)$. Hence
+\begin{equation}
+u_{xx}(x_i)\approx\frac{u_{i+1}-2u_i+u_{i-1}}{\Delta x^2},\qquad\tau_i=\tfrac1{12}\Delta x^2u_{xxxx}+O(\Delta x^4),
+\end{equation}
+second order. It is inserted for $u_{xx}$ in either equation. It is symmetric (no preferred direction, as befits diffusion and two-way wave propagation), non-dissipative on its own, and it leads to a symmetric matrix whose eigenvalues reproduce $-k^2$ well for resolved waves.
+
+\textbf{At the boundary.} For Dirichlet data $u_0$ is given and no closure is needed. For a Neumann condition $u_x(0,t)=0$ the formula at $x_0$ needs the unavailable $u_{-1}$. \emph{Ghost point}: invent $u_{-1}$ from the boundary condition, here $(u_1-u_{-1})/2\Delta x=0$ gives $u_{-1}=u_1$, so $u_{xx}(x_0)\approx2(u_1-u_0)/\Delta x^2$, still second order. \emph{One-sided}: use only interior nodes, for instance $u_{xx}(x_0)\approx(2u_0-5u_1+4u_2-u_3)/\Delta x^2$. Taylor expansion shows the $u_{xx}$ coefficient is $1$, the $u_x$ and $u_{xxx}$ terms cancel, and the leading error is $-\tfrac{11}{12}\Delta x^2u_{xxxx}$: second order too, but with an error constant $11$ times larger than $\tfrac1{12}$. (Test: $u=\cos\pi x$ at $x=0$, exact $-\pi^2$, $\Delta x=0.1$: ghost point error $+0.081$ against prediction $0.0812$; one-sided error $-0.830$ against $-0.893$, and $-0.219$ against $-0.223$ at $\Delta x=0.05$.)
+
+\textbf{Pros and cons.} The centred/ghost closure keeps the symmetric structure, the small error constant and the good phase behaviour for waves, but needs the boundary condition to be expressible as a relation for the ghost value. One-sided formulas need no fictitious points and work for inflow/outflow boundaries and irregular domains, but have a larger error, a wider stencil (here four points), destroy the symmetry of the matrix and, for wave equations, can produce spurious reflections and affect stability, because the boundary stencil changes the discrete dispersion relation.
+
+\textbf{What to remember.} Interior: centred $1,-2,1$ over $\Delta x^2$. Boundary: ghost point for derivative conditions; a one-sided stencil is a second-order but noticeably less accurate alternative.
+\end{qa}
+
+\begin{qa}[notebook Q360]{What is modified equation analysis of a finite-difference scheme? Carry it out for the advection equation $u_t+au_x=0$ ($a>0$) discretised with forward Euler in time and first-order upwind differences in space, $\dfrac{u_i^{n+1}-u_i^n}{\Delta t}+a\dfrac{u_i^n-u_{i-1}^n}{\Delta x}=0$, with Courant number $\nu=a\Delta t/\Delta x$. Identify the numerical diffusion and numerical dispersion terms and their signs, and compare with central differences in space.}\label{ch41:cp-q360}
+\textbf{Idea.} A scheme does not solve the equation it was built for; it solves, to higher accuracy, a nearby \emph{modified} equation obtained by keeping the leading terms of the truncation error. Reading these terms as physical operators shows how the discretisation distorts the flow: even derivatives ($u_{xx},u_{xxxx}$) change amplitudes (diffusion), odd ones ($u_{xxx}$) change phase speeds (dispersion).
+
+\textbf{Derivation.} Expand $u_i^{n+1}$ about $(x_i,t_n)$ and $u_{i-1}^n$ about $x_i$:
+\begin{equation}
+u_t+au_x=-\tfrac12\Delta t\,u_{tt}-\tfrac16\Delta t^2u_{ttt}+\tfrac12a\Delta x\,u_{xx}-\tfrac16a\Delta x^2u_{xxx}+\dots
+\end{equation}
+Time derivatives are eliminated with the equation itself, \emph{including its own corrections} (Warming--Hyett): with $u_t=-au_x+c_2u_{xx}+\dots$ one finds $u_{tt}=a^2u_{xx}-2ac_2u_{xxx}$ and $u_{ttt}=-a^3u_{xxx}$. The $u_{xx}$ terms give $c_2=\tfrac12a\Delta x(1-\nu)$, and the $u_{xxx}$ coefficient is $\Delta t\,ac_2+\tfrac16a^3\Delta t^2-\tfrac16a\Delta x^2=-\tfrac16a\Delta x^2(1-\nu)(1-2\nu)$. So
+\begin{equation}
+u_t+au_x=\frac{a\Delta x}2(1-\nu)\,u_{xx}-\frac{a\Delta x^2}6(1-\nu)(1-2\nu)\,u_{xxx}+O(\Delta x^3).
+\end{equation}
+(A symbolic expansion of the amplification factor confirms both coefficients.)
+
+\textbf{Reading it.} The $u_{xx}$ term is an artificial viscosity $\tfrac12a\Delta x(1-\nu)$: positive for $0<\nu<1$ (the scheme smears and damps short waves) and negative for $\nu>1$, the CFL limit appearing as a sign change. The $u_{xxx}$ term makes the phase speed $a-\tfrac16a(1-\nu)(1-2\nu)k^2\Delta x^2$, so short waves lag (for $\nu<\tfrac12$). Both vanish at $\nu=1$, where the scheme is exact, and the dispersive term also at $\nu=\tfrac12$. Check at $\nu=0.5$, ten points per wavelength ($k\Delta x=2\pi/10$): the modified equation predicts a damping rate of $0.0493$ per step, the exact amplification factor gives $\ln|G|=-0.0502$; at $\nu=0.25$ the phase speed is $0.9753a$ predicted and $0.9747a$ exact.
+
+\textbf{Central differences.} With $(u_{i+1}-u_{i-1})/2\Delta x$ and exact time integration the expansion gives $u_t+au_x=-\tfrac16a\Delta x^2u_{xxx}+\dots$: pure dispersion, no damping, the origin of the wiggles near under-resolved gradients (the exact phase speed ratio is $\sin(k\Delta x)/k\Delta x$). Combined with forward Euler the extra term $-\tfrac12a^2\Delta t\,u_{xx}$ is anti-diffusive, which makes that scheme unstable.
+
+\textbf{What to remember.} Upwind: diffusion dominates, stable but smeared; centred: dispersion dominates, sharp but oscillatory. \emph{Common mistake}: substituting only the leading-order $u_{tt}=a^2u_{xx}$ and then trusting the $u_{xxx}$ coefficient; it needs the corrected $u_{tt}$.
+\end{qa}
+
+\begin{qa}[notebook Q361]{Derive a finite-difference approximation of the mixed second derivative $\partial^2u/\partial x\partial y$ of a smooth function $u(x,y)$ on a uniform Cartesian grid $x_i=i\Delta x$, $y_j=j\Delta y$, give its truncation error, and explain where mixed derivatives occur in fluid dynamics and PDEs.}\label{ch41:cp-q361}
+\textbf{Construction.} Apply central differences one direction after the other. First $u_x$ at the two rows $y_{j\pm1}$: $u_x(x_i,y_{j\pm1})\approx(u_{i+1,j\pm1}-u_{i-1,j\pm1})/2\Delta x$. Then difference these in $y$ with a central difference of half-width $\Delta y$:
+\begin{equation}
+u_{xy}(x_i,y_j)\approx\frac{u_{i+1,j+1}-u_{i+1,j-1}-u_{i-1,j+1}+u_{i-1,j-1}}{4\,\Delta x\,\Delta y}.
+\end{equation}
+The stencil uses the four corners of the box around $(x_i,y_j)$ with weights $\pm1/(4\Delta x\Delta y)$; the centre and the edge midpoints do not enter.
+
+\textbf{Truncation error.} Expand $u_{i\pm1,j\pm1}=\sum\frac{(\pm\Delta x)^p(\pm\Delta y)^q}{p!\,q!}\partial_x^p\partial_y^qu$. In the corner combination (signs $+,-,-,+$) every term in which $p$ or $q$ is even cancels, leaving $4\Delta x\Delta y\,u_{xy}+\frac{4}{6}\big(\Delta x^3\Delta y\,u_{xxxy}+\Delta x\Delta y^3\,u_{xyyy}\big)+\dots$. Dividing by $4\Delta x\Delta y$,
+\begin{equation}
+\text{stencil}=u_{xy}+\tfrac16\Delta x^2u_{xxxy}+\tfrac16\Delta y^2u_{xyyy}+\dots=u_{xy}+O(\Delta x^2+\Delta y^2):
+\end{equation}
+second order. \emph{Numerical check:} $u=\ee^x\sin2y$ at $(0.5,0.3)$ with $\Delta x=\Delta y=h$: errors $-5.43\times10^{-2},-1.36\times10^{-2},-3.40\times10^{-3}$ for $h=0.2,0.1,0.05$ (factor $4$ per halving) against the leading-term prediction $\frac{h^2}6(u_{xxxy}+u_{xyyy})$ $=-5.44\times10^{-2},-1.361\times10^{-2},-3.402\times10^{-3}$.
+
+\textbf{Where it matters.} Cross derivatives arise in anisotropic diffusion ($\partial_i(K_{ij}\partial_ju)$ with off-diagonal $K_{xy}$), in the Laplacian and Navier--Stokes viscous terms on curvilinear or skewed meshes after a coordinate transformation, in turbulence closures with non-diagonal tensors, and in the classification of the general second-order PDE $Au_{xx}+Bu_{xy}+Cu_{yy}$. The corner weights have both signs, so cross-derivative stencils can break the discrete maximum principle even where the diagonal terms are well behaved.
+
+\textbf{What to remember.} $u_{xy}\approx[u_{++}-u_{+-}-u_{-+}+u_{--}]/(4\Delta x\Delta y)$, second order, built from two nested central differences.
+\end{qa}
+
+\begin{qa}[notebook Q362]{For a differential equation $L[u]=f$ with exact solution $u$ and a finite-difference approximation $L_h[U]=f_h$ on a mesh of spacing $h$, define the truncation error, the local truncation error of a time-marching scheme and the global error. How are they related, and why can a scheme with a small local error still have a large global error?}\label{ch41:cp-q362}
+\textbf{Truncation error.} Insert the exact solution into the discrete operator: $\tau_h(x_i)=L_h[u](x_i)-f_h(x_i)=L_h[u](x_i)-L[u](x_i)$. By Taylor expansion $\tau_h=O(h^p)$ defines the order $p$ of the scheme; for forward differences $\tau_h=\tfrac12hu''+\dots=O(h)$.
+
+\textbf{Local truncation error in time marching.} For $U^{n+1}=N_h(U^n)$ the \emph{local} (one-step) error is what one step produces when started from the exact solution, $d^n=u(t_{n+1})-N_h(u(t_n))$, usually divided by $\Delta t$ to give $\tau^n=d^n/\Delta t$. Conventions differ: the one-step error is one power of $\Delta t$ smaller than the truncation error per unit time, $d^n=O(\Delta t^{p+1})$ while $\tau^n=O(\Delta t^p)$.
+
+\textbf{Global error.} $e^n=u(t_n)-U^n$ is the accumulated difference after $n$ steps. It obeys $e^{n+1}=G\,e^n+\Delta t\,\tau^n$ (for a linear scheme with step operator $G$): each step inherits the previous error, multiplied by $G$, and adds a new local contribution. Summing, $e^n=\Delta t\sum_kG^{n-1-k}\tau^k$, so $\|e^n\|\le\Delta t\,n\max_k\|G^{n-1-k}\|\max\|\tau\|$. If the scheme is stable ($\|G^m\|\le K$ for all $m\Delta t\le T$) then $\|e\|\le KT\max\|\tau\|=O(h^p)$: the truncation error is the \emph{source}, stability is the amplification factor, and the global error is $O(\text{LTE}\times T\times K)$. If $\|G^m\|$ grows exponentially, a tiny $\tau$ is amplified and the global error is large, perhaps unbounded.
+
+\textbf{Example.} Euler's method for $y'=-y$, $y(0)=1$, integrated to $T=1$: the one-step error for $h=0.1,0.05,0.025$ is $4.84\times10^{-3},1.23\times10^{-3},3.10\times10^{-4}$ (about $h^2/2$, so $O(h^2)$), while the global error at $T=1$ is $1.92\times10^{-2},9.39\times10^{-3},4.65\times10^{-3}$: only $O(h)$, because $T/h$ steps accumulate: $(1/h)\times h^2/2$ (mildly reduced by the decay).
+
+\textbf{What to remember.} Local error per step $O(h^{p+1})$, truncation error $O(h^p)$, global error $O(h^p)$ if stable (Lax: consistency plus stability gives convergence).
+\end{qa}
+
+\begin{qa}[notebook Q368]{Is a consistent finite-difference scheme always convergent? State the Lax equivalence theorem for a well-posed linear initial-value problem, show through the error equation what roles consistency and stability play, and illustrate with the scheme $\dfrac{U_j^{n+1}-U_j^n}{\Delta t}+a\dfrac{U_{j+1}^n-U_{j-1}^n}{2\Delta x}=0$ (forward in time, centred in space) for $u_t+au_x=0$, which is consistent but unstable.}\label{ch41:cp-q368}
+\textbf{Answer.} No. Consistency means $\tau_h\to0$ (the stencil approximates the equation locally). Convergence means $\|u-U\|\to0$ as $h\to0$ at fixed time. The missing ingredient is stability: the discrete evolution operator must not amplify perturbations without bound, $\|G^n\|\le K$ for $n\Delta t\le T$, uniformly in the mesh.
+
+\textbf{Lax equivalence theorem.} For a consistent scheme for a well-posed linear initial-value problem, \emph{stability is necessary and sufficient for convergence}. (Stated loosely as ``consistency $+$ stability $\Leftrightarrow$ convergence'', where consistency is a standing assumption.) Why: the global error $e=u-U$ satisfies $L_h[e]=\tau_h$; with the discrete solution operator bounded (stability) the error is bounded by $K\|\tau_h\|\to0$ (sufficiency); if the scheme were unstable, round-off or the truncation error itself would be amplified and no refinement could converge (necessity).
+
+\textbf{Counterexample.} The scheme above has $\tau=O(\Delta t)+O(\Delta x^2)$, hence is consistent. For a Fourier mode $U_j^n=G^n\ee^{\ii kx_j}$ with $\theta=k\Delta x$ and $\nu=a\Delta t/\Delta x$ the amplification factor is $G=1-\ii\nu\sin\theta$ and $|G|^2=1+\nu^2\sin^2\theta>1$ for every mode except $\theta=0,\pi$: the scheme is unconditionally unstable. (Its modified equation contains the anti-diffusion $-\tfrac12a^2\Delta t\,u_{xx}$.) Numerical test, $u_0=\sin2\pi x$ on $[0,1)$ periodic, $a=1$, $\nu=0.5$, $T=1$: maximum error $0.63,0.28,0.13$ for $N=20,40,80$ points (apparently converging), then $0.21$ at $N=160$, $1.2\times10^{15}$ at $N=320$ and $5\times10^{45}$ at $N=640$. The reason: the worst mode grows by $\sqrt{1+\nu^2}=1.118$ per step, and in $2N=320$ steps by $1.118^{320}\approx3\times10^{15}$, which lifts round-off noise ($10^{-16}$) to order one. On coarser grids the number of steps is too small for the growth to show; refining the grid at fixed $\nu$ increases the number of steps, which is why consistency alone does not give convergence.
+
+\textbf{What to remember.} Consistent but unstable means not convergent; use von Neumann analysis to test stability. \emph{Common mistake}: judging a scheme by one or two coarse-grid runs, which can look convergent before the growth appears.
+\end{qa}
+
+\begin{qa}[notebook Q369]{Compare how the truncation errors of a first-order ($O(h)$) and a second-order ($O(h^2)$) finite-difference scheme decrease as the grid spacing $h\to0$, and explain in which situations a fourth-order scheme, for example $f'(x)\approx[-f(x+2h)+8f(x+h)-8f(x-h)+f(x-2h)]/12h$, is not practically better than a second-order one.}\label{ch41:cp-q369}
+\textbf{Scaling.} If the leading error is $Ch^p$, halving $h$ multiplies it by $2^{-p}$: by $2$ (first order), $4$ (second), $16$ (fourth). For $\sin$ at $x=1$ the central difference ($p=2$) has error $3.6\times10^{-3},9.0\times10^{-4},2.25\times10^{-4}$ for $h=0.2,0.1,0.05$, the five-point formula above ($p=4$, error $-\tfrac1{30}h^4f^{(5)}$ from Taylor series) $2.9\times10^{-5},1.8\times10^{-6},1.1\times10^{-7}$. Asymptotically the higher order always wins; the order is, however, a statement about $h\to0$ for smooth functions and not a guarantee of smaller error at the resolution one can afford.
+
+\textbf{When the higher order does not pay.}
+\begin{enumerate}
+\item \emph{Limited smoothness.} The error bounds need $f\in C^{p+1}$. For $f=|x-\tfrac12|^{5/2}$ (third derivative singular at $x=\tfrac12$) the maximum nodal error of the second- and fourth-order formulas decays at the same observed order $1.5$ (computed over $M=20,\dots,640$ cells); the fourth-order one is only about $6$ times smaller by a constant. Near shocks and kinks all schemes fall to first order or worse.
+\item \emph{Coarse resolution.} For a wave $\ee^{\ii kx}$ the derivative is multiplied by $\sin\theta/\theta$ (second order) or $(8\sin\theta-\sin2\theta)/6\theta$ (fourth order), $\theta=kh$. A $1\%$ error requires $25.6$ points per wavelength with the second-order formula and $8.3$ with the fourth-order one, a saving of a factor $3$ in each direction. At $4$ points per wavelength the factors are $0.64$ and $0.85$: both useless near the grid scale, where turbulence simulations live.
+\item \emph{Boundaries, geometry and non-uniform grids.} The wider stencil ($5$ points) needs special closures near walls and on stretched grids, and a low-order boundary treatment limits the global order.
+\item \emph{Round-off.} The weights sum in modulus to $1.5/h$ against $1/h$, so round-off in $f$ is amplified more and the optimal $h$ is larger, $\sim\varepsilon^{1/5}$, not small.
+\item \emph{Stability and monotonicity.} Central high-order schemes have almost no dissipation and produce dispersive oscillations at under-resolved gradients; and the overall error may be dominated by the time integrator, so refining only space cannot help.
+\end{enumerate}
+\textbf{What to remember.} High order wins for smooth, well-resolved, simple-geometry problems; low-order robust schemes win for rough solutions, shocks, complex boundaries and coarse grids.
+\end{qa}
+
+\begin{qa}[notebook Q373]{Derive the truncation error of three-point finite-difference approximations of $f'(x_i)$ and $f''(x_i)$ on a non-uniform grid with unequal neighbouring spacings $h_-=x_i-x_{i-1}$ and $h_+=x_{i+1}-x_i$. Under which conditions on the grid stretching do they remain second-order accurate?}\label{ch41:cp-q373}
+\textbf{Method.} Write $f'\approx au_{i-1}+bu_i+cu_{i+1}$ (and likewise for $f''$) and choose the weights so that the Taylor expansion $au_{i-1}+bu_i+cu_{i+1}=(a+b+c)u+(-ah_-+ch_+)u'+\tfrac12(ah_-^2+ch_+^2)u''+\tfrac16(-ah_-^3+ch_+^3)u'''+\tfrac1{24}(ah_-^4+ch_+^4)u''''+\dots$ matches the target.
+
+\textbf{First derivative.} Conditions $a+b+c=0$, $-ah_-+ch_+=1$, $ah_-^2+ch_+^2=0$ give
+\begin{equation}
+a=-\frac{h_+}{h_-(h_-+h_+)},\quad b=\frac{h_+-h_-}{h_-h_+},\quad c=\frac{h_-}{h_+(h_-+h_+)},\qquad\tau=\frac{h_-h_+}6\,u'''(x_i)+\dots
+\end{equation}
+because $-ah_-^3+ch_+^3=h_-h_+$. This is second order whenever both spacings are $O(h)$, \emph{for any ratio} $h_+/h_-$ (it is the derivative of the parabola through three points). For $h_\pm=h$ it gives $\tfrac16h^2u'''$.
+
+\textbf{Second derivative.} Conditions $a+b+c=0$, $-ah_-+ch_+=0$, $\tfrac12(ah_-^2+ch_+^2)=1$ give
+\begin{equation}
+a=\frac2{h_-(h_-+h_+)},\quad b=-\frac2{h_-h_+},\quad c=\frac2{h_+(h_-+h_+)},\qquad\tau=\frac{h_+-h_-}3\,u'''+\frac{h_-^2-h_-h_++h_+^2}{12}\,u''''+\dots
+\end{equation}
+Now the $u'''$ coefficient is $\tfrac16(2h_+-2h_-)$, no longer zero: for a fixed stretching ratio $h_+/h_-\ne1$ the second derivative is only \emph{first order} accurate. It is second order only if $h_+-h_-=O(h^2)$, that is for a smooth grid mapping $x=x(\xi)$ on a uniform $\xi$ grid, where neighbouring spacings differ by $O(h^2)$.
+
+\textbf{Check.} $f=\sin x$ at $x=1$, $h_-=0.05$, $h_+=0.1$: second-derivative error $-8.47\times10^{-3}$ against the leading estimate $\frac{h_+-h_-}3f'''=-9.0\times10^{-3}$; first-derivative error $-4.41\times10^{-4}$ against $\frac{h_-h_+}6f'''=-4.50\times10^{-4}$.
+
+\textbf{What to remember.} Non-uniform grids: the first derivative stays second order, the second derivative loses an order unless the grid varies smoothly ($h_+-h_-=O(h^2)$). Use a smooth grid mapping.
+\end{qa}
+
+\begin{qa}[notebook Q374]{What is the difference between the formal order of accuracy of a finite-difference scheme (from its truncation error) and its observed order of accuracy (measured from computed solutions on refined grids)? Why do they differ, and how is the observed order computed? Demonstrate with the problem $-u''=f$ on $(0,1)$, $u(0)=0$, $u'(1)=0$.}\label{ch41:cp-q374}
+\textbf{Formal order.} It is read off from Taylor series: if $\tau_h=Ch^p+O(h^{p+1})$ the scheme is formally $p$-th order. It is a local statement about the operator for smooth $u$, assuming exact arithmetic and consistent treatment of the boundaries.
+
+\textbf{Observed order.} It is measured from actual solutions: if the global error behaves as $\|u-U_h\|\approx Ch^{p_{\rm obs}}$ then on grids $h$ and $h/2$
+\begin{equation}
+p_{\rm obs}=\log_2\frac{\|U_h-u\|}{\|U_{h/2}-u\|},
+\end{equation}
+or, when the exact solution is unknown, $p_{\rm obs}=\log_2\dfrac{\|U_h-U_{h/2}\|}{\|U_{h/2}-U_{h/4}\|}$ using three grids. The global error depends on the whole computation: boundary closures, solution smoothness, stability, iteration tolerance, round-off, mesh quality. Hence $p_{\rm obs}\ne p_{\rm formal}$ in general, and only $p_{\rm obs}\to p_{\rm formal}$ for smooth solutions in the asymptotic range ($h$ small enough that the leading term dominates).
+
+\textbf{Demonstration.} Use $f=(\pi/2)^2\sin(\pi x/2)$, so $u=\sin(\pi x/2)$, and the interior stencil $-(u_{i+1}-2u_i+u_{i-1})/h^2=f_i$ (second order). Close the right boundary in two ways. (a) First-order one-sided: $(u_N-u_{N-1})/h=0$. (b) Ghost point: $u_{N+1}=u_{N-1}$, i.e.\ $(2u_N-2u_{N-1})/h^2=f_N$ (second order). The maximum errors for $N=10,20,40,80,160$ are (a) $1.21\times10^{-1},6.12\times10^{-2},3.07\times10^{-2},1.54\times10^{-2},7.70\times10^{-3}$, observed order $0.99,0.99,1.00,1.00$; (b) $2.06\times10^{-3},5.14\times10^{-4},1.29\times10^{-4},3.21\times10^{-5},8.03\times10^{-6}$, observed order $2.00$. The interior stencil is formally second order in both runs, but one first-order boundary closure reduces the global order to one.
+
+\textbf{Other causes.} A formally fourth-order scheme applied to a solution with a kink or shock converges at first order or worse (the solution is not smooth enough for the Taylor argument); non-smooth grids, iterative-solver tolerances and round-off also change $p_{\rm obs}$. If $p_{\rm obs}$ is far from $p_{\rm formal}$, suspect a bug, a boundary closure, or a pre-asymptotic grid.
+
+\textbf{What to remember.} Formal order is a property of the scheme, observed order is a property of the whole computation; verification means checking that they agree.
+\end{qa}
+
+\begin{qa}[notebook Q375]{Derive the Forward-Time Central-Space (FTCS) scheme for the one-dimensional heat equation $u_t=\alpha u_{xx}$ ($\alpha>0$ the diffusivity) on the grid $x_i=i\Delta x$, $t_n=n\Delta t$, and find its local truncation error, its leading term, its overall order of accuracy and whether it is consistent with the heat equation.}\label{ch41:cp-q375}
+\textbf{Scheme.} Replace $u_t$ by a forward difference in time, $u_t(x_i,t_n)\approx(u_i^{n+1}-u_i^n)/\Delta t$, and $u_{xx}$ by the central second difference, $(u_{i+1}^n-2u_i^n+u_{i-1}^n)/\Delta x^2$. Equating,
+\begin{equation}
+u_i^{n+1}=u_i^n+r\,(u_{i+1}^n-2u_i^n+u_{i-1}^n),\qquad r=\frac{\alpha\Delta t}{\Delta x^2}.
+\end{equation}
+
+\textbf{Truncation error.} Insert the exact solution:
+\begin{equation}
+\tau_i^n=\frac{u(x_i,t_{n+1})-u(x_i,t_n)}{\Delta t}-\alpha\frac{u(x_{i+1},t_n)-2u(x_i,t_n)+u(x_{i-1},t_n)}{\Delta x^2}.
+\end{equation}
+Taylor series give $u_t+\tfrac12\Delta t\,u_{tt}+O(\Delta t^2)$ for the first quotient and $u_{xx}+\tfrac1{12}\Delta x^2u_{xxxx}+O(\Delta x^4)$ for the second. Since $u_t=\alpha u_{xx}$ exactly, the leading terms cancel and
+\begin{equation}
+\tau_i^n=\tfrac12\Delta t\,u_{tt}-\tfrac1{12}\alpha\Delta x^2u_{xxxx}+\dots=\Big(\tfrac12\alpha^2\Delta t-\tfrac1{12}\alpha\Delta x^2\Big)u_{xxxx}+\dots=\frac{\alpha\Delta x^2}{12}(6r-1)\,u_{xxxx}+\dots,
+\end{equation}
+using $u_{tt}=\alpha u_{xxt}=\alpha^2u_{xxxx}$. Hence $\tau=O(\Delta t)+O(\Delta x^2)$: first order in time, second order in space. It tends to zero as $\Delta t,\Delta x\to0$, so the scheme is consistent. If the grid is refined with $r$ fixed ($\Delta t\propto\Delta x^2$) the error is $O(\Delta x^2)$ overall.
+
+\textbf{Check.} For $u=\ee^{-\alpha k^2t}\sin kx$ ($\alpha=1$, $k=3$, point $x=0.7$, $t=0.05$, $r=0.4$) the computed $\tau$ is $5.11\times10^{-2},1.294\times10^{-2},3.25\times10^{-3}$ for $\Delta x=0.1,0.05,0.025$ (factor $4$), against the formula $5.20\times10^{-2},1.300\times10^{-2},3.25\times10^{-3}$. At the special value $r=\tfrac16$ the $O(\Delta x^2)$ term cancels exactly and the truncation error is $O(\Delta x^4)$: computed $-7.4\times10^{-5},-4.6\times10^{-6},-2.9\times10^{-7}$ (factor $16$).
+
+\textbf{What to remember.} FTCS: $u_i^{n+1}=ru_{i+1}^n+(1-2r)u_i^n+ru_{i-1}^n$, $\tau=O(\Delta t,\Delta x^2)$; consistent, but its usefulness depends on stability, $r\le\tfrac12$.
+\end{qa}
+
+\begin{qa}[notebook Q376]{Write the stencil of the FTCS scheme $u_i^{n+1}=u_i^n+r(u_{i+1}^n-2u_i^n+u_{i-1}^n)$, $r=\alpha\Delta t/\Delta x^2$, for the heat equation $u_t=\alpha u_{xx}$, explain why it is called an explicit scheme, and describe how the solution at the new time level depends on the old one.}\label{ch41:cp-q376}
+\textbf{Stencil.} The new value at node $i$ is a weighted combination of three old values,
+\begin{equation}
+u_i^{n+1}=r\,u_{i-1}^n+(1-2r)\,u_i^n+r\,u_{i+1}^n,
+\end{equation}
+that is the three points $\{(i-1,n),(i,n),(i+1,n)\}$ at the bottom of a ``T'' feeding one point $(i,n+1)$ at the top. The weights sum to $1$ (a constant stays constant).
+
+\textbf{Why explicit.} The unknown $u_i^{n+1}$ appears alone on the left, and everything on the right is already known from level $n$. Each node can be updated independently by a direct formula, with no linear system to solve; in matrix form $\mathbf u^{n+1}=A\mathbf u^n$ with $A$ tridiagonal ($r,1-2r,r$ on the three diagonals, with boundary values inserted). An implicit scheme (for example BTCS) would instead couple unknown neighbours $u_{i\pm1}^{n+1}$ and require a solve per step.
+
+\textbf{Dependence.} Each step lets information travel one cell in each direction: after $n$ steps, $u_i^n$ depends on the initial values at $2n+1$ points $i-n,\dots,i+n$. Example, $r=0.25$ and a unit spike $u_i^0=\delta_{i0}$: after one step the weights are $0.25,0.5,0.25$ at $i=-1,0,1$; after two $0.0625,0.25,0.375,0.25,0.0625$ (a discrete binomial/Gaussian spreading). The numerical domain of dependence is the cone $|i-i'|\le n$; since $\Delta t\propto\Delta x^2$ the numerical speed $\Delta x/\Delta t\propto1/\Delta x$ grows without bound under refinement, consistent with the infinite propagation speed of diffusion.
+
+\textbf{Physical meaning of $r$.} For $r\le\tfrac12$ all three weights are non-negative: $u_i^{n+1}$ is a weighted average of its neighbours, so the maximum principle holds (no new extrema) and the scheme smooths. For $r>\tfrac12$ the centre weight $1-2r$ is negative, the averaging interpretation fails, and sign-alternating errors grow (see the von Neumann analysis).
+
+\textbf{What to remember.} Explicit means $u^{n+1}$ is computed directly from $u^n$ with a local three-point stencil; cheap per step, but with a stability limit $\Delta t\le\Delta x^2/2\alpha$.
+\end{qa}
+
+\begin{qa}[notebook Q377]{Perform a von Neumann stability analysis of the FTCS scheme $u_i^{n+1}=u_i^n+r(u_{i+1}^n-2u_i^n+u_{i-1}^n)$ for the heat equation $u_t=\alpha u_{xx}$, with $r=\alpha\Delta t/\Delta x^2$: derive the amplification factor of a Fourier mode and the resulting stability condition on $r$.}\label{ch41:cp-q377}
+\textbf{Method.} The scheme is linear with constant coefficients, so errors can be decomposed into Fourier modes $\varepsilon_i^n=G^n\ee^{\ii\theta i}$, $\theta=k\Delta x\in[0,\pi]$, which do not interact; $G(\theta)$ is the factor by which a mode is multiplied each step. Stability needs $|G(\theta)|\le1$ for all $\theta$ (up to $1+O(\Delta t)$ for problems that can grow).
+
+\textbf{Derivation.} Insert $\varepsilon_i^n=G^n\ee^{\ii\theta i}$ into the (linear) scheme and divide by $G^n\ee^{\ii\theta i}$:
+\begin{equation}
+G=1+r\big(\ee^{\ii\theta}-2+\ee^{-\ii\theta}\big)=1-2r(1-\cos\theta)=1-4r\sin^2\frac\theta2 .
+\end{equation}
+$G$ is real, ranging from $1$ ($\theta=0$) down to $1-4r$ ($\theta=\pi$, the sawtooth mode with alternating signs). Since $G\le1$ always (for $r\ge0$), only the lower bound matters: $1-4r\sin^2(\theta/2)\ge-1$ for all $\theta$ requires $4r\le2$, i.e.
+\begin{equation}
+r\le\tfrac12\qquad\Longleftrightarrow\qquad\Delta t\le\frac{\Delta x^2}{2\alpha}.
+\end{equation}
+The most dangerous mode is the shortest wave on the grid, $\theta=\pi$.
+
+\textbf{Interpretation.} For $0\le r\le\tfrac14$, $0\le G\le1$: modes decay monotonically, like the exact $\ee^{-\alpha k^2\Delta t}$. For $\tfrac14<r\le\tfrac12$ the short waves decay but alternate in sign (still stable); at $r=\tfrac12$, $G(\pi)=-1$ is only neutrally stable. For $r>\tfrac12$ the high-wavenumber modes grow. Unlike the hyperbolic CFL condition $\Delta t\le\Delta x/a$, the parabolic limit is $\Delta t=O(\Delta x^2)$: halving $\Delta x$ requires four times as many steps, which is why diffusion terms are often treated implicitly.
+
+\textbf{Numbers.} $\alpha=1$, $\Delta x=0.01$: $\Delta t\le5\times10^{-5}$, so $T=1$ needs $2\times10^4$ steps; with $\Delta x=0.005$ it needs $8\times10^4$.
+
+\textbf{What to remember.} $G=1-4r\sin^2(\theta/2)$; stable iff $r\le\tfrac12$. \emph{Common mistake}: testing only long waves ($\theta\to0$), which always look stable.
+\end{qa}
+
+\begin{qa}[notebook Q378]{Using the FTCS amplification factor $G(\theta)=1-4r\sin^2(\theta/2)$, $r=\alpha\Delta t/\Delta x^2$, for the heat equation $u_t=\alpha u_{xx}$, explain why FTCS is only conditionally stable and what happens in a computation if $r>\tfrac12$: which modes grow, how fast, and what the numerical solution looks like.}\label{ch41:cp-q378}
+\textbf{Why only conditionally stable.} The exact heat equation damps a mode $\ee^{\ii kx}$ by $\ee^{-\alpha k^2\Delta t}\le1$ per step, but the explicit update only imitates this damping if the time step is small enough that heat does not diffuse across more than the grid can resolve in one step. The update coefficient $1-2r$ of the centre point becomes negative for $r>\tfrac12$: the new value is no longer a weighted average of old values, but overshoots the neighbours' mean. This is a property of the combination, not of the discretisation accuracy, so stability requires $\Delta t\le\Delta x^2/2\alpha$.
+
+\textbf{Amplification factor when $r>\tfrac12$.} For the shortest wave $\theta=\pi$ (alternating $\pm$ at neighbouring nodes), $G(\pi)=1-4r<-1$. More generally $|G|>1$ for all $\theta$ with $\sin^2(\theta/2)>1/(2r)$. Example $r=0.6$: $G(\pi)=-1.4$ and the unstable band is $\theta>2.30$ rad, i.e.\ wavelengths between $2\Delta x$ and $2.73\Delta x$. Modes outside the band still decay.
+
+\textbf{Observable behaviour.} The error mode grows by $|1-4r|$ per step and flips sign each step: grid-scale sawtooth oscillations that grow exponentially and eventually dominate the smooth solution. Even if the initial data contain no sawtooth component, round-off ($10^{-16}$) seeds it: for $r=0.6$ it reaches order one after $\ln(10^{16})/\ln1.4\approx110$ steps.
+
+\textbf{Numerical experiment.} Initial data the hat $u_0=\min(x,1-x)$ on $[0,1]$, $u=0$ at both ends, $\alpha=1$, $T=0.1$, maximum error against the exact Fourier series:
+\begin{center}\begin{tabular}{cccc}\toprule
+$N$ cells & $r=0.4$ & $r=0.5$ & $r=0.6$\\\midrule
+$10$ & $5.1\times10^{-4}$ & $4.8\times10^{-3}$ & $1.5$\\
+$20$ & $1.2\times10^{-4}$ & $1.2\times10^{-3}$ & $7.7\times10^{6}$\\
+$40$ & $3.0\times10^{-5}$ & $3.1\times10^{-4}$ & $3.2\times10^{35}$\\\bottomrule\end{tabular}\end{center}
+For $r\le\tfrac12$ the error falls by $4$ with each halving of $\Delta x$ (second order, $\Delta t\propto\Delta x^2$); $r=\tfrac12$ is somewhat worse because the sawtooth is not damped; $r=0.6$ blows up, and the finer the grid, the more steps, the worse the blow-up.
+
+\textbf{What to remember.} $r>\tfrac12$: $G(\pi)<-1$, grid-scale oscillations amplified by $|1-4r|$ per step. \emph{Common mistake}: refining $\Delta x$ at fixed $\Delta t$, which increases $r$ quadratically and pushes the scheme into instability.
+\end{qa}
+
+\begin{qa}[notebook Q380]{For the FTCS scheme for the heat equation $u_t=\alpha u_{xx}$, how are accuracy (truncation error), stability and convergence related? State what the Lax equivalence theorem implies for FTCS, and answer whether an unstable explicit scheme can still be consistent, with a numerical illustration.}\label{ch41:cp-q380}
+\textbf{Accuracy.} The truncation error $\tau=\tfrac12\Delta t\,u_{tt}-\tfrac1{12}\alpha\Delta x^2u_{xxxx}+\dots=O(\Delta t)+O(\Delta x^2)$ is local and tends to zero with the grid: the scheme is \emph{consistent} and first order in time, second order in space.
+
+\textbf{Stability.} Von Neumann analysis gives $G(\theta)=1-4r\sin^2(\theta/2)$ with $r=\alpha\Delta t/\Delta x^2$, so $|G|\le1$ for all modes iff $r\le\tfrac12$: FTCS is \emph{conditionally stable}.
+
+\textbf{Convergence.} For a well-posed linear initial-value problem, a consistent scheme converges if and only if it is stable (Lax). Hence FTCS converges as $\Delta t,\Delta x\to0$ \emph{provided} the refinement keeps $r\le\tfrac12$ (for example $\Delta t=r\Delta x^2/\alpha$). Then $\|e\|=O(\Delta x^2)$.
+
+\textbf{Can an unstable scheme be consistent? Yes.} Consistency checks only that the discrete equation approximates the PDE locally as $h\to0$; it does not control how errors accumulate over $T/\Delta t$ steps. For $r>\tfrac12$ FTCS has exactly the same truncation error, yet modes near $\theta=\pi$ are amplified by $|1-4r|>1$ per step.
+
+\textbf{Illustration.} Initial hat $u_0=\min(x,1-x)$, $\alpha=1$, $T=0.1$, \emph{fixed} $\Delta t=10^{-3}$ and refined $\Delta x=1/N$, so that $r=\Delta t/\Delta x^2$ grows: $N=5$ ($r=0.025$): maximum error $1.5\times10^{-3}$; $N=10$ ($r=0.1$): $1.7\times10^{-3}$ (the error is dominated by the time error, which no longer decreases); $N=20$ ($r=0.4$): $1.2\times10^{-4}$; $N=40$ ($r=1.6$): $10^{70}$; $N=80$ ($r=6.4$): $10^{135}$. The scheme is consistent in every case, but refinement beyond the stability limit makes the answer diverge. Refining instead at fixed $r=0.4$ ($N=10,20,40$) gives $5.1\times10^{-4},1.2\times10^{-4},3.0\times10^{-5}$, convergence at second order.
+
+\textbf{What to remember.} Consistency (local) $+$ stability (global error growth) $\Leftrightarrow$ convergence; an unstable explicit scheme is typically still consistent and simply not convergent.
+\end{qa}
+
+\begin{qa}[notebook Q381]{Compare the FTCS explicit scheme $u_i^{n+1}=u_i^n+r\,\delta_x^2u_i^n$ and the BTCS (backward-time, central-space) implicit scheme $u_i^{n+1}-r\,\delta_x^2u_i^{n+1}=u_i^n$ for the heat equation $u_t=\alpha u_{xx}$, where $r=\alpha\Delta t/\Delta x^2$ and $\delta_x^2u_i=u_{i+1}-2u_i+u_{i-1}$, in terms of stability, accuracy, cost per time step and ease of implementation.}\label{ch41:cp-q381}
+\textbf{Schemes.} FTCS: $u_i^{n+1}=ru_{i-1}^n+(1-2r)u_i^n+ru_{i+1}^n$ (direct update). BTCS: $-ru_{i-1}^{n+1}+(1+2r)u_i^{n+1}-ru_{i+1}^{n+1}=u_i^n$, a tridiagonal linear system for all $u_i^{n+1}$ at once; the diffusion term is evaluated at the new time level.
+
+\textbf{Stability.} For a Fourier mode: $G_{\rm FTCS}=1-4r\sin^2(\theta/2)$ and $G_{\rm BTCS}=1/[1+4r\sin^2(\theta/2)]$. The first needs $r\le\tfrac12$ ($\Delta t\le\Delta x^2/2\alpha$). The second satisfies $0<G\le1$ for all $r>0$ and all $\theta$: unconditionally stable. At $r=10$ the shortest wave is multiplied by $-39$ (FTCS) but by $1/41=0.024$ (BTCS), i.e.\ strongly damped.
+
+\textbf{Accuracy.} Both have first order in time and second order in space, $\tau=O(\Delta t)+O(\Delta x^2)$. The leading truncation error of FTCS is $\frac{\alpha\Delta x^2}{12}(6r-1)u_{xxxx}$, that of BTCS $-\frac{\alpha\Delta x^2}{12}(6r+1)u_{xxxx}$ (the time-error sign flips), so at equal $r$ BTCS is the less accurate one. For $u=\sin\pi x\,\ee^{-\pi^2t}$, $N=40$, $r=0.4$, $T=0.1$: FTCS error $2.6\times10^{-4}$, BTCS $6.4\times10^{-4}$ (the ratio $3.4/1.4=2.4$ predicted by the formulas). Unconditional stability does not mean accuracy at large steps: BTCS with $r=10$ ($16$ steps) has error $1.1\times10^{-2}$ and with $r=40$ ($4$ steps) $4.1\times10^{-2}$, because the time error $O(\Delta t)$ dominates and the solution is over-damped.
+
+\textbf{Cost per step.} FTCS is a local update, about $4N$ operations. BTCS needs a tridiagonal solve (Thomas algorithm), still $O(N)$ in one dimension, about $8N$ operations plus storing the coefficients; in two or three dimensions the system is no longer tridiagonal and needs a banded, iterative or fast solver, so the cost per step is much larger. But BTCS may take steps $\Delta x^2/\alpha$ times larger than the explicit limit: the number of steps for $T$ is $T/\Delta t$ ($\propto N^2$ for FTCS but free to choose for BTCS).
+
+\textbf{Implementation.} FTCS: trivial, local, parallel, boundary values at the old level. BTCS: assemble and solve a coupled system each step, boundary conditions enter the right-hand side, nonlinear or variable-coefficient problems need Newton or fixed-point iterations.
+
+\begin{center}\begin{tabular}{lll}\toprule
+ & FTCS & BTCS\\\midrule
+Time / space & forward Euler / central & backward Euler / central\\
+Accuracy & $O(\Delta t)+O(\Delta x^2)$ & $O(\Delta t)+O(\Delta x^2)$\\
+Stability & $r\le\tfrac12$ & unconditional\\
+Cost per step & low, local update & tridiagonal solve\\
+Implementation & simple & more complex\\\bottomrule\end{tabular}\end{center}
+\textbf{What to remember.} Explicit: cheap but $\Delta t\le\Delta x^2/2\alpha$; implicit: any $\Delta t$ for stability, but accuracy still needs a small $\Delta t$ and each step costs a linear solve.
+\end{qa}

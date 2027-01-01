@@ -1,0 +1,116 @@
+%%CH 29
+\begin{qa}[notebook Q1792]{Intermittency corrections to the Kolmogorov 1941 exponents $\zeta_p=p/3$ of the structure functions $S_p(r)=\langle|\delta u_r|^p\rangle\sim r^{\zeta_p}$ (velocity increment $\delta u_r$ over a separation $r$) are modelled either with the log-normal model, in which the coarse-grained dissipation $\varepsilon_r$ is log-normal with $\mathrm{Var}(\ln\varepsilon_r)=\mu\ln(L/r)$, or with the log-Poisson (She--Leveque) model $\zeta_p=p/9+2[1-(2/3)^{p/3}]$. Compare the two predictions for $\zeta_p$ numerically for $\mu=0.25$, and state the strengths and limitations of each.}\label{ch29:cp-q1792}
+\textbf{Common starting point.} Kolmogorov's refined similarity hypothesis gives $\delta u_r\sim(\varepsilon_rr)^{1/3}$, hence $S_p\sim r^{p/3}\langle\varepsilon_r^{p/3}\rangle$: all anomalous scaling sits in the moments $\langle\varepsilon_r^q\rangle\sim r^{\tau(q)}$, with $\zeta_p=p/3+\tau(p/3)$. The two models differ only in how they close $\tau(q)$.
+
+\textbf{Log-normal.} A multiplicative cascade makes $\ln\varepsilon_r$ a sum of many independent steps, hence Gaussian with variance $\mu\ln(L/r)$ and mean fixed by $\langle\varepsilon_r\rangle=\langle\varepsilon\rangle$. For a log-normal variable $\langle\varepsilon_r^q\rangle/\langle\varepsilon\rangle^q=\exp[\tfrac12q(q-1)\mathrm{Var}]=(L/r)^{\mu q(q-1)/2}$, so $\tau(q)=-\mu q(q-1)/2$ and
+\[\zeta_p=\frac p3-\frac{\mu}{18}p(p-3),\]
+which satisfies $\zeta_3=1$ (the exact four-fifths law) and has a single parameter $\mu$.
+
+\textbf{Log-Poisson.} She and Leveque assume the most intense dissipative structures are filaments, of codimension $C=2$ (dimension $1$ in three dimensions), and a fixed hierarchy between successive moments of $\varepsilon_r$; this gives $\zeta_p=p/9+2[1-(2/3)^{p/3}]$, again with $\zeta_3=1$.
+
+\textbf{Numbers} (computed, $\mu=0.25$):
+\begin{center}\begin{tabular}{c|cccccccc}$p$&2&4&6&8&10&12&14&27\\\hline log-normal&0.694&1.278&1.750&2.111&2.361&2.500&2.53&0.00\\ log-Poisson&0.696&1.280&1.778&2.211&2.593&2.938&3.25&4.95\end{tabular}\end{center}
+Up to $p\approx4$ they agree to $0.002$; they separate for $p\gtrsim6$.
+
+\textbf{Strengths and limits of the log-normal model.} Strengths: simple, one parameter, correct curvature for moderate $p$. Limit: $\zeta_p$ is a downward parabola with a maximum at $p=\frac32+\frac3\mu=13.5$ and $\zeta_p<0$ for $p>3+6/\mu=27$. But $S_p$ is a moment of $|\delta u_r|^p$, so $\zeta_p$ must be non-decreasing in $p$ (otherwise $S_p$ would diverge as $r\to0$ although $|\delta u|$ is bounded), so the model is unphysical at high order. Measured dissipation statistics are also reported to have lighter extreme tails than a log-normal law.
+
+\textbf{Strengths and limits of log-Poisson.} Strengths: monotone, concave, with $\zeta_p\to p/9+2$ (slope $\frac19$, not zero: the exponent keeps growing slowly), geometrically motivated by filaments, and in good agreement with high-Reynolds-number data over a wide range of $p$. Limits: phenomenological; $C=2$ and the moment hierarchy are assumed rather than derived from the Navier--Stokes equations; other flows (passive scalar, magnetohydrodynamics) need other parameters.
+
+\textbf{What to remember.} Both models are fixed by $\zeta_3=1$ and fit the low orders; they are tested by $p\ge6$, where the log-normal model fails by construction.
+\end{qa}
+
+\begin{qa}[notebook Q1793]{How can the intermittency of a turbulent flow be quantified from experiments or simulations? Explain the flatness $F(r)=\langle\delta u_r^4\rangle/\langle\delta u_r^2\rangle^2$ of velocity increments, the skewness and flatness of the longitudinal velocity derivative $\partial u/\partial x$, the anomalous exponents $\zeta_p$ of the structure functions (with extended self-similarity), and how these quantities change with the Taylor Reynolds number $\mathrm{Re}_\lambda$.}\label{ch29:cp-q1793}
+\textbf{Idea.} Intermittency means that rare, violent events dominate high moments. Any diagnostic therefore compares a high moment with what a Gaussian variable of the same variance would give.
+
+\textbf{1. Flatness of increments.} For a Gaussian variable $F=3$. In turbulence $F(r)\approx3$ at the integral scale $L$ and grows as $r$ decreases. In the log-normal model $\zeta_4-2\zeta_2=-4\mu/9$, so $F(r)=3(L/r)^{4\mu/9}$ (and the She--Leveque exponents give $0.112$ instead of $0.111$ for $\mu=0.25$).
+
+\textbf{2. Derivative statistics.} The derivative is the $r\to\eta$ limit ($\eta$ the Kolmogorov length). Its flatness $F_{\partial u}=\langle(\partial_xu)^4\rangle/\langle(\partial_xu)^2\rangle^2$ and the dissipation moments $\langle\varepsilon^q\rangle/\langle\varepsilon\rangle^q$ increase with Reynolds number. With $L/\eta\sim\mathrm{Re}_L^{3/4}\sim\mathrm{Re}_\lambda^{3/2}$ the log-normal estimate is $F_{\partial u}\sim3\,\mathrm{Re}_\lambda^{2\mu/3}$, i.e.\ an exponent $0.17$ for $\mu=0.25$ (both models); measured values are of this order, the exact power depending on the Reynolds-number range, and the estimate ignores the dissipation range. The skewness $S=\langle(\partial_xu)^3\rangle/\langle(\partial_xu)^2\rangle^{3/2}$ is of order $-0.5$ in the data: its sign follows from vortex stretching (compression is more intense than extension for $\partial_xu$) and it is essentially a signature of the cascade's irreversibility, not of intermittency itself, though it persists at all $\mathrm{Re}_\lambda$.
+
+\textbf{3. Anomalous exponents.} Estimate $S_p(r)\sim r^{\zeta_p}$ and check $\zeta_p\neq p/3$. Because inertial ranges are short at moderate $\mathrm{Re}_\lambda$, extended self-similarity plots $S_p$ against $S_3(r)\sim r$, which gives $\zeta_p$ directly over a wider range. A single number is $\mu=2-\zeta_6$ (log-normal; $\mu=0.25$ gives $\zeta_6=1.75$, She--Leveque gives $2-\zeta_6=0.22$), of the order $0.2$--$0.3$ in experiments.
+
+\textbf{4. Tails.} The probability densities of $\delta u_r$, $\varepsilon$ and enstrophy have stretched-exponential tails, $P\sim\exp(-C|x|^\beta)$ with $\beta<1$ for $\varepsilon$.
+
+\textbf{Convergence warning.} High-order moments need very long records (their sampling variance is $\sim\langle x^{2p}\rangle/N$), so orders above $6$--$8$ are rarely trustworthy.
+
+\textbf{Reynolds number.} Higher $\mathrm{Re}_\lambda$: wider inertial range, larger flatness, heavier tails, stronger departure from $p/3$.
+\end{qa}
+
+%%CH 10
+\begin{qa}[notebook Q1794]{Compare the nature and strength of intermittency (strong, rare fluctuations of small-scale quantities, or alternation between turbulent and non-turbulent fluid) in homogeneous isotropic turbulence, in wall-bounded flows (boundary layers, channels) and in free shear flows (jets, wakes, mixing layers). Where is it strongest?}\label{ch10:cp-q1794}
+\textbf{Two kinds of intermittency.} (i) Small-scale (internal) intermittency: velocity gradients and dissipation concentrate in sparse vortex tubes and sheets, as measured by the derivative flatness and anomalous $\zeta_p$ (for example flatness above $3$ even if turbulence fills the whole space). (ii) External (interface) intermittency: at the edge of a turbulent region the probe alternates between turbulent and irrotational fluid, measured by the intermittency factor $\gamma(y)$, the fraction of time the flow is turbulent.
+
+\textbf{Homogeneous isotropic turbulence.} There is no interface and no mean shear, so only (i) exists. It is statistically uniform and is the cleanest case: the intermittency is a property of the cascade, increasing with $\mathrm{Re}_\lambda$ and towards the Kolmogorov scale.
+
+\textbf{Wall-bounded flows.} Internal intermittency is present, plus effects of mean shear and coherent structures (streaks, quasi-streamwise vortices, ejections and sweeps). In the near-wall region the velocity gradients and the wall-shear stress fluctuate strongly, with non-Gaussian statistics (flatness above $3$) in the buffer layer and near the wall; in the outer layer of a boundary layer an interface with the free stream gives (ii), with $\gamma$ going from $1$ to $0$ across the layer; internal flows such as channels and pipes have no free-stream interface, so (ii) is absent.
+
+\textbf{Free shear flows.} Both kinds are present, and (ii) is strong: jets, wakes and mixing layers are bounded by wrinkled turbulent/non-turbulent interfaces that continually entrain ambient fluid. The coherent structures (Kelvin--Helmholtz rollers, wake vortices) organise the entrainment.
+
+\textbf{How strong is (ii)?} Take a signal that is a Gaussian turbulent velocity with probability $\gamma$ and zero otherwise. Its flatness is $3/\gamma$ (verified by a Monte Carlo run): $3,\,4.3,\,6,\,10,\,30$ for $\gamma=1,\,0.7,\,0.5,\,0.3,\,0.1$. So flatness diverges at the outer edge, where $\gamma\to0$, in any flow with an interface, far above what the cascade alone gives.
+
+\textbf{Which is strongest?} For (ii): the outer edge of jets, wakes, mixing layers and boundary layers, where $\gamma$ drops from $1$ to $0$. For (i) the intensity at a given $\mathrm{Re}_\lambda$ is of the same order in all flows away from walls (the cascade is largely universal), and measured departures are strongest where mean shear and coherent structures act, near walls. There is no single ranking: it depends on which quantity (derivative flatness, $\gamma$, anomalous exponent) is used.
+
+\textbf{Common mistake.} Treating the flatness at the edge of a jet as evidence of cascade intermittency: it mainly reflects the on--off alternation, which is removed by conditional averaging on the turbulent zone.
+\end{qa}
+
+%%CH 12
+\begin{qa}[notebook Q1795]{Intermittency means that dissipation, strain and vorticity are concentrated in rare, intense events (the local dissipation rate has a broad, heavy-tailed distribution). What are the consequences for Reynolds-averaged (RANS) and large-eddy (LES) modelling, and why do standard two-equation models such as $k$--$\varepsilon$, which solve transport equations for the mean turbulent kinetic energy $k$ and the mean dissipation rate $\varepsilon$, not capture intermittency properly?}\label{ch12:cp-q1795}
+\textbf{RANS, what the model contains.} The Boussinesq closure $-\langle u_i'u_j'\rangle=2\nu_tS_{ij}-\frac23k\delta_{ij}$ with $\nu_t=C_\mu k^2/\varepsilon$ uses only two moments: $k$ (second order) and the single \emph{mean} dissipation $\langle\varepsilon\rangle$. All information about the distribution of $\varepsilon(\bm x,t)=2\nu s_{ij}s_{ij}$ is discarded.
+
+\textbf{Why this misses intermittency.}
+\begin{enumerate}
+\item \emph{Nonlinear functions of $\varepsilon$.} If a quantity depends nonlinearly on the local dissipation (mixing time, reaction rate, a rare high-strain event), then $\langle f(\varepsilon)\rangle\neq f(\langle\varepsilon\rangle)$. In the log-normal model $\langle\varepsilon_r^q\rangle/\langle\varepsilon\rangle^q=(L/r)^{\mu q(q-1)/2}$; for $\mu=0.25$ and $L/\eta=10^3$ this is $5.6$ for $q=2$ and $178$ for $q=3$ (computed), so a model fed with $\langle\varepsilon\rangle$ underestimates $\langle\varepsilon^2\rangle$ by a factor $\approx6$.
+\item \emph{Local equilibrium and isotropy.} The $\varepsilon$ equation assumes that small scales respond instantly to $P$ (a cascade in equilibrium). Intermittent bursts and non-equilibrium flows (separation, transition, rapid strain) break this.
+\item \emph{Eddy viscosity} is a linear relation between the average stress and the average strain. It does not know about interfaces between turbulent and non-turbulent fluid: a two-equation model gives the intermittency factor $\gamma$ no meaning, so transition and entrainment are mis-predicted unless an additional intermittency transport equation is added (as in the $\gamma$--$\mathrm{Re}_\theta$ transition model).
+\item \emph{Higher moments} (flatness, scalar variance, exceedance probabilities) are simply not computed.
+\end{enumerate}
+
+\textbf{LES.} The resolved field is $\bar u_i$ with subgrid stress $\tau_{ij}=\overline{u_iu_j}-\bar u_i\bar u_j$ and energy transfer to the subgrid scales $\Pi=-\tau_{ij}\bar S_{ij}$. The Smagorinsky model $\tau_{ij}-\frac13\tau_{kk}\delta_{ij}=-2\nu_{SGS}\bar S_{ij}$, $\nu_{SGS}=(C_s\Delta)^2|\bar S|$, gives $\Pi=2\nu_{SGS}\bar S_{ij}\bar S_{ij}\ge0$ at every point: it forbids backscatter ($\Pi<0$) that appears, locally, in exact subgrid fields, and it supplies dissipation in proportion to the local resolved strain rather than to the actual, intermittent subgrid dissipation. Intermittent structures at the filter width can be over-damped. Dynamic procedures ($C_s(\bm x,t)$) partly adapt; stochastic, multifractal, scale-similarity and mixed models try to represent the fluctuating flux.
+
+\textbf{What to remember.} Two-equation models are accurate for mean quantities in near-equilibrium flows because mean transport is dominated by large scales. They are unreliable whenever the outcome depends on rare, intense events.
+\end{qa}
+
+%%CH 30
+\begin{qa}[notebook Q1797]{How is the small-scale intermittency of a turbulent flow (concentration of dissipation and vorticity in sparse intense regions) connected with large-scale coherent structures (vortex rollers, streaks and large-scale motions, hairpin packets, jet and wake structures)?}\label{ch30:cp-q1797}
+\textbf{Idea.} Intermittency is not only produced locally by the cascade: it is also organised by large scales, which decide where and when strain and vorticity are strong. The analogy is a river with rapids: the local turbulence of the rapids depends on the large-scale shape of the riverbed.
+
+\textbf{Mechanism 1, strain from large scales.} The vorticity of a fluid element obeys $\mathrm D\omega_i/\mathrm Dt=\omega_jS_{ij}+\nu\nabla^2\omega_i$, with $S_{ij}$ the strain rate. A large coherent structure supplies a long-lived, organised strain (stagnation regions between rollers, shear layers, the braids of Kelvin--Helmholtz vortices). Small vortices located there are stretched at a rate set by the large scale, so intense dissipation clusters near these structures. Direct numerical simulation of isotropic turbulence shows the most intense dissipation in thin sheets and tubes whose placement is correlated with larger-scale strain.
+
+\textbf{Mechanism 2, modulation.} Let the small-scale signal be $u_s=A(t)\tilde u_s$, with $\tilde u_s$ a unit-variance Gaussian and $A$ a slowly varying amplitude set by large-scale events. Then $\langle u_s^4\rangle/\langle u_s^2\rangle^2=3\langle A^4\rangle/\langle A^2\rangle^2$. For $A=\exp(sZ)$ with $Z$ a unit Gaussian this is $3e^{4s^2}$: for $s=0.3$ the flatness is $4.3$ (checked by simulation) instead of $3$. Hence large-scale amplitude modulation alone creates heavy-tailed small-scale statistics; in wall turbulence this amplitude modulation of the near-wall fluctuations by large-scale motions is measured directly.
+
+\textbf{Mechanism 3, interfaces.} Free shear layers, wakes and the boundary-layer edge are bounded by wrinkled turbulent/non-turbulent interfaces produced by large-scale engulfment; strong gradients of velocity and scalars are concentrated on the thin interface.
+
+\textbf{Connection with refined similarity.} The coarse-grained dissipation $\varepsilon_r$ over a ball of size $r$ inherits fluctuations from the larger eddies that fed energy into $r$: the cascade is multiplicative, and the memory of big-eddy intensity is passed down step by step. This is why $\langle\varepsilon_r^q\rangle\sim r^{\tau(q)}$ is not a purely local property.
+
+\textbf{Consequence.} Universality is only approached as the Reynolds number grows, since at finite $\mathrm{Re}$ the coherent structures leave an imprint, such as flow-dependent flatness, on the smallest scales.
+
+\textbf{What to remember.} Small-scale intermittency has two sources: the multiplicative cascade, and the organisation of strain and amplitude by large-scale coherent motions.
+\end{qa}
+
+%%CH 10
+\begin{qa}[notebook Q1803]{In homogeneous turbulence that is also statistically stationary (statistics independent of the time origin), how does stationarity restrict the two-point correlation tensor $R_{ij}$ and the energy spectrum, and how does it simplify the Reynolds-averaged Navier--Stokes equations and the turbulent kinetic energy budget?}\label{ch10:cp-q1803}
+\textbf{Correlation tensor.} The two-point two-time correlation of the fluctuation $u_i'=u_i-\langle u_i\rangle$ is $R_{ij}(\bm x_1,\bm x_2,t_1,t_2)=\langle u_i'(\bm x_1,t_1)u_j'(\bm x_2,t_2)\rangle$. Homogeneity (statistics invariant under shifts in space) removes the dependence on the position: $R_{ij}$ depends only on $\bm r=\bm x_2-\bm x_1$. Stationarity does the same in time: only the lag $\tau=t_2-t_1$ remains, $R_{ij}=R_{ij}(\bm r,\tau)$. The equal-time tensor $R_{ij}(\bm r)=R_{ij}(\bm r,0)$ is then independent of both $\bm x$ and $t$.
+
+\textbf{Spectrum.} Fourier transform in space: $\Phi_{ij}(\bm\kappa,\tau)=(2\pi)^{-3}\int R_{ij}(\bm r,\tau)\mathrm e^{-\mathrm i\bm\kappa\cdot\bm r}\mathrm d\bm r$; the energy is $k=\frac12\langle u_i'u_i'\rangle=\int_0^\infty E(\kappa)\mathrm d\kappa$. Stationarity gives $\partial_tE(\kappa)=0$: the spectral energy balance reduces to $T(\kappa)+F(\kappa)=2\nu\kappa^2E(\kappa)$, where $T$ is the nonlinear transfer, $F$ the forcing that sustains the turbulence and the right side the dissipation spectrum. Further, stationarity allows a Fourier transform in the lag $\tau$ (the Wiener--Khinchin relation): $\Phi_{ij}(\bm\kappa,\omega)=(2\pi)^{-1}\int R_{ij}(\bm\kappa,\tau)\mathrm e^{-\mathrm i\omega\tau}\mathrm d\tau$ exists as a frequency spectrum because the correlation does not depend on the absolute time.
+
+\textbf{RANS.} Decompose $u_i=U_i+u_i'$ and average: $\partial_tU_i+U_j\partial_jU_i=-\rho^{-1}\partial_iP+\nu\nabla^2U_i-\partial_j\langle u_i'u_j'\rangle$. With stationarity, $\partial_tU_i=0$ and the ensemble average can be replaced by a time average (given ergodicity); the unsteady term of the mean equation disappears.
+
+\textbf{Kinetic energy.} In general $\mathrm Dk/\mathrm Dt=P-\varepsilon+T$ ($P=-\langle u_i'u_j'\rangle\partial_jU_i$ production, $T$ the divergence of the transport fluxes). Stationarity: $\partial_tk=0$, so $P-\varepsilon+T=0$ with convection included. If the turbulence is also homogeneous, every divergence of a flux vanishes, so $T=0$; with no mean flow gradient, $P=0$ too, and a steady state is possible only with forcing $\mathcal F$: $\mathcal F=\varepsilon$. (Uniform mean shear gives $P\neq0$ but the flow then keeps growing, so it is homogeneous but not stationary.)
+
+\textbf{Correction.} The usual statement ``$P-\varepsilon+T=0$ in homogeneous stationary turbulence'' should be read with $T=0$.
+
+\textbf{Without stationarity.} $R_{ij}(t_1,t_2)$ is no longer a function of $t_2-t_1$, the frequency spectrum is not defined, the mean evolves, and every statistic must be indexed by absolute time (decaying turbulence: $E(\kappa,t)$).
+\end{qa}
+
+\begin{qa}[notebook Q1804]{In which canonical turbulent flows are statistical stationarity (statistics independent of time) and ergodicity (one long record gives the ensemble statistics) most nearly valid: fully developed channel flow, grid turbulence behind a grid, and forced homogeneous isotropic turbulence? Discuss each.}\label{ch10:cp-q1804}
+\textbf{Criteria.} Stationarity requires a steady energy balance, $\partial_tk=0$. Ergodicity requires the correlation time $T_I$ of the signal to be finite, so that a record of length $T\gg T_I$ contains about $T/(2T_I)$ independent samples; the flow must also not be stuck in separate states that depend on initial conditions.
+
+\textbf{Forced homogeneous isotropic turbulence.} A forcing at large scales balances dissipation, $\mathrm dk/\mathrm dt=0$ with $P_{\rm forcing}=\varepsilon$, and the statistics are independent of position and direction. It is the cleanest case: it is stationary by construction, mixes rapidly, and the correlations decay. Ergodic averaging over time and over space is both allowed; the remaining limitation is the finite $T/T_I$ of the record, especially for large-scale quantities and high moments.
+
+\textbf{Fully developed channel flow.} After the entrance region the flow is statistically stationary and homogeneous in the streamwise and spanwise directions, depending only on the wall distance $y$. Mean momentum $0=-\rho^{-1}\mathrm dP/\mathrm dx+\nu U''-\mathrm d\langle u'v'\rangle/\mathrm dy$ is steady, and the energy balance holds locally only in the log layer ($P\approx\varepsilon$), but overall input from the pressure gradient balances total dissipation. Ergodicity is good, but with a caveat: the very large-scale motions (several $\delta$ long) have a long correlation time, so a record must contain many of them; time and spatial averaging in $x,z$ both help. It is the most accessible stationary flow in experiments and DNS.
+
+\textbf{Grid turbulence.} Turbulence decays downstream: $k\sim(x/M)^{-n}$ with $M$ the mesh size and, by Taylor's hypothesis $x=Ut$, $k$ decays in time. The flow is homogeneous across the stream but not stationary. Check the criterion: with no production or transport, $\mathrm dk/\mathrm dt=-\varepsilon$, so the decay time is $\tau_d=k/\varepsilon$. The eddy turnover time is $\tau_e=\ell/u'$ with $\ell\equiv u'^3/\varepsilon$ and $u'^2=2k/3$, so $\tau_e=u'^2/\varepsilon=\frac23\tau_d$. The ratio is $2/3$, not small. (Statistics change over one turnover time.) Hence ``local stationarity'' fails in the usual sense, and the practical remedy is to average over the homogeneous plane and over repeated realisations (ensemble averaging), or to work in the self-similar decay variables.
+
+\textbf{Ranking.} Stationarity and ergodicity hold best in forced homogeneous isotropic turbulence (theoretically), then channel flow (practically, with long records), and least in grid turbulence, which is non-stationary by nature but is homogeneous.
+
+\textbf{Correction to a common argument.} It is not true that $\tau_e/\tau_d\ll1$ in decaying turbulence: because the decay rate $\varepsilon/k$ is itself set by the turnover time, the ratio is of order one for any decaying isotropic flow.
+\end{qa}

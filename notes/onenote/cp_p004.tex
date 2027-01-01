@@ -1,0 +1,363 @@
+%%CH 10
+\begin{qa}[notebook P70]{In a statistically axisymmetric turbulent round jet the velocity components in the axial, radial and circumferential directions are $U,V,W$ at the point $(x,r,\theta)$, and $f(\hat U,\hat V,\hat W;x,r,\theta)$ is their joint probability density ($\hat U,\hat V,\hat W$ are the sample-space variables). Axisymmetry means $\partial f/\partial\theta=0$, and the flow is also invariant under reflection of the circumferential direction, $f(\hat U,\hat V,\hat W;x,r,\theta)=f(\hat U,\hat V,-\hat W;x,r,-\theta)$. Show that these two properties make $\langle W\rangle$, $\langle UW\rangle$, $\langle VW\rangle$ vanish everywhere, that on the axis $r=0$ the density of $(V,W)$ is unchanged by exchanging the two components and by sign changes, and hence that on the axis $\langle V^2\rangle=\langle W^2\rangle$ and $\langle V\rangle=\langle UV\rangle=0$.}\label{ch10:cp-p70}
+\textbf{Intuition.} A round jet has no preferred sideways direction, and it is not a swirling flow (no handedness). A fluid mechanician says the same thing as: the mean flow is a body of revolution and the turbulence does not rotate the fluid on average. Statistics are therefore blind to rotating the picture about the axis and to looking at it in a mirror.
+
+\textbf{Step 1: $\langle W\rangle,\langle UW\rangle,\langle VW\rangle$ vanish.} Put $\theta=0$ in the reflection property: $f(\hat U,\hat V,\hat W;x,r,0)=f(\hat U,\hat V,-\hat W;x,r,0)$, because $-\theta=\theta=0$. So at $\theta=0$ the density is an even function of $\hat W$. Then
+\[\langle W\rangle=\iiint\hat W f\,\mathrm d\hat U\mathrm d\hat V\mathrm d\hat W=0,\quad\langle UW\rangle=\iiint\hat U\hat Wf=0,\quad\langle VW\rangle=\iiint\hat V\hat Wf=0,\]
+since each integrand is odd in $\hat W$ against an even density. Axisymmetry ($\partial f/\partial\theta=0$) says $f$ at any $\theta$ equals $f$ at $\theta=0$, so the three statistics vanish for all $\theta$, i.e.\ everywhere.
+
+\textbf{Step 2: the four directions coincide.} In the cross-stream plane use unit vectors $\bm e_r(\theta)=(\cos\theta,\sin\theta)$ and $\bm e_\theta(\theta)=(-\sin\theta,\cos\theta)$, so that $V=\bm u\cdot\bm e_r$ and $W=\bm u\cdot\bm e_\theta$. Then $\bm e_r(\theta+\pi)=-\bm e_r(\theta)$, $\bm e_\theta(\theta-\pi/2)=\bm e_r(\theta)$ and $\bm e_\theta(\theta+\pi/2)=-\bm e_r(\theta)$. Hence $V(\theta)$, $-V(\theta+\pi)$, $W(\theta-\pi/2)$ and $-W(\theta+\pi/2)$ are all the velocity component along the same direction $\bm e_r(\theta)$. At a fixed point $(x,r,\theta)$ they are the same physical quantity measured at four different azimuths; because the statistics do not depend on $\theta$, they have the same distribution.
+
+\textbf{Step 3: the axis.} At $r=0$ all azimuths are the same point. Axisymmetry then says that the pair $(V,W)$, which are the components along a rotating pair of orthogonal axes, has a density invariant under rotations of that pair, in particular under rotation by $\pm\pi/2$ (which maps $(V,W)\to(\mp W,\pm V)$) and by $\pi$ (which maps $(V,W)\to(-V,-W)$), and, by the reflection property, under $W\to-W$ and thus also $V\to -V$. Therefore
+\[f(\hat U,\pm\hat V,\pm\hat W;x,0,\theta)=f(\hat U,\pm\hat W,\pm\hat V;x,0,0)\quad(\text{all sign combinations}).\]
+
+\textbf{Step 4: consequences.} Exchanging $V$ and $W$ in the density gives $\langle V^2\rangle=\iiint\hat V^2f=\iiint\hat W^2f=\langle W^2\rangle$. The sign change $V\to-V$ makes the density even in $\hat V$, so $\langle V\rangle=0$ and $\langle UV\rangle=0$. Thus on the axis the two lateral intensities are equal (as they must, with no preferred lateral direction), whereas away from the axis $\langle v^2\rangle\ne\langle w^2\rangle$ in general ($\langle v^2\rangle-\langle w^2\rangle$ is what drives the pressure term in the radial momentum balance).
+
+\textbf{What to remember.} Reflection $\Rightarrow$ no swirl statistics ($\langle W\rangle=\langle UW\rangle=\langle VW\rangle=0$); axisymmetry on the axis $\Rightarrow$ the lateral components are interchangeable, so $\langle V^2\rangle=\langle W^2\rangle$ there. Common mistake: believing $\langle V\rangle=0$ everywhere; it is zero only on the axis (the mean radial velocity is nonzero off axis, it is the entrainment flow).
+\end{qa}
+
+\begin{qa}[notebook P73]{In cylindrical coordinates $(x,r,\theta)$ with velocity components $U,V,W$ the incompressible continuity equation is $\partial_xU+r^{-1}\partial_r(rV)+r^{-1}\partial_\theta W=0$ and the Navier--Stokes equations are (axial) $\mathrm DU/\mathrm Dt=-\rho^{-1}\partial_xp+\nu\nabla^2U$, (radial) $\mathrm DV/\mathrm Dt-W^2/r=-\rho^{-1}\partial_rp+\nu(\nabla^2V-V/r^2-2r^{-2}\partial_\theta W)$, with $\mathrm D/\mathrm Dt=\partial_t+U\partial_x+V\partial_r+(W/r)\partial_\theta$ and $\nabla^2=\partial_x^2+r^{-1}\partial_r(r\partial_r)+r^{-2}\partial_\theta^2$. For a statistically axisymmetric flow without swirl (no mean dependence on $\theta$, $\langle W\rangle=\langle uw\rangle=\langle vw\rangle=0$, lower case = fluctuation) derive the Reynolds equations for $\langle U\rangle$ and $\langle V\rangle$.}\label{ch10:cp-p73}
+\textbf{Idea.} Average the equations term by term and use continuity to put the nonlinear terms in conservative (flux) form; the averages of products give Reynolds stresses. In Cartesian coordinates this is routine; in cylindrical coordinates the only novelty is the extra geometric terms $1/r$ and the centrifugal term $W^2/r$.
+
+\textbf{Step 1: continuity.} Average the continuity equation. Mean quantities do not depend on $\theta$ and $\langle W\rangle=0$, so
+\[\partial_x\langle U\rangle+\frac1r\partial_r(r\langle V\rangle)=0.\]
+Subtracting it from the instantaneous equation shows that the fluctuation field is also divergence free, $\partial_xu+r^{-1}\partial_r(rv)+r^{-1}\partial_\theta w=0$.
+
+\textbf{Step 2: conservative form of the convective terms.} Multiplying continuity by $U$ and adding it to $U\partial_xU+V\partial_rU+(W/r)\partial_\theta U$ gives
+\[\frac{\mathrm DU}{\mathrm Dt}=\partial_tU+\partial_x(U^2)+\frac1r\partial_r(rUV)+\frac1r\partial_\theta(UW).\]
+Likewise, multiplying continuity by $V$,
+\[\frac{\mathrm DV}{\mathrm Dt}-\frac{W^2}r=\partial_tV+\partial_x(UV)+\frac1r\partial_r(rV^2)+\frac1r\partial_\theta(VW)-\frac{W^2}r.\]
+(Check, e.g., $r^{-1}\partial_r(rV^2)=V\,r^{-1}\partial_r(rV)+V\partial_rV$.)
+
+\textbf{Step 3: average.} With $U=\langle U\rangle+u$ etc., $\langle UV\rangle=\langle U\rangle\langle V\rangle+\langle uv\rangle$, and all $\theta$-derivatives of averages are zero:
+\begin{align*}
+\langle\mathrm DU/\mathrm Dt\rangle&=\partial_t\langle U\rangle+\partial_x\big(\langle U\rangle^2+\langle u^2\rangle\big)+\tfrac1r\partial_r\big(r\langle U\rangle\langle V\rangle+r\langle uv\rangle\big),\\
+\langle\mathrm DV/\mathrm Dt-W^2/r\rangle&=\partial_t\langle V\rangle+\partial_x\big(\langle U\rangle\langle V\rangle+\langle uv\rangle\big)+\tfrac1r\partial_r\big(r\langle V\rangle^2+r\langle v^2\rangle\big)-\frac{\langle w^2\rangle}r,
+\end{align*}
+where $\langle W^2\rangle=\langle w^2\rangle$ because $\langle W\rangle=0$, and the terms $\partial_\theta\langle UW\rangle$, $\partial_\theta\langle VW\rangle$ vanish. Using the mean continuity of Step 1 the mean-flow parts recombine into $\overline{\mathrm D}\langle U\rangle/\mathrm Dt$ and $\overline{\mathrm D}\langle V\rangle/\mathrm Dt$ with $\mathrm D/\mathrm Dt=\partial_t+\langle U\rangle\partial_x+\langle V\rangle\partial_r$.
+
+\textbf{Step 4: viscous and pressure terms.} They are linear, so they simply become the same expressions for the mean fields. For $\langle W\rangle=0$ and no $\theta$ dependence the $\partial_\theta W$ term drops, giving $\nu(\nabla^2\langle V\rangle-\langle V\rangle/r^2)$ in the radial equation, and $\nu\nabla^2\langle U\rangle$ in the axial one.
+
+\textbf{Result.}
+\begin{align*}
+&\partial_x\langle U\rangle+\tfrac1r\partial_r(r\langle V\rangle)=0,\\
+&\frac{\mathrm D\langle U\rangle}{\mathrm Dt}=-\frac1\rho\partial_x\langle p\rangle-\partial_x\langle u^2\rangle-\frac1r\partial_r(r\langle uv\rangle)+\nu\nabla^2\langle U\rangle,\\
+&\frac{\mathrm D\langle V\rangle}{\mathrm Dt}=-\frac1\rho\partial_r\langle p\rangle-\partial_x\langle uv\rangle-\frac1r\partial_r(r\langle v^2\rangle)+\frac{\langle w^2\rangle}r+\nu\Big(\nabla^2\langle V\rangle-\frac{\langle V\rangle}{r^2}\Big).
+\end{align*}
+The $\theta$ equation reads $0=0$ because every term contains $\langle W\rangle$, $\langle uw\rangle$ or $\langle vw\rangle$ or a $\theta$-derivative of an average. The new term $\langle w^2\rangle/r$ (a ``hoop-stress'' effect: the fluctuating swirling motion pushes outward like centrifugal force) has no Cartesian counterpart.
+
+\textbf{What to remember.} Reynolds stresses enter as a divergence of the momentum flux $\langle u_iu_j\rangle$; in cylindrical form the divergence carries $r^{-1}\partial_r(r\,\cdot)$ and the radial equation carries the extra $+\langle w^2\rangle/r$. Common mistake: forgetting $\langle w^2\rangle/r$ because $\langle w\rangle=0$.
+\end{qa}
+
+\begin{qa}[notebook P74]{Starting from the axisymmetric Reynolds equations of a turbulent round jet, $\partial_x\langle U\rangle+r^{-1}\partial_r(r\langle V\rangle)=0$, $\mathrm D\langle U\rangle/\mathrm Dt=-\rho^{-1}\partial_x\langle p\rangle-\partial_x\langle u^2\rangle-r^{-1}\partial_r(r\langle uv\rangle)+\nu\nabla^2\langle U\rangle$ and $\mathrm D\langle V\rangle/\mathrm Dt=-\rho^{-1}\partial_r\langle p\rangle-\partial_x\langle uv\rangle-r^{-1}\partial_r(r\langle v^2\rangle)+\langle w^2\rangle/r+\nu(\nabla^2\langle V\rangle-\langle V\rangle/r^2)$ (axial $x$, radial $r$, $\mathrm D/\mathrm Dt=\partial_t+\langle U\rangle\partial_x+\langle V\rangle\partial_r$), derive the thin-shear-layer (boundary-layer) form of these equations for a flow whose width $\delta$ is much smaller than the axial distance $L$ over which it changes.}\label{ch10:cp-p74}
+\textbf{Ordering.} Let $\epsilon=\delta/L\ll1$, $U_s$ the velocity scale, $\partial_r\sim1/\delta$, $\partial_x\sim1/L$, $r\sim\delta$. Continuity gives $\langle V\rangle\sim\epsilon U_s$. The shear stress must balance the streamwise acceleration, $\langle U\rangle\partial_x\langle U\rangle\sim U_s^2/L$ against $r^{-1}\partial_r(r\langle uv\rangle)\sim\langle uv\rangle/\delta$, so $\langle uv\rangle\sim\epsilon U_s^2$, and the fluctuation intensities $\langle u^2\rangle,\langle v^2\rangle,\langle w^2\rangle$ are of the same order $\epsilon U_s^2$ (a thin shear layer has $u'/U_s\sim\epsilon^{1/2}$). At high Reynolds number $\nu/(U_s\delta)\ll\epsilon$.
+
+\textbf{Axial momentum.} The term $\partial_x\langle u^2\rangle\sim\epsilon U_s^2/L$ is smaller than $\langle U\rangle\partial_x\langle U\rangle\sim U_s^2/L$ by $\epsilon$; $\nu\partial_x^2\langle U\rangle$ is negligible against $\nu r^{-1}\partial_r(r\partial_r\langle U\rangle)$, and the latter is $O(\nu U_s/\delta^2)=O(\epsilon U_s^2/(\delta\,\mathrm{Re}_\delta))$, negligible against the stress term for large $\mathrm{Re}_\delta=U_s\delta/\nu$. The pressure is determined by the radial equation below and differs from its ambient value $p_\infty$ by $O(\epsilon U_s^2)$ only, so $\partial_x\langle p\rangle=\mathrm dp_\infty/\mathrm dx+O(\epsilon U_s^2/L)$. Hence
+\[\langle U\rangle\partial_x\langle U\rangle+\langle V\rangle\partial_r\langle U\rangle=-\frac1\rho\frac{\mathrm dp_\infty}{\mathrm dx}-\frac1r\partial_r(r\langle uv\rangle),\]
+and $\mathrm dp_\infty/\mathrm dx=0$ for a jet or wake in a quiescent ambient.
+
+\textbf{Radial momentum.} Every term except the pressure and the stresses is small: $\mathrm D\langle V\rangle/\mathrm Dt\sim\epsilon U_s^2/L=\epsilon^2U_s^2/\delta$, $\partial_x\langle uv\rangle\sim\epsilon U_s^2/L$, while $r^{-1}\partial_r(r\langle v^2\rangle)$, $\langle w^2\rangle/r$ and $\rho^{-1}\partial_r\langle p\rangle$ are $O(\epsilon U_s^2/\delta)$, larger by $1/\epsilon$. Keeping the leading order,
+\[0=-\frac1\rho\partial_r\langle p\rangle-\frac1r\partial_r(r\langle v^2\rangle)+\frac{\langle w^2\rangle}r .\]
+Integrating from $r$ to $\infty$ (where $\langle v^2\rangle\to0$, $\langle p\rangle\to p_\infty$) and using $r^{-1}\partial_r(r\langle v^2\rangle)=\partial_r\langle v^2\rangle+\langle v^2\rangle/r$:
+\[\frac{\langle p\rangle}\rho=\frac{p_\infty}\rho-\langle v^2\rangle+\int_r^\infty\frac{\langle v^2\rangle-\langle w^2\rangle}{r'}\,\mathrm dr'.\]
+So the pressure variation across the layer is a turbulence effect of order $\rho\epsilon U_s^2$, and it is the only place where $\langle v^2\rangle-\langle w^2\rangle$ appears. Together with the unchanged continuity equation these are the boundary-layer equations of the round jet (continuity, axial momentum, radial balance and its integral for the pressure).
+
+\textbf{What to remember.} Boundary-layer approximation means: stress and acceleration balance in the axial equation, normal-stress balance (not acceleration) in the radial equation, viscosity negligible. Common mistake: dropping $\langle v^2\rangle$ and $\langle w^2\rangle$ from the pressure; they are small ($\propto\epsilon$) but they are the same order as the pressure variation.
+\end{qa}
+
+\begin{qa}[notebook P75]{In the self-similar far field of a turbulent round jet the centreline velocity is $U_0(x)\propto1/(x-x_0)$ and the half-width $r_{1/2}=S(x-x_0)$ with spreading rate $S\approx0.094$. On the axis $r=0$, estimate in units of $U_0^2/r_{1/2}$ the three terms $\langle U\rangle\partial_x\langle U\rangle$, $r^{-1}\partial_r(r\langle uv\rangle)$ and $\partial_x\langle u^2\rangle$ ($u$, $v$ axial and radial velocity fluctuations) that appear in, or are omitted from, the boundary-layer momentum equation, and check that $(r_{1/2}/U_0^2)\langle U\rangle\partial_x\langle U\rangle=-S\approx-0.094$, $(r_{1/2}/U_0^2)\,r^{-1}\partial_r(r\langle uv\rangle)=2(r_{1/2}/U_0^2)\partial_r\langle uv\rangle\approx0.1$ and $(r_{1/2}/U_0^2)\partial_x\langle u^2\rangle=-2S\langle u^2\rangle_0/U_0^2\approx-0.014$.}\label{ch10:cp-p75}
+\textbf{Term 1.} On the axis $\langle U\rangle=U_0$. With $U_0\propto(x-x_0)^{-1}$ we have $\mathrm dU_0/\mathrm dx=-U_0/(x-x_0)=-U_0S/r_{1/2}$. Therefore
+\[\frac{r_{1/2}}{U_0^2}U_0\frac{\mathrm dU_0}{\mathrm dx}=-S\approx-0.094 .\]
+The radial-convection term $\langle V\rangle\partial_r\langle U\rangle$ vanishes on the axis because $\langle V\rangle=0$ and $\partial_r\langle U\rangle=0$ there.
+
+\textbf{Term 2.} Near the axis $\langle uv\rangle$ is odd in $r$, so $\langle uv\rangle\simeq r\,\partial_r\langle uv\rangle|_0$ and $r^{-1}\partial_r(r\langle uv\rangle)\to2\,\partial_r\langle uv\rangle$ (the identity quoted in the question). Its size follows from the momentum balance itself: on the axis the boundary-layer equation is $U_0\,\mathrm dU_0/\mathrm dx=-\partial_x\langle u^2\rangle-r^{-1}\partial_r(r\langle uv\rangle)$ (viscosity negligible). Multiply by $r_{1/2}/U_0^2$: $-S=-A-X$, with $A$ the third term and $X$ the second, so $X=S-A$.
+
+\textbf{Term 3.} In self-similar flow $\langle u^2\rangle=U_0^2\,\hat g(\xi)$ with $\xi=r/r_{1/2}$ and $\hat g$ independent of $x$, so on the axis $\partial_x\langle u^2\rangle=\hat g(0)\,\mathrm d(U_0^2)/\mathrm dx=-2\langle u^2\rangle_0\,S/r_{1/2}$ and
+\[A=\frac{r_{1/2}}{U_0^2}\partial_x\langle u^2\rangle=-2S\frac{\langle u^2\rangle_0}{U_0^2}.\]
+With the measured centreline intensity $\langle u^2\rangle_0/U_0^2\approx0.075$ (that is $u'_{\rm rms}\approx0.27U_0$, the value that corresponds to the quoted number) this gives $A=-0.014$.
+
+\textbf{Combine.} $X=S-A=0.094+0.014=0.108\approx0.1$. Thus on the axis the stress-divergence term balances the acceleration ($0.1$ against $0.094$) and the omitted normal-stress term is only about $15\%$ of it, which is why the boundary-layer equation is a good approximation at $O(10\%)$ even though it formally neglects it.
+
+\textbf{Note.} The measured value $\langle u^2\rangle_0/U_0^2$ is an input from experiment; only the scalings (term 1 exactly, term 3 as the ratio to $S$) follow from similarity. Term 2 is then a consequence of the momentum equation, not an independent measurement.
+\end{qa}
+
+\begin{qa}[notebook P76]{In a self-similar turbulent round jet the mean axial velocity is $\langle U\rangle=U_0(x)f(\xi)$ with $\xi=r/r_{1/2}(x)$, centreline velocity $U_0\propto1/(x-x_0)$ and half-width $r_{1/2}=S(x-x_0)$ (so that $r_{1/2}U_0^{-1}\mathrm dU_0/\mathrm dx=-S$ and $\mathrm dr_{1/2}/\mathrm dx=S$). Derive $\partial_x\langle U\rangle$ and $\partial_r\langle U\rangle$ in similarity variables, the mean radial velocity $\langle V\rangle$ from continuity, and then, from the boundary-layer momentum equation $\langle U\rangle\partial_x\langle U\rangle+\langle V\rangle\partial_r\langle U\rangle=-r^{-1}\partial_r(r\langle uv\rangle)$ with the viscous term neglected, the shear stress $\langle uv\rangle/U_0^2=(S/\xi)\,f(\xi)\int_0^\xi\hat\xi f(\hat\xi)\,\mathrm d\hat\xi$.}\label{ch10:cp-p76}
+Write $a=(r_{1/2}/U_0)\,\mathrm dU_0/\mathrm dx$ and $b=\mathrm dr_{1/2}/\mathrm dx$; for the jet $a=-S$, $b=S$.
+
+\textbf{Derivatives.} $\xi$ depends on $x$ through $r_{1/2}$: $\partial_x\xi=-\xi\,b/r_{1/2}$ and $\partial_r\xi=1/r_{1/2}$. Hence
+\[\frac{r_{1/2}}{U_0}\partial_x\langle U\rangle=af-b\xi f',\qquad\frac{r_{1/2}}{U_0}\partial_r\langle U\rangle=f'.\]
+
+\textbf{Radial velocity.} Continuity, $\partial_r(r\langle V\rangle)=-r\partial_x\langle U\rangle$, integrated from the axis with $r=\xi r_{1/2}$ gives
+\[\frac{\langle V\rangle}{U_0}=-\frac1\xi\int_0^\xi\hat\xi(af-b\hat\xi f')\,\mathrm d\hat\xi.\]
+By parts $\int_0^\xi\hat\xi^2f'\mathrm d\hat\xi=\xi^2f-2\int_0^\xi\hat\xi f\,\mathrm d\hat\xi$, so
+\[\frac{\langle V\rangle}{U_0}=b\,\xi f-(a+2b)\frac1\xi\int_0^\xi\hat\xi f\,\mathrm d\hat\xi=S\Big[\xi f-\frac1\xi F\Big],\qquad F(\xi)=\int_0^\xi\hat\xi f\,\mathrm d\hat\xi,\]
+using $a+2b=S$.
+
+\textbf{Momentum.} Insert into the momentum equation and multiply by $r_{1/2}/U_0^2$. With $\langle uv\rangle=U_0^2g(\xi)$ the right side becomes $-\xi^{-1}(\xi g)'$ ($r^{-1}\partial_r\to\xi^{-1}r_{1/2}^{-1}\partial_\xi$). The left side is
+\[f(-Sf-S\xi f')+f'\,S\Big(\xi f-\frac F\xi\Big)=-S\Big(f^2+\frac F\xi f'\Big).\]
+Therefore $(\xi g)'=S(\xi f^2+Ff')=S\,(Ff)'$, because $F'=\xi f$. Integrating from $\xi=0$ (where $\xi g=0$ and $Ff=0$):
+\[g=\frac{\langle uv\rangle}{U_0^2}=\frac S\xi\,f\int_0^\xi\hat\xi f\,\mathrm d\hat\xi .\]
+(A symbolic check with the Gaussian $f=\mathrm e^{-\xi^2\ln2}$ confirms $(\xi g)'-S(\xi f^2+Ff')=0$.)
+
+\textbf{Reading the result.} $g>0$ for $\xi>0$ (since $\langle uv\rangle=-\nu_T\partial_r\langle U\rangle>0$ where the velocity falls with $r$), $g\to S\,f\,F_\infty/\xi\to0$ outside the jet, and $g\sim S\xi/2$ near the axis, i.e.\ the stress is linear in $r$ there, as required by symmetry. Common mistake: forgetting that $\langle V\rangle$ is needed; without it the momentum balance would not close.
+\end{qa}
+
+\begin{qa}[notebook P88]{A model self-similar profile of the mean velocity of a round jet is $f(\eta)=1/(1+a\eta^2)^2$, where $\langle U\rangle=U_0f(\eta)$, $\eta=r/r_{1/2}$, $U_0$ is the centreline velocity, $r_{1/2}$ the radius at which $\langle U\rangle=U_0/2$ and $a$ is fixed by $f(1)=\frac12$. Find where the magnitude of the velocity gradient $|\partial_r\langle U\rangle|$ is largest, and show that its maximum is $(r_{1/2}/U_0)|\partial_r\langle U\rangle|_{\max}=\frac{25}{54}\sqrt{\sqrt{50}-5}\approx0.67$ at $r/r_{1/2}=(\sqrt{50}-5)^{-1/2}\approx0.69$.}\label{ch10:cp-p88}
+\textbf{Fix $a$.} $f(1)=\frac12$ means $(1+a)^2=2$, so $a=\sqrt2-1\approx0.4142$.
+
+\textbf{Gradient.} $r_{1/2}\partial_r\langle U\rangle/U_0=f'(\eta)=-4a\eta/(1+a\eta^2)^3$. The magnitude $h(\eta)=4a\eta(1+a\eta^2)^{-3}$ is zero at $\eta=0$ and at infinity, so it has a maximum in between.
+
+\textbf{Location.} $h'(\eta)=4a(1+a\eta^2)^{-4}[(1+a\eta^2)-6a\eta^2]=0$ gives $1=5a\eta^2$, i.e.
+\[\eta_*=(5a)^{-1/2}=\big(5(\sqrt2-1)\big)^{-1/2}=(\sqrt{50}-5)^{-1/2}\approx0.695.\]
+\textbf{Value.} At $\eta_*$, $a\eta_*^2=\frac15$ so $(1+a\eta_*^2)^3=\frac{216}{125}$ and
+\[h(\eta_*)=4a\eta_*\frac{125}{216}=\frac{125}{54}\sqrt{\frac a5}=\frac{25}{54}\sqrt{5a}=\frac{25}{54}\sqrt{\sqrt{50}-5}\approx0.666 .\]
+A numerical scan of $h$ confirms the maximum $0.6663$ at $\eta=0.695$. The maximum slope is the steepest point of the profile, near $0.7r_{1/2}$, and is used to define the ``shear-layer width'' of the jet, $U_0/h_{\max}\approx1.5r_{1/2}$.
+\end{qa}
+
+\begin{qa}[notebook P93]{A plane turbulent mixing layer separates a high-speed stream $U_h$ from a low-speed stream $U_l$ ($U_s=U_h-U_l$, $U_c=\frac12(U_h+U_l)$). In the self-similar layer the mean velocity is $\langle U\rangle=U_c+U_sf(\xi)$, $\xi=(y-y_0(x))/\delta(x)$, with $f(\pm\infty)=\pm\frac12$, thickness $\delta(x)$ and a reference line $y_0(x)$ that is still arbitrary; $g=\langle uv\rangle/U_s^2$. From mean continuity derive $\partial_x\langle U\rangle$ and the mean lateral velocity $\langle V\rangle$ (taking $\langle V\rangle=0$ in the high-speed free stream), from the boundary-layer momentum equation $\langle U\rangle\partial_x\langle U\rangle+\langle V\rangle\partial_y\langle U\rangle=-\partial_y\langle uv\rangle$ obtain the similarity equation, and show that if $y_0(x)$ is chosen at the maximum of $|g|$ one finds $y_0'=-(U_s/U_h)\delta'\int_0^\infty(\frac12-f)\mathrm d\xi$ and $\delta'\big(\frac{U_c}{U_s}\xi+\int_0^\xi f\mathrm d\hat\xi\big)f'=g'$ (primes on $\delta,y_0$: $\mathrm d/\mathrm dx$; on $f,g$: $\mathrm d/\mathrm d\xi$).}\label{ch10:cp-p93}
+Notation: $I_-=\int_{-\infty}^0(\tfrac12+f)\,\mathrm d\xi$, $I_+=\int_0^\infty(\tfrac12-f)\,\mathrm d\xi$ (both finite, $f\to\pm\frac12$ exponentially).
+
+\textbf{Step 1: $x$-derivative.} $\partial_x\xi=-(\xi\delta'+y_0')/\delta$, so $\partial_x\langle U\rangle=-(U_s/\delta)f'\,(\xi\delta'+y_0')$, whatever $y_0(x)$ is; and $\partial_y\langle U\rangle=U_sf'/\delta$.
+
+\textbf{Step 2: $\langle V\rangle$.} Continuity $\partial_y\langle V\rangle=-\partial_x\langle U\rangle$ with $\mathrm dy=\delta\,\mathrm d\xi$ is $\partial_\xi\langle V\rangle=U_sf'(\xi\delta'+y_0')$. Integrate from $\xi$ to $\infty$, where $\langle V\rangle=0$, using $\int_\xi^\infty\hat\xi f'\mathrm d\hat\xi=-\xi(f-\frac12)-\int_\xi^\infty(f-\frac12)\mathrm d\hat\xi$:
+\[\frac{\langle V\rangle}{U_s}=\delta'\Big[\xi\big(f-\tfrac12\big)+\int_\xi^\infty\big(f-\tfrac12\big)\mathrm d\hat\xi\Big]+y_0'\big(f-\tfrac12\big).\]
+Evaluating the same integral over the whole layer gives the difference between the two free streams, $\langle V\rangle_{+\infty}-\langle V\rangle_{-\infty}=U_s[y_0'+\delta'(I_+-I_-)]$, which is the lateral inflow demanded by the growth of the layer.
+
+\textbf{Step 3: momentum.} Insert $\langle U\rangle=U_c+U_sf$, Step 1 and Step 2, and multiply by $\delta/U_s^2$. The terms with $f\xi\delta'$ and $fy_0'$ cancel between $\langle U\rangle\partial_x\langle U\rangle$ and $\langle V\rangle\partial_y\langle U\rangle$, leaving
+\[\Big[\Big(\frac{U_c}{U_s}+\frac12\Big)(\xi\delta'+y_0')-\delta'\int_\xi^\infty\big(f-\tfrac12\big)\mathrm d\hat\xi\Big]f'=g' .\]
+
+\textbf{Step 4: choice of $y_0$.} The reference line has been left free. Choose it at the peak of $|g|$, so that $g'(0)=0$. Since $f'(0)\ne0$, the bracket must vanish at $\xi=0$: $(\frac{U_c}{U_s}+\frac12)y_0'=\delta'\int_0^\infty(f-\frac12)\mathrm d\xi=-\delta'I_+$. With $U_c/U_s+\frac12=U_h/U_s$,
+\[y_0'=-\frac{U_s}{U_h}\,\delta'\int_0^\infty\big(\tfrac12-f\big)\mathrm d\xi .\]
+Substituting back, the terms $-\delta'I_+$ and $+\delta'\int_\xi^\infty(\frac12-f)$ combine to $-\delta'\int_0^\xi(\frac12-f)=-\delta'(\xi/2-\int_0^\xi f)$, and the bracket becomes
+\[\delta'\Big(\frac{U_c}{U_s}\xi+\int_0^\xi f\,\mathrm d\hat\xi\Big)f'=g' .\]
+\textbf{Meaning.} The first term is convection by the mean velocity $U_c$ at the centre of the layer; the second is the lateral entrainment velocity.  \textbf{Common mistake:} choosing $y_0$ at the geometric centre of $f$ (where $f=0$) rather than at the stress peak; the two differ and $y_0'$ is nonzero only because they differ.
+\end{qa}
+
+\begin{qa}[notebook P94]{In a self-similar plane turbulent mixing layer between a high-speed stream $U_h$ and a low-speed stream $U_l$ ($U_s=U_h-U_l$, mean velocity $U_c+U_sf(\xi)$ with $f(\pm\infty)=\pm\frac12$, thickness $\delta(x)$, reference line $y_0(x)$ at the peak of the shear stress, coordinates with $\langle V\rangle=0$ in the high-speed stream), show that the lateral velocity in the low-speed stream is $\langle V\rangle_{y=-\infty}=U_s\,\delta'\big[\int_{-\infty}^0(\frac12+f)\mathrm d\xi-(U_l/U_h)\int_0^\infty(\frac12-f)\mathrm d\xi\big]$ and discuss its sign for the spatial and for the temporal mixing layer.}\label{ch10:cp-p94}
+\textbf{Derivation.} Mean continuity integrated across the layer (with $I_-=\int_{-\infty}^0(\frac12+f)\mathrm d\xi$, $I_+=\int_0^\infty(\frac12-f)\mathrm d\xi$, $\delta'=\mathrm d\delta/\mathrm dx$) gives, because $\partial_\xi\langle V\rangle=U_sf'(\xi\delta'+y_0')$,
+\[\langle V\rangle_{+\infty}-\langle V\rangle_{-\infty}=U_s\big[y_0'+\delta'(I_+-I_-)\big].\]
+In the frame in which $\langle V\rangle_{+\infty}=0$ and with the stress-peak choice $y_0'=-(U_s/U_h)\delta'I_+$,
+\[\langle V\rangle_{-\infty}=-U_s\Big[-\frac{U_s}{U_h}\delta'I_++\delta'(I_+-I_-)\Big]=U_s\delta'\Big[I_--\Big(1-\frac{U_s}{U_h}\Big)I_+\Big]=U_s\delta'\Big[I_--\frac{U_l}{U_h}I_+\Big],\]
+since $1-U_s/U_h=U_l/U_h$.
+
+\textbf{Sign, spatial layer.} For $I_-\approx I_+=I_0$ (nearly antisymmetric $f$) $\langle V\rangle_{-\infty}=(U_s^2/U_h)\,I_0\,\delta'>0$ whenever $U_h>0$ and $U_l<U_h$: fluid in the low-speed stream moves towards the layer, i.e.\ the layer entrains low-speed fluid, and the streamlines of the slow stream are inclined towards the layer. For given $\delta'$ the entrainment velocity vanishes as $U_l\to U_h$ (then $U_s\to0$) and for $U_l=0$ equals $\langle V\rangle_{-\infty}=U_s\delta'I_-$. The reference line itself drifts towards the slow side, $y_0'<0$.
+
+\textbf{Temporal layer.} In the temporal layer the flow is homogeneous in $x$ and evolves in time, so $\partial_x\langle U\rangle=0$ and continuity gives $\langle V\rangle\equiv0$: there is no lateral velocity at all, and the layer grows into both streams (symmetrically) by turbulent diffusion of momentum. The spatial formula cannot be applied literally to it: in the frame of the temporal layer $U_c=0$ ($U_l=-U_h$), and the conversion from time to distance $x=U_ct$ is singular. What carries over is the sign of the entrainment: in the formal limit $U_l/U_h=-1$ the expression becomes $2U_s\delta'I_0>0$, i.e.\ inflow towards the layer from the low-speed side, as in the spatial case.
+\end{qa}
+
+\begin{qa}[notebook P95]{A self-similar spatial turbulent mixing layer has similarity equation $\delta'\big(\frac{U_c}{U_s}\xi+\int_0^\xi f\,\mathrm d\hat\xi\big)f'=g'$ (high- and low-speed velocities $U_h,U_l$, $U_s=U_h-U_l$, $U_c=\frac12(U_h+U_l)$, $\xi$ the transverse coordinate scaled with the layer thickness, $f(\pm\infty)=\pm\frac12$ the scaled velocity and $g$ the scaled shear stress, vanishing outside the layer). Integrate it across the layer to obtain a relation between $U_c/U_s$ and integrals of $f$, and use it to show that the spatial mixing layer cannot be symmetric.}\label{ch10:cp-p95}
+\textbf{Integrate.} Over $-\infty<\xi<\infty$ the right side gives $g(\infty)-g(-\infty)=0$. For the left side, let $F(\xi)=\int_0^\xi f\,\mathrm d\hat\xi$. Integrating by parts piecewise,
+\begin{align*}
+\int_0^\infty\xi f'\mathrm d\xi&=\Big[\xi(f-\tfrac12)\Big]_0^\infty-\int_0^\infty(f-\tfrac12)\mathrm d\xi=\int_0^\infty\big(\tfrac12-f\big)\mathrm d\xi,\\
+\int_{-\infty}^0\xi f'\mathrm d\xi&=-\int_{-\infty}^0\big(\tfrac12+f\big)\mathrm d\xi,\\
+\int_0^\infty Ff'\mathrm d\xi&=\int_0^\infty f\big(\tfrac12-f\big)\mathrm d\xi,\qquad\int_{-\infty}^0Ff'\mathrm d\xi=-\int_{-\infty}^0f\big(\tfrac12+f\big)\mathrm d\xi .
+\end{align*}
+(The boundary terms vanish because $f-\frac12$ and $f+\frac12$ decay exponentially.) Hence, dividing by $\delta'\neq0$,
+\[\frac{U_c}{U_s}\Big[\int_0^\infty\big(\tfrac12-f\big)\mathrm d\xi-\int_{-\infty}^0\big(\tfrac12+f\big)\mathrm d\xi\Big]+\int_0^\infty f\big(\tfrac12-f\big)\mathrm d\xi-\int_{-\infty}^0f\big(\tfrac12+f\big)\mathrm d\xi=0 .\]
+
+\textbf{Symmetric layer.} A symmetric layer has $f$ odd, $f(-\xi)=-f(\xi)$. Then the bracket vanishes ($I_+=I_-$) and $\int_{-\infty}^0f(\frac12+f)\mathrm d\xi=-\int_0^\infty f(\frac12-f)\mathrm d\xi$, so the relation becomes $2\int_0^\infty f(\tfrac12-f)\mathrm d\xi=0$. But for $\xi>0$ the profile satisfies $0<f<\frac12$, so the integrand is positive and the integral is strictly positive: a contradiction. Hence $f$ cannot be odd: the spatial mixing layer is necessarily asymmetric, and the relation fixes the asymmetry, $(U_c/U_s)(I_+-I_-)=-\int_0^\infty f(\frac12-f)\mathrm d\xi+\int_{-\infty}^0f(\frac12+f)\mathrm d\xi$.
+
+\textbf{Why the temporal layer can be symmetric.} In the temporal layer the equation is $S\xi f'=g'$ (no entrainment term $\int_0^\xi f$, because there is no lateral inflow); its integral is $I_+-I_-=0$, satisfied by an antisymmetric $f$.
+
+\textbf{Physical reading.} For odd $f$ the convective term $\xi f'$ is odd and integrates to zero, while the entrainment term $(\int_0^\xi f)f'$ is even and strictly positive in integral; the two can balance only if $f$ is not odd, so that the first term has a nonzero integral of the opposite sign. Common mistake: assuming that a mixing layer between two streams is mirror-symmetric because the temporal layer is.
+\end{qa}
+
+\begin{qa}[notebook P96]{In a spatial mixing layer the velocity profile is approximated by an error function, for which $\int_{-\infty}^0(\frac12+f)\mathrm d\xi=\int_0^\infty(\frac12-f)\mathrm d\xi=I_0\approx0.24$ ($f$ the scaled velocity, $f(\pm\infty)=\pm\frac12$). With the entrainment result $\langle V\rangle_{y=-\infty}/U_s=-y_0'=(U_s/U_h)\,\delta'\,I_0$ ($U_h,U_l$ high and low speeds, $U_s=U_h-U_l$, $\delta(x)$ the thickness, $y_0(x)$ the stress-peak line, $\langle V\rangle_{+\infty}=0$), find the angle between the low-speed streamline and the $x$ axis for $U_h/U_l=2$ and the spreading rate $S=\frac{U_c}{U_s}\frac{\mathrm d\delta}{\mathrm dx}=0.09$.}\label{ch10:cp-p96}
+\textbf{First part.} Equal integrals $I_-=I_+=I_0$ in $\langle V\rangle_{-\infty}=U_s\delta'(I_--(U_l/U_h)I_+)$ give $U_s\delta'I_0(1-U_l/U_h)=U_s\delta'I_0\,U_s/U_h$, so $-y_0'=\langle V\rangle_{-\infty}/U_s=(U_s/U_h)\,\delta'I_0$, which is the claimed relation.
+
+\textbf{Numbers.} For $U_h=2U_l$: $U_s=U_l$, $U_c=\frac32U_l$, $U_c/U_s=1.5$, $U_s/U_h=\frac12$. From $S=(U_c/U_s)\delta'$ we get $\delta'=S\,U_s/U_c=0.09/1.5=0.06$. Therefore
+\[\frac{\langle V\rangle_{-\infty}}{U_s}=\frac12\times0.06\times I_0=0.03I_0=0.0072\quad(I_0=0.24).\]
+The angle between the streamline in the slow stream and the $x$ axis is $\langle V\rangle_{-\infty}/U_l=\langle V\rangle_{-\infty}/U_s\cdot(U_s/U_l)=0.0072$ rad $=0.41^\circ\approx\frac12^\circ$ (here $U_s=U_l$).
+
+\textbf{Remark on $I_0$.} The number $0.24$ is the value quoted for the error-function profile in the problem; it depends on how the thickness $\delta$ is defined. If $f=\frac12\mathrm{erf}(\xi/(\sigma\sqrt2))$ with $\sigma=0.39$ (the value for $f(\pm\frac12)=\pm0.4$), $I_0=\sigma/\sqrt{2\pi}=0.156$ and the angle is $0.27^\circ$. Either way the streamlines in the slow stream deflect by only a fraction of a degree: the entrainment velocity is about $0.7\%$ of $U_s$.
+\end{qa}
+
+\begin{qa}[notebook P97]{A self-similar temporal turbulent mixing layer has mean velocity $\langle U\rangle(y,t)=U_sf(\xi)$, $\xi=y/\delta(t)$, $f(\pm\infty)=\pm\frac12$, and thickness $\delta(t)$ growing at the rate $\mathrm d\delta/\mathrm dt=SU_s$ ($S$ the dimensionless spreading rate, $U_s$ the velocity difference of the two streams). The momentum equation is $\partial_t\langle U\rangle=-\partial_y\langle uv\rangle$. With the turbulent-viscosity hypothesis $g=-\hat\nu_Tf'$, where $g=\langle uv\rangle/U_s^2$ and $\hat\nu_T=\nu_T/(U_s\delta)$ is taken as uniform, show that the momentum equation reduces to $S\xi f'=-\hat\nu_Tf''$, that its solution is $f=\frac12\mathrm{erf}(\xi/(\sigma\sqrt2))$ with $\sigma^2=\hat\nu_T/S$, and that $f(\pm\frac12)=\pm0.4$ requires $\sigma=1/(2\sqrt2\,\mathrm{erf}^{-1}(4/5))\approx0.3902$.}\label{ch10:cp-p97}
+\textbf{Reduction.} $\partial_t\langle U\rangle=U_sf'\,\partial_t\xi=-U_sf'\,\xi\dot\delta/\delta=-U_s^2S\,\xi f'/\delta$ with $\dot\delta=SU_s$. And $\partial_y\langle uv\rangle=U_s^2g'/\delta$. The momentum equation becomes $S\xi f'=g'$. With $g=-\hat\nu_Tf'$ and uniform $\hat\nu_T$ this is $S\xi f'=-\hat\nu_Tf''$.
+
+\textbf{Solution.} Divide by $f'$: $f''/f'=-(S/\hat\nu_T)\xi=-\xi/\sigma^2$, so $f'=C\,\mathrm e^{-\xi^2/(2\sigma^2)}$, a Gaussian of variance $\sigma^2=\hat\nu_T/S$. The conditions $f(\pm\infty)=\pm\frac12$ require $\int_{-\infty}^\infty f'\mathrm d\xi=1$, so $C=1/(\sigma\sqrt{2\pi})$ and, with $f(0)=0$ by antisymmetry,
+\[f(\xi)=\int_0^\xi\frac1{\sigma\sqrt{2\pi}}\mathrm e^{-\gamma^2/(2\sigma^2)}\mathrm d\gamma=\frac12\,\mathrm{erf}\Big(\frac\xi{\sigma\sqrt2}\Big).\]
+\textbf{The constant.} $f(\frac12)=0.4$ means $\mathrm{erf}\big(1/(2\sigma\sqrt2)\big)=0.8$, so $1/(2\sqrt2\sigma)=\mathrm{erf}^{-1}(0.8)=0.9062$ and
+\[\sigma=\frac1{2\sqrt2\times0.9062}=0.3902 .\]
+(The printed form $2\sqrt2\,\mathrm{erf}^{-1}(4/5)$ is the reciprocal; only $1/(2\sqrt2\,\mathrm{erf}^{-1}(4/5))=0.3902$ is consistent with $\sigma\approx0.39$.) The eddy viscosity follows from $\sigma^2=\hat\nu_T/S$: $\hat\nu_T=0.152\,S$, i.e.\ $\nu_T=0.152\,S\,U_s\delta$, and with $S\approx0.06$ one gets $\nu_T\approx9\times10^{-3}U_s\delta$.
+\end{qa}
+
+\begin{qa}[notebook P98]{For the self-similar temporal turbulent mixing layer with scaled velocity $f(\xi)$ ($f(\pm\infty)=\pm\frac12$, $\xi=y/\delta(t)$, $\mathrm d\delta/\mathrm dt=SU_s$) and scaled shear stress $g=\langle uv\rangle/U_s^2$, which obey $S\xi f'=g'$, show that the shear stress at the centre of the layer is $-g(0)=S\int_0^\infty\xi f'\mathrm d\xi=S\int_0^\infty(\frac12-f)\mathrm d\xi$, and that for the error-function profile $f=\frac12\mathrm{erf}(\xi/(\sigma\sqrt2))$ with $\sigma=0.39$ it equals $S\sigma/\sqrt{2\pi}\approx0.156S$.}\label{ch10:cp-p98}
+\textbf{Centre stress.} Integrate $g'=S\xi f'$ from $0$ to $\infty$. Outside the layer there is no turbulence, $g(\infty)=0$:
+\[-g(0)=S\int_0^\infty\xi f'\,\mathrm d\xi.\]
+By parts, $\int_0^\infty\xi f'\mathrm d\xi=[\xi(f-\frac12)]_0^\infty-\int_0^\infty(f-\frac12)\mathrm d\xi=\int_0^\infty(\frac12-f)\mathrm d\xi$, because $f-\frac12$ decays faster than any power. So $-g(0)=S\int_0^\infty(\frac12-f)\mathrm d\xi$: the shear stress at the centre is $S$ times the area between the profile and its asymptote, a measure of how much velocity defect ``has to be shed'' from the layer centre.
+
+\textbf{Error function.} For $f=\frac12\mathrm{erf}(\xi/\sigma\sqrt2)$, $f'$ is the Gaussian $\varphi(\xi)=(\sigma\sqrt{2\pi})^{-1}\mathrm e^{-\xi^2/2\sigma^2}$, so $\int_0^\infty\xi\varphi\,\mathrm d\xi=\sigma^2\varphi(0)=\sigma/\sqrt{2\pi}$ and
+\[-g(0)=\frac{S\sigma}{\sqrt{2\pi}}=\frac{0.3902}{2.5066}S=0.156\,S.\]
+(Numerical integration of $\int_0^\infty(\frac12-f)\mathrm d\xi$ gives $0.1556$.)
+
+\textbf{Comparison with measurements.} The prediction is a linear relation $-g(0)=0.156S$ between the peak shear stress and the spreading rate of the layer. It can be tested with any measured pair $(S,-g(0))$ from a temporal mixing-layer simulation or from a spatial layer in the self-similar region; the measured peak stress of mixing layers is of order $0.01$ in units of $U_s^2$, which is consistent with $0.156S$ for $S\approx0.06$. A quantitative agreement check requires the measured data of that experiment, which are not part of this question.
+\end{qa}
+
+\begin{qa}[notebook P100]{In the far plane turbulent wake of a body in a free stream of velocity $U_c$, the mean velocity is $\langle U\rangle=U_c-U_s(x)f(\xi)$, $\xi=y/y_{1/2}(x)$, where $y_{1/2}$ is the half-width and $U_s$ the centreline defect. Momentum-deficit conservation makes $y_{1/2}U_s$ independent of $x$. With the spreading parameter $S=(U_c/U_s)\,\mathrm dy_{1/2}/\mathrm dx$ and the scaled shear stress $g=\langle uv\rangle/U_s^2$, show that $(y_{1/2}U_c/U_s^2)\mathrm dU_s/\mathrm dx=-S$, that $\partial_x\langle U\rangle=-f\,\mathrm dU_s/\mathrm dx+(U_s/y_{1/2})(\mathrm dy_{1/2}/\mathrm dx)\xi f'$ and $(U_cy_{1/2}/U_s^2)\partial_x\langle U\rangle=S(\xi f)'$, and that the approximate boundary-layer equation $U_c\partial_x\langle U\rangle=-\partial_y\langle uv\rangle$ becomes $S(\xi f)'=-g'$.}\label{ch10:cp-p100}
+\textbf{Step 1.} $y_{1/2}U_s=$ const gives $U_s'/U_s=-y_{1/2}'/y_{1/2}$ (primes: $\mathrm d/\mathrm dx$). Hence
+\[\frac{y_{1/2}U_c}{U_s^2}U_s'=-\frac{U_c}{U_s}y_{1/2}'=-S .\]
+\textbf{Step 2.} $\partial_x\xi=-\xi y_{1/2}'/y_{1/2}$, so $\partial_x\langle U\rangle=-U_s'f-U_sf'\partial_x\xi=-U_s'f+U_s(y_{1/2}'/y_{1/2})\xi f'$ (the result quoted). Using $U_s'=-U_sy_{1/2}'/y_{1/2}$ again,
+\[\partial_x\langle U\rangle=U_s\frac{y_{1/2}'}{y_{1/2}}(f+\xi f')=U_s\frac{y_{1/2}'}{y_{1/2}}(\xi f)'.\]
+Multiplying by $U_cy_{1/2}/U_s^2$ gives $\frac{U_c}{U_s}y_{1/2}'(\xi f)'=S(\xi f)'$.
+
+\textbf{Step 3.} $\partial_y\langle uv\rangle=U_s^2g'/y_{1/2}$. Multiply $U_c\partial_x\langle U\rangle=-\partial_y\langle uv\rangle$ by $y_{1/2}/U_s^2$:
+\[S(\xi f)'=-g' .\]
+Integrating, $S\xi f=-g$ (both vanish at $\xi=0$): the shear stress is $g=-S\xi f$ in this flow, directly in terms of the mean profile, without a turbulence model.
+\end{qa}
+
+\begin{qa}[notebook P101]{In the self-similar far plane wake (mean velocity deficit $U_sf(\xi)$, $\xi=y/y_{1/2}$, $f(0)=1$, $f(1)=\frac12$, spreading parameter $S$), the momentum equation is $S(\xi f)'=-g'$ with $g=\langle uv\rangle/U_s^2$. With a uniform turbulent viscosity $\nu_T$ show that $g=\hat\nu_Tf'$ with $\hat\nu_T=\nu_T/(U_sy_{1/2})$, solve the equation to find $f(\xi)=\exp(-\alpha\xi^2)$ with $\alpha=S/(2\hat\nu_T)$, show that $\alpha=\ln2$, and hence that $1/\hat\nu_T=2\ln2/S$.}\label{ch10:cp-p101}
+\textbf{Closure.} The deficit is $U_c-\langle U\rangle=U_sf$, so $\partial_y\langle U\rangle=-U_sf'/y_{1/2}$ and $\langle uv\rangle=-\nu_T\partial_y\langle U\rangle=\nu_TU_sf'/y_{1/2}$. Dividing by $U_s^2$: $g=\hat\nu_Tf'$, $\hat\nu_T=\nu_T/(U_sy_{1/2})$, uniform because $U_sy_{1/2}$ is independent of $x$.
+
+\textbf{Solution.} $S(\xi f)'=-\hat\nu_Tf''$ integrates once to $S\xi f+\hat\nu_Tf'=C$. At $\xi=0$, $\xi f=0$ and $f'=0$ (symmetry), so $C=0$ and $f'/f=-(S/\hat\nu_T)\xi$, i.e. $f=\exp(-S\xi^2/(2\hat\nu_T))$, with $f(0)=1$.
+
+\textbf{Half-width.} $f(1)=\frac12$ gives $\exp(-\alpha)=\frac12$, so $\alpha=\ln2\approx0.693$, hence $S/(2\hat\nu_T)=\ln2$ and $1/\hat\nu_T=2\ln2/S$. For an assumed $S=0.1$ (illustrative), $\hat\nu_T\approx0.07$, i.e.\ $\nu_T=0.07\,U_sy_{1/2}$.
+\end{qa}
+
+\begin{qa}[notebook P102]{In the far axisymmetric turbulent wake behind a body (free-stream velocity $U_c$, mean velocity $\langle U\rangle$, radial fluctuation $v$, axial fluctuation $u$) the approximate boundary-layer equation is $U_c\partial_x\langle U\rangle=-r^{-1}\partial_r(r\langle uv\rangle)$. Show that the momentum-deficit flow rate $\dot M=\int_0^\infty2\pi r\rho U_c(U_c-\langle U\rangle)\mathrm dr$ is independent of $x$. For the self-similar wake $U_c-\langle U\rangle=U_sf(\xi)$, $\xi=r/r_{1/2}(x)$, re-express $\dot M$ and show that $(r_{1/2}U_c/U_s^2)\,\mathrm dU_s/\mathrm dx=-2S$ where $S=(U_c/U_s)\mathrm dr_{1/2}/\mathrm dx$.}\label{ch10:cp-p102}
+\textbf{Conservation.} Multiply the equation by $2\pi\rho r$ and integrate over $0<r<\infty$:
+\[\int_0^\infty2\pi\rho rU_c\partial_x\langle U\rangle\,\mathrm dr=-2\pi\rho\big[r\langle uv\rangle\big]_0^\infty=0,\]
+the stress vanishing at $r=0$ (factor $r$) and outside the wake. Since $U_c$ is constant, $\mathrm d\dot M/\mathrm dx=-\int2\pi\rho rU_c\partial_x\langle U\rangle\mathrm dr=0$: the momentum removed from the stream by the body stays in the wake.
+
+\textbf{Similarity.} $\dot M=2\pi\rho U_cU_sr_{1/2}^2\int_0^\infty\xi f\,\mathrm d\xi$; the integral is a pure number, so $U_sr_{1/2}^2=$ const. Hence $U_s'/U_s=-2r_{1/2}'/r_{1/2}$ and
+\[\frac{r_{1/2}U_c}{U_s^2}\frac{\mathrm dU_s}{\mathrm dx}=-2\frac{U_c}{U_s}\frac{\mathrm dr_{1/2}}{\mathrm dx}=-2S .\]
+(Compare the plane wake, where the constant is $U_sy_{1/2}$ and the result is $-S$.) With $U_s\propto r_{1/2}^{-2}$ and constant $S$, $r_{1/2}\propto x^{1/3}$ and $U_s\propto x^{-2/3}$ as in the usual round-wake scaling.
+\end{qa}
+
+\begin{qa}[notebook P103]{In the far axisymmetric turbulent wake, self-similar with $U_c-\langle U\rangle=U_sf(\xi)$, $\xi=r/r_{1/2}$, $U_sr_{1/2}^2=$ const and spreading parameter $S=(U_c/U_s)\mathrm dr_{1/2}/\mathrm dx$, the equation of motion is $U_c\partial_x\langle U\rangle=-r^{-1}\partial_r(r\langle uv\rangle)$. Show that $-S(2\xi f+\xi^2f')=(\xi g)'$ with $g=\langle uv\rangle/U_s^2$, hence $g=-S\xi f$, and that with uniform turbulent viscosity, $g=\hat\nu_Tf'$, the solution is $f=\exp(-\xi^2\ln2)$ with $S=2\ln2\,\hat\nu_T$.}\label{ch10:cp-p103}
+\textbf{Derivative.} $\partial_x\langle U\rangle=-U_s'f+U_sf'\xi r_{1/2}'/r_{1/2}$. With $U_s'=-2U_sr_{1/2}'/r_{1/2}$ (constancy of $U_sr_{1/2}^2$),
+\[\partial_x\langle U\rangle=U_s\frac{r_{1/2}'}{r_{1/2}}(2f+\xi f'),\qquad U_c\partial_x\langle U\rangle\frac{r_{1/2}}{U_s^2}=S(2f+\xi f').\]
+\textbf{Right side.} $-(r_{1/2}/U_s^2)r^{-1}\partial_r(r\langle uv\rangle)=-\xi^{-1}(\xi g)'$. Therefore $S(2f+\xi f')=-\xi^{-1}(\xi g)'$, i.e. multiplying by $\xi$,
+\[-S(2\xi f+\xi^2f')=(\xi g)' .\]
+Since $2\xi f+\xi^2f'=(\xi^2f)'$, integration gives $\xi g=-S\xi^2f+C$ and $C=0$ because both sides vanish at $\xi=0$: $g=-S\xi f$.
+
+\textbf{Uniform viscosity.} $g=\hat\nu_Tf'$ gives $\hat\nu_Tf'=-S\xi f$, so $f'/f=-(S/\hat\nu_T)\xi$ and $f=\exp(-S\xi^2/2\hat\nu_T)$. $f(1)=\frac12$ requires $S/(2\hat\nu_T)=\ln2$, so $f=\exp(-\xi^2\ln2)$ and $S=2\ln2\,\hat\nu_T$. Note the contrast with the plane wake of the previous items: the structure of the solution (Gaussian) and the relation between $S$ and $\hat\nu_T$ coincide, because the radial weight $r$ is absorbed by the factors $\xi^2f$ in place of $\xi f$.
+\end{qa}
+
+%%CH 12
+\begin{qa}[notebook P71]{In a turbulent round jet at $r/r_{1/2}=1$ the principal axes of the mean rate-of-strain tensor are at about $45^\circ$ to the axial direction. Show how to deduce from the measured normal stresses $\langle u^2\rangle,\langle v^2\rangle$ and shear stress $\langle uv\rangle$ (axial $u$, radial $v$) that the principal axes of the Reynolds-stress tensor are at less than $30^\circ$ to the axis, and what this says about the turbulent-viscosity hypothesis.}\label{ch12:cp-p71}
+\textbf{Principal axes.} In the $x$--$r$ plane a symmetric tensor $T_{ij}$ has principal axes at the angle $\theta$ to the $x$ axis with $\tan2\theta=2T_{12}/(T_{11}-T_{22})$. The mean strain rate of a thin shear layer is dominated by $S_{12}=\frac12\partial_r\langle U\rangle$, so $S_{11}\approx S_{22}\approx0$ and $\tan2\theta_S=\infty$, $\theta_S=45^\circ$. For the Reynolds stresses
+\[\tan2\theta_R=\frac{2\langle uv\rangle}{\langle u^2\rangle-\langle v^2\rangle}.\]
+\textbf{Condition for $\theta_R<30^\circ$.} $\theta_R<30^\circ\iff|\tan2\theta_R|<\tan60^\circ=\sqrt3$, i.e. $2|\langle uv\rangle|<\sqrt3(\langle u^2\rangle-\langle v^2\rangle)$. In terms of the correlation coefficient $\rho_{uv}=\langle uv\rangle/(u'v')$ and the ratio $\varrho=v'/u'$ of rms values this reads
+\[\frac{2\rho_{uv}\varrho}{1-\varrho^2}<\sqrt3 .\]
+Evaluating it with the measured $u',v',\langle uv\rangle$ at $r/r_{1/2}=1$ (read from the experimental figure, which is not reproduced here) gives the angle directly. For orientation, with the typical free-shear-flow correlation $\rho_{uv}=0.45$ the criterion holds for $\varrho<0.77$ (angle $28.5^\circ$ for $\varrho=0.75$, $31.7^\circ$ for $0.8$); for $\rho_{uv}=0.4$ the critical ratio is $0.80$, for $0.5$ it is $0.75$ (computed numerically). The statement of the exercise follows when the measured intensities satisfy this inequality, i.e.\ the axial intensity exceeds the radial one by the usual margin ($u'$ clearly larger than $v'$) and the correlation coefficient is modest.
+
+\textbf{Meaning.} With the turbulent-viscosity hypothesis $\langle u_iu_j\rangle-\frac23k\delta_{ij}=-2\nu_T\bar S_{ij}$ the stress and strain tensors share principal axes (the angle would be $45^\circ$ here). A misalignment of some $15^\circ$ or more shows the hypothesis is not exact. In particular, for a strain with $\bar S_{11}=\bar S_{22}=0$ the hypothesis predicts equal normal stresses $\langle u^2\rangle=\langle v^2\rangle$, whereas the measured $\langle u^2\rangle-\langle v^2\rangle>0$ is what pulls the principal axes towards the flow direction. Eddy-viscosity models therefore capture the shear stress $\langle uv\rangle$ but not the normal-stress differences.
+\end{qa}
+
+\begin{qa}[notebook P77]{For the turbulent velocity fluctuations $u,v,w$ with turbulent kinetic energy $k=\frac12\langle u^2+v^2+w^2\rangle$, show from the Cauchy--Schwarz inequality that the Reynolds shear stress satisfies $|\langle uv\rangle|\le k$.}\label{ch12:cp-p77}
+\textbf{Cauchy--Schwarz.} For any two random variables with finite second moments, $\langle uv\rangle^2\le\langle u^2\rangle\langle v^2\rangle$, because the quadratic $\langle(u-\lambda v)^2\rangle=\langle u^2\rangle-2\lambda\langle uv\rangle+\lambda^2\langle v^2\rangle\ge0$ for all real $\lambda$ has a non-positive discriminant. Hence $|\langle uv\rangle|\le\sqrt{\langle u^2\rangle\langle v^2\rangle}$.
+
+\textbf{Arithmetic--geometric mean.} For $a,b\ge0$, $\sqrt{ab}\le\frac12(a+b)$ (equivalent to $(\sqrt a-\sqrt b)^2\ge0$). With $a=\langle u^2\rangle$, $b=\langle v^2\rangle$:
+\[|\langle uv\rangle|\le\sqrt{\langle u^2\rangle\langle v^2\rangle}\le\tfrac12\big(\langle u^2\rangle+\langle v^2\rangle\big)\le\tfrac12\big(\langle u^2\rangle+\langle v^2\rangle+\langle w^2\rangle\big)=k .\]
+The last step adds $\frac12\langle w^2\rangle\ge0$. A stronger result is $|\langle uv\rangle|\le k$ with equality only if $w=0$, $u=\pm v$. Realistic flows are far from the bound: in free shear flows $|\langle uv\rangle|/k$ is of order $0.3$, a factor of about three below the bound. The inequality is a \emph{realisability} condition: any closure that predicts $|\langle uv\rangle|>k$ describes an impossible flow. (A numerical check with random positive-definite stress tensors confirms the bound.)
+\end{qa}
+
+\begin{qa}[notebook P82]{For an incompressible turbulent flow with instantaneous velocity $\bm U$, kinetic energy per unit mass $E=\frac12\bm U\cdot\bm U$ and the equation $\mathrm DE/\mathrm Dt+\nabla\cdot\bm T=-2\nu S_{ij}S_{ij}$ with $T_i=U_ip/\rho-2\nu U_jS_{ij}$ ($S_{ij}$ instantaneous strain rate, $\mathrm D/\mathrm Dt=\partial_t+\bm U\cdot\nabla$), show that $\langle\mathrm DE/\mathrm Dt\rangle=\mathrm D\langle E\rangle/\mathrm Dt+\nabla\cdot\langle\bm uE\rangle$ (with $\mathrm D/\mathrm Dt=\partial_t+\langle\bm U\rangle\cdot\nabla$ on the right, $\bm u$ the velocity fluctuation) and hence that $\mathrm D\langle E\rangle/\mathrm Dt+\nabla\cdot(\langle\bm uE\rangle+\langle\bm T\rangle)=-\bar\varepsilon-\varepsilon$, where $\bar\varepsilon=2\nu\bar S_{ij}\bar S_{ij}$ is the dissipation by the mean flow and $\varepsilon=2\nu\langle s_{ij}s_{ij}\rangle$ the turbulent dissipation.}\label{ch12:cp-p82}
+\textbf{Step 1.} Because $\nabla\cdot\bm U=0$, $\mathrm DE/\mathrm Dt=\partial_tE+\nabla\cdot(\bm UE)$. Averaging, $\langle\mathrm DE/\mathrm Dt\rangle=\partial_t\langle E\rangle+\nabla\cdot\langle\bm UE\rangle$. Write $\bm U=\langle\bm U\rangle+\bm u$: $\langle\bm UE\rangle=\langle\bm U\rangle\langle E\rangle+\langle\bm uE\rangle$, and since $\nabla\cdot\langle\bm U\rangle=0$,
+\[\langle\mathrm DE/\mathrm Dt\rangle=\partial_t\langle E\rangle+\langle\bm U\rangle\cdot\nabla\langle E\rangle+\nabla\cdot\langle\bm uE\rangle=\frac{\mathrm D\langle E\rangle}{\mathrm Dt}+\nabla\cdot\langle\bm uE\rangle .\]
+Here $\langle E\rangle=\frac12\langle\bm U\rangle\cdot\langle\bm U\rangle+k$ is the total mean kinetic energy.
+
+\textbf{Step 2.} Average the energy equation: $\mathrm D\langle E\rangle/\mathrm Dt+\nabla\cdot\langle\bm uE\rangle+\nabla\cdot\langle\bm T\rangle=-2\nu\langle S_{ij}S_{ij}\rangle$.
+
+\textbf{Step 3.} $S_{ij}=\bar S_{ij}+s_{ij}$, so $\langle S_{ij}S_{ij}\rangle=\bar S_{ij}\bar S_{ij}+2\bar S_{ij}\langle s_{ij}\rangle+\langle s_{ij}s_{ij}\rangle=\bar S_{ij}\bar S_{ij}+\langle s_{ij}s_{ij}\rangle$, since $\langle s_{ij}\rangle=0$. Thus $-2\nu\langle S_{ij}S_{ij}\rangle=-\bar\varepsilon-\varepsilon$ and
+\[\frac{\mathrm D\langle E\rangle}{\mathrm Dt}+\nabla\cdot\big(\langle\bm uE\rangle+\langle\bm T\rangle\big)=-\bar\varepsilon-\varepsilon .\]
+The total mean energy is thus transported by fluctuation fluxes $\langle\bm uE\rangle$ and the mean flux $\langle\bm T\rangle$, and destroyed by the two dissipation rates; there is no production term, because production only moves energy between the mean part and the fluctuation part inside $\langle E\rangle$.
+\end{qa}
+
+\begin{qa}[notebook P85]{The production of turbulent kinetic energy is $P=-\langle u_iu_j\rangle\,\partial\langle U_i\rangle/\partial x_j$, with $\langle u_iu_j\rangle$ the Reynolds stresses and $k=\frac12\langle u_iu_i\rangle$ the turbulent kinetic energy. Show that $|P|\le2kS_\lambda$, where $S_\lambda$ is the largest absolute value of the eigenvalues of the mean rate-of-strain tensor $\bar S_{ij}$.}\label{ch12:cp-p85}
+\textbf{Only the strain matters.} The velocity gradient $\partial_j\langle U_i\rangle=\bar S_{ij}+\bar\Omega_{ij}$ (symmetric plus antisymmetric part). The Reynolds stress is symmetric, so its contraction with the antisymmetric $\bar\Omega_{ij}$ is zero: $P=-\langle u_iu_j\rangle\bar S_{ij}$.
+
+\textbf{Principal axes.} Rotate to the principal axes of $\bar S$, where it is diagonal with eigenvalues $\lambda_1,\lambda_2,\lambda_3$. The diagonal Reynolds stresses in this frame are $\langle u_\alpha^2\rangle\ge0$, and
+\[P=-\sum_{\alpha=1}^3\lambda_\alpha\langle u_\alpha^2\rangle,\qquad|P|\le\sum_\alpha|\lambda_\alpha|\langle u_\alpha^2\rangle\le S_\lambda\sum_\alpha\langle u_\alpha^2\rangle=S_\lambda\,2k,\]
+because the trace $\langle u_\alpha u_\alpha\rangle=2k$ is invariant under rotation (the off-diagonal terms do not enter because $\bar S$ is diagonal in that frame). Hence $|P|\le2kS_\lambda$.
+
+\textbf{Meaning.} The most turbulent energy can be extracted per unit time is $2k$ times the largest strain rate; it is reached when all the energy is in the component aligned with the extensional (or compressive) principal strain. For simple shear $S_{12}=\frac12\mathrm d\bar U/\mathrm dy$, $S_\lambda=\frac12\mathrm d\bar U/\mathrm dy$ and $|P|\le k\,\mathrm d\bar U/\mathrm dy$; the actual $|P|=|\langle uv\rangle|\mathrm d\bar U/\mathrm dy\le k\,\mathrm d\bar U/\mathrm dy$ is consistent with $|\langle uv\rangle|\le k$ (and in practice $|\langle uv\rangle|$ is only of order $0.3k$). A numerical test with random tensors confirmed the inequality.
+\end{qa}
+
+\begin{qa}[notebook P90]{The dissipation and viscous-diffusion terms of the turbulent-kinetic-energy equation come from $\nu\langle u_i\nabla^2u_i\rangle$ ($u_i$ the velocity fluctuation, $\nu$ the viscosity, $k=\frac12\langle u_iu_i\rangle$, $s_{ij}=\frac12(\partial_ju_i+\partial_iu_j)$, $\varepsilon=2\nu\langle s_{ij}s_{ij}\rangle$, $\tilde\varepsilon=\nu\langle\partial_ju_i\partial_ju_i\rangle$). Show that it can be written as $\nu\langle u_i\partial_j\partial_ju_i\rangle=\nu\nabla^2k-\tilde\varepsilon$ and as $\nu\langle u_i\partial_j(\partial_ju_i+\partial_iu_j)\rangle=2\nu\,\partial_j\langle u_is_{ij}\rangle-\varepsilon$.}\label{ch12:cp-p90}
+\textbf{First form.} Use the product rule $u_i\partial_j\partial_ju_i=\partial_j(u_i\partial_ju_i)-\partial_ju_i\partial_ju_i$. Average (the derivative commutes with the average): $\nu\langle u_i\nabla^2u_i\rangle=\nu\partial_j\langle u_i\partial_ju_i\rangle-\nu\langle\partial_ju_i\partial_ju_i\rangle$. Since $u_i\partial_ju_i=\partial_j(\frac12u_iu_i)$, $\langle u_i\partial_ju_i\rangle=\partial_jk$, so
+\[\nu\langle u_i\nabla^2u_i\rangle=\nu\nabla^2k-\tilde\varepsilon .\]
+\textbf{Second form.} Incompressibility gives $\partial_j\partial_iu_j=\partial_i(\partial_ju_j)=0$, so $\nabla^2u_i=\partial_j(\partial_ju_i+\partial_iu_j)=2\partial_js_{ij}$. Hence $\nu\langle u_i\nabla^2u_i\rangle=2\nu\langle u_i\partial_js_{ij}\rangle$ and $u_i\partial_js_{ij}=\partial_j(u_is_{ij})-s_{ij}\partial_ju_i$. By the symmetry of $s_{ij}$, $s_{ij}\partial_ju_i=s_{ij}s_{ij}$ (the antisymmetric part of $\partial_ju_i$ drops out of the contraction). Averaging,
+\[\nu\langle u_i\nabla^2u_i\rangle=2\nu\,\partial_j\langle u_is_{ij}\rangle-2\nu\langle s_{ij}s_{ij}\rangle=2\nu\,\partial_j\langle u_is_{ij}\rangle-\varepsilon .\]
+\textbf{Use.} The first form splits the viscous term into a diffusion of $k$ ($\nu\nabla^2k$) and a sink $\tilde\varepsilon$; the second into a flux $2\nu\langle u_js_{ij}\rangle$ (the work of the viscous stress) and the sink $\varepsilon$. The two sinks differ by $\varepsilon-\tilde\varepsilon=\nu\partial_i\partial_j\langle u_iu_j\rangle$, which vanishes in homogeneous turbulence.
+\end{qa}
+
+\begin{qa}[notebook P91]{The exact turbulent-kinetic-energy equation is $\mathrm Dk/\mathrm Dt+\partial_iT_i'=P-\varepsilon$ with $T_i'=\frac12\langle u_iu_ju_j\rangle+\rho^{-1}\langle u_ip'\rangle-2\nu\langle u_js_{ij}\rangle$ ($u_i$, $p'$ velocity and pressure fluctuations, $k=\frac12\langle u_iu_i\rangle$, $P$ production, $s_{ij}$ fluctuating strain rate, $\varepsilon=2\nu\langle s_{ij}s_{ij}\rangle$). Show that it can also be written $\mathrm Dk/\mathrm Dt+\partial_i\big(\frac12\langle u_iu_ju_j\rangle+\rho^{-1}\langle u_ip'\rangle\big)=\nu\nabla^2k+P-\tilde\varepsilon$, where $\tilde\varepsilon=\nu\langle\partial_ju_i\partial_ju_i\rangle$.}\label{ch12:cp-p91}
+Move the viscous flux in $T_i'$ to the right side:
+\[\frac{\mathrm Dk}{\mathrm Dt}+\partial_i\Big(\tfrac12\langle u_iu_ju_j\rangle+\tfrac1\rho\langle u_ip'\rangle\Big)=P-\varepsilon+2\nu\,\partial_i\langle u_js_{ij}\rangle .\]
+The relation $\nu\langle u_i\nabla^2u_i\rangle=2\nu\partial_j\langle u_is_{ij}\rangle-\varepsilon$ (valid because $\nabla^2u_i=2\partial_js_{ij}$ for incompressible flow and $u_i\partial_js_{ij}=\partial_j(u_is_{ij})-s_{ij}s_{ij}$) identifies $-\varepsilon+2\nu\partial_i\langle u_js_{ij}\rangle=\nu\langle u_i\nabla^2u_i\rangle$. A second identity, $u_i\nabla^2u_i=\partial_j(u_i\partial_ju_i)-\partial_ju_i\partial_ju_i$, gives $\nu\langle u_i\nabla^2u_i\rangle=\nu\nabla^2k-\tilde\varepsilon$. Therefore the right side is $P+\nu\nabla^2k-\tilde\varepsilon$, which is the claimed equation. The two forms are the same exact equation; the second has the simple molecular-diffusion term $\nu\nabla^2k$ and is the one on which the $k$--$\varepsilon$ model builds, with $\tilde\varepsilon$ (the quantity that is modelled) in the sink. They differ only in how the small quantity $\nu\partial_i\partial_j\langle u_iu_j\rangle$ is assigned (it vanishes in homogeneous turbulence, and is zero at a wall).
+\end{qa}
+
+\begin{qa}[notebook P104]{By subtracting the Reynolds equations from the Navier--Stokes equations the velocity fluctuation $u_i$ of an incompressible flow satisfies $\mathrm Du_j/\mathrm Dt=-u_i\partial_i\langle U_j\rangle+\partial_i\langle u_iu_j\rangle+\nu\nabla^2u_j-\rho^{-1}\partial_jp'$ (instantaneous $\mathrm D/\mathrm Dt=\partial_t+U_i\partial_i$, $p'$ pressure fluctuation). For homogeneous turbulence (all one-point statistics independent of position) show that $\langle u_j\mathrm Du_j/\mathrm Dt\rangle=\mathrm dk/\mathrm dt$, $\langle u_j\partial_jp'\rangle=0$, $\nu\langle u_j\nabla^2u_j\rangle=-\varepsilon$, so that $\mathrm dk/\mathrm dt=P-\varepsilon$ with $P=-\langle u_iu_j\rangle\partial_i\langle U_j\rangle$, and explain why the mean velocity gradients must then be uniform.}\label{ch12:cp-p104}
+\textbf{Inertial term.} $\langle u_j\mathrm Du_j/\mathrm Dt\rangle=\langle\partial_t(\frac12u_ju_j)\rangle+\langle U_i\partial_i(\frac12u_ju_j)\rangle=\partial_tk+\langle U_i\rangle\partial_ik+\partial_i\langle u_i\tfrac12u_ju_j\rangle$ (using $\partial_iU_i=0$ to write $U_i\partial_i=\partial_iU_i$). In homogeneous turbulence $k$ and the triple correlation are independent of position, so the two space-derivative terms vanish and the term equals $\mathrm dk/\mathrm dt$.
+
+\textbf{Pressure term.} $\langle u_j\partial_jp'\rangle=\partial_j\langle u_jp'\rangle-\langle p'\partial_ju_j\rangle$; the first is a spatial derivative of a homogeneous average (zero) and the second vanishes by incompressibility. So the pressure does no net work on the turbulent kinetic energy.
+
+\textbf{Viscous term.} $\nu\langle u_j\nabla^2u_j\rangle=\nu\nabla^2k-\tilde\varepsilon=-\tilde\varepsilon$ in homogeneous turbulence, and $\tilde\varepsilon=\varepsilon$ there ($\varepsilon-\tilde\varepsilon=\nu\partial_i\partial_j\langle u_iu_j\rangle=0$), so the viscous term is $-\varepsilon$.
+
+\textbf{Mean-gradient terms.} $-\langle u_ju_i\rangle\partial_i\langle U_j\rangle=P$ and $\langle u_j\rangle\partial_i\langle u_iu_j\rangle=0$ since $\langle u_j\rangle=0$. Multiplying the fluctuation equation by $u_j$ and averaging,
+\[\frac{\mathrm dk}{\mathrm dt}=P-\varepsilon .\]
+\textbf{Why uniform gradients.} In homogeneous turbulence $k$ and $\varepsilon$ do not depend on position, hence neither can $P=-\langle u_iu_j\rangle\partial_i\langle U_j\rangle$, and the Reynolds stresses are homogeneous. Therefore $\partial_i\langle U_j\rangle$ must be uniform (a necessary condition for homogeneity of the whole field: if the gradient varied in space, the turbulence would be produced faster in some places than in others and would no longer be homogeneous). Homogeneous shear flow $\langle U\rangle=Sy$ and decaying grid turbulence ($S=0$) are the standard realisations.
+\end{qa}
+
+%%CH 13
+\begin{qa}[notebook P92]{In homogeneous isotropic incompressible turbulence the fourth-order tensor of velocity-gradient correlations is isotropic: $\langle\partial u_i/\partial x_j\;\partial u_k/\partial x_\ell\rangle=\alpha\delta_{ij}\delta_{k\ell}+\beta\delta_{ik}\delta_{j\ell}+\gamma\delta_{i\ell}\delta_{jk}$. Use $\partial u_i/\partial x_i=0$ to show $3\alpha+\beta+\gamma=0$; use homogeneity applied to $\partial_j(u_i\partial_\ell u_j)$ to show $\langle\partial_ju_i\partial_\ell u_j\rangle=0$ and hence $\alpha+\beta+3\gamma=0$; conclude that the tensor is $\beta(\delta_{ik}\delta_{j\ell}-\frac14\delta_{ij}\delta_{k\ell}-\frac14\delta_{i\ell}\delta_{jk})$, and show $\langle(\partial_1u_1)^2\rangle=\beta/2$, $\langle(\partial_2u_1)^2\rangle=2\langle(\partial_1u_1)^2\rangle$, $\langle\partial_1u_1\partial_2u_2\rangle=\langle\partial_2u_1\partial_1u_2\rangle=-\frac12\langle(\partial_1u_1)^2\rangle$ and $\varepsilon=\nu\langle\partial_ju_i\partial_ju_i\rangle=\frac{15}2\nu\beta=15\nu\langle(\partial_1u_1)^2\rangle$.}\label{ch13:cp-p92}
+\textbf{Continuity.} Contract $i=j$: $\langle\partial_iu_i\,\partial_\ell u_k\rangle=0$. The tensor gives $3\alpha\delta_{k\ell}+\beta\delta_{k\ell}+\gamma\delta_{k\ell}$ (since $\delta_{ii}=3$, $\delta_{ik}\delta_{i\ell}=\delta_{k\ell}$), so $3\alpha+\beta+\gamma=0$.
+
+\textbf{Homogeneity.} $\partial_j\langle u_i\partial_\ell u_j\rangle=0$ for a homogeneous field (the average does not depend on position), and expanding, $\langle\partial_ju_i\partial_\ell u_j\rangle+\langle u_i\partial_\ell\partial_ju_j\rangle=\langle\partial_ju_i\partial_\ell u_j\rangle+0$. So $\langle\partial_ju_i\partial_\ell u_j\rangle=0$. In the tensor set $k=j$ (sum): $\alpha\delta_{ij}\delta_{j\ell}+\beta\delta_{ij}\delta_{j\ell}+\gamma\delta_{i\ell}\delta_{jj}=(\alpha+\beta+3\gamma)\delta_{i\ell}=0$, so $\alpha+\beta+3\gamma=0$.
+
+\textbf{Solve.} Subtracting the two relations gives $2\alpha-2\gamma=0$, so $\alpha=\gamma$, then $4\alpha+\beta=0$ and $\alpha=\gamma=-\beta/4$ (checked symbolically), i.e.
+\[\Big\langle\frac{\partial u_i}{\partial x_j}\frac{\partial u_k}{\partial x_\ell}\Big\rangle=\beta\Big(\delta_{ik}\delta_{j\ell}-\tfrac14\delta_{ij}\delta_{k\ell}-\tfrac14\delta_{i\ell}\delta_{jk}\Big).\]
+\textbf{Components.} $(i,j,k,\ell)=(1,1,1,1)$: $\beta(1-\frac14-\frac14)=\beta/2=\langle(\partial_1u_1)^2\rangle$. $(1,2,1,2)$: only $\delta_{ik}\delta_{j\ell}=1$, so $\langle(\partial_2u_1)^2\rangle=\beta=2\langle(\partial_1u_1)^2\rangle$: transverse gradients are twice as intense as longitudinal ones. $(1,1,2,2)$: only $\delta_{ij}\delta_{k\ell}$, giving $-\beta/4=-\frac12\langle(\partial_1u_1)^2\rangle$; $(1,2,2,1)$: only $\delta_{i\ell}\delta_{jk}$, again $-\beta/4$.
+
+\textbf{Dissipation.} In homogeneous turbulence $\varepsilon=\nu\langle\partial_ju_i\partial_ju_i\rangle$, i.e. $k=i,\ell=j$ summed: $\delta_{ii}\delta_{jj}=9$, $\delta_{ij}\delta_{ij}=3$, $\delta_{ij}\delta_{ji}=3$, so the contraction is $\beta(9-\frac34-\frac34)=\frac{15}2\beta$ and
+\[\varepsilon=\frac{15}2\nu\beta=15\,\nu\Big\langle\Big(\frac{\partial u_1}{\partial x_1}\Big)^2\Big\rangle .\]
+So one longitudinal derivative measured with a single hot wire (via Taylor's hypothesis) fixes $\varepsilon$ in isotropic turbulence. Worked number: if $\langle(\partial_1u_1)^2\rangle=400\ \mathrm{s^{-2}}$ and $\nu=1.5\times10^{-5}\ \mathrm{m^2/s}$, $\varepsilon=15\times1.5\times10^{-5}\times400=0.09\ \mathrm{m^2/s^3}$. Common mistake: using $\langle(\partial_1u_1)^2\rangle$ without the factor $15$ (it is $2\nu\langle s_{ij}s_{ij}\rangle$ summed over nine components, of which only three are ``longitudinal'').
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook P79]{For an incompressible velocity field $\bm U$ with kinetic energy per unit mass $E=\frac12U_iU_i$, show that $\bm U\cdot\nabla^2\bm U=\nabla^2E-\partial_jU_i\,\partial_jU_i$, and use it to obtain from the Navier--Stokes equation $\mathrm D\bm U/\mathrm Dt=-\rho^{-1}\nabla p+\nu\nabla^2\bm U$ the kinetic-energy equation $\mathrm DE/\mathrm Dt+\nabla\cdot\bm T_e=-\nu\,\partial_jU_i\,\partial_jU_i$ with $\bm T_e=\bm Up/\rho-\nu\nabla E$.}\label{ch24:cp-p79}
+\textbf{Identity.} $\nabla^2E=\partial_j\partial_j(\frac12U_iU_i)=\partial_j(U_i\partial_jU_i)=\partial_jU_i\partial_jU_i+U_i\nabla^2U_i$. Hence $\bm U\cdot\nabla^2\bm U=\nabla^2E-\partial_jU_i\partial_jU_i$ (checked symbolically on a random divergence-free polynomial field).
+
+\textbf{Energy equation.} Take the dot product of the Navier--Stokes equation with $\bm U$: $\bm U\cdot\mathrm D\bm U/\mathrm Dt=\mathrm DE/\mathrm Dt$, and $\bm U\cdot\nabla p=\nabla\cdot(\bm Up)-p\nabla\cdot\bm U=\nabla\cdot(\bm Up)$. So
+\[\frac{\mathrm DE}{\mathrm Dt}=-\frac1\rho\nabla\cdot(\bm Up)+\nu\nabla^2E-\nu\,\partial_jU_i\partial_jU_i .\]
+Moving the divergences to the left,
+\[\frac{\mathrm DE}{\mathrm Dt}+\nabla\cdot\Big(\frac{\bm Up}\rho-\nu\nabla E\Big)=-\nu\,\partial_jU_i\partial_jU_i .\]
+\textbf{Interpretation.} The flux $\bm T_e$ is pressure work plus molecular diffusion of kinetic energy; the sink $\nu\,\partial_jU_i\partial_jU_i$ is the pseudo-dissipation (the full velocity-gradient tensor), non-negative and, unlike $2\nu S_{ij}S_{ij}$, free of the cross term; the two differ by a divergence.
+\end{qa}
+
+\begin{qa}[notebook P80]{With the rate-of-strain tensor $S_{ij}=\frac12(\partial_jU_i+\partial_iU_j)$ and the rate-of-rotation tensor $\Omega_{ij}=\frac12(\partial_jU_i-\partial_iU_j)$ of a velocity field $U_i$, show that $2S_{ij}S_{ij}=\partial_jU_i\partial_jU_i+\partial_jU_i\partial_iU_j$ and $2\Omega_{ij}\Omega_{ij}=\partial_jU_i\partial_jU_i-\partial_jU_i\partial_iU_j$.}\label{ch24:cp-p80}
+Let $A_{ij}=\partial_jU_i$, so $S=\frac12(A+A^{\mathsf T})$, $\Omega=\frac12(A-A^{\mathsf T})$ and $A_{ij}A_{ij}=\partial_jU_i\partial_jU_i$, $A_{ij}A_{ji}=\partial_jU_i\partial_iU_j$.
+\[S_{ij}S_{ij}=\tfrac14(A_{ij}+A_{ji})(A_{ij}+A_{ji})=\tfrac14(A_{ij}A_{ij}+2A_{ij}A_{ji}+A_{ji}A_{ji})=\tfrac12(A_{ij}A_{ij}+A_{ij}A_{ji}),\]
+because $A_{ji}A_{ji}=A_{ij}A_{ij}$ (renaming dummy indices). Multiplying by $2$ gives the first identity. In the same way
+\[\Omega_{ij}\Omega_{ij}=\tfrac14(A_{ij}A_{ij}-2A_{ij}A_{ji}+A_{ji}A_{ji})=\tfrac12(A_{ij}A_{ij}-A_{ij}A_{ji}),\]
+giving the second. Adding and subtracting, $S_{ij}S_{ij}+\Omega_{ij}\Omega_{ij}=A_{ij}A_{ij}$ and $S_{ij}S_{ij}-\Omega_{ij}\Omega_{ij}=A_{ij}A_{ji}$; the latter is the quantity that appears in the pressure Poisson equation $\nabla^2p=-\rho A_{ij}A_{ji}=\rho(\Omega_{ij}\Omega_{ij}-S_{ij}S_{ij})$, and $\Omega_{ij}\Omega_{ij}=\frac14|\bm\omega|^2$ ($\bm\omega$ vorticity). (Verified numerically on random matrices.)
+\end{qa}
+
+\begin{qa}[notebook P81]{For an incompressible Newtonian flow the kinetic energy $E=\frac12U_iU_i$ obeys both $\mathrm DE/\mathrm Dt+\nabla\cdot\bm T=-2\nu S_{ij}S_{ij}$ with $T_i=U_ip/\rho-2\nu U_jS_{ij}$ and $\mathrm DE/\mathrm Dt+\nabla\cdot\bm T_e=-\nu\,\partial_jU_i\partial_jU_i$ with $\bm T_e=\bm Up/\rho-\nu\nabla E$. Show that the two equations are identical.}\label{ch24:cp-p81}
+Write $A_{ij}=\partial_jU_i$. The two equations have the same left side $\mathrm DE/\mathrm Dt$, so they are identical if and only if $\nabla\cdot\bm T+2\nu S_{ij}S_{ij}=\nabla\cdot\bm T_e+\nu A_{ij}A_{ij}$, i.e.
+\[\nabla\cdot(\bm T-\bm T_e)=-2\nu S_{ij}S_{ij}+\nu A_{ij}A_{ij}.\]
+\textbf{Right side.} By the identity $2S_{ij}S_{ij}=A_{ij}A_{ij}+A_{ij}A_{ji}$ (expand $S=\frac12(A+A^{\mathsf T})$), the right side equals $-\nu A_{ij}A_{ji}=-\nu\,\partial_jU_i\partial_iU_j$.
+
+\textbf{Left side.} $\bm T-\bm T_e$ has components $\nu\partial_iE-2\nu U_jS_{ij}$, since the pressure parts cancel. Expand $2\partial_i(U_jS_{ij})=\partial_i(U_j\partial_jU_i)+\partial_i(U_j\partial_iU_j)$. The second part is $\partial_i\partial_i\big(\tfrac12U_jU_j\big)=\nabla^2E$. The first is $\partial_iU_j\,\partial_jU_i+U_j\partial_j(\partial_iU_i)=\partial_iU_j\partial_jU_i$ by continuity. Hence
+\[\nabla\cdot(\bm T-\bm T_e)=\nu\nabla^2E-\nu\nabla^2E-\nu\,\partial_iU_j\partial_jU_i=-\nu\,\partial_iU_j\partial_jU_i,\]
+which equals the right side (dummy indices $i\leftrightarrow j$). The equations are therefore the same: the strain-rate form puts the term $\nu\,\partial_i\partial_j(U_iU_j)$ into the flux, the gradient form into the sink. Its volume integral vanishes in a periodic box or with no-slip walls, so the total dissipation is the same in both (a symbolic check on a random divergence-free field confirmed the identity).
+\end{qa}
+
+%%CH 28
+\begin{qa}[notebook P86]{A round turbulent jet of an ideal gas leaves a nozzle with velocity $U_J$ at the ambient temperature $T_\infty$. Viscous dissipation heats the jet very slightly: use a simple energy balance to estimate the centreline temperature excess $(T_0-T_\infty)/T_\infty$ as a function of the centreline velocity $U_0$, $U_J$, the specific heat $C_p$ and $T_\infty$, then the maximum excess over the jet in terms of the Mach number $\mathrm{Ma}=U_J/\sqrt{\gamma RT_\infty}$ ($\gamma$ ratio of specific heats).}\label{ch28:cp-p86}
+\textbf{Mixing picture.} Follow a parcel on the centreline. It is a mixture of fluid that left the nozzle (at $U_J$, $T_\infty$) with a fraction $\phi$ and entrained ambient fluid (at rest, $T_\infty$) with fraction $1-\phi$. Momentum is conserved (the ambient fluid has none and the pressure is uniform): $U_0=\phi\,U_J$. Total energy is conserved for a steady adiabatic mixing process: per unit mass of mixture
+\[\phi\,(C_pT_\infty+\tfrac12U_J^2)+(1-\phi)C_pT_\infty=C_pT_0+\tfrac12U_0^2,\]
+where the kinetic energy that remains on the right is that of the mean motion (the turbulent kinetic energy is itself small and is dissipated).
+
+\textbf{Result.} $C_p(T_0-T_\infty)=\tfrac12\phi U_J^2-\tfrac12U_0^2=\tfrac12U_0(U_J-U_0)$. The same relation follows from the Crocco--Busemann relation for turbulent Prandtl number one, $C_pT+\frac12U^2=a+bU$ with $T=T_\infty$ at $U=0$ and $U=U_J$. So
+\[\frac{T_0-T_\infty}{T_\infty}\approx\frac{U_0(U_J-U_0)}{2C_pT_\infty}.\]
+The form of this estimate printed in the source exercise omits the factor $\frac12$; the factor is within the accuracy of a rough estimate, and the balance above is what actually follows from energy conservation.
+
+\textbf{Maximum.} $U_0(U_J-U_0)$ is largest at $U_0=U_J/2$, where it equals $U_J^2/4$. With $C_p=\gamma R/(\gamma-1)$ and $U_J^2=\mathrm{Ma}^2\gamma RT_\infty$,
+\[\frac{U_J^2}{4C_pT_\infty}=\frac{(\gamma-1)\mathrm{Ma}^2}{4}\quad\Rightarrow\quad\frac{T_{0,\max}-T_\infty}{T_\infty}\approx\frac{(\gamma-1)\mathrm{Ma}^2}{8}\ \ (\text{or }\tfrac{(\gamma-1)\mathrm{Ma}^2}4\text{ without the }\tfrac12).\]
+(The printed denominator ``$4(\gamma-1)$'' is dimensionally inconsistent with this derivation: the correct dependence is the factor $\gamma-1$ in the numerator.)
+
+\textbf{Worked number.} Air ($\gamma=1.4$) with $\mathrm{Ma}=1$ and $T_\infty=300$ K: $0.4/8=0.05$, an excess of $15$ K ($30$ K without the $\frac12$). At $\mathrm{Ma}=0.3$ the excess is only $1.4$ K, which is why viscous heating is invisible in low-speed jets and why the jet can be treated as a passive scalar problem there.
+\end{qa}

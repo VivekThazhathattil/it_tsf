@@ -1,0 +1,325 @@
+%%CH 39
+\begin{qa}[notebook P685]{Solve to leading order as $\varepsilon\to0^+$ the boundary-value problem $\varepsilon\,g(x)\,f''+\cos x\,f'+\sin x\,f=0$ on $1\le x\le2$ with $f(1)=0$ and $f(2)=\cos2$, where $g(x)=x^{-2}+\cos(\ln x)$ (positive on the interval). Find the outer solution and say where the boundary layers sit; note that the coefficient $\cos x$ of $f'$ changes sign at $x=\pi/2$.}\label{ch39:cp-p685}
+\textbf{Step 1: outer solution.} Away from layers set $\varepsilon=0$: $\cos x\,f'+\sin x\,f=0$. Since $\cos x\,f'+\sin x\,f=\cos^2x\,(f/\cos x)'$, the reduced equation says $f/\cos x=C$, i.e. $f=C\cos x$. This is smooth even at $x=\pi/2$, where $\cos x=0$.
+
+\textbf{Step 2: where a layer can sit.} Near an end point $x_b$ put $X=(x-x_b)/\varepsilon$. Then $g f_{XX}+a f_X=0$ with $a=\cos x_b$, so $f=A+B\,\ee^{-aX/g}$. This decays into the domain only if $a>0$ at the left end and $a<0$ at the right end. Here $a(1)=\cos1=0.54>0$ and $a(2)=\cos2=-0.416<0$, so both ends may carry a layer. The naive answer (the usual first guess) is therefore $C=1$ (to satisfy $f(2)=\cos2$) plus a left layer $-\cos1\,\ee^{-\cos 1(x-1)/(2\varepsilon)}$.
+
+\textbf{Step 3: that guess is wrong.} The sign change at $x=\pi/2$ is an interior turning point. With $\xi=x-\pi/2$, $a\simeq-\xi$, $\sin x\simeq1$ and $z=\xi/\sqrt{\varepsilon g(\pi/2)}$ the equation becomes $F_{zz}-zF_z+F=0$. Its solutions are $F=z$ (this is the outer $C\cos x$, since $\cos x\simeq-\xi$) and a second one growing like $\ee^{z^2/2}/z^2$ on both sides (these are the layer functions $\ee^{-I(x)/\varepsilon}$, $I=\int_1^x\cos s/g(s)\,\mathrm ds$). The coefficient ratio (value of $\sin x$ over slope of $\cos x$) equals exactly $1$, an integer: the resonant case of Ackerberg and O'Malley. At next order the outer expansion contains a term $\propto\varepsilon C\ln|\cos x|$, and matching shows that the left layer can only have amplitude $O(\varepsilon C)$. Then $f(1)=0$ forces $C=0$. I have not proved this in full detail; I checked it numerically (below).
+
+\textbf{Result.} The interior solution vanishes (smaller than any power of $\varepsilon$) and the only layer is at $x=2$:
+\[f(x)\simeq\cos2\;\exp\!\Big[-\frac{|\cos2|}{g(2)}\,\frac{2-x}{\varepsilon}\Big],\qquad g(2)=\tfrac14+\cos(\ln2)=1.019,\quad \frac{|\cos2|}{g(2)}=0.408 .\]
+
+\textbf{Numerical check.} A fine finite-difference solution of the full problem gives, for $\varepsilon=2\times10^{-3},\,5\times10^{-4},\,10^{-4}$, the ratio $f/\cos2$ at $(2-x)/\varepsilon=1$ equal to $0.672,\,0.667,\,0.6652$, against $\ee^{-0.408}=0.6648$. In the interior ($x<1.9$) $\max|f|=1.6\times10^{-8}$ at $\varepsilon=2\times10^{-3}$ and $\lesssim10^{-12}$ at $5\times10^{-4}$.
+
+\textbf{What to remember.} Always look at the sign of the coefficient of $f'$ across the whole interval: if it vanishes inside, the ``outer solution plus layer at the end where it decays'' recipe can fail, and the answer is fixed by the turning point.
+\end{qa}
+
+%%CH 26
+\begin{qa}[notebook P686]{A laminar shear layer forms downstream of a velocity discontinuity: for $x<0$ an incompressible fluid (kinematic viscosity $\nu$) moves with uniform speed $U_1$ for $y>0$ and $U_2<U_1$ for $y<0$, with equal pressure in the two streams; the Reynolds number is large, so for $x>0$ the layer is thin. Formulate the similarity solution of the boundary-layer equations, explain which condition is ambiguous or missing and how it can be resolved, and solve explicitly to first order in $\epsilon=(U_1-U_2)/(U_1+U_2)$, showing where the non-uniqueness enters.}\label{ch26:cp-p686}
+\textbf{Step 1: similarity form.} The thin-layer equations are $uu_x+vu_y=\nu u_{yy}$ with $p$ constant. Take $U=\tfrac12(U_1+U_2)$ as reference speed, a stream function $\psi=\sqrt{\nu xU}\,f(\eta)$ and $\eta=y\sqrt{U/\nu x}$. Then $u=\psi_y=Uf'$, $v=-\psi_x=\tfrac12\sqrt{\nu U/x}\,(\eta f'-f)$ and
+\[f'''+\tfrac12 ff''=0,\qquad f'(+\infty)=1+\epsilon,\quad f'(-\infty)=1-\epsilon .\]
+(Choosing another reference speed only rescales $f$ and $\eta$: a harmless ambiguity.)
+
+\textbf{Step 2: the real ambiguity.} A third-order equation needs three conditions but only two are given (in the Blasius wall problem $f(0)=f'(0)=0$ supply them; here there is no wall). The missing one is $f(0)=c$, the stream function at $y=0$, i.e. which streamline passes through $y=0$ and with what cross-stream velocity. Thin-layer theory cannot fix it: equal pressure puts no constraint on a small uniform cross-flow $v\propto x^{-1/2}$ in the outer streams. Numerically, for $\epsilon=0.2$ the choices $f(0)=0,\,0.3,\,-0.3$ all give valid solutions (with $f''(0)=0.1129,\,0.1104,\,0.1103$), all satisfying the same far-field speeds.
+
+\textbf{Step 3: first order in $\epsilon$.} Write $f=\eta+c+\epsilon g(\eta)$. Order $\epsilon^0$ is uniform flow with a cross-velocity $-\tfrac c2\sqrt{\nu U/x}$: $c$ is arbitrary (it only shifts $\eta$). Order $\epsilon$: $g'''+\tfrac12(\eta+c)g''=0$, so $g''=\ee^{-(\eta+c)^2/4}/\sqrt\pi$ and with $g'(\pm\infty)=\pm1$
+\[\frac uU=1+\epsilon\,\mathrm{erf}\!\Big(\frac{\eta+c}{2}\Big).\]
+The layer is the same error-function profile everywhere; the non-uniqueness appears only as the shift $\eta_0=-c$ of its centre, i.e. the streamline on which it is centred.
+
+\textbf{Resolution.} One needs information from outside the layer. A natural requirement is that the outer streams are not deflected, $v(\pm\infty)=0$. Evaluating $\eta f'-f$ at $\pm\infty$ gives $v(\pm\infty)\propto-c+2\epsilon/\sqrt\pi+O(\epsilon c)$ for both, so $c=2\epsilon/\sqrt\pi$: the centre is displaced toward the slower stream. For the exact nonlinear equation the two deflections cannot both be made zero (at $\epsilon=0.1$ the best compromise leaves residual intercepts of $f$ of about $\pm0.015$ at the two ends), so a complete treatment goes to second order with displacement--pressure interaction.
+
+\textbf{What to remember.} The two far-field speeds are not enough for a free shear layer: the cross-stream position (entrainment) of the layer is a third, outside-determined condition.
+\end{qa}
+
+\begin{qa}[notebook P687]{A laminar shear layer between two uniform streams of speeds $U(1+\epsilon)$ (for $y>0$) and $U(1-\epsilon)$ (for $y<0$), kinematic viscosity $\nu$, is described by $u=Uf'(\eta)$ with $\eta=y\sqrt{U/\nu x}$ and $f'''+\tfrac12ff''=0$, $f(0)=0$, $f'(\pm\infty)=1\pm\epsilon$. Solve asymptotically for small $\epsilon$ and show that $u/U\simeq1+\epsilon\,\mathrm{erf}(\eta/2)$; estimate the size of the first neglected term.}\label{ch26:cp-p687}
+\textbf{Step 1: expansion.} Put $f=\eta+\epsilon f_1+\epsilon^2f_2+\dots$ ($f(0)=0$ means $f_n(0)=0$). The zeroth order $f_0=\eta$ is uniform flow of speed $U$ and solves the equation since $f_0''=0$.
+
+\textbf{Step 2: order $\epsilon$.} Collect terms of order $\epsilon$ in $f'''+\tfrac12ff''=0$: $f_1'''+\tfrac12\eta f_1''=0$, with $f_1'(\pm\infty)=\pm1$. This is first order in $h=f_1''$: $h'=-\tfrac12\eta h$, so $h=A\,\ee^{-\eta^2/4}$. Integrating, $f_1'=A\int_0^\eta\ee^{-s^2/4}\mathrm ds+B$. Oddness (the far-field values $\pm1$) gives $B=0$ and $A\int_0^\infty\ee^{-s^2/4}\mathrm ds=A\sqrt\pi=1$, so $A=1/\sqrt\pi$ and
+\[f_1'(\eta)=\mathrm{erf}(\eta/2),\qquad \frac uU=1+\epsilon\,\mathrm{erf}\Big(\frac{y}{2}\sqrt{\frac{U}{\nu x}}\Big)+O(\epsilon^2).\]
+
+\textbf{Meaning.} To this order the equation is the linearised one, $U\,\partial_xu=\nu\,\partial_y^2u$: the vorticity of the initial discontinuity diffuses as in the Rayleigh problem with $t=x/U$. The layer thickness grows like $\sqrt{\nu x/U}$.
+
+\textbf{Size of the correction.} The next order obeys $f_2'''+\tfrac12\eta f_2''=-\tfrac12f_1f_1''$, a source of order one, so its effect is $O(\epsilon^2)$: a small asymmetry and shift of the profile. Solving the full nonlinear problem numerically gives $f'(0)=1.0018$ for $\epsilon=0.1$ and $1.0073$ for $\epsilon=0.2$, i.e. $u(0)/U-1\approx0.18\,\epsilon^2$, and $f''(0)=0.05642$ and $0.11286$ against the linear $\epsilon/\sqrt\pi=0.05642$ and $0.11284$.
+
+\textbf{What to remember.} Small speed difference linearises the problem to the heat-equation similarity solution, an error function; the condition $f(0)=0$ chooses the shift of its centre (see the question on the non-uniqueness of this problem).
+\end{qa}
+
+%%CH 41
+\begin{qa}[notebook P688]{The explicit forward-time centred-space (FTCS) scheme for the heat equation $\partial T/\partial t=D\,\partial^2T/\partial x^2$ is $T_j^{n+1}=T_j^n+s\,(T_{j+1}^n-2T_j^n+T_{j-1}^n)$, with $T_j^n\approx T(j\Delta x,n\Delta t)$ and $s=D\Delta t/\Delta x^2$. Show with a von Neumann (Fourier) analysis that the scheme is stable if and only if $s\le\tfrac12$.}\label{ch41:cp-p688}
+\textbf{Step 1: Fourier mode.} The scheme is linear with constant coefficients, so test one mode $T_j^n=G^n\ee^{\ii j\theta}$ with $\theta=k\Delta x\in[0,\pi]$ (any error is a sum of such modes). Stability means $|G|\le1$ for every $\theta$.
+
+\textbf{Step 2: amplification factor.} Insert into the scheme and divide by $G^n\ee^{\ii j\theta}$:
+\[G=1+s\,(\ee^{\ii\theta}-2+\ee^{-\ii\theta})=1-2s(1-\cos\theta)=1-4s\sin^2\tfrac\theta2 ,\]
+which is real and never exceeds $1$.
+
+\textbf{Step 3: the lower bound.} $G\ge-1$ requires $4s\sin^2(\theta/2)\le2$. The worst mode is $\theta=\pi$ (the saw-tooth $+,-,+,-$ on neighbouring points), where $\sin^2=1$: $s\le\tfrac12$. For $s\le\frac12$ every mode is damped, $|G|\le1$; for $s>\tfrac12$ the saw-tooth is multiplied by $1-4s<-1$ at each step and grows alternating in sign.
+
+\textbf{Equivalent view.} For $s\le\frac12$ the update $T_j^{n+1}=sT_{j+1}^n+(1-2s)T_j^n+sT_{j-1}^n$ is a weighted average with non-negative weights, so no new maxima appear (a discrete maximum principle). The condition $\Delta t\le\Delta x^2/2D$ says: a step may not exceed the time to diffuse about one cell. Halving $\Delta x$ costs four times as many steps.
+
+\textbf{Check.} With $\Delta x=0.05$, $D=1$ and $s=0.6$ the saw-tooth grows by the factor $1.4$ per step; after $133$ steps ($t=0.2$) the computed temperatures reach $5\times10^{18}$ (computed), while $s=0.5$ stays bounded.
+
+\textbf{What to remember.} Stability (plus consistency) gives convergence (Lax equivalence); FTCS for diffusion is only conditionally stable, $s\le\tfrac12$.
+\end{qa}
+
+\begin{qa}[notebook P689]{The implicit scheme $-sT_{j+1}^{n+1}+(1+2s)T_j^{n+1}-sT_{j-1}^{n+1}=T_j^n$ with $s=D\Delta t/\Delta x^2$ discretises the heat equation $\partial T/\partial t=D\,\partial^2T/\partial x^2$ (backward time, centred space). Show that it is stable for every positive $s$.}\label{ch41:cp-p689}
+\textbf{Step 1: Fourier mode.} Test $T_j^n=G^n\ee^{\ii j\theta}$ with $\theta=k\Delta x\in[0,\pi]$; the scheme is linear and has constant coefficients.
+
+\textbf{Step 2: amplification factor.} The unknown level $n+1$ gives $G^{n+1}\ee^{\ii j\theta}\,[-s\ee^{\ii\theta}+1+2s-s\ee^{-\ii\theta}]=G^n\ee^{\ii j\theta}$, so
+\[G=\frac{1}{1+2s(1-\cos\theta)}=\frac{1}{1+4s\sin^2(\theta/2)} .\]
+
+\textbf{Step 3: bound.} For $s>0$ the denominator is at least $1$, so $0<G\le1$ for all $\theta$ and all $s$: no mode grows, whatever the time step (unconditional stability). Compare with the explicit scheme, where $G=1-4s\sin^2(\theta/2)$ can fall below $-1$.
+
+\textbf{Remarks.} (i) $G>0$: modes do not even change sign, so no saw-tooth oscillations appear. (ii) The highest mode is damped by $1/(1+4s)$; for very large $s$ (computed: $\max|G|=1$ at $\theta=0$, $G(\pi)=2.5\times10^{-4}$ at $s=1000$) the long waves are barely changed, which is just the slow diffusion of smooth fields. (iii) Stability does not mean accuracy: the scheme is first order in time, so $\Delta t$ must still resolve the physics. (iv) The price is a tridiagonal linear system per step, solved by the Thomas algorithm in $O(N)$ operations.
+
+\textbf{What to remember.} Backward-Euler diffusion: $G=1/(1+4s\sin^2(\theta/2))\le1$, unconditionally stable.
+\end{qa}
+
+\begin{qa}[notebook P690]{A rod of unit length is initially at $T=0$; for $t>0$ both ends are held at $T=100$ (insulated sides, $\partial T/\partial t=D\,\partial^2T/\partial x^2$, take $D=1$). The exact solution is $T^*=100-\sum_{m=1}^{M}\frac{400}{(2m-1)\pi}\sin[(2m-1)\pi x]\exp[-D(2m-1)^2\pi^2t]$. (a) Solve with the explicit FTCS scheme at $s=D\Delta t/\Delta x^2=0.5$ and $0.6$ and discuss stability. (b) Solve with a stable explicit or implicit scheme and measure the convergence rate from the error at $x=0.5$.}\label{ch41:cp-p690}
+\textbf{Set-up.} Grid $x_j=j\Delta x$, interior update $T_j^{n+1}=T_j^n+s(T_{j+1}^n-2T_j^n+T_{j-1}^n)$, end values fixed at $100$. The exact series was summed with $M=2000$ terms (converged); $T^*(0.5,0.1)=52.5513$.
+
+\textbf{(a) Stability.} With $\Delta x=0.05$ (computed):
+\begin{center}\begin{tabular}{lccc}\toprule $s$ & $t$ & $\max|T|$ & $\max|T-T^*|$\\\midrule $0.5$ & $0.05$ & $100$ & $0.69$\\ $0.5$ & $0.20$ & $100$ & $0.29$\\ $0.6$ & $0.0495$ & $3.2\times10^4$ & $3.2\times10^4$\\ $0.6$ & $0.1995$ & $5\times10^{18}$ & $5\times10^{18}$\\\bottomrule\end{tabular}\end{center}
+At $s=0.6$ the saw-tooth mode is multiplied by $1-4s=-1.4$ per step and explodes (negative temperatures appear after a few steps); at $s=0.5$ the factor is $-1$: bounded, but the initial jump at the corners is not damped on the highest mode, so the error (max $2.8$ at $t=0.01$) decays only slowly. Hence $s<\tfrac12$ is preferred in practice.
+
+\textbf{(b) Convergence.} Error at $(x,t)=(0.5,0.1)$ (computed):
+\begin{center}\begin{tabular}{lcccc}\toprule $\Delta x$ & $0.1$ & $0.05$ & $0.025$ & $0.0125$\\\midrule FTCS, $s=0.25$ & $0.581$ & $0.145$ & $0.0363$ & $0.00907$\\ Crank--Nicolson, $\Delta t=0.1\Delta x$ & $0.0459$ & $0.0110$ & $0.00271$ & $0.00067$\\ implicit Euler, $\Delta t=0.1\Delta x$ & $2.09$ & $1.10$ & $0.563$ & $0.284$\\\bottomrule\end{tabular}\end{center}
+Halving $\Delta x$ divides the error by $4.00$ for FTCS with fixed $s$ ($\Delta t\propto\Delta x^2$, error $O(\Delta t)+O(\Delta x^2)=O(\Delta x^2)$) and by $4.0$ for Crank--Nicolson (second order in both). Implicit Euler with $\Delta t\propto\Delta x$ is limited by its first-order time error: the order is $0.92,\,0.97,\,0.99\to1$. The initial discontinuity does not spoil the order at $x=0.5$ because its influence has diffused away from the centre.
+
+\textbf{What to remember.} Test stability by deliberately running just above the limit; measure order by refining at a fixed point and fixed time, and let $\Delta t$ and $\Delta x$ shrink together.
+\end{qa}
+
+\begin{qa}[notebook P691]{Consider the two-point boundary-value problem $[D(x)u_{,x}]_{,x}+f(x)=0$ on $\Omega=(0,1)$ with $u(0)=g$ and $-u_{,x}(1)=h$ (given functions $D,f$ and constants $g,h$). Derive its weak form, its Galerkin form and the matrix form, and write a short program with piecewise-linear shape functions for $D=1$, $g=1$, $h=1$; check it against the exact solution.}\label{ch41:cp-p691}
+\textbf{Weak form.} Let the trial set be $\mathcal S=\{u\in H^1:\ u(0)=g\}$ and the test set $\mathcal V=\{w\in H^1:\ w(0)=0\}$. Multiply the equation by $w\in\mathcal V$, integrate and integrate by parts:
+\[0=\int_0^1w\,[(Du')'+f]\,\mathrm dx=\big[wDu'\big]_0^1-\int_0^1w'Du'\,\mathrm dx+\int_0^1wf\,\mathrm dx .\]
+$w(0)=0$ kills the lower boundary term and $u'(1)=-h$ gives $w(1)D(1)u'(1)=-D(1)h\,w(1)$. Weak form: find $u\in\mathcal S$ with
+\[\int_0^1w'Du'\,\mathrm dx=\int_0^1wf\,\mathrm dx-D(1)h\,w(1)\qquad\forall w\in\mathcal V .\]
+The Neumann condition is natural (it appears in the right side); the Dirichlet condition is essential (built into $\mathcal S$).
+
+\textbf{Galerkin form.} Choose finite-dimensional subspaces: nodes $x_A$, $A=0,\dots,n$, hat functions $N_A$, $u^h=\sum_{A=1}^nd_AN_A+gN_0$ and $w^h=\sum_{A=1}^nc_AN_A$. The weak form holds for all $c_A$, i.e. for each $w=N_B$, $B=1,\dots,n$:
+\[\sum_{A=1}^nK_{BA}d_A=F_B,\quad K_{BA}=\int_0^1N_B'DN_A'\,\mathrm dx,\quad F_B=\int_0^1N_Bf\,\mathrm dx-D(1)h\,\delta_{Bn}-K_{B0}\,g .\]
+
+\textbf{Matrix form, element by element.} For an element of length $h_e$ with constant $D_e$: $k^e=\frac{D_e}{h_e}\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$, $f^e=\frac{h_e}{2}\begin{pmatrix}f_1\\f_2\end{pmatrix}$ (for $f$ taken linear on the element); assemble and solve $\bm K\bm d=\bm F$. $\bm K$ is symmetric, tridiagonal and positive definite.
+
+\textbf{Program.}
+\begin{verbatim}
+import numpy as np
+def fem1d(n, D=lambda x: 1.0, f=lambda x: 0*x, g=1.0, h=1.0):
+    x = np.linspace(0, 1, n+1); K = np.zeros((n+1, n+1)); F = np.zeros(n+1)
+    gp = np.array([-1, 1])/np.sqrt(3)                 # 2-point Gauss rule
+    for e in range(n):
+        xa, xb = x[e], x[e+1]; he = xb-xa; dN = np.array([-1, 1])/he
+        for xi in 0.5*(xa+xb)+0.5*he*gp:
+            w = 0.5*he; N = np.array([(xb-xi)/he, (xi-xa)/he])
+            K[e:e+2, e:e+2] += w*D(xi)*np.outer(dN, dN); F[e:e+2] += w*N*f(xi)
+    F[n] += -D(1.0)*h                                  # natural boundary term
+    u = np.zeros(n+1); u[0] = g; F[1:] -= K[1:, 0]*g   # essential condition
+    u[1:] = np.linalg.solve(K[1:, 1:], F[1:])
+    return x, u
+\end{verbatim}
+\textbf{Check.} With $f=0$: $u''=0$, $u'=-1$, $u=1-x$. The program returns exactly $(1,0.75,0.5,0.25,0)$ for $n=4$. With $f=x$ the exact solution is $u=1-x/2-x^3/6$ and the nodal values agree to $4\times10^{-16}$ for $n=2,4,8$: in one dimension, linear elements are nodally exact for $-(Du')'=f$ with $D$ constant. For variable $D=1+x$ and $f$ built from $u=\cos x$ the maximum error falls $0.0088,\,0.0022,\,0.00056,\,0.00014$ for $n=4,8,16,32$: second order in $h$ (nodal error $O(h^2)$ too).
+
+\textbf{What to remember.} Essential conditions go into the spaces, natural ones into the right side; Galerkin means test functions from the same space as the trial functions, which gives a symmetric $\bm K$.
+\end{qa}
+
+\begin{qa}[notebook P692]{Solve numerically the steady convection--diffusion equation $u\,\mathrm dT/\mathrm dx=D\,\mathrm d^2T/\mathrm dx^2$ on $0\le x\le1$ with $T(0)=0$, $T(1)=1$ ($u>0$ and $D>0$ constants) by (a) the centred scheme $u\frac{T_{j+1}-T_{j-1}}{2\Delta x}=D\frac{T_{j+1}-2T_j+T_{j-1}}{\Delta x^2}$ and (b) the upwind scheme $u\frac{T_j-T_{j-1}}{\Delta x}=D\frac{T_{j+1}-2T_j+T_{j-1}}{\Delta x^2}$, and compare with the exact solution.}\label{ch41:cp-p692}
+\textbf{Exact solution.} With the Peclet number $\mathrm{Pe}=u/D$: $T=(\ee^{\mathrm{Pe}\,x}-1)/(\ee^{\mathrm{Pe}}-1)$. For large $\mathrm{Pe}$ it is nearly $0$ except in a layer of thickness $1/\mathrm{Pe}$ at $x=1$ (the flow carries the zero from the inlet, diffusion must bend $T$ up to $1$ at the outlet).
+
+\textbf{Discrete solutions.} Let $P=u\Delta x/D$ be the cell Peclet number and $N=1/\Delta x$.
+(a) Centred: $(1-\tfrac P2)T_{j+1}-2T_j+(1+\tfrac P2)T_{j-1}=0$. Trying $T_j\propto r^j$ gives $r=\frac{1+P/2}{1-P/2}$ and $T_j=(r^j-1)/(r^N-1)$. For $P<2$ it is monotone and second-order accurate. For $P>2$, $r<0$: the solution oscillates from point to point (wiggles, undershoot below $0$).
+(b) Upwind: $T_{j+1}-(2+P)T_j+(1+P)T_{j-1}=0$, $r=1+P$ always positive: monotone for every $P$, but only first order: the truncation error is $-\tfrac12u\Delta x\,T_{xx}$, an artificial diffusion, so the scheme solves the problem with $D(1+P/2)$ in place of $D$.
+
+\textbf{Numbers (computed).}
+\begin{center}\begin{tabular}{llrrrr}\toprule & & $N=5$ & $10$ & $20$ & $100$\\\midrule $\mathrm{Pe}=10$ & centred, max error & $0.135$ & $0.035$ & $0.0079$ & $0.0003$\\ & upwind, max error & $0.195$ & $0.132$ & $0.076$ & $0.0176$\\ $\mathrm{Pe}=50$ & centred, max error & $0.51$ & $0.44$ & $0.19$ & $0.0079$\\ & upwind, max error & $0.091$ & $0.160$ & $0.204$ & $0.077$\\\bottomrule\end{tabular}\end{center}
+For $\mathrm{Pe}=50$, $N=10$ ($P=5$) the centred values at $x=0.7,0.8,0.9$ are $-0.079,\,0.184,\,-0.429$ (alternating signs, undershoot), the upwind value is $0.028$ at $0.8$ and $0.167$ at $0.9$ (monotone but smeared), while the exact values are $0.00005$ and $0.0067$. The centred error drops by $\approx4$ and the upwind error by $\approx2$ per halving of $\Delta x$ once the layer is resolved.
+
+\textbf{What to remember.} Centred: accurate but oscillates if $u\Delta x/D>2$; upwind: always bounded but diffusive. Remedies: refine until $P<2$, or use higher-order bounded schemes.
+\end{qa}
+
+\begin{qa}[notebook P693]{Code the explicit MacCormack predictor--corrector scheme for the compressible Navier--Stokes equations for a lid-driven square cavity (unit side, lid speed $U=1$, Reynolds number $\mathrm{Re}=UL/\nu$, sound speed $c=U/M$ with Mach number $M$) using forward differences in the predictor and backward differences in the corrector. Compute the flow at $\mathrm{Re}=100$ and $400$ and examine the effect of $M$ and of the time-step (stability) limit.}\label{ch41:cp-p693}
+\textbf{Model I solved.} To keep the program short I used an isothermal ideal gas, $p=\rho c^2$ (no energy equation), nondimensional $\rho_0=U=L=1$, $\mu=1/\mathrm{Re}$ and Stokes' relation for the stresses. Unknowns $\bm q=(\rho,\rho u,\rho v)$, $\partial_t\bm q=-\partial_x\bm F-\partial_y\bm G$ with $\bm F=(\rho u,\ \rho u^2+p-\tau_{xx},\ \rho uv-\tau_{xy})$ and $\bm G=(\rho v,\ \rho uv-\tau_{xy},\ \rho v^2+p-\tau_{yy})$, $\tau_{xx}=\mu(\frac43u_x-\frac23v_y)$, $\tau_{yy}=\mu(\frac43v_y-\frac23u_x)$, $\tau_{xy}=\mu(u_y+v_x)$.
+
+\textbf{Scheme.} Predictor: $\bm q^*=\bm q^n-\Delta t\,[\Delta^+_x\bm F+\Delta^+_y\bm G]^n$ (forward, FF). Corrector: $\bm q^{n+1}=\tfrac12\{\bm q^n+\bm q^*-\Delta t\,[\Delta^-_x\bm F+\Delta^-_y\bm G]^*\}$ (backward, BB). The normal derivatives inside the stresses are differenced in the opposite direction (backward in the predictor, forward in the corrector), the cross derivatives are centred, so the whole step is second order. Wall conditions: $u,v$ prescribed ($u=1$ on the lid), $\rho$ copied from the neighbouring interior node (zero normal pressure gradient). Time step $\Delta t=\sigma\big/\max\!\big[(|u|+c)/\Delta x+(|v|+c)/\Delta y+2\nu(\Delta x^{-2}+\Delta y^{-2})\big]$ with $\nu=\frac43\mu/\rho$.
+
+\textbf{Program} (array index $[i,j]$ for $(x,y)$; \texttt{rhs} returns $-\partial_x\bm F-\partial_y\bm G$ with the stated one-sided differences):
+\begin{verbatim}
+import numpy as np
+def ddx(a,dx,m,ax):
+    a=np.moveaxis(a,ax,0);d=np.empty_like(a)
+    if m=='c':
+        d[1:-1]=(a[2:]-a[:-2])/(2*dx);d[0]=(a[1]-a[0])/dx;d[-1]=(a[-1]-a[-2])/dx
+    elif m=='f':
+        d[:-1]=(a[1:]-a[:-1])/dx;d[-1]=(a[-1]-a[-2])/dx
+    else:
+        d[1:]=(a[1:]-a[:-1])/dx;d[0]=(a[1]-a[0])/dx
+    return np.moveaxis(d,0,ax)
+def run(Re=100,M=0.2,N=41,tend=60,sigma=0.8,verbose=True):
+    h=1.0/(N-1);c=1/M;mu=1/Re
+    x=np.linspace(0,1,N)
+    rho=np.ones((N,N));u=np.zeros((N,N));v=np.zeros((N,N))   # arrays indexed [i(x), j(y)]
+    def bc(rho,u,v):
+        u[:]=u;u[0,:]=0;u[-1,:]=0;u[:,0]=0;u[:,-1]=1.0;v[0,:]=0;v[-1,:]=0;v[:,0]=0;v[:,-1]=0
+        rho[0,:]=rho[1,:];rho[-1,:]=rho[-2,:];rho[:,0]=rho[:,1];rho[:,-1]=rho[:,-2]
+    def rhs(rho,u,v,mx,my):
+        # mx: differencing of F in x ; my of G in y ; viscous normal derivatives use the opposite one-sided direction
+        opp={'f':'b','b':'f'}
+        p=rho*c*c
+        def stresses(dirx,diry):
+            ux=ddx(u,h,opp[dirx],0);vy=ddx(v,h,opp[diry],1)
+            # F flux: txx uses ux(opposite x), vy(central); txy uses uy(central), vx(opposite x)
+            txx=mu*(4/3*ddx(u,h,opp[dirx],0)-2/3*ddx(v,h,'c',1))
+            txyF=mu*(ddx(u,h,'c',1)+ddx(v,h,opp[dirx],0))
+            tyy=mu*(4/3*ddx(v,h,opp[diry],1)-2/3*ddx(u,h,'c',0))
+            txyG=mu*(ddx(u,h,opp[diry],1)+ddx(v,h,'c',0))
+            return txx,txyF,tyy,txyG
+        txx,txyF,tyy,txyG=stresses(mx,my)
+        m1=rho*u;m2=rho*v
+        F=[m1,m1*u+p-txx,m1*v-txyF]
+        G=[m2,m2*u-txyG,m2*v+p-tyy]
+        return [-(ddx(F[k],h,mx,0)+ddx(G[k],h,my,1)) for k in range(3)]
+    t=0;n=0;t0=time.time()
+    while t<tend:
+        nu=4/3*mu/rho.min()
+        dt=sigma/np.max((np.abs(u)+c)/h+(np.abs(v)+c)/h+2*nu*2/h**2)
+        Q=[rho,rho*u,rho*v]
+        R=rhs(rho,u,v,'f','f')
+        Qs=[Q[k]+dt*R[k] for k in range(3)]
+        rs=Qs[0].copy();us=Qs[1]/rs;vs=Qs[2]/rs;bc(rs,us,vs)
+        R2=rhs(rs,us,vs,'b','b')
+        Qn=[0.5*(Q[k]+rs*[1,us,vs][k]+dt*R2[k]) for k in range(3)]
+        rho=Qn[0].copy();u=Qn[1]/rho;v=Qn[2]/rho;bc(rho,u,v)
+        t+=dt;n+=1
+        if not np.isfinite(rho).all() or rho.max()>50 or rho.min()<0.0: return None,n,t
+    return dict(x=x,u=u,v=v,rho=rho,t=t,n=n),n,time.time()-t0
+\end{verbatim}
+\textbf{Results (computed; steady state reached when the centre-line profile stops changing).} Minimum of $u$ along the vertical centre line $x=0.5$:
+\begin{center}\begin{tabular}{lccc}\toprule case & grid & $u_{\min}$ & at $y$\\\midrule $\mathrm{Re}=100$, $M=0.2$ & $41^2$ & $-0.200$ & $0.475$\\ $\mathrm{Re}=100$, $M=0.2$ & $61^2$ & $-0.2057$ & $0.467$\\ $\mathrm{Re}=100$, $M=0.1,\,0.2,\,0.3$ & $61^2$ & $-0.2072,\,-0.2057,\,-0.2039$ & $0.467$\\ $\mathrm{Re}=400$, $M=0.3$ & $81^2,\,101^2$ & $-0.306,\,-0.311$ & $0.300$\\\bottomrule\end{tabular}\end{center}
+The incompressible benchmark values quoted in the literature (Ghia, Ghia and Shin 1982; quoted from memory) are about $-0.211$ at $y\approx0.45$ for $\mathrm{Re}=100$ and $-0.327$ at $y\approx0.28$ for $\mathrm{Re}=400$; my grids are within $3\%$ and $5\%$ and move towards them with refinement; the remaining gap at $\mathrm{Re}=400$ is grid error plus the Mach-number error (the scheme has no artificial viscosity). Density varies by $\approx\pm3\%$ at $M=0.2$ and $\pm9\%$ at $M=0.3$.
+
+\textbf{Mach number.} Compressibility acts as an error that grows with $M^2$ (the centre-line minimum changes by $0.7\%$ per $M=0.1\to0.2$ and $0.9\%$ per $0.2\to0.3$) but the cost grows as $1/M$ because acoustic waves force $\Delta t\sim\Delta x/c$ and must also decay before the steady state is reached ($t\approx60$--$150$ viscous-convective times).
+
+\textbf{Stability limit.} With the bound above, $\sigma=0.8,\,1.0,\,1.3,\,1.6$ all converged (to within $2\%$ of each other), whereas $\sigma=2.0$ blew up after $155$ steps and $\sigma=3.0$ after $13$ ($\mathrm{Re}=100$, $41^2$, $M=0.2$): the limit is the CFL condition of the acoustic part (one cell per step), tightened by the viscous term at low $\mathrm{Re}$ or fine grids.
+
+\textbf{What to remember.} Explicit compressible solvers at low Mach number are limited by the sound speed, not by the flow: $\Delta t\lesssim\Delta x/(c+|u|)$, so the cost scales as $1/M$.
+\end{qa}
+
+%%CH 10
+\begin{qa}[notebook P694]{Let $R(\tau)$ be the autocorrelation function of a stationary signal and $S(\omega)$ its spectrum, related by the Fourier pair $S(\omega)=\frac1{2\pi}\int_{-\infty}^{\infty}R(\tau)\,\ee^{-\ii\omega\tau}\,\mathrm d\tau$ and $R(\tau)=\int_{-\infty}^{\infty}S(\omega)\,\ee^{\ii\omega\tau}\,\mathrm d\omega$. Show that $S(\omega)$ is real and symmetric in $\omega$ if $R(\tau)$ is real and symmetric in $\tau$.}\label{ch10:cp-p694}
+\textbf{Step 1: split the exponential.} $\ee^{-\ii\omega\tau}=\cos\omega\tau-\ii\sin\omega\tau$, so
+\[S(\omega)=\frac1{2\pi}\int R(\tau)\cos\omega\tau\,\mathrm d\tau-\frac{\ii}{2\pi}\int R(\tau)\sin\omega\tau\,\mathrm d\tau .\]
+
+\textbf{Step 2: reality.} $R$ is real, so the first integral is real and the second is a real number multiplied by $\ii$. $R$ is symmetric, $R(-\tau)=R(\tau)$, and $\sin\omega\tau$ is odd in $\tau$, so the integrand $R\sin\omega\tau$ is odd and its integral over the symmetric range $(-\infty,\infty)$ vanishes. Hence the imaginary part is zero: $S$ is real, and
+\[S(\omega)=\frac1\pi\int_0^\infty R(\tau)\cos\omega\tau\,\mathrm d\tau .\]
+
+\textbf{Step 3: symmetry.} $\cos\omega\tau$ is even in $\omega$, so $S(-\omega)=S(\omega)$.
+
+\textbf{Remark.} Every real stationary autocorrelation is even, $R(\tau)=\overline{u(t)u(t+\tau)}=\overline{u(t-\tau)u(t)}=R(-\tau)$ (stationarity), so the one-sided spectrum is enough: physical spectra are real (also non-negative, by Bochner's theorem). Example: $R=\ee^{-|\tau|/T}$ has $S=\dfrac{T}{\pi}\dfrac1{1+\omega^2T^2}$, real and even.
+
+\textbf{What to remember.} Even real function $\leftrightarrow$ even real transform (the sine part vanishes by oddness).
+\end{qa}
+
+\begin{qa}[notebook P695]{Compute the mean, the standard deviation and the root-mean-square value of the periodic time series $u(t)=U_0\cos\omega t+U$, where $U_0$, $\omega$ and $U$ are constants (the averages are taken over one period $2\pi/\omega$).}\label{ch10:cp-p695}
+\textbf{Mean.} $\overline u=\frac\omega{2\pi}\int_0^{2\pi/\omega}(U_0\cos\omega t+U)\,\mathrm dt=U$, since the cosine integrates to zero over a period.
+
+\textbf{Fluctuation and variance.} $u'=u-\overline u=U_0\cos\omega t$ and
+\[\overline{u'^2}=U_0^2\,\overline{\cos^2\omega t}=\frac{U_0^2}{2},\qquad\text{because }\cos^2\omega t=\tfrac12(1+\cos2\omega t).\]
+
+\textbf{Standard deviation.} $\sigma=\sqrt{\overline{u'^2}}=U_0/\sqrt2\approx0.707\,U_0$.
+
+\textbf{rms value.} The rms is the root of the mean of the full square, $u_{\rm rms}=\sqrt{\overline{u^2}}$, with $\overline{u^2}=\overline{(U+u')^2}=U^2+2U\overline{u'}+\overline{u'^2}=U^2+U_0^2/2$:
+\[u_{\rm rms}=\sqrt{U^2+\tfrac12U_0^2}.\]
+
+\textbf{Check} ($U_0=1.7$, $U=3$, sampled over a period): mean $3.0000$, standard deviation $1.2021=U_0/\sqrt2$, rms $3.2319=\sqrt{9+1.445}$.
+
+\textbf{What to remember.} In turbulence texts ``rms'' of a fluctuation means $\sigma$ (the rms of $u'$); the rms of the total signal also contains the mean.
+\end{qa}
+
+\begin{qa}[notebook P696]{Show that the autocorrelation function $R(\tau)=\overline{u(t)\,u(t+\tau)}$ of the periodic signal $u(t)=U\cos\omega t$ ($U$ and $\omega$ constants, average over one period) is itself periodic in the lag $\tau$, and give its period.}\label{ch10:cp-p696}
+\textbf{Step 1: product to sum.} $\cos A\cos B=\tfrac12[\cos(A-B)+\cos(A+B)]$ with $A=\omega t$, $B=\omega(t+\tau)$:
+\[u(t)u(t+\tau)=\tfrac12U^2\big[\cos\omega\tau+\cos(2\omega t+\omega\tau)\big].\]
+
+\textbf{Step 2: average over $t$.} The first term does not depend on $t$. The second is a cosine of $t$ with period $\pi/\omega$ and zero mean over any whole number of its periods, hence over $2\pi/\omega$. Therefore
+\[R(\tau)=\tfrac12U^2\cos\omega\tau .\]
+
+\textbf{Step 3: periodicity.} $R(\tau+2\pi/\omega)=\tfrac12U^2\cos(\omega\tau+2\pi)=R(\tau)$: it has the \emph{same} period $2\pi/\omega$ as the signal, is even, and does not decay with lag. At $\tau=0$ it equals the variance $\tfrac12U^2$, so the normalised function is $\cos\omega\tau$.
+
+\textbf{Why it matters.} The autocorrelation of a turbulent signal tends to $0$ at large lag, while a periodic component (vortex shedding, a fan blade) leaves a persistent oscillation in $R(\tau)$, a convenient way to detect it. Its spectrum is a pair of delta functions at $\pm\omega$.
+
+\textbf{What to remember.} Periodic signal gives periodic, non-decaying autocorrelation, with the same period.
+\end{qa}
+
+\begin{qa}[notebook P697]{Compute the zero-lag cross-correlation $\overline{u(t)v(t)}$ of the two periodic signals $u=\cos\omega t$ and $v=\cos(\omega t+\varphi)$ (phase shift $\varphi$), and explain why the scatter diagram of $u$ against $v$ is a straight line for $\varphi=0$, an ellipse for $\varphi=\pi/4$ and a circle for $\varphi=\pi/2$, and why these correspond to perfect, partial and zero correlation.}\label{ch10:cp-p697}
+\textbf{Step 1: correlation.} $\cos\omega t\cos(\omega t+\varphi)=\tfrac12[\cos\varphi+\cos(2\omega t+\varphi)]$; averaging over a period removes the second term: $\overline{uv}=\tfrac12\cos\varphi$. Both signals have variance $\tfrac12$, so the correlation coefficient is $\rho_{uv}=\overline{uv}/(\sigma_u\sigma_v)=\cos\varphi$: $1$, $0.707$, $0$ for $\varphi=0,\pi/4,\pi/2$.
+
+\textbf{Step 2: the curve.} Eliminate time: $v=u\cos\varphi-\sin\omega t\sin\varphi$ with $\sin\omega t=\pm\sqrt{1-u^2}$, so $(v-u\cos\varphi)^2=(1-u^2)\sin^2\varphi$, i.e.
+\[u^2-2uv\cos\varphi+v^2=\sin^2\varphi .\]
+Rotate by $45^\circ$: $p=(u+v)/\sqrt2$, $q=(u-v)/\sqrt2$. Then $u^2+v^2=p^2+q^2$ and $2uv=p^2-q^2$, giving
+\[\frac{p^2}{1+\cos\varphi}+\frac{q^2}{1-\cos\varphi}=1 .\]
+Semi-axes $\sqrt{1+\cos\varphi}$ along $u=v$ and $\sqrt{1-\cos\varphi}$ along $u=-v$: so the axes are always at $45^\circ$ to the $u,v$-axes.
+
+\textbf{Step 3: the three cases.} $\varphi=0$: semi-axes $\sqrt2$ and $0$, the straight line $v=u$ (given $u$, $v$ is known exactly: perfect correlation). $\varphi=\pi/4$: semi-axes $1.307$ and $0.541$, an ellipse (knowing $u$ narrows $v$ to two values, but does not fix it: partial correlation). $\varphi=\pi/2$: both semi-axes $1$, a circle, so for each $u$ the values of $v$ are symmetric $\pm$ and the mean of $v$ given $u$ is zero: no linear relation, correlation $0$.
+\begin{figure}[h]\centering\includegraphics[width=0.92\textwidth]{ch10_cp_scatter}\caption{Scatter plots of $v=\cos(\omega t+\varphi)$ against $u=\cos\omega t$ over one period (red dots mark equal time steps). The narrower the ellipse, the larger $|\rho_{uv}|=|\cos\varphi|$; the circle has zero correlation although $v$ is completely determined by $u$ and the time.}\end{figure}
+
+\textbf{Common mistake.} Zero correlation is not independence: for $\varphi=\pi/2$ the signals are perfectly dependent ($v=-\sin\omega t$) but uncorrelated, since the dependence is not linear.
+\end{qa}
+
+%%CH 31
+\begin{qa}[notebook P698]{In the atmosphere at $20^\circ$C the rms vertical velocity fluctuation is $w_{\rm rms}=1$ m/s and the rms temperature fluctuation is $T_{\rm rms}=0.1^\circ$C; the correlation coefficient between $w'$ and $T'$ is $0.5$. Calculate the turbulent heat flux $\rho c_p\overline{w'T'}$ (air density $\rho$, specific heat $c_p$).}\label{ch31:cp-p698}
+\textbf{Step 1: covariance from the correlation coefficient.} By definition $\rho_{wT}=\overline{w'T'}/(w_{\rm rms}T_{\rm rms})$, so
+\[\overline{w'T'}=\rho_{wT}\,w_{\rm rms}T_{\rm rms}=0.5\times1\ \text{m/s}\times0.1\ \text{K}=0.05\ \text{K\,m/s}.\]
+
+\textbf{Step 2: material constants.} Air at $20^\circ$C: $\rho\approx1.2\ \text{kg/m}^3$, $c_p\approx1005$ J/(kg\,K) (standard values, not given in the question).
+
+\textbf{Step 3: heat flux.}
+\[q=\rho c_p\overline{w'T'}=1.2\times1005\times0.05\approx60\ \text{W/m}^2 .\]
+
+\textbf{Interpretation.} Positive correlation means that updrafts ($w'>0$) are warm ($T'>0$) and downdrafts cool: heat is carried upwards at about $60$ W/m$^2$, a typical daytime value in the atmospheric surface layer (sensible heat flux of order tens to hundreds W/m$^2$). With a correlation coefficient of $1$ the same fluctuations would give $120$ W/m$^2$.
+
+\textbf{What to remember.} Turbulent flux $=\rho c_p\times$ correlation $\times$ product of rms values; the sign of the correlation sets the direction of transport.
+\end{qa}
+
+%%CH 13
+\begin{qa}[notebook P699]{A mass of $10$ kg of water is stirred by a mixer; after one hour of stirring the water temperature has risen by $1.0^\circ$C. What is the power output of the mixer in watts, and what is the size $\eta$ of the dissipating eddies (the Kolmogorov length)?}\label{ch13:cp-p699}
+\textbf{Step 1: energy balance.} All stirring work ends up as heat (the kinetic energy of the water is constant on average, and heat loss to the surroundings is ignored). With $c_p=4186$ J/(kg\,K): $E=mc_p\Delta T=10\times4186\times1.0=4.19\times10^4$ J.
+
+\textbf{Step 2: power.} $P=E/t=4.19\times10^4/3600\approx11.6$ W.
+
+\textbf{Step 3: dissipation per unit mass.} In statistically steady turbulence the power input equals the dissipation: $\varepsilon=P/m=11.6/10\approx1.16\ \text{W/kg}=1.16\ \text{m}^2/\text{s}^3$.
+
+\textbf{Step 4: Kolmogorov length.} The only length from $\varepsilon$ and $\nu$ is $\eta=(\nu^3/\varepsilon)^{1/4}$. For water $\nu\approx1.0\times10^{-6}$ m$^2$/s:
+\[\eta=\Big(\frac{10^{-18}}{1.16}\Big)^{1/4}\approx3.0\times10^{-5}\ \text{m}\approx0.03\ \text{mm}.\]
+
+\textbf{Remarks.} The dissipating eddies are about $30\ \mu$m, far smaller than the mixer or the vessel (decimetres); the corresponding velocity and time scales are $(\nu\varepsilon)^{1/4}\approx3.3\times10^{-2}$ m/s and $(\nu/\varepsilon)^{1/2}\approx0.9$ ms. Real mixers also lose heat through the vessel; the true power is then slightly larger.
+
+\textbf{What to remember.} $\varepsilon=$ power per unit mass; $\eta\propto\varepsilon^{-1/4}$ (a $16$-fold increase in power only halves $\eta$).
+\end{qa}
+
+%%CH 11
+\begin{qa}[notebook P700]{A horizontal smooth pipe of diameter $20$ cm carries water at $20^\circ$C ($\rho=1000$ kg/m$^3$, $\nu\approx10^{-6}$ m$^2$/s) with a pressure gradient $\mathrm dp/\mathrm dx=-8$ N/m$^2$ per metre. Assuming turbulent flow, verify that the thickness of the viscous sublayer is about $0.25$ mm. (Use the force balance $\mathrm dp/\mathrm dx=-2\tau_0/R$ with pipe radius $R$ and wall shear stress $\tau_0$.)}\label{ch11:cp-p700}
+\textbf{Step 1: wall shear stress.} A force balance on a slice of fluid of length $\Delta x$ and radius $R$: pressure force $\pi R^2\Delta p$ equals wall friction $2\pi R\,\Delta x\,\tau_0$, so $\tau_0=\dfrac R2\Big|\dfrac{\mathrm dp}{\mathrm dx}\Big|=\dfrac{0.1}2\times8=0.4$ N/m$^2$.
+
+\textbf{Step 2: friction velocity.} $u_*=\sqrt{\tau_0/\rho}=\sqrt{0.4/1000}=0.02$ m/s.
+
+\textbf{Step 3: sublayer thickness.} In the viscous sublayer $U^+=y^+$ with $y^+=yu_*/\nu$; the sublayer is taken to end at $y^+\approx5$ (the linear law is accurate up to about there, before the buffer layer). Hence
+\[\delta_v\approx\frac{5\nu}{u_*}=\frac{5\times10^{-6}}{0.02}=2.5\times10^{-4}\ \text{m}=0.25\ \text{mm}.\]
+The wall unit is $\nu/u_*=0.05$ mm, so the sublayer is $5$ wall units thick.
+
+\textbf{Remark on conventions.} Some books take the edge where the linear and logarithmic profiles intersect, $y^+=10.7$ (see the question on the logarithmic law): this gives $0.54$ mm. The viscous sublayer proper ($y^+\le5$) gives $0.25$ mm; the buffer layer extends to $y^+\approx30$ ($1.5$ mm). In both cases the thickness is only a quarter-millimetre or so, compared with a $200$ mm diameter: $\delta_v/D\approx10^{-3}$.
+
+\textbf{What to remember.} $u_*=\sqrt{\tau_0/\rho}$ and $\delta_v\approx5\nu/u_*$: tiny, which is why roughness and wall-resolved simulation are such demanding topics.
+\end{qa}
+
+\begin{qa}[notebook P701]{Derive the logarithmic velocity profile of a smooth wall, $U/u_*=\kappa^{-1}\ln(yu_*/\nu)+5.0$, starting from $U=(u_*/\kappa)\ln y+\text{const}$ ($u_*$ friction velocity, $\kappa$ the von K\'arm\'an constant, $\nu$ kinematic viscosity) and matching the profile to the edge of the viscous sublayer at $y=10.7\,\nu/u_*$, where the viscous-sublayer velocity is $U=u_*^2y/\nu$.}\label{ch11:cp-p701}
+\textbf{Step 1: dimensional form.} Write the constant so the argument is dimensionless: $U/u_*=\kappa^{-1}\ln(yu_*/\nu)+B$, with $B$ a pure number to be found.
+
+\textbf{Step 2: sublayer value.} In the viscous sublayer the shear stress is the wall value $\tau_0=\rho\nu\,\mathrm dU/\mathrm dy$, so $U=\tau_0y/(\rho\nu)=u_*^2y/\nu$, i.e. $U^+=y^+$. At the matching point $y^+=10.7$ it gives $U/u_*=10.7$.
+
+\textbf{Step 3: continuity of velocity at $y^+=10.7$.} Demand that the logarithmic law gives the same value there:
+\[10.7=\frac1\kappa\ln10.7+B\ \Rightarrow\ B=10.7-\frac{\ln10.7}{\kappa}=10.7-\frac{2.370}{\kappa}.\]
+
+\textbf{Step 4: number.} For $\kappa=0.41$, $B=10.7-5.78=4.92\approx5.0$ (for $\kappa=0.40$, $B=4.77$; $B=5.0$ corresponds exactly to $\kappa=0.416$). Thus
+\[\frac U{u_*}=\frac1\kappa\ln\frac{yu_*}{\nu}+5.0 .\]
+
+\textbf{Remarks.} The ``matching'' at $10.7$ is the crossing of the two straight lines $U^+=y^+$ and $U^+=\kappa^{-1}\ln y^++B$ drawn on a semi-log plot; it is not a physical boundary (the real profile has a buffer layer in between, $5<y^+<30$, and joins the log law smoothly). The constants are empirical: measurements give $\kappa\approx0.38$--$0.41$ and $B\approx5.0$--$5.5$.
+
+\textbf{What to remember.} $B$ is fixed by one number, the crossing point $y^+=10.7$: $B=10.7-\kappa^{-1}\ln10.7$.
+\end{qa}

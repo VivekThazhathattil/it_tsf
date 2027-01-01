@@ -1,0 +1,25 @@
+%%CH 20
+\begin{qa}[202511241919\#1]{A phase $X$ is drawn uniformly at random from $[0,2\pi)$ (every angle equally likely), and $Y=\sin X$. Why is the probability density of $Y$ not uniform on $[-1,1]$, and what is it?}\label{ch20:jr-202511241919-1}
+\textbf{Setting.} A probability density says how likely values are \emph{per unit of $y$}. Picking the phase uniformly is the model of a single-frequency signal (a hot-wire voltage dominated by vortex shedding, a sampled sine wave, a rotating vane) observed at a random instant. Many people expect $Y=\sin X$ to be uniform on $[-1,1]$ because $X$ is uniform. It is not: a uniform input does not give a uniform output through a non-linear map.
+
+\textbf{Idea in one sentence.} The density of $Y$ near a value $y$ is large when the sine \emph{lingers} near $y$ and small when it sweeps through quickly. The sine is steep near $0$ (slope $\cos x=\pm1$) and flat near its peaks $\pm1$ (slope $0$), so $Y$ spends little time near $0$ and much time near $\pm1$.
+
+\textbf{Derivation (change of variables).} Fix $y\in(-1,1)$. The equation $\sin x=y$ has two solutions in $[0,2\pi)$, $x_1=\arcsin y$ and $x_2=\pi-\arcsin y$. A small interval $[y,y+\dd y]$ of $Y$ is hit when $X$ lies in one of two small intervals of length $\dd y/|\cos x_k|$ around them. Each carries probability (density $\frac1{2\pi}$) $\times$ (length), so
+\[
+f_Y(y)\,\dd y=\sum_{k=1}^{2}\frac{1}{2\pi}\frac{\dd y}{|\cos x_k|}
+\quad\Longrightarrow\quad
+f_Y(y)=\sum_k\frac{f_X(x_k)}{|g'(x_k)|}=\frac{2}{2\pi\sqrt{1-y^2}}=\frac{1}{\pi\sqrt{1-y^2}},
+\]
+using $|\cos x_k|=\sqrt{1-\sin^2x_k}=\sqrt{1-y^2}$. This is the \emph{arcsine law} on $[-1,1]$. It integrates to $1$ since $\int_{-1}^1\frac{\dd y}{\pi\sqrt{1-y^2}}=\frac1\pi[\arcsin y]_{-1}^{1}=1$. The density has its minimum $1/\pi=0.318$ at $y=0$ (compared with the uniform value $0.5$) and diverges (integrably) at $y=\pm1$, where $\cos x=0$ and many phases pile up. The shape is U-shaped (``bathtub''), \cref{ch20:fig-jr-arcsine}.
+
+\textbf{Numbers.} The probability of being near zero is
+$\Pr(|Y|<0.1)=\frac2\pi\arcsin0.1=0.0638$, instead of $0.10$ for a uniform law; the probability of being near the extremes is $\Pr(|Y|>0.9)=1-\frac2\pi\arcsin0.9=0.287$, nearly three times the uniform value $0.10$. A simulation with $10^6$ uniform phases gives $0.0638$ and $0.2870$. Further properties: $\E Y=0$, $\mathrm{var}\,Y=\frac12$ (the familiar mean square $A^2/2$ of a sine of amplitude $A=1$), and the differential entropy is $h(Y)=\log_2\frac\pi2=0.651$ bit, below the $1$ bit of the uniform law on $[-1,1]$: the uniform law has the largest entropy among all densities on that interval, so a sine wave's amplitude is \emph{less random} than a uniform one.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch20_jr_arcsine}
+\caption{Left: one period of $\sin x$ (black); the dashed red line marks $y=0$, where the curve crosses steeply, and the dotted red line marks $y=0.9$, where it lingers near the peak. Right: histogram of $10^6$ values of $\sin X$ with $X$ uniform (grey bars), the arcsine density $1/(\pi\sqrt{1-y^2})$ (red) and the uniform density $0.5$ (blue dashed). The histogram follows the red curve and piles up at $y=\pm1$.}\label{ch20:fig-jr-arcsine}
+\end{figure}
+
+\textbf{Where this appears in fluid mechanics.} A probe signal dominated by one frequency (vortex shedding behind a cylinder, a Taylor--Couette wave, an acoustic tone) has a U-shaped histogram with two peaks at the extremes; adding broadband turbulence smooths the peaks and, for strong noise, moves the histogram towards a Gaussian. The logistic map $x\mapsto4x(1-x)$ has the same arcsine invariant density, because $x=\sin^2(\pi\theta/2)$ turns it into a doubling map of $\theta$.
+
+\textbf{What to remember.} For $Y=g(X)$ the density is $f_Y(y)=\sum_kf_X(x_k)/|g'(x_k)|$, summed over all roots of $g(x)=y$; the slope in the denominator is why a flat input is not mapped to a flat output. Common mistake: concluding that ``uniform phase gives uniform amplitude''; the amplitude of a sine at a random instant is most likely to be found near its peaks.
+\end{qa}

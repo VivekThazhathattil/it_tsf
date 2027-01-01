@@ -1,0 +1,261 @@
+%%CH 41
+\begin{qa}[notebook Q403]{For the one-dimensional heat equation $u_t=\alpha u_{xx}$ ($\alpha>0$ the diffusivity) on a grid $x_i=i\Delta x$, $t_n=n\Delta t$, the Crank--Nicolson scheme is $\dfrac{u_i^{n+1}-u_i^n}{\Delta t}=\dfrac\alpha2\left[\delta_{xx}u_i^{n+1}+\delta_{xx}u_i^n\right]$ with $\delta_{xx}u_i=(u_{i+1}-2u_i+u_{i-1})/\Delta x^2$. Perform the von Neumann (Fourier) stability analysis and show that the amplification factor satisfies $|\xi|\le1$ for every value of $r=\alpha\Delta t/\Delta x^2$, so the scheme is unconditionally stable.}\label{ch41:cp-q403}
+\textbf{Idea.} A linear constant-coefficient scheme treats every Fourier mode separately: the mode $\mathrm e^{\mathrm ikx}$ is multiplied by a number $\xi$ at each time step. The scheme is stable if no mode is amplified, $|\xi|\le1$.
+
+\textbf{Scheme in terms of $r$.} Multiplying by $\Delta t$ and collecting the new time level on the left,
+\[ -\tfrac r2u_{i-1}^{n+1}+(1+r)u_i^{n+1}-\tfrac r2u_{i+1}^{n+1}=\tfrac r2u_{i-1}^{n}+(1-r)u_i^{n}+\tfrac r2u_{i+1}^{n}. \]
+
+\textbf{Insert a Fourier mode.} Take $u_j^n=\xi^n\mathrm e^{\mathrm ikx_j}$, so $u_{i\pm1}^n=\xi^n\mathrm e^{\mathrm ikx_i}\mathrm e^{\pm\mathrm i\theta}$ with $\theta=k\Delta x$. Dividing by $\xi^n\mathrm e^{\mathrm ikx_i}$:
+\[ \xi\left[1+r-\tfrac r2(\mathrm e^{\mathrm i\theta}+\mathrm e^{-\mathrm i\theta})\right]=1-r+\tfrac r2(\mathrm e^{\mathrm i\theta}+\mathrm e^{-\mathrm i\theta}). \]
+With $\mathrm e^{\mathrm i\theta}+\mathrm e^{-\mathrm i\theta}=2\cos\theta$ and $1-\cos\theta=2\sin^2(\theta/2)$,
+\[ \xi=\frac{1-r(1-\cos\theta)}{1+r(1-\cos\theta)}=\frac{1-2r\sin^2(\theta/2)}{1+2r\sin^2(\theta/2)}=\frac{1-\mu}{1+\mu},\qquad \mu=2r\sin^2\tfrac\theta2\ge0. \]
+
+\textbf{Bound.} For $\mu\ge0$ the numerator satisfies $-(1+\mu)\le1-\mu\le1+\mu$ (the right inequality since $\mu\ge0$, the left since $1\ge0$), hence $|\xi|=|1-\mu|/(1+\mu)\le1$, and in fact $|\xi|<1$ for every $\mu>0$. No condition on $r$ was used, so $|\xi|\le1$ for all $r\ge0$ and all $\theta$: the scheme is unconditionally stable.
+
+\textbf{Reading the result.} Low wavenumbers ($\mu\ll1$) give $\xi\approx1-2\mu\approx\mathrm e^{-\alpha k^2\Delta t}$, the exact diffusive decay. For the grid-scale mode $\theta=\pi$ one has $\mu=2r$ and $\xi=(1-2r)/(1+2r)$, which is negative once $r>1/2$ and tends to $-1$ for large $r$: stable, but that mode is not damped and flips sign each step (see the comparison with backward Euler). Numerical check: for $r=100$ the largest value of $|\xi|$ over the $30$ grid modes of the Dirichlet problem is $0.990$ (the norm of the update matrix $A^{-1}B$ is $0.990<1$).
+
+\textbf{What to remember.} $\xi_{CN}=(1-2r\sin^2\frac\theta2)/(1+2r\sin^2\frac\theta2)$, $|\xi|\le1$ for all $r$. Common mistake: reading ``unconditionally stable'' as ``accurate for any $\Delta t$''.
+\end{qa}
+
+\begin{qa}[notebook Q404]{For the heat equation $u_t=\alpha u_{xx}$ with $r=\alpha\Delta t/\Delta x^2$, compare the stability properties of the three standard time discretisations, forward Euler in time with central differences in space (FTCS), backward Euler (BTCS) and Crank--Nicolson (CN): amplification factors, conditions on $r$, and stability regions in the complex plane of $z=\lambda\Delta t$ for the model equation $y'=\lambda y$. Why is Crank--Nicolson often considered the best compromise between stability and accuracy?}\label{ch41:cp-q404}
+\textbf{Amplification factors.} Insert $u_j^n=\xi^n\mathrm e^{\mathrm ikx_j}$, $\theta=k\Delta x$, $s=\sin^2(\theta/2)$. Central differences give $\delta_{xx}\to-4s/\Delta x^2$, so
+\[ \xi_{FTCS}=1-4rs,\qquad \xi_{BTCS}=\frac1{1+4rs},\qquad \xi_{CN}=\frac{1-2rs}{1+2rs}. \]
+Since $s\in[0,1]$, the worst mode is $s=1$ (grid-scale oscillation).
+
+\textbf{Conditions.} FTCS: $|1-4rs|\le1$ for all $s\le1$ requires $4r\le2$, i.e.\ $r\le\frac12$, so $\Delta t\le\Delta x^2/(2\alpha)$: conditionally stable (for $r=0.49$ the largest eigenvalue modulus of the update matrix is $0.995$, for $r=0.51$ it is $1.035$). BTCS: $0<\xi\le1$ for all $r$. CN: $|\xi|\le1$ for all $r$.
+
+\textbf{Stability regions.} Each method applied to $y'=\lambda y$ gives $y^{n+1}=R(z)y^n$: $R_{FE}=1+z$, $R_{BE}=1/(1-z)$, $R_{CN}=(1+z/2)/(1-z/2)$. Stability means $|R|\le1$. FE: the disk $|1+z|\le1$ of radius $1$ centred at $-1$. BE: $|1-z|\ge1$, the whole plane outside the disk of radius $1$ centred at $+1$, which contains the left half-plane. CN: $|1+z/2|\le|1-z/2|$ is equivalent to $\mathrm{Re}\,z\le0$, exactly the left half-plane. The diffusion eigenvalues are real and negative, $z=-4rs\in[-4r,0]$; the FE disk reaches only $z=-2$, hence $r\le1/2$.
+
+\begin{center}\small\begin{tabular}{llll}\toprule scheme&order&stability&behaviour of the stiffest mode ($r\to\infty$)\\\midrule FTCS&$\Delta t,\Delta x^2$&$r\le\frac12$&unstable above the limit\\BTCS&$\Delta t,\Delta x^2$&unconditional, L-stable&$\xi\to0$ (strong damping)\\CN&$\Delta t^2,\Delta x^2$&unconditional, A-stable&$\xi\to-1$ (weak damping)\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Why CN.} It is the trapezoidal rule applied to the semi-discrete system: $R_{CN}(z)$ is the second-order Pad\'e approximation of $\mathrm e^z$ and its stability region is the whole left half-plane, so one gets second-order accuracy in time with no time-step restriction, at the price of one tridiagonal solve per step (BTCS is only first-order, FTCS needs $\Delta t=O(\Delta x^2)$). Its weakness is the lack of damping of stiff modes, treated in the comparison with backward Euler.
+
+\textbf{What to remember.} FTCS: $r\le\frac12$; BTCS and CN: unconditional; CN is the only one of the three that is both second-order in time and A-stable.
+\end{qa}
+
+\begin{qa}[notebook Q407]{The Crank--Nicolson scheme for $u_t=\alpha u_{xx}$ on $0<x<L$ with fixed (Dirichlet) end values, grid spacing $\Delta x=L/N$ and $r=\alpha\Delta t/\Delta x^2$, advances $u^n=(u_1^n,\dots,u_{N-1}^n)^T$ to $u^{n+1}$. Why must a linear system be solved at every time step? Write the matrix of that system for $N-1$ interior points, describe its structure, and decide whether it is symmetric and positive definite.}\label{ch41:cp-q407}
+\textbf{Why a system.} In Crank--Nicolson the second difference at the new time level appears on the left,
+\[ -\tfrac r2u_{i-1}^{n+1}+(1+r)u_i^{n+1}-\tfrac r2u_{i+1}^{n+1}=\tfrac r2u_{i-1}^{n}+(1-r)u_i^{n}+\tfrac r2u_{i+1}^{n}. \]
+The unknown $u_i^{n+1}$ is tied to its two unknown neighbours, so no value can be computed from known data alone: all $N-1$ equations must be solved together. This is the discrete form of the physical fact that diffusion is evaluated implicitly and carries information through the whole rod during one step.
+
+\textbf{Matrix form.} With $T=\mathrm{tridiag}(-1,2,-1)$ of size $N-1$ (the negative of the discrete second difference),
+\[ A\,u^{n+1}=B\,u^{n}+b^n,\qquad A=I+\tfrac r2T,\quad B=I-\tfrac r2T, \]
+so $A$ has diagonal entries $1+r$ and off-diagonal entries $-r/2$. The vector $b^n$ contains the known boundary values, $\frac r2(g_0^{n+1}+g_0^n)$ in the first row and $\frac r2(g_L^{n+1}+g_L^n)$ in the last.
+
+\textbf{Structure.} $A$ is tridiagonal because the three-point second difference couples only nearest neighbours; it is symmetric ($A=A^T$) because the coupling is reciprocal, and it is strictly diagonally dominant since $1+r>\frac r2+\frac r2=r$.
+
+\textbf{Positive definiteness.} The eigenvalues of $T$ are $4\sin^2\frac{j\pi}{2N}$, $j=1,\dots,N-1$, hence
+\[ \lambda_j(A)=1+2r\sin^2\frac{j\pi}{2N}\in(1,1+2r). \]
+All are larger than $1$, so $A$ is symmetric positive definite (equivalently $v^TAv=\|v\|^2+\frac r2\sum_i(v_{i+1}-v_i)^2>0$ including the boundary differences). I checked the eigenvalue formula numerically for $N-1=30$, $r=100$: the smallest and largest eigenvalues are $1.513$ and $200.49$, both given exactly by the formula. The condition number is therefore below $1+2r$, small for moderate $r$.
+
+\textbf{Consequence.} Because $A$ is tridiagonal and constant in time, factor it once (Thomas algorithm, i.e.\ LU without pivoting, safe because of diagonal dominance) and each step costs $O(N)$ operations; Cholesky or conjugate gradients also apply thanks to symmetry and positive definiteness. $B$ is symmetric as well but not positive definite for $r>\frac12$ (its eigenvalues $1-2r\sin^2(\cdot)$ become negative); this does not matter.
+
+\textbf{What to remember.} $A=I+\frac r2T$: tridiagonal, symmetric, positive definite, eigenvalues in $(1,1+2r)$. Common mistake: concluding from the explicit right-hand side that CN is explicit; the left-hand side couples all unknowns.
+\end{qa}
+
+\begin{qa}[notebook Q408]{After discretising the heat equation $u_t=\alpha\nabla^2u$ with the Crank--Nicolson scheme, each time step requires solving $A\,U^{n+1}=f^n$ with $A=I-\frac{\Delta t}2L_h$, where $L_h$ is the discrete Laplacian with $\alpha$ included. Discuss efficient solvers in one, two and three space dimensions, and say when the Thomas algorithm is the right choice and when Krylov methods (conjugate gradients, GMRES) are preferable.}\label{ch41:cp-q408}
+\textbf{One dimension.} $A$ is tridiagonal, symmetric and positive definite. The Thomas algorithm (tridiagonal LU, forward elimination and back substitution) solves it in about $8N$ operations with no fill-in; for constant coefficients $A$ does not change, so factor it once and reuse it every step. Nothing beats this: use it whenever the matrix is banded with small bandwidth.
+
+\textbf{Two and three dimensions.} With $n$ points per direction and $n_u=n^d$ unknowns, $A$ has $5$ (2D) or $7$ (3D) non-zeros per row. A banded direct solver costs $O(n_u\,n^{2(d-1)})$ operations, $O(n_u^2)$ in 2D and $O(n_u^{7/3})$ in 3D; nested dissection reduces this to about $O(n_u^{3/2})$ in 2D and $O(n_u^2)$ in 3D, but the factors fill in and the memory grows to $O(n_u\log n_u)$ in 2D and $O(n_u^{4/3})$ in 3D. For large 3D problems iterative methods are therefore used.
+
+\textbf{Symmetric positive definite case: conjugate gradients.} For diffusion with Dirichlet conditions $A=A^T\succ0$, so CG applies. After $m$ steps the error in the $A$-norm is bounded by $2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m$, so $O(\sqrt\kappa)$ iterations suffice. Here the identity helps: eigenvalues of $-L_h$ lie in $(0,8\alpha/h^2)$ in 2D, so $\kappa(A)\lesssim1+4\alpha\Delta t/h^2$. Numerically, on a $31\times31$ grid $\kappa=98$ for $\Delta t=h$ and $4.9$ for $\Delta t=h^2$: CN with a time step close to the diffusive scale gives a well-conditioned system that diagonal or incomplete-Cholesky preconditioned CG solves in few iterations, whereas for large $\Delta t$ the matrix approaches the Poisson matrix with $\kappa\sim h^{-2}$ and a preconditioner (incomplete Cholesky, and above all multigrid) is needed; multigrid-preconditioned CG costs $O(n_u)$.
+
+\textbf{Non-symmetric case: GMRES or BiCGSTAB.} If advection is added (upwind or one-sided differences), the grid is non-uniform in a non-symmetric way, or coefficients are variable and non-self-adjoint, $A\neq A^T$ and CG fails. GMRES minimises the residual over the Krylov space but stores all basis vectors, so restarted GMRES($m$) or BiCGSTAB with a preconditioner (ILU, multigrid) is used.
+
+\textbf{Splitting alternative.} In 2D and 3D the factorisation $(I-\frac{\Delta t}2L_x)(I-\frac{\Delta t}2L_y)$ (ADI, Peaceman--Rachford) replaces the multidimensional solve by sets of independent tridiagonal solves with $O(n_u)$ cost and a splitting error $O(\Delta t^2)$, compatible with CN accuracy.
+
+\textbf{Rule.} Banded (1D, or line solves in ADI): Thomas. 2D of moderate size: sparse Cholesky. Large 2D/3D: preconditioned CG (symmetric) or GMRES/BiCGSTAB (non-symmetric), with multigrid as the preconditioner of choice.
+\end{qa}
+
+\begin{qa}[notebook Q409]{Use the Lax equivalence theorem to explain why the Crank--Nicolson scheme for $u_t=\alpha u_{xx}$ with Dirichlet boundary data converges, with the global error $e_i^n=u(x_i,t_n)-u_i^n$ of order $\Delta t^2+\Delta x^2$. State precisely the roles of consistency and of stability.}\label{ch41:cp-q409}
+\textbf{Theorem.} Lax equivalence: for a consistent finite-difference approximation of a well-posed linear initial-value problem, stability is necessary and sufficient for convergence. So two things must be shown for Crank--Nicolson.
+
+\textbf{Consistency.} Substitute the exact solution into the scheme. Expanding about the centre point $(x_i,t_{n+1/2})$ the time quotient equals $u_t+\frac{\Delta t^2}{24}u_{ttt}+\dots$, the time average of the second differences equals $u_{xx}+\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta t^2}8u_{xxtt}+\dots$, so the local truncation error is $\tau_i^n=O(\Delta t^2+\Delta x^2)\to0$: the scheme reproduces the PDE as the grid is refined.
+
+\textbf{Stability.} Write the scheme as $Au^{n+1}=Bu^n$ with $A=I+\frac r2T$, $B=I-\frac r2T$ ($T=\mathrm{tridiag}(-1,2,-1)$). Then $u^{n+1}=Gu^n$ with $G=A^{-1}B$, a symmetric matrix with eigenvalues $(1-\mu_j)/(1+\mu_j)$, $\mu_j=2r\sin^2\frac{j\pi}{2N}>0$, all in $(-1,1)$. Hence $\|G\|_2<1$ for every $r$ (the discrete version of von Neumann's $|\xi|\le1$, valid for the Dirichlet problem), and also $\|A^{-1}\|_2\le1$ since all eigenvalues of $A$ exceed $1$.
+
+\textbf{From local to global error.} The exact solution satisfies the scheme with a residual, $Au_{ex}^{n+1}=Bu_{ex}^n+\Delta t\,\tau^n$. Subtracting the numerical solution gives the error recursion
+\[ e^{n+1}=Ge^n+\Delta t\,A^{-1}\tau^n. \]
+With $e^0=0$ and $\|G\|\le1$, $\|A^{-1}\|\le1$,
+\[ \|e^n\|\le\Delta t\sum_{m<n}\|\tau^m\|\le t_n\max_m\|\tau^m\|=O(\Delta t^2+\Delta x^2),\qquad t_n\le t_{\max}. \]
+Stability means exactly that the factor multiplying the local truncation errors does not grow with the number of steps. Consistency makes $\tau\to0$; stability keeps the accumulated sum proportional to $t_n\max\|\tau\|$; hence convergence with the same order.
+
+\textbf{Numerical check.} For $u=\sin(\pi x)\mathrm e^{-\pi^2t}$ at $t=0.1$ with $\Delta x=1/M$ and $\Delta t=0.2/M$, the maximum errors for $M=10,20,40,80$ are $1.85\times10^{-3},4.59\times10^{-4},1.15\times10^{-4},2.86\times10^{-5}$; each halving of the mesh divides the error by $4.03,4.01,4.00$: second order.
+
+\textbf{What to remember.} Consistent plus stable gives convergent, and the order of convergence equals the order of consistency. Common mistake: a consistent but unstable scheme (FTCS with $r>\frac12$) does not converge, and a stable but inconsistent one converges to the wrong equation.
+\end{qa}
+
+\begin{qa}[notebook Q410]{How can the Crank--Nicolson scheme $\dfrac{u^{n+1}-u^n}{\Delta t}=\frac12\left[\mathcal L(u^{n+1})+\mathcal L(u^n)\right]$ be extended to (a) a nonlinear equation such as viscous Burgers' equation $u_t+uu_x=\nu u_{xx}$, (b) a system of equations, (c) two- and three-dimensional problems, and (d) time-dependent boundary conditions? Which difficulties arise in each case?}\label{ch41:cp-q410}
+\textbf{General principle.} For $u_t=\mathcal L(u)$ (the spatial operator already discretised) Crank--Nicolson replaces $\mathcal L$ by its average over the two time levels. Everything new comes from how $\mathcal L(u^{n+1})$ is solved for.
+
+\textbf{(a) Nonlinear equations.} For Burgers' equation with central differences the scheme is $\frac{u^{n+1}-u^n}{\Delta t}+\frac12\left[(uu_x)^{n+1}+(uu_x)^n\right]=\frac\nu2\left[\delta_{xx}u^{n+1}+\delta_{xx}u^n\right]$. The product $(uu_x)^{n+1}$ makes the equations for $u^{n+1}$ nonlinear, $F(u^{n+1})=0$. Options: (i) Newton's method, $J\,\delta U=-F$ with Jacobian $J=I+\frac{\Delta t}2\left[\mathrm{diag}(u_x)+\mathrm{diag}(u)D_x-\nu D_{xx}\right]$, quadratically convergent, a few iterations per step, keeping full second order; (ii) linearisation by lagging, using $u^n$ as the advecting velocity, which gives a linear system but only first-order accuracy; (iii) extrapolated lagging, using $\frac32u^n-\frac12u^{n-1}$ as advecting velocity, which is second order again. Test (periodic, $\nu=0.1$, $N=64$, error against a very fine reference at $t=1$): for $\Delta t=0.1,0.05,0.025$ Newton gives errors $6.1\times10^{-3},1.5\times10^{-3},3.8\times10^{-4}$ (ratio $4$), plain lagging $0.106,0.055,0.028$ (ratio $2$), extrapolation $2.6\times10^{-2},6.7\times10^{-3},1.7\times10^{-3}$ (ratio $4$).
+
+\textbf{(b) Systems.} For $u_t=\mathcal L(u)$ with $u=(u_1,\dots,u_m)^T$ the scheme is identical; for linear systems $u_t=A_hu$ one solves $(I-\frac{\Delta t}2A_h)U^{n+1}=(I+\frac{\Delta t}2A_h)U^n$, a block system in which the unknowns at each node are coupled (reaction--diffusion, linear acoustics, MHD). For incompressible Navier--Stokes one treats diffusion with CN, advection explicitly (Adams--Bashforth) and enforces $\nabla\cdot u=0$ by a pressure projection.
+
+\textbf{(c) Higher dimensions.} The five-point (2D) or seven-point (3D) Laplacian gives a sparse block-tridiagonal matrix; direct solution suffers fill-in, so one uses multigrid or Krylov solvers, or ADI splitting $(I-\mu L_x)(I-\mu L_y)$ ($\mu=\alpha\Delta t/2$), which differs from $I-\mu(L_x+L_y)$ by $\mu^2L_xL_y=O(\Delta t^2)$ and so keeps second-order accuracy while needing only tridiagonal solves.
+
+\textbf{(d) Time-dependent boundary conditions.} Boundary data must be taken at both levels. For $u(0,t)=g_0(t)$ the first interior equation has right-hand side $\ldots+\frac r2\left[g_0(t_{n+1})+g_0(t_n)\right]$. Imposing the condition at one level only destroys second-order accuracy. For a Neumann condition $u_x(0,t)=h(t)$ use a ghost value, $(u_1^n-u_{-1}^n)/(2\Delta x)=h(t_n)$, and eliminate it in each equation, again at both levels.
+
+\textbf{What to remember.} CN extends by averaging $\mathcal L$; nonlinearity needs Newton or extrapolated linearisation, dimensions need fast solvers or ADI, boundaries need time-centred data.
+\end{qa}
+
+\begin{qa}[notebook Q411]{Why is the Crank--Nicolson scheme called the ``trapezoidal rule'' for partial differential equations? Show how it follows from writing $u_t=\mathcal L(u)$ as an integral over one time step, how it differs from forward and backward Euler, and what accuracy the trapezoidal rule implies.}\label{ch41:cp-q411}
+\textbf{Starting point.} Integrate $u_t=\mathcal L(u)$ (with $\mathcal L$ a spatial operator such as $\alpha\partial_x^2$) over one step:
+\[ u^{n+1}-u^n=\int_{t_n}^{t_{n+1}}\mathcal L(u(t))\,\mathrm dt. \]
+Everything depends on how this integral is approximated.
+
+\textbf{Three quadratures.} Forward Euler uses the left endpoint, $\Delta t\,\mathcal L(u^n)$ (area of a rectangle with the height at the start); backward Euler uses the right endpoint, $\Delta t\,\mathcal L(u^{n+1})$. The trapezoidal rule uses the average of both heights,
+\[ \int_{t_n}^{t_{n+1}}\mathcal L\,\mathrm dt\approx\frac{\Delta t}2\left[\mathcal L(u^n)+\mathcal L(u^{n+1})\right]\quad\Rightarrow\quad\frac{u^{n+1}-u^n}{\Delta t}=\frac12\left[\mathcal L(u^n)+\mathcal L(u^{n+1})\right]. \]
+For the heat equation and central differences this is exactly Crank--Nicolson, $\frac{u_i^{n+1}-u_i^n}{\Delta t}=\frac\alpha2\left[\delta_{xx}u_i^{n+1}+\delta_{xx}u_i^n\right]$. Equivalently, the increment of CN is the average of the increments of forward and backward Euler.
+
+\textbf{Method of lines view.} Space discretisation turns the PDE into the ODE system $\mathrm dU/\mathrm dt=A_hU$. The trapezoidal rule for ODEs applied to it gives $U^{n+1}=U^n+\frac{\Delta t}2A_h(U^n+U^{n+1})$, i.e.\ $(I-\frac{\Delta t}2A_h)U^{n+1}=(I+\frac{\Delta t}2A_h)U^n$. Hence CN is the trapezoidal rule after spatial discretisation, and its stability function is $R(z)=\frac{1+z/2}{1-z/2}$, the $(1,1)$ Pad\'e approximant of $\mathrm e^z$.
+
+\textbf{Accuracy.} The trapezoidal quadrature error on one step is $-\frac{\Delta t^3}{12}f''(\xi)$, so the local error is $O(\Delta t^3)$ and the global error $O(\Delta t^2)$ after $O(1/\Delta t)$ steps. Check: for $y'=\lambda y$, $R(z)-\mathrm e^z=-z^3/12+\dots$ gives $8.2\times10^{-4}$ against $z^3/12=6.7\times10^{-4}$ at $z=0.2$ and $9.2\times10^{-5}$ against $8.3\times10^{-5}$ at $z=0.1$. The time-symmetric treatment (centred about $t_{n+1/2}$) is why the leading error term has even powers only and why CN is second order, unlike the first-order one-sided Euler rules.
+
+\textbf{What to remember.} CN $=$ trapezoidal rule in time: average of the operator at $t_n$ and $t_{n+1}$; local error $O(\Delta t^3)$, global $O(\Delta t^2)$.
+\end{qa}
+
+\begin{qa}[notebook Q414]{Derive the modified equation of the Crank--Nicolson scheme $\dfrac{u_i^{n+1}-u_i^n}{\Delta t}=\dfrac\alpha2\left[\delta_{xx}u_i^{n+1}+\delta_{xx}u_i^n\right]$ for $u_t=\alpha u_{xx}$, with $\delta_{xx}$ the central second difference, and discuss its dissipation and dispersion errors.}\label{ch41:cp-q414}
+\textbf{Method.} A modified equation is the PDE that the numerical solution satisfies exactly up to a given order; the leading extra terms are the truncation error and show the numerical dissipation and dispersion.
+
+\textbf{Taylor expansion about the centre $(x_i,t_{n+1/2})$.} By symmetry only even powers of $\Delta t$ occur in the time quotient and in the time average:
+\[ \frac{u^{n+1}-u^n}{\Delta t}=u_t+\frac{\Delta t^2}{24}u_{ttt}+\dots,\qquad \tfrac12(\delta_{xx}u^{n+1}+\delta_{xx}u^n)=u_{xx}+\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta t^2}{8}u_{xxtt}+\dots \]
+(the last term is the trapezoidal average, $\frac12(f(t+\frac{\Delta t}2)+f(t-\frac{\Delta t}2))=f+\frac{\Delta t^2}8f_{tt}$). Hence
+\[ u_t+\frac{\Delta t^2}{24}u_{ttt}=\alpha u_{xx}+\frac{\alpha\Delta x^2}{12}u_{xxxx}+\frac{\alpha\Delta t^2}{8}u_{xxtt}+\dots \]
+
+\textbf{Eliminating time derivatives.} To leading order $u_t=\alpha u_{xx}$, so $u_{ttt}=\alpha^3u_{6x}$ and $u_{xxtt}=\alpha^2u_{6x}$ ($u_{6x}=\partial_x^6u$). The modified equation is
+\[ u_t=\alpha u_{xx}+\frac{\alpha\Delta x^2}{12}u_{4x}+\alpha^3\Delta t^2\left(\frac18-\frac1{24}\right)u_{6x}=\alpha u_{xx}+\frac{\alpha\Delta x^2}{12}u_{4x}+\frac{\alpha^3\Delta t^2}{12}u_{6x}+\dots \]
+
+\textbf{Dispersion relation.} For $u=\mathrm e^{\mathrm ikx+\omega t}$ one has $\partial_x^4\to k^4$, $\partial_x^6\to-k^6$, so
+\[ \omega_{num}=-\alpha k^2+\frac{\alpha\Delta x^2}{12}k^4-\frac{\alpha^3\Delta t^2}{12}k^6-\frac{\alpha\Delta x^4}{360}k^6+\dots \]
+(the last term from the next spatial term). This agrees with the exact expansion of $\ln\xi/\Delta t$ for $\xi=\frac{1-2r\sin^2(\theta/2)}{1+2r\sin^2(\theta/2)}$, which I verified symbolically: the coefficients of $k^2$, $k^4$, $k^6$ are $-\alpha$, $\alpha\Delta x^2/12$, $-\alpha^3\Delta t^2/12-\alpha\Delta x^4/360$.
+
+\textbf{Interpretation.} $\omega_{num}$ is real for every $k$: only even derivatives appear, so there is no dispersion error, the numerical modes do not travel (they would for advection, with odd terms). All errors are amplitude (dissipation) errors. The spatial term $+\frac{\alpha\Delta x^2}{12}k^4$ makes the decay slightly slower than $\alpha k^2$ (under-damping at the finer scales), the temporal term $-\frac{\alpha^3\Delta t^2}{12}k^6$ makes it faster; both are second order and small for resolved modes ($k\Delta x\ll1$, $\alpha k^2\Delta t\ll1$). The series is useless for the grid-scale modes with $r\gg1$: there $\xi\to-1$, an alternating-sign mode that is hardly damped, a property of the rational function that no truncated modified equation shows.
+
+\textbf{What to remember.} CN modified equation: $u_t=\alpha u_{xx}+\frac{\alpha\Delta x^2}{12}u_{4x}+\frac{\alpha^3\Delta t^2}{12}u_{6x}$; second-order dissipative error, no dispersion for pure diffusion.
+\end{qa}
+
+\begin{qa}[notebook Q415]{Derive the five-point finite-difference stencil for the two-dimensional Poisson equation $u_{xx}+u_{yy}=f(x,y)$ (Laplace's equation for $f=0$) on a uniform Cartesian grid $x_i=x_0+i\Delta x$, $y_j=y_0+j\Delta y$ using central differences, and find its local truncation error. Prove from Taylor series that on a square grid $\Delta x=\Delta y=h$ the error is $\frac{h^2}{12}(u_{xxxx}+u_{yyyy})+O(h^4)$ and hence that the stencil is second-order accurate.}\label{ch41:cp-q415}
+\textbf{Taylor expansion in $x$.} With $u_{i,j}=u(x_i,y_j)$ and all derivatives evaluated at $(x_i,y_j)$,
+\[ u_{i\pm1,j}=u\pm\Delta x\,u_x+\tfrac{\Delta x^2}2u_{xx}\pm\tfrac{\Delta x^3}6u_{xxx}+\tfrac{\Delta x^4}{24}u_{xxxx}\pm\tfrac{\Delta x^5}{120}u_{5x}+\tfrac{\Delta x^6}{720}u_{6x}+\dots \]
+Adding the two signs cancels all odd derivatives (symmetry of the central stencil):
+\[ u_{i+1,j}-2u_{i,j}+u_{i-1,j}=\Delta x^2u_{xx}+\frac{\Delta x^4}{12}u_{xxxx}+\frac{\Delta x^6}{360}u_{6x}+\dots \]
+so $\dfrac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}=u_{xx}+\dfrac{\Delta x^2}{12}u_{xxxx}+O(\Delta x^4)$. The same in $y$ gives $u_{yy}+\frac{\Delta y^2}{12}u_{yyyy}+O(\Delta y^4)$.
+
+\textbf{Stencil.} Replacing each second derivative by its central difference,
+\[ \frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\Delta x^2}+\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{\Delta y^2}=f_{i,j}. \]
+For $\Delta x=\Delta y=h$:
+\[ \frac{u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}-4u_{i,j}}{h^2}=f_{i,j}. \]
+For $f=0$ this says $u_{i,j}=\frac14(u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1})$, a discrete mean-value property: every value is the average of its four neighbours.
+
+\textbf{Truncation error.} Define $\tau_{i,j}=\nabla_h^2u(x_i,y_j)-\nabla^2u(x_i,y_j)$ (discrete minus exact operator applied to the exact solution). From the expansions above,
+\[ \tau_{i,j}=\frac{\Delta x^2}{12}u_{xxxx}+\frac{\Delta y^2}{12}u_{yyyy}+O(\Delta x^4+\Delta y^4),\qquad\tau_{i,j}=\frac{h^2}{12}(u_{xxxx}+u_{yyyy})+O(h^4). \]
+Hence $\nabla_h^2u=\nabla^2u+O(h^2)$: second-order accurate, with the leading error governed by the fourth derivatives along the grid axes. The error is not rotationally symmetric: $u_{xxxx}+u_{yyyy}=\nabla^4u-2u_{xxyy}$, which is why the nine-point stencil with diagonal neighbours can improve the isotropy.
+
+\textbf{Numerical check.} For the harmonic function $u=\mathrm e^x\sin y$ at $(0.3,0.7)$ the stencil returns $1.4493\times10^{-3}$, $3.6233\times10^{-4}$, $9.058\times10^{-5}$ for $h=0.1,0.05,0.025$ (exact Laplacian $0$), equal to the predicted $\frac{h^2}{12}\cdot2\mathrm e^{0.3}\sin0.7$ to all printed digits; halving $h$ divides the error by $4$.
+
+\textbf{What to remember.} Five-point stencil: $(\text{sum of 4 neighbours}-4u)/h^2$, truncation error $\frac{h^2}{12}(u_{xxxx}+u_{yyyy})$. Note that the notebook's statement of the same error with a minus sign uses the opposite sign convention (exact minus discrete).
+\end{qa}
+
+\begin{qa}[notebook Q417]{Near the boundary of the domain the five-point stencil for $\nabla^2u=f$ on a uniform grid of spacing $h$ refers to neighbours that lie outside. Give the modified equations at a boundary node on the west side ($x=0$) for (a) a Dirichlet condition $u=g$, (b) a Neumann condition $\partial u/\partial n=q$ ($n$ the outward normal), and (c) a Robin condition $au+b\,\partial u/\partial n=r$; indicate the changes on the east boundary.}\label{ch41:cp-q417}
+\textbf{(a) Dirichlet.} If the west neighbour of node $(i,j)$ is a boundary node with known value $g_{i-1,j}$, nothing is eliminated: the known value moves to the right-hand side,
+\[ u_{i+1,j}+u_{i,j+1}+u_{i,j-1}-4u_{i,j}=h^2f_{i,j}-g_{i-1,j}. \]
+(If the boundary nodes themselves are unknowns, simply set $u=g$ there and drop the equation.)
+
+\textbf{(b) Neumann, ghost-point method.} Place unknowns on the boundary and introduce a fictitious node $(i-1,j)$ outside the domain (here $i$ labels the boundary column). On the west side the outward normal is $-x$, so $\partial u/\partial n=-u_x=q$ and the centred difference at the boundary node gives $u_x\approx(u_{i+1,j}-u_{i-1,j})/(2h)=-q$, i.e.
+\[ u_{i-1,j}=u_{i+1,j}+2hq. \]
+Substituting into the five-point equation at the boundary node,
+\[ 2u_{i+1,j}+u_{i,j+1}+u_{i,j-1}-4u_{i,j}=h^2f_{i,j}-2hq. \]
+The two $x$-neighbours are replaced by twice the interior one, and the flux data enter the right-hand side. A pure Neumann problem is singular (constants) and requires the compatibility condition $\int f\,\mathrm dA=\oint q\,\mathrm ds$.
+
+\textbf{(c) Robin.} On the west side $au-b\,u_x=r$, so $u_x=(au-r)/b$ and the centred difference gives $u_{i-1,j}=u_{i+1,j}+\frac{2h}b(r-au_{i,j})$. Substituting,
+\[ 2u_{i+1,j}+u_{i,j+1}+u_{i,j-1}-\left(4+\frac{2ha}b\right)u_{i,j}=h^2f_{i,j}-\frac{2hr}b. \]
+For $b\to0$ this reduces to a Dirichlet condition; for $a=0$, $b=1$ it reduces to the Neumann equation above with $q=r$.
+
+\textbf{East side.} There $\partial u/\partial n=+u_x$, so a Neumann condition gives $u_{i+1,j}=u_{i-1,j}+2hq$ and the equation is $2u_{i-1,j}+u_{i,j+1}+u_{i,j-1}-4u_{i,j}=h^2f_{i,j}-2hq$ (the same sign of the flux term as on the west side: the outward-flux data always enter as $-2hq$). The Robin equation is obtained in the same way. At corners apply the construction in both directions.
+
+\textbf{Correction to the source.} The notebook wrote $+2q/h$ for the east boundary; the correct sign is minus, as shown, because the outward normal flux enters identically on all sides.
+
+\textbf{Accuracy check.} For $u=\mathrm e^x\cos y+x^2+xy$ on the unit square with Dirichlet data on three sides and a Neumann (or Robin $2u-u_x=r$) condition on $x=0$, the maximum error is $7.4\times10^{-4},1.9\times10^{-4},4.7\times10^{-5}$ (Neumann) and $4.5\times10^{-4},1.1\times10^{-4},2.8\times10^{-5}$ (Robin) for $h=1/10,1/20,1/40$, ratios $\approx4$: the ghost-point treatment preserves second-order accuracy.
+
+\textbf{What to remember.} Ghost point from the centred boundary condition, then eliminate it: Neumann gives $2u_{in}$ and $-2hq$ on the right; Robin adds $2ha/b$ to the diagonal and $-2hr/b$ on the right.
+\end{qa}
+
+\begin{qa}[notebook Q418]{Discretising $-\nabla^2u=f$ on the unit square with homogeneous Dirichlet conditions using the five-point stencil on an $N\times N$ grid of interior points ($h=1/(N+1)$) gives a linear system $A\mathbf u=\mathbf f$ of $N^2$ equations. Write the system and discuss the properties of $A$: sparsity, symmetry, positive definiteness and diagonal dominance.}\label{ch41:cp-q418}
+\textbf{System.} At each interior node,
+\[ \frac{4u_{i,j}-u_{i+1,j}-u_{i-1,j}-u_{i,j+1}-u_{i,j-1}}{h^2}=f_{i,j},\qquad 1\le i,j\le N, \]
+with boundary values already substituted (they vanish). Number the unknowns row by row, $k=i+(j-1)N$. Then $A=\frac1{h^2}\left(I_N\otimes T_N+T_N\otimes I_N\right)$, $T_N=\mathrm{tridiag}(-1,2,-1)$, i.e.\ block tridiagonal with $N\times N$ blocks: diagonal blocks $B=\mathrm{tridiag}(-1,4,-1)$ and off-diagonal blocks $-I$, all divided by $h^2$.
+
+\textbf{Sparsity.} Each row has at most five non-zero entries ($4/h^2$ on the diagonal, $-1/h^2$ for each existing neighbour), so $\mathrm{nnz}=5N^2-4N=O(N^2)$ out of $N^4$ entries (for $N=15$: $1065$ of $50625$). The bandwidth is $N$, which is what causes fill-in in direct factorisation.
+
+\textbf{Symmetry.} Neighbour coupling is mutual, $A_{k\ell}=A_{\ell k}$, so $A=A^T$ (it is the discrete form of the self-adjoint operator $-\nabla^2$).
+
+\textbf{Positive definiteness.} Summation by parts gives
+\[ h^2\,\mathbf u^TA\mathbf u=\sum_{i=0}^{N}\sum_{j=1}^N(u_{i+1,j}-u_{i,j})^2+\sum_{i=1}^N\sum_{j=0}^{N}(u_{i,j+1}-u_{i,j})^2>0 \]
+with $u=0$ on the boundary, zero only for $\mathbf u=0$ (a grid function with zero differences everywhere and zero boundary values vanishes). Exactly, the eigenvalues are $\lambda_{pq}=\frac4{h^2}\left[\sin^2\frac{p\pi}{2(N+1)}+\sin^2\frac{q\pi}{2(N+1)}\right]>0$; numerically I checked symmetry and positivity of the spectrum for $N=7,15,31$.
+
+\textbf{Diagonal dominance.} $|a_{kk}|=4/h^2\ge\sum_{\ell\ne k}|a_{k\ell}|$, with equality for nodes with four interior neighbours, strict inequality for nodes next to the boundary (fewer unknown neighbours: $4N-4$ rows, e.g.\ $56$ of $225$ for $N=15$). So $A$ is weakly diagonally dominant and irreducible with at least one strictly dominant row, which guarantees non-singularity.
+
+\textbf{M-matrix.} Positive diagonal, non-positive off-diagonal entries and $A^{-1}\ge0$ elementwise: this is the discrete maximum principle ($f\ge0\Rightarrow u\ge0$) and it makes the Jacobi and Gauss--Seidel iterations converge.
+
+\textbf{Why it matters.} Symmetry and positive definiteness allow Cholesky and conjugate gradients, sparsity and diagonal dominance allow Jacobi/Gauss--Seidel/multigrid, and the condition number grows like $h^{-2}$ (treated in the next questions).
+
+\textbf{What to remember.} Sparse (5 per row), symmetric, positive definite, weakly diagonally dominant M-matrix. Common mistake: for the Neumann problem $A$ is only positive semi-definite (singular).
+\end{qa}
+
+\begin{qa}[notebook Q419]{For the five-point discretisation $A=\frac1{h^2}(I\otimes T+T\otimes I)$ of $-\nabla^2$ on an $N\times N$ interior grid ($h=1/(N+1)$, $T=\mathrm{tridiag}(-1,2,-1)$, Dirichlet conditions), find the eigenvalues, the spectral condition number $\kappa_2(A)$ and its scaling with $h$, and the consequences for the choice of linear solver.}\label{ch41:cp-q419}
+\textbf{Eigenvalues.} $T$ has eigenvalues $4\sin^2\frac{p\pi}{2(N+1)}$, $p=1,\dots,N$, with eigenvectors $\sin(p\pi x_i)$; the Kronecker sum has the sums of eigenvalue pairs:
+\[ \lambda_{pq}=\frac4{h^2}\left[\sin^2\frac{p\pi}{2(N+1)}+\sin^2\frac{q\pi}{2(N+1)}\right],\qquad1\le p,q\le N. \]
+Smallest: $p=q=1$, $\lambda_{\min}=\frac8{h^2}\sin^2\frac\pi{2(N+1)}\approx2\pi^2$ (the lowest continuum eigenvalue of the unit square, as it must be). Largest: $p=q=N$, $\lambda_{\max}=\frac8{h^2}\cos^2\frac\pi{2(N+1)}\approx8/h^2$ (the grid-scale checkerboard mode).
+
+\textbf{Condition number.}
+\[ \kappa_2(A)=\frac{\lambda_{\max}}{\lambda_{\min}}=\cot^2\frac\pi{2(N+1)}\approx\frac4{\pi^2h^2}=O(h^{-2}). \]
+Numerically: $N=7,15,31$ give $25.27,103.09,414.35$ (formula: identical), and the asymptotic value $4/(\pi h)^2$ gives $25.9,103.8,415.0$; each halving of $h$ multiplies $\kappa$ by $4$. The growth comes from $\lambda_{\max}$, which scales with $h^{-2}$ because shorter wavelengths are resolved, while $\lambda_{\min}$ stays fixed by the domain size.
+
+\textbf{Consequences.}
+(i) Stationary iterations (Jacobi, Gauss--Seidel, SOR) converge with rate $1-O(h^2)$, so the iteration count to reduce the error by a fixed factor is $O(h^{-2})$ and grows with the grid.
+(ii) Conjugate gradients satisfy $\|e_m\|_A\le2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m\|e_0\|_A$, so $m=O(\sqrt\kappa)=O(h^{-1})$ iterations; for $N=31$, a reduction by $10^{-6}$ needs at most about $\frac{\sqrt{414}}2\ln(2\times10^6)\approx150$ iterations, independent of $f$.
+(iii) Preconditioning lowers the effective condition number: multigrid makes the iteration count independent of $h$, whereas incomplete Cholesky mainly reduces the constant (and, in its modified form, the power of $h^{-1}$).
+(iv) Multigrid exploits the spectrum directly: smoothers damp the high-wavenumber part (eigenvalues of order $h^{-2}$) quickly and the coarse grid handles the smooth part, for $O(N^2)$ work for $N^2$ unknowns. Sparse direct solvers are viable for moderate 2D grids, but fill-in makes them expensive for large or 3D grids; dense solvers are out of the question.
+
+\textbf{What to remember.} $\kappa=\cot^2\frac\pi{2(N+1)}\approx\frac4{\pi^2h^2}$; Jacobi/GS cost $O(h^{-2})$ sweeps, CG $O(h^{-1})$, multigrid $O(1)$.
+\end{qa}
+
+\begin{qa}[notebook Q420]{Describe the Jacobi and Gauss--Seidel iterations for the linear system $A\mathbf u=\mathbf b$ from the five-point discretisation of $-\nabla^2u=f$ on an $N\times N$ interior grid ($h=1/(N+1)$) with Dirichlet conditions. Write $A=D-L-U$, derive the iteration matrices $B_J$ and $B_{GS}$, and compare their spectral radii and convergence rates.}\label{ch41:cp-q420}
+\textbf{Splitting.} Write $A=D-L-U$, with $D$ the diagonal ($4/h^2$ times the identity) and $L$, $U$ the negatives of the strictly lower and upper triangles. An iteration solves for the diagonal part using the latest information.
+
+\textbf{Jacobi.} $D\mathbf u^{(k+1)}=(L+U)\mathbf u^{(k)}+\mathbf b$, so $\mathbf u^{(k+1)}=B_J\mathbf u^{(k)}+D^{-1}\mathbf b$, $B_J=D^{-1}(L+U)=I-\frac{h^2}4A$. At a grid point
+\[ u_{i,j}^{(k+1)}=\tfrac14\left(u_{i+1,j}^{(k)}+u_{i-1,j}^{(k)}+u_{i,j+1}^{(k)}+u_{i,j-1}^{(k)}+h^2f_{i,j}\right): \]
+each point is replaced by the average of its neighbours plus a source term, all updates done simultaneously (parallel).
+
+\textbf{Gauss--Seidel.} Use the new values as soon as they are available: $(D-L)\mathbf u^{(k+1)}=U\mathbf u^{(k)}+\mathbf b$, $B_{GS}=(D-L)^{-1}U$. In lexicographic order
+\[ u_{i,j}^{(k+1)}=\tfrac14\left(u_{i-1,j}^{(k+1)}+u_{i,j-1}^{(k+1)}+u_{i+1,j}^{(k)}+u_{i,j+1}^{(k)}+h^2f_{i,j}\right). \]
+
+\textbf{Convergence criterion.} The error obeys $\mathbf e^{(k+1)}=B\mathbf e^{(k)}$, so the iteration converges for every start iff $\rho(B)<1$. Since $A$ is symmetric positive definite, Gauss--Seidel converges; Jacobi converges because $A$ is irreducibly weakly diagonally dominant.
+
+\textbf{Spectral radii.} $B_J=I-\frac{h^2}4A$ has the same eigenvectors as $A$, with eigenvalues $\mu_{pq}=1-\frac{h^2}4\lambda_{pq}=\frac12\left[\cos\frac{p\pi}{N+1}+\cos\frac{q\pi}{N+1}\right]$ and
+\[ \rho(B_J)=\cos\frac\pi{N+1}=1-\frac{\pi^2h^2}2+O(h^4). \]
+For the consistently ordered five-point matrix (Young), the Gauss--Seidel eigenvalues are the squares of the Jacobi ones, $\rho(B_{GS})=\rho(B_J)^2=\cos^2\frac\pi{N+1}=1-\pi^2h^2+O(h^4)$. Numerically (dense eigenvalue computation) for $N=7,15,31$: $\rho(B_J)=0.9239,0.9808,0.9952$ and $\rho(B_{GS})=0.8536,0.9619,0.9904$, matching the formulas.
+
+\textbf{Convergence rate.} The rate $-\ln\rho$ is $\approx\pi^2h^2/2$ (Jacobi) and $\pi^2h^2$ (Gauss--Seidel): Gauss--Seidel needs half as many sweeps, but both need $O(h^{-2})$. To reduce the error by $10^{-6}$ one needs $\ln(10^{-6})/\ln\rho$ sweeps: $712$ (Jacobi) and $356$ (GS) for $N=15$, $2862$ and $1431$ for $N=31$; a factor $4$ more when $h$ is halved.
+
+\textbf{Mechanism.} Both methods damp the grid-scale (high-wavenumber) components of the error in a few sweeps, because those have eigenvalues $\mu$ far from $\pm1$, but leave the long-wavelength components nearly untouched ($\mu\approx1$). That is why they are poor stand-alone solvers on fine grids but excellent smoothers in multigrid.
+
+\textbf{What to remember.} $\rho(B_J)=\cos\frac\pi{N+1}$, $\rho(B_{GS})=\rho(B_J)^2$, both iteration counts scale like $h^{-2}$.
+\end{qa}
+
+\begin{qa}[notebook Q421]{Derive the successive over-relaxation (SOR) method for $A\mathbf u=\mathbf b$, $A=D-L-U$, and apply it to the five-point discretisation of the Poisson equation on an $N\times N$ interior grid with Dirichlet conditions ($h=1/(N+1)$). Find the optimal relaxation parameter $\omega_{opt}$, the corresponding spectral radius and the resulting iteration count.}\label{ch41:cp-q421}
+\textbf{Derivation.} Gauss--Seidel computes a provisional value $u^{GS}$ at each point. SOR extrapolates the correction $u^{GS}-u^{(k)}$ by a factor $\omega$:
+\[ u_{i,j}^{(k+1)}=(1-\omega)u_{i,j}^{(k)}+\omega\,u_{i,j}^{GS}=(1-\omega)u_{i,j}^{(k)}+\frac\omega4\left(u_{i-1,j}^{(k+1)}+u_{i,j-1}^{(k+1)}+u_{i+1,j}^{(k)}+u_{i,j+1}^{(k)}+h^2f_{i,j}\right). \]
+In matrix form $(D-\omega L)\mathbf u^{(k+1)}=\left[(1-\omega)D+\omega U\right]\mathbf u^{(k)}+\omega\mathbf b$, with iteration matrix $B_\omega=(D-\omega L)^{-1}\left[(1-\omega)D+\omega U\right]$. For $\omega=1$ it is Gauss--Seidel; $\omega<1$ under-relaxes, $\omega>1$ over-relaxes. Kahan's theorem: $\rho(B_\omega)\ge|\omega-1|$, so convergence requires $0<\omega<2$, and for symmetric positive definite $A$ the whole interval $0<\omega<2$ converges (Ostrowski--Reich).
+
+\textbf{Optimal $\omega$.} For consistently ordered matrices such as this one (Young), the eigenvalues $\lambda$ of $B_\omega$ and $\mu$ of the Jacobi matrix are related by $(\lambda+\omega-1)^2=\omega^2\mu^2\lambda$. If $\omega$ is chosen so that the roots are complex for the largest $\mu=\rho_J$, all roots have modulus $\omega-1$. The smallest such $\omega$ makes the discriminant vanish at $\mu=\rho_J$:
+\[ \omega_{opt}=\frac2{1+\sqrt{1-\rho_J^2}},\qquad\rho(B_{\omega_{opt}})=\omega_{opt}-1. \]
+With $\rho_J=\cos\frac\pi{N+1}$ we have $\sqrt{1-\rho_J^2}=\sin\frac\pi{N+1}$, therefore
+\[ \omega_{opt}=\frac2{1+\sin\pi h}=2-2\pi h+O(h^2),\qquad \rho(B_{\omega_{opt}})=\frac{1-\sin\pi h}{1+\sin\pi h}=1-2\pi h+O(h^2). \]
+Numerical check: for $N=7,15,31$ the spectral radius of the SOR matrix with this $\omega$ is $0.4465,0.6735,0.8215$, equal to $\omega_{opt}-1$; a scan of $\omega$ at $N=15$ gives its minimum $0.680$ on the scan grid at $\omega=1.68$, consistent with $\omega_{opt}=1.6735$.
+
+\textbf{Gain.} The convergence rate improves from $O(h^2)$ (Jacobi, Gauss--Seidel) to $O(h)$, so the number of sweeps is $O(h^{-1})$ instead of $O(h^{-2})$. For a reduction by $10^{-6}$: $N=15$ needs $35$ SOR sweeps (against $356$ Gauss--Seidel and $712$ Jacobi), $N=31$ needs $70$ (against $1431$ and $2862$). Intuition: Gauss--Seidel under-corrects the smooth long-wavelength error, over-relaxation pushes the correction further in the same direction; $\omega=1$ is too little, $\omega\ge2$ diverges, and the optimum balances the two (for $\omega>\omega_{opt}$ the radius $\omega-1$ increases again).
+
+\textbf{What to remember.} $\omega_{opt}=2/(1+\sin\frac\pi{N+1})$, $\rho=\omega_{opt}-1\approx1-2\pi h$; this requires knowing $\rho_J$ (available for the model problem, estimated for general ones) and a consistent ordering.
+\end{qa}

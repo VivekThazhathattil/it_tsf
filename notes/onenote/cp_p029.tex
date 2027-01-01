@@ -1,0 +1,245 @@
+%%CH 25
+\begin{qa}[notebook P651]{In a two-dimensional (plane) irrotational incompressible flow, a source of strength $m$ (volume flow rate per unit depth, m$^2$/s) sits at $(-a,0)$, a sink of equal strength $m$ sits at $(a,0)$, and a uniform stream $U$ flows along the $x$-axis. Show that there are two stagnation points on the $x$-axis at $x=\pm a\sqrt{1+m/(\pi aU)}$, that the streamline through them is $\psi=0$, and that $\psi=0$ is a closed oval whose maximum half-width $h$ solves $h=a\cot(\pi Uh/m)$ (the Rankine body).}\label{ch25:cp-p651}
+\textbf{Idea.} A source pushes fluid out, a sink swallows it, and the uniform stream sweeps past. Since the source and sink are equal, all the fluid emitted is swallowed again, so the fluid coming from the source can never escape to infinity: it is trapped in a closed region that the oncoming stream cannot enter. The boundary of that region is a streamline, and we may replace the trapped fluid by a solid body. This is the plane analogue of putting a bluff body into a stream.
+
+\textbf{Stream function.} The three flows add (Laplace's equation is linear). Let $\theta_1$ and $\theta_2$ be the polar angles of the field point $(x,y)$ measured from the source and from the sink, respectively, i.e.\ $\theta_1=\arg(z+a)$, $\theta_2=\arg(z-a)$ with $z=x+\mathrm{i}y$. A source has $\psi=\frac m{2\pi}\theta$ and a sink the negative, so
+\begin{equation}\psi=Uy+\frac m{2\pi}(\theta_1-\theta_2),\qquad w(z)=Uz+\frac m{2\pi}\ln\frac{z+a}{z-a}.\end{equation}
+Here $w=\phi+\mathrm{i}\psi$ is the complex potential and $u-\mathrm{i}v=\mathrm{d}w/\mathrm{d}z$.
+
+\textbf{Stagnation points.} On the axis $y=0$ the velocity is purely along $x$:
+\begin{equation}u=\frac{\mathrm dw}{\mathrm dz}=U+\frac m{2\pi}\Big[\frac1{x+a}-\frac1{x-a}\Big]=U-\frac{ma}{\pi(x^2-a^2)}.\end{equation}
+Between the source and the sink ($|x|<a$) the second term is positive, so $u>U>0$ and there is no stagnation point. Outside, $u=0$ gives $x^2-a^2=ma/(\pi U)$, i.e.
+\begin{equation}\boxed{x_s=\pm a\sqrt{1+\frac m{\pi aU}}}\end{equation}
+These are two points on the axis, in front of the source and behind the sink.
+
+\textbf{The stagnation streamline is $\psi=0$.} On the axis outside the segment $[-a,a]$ the two angles are equal ($\theta_1=\theta_2=0$ for $x>a$, both $\pi$ for $x<-a$), so $\psi=0$ there, and in particular at both stagnation points. A stagnation point has $\psi=\psi_s$ equal to the value on its streamline, hence $\psi=0$ is the streamline through them.
+
+\textbf{It is a closed oval.} On $\psi=0$ and $y>0$: $Uy=\frac m{2\pi}(\theta_2-\theta_1)$, where $\theta_2-\theta_1\in(0,\pi)$ is the angle under which the segment from source to sink is seen from the point. Far away this angle is about $2ay/r^2$ with $r^2=x^2+y^2$, so the equation becomes $Uy\approx m a y/(\pi r^2)$, which can hold only for $r^2\lesssim ma/(\pi U)$. Hence the curve cannot go to infinity: it is a closed curve through the stagnation points, symmetric about both axes.
+
+\textbf{Maximum width.} By symmetry the widest point is on the $y$-axis, $(0,h)$. There $\theta_1=\arctan(h/a)$ and $\theta_2=\pi-\arctan(h/a)$, so $\theta_1-\theta_2=2\arctan(h/a)-\pi$ and $\psi=0$ gives
+\begin{equation}Uh=\frac m{2\pi}\Big[\pi-2\arctan\frac ha\Big]=\frac m\pi\arctan\frac ah\ \ \Longrightarrow\ \ \tan\frac{\pi Uh}m=\frac ah,\qquad\boxed{h=a\cot\frac{\pi Uh}m}\end{equation}
+(transcendental, solved numerically). For $m=2$, $a=U=1$: $x_s=1.279$, $h=0.638$ (checked numerically: $\psi(0,h)=10^{-15}$, $u(x_s)=0$), so the body is $2.56$ long and $1.28$ wide.
+
+\textbf{Limits.} For $a\to0$ with the doublet strength $2am$ fixed, the oval tends to a circular cylinder, as the problem statement notes. For $m\to0$ the body is a thin needle of half-width $\approx m/2U$ along $[-a,a]$; for large $m/\pi aU$ it is nearly a circle of radius $\approx\sqrt{am/\pi U}$.
+
+\textbf{What to remember.} Source $+$ sink $+$ stream gives a closed body bounded by $\psi=0$; stagnation points at $\pm a\sqrt{1+m/\pi aU}$; the equation for the half-width is transcendental.
+\end{qa}
+
+\begin{qa}[notebook P652]{A two-dimensional potential (point) vortex of clockwise circulation $\Gamma$ sits at $(0,a)$ above a flat plate lying along the $x$-axis, and a uniform stream $U$ along $x$ flows over it. Use the image vortex to show that for $\Gamma>\pi Ua$ the flow is that past an oval-shaped body, with two stagnation points on the plate. If the pressure far away ($x=\pm\infty$) and below the plate is $p_\infty$, show that the pressure on the plate is $p_\infty-p=\dfrac{\rho\Gamma^2a^2}{2\pi^2(x^2+a^2)^2}-\dfrac{\rho U\Gamma a}{\pi(x^2+a^2)}$ and that the total upward force per unit length on the plate is $F=\dfrac{\rho\Gamma^2}{4\pi a}-\rho U\Gamma$.}\label{ch25:cp-p652}
+\textbf{Method of images.} A rigid plate is a streamline: the normal velocity must vanish on $y=0$. Add to the real vortex an image vortex of the opposite sense (counterclockwise, circulation $\Gamma$) at $(0,-a)$; by symmetry the vertical velocities cancel on the plate. With $z=x+\mathrm{i}y$ and the convention that a counterclockwise vortex at $z_0$ has $w=-\frac{\mathrm{i}\Gamma}{2\pi}\ln(z-z_0)$,
+\begin{equation}w(z)=Uz+\frac{\mathrm{i}\Gamma}{2\pi}\ln\frac{z-\mathrm{i}a}{z+\mathrm{i}a},\qquad\psi=Uy+\frac\Gamma{2\pi}\ln\frac{r_1}{r_2},\end{equation}
+where $r_1,r_2$ are the distances to the real vortex and to its image. On $y=0$, $r_1=r_2$ so $\psi=0$: the plate is indeed a streamline (and $v=0$ there).
+
+\textbf{Velocity and stagnation points on the plate.} $u-\mathrm{i}v=\mathrm{d}w/\mathrm{d}z$ at $z=x$:
+\begin{equation}u=U+\frac{\mathrm{i}\Gamma}{2\pi}\Big[\frac1{x-\mathrm{i}a}-\frac1{x+\mathrm{i}a}\Big]=U-\frac{\Gamma a}{\pi(x^2+a^2)},\qquad v=0.\end{equation}
+(The clockwise vortex induces a leftward velocity below it, opposing the stream, and the image doubles the effect at the plate.) Setting $u=0$ gives $x^2+a^2=\Gamma a/(\pi U)$, i.e.\ two stagnation points $x=\pm\sqrt{\Gamma a/\pi U-a^2}$, real when $\Gamma>\pi Ua$.
+
+\textbf{The oval.} The streamline $\psi=0$ consists of the plate and, for $y>0$, of $Uy=\frac\Gamma{2\pi}\ln(r_2/r_1)$. Far away $r_2^2-r_1^2=4ay$ gives $\ln(r_2/r_1)\approx2ay/r^2$, so $Uy\approx\Gamma ay/(\pi r^2)$ and the curve can only exist inside $r^2\lesssim\Gamma a/\pi U$: it is a closed curve through the stagnation points enclosing the vortex. Sketch: the stream comes from the left, splits at the left stagnation point, goes over the oval and rejoins at the right one; inside the oval the fluid circulates clockwise around the vortex. Outside, the flow looks like that past an oval body sitting on the plate.
+
+\textbf{Pressure.} Bernoulli along the plate streamline, with $p=p_\infty$ and speed $U$ at $x=\pm\infty$ (the pressure is the same at infinity and below the plate): $p+\frac12\rho u^2=p_\infty+\frac12\rho U^2$. Hence
+\begin{equation}p_\infty-p=\frac\rho2(u^2-U^2)=\frac\rho2\Big[\frac{\Gamma^2a^2}{\pi^2(x^2+a^2)^2}-\frac{2U\Gamma a}{\pi(x^2+a^2)}\Big],\end{equation}
+which is the stated result. The first term (the vortex's own induced speed squared) lowers the pressure, giving suction; the second (interaction with the stream) raises it, because $u<U$ there.
+
+\textbf{Force.} The fluid above pushes down with $p$, the fluid below pushes up with $p_\infty$, so the net upward force per unit length is $F=\int_{-\infty}^\infty(p_\infty-p)\,\mathrm dx$. With $\int\frac{\mathrm dx}{x^2+a^2}=\frac\pi a$ and $\int\frac{\mathrm dx}{(x^2+a^2)^2}=\frac\pi{2a^3}$:
+\begin{equation}\boxed{F=\frac{\rho\Gamma^2a^2}{2\pi^2}\frac\pi{2a^3}-\frac{\rho U\Gamma a}\pi\frac\pi a=\frac{\rho\Gamma^2}{4\pi a}-\rho U\Gamma}\end{equation}
+(numerically confirmed for $\Gamma=3$, $a=U=1$: $-2.284$). The first term is positive (upward): suction under the vortex's own induced flow. The second is negative (downward): the stream is slowed on the plate ($u<U$), so the pressure there is above $p_\infty$ and pushes the plate down, with the Kutta--Joukowski magnitude $\rho U\Gamma$.
+
+\textbf{What to remember.} Images give $u=U-\Gamma a/[\pi(x^2+a^2)]$ on the plate; $F=\rho\Gamma^2/4\pi a-\rho U\Gamma$; the oval exists only if $\Gamma>\pi Ua$.
+\end{qa}
+
+\begin{qa}[notebook P661]{In a two-dimensional constant-density potential flow, a source of strength $m$ (volume flow rate per unit depth, m$^2$/s) is located a distance $a$ above an infinite rigid plane wall, the fluid being at rest and at pressure $p_\infty$ far away. Find the velocity on the wall, the pressure on the wall, and the net force per unit length that the flow exerts on the wall.}\label{ch25:cp-p661}
+\textbf{Image.} Put the wall along $y=0$ and the source at $(0,a)$. A wall is a streamline, so we need $v=0$ on $y=0$. An identical source of strength $m$ at the mirror point $(0,-a)$ gives, by symmetry, vertical velocities that cancel on $y=0$. With $z=x+\mathrm{i}y$,
+\begin{equation}w(z)=\frac m{2\pi}\big[\ln(z-\mathrm{i}a)+\ln(z+\mathrm{i}a)\big]=\frac m{2\pi}\ln(z^2+a^2).\end{equation}
+
+\textbf{Velocity on the wall.} $u-\mathrm{i}v=\mathrm{d}w/\mathrm{d}z=\dfrac{m}{\pi}\dfrac{z}{z^2+a^2}$, which on $z=x$ is real:
+\begin{equation}\boxed{u=\frac{m\,x}{\pi(x^2+a^2)},\qquad v=0.}\end{equation}
+Fluid flows away from the point below the source (the foot, $x=0$, is a stagnation point), reaches a maximum speed $m/(2\pi a)$ at $|x|=a$, and decays as $m/\pi|x|$ far away.
+
+\textbf{Pressure.} Bernoulli's equation for steady irrotational flow, with the fluid at rest ($u\to0$) and pressure $p_\infty$ far away, gives $p+\frac12\rho u^2=p_\infty$, hence
+\begin{equation}\boxed{p-p_\infty=-\frac{\rho m^2}{2\pi^2}\frac{x^2}{(x^2+a^2)^2}.}\end{equation}
+The wall pressure is everywhere below $p_\infty$, lowest at $|x|=a$.
+
+\textbf{Force on the wall.} If the other side of the wall is at $p_\infty$, the net upward (towards the source) force per unit length is
+\begin{equation}F=\int_{-\infty}^\infty(p_\infty-p)\,\mathrm dx=\frac{\rho m^2}{2\pi^2}\int_{-\infty}^\infty\frac{x^2\,\mathrm dx}{(x^2+a^2)^2}=\frac{\rho m^2}{2\pi^2}\cdot\frac\pi{2a}=\boxed{\frac{\rho m^2}{4\pi a}}\end{equation}
+(the integral is $\pi/2a$: checked numerically). The wall is sucked towards the source: the reaction force on the fluid is the same, directed away from the source.
+
+\textbf{What to remember.} Image source of the same sign for a wall; $u=mx/\pi(x^2+a^2)$; the wall is attracted to the source with $F=\rho m^2/4\pi a$ per unit length.
+\end{qa}
+
+\begin{qa}[notebook P662]{A two-dimensional constant-density potential flow takes place in the quarter-plane $x>0$, $y>0$ bounded by two perpendicular rigid walls (a right-angle corner), and a circular cylinder of radius $a$ has its axis on the corner so that it occupies the quarter-disc $r<a$. Far from the corner the flow is the corner flow $w=Az^2$ (stream function $\psi=A r^2\sin2\theta$, $A$ a constant with units 1/s). Find the stream function and the velocity components in the presence of the cylinder.}\label{ch25:cp-p662}
+\textbf{Setting.} The figure of the source problem is not reproduced; a uniform stream is not compatible with both walls, so the natural far field in a right-angle corner is the stagnation-type flow $w=Az^2$, i.e.\ $\psi=Ar^2\sin2\theta$, with $\psi=0$ on both walls $\theta=0$ and $\theta=\pi/2$. We therefore treat that flow; any other far-field power $w=Az^n$ is handled the same way.
+
+\textbf{Circle theorem.} Milne-Thomson's circle theorem says that for a flow with complex potential $f(z)$ having all singularities outside $|z|=a$, the potential of the same flow with a cylinder $|z|=a$ inserted is $w=f(z)+\overline{f}(a^2/z)$ where $\overline f(z)=\overline{f(\bar z)}$. With $f=Az^2$:
+\begin{equation}w(z)=A\Big(z^2+\frac{a^4}{z^2}\Big).\end{equation}
+Check: on $z=a\mathrm{e}^{\mathrm{i}\theta}$ the second term is $a^4\mathrm{e}^{-2\mathrm{i}\theta}/a^2=a^2\mathrm{e}^{-2\mathrm{i}\theta}$, so $w=2Aa^2\cos2\theta$ is real, $\psi=0$: the cylinder surface is a streamline. On the walls $z$ real or imaginary gives $z^2$ and $a^4/z^2$ real, so $\psi=0$ there too. So all boundary conditions hold (the quarter-plane with the quarter-disc removed is just a quarter of the full-plane flow, which is symmetric under reflection in both axes).
+
+\textbf{Stream function and velocities.} Writing $z^2=r^2\mathrm{e}^{2\mathrm{i}\theta}$, $z^{-2}=r^{-2}\mathrm{e}^{-2\mathrm{i}\theta}$:
+\begin{equation}\psi=A\Big(r^2-\frac{a^4}{r^2}\Big)\sin2\theta,\qquad\phi=A\Big(r^2+\frac{a^4}{r^2}\Big)\cos2\theta.\end{equation}
+With $u_r=\frac1r\partial_\theta\psi$ and $u_\theta=-\partial_r\psi$ (consistent with $w'=(u_r-\mathrm{i}u_\theta)\mathrm{e}^{-\mathrm{i}\theta}$):
+\begin{equation}\boxed{u_r=2A\Big(r-\frac{a^4}{r^3}\Big)\cos2\theta,\qquad u_\theta=-2A\Big(r+\frac{a^4}{r^3}\Big)\sin2\theta.}\end{equation}
+On $r=a$: $u_r=0$ and $u_\theta=-4Aa\sin2\theta$, largest at $\theta=45^\circ$ ($4Aa$, twice the uncylindered value $2Aa$). The Cartesian components follow from $u-\mathrm{i}v=\mathrm dw/\mathrm dz=2A(z-a^4/z^3)$.
+
+\textbf{What to remember.} A cylinder in a corner flow: add the image term $a^4/z^2$ to $z^2$; the surface speed is $4Aa\sin2\theta$.
+\end{qa}
+
+\begin{qa}[notebook P653]{A point source of volume flow rate $Q$ (m$^3$/s) sits at the origin of an unbounded fluid. Argue that in spherical coordinates $(r,\theta,\varphi)$ the velocity is $u_r=Q/(4\pi r^2)$, $u_\theta=0$, that the velocity potential depends only on $r$ and the Stokes stream function only on $\theta$, and integrate to show $\phi=-Q/(4\pi r)$ and $\psi=-Q\cos\theta/(4\pi)$.}\label{ch25:cp-p653}
+\textbf{Symmetry.} The source has no preferred direction, so the flow is spherically symmetric: the velocity can only be radial, $u_\theta=u_\varphi=0$, and $u_r$ can depend only on $r$. The volume flux through any sphere of radius $r$ is $Q$ (incompressible fluid, nothing is created between the spheres), so $4\pi r^2u_r=Q$:
+\begin{equation}u_r=\frac Q{4\pi r^2},\qquad u_\theta=0.\end{equation}
+
+\textbf{Potential.} The flow is irrotational ($\nabla\times$ of a radial field depending only on $r$ vanishes), so $\bm u=\nabla\phi$ with $u_r=\partial_r\phi$, $u_\theta=\frac1r\partial_\theta\phi=0$. The second relation says $\phi$ does not depend on $\theta$, nor on $\varphi$: $\phi=\phi(r)$. Then
+\begin{equation}\frac{\mathrm d\phi}{\mathrm dr}=\frac Q{4\pi r^2}\ \Longrightarrow\ \boxed{\phi=-\frac Q{4\pi r}}\end{equation}
+(constant set to $0$ so that $\phi\to0$ far away).
+
+\textbf{Stream function.} For an axisymmetric incompressible flow the Stokes stream function (with the axis $\theta=0$) is defined by
+\begin{equation}u_r=\frac1{r^2\sin\theta}\frac{\partial\psi}{\partial\theta},\qquad u_\theta=-\frac1{r\sin\theta}\frac{\partial\psi}{\partial r}.\end{equation}
+$u_\theta=0$ gives $\partial_r\psi=0$, so $\psi=\psi(\theta)$ only. Then $u_r=Q/4\pi r^2$ gives $\mathrm d\psi/\mathrm d\theta=\frac Q{4\pi}\sin\theta$, hence
+\begin{equation}\boxed{\psi=-\frac{Q\cos\theta}{4\pi}}\end{equation}
+(up to a constant). Check: the flux through the cap $\theta<\theta_0$ of a sphere is $2\pi[\psi(\theta_0)-\psi(0)]$; for the full sphere $2\pi[\psi(\pi)-\psi(0)]=2\pi\frac Q{4\pi}\cdot2=Q$.
+
+\textbf{What to remember.} Source $\Rightarrow$ $\phi=-Q/4\pi r$ ($u_r=Q/4\pi r^2$), $\psi=-Q\cos\theta/4\pi$; difference from the 2D source ($u_r\propto1/r$, $\phi\propto\ln r$).
+\end{qa}
+
+\begin{qa}[notebook P654]{A point doublet is the limit of a point source of strength $Q$ and a point sink of the same strength separated by a small distance $\delta s$, as $\delta s\to0$ and $Q\to\infty$ with $m=\lim Q\,\delta s/(4\pi)$ fixed. Show that its velocity potential and Stokes stream function in spherical coordinates (axis along the line from source to sink, $\theta$ measured from that axis) are $\phi=m\cos\theta/r^2$ and $\psi=-m\sin^2\theta/r$.}\label{ch25:cp-p654}
+\textbf{Superposition.} From the source flow, a source of strength $Q$ at a point has $\phi=-Q/(4\pi R)$ and $\psi=-\frac Q{4\pi}\cos\Theta$, where $R$ is the distance to the point and $\Theta$ the angle from the axis. Put the source at $z=-\delta s/2$ and the sink (strength $-Q$) at $z=+\delta s/2$ on the axis $z$ (the flow between them goes from source to sink, i.e.\ along $+z$). Let $R_1,R_2$ be the distances to the source and sink and $\Theta_1,\Theta_2$ the angles from the axis seen from them.
+
+\textbf{Potential.} $\phi=-\frac Q{4\pi}\big(\frac1{R_1}-\frac1{R_2}\big)$. For $\delta s\ll r$, $R_{1}=\sqrt{r^2+r\delta s\cos\theta+\delta s^2/4}\approx r+\frac{\delta s}2\cos\theta$ and $R_2\approx r-\frac{\delta s}2\cos\theta$, so $\frac1{R_1}\approx\frac1r-\frac{\delta s\cos\theta}{2r^2}$ and $\frac1{R_2}\approx\frac1r+\frac{\delta s\cos\theta}{2r^2}$. Hence $\frac1{R_1}-\frac1{R_2}\approx-\frac{\delta s\cos\theta}{r^2}$ and
+\begin{equation}\phi\to\frac{Q\delta s}{4\pi}\frac{\cos\theta}{r^2}=\boxed{\frac{m\cos\theta}{r^2}}.\end{equation}
+
+\textbf{Stream function.} $\psi=-\frac Q{4\pi}(\cos\Theta_1-\cos\Theta_2)$ with $\cos\Theta_s=(z-s)/R_s$ for a point at height $z=r\cos\theta$ and cylindrical radius $\varrho=r\sin\theta$. Differentiating, $\mathrm d\cos\Theta_s/\mathrm ds=-\varrho^2/R_s^3\to-\sin^2\theta/r$, so moving the position from $s=+\delta s/2$ (sink) to $s=-\delta s/2$ (source) increases $\cos\Theta$ by $\delta s\sin^2\theta/r$:
+\begin{equation}\cos\Theta_1-\cos\Theta_2\approx\frac{\delta s\sin^2\theta}r\ \Rightarrow\ \boxed{\psi=-\frac{Q\delta s}{4\pi}\frac{\sin^2\theta}r=-\frac{m\sin^2\theta}r}.\end{equation}
+
+\textbf{Consistency.} $u_r=\partial_r\phi=-2m\cos\theta/r^3$ and $u_r=\frac1{r^2\sin\theta}\partial_\theta\psi=-\frac{2m\cos\theta}{r^3}$ agree; the flow is that of an electrostatic dipole (the doublet $\propto1/r^3$ velocity).
+
+\textbf{What to remember.} Doublet: $\phi=m\cos\theta/r^2$, $\psi=-m\sin^2\theta/r$, $m=\lim Q\delta s/4\pi$; adding a uniform stream gives flow past a sphere.
+\end{qa}
+
+\begin{qa}[notebook P659]{The two-dimensional doublet (source-sink pair brought together) of strength $\mu>0$ has velocity potential $\phi=\mu\cos\theta/r$ and stream function $\psi=-\mu\sin\theta/r$, with $x=r\cos\theta$, $y=r\sin\theta$ and $u=\partial\psi/\partial y$, $v=-\partial\psi/\partial x$. Show that $u<0$ for $y<x$ and $u>0$ for $y>x$ in the first quadrant (more generally $u<0$ for $|y|<|x|$ and $u>0$ for $|y|>|x|$), and that $v<0$ in the first quadrant and $v>0$ in the second quadrant.}\label{ch25:cp-p659}
+\textbf{Cartesian form.} With $r^2=x^2+y^2$: $\psi=-\mu y/r^2=-\mu y/(x^2+y^2)$. Differentiating,
+\begin{equation}u=\frac{\partial\psi}{\partial y}=-\mu\frac{(x^2+y^2)-2y^2}{(x^2+y^2)^2}=\mu\frac{y^2-x^2}{(x^2+y^2)^2},\qquad v=-\frac{\partial\psi}{\partial x}=-\mu\frac{2xy}{(x^2+y^2)^2}.\end{equation}
+(The same follows from $u=\partial\phi/\partial x$ with $\phi=\mu x/(x^2+y^2)$.) The denominators are positive, so the signs are those of the numerators.
+
+\textbf{Sign of $u$.} $u$ has the sign of $y^2-x^2$. It is negative when $|y|<|x|$ (in the first quadrant, $y<x$) and positive when $|y|>|x|$ ($y>x$). On the $x$-axis $u=-\mu/x^2<0$ on both sides: this is the return flow of the doublet, whose source-to-sink flow runs in $+x$ through the origin, and on the $y$-axis $u=\mu/y^2>0$.
+
+\textbf{Sign of $v$.} $v$ has the sign of $-xy$. In the first quadrant $x,y>0$ so $v<0$; in the second quadrant $x<0<y$ so $xy<0$ and $v>0$. Above the doublet the fluid moves rightward ($u>0$ on $x=0$), down on the right and up on the left: the streamlines $\psi=$ const, $x^2+y^2=-(\mu/\psi)\,y$, are circles tangent to the $x$-axis at the origin, traversed clockwise in $y>0$.
+
+\textbf{What to remember.} $u=\mu(y^2-x^2)/r^4$, $v=-2\mu xy/r^4$; the streamlines are circles tangent to the $x$-axis at the doublet.
+\end{qa}
+
+\begin{qa}[notebook P655]{A solid hemisphere of radius $a$ and density $\rho_h$ rests with its flat face on a plane horizontal plate in a fluid of density $\rho$, and a uniform stream of speed $U$ flows over it. Assuming the flow is irrotational (the potential flow past a sphere, restricted to one side of the plate), show that the hemisphere stays on the plate only if $\rho_h\ge\rho\,\big(1+\frac{33U^2}{64\,a g}\big)$.}\label{ch25:cp-p655}
+\textbf{Idea.} The plate is a plane of symmetry of the flow past a full sphere, so the flow over the hemisphere is the upper half of the potential flow past a sphere of radius $a$. The fast flow over the dome lowers the pressure and produces suction (lift), as over a wing; the hemisphere lifts off when lift plus hydrostatic buoyancy exceed its weight.
+
+\textbf{Surface speed.} For a sphere in a stream $U$ the surface speed is $q=\frac32U\sin\theta$, with $\theta$ the angle from the stream direction (the front stagnation point is $\theta=0$). Bernoulli with the far-field values $p_\infty,U$ gives
+\begin{equation}p-p_\infty=\tfrac12\rho U^2\big(1-\tfrac94\sin^2\theta\big).\end{equation}
+
+\textbf{Lift.} Take coordinates with the stream along the polar axis: a surface point is $(a\cos\theta,\,a\sin\theta\cos\chi,\,a\sin\theta\sin\chi)$ with the third coordinate vertical (perpendicular to the plate) and $\chi\in(0,\pi)$ for the upper half. The outward normal is $(\cos\theta,\sin\theta\cos\chi,\sin\theta\sin\chi)$ and $\mathrm dS=a^2\sin\theta\,\mathrm d\theta\,\mathrm d\chi$. The dynamic part of the vertical force on the dome is $F_z=-\int(p-p_\infty)\,n_z\,\mathrm dS$:
+\begin{equation}F_z=-a^2\int_0^\pi\sin\chi\,\mathrm d\chi\int_0^\pi\tfrac12\rho U^2\big(1-\tfrac94\sin^2\theta\big)\sin^2\theta\,\mathrm d\theta=-\rho U^2a^2\Big[\frac\pi2-\frac94\cdot\frac{3\pi}8\Big]=\frac{11\pi}{32}\rho U^2a^2,\end{equation}
+using $\int_0^\pi\sin^2\theta\,\mathrm d\theta=\pi/2$ and $\int_0^\pi\sin^4\theta\,\mathrm d\theta=3\pi/8$ (checked numerically, $1.0799=11\pi/32$). It is directed upward: suction on the dome. Its drag component vanishes (d'Alembert).
+
+\textbf{Static part and balance.} The hydrostatic pressure of the fluid at rest gives the buoyancy $\rho g\mathcal V$ with $\mathcal V=\frac23\pi a^3$ (assuming the pressure under the plate/at the base is the same hydrostatic pressure, as for a body not sealed to the plate). The body stays down if its weight exceeds buoyancy plus lift:
+\begin{equation}\rho_hg\tfrac23\pi a^3\ \ge\ \rho g\tfrac23\pi a^3+\tfrac{11\pi}{32}\rho U^2a^2\ \Longrightarrow\ \boxed{\rho_h\ge\rho\Big(1+\frac{33}{64}\frac{U^2}{ag}\Big)}\end{equation}
+since $\frac{11\pi}{32}\cdot\frac3{2\pi}=\frac{33}{64}$.
+
+\textbf{What to remember.} Lift $=\frac{11\pi}{32}\rho U^2a^2$; the criterion is $\rho_h\ge\rho(1+33U^2/64ag)$; the extra $U^2/ag$ is a Froude-number correction.
+\end{qa}
+
+\begin{qa}[notebook P657]{A point source of strength $Q$ (m$^3$/s) sits at the origin of an axisymmetric potential flow, and a uniform line sink of strength $k=Q/a$ per unit length (m$^2$/s) lies on the $x$-axis from $x=0$ to $x=a$; they are combined with a uniform stream $U$ along $x$. Show that the stream function $\psi=0$ is a closed surface of revolution of airship shape, and that its total length is the difference of the roots of $\frac{x^2}{a^2}\big(\frac xa\pm1\big)=\frac Q{4\pi Ua^2}$ (the root $x_r>a$ of the equation with $-$ and the negative of the positive root $X$ of the equation with $+$).}\label{ch25:cp-p657}
+\textbf{Stream function.} Use cylindrical radius $\varrho$ and the Stokes stream function of axisymmetric flow ($u_x=\frac1\varrho\partial_\varrho\psi$). Contributions:
+\begin{itemize}
+\item uniform stream: $\psi=\frac12U\varrho^2$;
+\item point source at the origin: $\psi=-\frac Q{4\pi}\cos\theta=-\frac Q{4\pi}\frac x{R_0}$, $R_0=\sqrt{x^2+\varrho^2}$;
+\item line sink: a sink element $k\,\mathrm ds$ at $x=s$ contributes $+\frac k{4\pi}\frac{x-s}{R_s}$, $R_s=\sqrt{(x-s)^2+\varrho^2}$. Integrating from $0$ to $a$, since $\int\frac{x-s}{R_s}\mathrm ds=-R_s$, gives $\frac k{4\pi}(R_0-R_a)$ with $R_a=\sqrt{(x-a)^2+\varrho^2}$.
+\end{itemize}
+Summing, with $k=Q/a$,
+\begin{equation}\psi=\tfrac12U\varrho^2-\frac Q{4\pi}\frac x{R_0}+\frac Q{4\pi a}(R_0-R_a).\end{equation}
+
+\textbf{Closed body.} On the axis $\varrho=0$: for $x>a$, $R_0=x$, $R_a=x-a$, so $\psi=-\frac Q{4\pi}+\frac Q{4\pi a}\,a=0$; for $x<0$, $R_0=-x$, $R_a=a-x$, so $\psi=+\frac Q{4\pi}-\frac Q{4\pi}=0$. Thus $\psi=0$ on the whole axis outside the segment $[0,a]$, i.e.\ it contains the stagnation streamline. Total source strength $Q$ equals total sink strength $ka=Q$, so the disturbance decays far away like a dipole and $\psi\approx\frac12U\varrho^2>0$ at large $\varrho$: the surface $\psi=0$ cannot reach infinity off the axis. Hence it is a closed surface of revolution from a front stagnation point to a rear one (numerically $\psi=0$ gives radius $0.64,\,0.93,\,0.96,\,0.77,\,0.32$ (in units of $a$) at $x/a=-0.5,0,0.5,1,1.4$ for $Q/4\pi Ua^2=1$).
+
+\textbf{Stagnation points.} On the axis the velocity is along $x$ and is the sum of the three contributions. For $x>a$: source $+\frac Q{4\pi x^2}$, sink elements pull toward them, $-\frac k{4\pi}\int_0^a\frac{\mathrm ds}{(x-s)^2}=-\frac Q{4\pi x(x-a)}$, so
+\begin{equation}u=U-\frac{Qa}{4\pi x^2(x-a)}=0\ \Rightarrow\ \frac{x^2}{a^2}\Big(\frac xa-1\Big)=\frac Q{4\pi Ua^2}.\end{equation}
+For $x=-X<0$: source $-\frac Q{4\pi X^2}$, sink $+\frac Q{4\pi X(X+a)}$, so $u=U-\frac{Qa}{4\pi X^2(X+a)}=0$ gives $\frac{X^2}{a^2}\big(\frac Xa+1\big)=\frac Q{4\pi Ua^2}$. Together these are the equations $\frac{x^2}{a^2}\big(\frac xa\pm1\big)=\frac Q{4\pi Ua^2}$ of the problem. The body extends from the front stagnation point $x=-X$ to the rear one $x=x_r$, so its length is $\ell=x_r+X$, the difference of the two roots $x_r$ and $-X$.
+
+\textbf{Example.} $Q/4\pi Ua^2=1$: $x_r=1.466a$, $X=0.755a$, length $\ell=2.22a$ (roots confirmed numerically).
+
+\textbf{What to remember.} Source $+$ line sink of equal total strength in a stream gives a closed airship body; the length follows from two stagnation-point cubics.
+\end{qa}
+
+\begin{qa}[notebook P658]{A line source of strength $k$ (m$^2$/s per unit length) is distributed uniformly along the $x$-axis from $x=0$ to $x=a$ and combined with a uniform stream $U$ along $x$ (axisymmetric flow). Find the stream function and describe how to compute the contour of the resulting half-body on a computer, compare its nose with that of the half-body of a point source of the same total strength $ka$, and show by mass balance that the far-downstream radius is $r_\infty=\sqrt{ak/(\pi U)}$.}\label{ch25:cp-p658}
+\textbf{Stream function.} Use cylindrical radius $\varrho$ and the Stokes stream function. A source element $k\,\mathrm ds$ at $x=s$ gives $-\frac{k\,\mathrm ds}{4\pi}\frac{x-s}{R_s}$ with $R_s=\sqrt{(x-s)^2+\varrho^2}$, so integrating $s$ from $0$ to $a$ (using $\int\frac{x-s}{R_s}\mathrm ds=-R_s$),
+\begin{equation}\psi=\tfrac12U\varrho^2+\frac k{4\pi}(R_a-R_0),\qquad R_0=\sqrt{x^2+\varrho^2},\ R_a=\sqrt{(x-a)^2+\varrho^2}.\end{equation}
+On the axis $\psi=+ka/4\pi$ upstream ($x<0$, $R_a-R_0=a$) and $-ka/4\pi$ downstream ($x>a$). The dividing streamline (the body) starts at the front stagnation point on the axis upstream, so the body surface is the contour
+\begin{equation}\psi(x,\varrho)=\frac{ka}{4\pi}.\end{equation}
+
+\textbf{Computer recipe.} For each $x$ in a range, solve $\psi(x,\varrho)=ka/4\pi$ for $\varrho$ by a bracketing root finder (the left side is increasing in $\varrho$ for the relevant branch); the curve $\varrho(x)$ is the body. The stagnation point is where the axial velocity vanishes: for $x=-X<0$, $u=U-\frac k{4\pi}\frac a{X(X+a)}=0$, so
+\begin{equation}X(X+a)=\frac{ka}{4\pi U}.\end{equation}
+Example $k=\pi Ua$ (so $r_\infty=a$): $X(X+a)=a^2/4$, $X=\frac{\sqrt2-1}2a=0.207a$.
+
+\textbf{Comparison with the point source.} A point source of strength $Q=ka$ has the half-body $\frac12U\varrho^2-\frac Q{4\pi}\cos\theta=\frac Q{4\pi}$ with nose at $x=-\sqrt{Q/4\pi U}=-0.5a$ for the same numbers. Computed body radii $\varrho/a$ (line vs point source):
+\begin{center}\begin{tabular}{lccccc}$x/a$&0&0.5&1&2&5\\ line&0.403&0.707&0.855&0.957&0.994\\ point&0.707&0.866&0.931&0.974&0.995\end{tabular}\end{center}
+The nose of the line-source body is much more pointed (nose at $0.21a$ instead of $0.50a$ from the origin, radius $0.40a$ instead of $0.71a$ at $x=0$) because the source strength is spread out instead of concentrated, so the front stagnation point sits closer to the source distribution and the body starts from a narrower region; the two bodies are almost identical far downstream.
+
+\textbf{Mass balance.} Far downstream the body is a long cylinder of radius $r_\infty$ and the flow inside it has been carried by the source; the fluid emitted, $ka$ m$^3$/s in total, cannot cross the body surface and is carried downstream inside it. Far downstream the fluid inside the body moves at speed $U$, so
+\begin{equation}ka=\pi r_\infty^2U\ \Rightarrow\ \boxed{r_\infty=\sqrt{\frac{ak}{\pi U}}}.\end{equation}
+(The same follows from the stream function: for $\varrho\to r_\infty$ with $x\to\infty$, $R_a-R_0\to-a$ and $\frac12Ur_\infty^2=\frac{ka}{4\pi}+\frac{ka}{4\pi}=\frac{ka}{2\pi}$.)
+
+\textbf{What to remember.} Body contour $\psi=ka/4\pi$ with $\psi=\frac12U\varrho^2+\frac k{4\pi}(R_a-R_0)$; $r_\infty=\sqrt{ak/\pi U}$; more pointed nose than the point-source half-body.
+\end{qa}
+
+\begin{qa}[notebook P660]{A hurricane blows normal to a long ``Quonset hut'', a long building of half-circular cross-section with diameter $6$ m, standing on the ground. Far upstream the wind speed is $U_\infty=40$ m/s, the pressure $p_\infty=1.003\times10^5$ Pa and the density $\rho=1.23$ kg/m$^3$. Assuming irrotational incompressible flow and that the pressure inside the hut is $p_\infty$, find the force per unit length of the building.}\label{ch25:cp-p660}
+\textbf{Idea.} The ground is a streamline, so the flow over the half-cylinder is the upper half of the potential flow past a full circular cylinder of radius $a=3$ m. (Mach number $40/340\approx0.12$, so constant density is acceptable.)
+
+\textbf{Surface pressure.} The surface speed of the cylinder flow is $2U_\infty\sin\theta$ with $\theta$ measured from the upstream ground point. Bernoulli with the far field gives
+\begin{equation}p-p_\infty=\tfrac12\rho U_\infty^2\big(1-4\sin^2\theta\big),\qquad0<\theta<\pi.\end{equation}
+At the crown $\theta=\pi/2$: $p-p_\infty=-3\cdot\tfrac12\rho U_\infty^2=-2952$ Pa (suction); near the ground it is positive (stagnation). The value $p_\infty=1.003\times10^5$ drops out: only differences matter.
+
+\textbf{Force.} The net outward force on the hut is $-\int(p-p_\infty)\,\bm n\,\mathrm dS$ (uniform $p_\infty$ inside and out cancels). Vertical component per unit length, $n_y=\sin\theta$, $\mathrm dS=a\,\mathrm d\theta$:
+\begin{equation}F_y=-\tfrac12\rho U_\infty^2a\int_0^\pi(1-4\sin^2\theta)\sin\theta\,\mathrm d\theta=-\tfrac12\rho U_\infty^2a\Big(2-\tfrac{16}3\Big)=\tfrac53\rho U_\infty^2a,\end{equation}
+using $\int_0^\pi\sin\theta\,\mathrm d\theta=2$ and $\int_0^\pi\sin^3\theta\,\mathrm d\theta=\frac43$. The horizontal component vanishes: the pressure is symmetric about the crown $\theta=\pi/2$ while $n_x$ is antisymmetric (d'Alembert's paradox). Numerically
+\begin{equation}F_y=\tfrac53(1.23)(40)^2(3)\ \text{N/m}=\boxed{9.84\ \text{kN/m upward}}\end{equation}
+(about $1$ tonne-force per metre of hut: this is why roofs are blown off). The force is purely lift, directed away from the ground; the roof must be anchored against it.
+
+\textbf{What to remember.} Half cylinder: $C_p=1-4\sin^2\theta$, lift $=\frac53\rho U^2a$ per unit length; no drag in potential flow.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook P663]{The power $P$ needed to drive an aircraft propeller depends on the propeller diameter $d$, the free-stream velocity $U$, the angular velocity $\omega$, the speed of sound $c$, the fluid density $\rho$ and the viscosity $\mu$. Find a complete set of dimensionless groups, and say which of them are the most important to duplicate in a model test.}\label{ch24:cp-p663}
+\textbf{Counting.} There are $n=7$ variables $(P,d,U,\omega,c,\rho,\mu)$ and $k=3$ base dimensions (mass, length, time), so by the Buckingham Pi theorem there are $7-3=4$ independent dimensionless groups (the rank of the dimension matrix is $3$, checked).
+
+\textbf{Construction.} Use $\rho$, $\omega$, $d$ as repeating variables (they contain M, L, T independently). Then
+\begin{itemize}
+\item power: $\Pi_1=\dfrac{P}{\rho\omega^3d^5}$ (the power coefficient; $[P]=\mathrm{kg\,m^2s^{-3}}$, $\rho\omega^3d^5=\mathrm{kg\,m^{-3}s^{-3}m^5}$);
+\item velocity: $\Pi_2=\dfrac U{\omega d}$ (the advance ratio, $J=U/(\omega d)$ up to a factor of $2\pi$);
+\item compressibility: $\Pi_3=\dfrac{\omega d}c$ (blade-tip Mach number) or equivalently $U/c$;
+\item viscosity: $\Pi_4=\dfrac{\rho\omega d^2}\mu$ (Reynolds number built on tip speed; equivalent to $\rho Ud/\mu$ when combined with $\Pi_2$).
+\end{itemize}
+The law is
+\begin{equation}\frac P{\rho\omega^3d^5}=f\Big(\frac U{\omega d},\ \frac{\omega d}c,\ \frac{\rho\omega d^2}\mu\Big).\end{equation}
+
+\textbf{Which groups matter.} 
+\begin{itemize}
+\item The advance ratio $U/\omega d$ is the most important: it fixes the angle of the relative flow at each blade section (the tangent of the helix angle), so it decides geometric/kinematic similarity of the flow around the blades, including the angle of attack and hence thrust and power. It must always be duplicated.
+\item The Mach number $\omega d/c$ matters when the tip speed is near the speed of sound (compressibility, shock losses), which is typical for propellers; at low tip speeds ($\lesssim0.3$) it can be neglected, otherwise it has to be duplicated, which prevents testing in a different fluid at scaled speeds unless $\omega d/c$ is kept.
+\item The Reynolds number is generally the least critical: at the high Reynolds numbers of practice the flow over the blades is turbulent and the force coefficients vary slowly with Re, so one accepts a mismatch (a small model has a much smaller Re, and the correction is applied afterward).
+\end{itemize}
+Hence in a model test one keeps $J$ and the tip Mach number equal and treats Re as a secondary correction.
+
+\textbf{What to remember.} Four groups: $P/\rho\omega^3d^5$, $U/\omega d$, $\omega d/c$, $\rho\omega d^2/\mu$; duplicate advance ratio (and Mach if compressible); Reynolds number last.
+\end{qa}
+
+\begin{qa}[notebook P664]{A $1/25$ scale model of a submarine is tested in a wind tunnel with air at $p=200$ kPa and $T=300$ K. The prototype speed is $30$ km/h in sea water and the submarine does not operate near the free surface. What free-stream velocity should be used in the tunnel to achieve dynamic similarity, and what is the ratio of model drag to prototype drag?}\label{ch24:cp-p664}
+\textbf{Which parameter matters.} Far below the surface there are no waves, so the Froude number is irrelevant; the flow is fully incompressible at these speeds and the drag coefficient depends only on the Reynolds number $\mathrm{Re}=UL/\nu$ ($\nu$ the kinematic viscosity, $L$ a length of the body): $F=\tfrac12\rho U^2L^2C_D(\mathrm{Re})$. Similarity requires $\mathrm{Re}_m=\mathrm{Re}_p$:
+\begin{equation}U_m=U_p\frac{\nu_m}{\nu_p}\frac{L_p}{L_m}.\end{equation}
+
+\textbf{Properties.} Air: $\rho_m=p/RT=2\times10^5/(287\times300)=2.32$ kg/m$^3$; viscosity from Sutherland's law, $\mu=1.46\times10^{-6}T^{3/2}/(T+110.4)=1.85\times10^{-5}$ Pa\,s, so $\nu_m=7.95\times10^{-6}$ m$^2$/s. Water: $\rho_p\approx1000$, $\nu_p\approx1.0\times10^{-6}$ m$^2$/s (fresh water at $20^\circ$C; sea water is up to about $15\%$ more viscous, a correction that is not material to the conclusion).
+
+\textbf{Velocity.} $U_p=30$ km/h $=8.33$ m/s, and
+\begin{equation}U_m=8.33\times\frac{7.95\times10^{-6}}{1.0\times10^{-6}}\times25=1.66\times10^3\ \text{m/s}\approx\boxed{1.7\ \text{km/s}}.\end{equation}
+The speed of sound at $300$ K is $347$ m/s, so this is Mach $4.8$: impossible in practice (and then compressibility would invalidate the similarity anyway).
+
+\textbf{Drag ratio.} With Re matched, $C_D$ is the same and $F_m/F_p=\dfrac{\rho_mU_m^2L_m^2}{\rho_pU_p^2L_p^2}$. Using $\mathrm{Re}$-matching this equals $\rho_m\nu_m^2/(\rho_p\nu_p^2)$, independent of the scale:
+\begin{equation}\frac{F_m}{F_p}=\frac{2.32\times(7.95\times10^{-6})^2}{1000\times(1.0\times10^{-6})^2}=\boxed{0.147}\end{equation}
+(checked: $0.1467$ with either formula).
+
+\textbf{What this means.} The result shows that a strict Reynolds match is not feasible in air. In practice one runs the tunnel at the highest subsonic speed available (a pressurised tunnel with larger $\rho$ helps $\mathrm{Re}$) or tests in a water tunnel/towing tank (where $\nu$ is the same as the prototype, needing only $U_m=25U_p=208$ m/s, still too fast, so a large model is used), and relies on the weak dependence of $C_D$ on Re at high Reynolds numbers (the prototype has $\mathrm{Re}\sim10^8$--$10^9$).
+
+\textbf{What to remember.} Below the free surface only Re must be matched: $U_m=U_p(\nu_m/\nu_p)(L_p/L_m)$; here it gives an absurd $1.7$ km/s, and $F_m/F_p=\rho_m\nu_m^2/\rho_p\nu_p^2=0.147$.
+\end{qa}

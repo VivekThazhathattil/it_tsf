@@ -1,0 +1,196 @@
+%%CH 10
+\begin{qa}[notebook P105]{In homogeneous turbulence of density $\rho$ the mean velocity $\avg{U_j}$ has spatially uniform gradients $A_{jk}=\partial\avg{U_j}/\partial x_k$, the Reynolds stresses are uniform, and $\avg p$ is the mean pressure. Differentiate the Reynolds equations with respect to $x_k$ to show that $\mathrm dA_{jk}/\mathrm dt+A_{ik}A_{ji}=-\rho^{-1}\partial^2\avg p/\partial x_j\partial x_k$. Hence show that the mean strain rate $S_{jk}=\tfrac12(A_{jk}+A_{kj})$ and rotation rate $\Omega_{jk}=\tfrac12(A_{jk}-A_{kj})$ obey $\mathrm dS_{jk}/\mathrm dt+S_{ik}S_{ji}+\Omega_{ik}\Omega_{ji}=-\rho^{-1}\partial^2\avg p/\partial x_j\partial x_k$ and $\mathrm d\Omega_{jk}/\mathrm dt+S_{ik}\Omega_{ji}+\Omega_{ik}S_{ji}=0$, and explain why the pressure can force $S_{jk}$ but not $\Omega_{jk}$.}\label{ch10:cp-p105}
+\textbf{Reynolds equation.} For incompressible flow of kinematic viscosity $\nu$,
+\[\frac{\partial\avg{U_j}}{\partial t}+\avg{U_i}\frac{\partial\avg{U_j}}{\partial x_i}+\frac{\partial\avg{u_iu_j}}{\partial x_i}=-\frac1\rho\frac{\partial\avg p}{\partial x_j}+\nu\nabla^2\avg{U_j}.\]
+In homogeneous turbulence $\avg{u_iu_j}$ is uniform, so its divergence vanishes, and the mean-velocity gradients are uniform, so $\avg{U_j}$ is linear in $\bm x$ and $\nabla^2\avg{U_j}=0$.
+
+\textbf{Differentiate with respect to $x_k$.} The unsteady term gives $\partial A_{jk}/\partial t$; the convective term gives $A_{ik}A_{ji}+\avg{U_i}\,\partial A_{ji}/\partial x_k$, and the last piece is zero because $A$ is uniform. The gradient depends on time only, so the partial derivative becomes an ordinary one:
+\[\frac{\mathrm dA_{jk}}{\mathrm dt}+A_{ik}A_{ji}=-\frac1\rho\frac{\partial^2\avg p}{\partial x_j\partial x_k}.\]
+In matrix form $\dot A+A^2=-H$, where $H_{jk}=\rho^{-1}\partial_j\partial_k\avg p$ is the (symmetric) pressure Hessian.
+
+\textbf{Split into strain and rotation.} Write $A=S+\Omega$ with $S=S^{T}$ and $\Omega=-\Omega^{T}$. Then $A^2=S^2+\Omega^2+(S\Omega+\Omega S)$. The matrices $S^2$ and $\Omega^2$ are symmetric, whereas $(S\Omega+\Omega S)^T=-(S\Omega+\Omega S)$ is antisymmetric. Taking the symmetric part of $\dot A+A^2=-H$ gives $\dot S_{jk}+S_{ik}S_{ji}+\Omega_{ik}\Omega_{ji}=-H_{jk}$ (the stated strain equation); the antisymmetric part gives $\dot\Omega_{jk}+S_{ik}\Omega_{ji}+\Omega_{ik}S_{ji}=0$, because $H$ is symmetric and has no antisymmetric part.
+
+\textbf{Why only $S$ is forced.} Because $\avg p$ is a quadratic polynomial, $\avg p=A(t)+B_ix_i+C_{ij}x_ix_j$, the Hessian $H_{jk}=2C_{jk}/\rho$ is uniform and can be given any symmetric value. Incompressibility ($\operatorname{tr}A=0$) fixes only its trace through $\nabla^2\avg p=-\rho A_{ij}A_{ji}$. So external forcing, boundaries or a body force can produce any desired $\mathrm dS_{jk}/\mathrm dt$ (with $\operatorname{tr}\dot S=0$). The rotation equation contains no pressure: $\Omega$ evolves only through $S$ and $\Omega$ themselves. In terms of the mean vorticity $\bm\omega$ ($\Omega_{jk}=-\tfrac12\varepsilon_{jkl}\omega_l$) it is $\mathrm d\omega_i/\mathrm dt=S_{ij}\omega_j$, mean vortex stretching. Numerical check with a random trace-free $A$ and a random symmetric $H$ of the right trace: $\dot\Omega+S\Omega+\Omega S$ vanishes to $10^{-16}$ and $\dot{\bm\omega}-S\bm\omega$ likewise.
+
+\textbf{What to remember.} Pressure acts only on the symmetric (strain) part of the velocity-gradient evolution; the antisymmetric part (vorticity) is changed only by stretching and tilting.
+\end{qa}
+
+\begin{qa}[notebook P107]{Far downstream in a self-similar turbulent plane wake the mean velocity is $\avg U=U_c-U_s(x)f(\xi)$ with convection velocity $U_c$ (constant), velocity-deficit scale $U_s(x)\propto x^{-1/2}$, half-width $y_{1/2}(x)\propto x^{1/2}$ and $\xi=y/y_{1/2}$. A passive scalar $\phi$ of negligible molecular diffusivity obeys $U_c\,\partial\avg\phi/\partial x=-\partial\avg{v\phi'}/\partial y$. Let $\phi_0(x)$ be $\avg\phi$ on the symmetry plane and $\varphi(\xi)=\avg\phi/\phi_0$. Show that $U_c\phi_0y_{1/2}$ is conserved, so $-\dfrac{U_cy_{1/2}}{U_s\phi_0}\dfrac{\mathrm d\phi_0}{\mathrm dx}=S\equiv\dfrac{U_c}{U_s}\dfrac{\mathrm dy_{1/2}}{\mathrm dx}$ (a constant), and that $\dfrac{U_cy_{1/2}}{U_s\phi_0}\dfrac{\partial\avg\phi}{\partial x}=-S(\xi\varphi)'$. With the gradient-diffusion model $-\avg{v\phi'}=(\hat\nu_T/\sigma_T)\,U_sy_{1/2}\,\partial\avg\phi/\partial y$ ($\hat\nu_T$ a constant, $\sigma_T$ the turbulent Prandtl number) show that $-S(\xi\varphi)'=(\hat\nu_T/\sigma_T)\varphi''$, that $\varphi=\exp(-\beta\xi^2)$ with $\beta=S\sigma_T/2\hat\nu_T$, that $\beta=\sigma_T\ln2$, and that the half-width $\xi_{1/2}$ of the scalar profile satisfies $\sigma_T=1/\xi_{1/2}^2$.}\label{ch10:cp-p107}
+\textbf{Conservation.} Integrate the scalar equation over $-\infty<y<\infty$. The right side gives $-[\avg{v\phi'}]_{-\infty}^{\infty}=0$ (no flux far from the wake), so $\mathrm d/\mathrm dx\int\avg\phi\,\mathrm dy=0$. With $\avg\phi=\phi_0\varphi(\xi)$ and $\mathrm dy=y_{1/2}\mathrm d\xi$, $\int\avg\phi\,\mathrm dy=\phi_0y_{1/2}\int\varphi\,\mathrm d\xi$, and the last integral is a fixed number. Hence $U_c\phi_0y_{1/2}$ is constant. Taking the logarithmic derivative, $\phi_0^{-1}\mathrm d\phi_0/\mathrm dx=-y_{1/2}^{-1}\mathrm dy_{1/2}/\mathrm dx$, so $-\dfrac{U_cy_{1/2}}{U_s\phi_0}\phi_0'=\dfrac{U_c}{U_s}\dfrac{\mathrm dy_{1/2}}{\mathrm dx}=S$. $S$ is constant because $U_s\propto y_{1/2}^{-1}$ and $y_{1/2}\mathrm dy_{1/2}/\mathrm dx\propto x^{1/2}x^{-1/2}$ is constant.
+
+\textbf{Streamwise derivative.} At fixed $y$, $\partial\xi/\partial x=-\xi\,y_{1/2}'/y_{1/2}$, so $\partial\avg\phi/\partial x=\phi_0'\varphi-\phi_0\xi\varphi'y_{1/2}'/y_{1/2}$. Multiplying by $U_cy_{1/2}/(U_s\phi_0)$: $-S\varphi-S\xi\varphi'=-S(\xi\varphi)'$.
+
+\textbf{Scalar equation.} With the model, $-\avg{v\phi'}=(\hat\nu_T/\sigma_T)U_s\phi_0\varphi'$ since $\partial\avg\phi/\partial y=\phi_0\varphi'/y_{1/2}$. Then $-\partial\avg{v\phi'}/\partial y=(\hat\nu_T/\sigma_T)U_s\phi_0\varphi''/y_{1/2}$. Multiply the scalar equation by $y_{1/2}/(U_s\phi_0)$: $-S(\xi\varphi)'=(\hat\nu_T/\sigma_T)\varphi''$.
+
+\textbf{Solution.} Integrate once: $-S\xi\varphi=(\hat\nu_T/\sigma_T)\varphi'+C$. Symmetry ($\varphi'(0)=0$) gives $C=0$, so $\varphi'/\varphi=-(S\sigma_T/\hat\nu_T)\xi$ and, with $\varphi(0)=1$, $\varphi=\exp(-\beta\xi^2)$, $\beta=S\sigma_T/2\hat\nu_T$ (sympy confirms it satisfies the equation identically).
+
+\textbf{Link to the velocity profile.} The velocity deficit obeys the same equation with $\sigma_T=1$, giving $f=\exp(-S\xi^2/2\hat\nu_T)$; the half-width definition $f(1)=\tfrac12$ fixes $S/2\hat\nu_T=\ln2$. Therefore $\beta=\sigma_T\ln2$, i.e. $\varphi=\exp(-\xi^2\sigma_T\ln2)=f(\xi\sqrt{\sigma_T})$. Setting $\varphi(\xi_{1/2})=\tfrac12$ gives $\xi_{1/2}^2\sigma_T\ln2=\ln2$, so $\sigma_T=1/\xi_{1/2}^2$. If $\sigma_T=0.7$, the scalar profile is wider than the velocity profile, $\xi_{1/2}=1.20$.
+
+\textbf{What to remember.} The scalar profile is the velocity profile stretched by $1/\sqrt{\sigma_T}$; measuring the ratio of the half-widths gives $\sigma_T$.
+\end{qa}
+
+\begin{qa}[notebook P109]{A temporal mixing layer is statistically homogeneous in the streamwise ($x_1=x$) and spanwise ($x_3=z$) directions, and the non-turbulent flow outside it is irrotational. In that region the Corrsin--Kistler relation for the Reynolds stresses of the velocity fluctuations $u_i$ is $\partial\avg{u_iu_j}/\partial x_j=\tfrac12\,\partial\avg{u_ju_j}/\partial x_i$. Show this, and show that it implies $\avg{v^2}=\avg{u^2}+\avg{w^2}$, where $u,v,w$ are the fluctuations in the streamwise, cross-stream ($x_2=y$) and spanwise directions.}\label{ch10:cp-p109}
+\textbf{Step 1: fluctuations are irrotational.} The instantaneous velocity is irrotational, $\partial_jU_i=\partial_iU_j$, and so is its mean (the average of a zero quantity is zero). Subtracting, $\partial_ju_i=\partial_iu_j$. Incompressibility gives $\partial_ju_j=0$.
+
+\textbf{Step 2: divergence of the Reynolds stress.}
+\[\frac{\partial\avg{u_iu_j}}{\partial x_j}=\avg{u_j\frac{\partial u_i}{\partial x_j}}+\avg{u_i\frac{\partial u_j}{\partial x_j}}=\avg{u_j\frac{\partial u_j}{\partial x_i}}+0=\frac12\frac{\partial\avg{u_ju_j}}{\partial x_i}.\]
+In the first step the continuity term drops, in the second step irrotationality ($\partial_ju_i=\partial_iu_j$) turns the convective term into a gradient. This is the Corrsin--Kistler relation: in an irrotational region the divergence of the Reynolds stress reduces to the gradient of the fluctuation kinetic energy.
+
+\textbf{Step 3: the $y$ component.} Homogeneity makes every mean depend only on $y$ (and $t$), so $i=2$ gives $\mathrm d\avg{v^2}/\mathrm dy=\tfrac12\,\mathrm d(\avg{u^2}+\avg{v^2}+\avg{w^2})/\mathrm dy$, i.e.
+\[\frac{\mathrm d}{\mathrm dy}\Big(\avg{v^2}-\avg{u^2}-\avg{w^2}\Big)=0.\]
+The bracket is therefore independent of $y$. Far from the layer the fluctuations vanish, so the constant is zero: $\avg{v^2}=\avg{u^2}+\avg{w^2}$. (The $i=1,3$ components are trivially satisfied, as everything is uniform in $x,z$.)
+
+\textbf{What to remember.} In the irrotational flow outside a free-shear layer the cross-stream fluctuation energy equals the sum of the other two components, $\avg{v^2}=\avg{u^2}+\avg{w^2}$; this is a property of potential flow decaying away from the layer and is not an isotropy statement.
+\end{qa}
+
+%%CH 29
+\begin{qa}[notebook P106]{In grid turbulence the turbulent kinetic energy per unit mass decays as $k=k_0(t/t_0)^{-n}$ (with $t=x/U$ the time since the grid) and the dissipation rate is $\varepsilon=-\mathrm dk/\mathrm dt$. For $n=1.3$ and kinematic viscosity $\nu$, show that the time scale $\tau=k/\varepsilon$ grows like $t$, the length scale $L=k^{3/2}/\varepsilon$ like $(t/t_0)^{1-n/2}=(t/t_0)^{0.35}$, and the Reynolds number $k^{1/2}L/\nu$ like $(t/t_0)^{1-n}=(t/t_0)^{-0.3}$. Why does this not mean that the eddies grow larger and slower?}\label{ch29:cp-p106}
+\textbf{Dissipation.} Differentiating $k=k_0(t/t_0)^{-n}$ gives $\varepsilon=-\mathrm dk/\mathrm dt=\dfrac{nk_0}{t_0}(t/t_0)^{-(n+1)}$. Dissipation falls faster than $k$ by one extra power of $t$.
+
+\textbf{Time scale.} $\tau=k/\varepsilon=\dfrac{t_0}{n}\dfrac{(t/t_0)^{-n}}{(t/t_0)^{-n-1}}=\dfrac{t}{n}\propto t$; for $n=1.3$, $\tau=0.77\,t$.
+
+\textbf{Length scale.} $k^{3/2}\propto t^{-3n/2}$ and $\varepsilon\propto t^{-n-1}$, so $L\propto t^{-3n/2+n+1}=t^{1-n/2}$, which for $n=1.3$ is $t^{0.35}$.
+
+\textbf{Reynolds number.} $k^{1/2}\propto t^{-n/2}$, so $k^{1/2}L/\nu\propto t^{-n/2+1-n/2}=t^{1-n}=t^{-0.3}$. For $n=1.3$ the Reynolds number is falling: doubling $t$ multiplies $L$ by $2^{0.35}=1.27$, $\tau$ by $2$, and the Reynolds number by $2^{-0.3}=0.81$ (sympy confirmed all three exponents).
+
+\textbf{Interpretation.} Both $L$ and $\tau$ increase, but this is not a growth of eddies. In the energy spectrum the small, fast eddies lose their energy more quickly (their viscous decay time is shorter), so the energy that remains is carried by the larger, slower eddies. The characteristic scales, defined as energy-weighted averages, therefore drift towards the large end. Each eddy is not getting bigger; the population is being thinned out from the small end.
+
+\textbf{What to remember.} If $k\propto t^{-n}$ then $\tau\propto t$, $L\propto t^{1-n/2}$, $\mathrm{Re}\propto t^{1-n}$; for $n>1$ the Reynolds number decays.
+\end{qa}
+
+\begin{qa}[notebook P110]{In homogeneous turbulence with zero mean velocity let $R_{ij}(\bm r)=\avg{u_i(\bm x)u_j(\bm x+\bm r)}$ be the two-point velocity correlation and $D_{ij}(\bm r)=\avg{[u_i(\bm x+\bm r)-u_i(\bm x)][u_j(\bm x+\bm r)-u_j(\bm x)]}$ the second-order structure function. Show that $D_{ij}(\bm r)=2R_{ij}(\bm 0)-R_{ij}(\bm r)-R_{ji}(\bm r)=2R_{ij}(\bm 0)-R_{ij}(\bm r)-R_{ij}(-\bm r)$, and that incompressibility gives $\partial D_{ij}/\partial r_i=\partial D_{ij}/\partial r_j=0$.}\label{ch29:cp-p110}
+\textbf{Structure function from correlations.} Expand the product: $D_{ij}=\avg{u_i'u_j'}+\avg{u_iu_j}-\avg{u_i'u_j}-\avg{u_iu_j'}$, where $u'=u(\bm x+\bm r)$. By homogeneity the first two averages both equal $R_{ij}(\bm 0)$. The third, $\avg{u_i(\bm x+\bm r)u_j(\bm x)}=R_{ji}(\bm r)$ (the roles of the two points are exchanged), and the fourth is $R_{ij}(\bm r)$. This gives $D_{ij}=2R_{ij}(\bm0)-R_{ij}(\bm r)-R_{ji}(\bm r)$. Shifting the origin, $R_{ji}(\bm r)=\avg{u_j(\bm x)u_i(\bm x+\bm r)}=\avg{u_j(\bm x-\bm r)u_i(\bm x)}=R_{ij}(-\bm r)$, which gives the second form.
+
+\textbf{Continuity.} $R_{ij}(\bm0)$ is a constant. By homogeneity $R_{ij}(\bm r)$ can also be written $\avg{u_i(\bm x-\bm r)u_j(\bm x)}$, so for $\partial/\partial r_i$ (contracted with the index $i$ of the first factor) $\partial R_{ij}/\partial r_i=-\avg{\partial_iu_i(\bm x-\bm r)\,u_j(\bm x)}=0$. Likewise $R_{ji}(\bm r)=\avg{u_j(\bm x)u_i(\bm x+\bm r)}$ and $\partial R_{ji}/\partial r_i=\avg{u_j(\bm x)\,\partial_iu_i(\bm x+\bm r)}=0$. Hence $\partial D_{ij}/\partial r_i=0$. Since $D_{ij}=D_{ji}$, also $\partial D_{ij}/\partial r_j=0$.
+
+\textbf{What to remember.} The structure function is the correlation seen from the difference variable; continuity makes $D_{ij}$ divergence-free in $\bm r$, which is the constraint used on the next question to tie the transverse structure function to the longitudinal one.
+\end{qa}
+
+\begin{qa}[notebook P111]{In isotropic turbulence the second-order velocity structure function tensor is $D_{ij}(\bm r)=[D_{LL}(r)-D_{NN}(r)]\,r_ir_j/r^2+D_{NN}(r)\delta_{ij}$, where $D_{LL}$ and $D_{NN}$ are the structure functions for velocity components parallel and perpendicular to the separation $\bm r$. Differentiate it to show $\partial D_{ij}/\partial r_i=\dfrac{r_j}{r^2}\Big[r\dfrac{\mathrm dD_{LL}}{\mathrm dr}+2(D_{LL}-D_{NN})\Big]$ and use incompressibility ($\partial D_{ij}/\partial r_i=0$) to obtain $D_{NN}=D_{LL}+\tfrac r2\,\mathrm dD_{LL}/\mathrm dr$.}\label{ch29:cp-p111}
+Let $A(r)=(D_{LL}-D_{NN})/r^2$, so $D_{ij}=A\,r_ir_j+D_{NN}\delta_{ij}$. Use $\partial r/\partial r_i=r_i/r$, $\partial r_i/\partial r_i=3$ and $\partial r_j/\partial r_i\,r_i=r_j$.
+
+\textbf{First term.} $\partial_i(Ar_ir_j)=r_ir_j\partial_iA+A(\partial_ir_i)r_j+Ar_i\partial_ir_j=r_j\,rA'+3Ar_j+Ar_j=r_j(rA'+4A)$.
+Now $A'=(D_{LL}'-D_{NN}')/r^2-2(D_{LL}-D_{NN})/r^3$, so $rA'+4A=(D_{LL}'-D_{NN}')/r+2(D_{LL}-D_{NN})/r^2$.
+
+\textbf{Second term.} $\partial_i(D_{NN}\delta_{ij})=\partial_jD_{NN}=D_{NN}'\,r_j/r$.
+
+\textbf{Sum.} The $D_{NN}'$ terms cancel:
+\[\frac{\partial D_{ij}}{\partial r_i}=r_j\Big[\frac{D_{LL}'}{r}+\frac{2(D_{LL}-D_{NN})}{r^2}\Big]=\frac{r_j}{r^2}\Big[rD_{LL}'+2(D_{LL}-D_{NN})\Big].\]
+(Sympy confirms this for arbitrary functions $D_{LL}(r)$, $D_{NN}(r)$.)
+
+\textbf{Continuity.} Setting this to zero for $r\ne0$ gives $2(D_{LL}-D_{NN})=-rD_{LL}'$, that is
+\[\boxed{D_{NN}=D_{LL}+\tfrac r2\frac{\mathrm dD_{LL}}{\mathrm dr}}.\]
+For an inertial range $D_{LL}\propto r^{2/3}$ this gives $D_{NN}=\tfrac43D_{LL}$; for $D_{LL}\propto r^2$ (small $r$), $D_{NN}=2D_{LL}$. Isotropy and incompressibility leave a single scalar function.
+
+\textbf{What to remember.} The transverse structure function is not independent of the longitudinal one; the factor is $1+\zeta/2$ for a power law $r^\zeta$.
+\end{qa}
+
+\begin{qa}[notebook P114]{In isotropic turbulence the longitudinal and transverse velocity autocorrelation functions $f(r,t)$ and $g(r,t)$ are related by $g=f+\tfrac r2\,\partial f/\partial r$. Assuming that $f$ decays faster than $r^{-2}$ at large $r$, show that $\int_0^\infty r\,g(r,t)\,\mathrm dr=0$.}\label{ch29:cp-p114}
+Multiply the relation by $r$ and integrate:
+\[\int_0^\infty rg\,\mathrm dr=\int_0^\infty rf\,\mathrm dr+\frac12\int_0^\infty r^2\frac{\partial f}{\partial r}\,\mathrm dr.\]
+Integrate the second integral by parts: $\int_0^\infty r^2f'\,\mathrm dr=[r^2f]_0^\infty-2\int_0^\infty rf\,\mathrm dr$. The boundary term vanishes at $r=0$ because of the factor $r^2$, and at infinity because $f$ decays faster than $r^{-2}$ (this is exactly the hypothesis; with $f\sim r^{-2}$ the term would be finite). Therefore
+\[\int_0^\infty rg\,\mathrm dr=\int_0^\infty rf\,\mathrm dr-\int_0^\infty rf\,\mathrm dr=0.\]
+Check with $f=e^{-r^2}$: $g=(1-r^2)e^{-r^2}$ and $\int_0^\infty r(1-r^2)e^{-r^2}\mathrm dr=\tfrac12-\tfrac12=0$ (sympy agrees). Consequence: $g$ cannot be positive everywhere. It must become negative at large $r$, with a negative lobe that exactly cancels the area of its positive part, weighted by $r$ (a transverse correlation with an anticorrelated region: fluid moving up here goes with fluid moving down further away, as required by continuity).
+
+\textbf{What to remember.} Continuity forces a zero first moment $\int rg\,\mathrm dr=0$ (the transverse analogue of a zero-integral constraint).
+\end{qa}
+
+\begin{qa}[notebook P116]{In isotropic turbulence let $k(r,t)=\avg{u_1^2(\bm x)\,u_1(\bm x+r\bm e_1)}/u'^3$ be the longitudinal triple-velocity correlation coefficient ($u'$ the rms of $u_1$), and let $S=\avg{(\partial u_1/\partial x_1)^3}/\avg{(\partial u_1/\partial x_1)^2}^{3/2}$ be the velocity-derivative skewness. Show that $u'^3k'''(0,t)=\avg{(\partial u_1/\partial x_1)^3}=S\,(\varepsilon/15\nu)^{3/2}$, where $\varepsilon$ is the mean dissipation rate and $\nu$ the kinematic viscosity.}\label{ch29:cp-p116}
+Write $u=u_1(\bm x)$ and Taylor-expand $u_1(\bm x+r\bm e_1)=u+ru_x+\tfrac12r^2u_{xx}+\tfrac16r^3u_{xxx}+\dots$ (subscript $x$ is $\partial/\partial x_1$). Then
+\[u'^3k(r)=\avg{u^3}+r\avg{u^2u_x}+\tfrac12r^2\avg{u^2u_{xx}}+\tfrac16r^3\avg{u^2u_{xxx}}+\dots\]
+The first term is $\avg{u^3}$; $k$ is an odd function of $r$ in isotropic turbulence (reflection $x_1\to-x_1$ changes the sign of $u_1$), so $k(0)=0$. The coefficient $\avg{u^2u_x}=\tfrac13\avg{\partial_x(u^3)}=0$ by homogeneity, and the $r^2$ coefficient $\tfrac12\avg{u^2u_{xx}}=\tfrac12u'^3k''(0)$ vanishes because $k$ is odd. So the leading term is cubic and $u'^3k'''(0)=\avg{u^2u_{xxx}}$.
+
+\textbf{Integration by parts} (homogeneity: the mean of a derivative vanishes):
+\[\avg{u^2u_{xxx}}=-\avg{2uu_xu_{xx}},\qquad\avg{uu_xu_{xx}}=\tfrac12\avg{u\,\partial_x(u_x^2)}=-\tfrac12\avg{u_x^3},\]
+hence $\avg{u^2u_{xxx}}=-2(-\tfrac12)\avg{u_x^3}=\avg{u_x^3}$. For the second equality use the definition of $S$ and the isotropic result $\varepsilon=15\nu\avg{u_x^2}$, i.e. $\avg{u_x^2}=\varepsilon/15\nu$: $\avg{u_x^3}=S\avg{u_x^2}^{3/2}=S(\varepsilon/15\nu)^{3/2}$.
+
+A numerical check on a random periodic field with skewed gradients gives $\avg{u^2u_{xxx}}=\avg{u_x^3}$ to all printed digits. With $\varepsilon=1$ m$^2$/s$^3$ and $\nu=1.5\times10^{-5}$ m$^2$/s, $(\varepsilon/15\nu)^{3/2}=2.96\times10^5$ s$^{-3}$, so $\avg{u_x^3}=-1.5\times10^{5}$ s$^{-3}$ for a skewness of $S=-0.5$ (a value assumed for the illustration; a negative sign is found in experiments).
+
+\textbf{What to remember.} The curvature of $k$ at the origin measures the same quantity as the skewness of the velocity derivative: energy transfer to small scales is encoded in the sign and size of $k'''(0)$.
+\end{qa}
+
+\begin{qa}[notebook P117]{In isotropic turbulence with zero mean velocity let $f(r,t)$ be the longitudinal autocorrelation coefficient, $k(r,t)=\avg{u_1^2(\bm x)u_1(\bm x+r\bm e_1)}/u'^3$ the longitudinal triple correlation coefficient, $u'$ the rms of $u_1$ and $D_{LL}=\avg{[u_1(\bm x+r\bm e_1)-u_1(\bm x)]^2}$, $D_{LLL}=\avg{[u_1(\bm x+r\bm e_1)-u_1(\bm x)]^3}$ the second- and third-order longitudinal structure functions. Show that $u'^2f=u'^2-\tfrac12D_{LL}$ and $u'^3k=\tfrac16D_{LLL}$.}\label{ch29:cp-p117}
+Let $u=u_1(\bm x)$, $u^\ast=u_1(\bm x+r\bm e_1)$.
+
+\textbf{Second order.} $D_{LL}=\avg{u^{\ast2}}-2\avg{uu^\ast}+\avg{u^2}$. Homogeneity gives $\avg{u^{\ast2}}=\avg{u^2}=u'^2$, and $\avg{uu^\ast}=u'^2f$ by definition of $f$. So $D_{LL}=2u'^2-2u'^2f$, i.e. $u'^2f=u'^2-\tfrac12D_{LL}$.
+
+\textbf{Third order.} Expand the cube: $D_{LLL}=\avg{u^{\ast3}}-3\avg{u^{\ast2}u}+3\avg{u^\ast u^2}-\avg{u^3}$. The first and last terms cancel (homogeneity). The third term is $3u'^3k(r)$ by definition. For the second, $\avg{u^{\ast2}u}=\avg{u(\bm x-r\bm e_1)u^2(\bm x)}=u'^3k(-r)$ by shifting the origin. In isotropic turbulence the statistics are unchanged by the reflection $x_1\to-x_1$, $u_1\to-u_1$, which reverses the sign of $\avg{u^2u^\ast}$ and flips $r\to-r$; so $k(-r)=-k(r)$. Then
+\[D_{LLL}=-3\big(-u'^3k\big)+3u'^3k=6u'^3k(r),\qquad u'^3k=\tfrac16D_{LLL}.\]
+A numerical check on a random periodic field confirms the identity $D_{LLL}=3\big(\avg{u^2u^\ast}-\avg{uu^{\ast2}}\big)$ to $10^{-15}$ (it holds without isotropy); isotropy only turns the right side into $6u'^3k$.
+
+\textbf{What to remember.} $f$ and $k$ are the normalised correlation forms of $D_{LL}$ and $D_{LLL}$; the factor $6$ comes from two equal contributions $3+3$. This is the translation used to write the Karman--Howarth equation in structure functions.
+\end{qa}
+
+\begin{qa}[notebook P118]{In homogeneous isotropic decaying turbulence with kinematic viscosity $\nu$ and mean dissipation $\varepsilon$, the Karman--Howarth equation for the longitudinal correlation $f(r,t)$ and the triple correlation $k(r,t)$ ($u'$ the rms of one velocity component) is $\partial(u'^2f)/\partial t=u'^3(\partial_r+4/r)k+2\nu u'^2(\partial_r^2+\tfrac4r\partial_r)f$. Rewrite it in terms of the second- and third-order longitudinal structure functions $D_{LL}=2u'^2(1-f)$ and $D_{LLL}=6u'^3k$ to show $\dfrac{\partial D_{LL}}{\partial t}+\dfrac1{3r^4}\dfrac{\partial}{\partial r}(r^4D_{LLL})=\dfrac{2\nu}{r^4}\dfrac\partial{\partial r}\Big(r^4\dfrac{\partial D_{LL}}{\partial r}\Big)-\dfrac43\varepsilon$, and integrate in $r$ to obtain $\dfrac3{r^4}\displaystyle\int_0^rs^4\dfrac{\partial D_{LL}}{\partial t}\,\mathrm ds=6\nu\dfrac{\partial D_{LL}}{\partial r}-D_{LLL}-\tfrac45\varepsilon r$.}\label{ch29:cp-p118}
+\textbf{Rewrite the operators.} Note $\partial_r+4/r=r^{-4}\partial_r(r^4\,\cdot)$ and $\partial_r^2+\tfrac4r\partial_r=r^{-4}\partial_r(r^4\partial_r\,\cdot)$. From the previous question $u'^3k=D_{LLL}/6$ and $u'^2f=u'^2-D_{LL}/2$, so (since $u'^2$ does not depend on $r$)
+\[\frac{\mathrm du'^2}{\mathrm dt}-\frac12\frac{\partial D_{LL}}{\partial t}=\frac1{6r^4}\frac{\partial(r^4D_{LLL})}{\partial r}-\frac{\nu}{r^4}\frac{\partial}{\partial r}\Big(r^4\frac{\partial D_{LL}}{\partial r}\Big).\]
+
+\textbf{Energy decay.} Take $r\to0$ in the Karman--Howarth equation: $k\sim r^3$ drops out, $f\simeq1+\tfrac12f''(0)r^2$, $f''+4f'/r\to5f''(0)$, so $\mathrm du'^2/\mathrm dt=10\nu u'^2f''(0)$. Since $\avg{(\partial u_1/\partial x_1)^2}=-u'^2f''(0)=\varepsilon/15\nu$, $\mathrm du'^2/\mathrm dt=-\tfrac23\varepsilon$ (this is $\mathrm dk/\mathrm dt=-\varepsilon$ with $k=\tfrac32u'^2$).
+
+\textbf{Result.} Multiply the displayed equation by $-2$ and insert $\mathrm du'^2/\mathrm dt=-\tfrac23\varepsilon$:
+\[\frac{\partial D_{LL}}{\partial t}+\frac1{3r^4}\frac{\partial(r^4D_{LLL})}{\partial r}=\frac{2\nu}{r^4}\frac{\partial}{\partial r}\Big(r^4\frac{\partial D_{LL}}{\partial r}\Big)-\frac43\varepsilon.\]
+
+\textbf{Integration.} Multiply by $r^4$ and integrate from $0$ to $r$. Since $D_{LLL}\sim r^3$ and $D_{LL}'\sim r$, the boundary terms at $0$ vanish, leaving
+\[\int_0^rs^4\partial_tD_{LL}\,\mathrm ds+\tfrac13r^4D_{LLL}=2\nu r^4\partial_rD_{LL}-\tfrac4{15}\varepsilon r^5.\]
+Multiplying by $3/r^4$ gives the stated result. Check: a stationary inertial range ($\partial_tD_{LL}=0$, viscous term negligible) gives $D_{LLL}=-\tfrac45\varepsilon r$, Kolmogorov's $4/5$ law. I verified the result symbolically using the exact self-similar solution of the final period of decay (where $D_{LLL}=0$): both the differential and the integrated forms are satisfied identically.
+
+\textbf{What to remember.} In terms of structure functions the equation says that the rate of change of the second-order structure function is balanced by the divergence of the third-order flux, viscous diffusion and the dissipation $\tfrac43\varepsilon$.
+\end{qa}
+
+\begin{qa}[notebook P119]{In the final period of decay of isotropic turbulence the nonlinear (triple-correlation) term of the Karman--Howarth equation is negligible, so $\partial(u'^2f)/\partial t=2\nu u'^2(\partial_r^2+\tfrac4r\partial_r)f$, with $f$ the longitudinal velocity autocorrelation coefficient and $u'$ the rms velocity of one component. Verify that $f(r,t)=\exp(-r^2/8\nu t)$ with $u'^2\propto t^{-5/2}$ satisfies this equation, and show that the turbulent kinetic energy decays as $k\sim t^{-5/2}$.}\label{ch29:cp-p119}
+Write $F(r,t)=u'^2f$. The equation is a diffusion equation in five dimensions: $\partial_tF=2\nu(\partial_r^2+\tfrac4r\partial_r)F=2\nu\nabla^2_{(5)}F$ for a function of $r$ only. Its self-similar solution is the heat kernel in five dimensions with diffusivity $2\nu$:
+\[F(r,t)=Bt^{-5/2}\exp\Big(-\frac{r^2}{8\nu t}\Big).\]
+\textbf{Direct check.} $\partial_tF=F\big[-\tfrac5{2t}+\tfrac{r^2}{8\nu t^2}\big]$, $\partial_rF=-\tfrac r{4\nu t}F$, $\partial_r^2F=\big[-\tfrac1{4\nu t}+\tfrac{r^2}{16\nu^2t^2}\big]F$. Hence $2\nu(\partial_r^2+\tfrac4r\partial_r)F=2\nu F\big[-\tfrac5{4\nu t}+\tfrac{r^2}{16\nu^2t^2}\big]=F\big[-\tfrac5{2t}+\tfrac{r^2}{8\nu t^2}\big]=\partial_tF$ (also confirmed symbolically).
+
+\textbf{Meaning.} Since $f(0,t)=1$, $u'^2=F(0,t)=Bt^{-5/2}$ and therefore $f=F/u'^2=\exp(-r^2/8\nu t)$, a Gaussian whose width grows as $\sqrt{\nu t}$: viscosity spreads the correlation. Kinetic energy is $k=\tfrac32u'^2\propto t^{-5/2}$.
+
+\textbf{Consistency.} $\varepsilon=-\mathrm dk/\mathrm dt=\tfrac{15}4\,u'^2/t$, and the independent isotropic formula $\varepsilon=30\nu u'^2/\lambda_f^2$ with $\lambda_f^2=-2/f''(0)$ (here $\lambda_f^2=8\nu t$, from $f''(0)=-1/4\nu t$) gives $30\nu u'^2/(8\nu t)=\tfrac{15}{4}u'^2/t$, the same number. This Gaussian corresponds to a low-wavenumber spectrum $E\propto k^4$; a Saffman spectrum $E\propto k^2$ would give $t^{-3/2}$ instead.
+
+\textbf{What to remember.} Final period: the energy-containing scale grows like $\sqrt{\nu t}$ and $k\propto t^{-5/2}$ when the large scales carry a $k^4$ spectrum.
+\end{qa}
+
+\begin{qa}[notebook P120]{In homogeneous isotropic turbulence the sixth-order tensor $H_{ijkpqr}=\avg{\dfrac{\partial u_i}{\partial x_p}\dfrac{\partial u_j}{\partial x_q}\dfrac{\partial u_k}{\partial x_r}}$ of velocity-gradient correlations is isotropic. Argue that its symmetries reduce it to $H_{ijkpqr}=a_1\delta_{ip}\delta_{jq}\delta_{kr}+a_2(\delta_{ip}\delta_{jk}\delta_{qr}+\delta_{jq}\delta_{ik}\delta_{pr}+\delta_{kr}\delta_{ij}\delta_{pq})+a_3(\delta_{ip}\delta_{jr}\delta_{qk}+\delta_{jq}\delta_{ir}\delta_{pk}+\delta_{kr}\delta_{iq}\delta_{pj})+a_4(\delta_{iq}\delta_{pk}\delta_{jr}+\delta_{ir}\delta_{pj}\delta_{qk})+a_5(\delta_{ij}\delta_{pk}\delta_{qr}+\delta_{ij}\delta_{qk}\delta_{pr}+\delta_{ik}\delta_{pj}\delta_{qr}+\delta_{ik}\delta_{rj}\delta_{pq}+\delta_{jk}\delta_{qi}\delta_{pr}+\delta_{jk}\delta_{ri}\delta_{pq})$. Show that continuity ($\partial u_j/\partial x_j=0$) implies $3a_1+2a_2+2a_3=0$, $3a_2+4a_5=0$, $3a_3+2a_4+2a_5=0$; that homogeneity and incompressibility imply $\avg{(\partial u_i/\partial x_j)(\partial u_j/\partial x_k)(\partial u_k/\partial x_i)}=H_{ijkjki}=0$, giving $a_1+3a_2+9a_3+10a_4+12a_5=0$; that these determine $a_2=-\tfrac43a_1$, $a_3=-\tfrac16a_1$, $a_4=-\tfrac34a_1$, $a_5=a_1$; that $\avg{(\partial u_1/\partial x_1)^3}=H_{111111}=a_1=S(\varepsilon/15\nu)^{3/2}$ with $S$ the derivative skewness; and that $\avg{\omega_i\omega_j\,\partial u_i/\partial x_j}=-\tfrac{35}2a_1$ and $\avg{(\partial u_i/\partial x_k)(\partial u_i/\partial x_q)(\partial u_k/\partial x_q)}=H_{iikkqq}=\tfrac{35}2a_1$, where $\bm\omega$ is the vorticity.}\label{ch29:cp-p120}
+\textbf{Isotropic form.} An isotropic tensor of even order is a linear combination of products of Kronecker deltas pairing the six indices. There are $5\cdot3\cdot1=15$ pairings. The tensor is a product of three factors $\partial u_i/\partial x_p$, $\partial u_j/\partial x_q$, $\partial u_k/\partial x_r$, so it is unchanged when the three index pairs $(i,p),(j,q),(k,r)$ are permuted among themselves (for instance $H_{ijkpqr}=H_{jikqpr}$). Under these six permutations the 15 pairings split into five classes, with sizes $1,3,3,2,6$, and the coefficient is constant on each class: $a_1$ (each velocity with its own gradient), $a_2$ (one own pair, the other two velocities paired and their gradients paired), $a_3$ (one own pair, the other two crossed), $a_4$ (cyclic: $i$ with $q$, $j$ with $r$, $k$ with $p$) and $a_5$ (two velocities paired, two gradients paired, the rest crossed). That is the five-parameter form given.
+
+\textbf{Continuity.} Contracting the second velocity with its own gradient, $H_{ijkpjr}=\avg{\partial_pu_i\,(\partial_ju_j)\,\partial_ru_k}=0$. Substituting the representation and summing over $j$ (with $\delta_{jj}=3$) gives a tensor $\alpha\,\delta_{ip}\delta_{kr}+\beta\,\delta_{ik}\delta_{pr}+\gamma\,\delta_{ir}\delta_{pk}$ with $\alpha=3a_1+2a_2+2a_3$, $\beta=3a_2+4a_5$, $\gamma=3a_3+2a_4+2a_5$. Each coefficient must vanish (checked by explicit symbolic summation); the three conditions follow.
+
+\textbf{Trace of $A^3$.} With $A_{ij}=\partial u_i/\partial x_j$, $\avg{A_{ij}A_{jk}A_{ki}}=H_{ijkjki}$. Consider $\partial_i(u_k\,\partial_ju_i\,\partial_ku_j)$, whose mean is zero (homogeneity). Expanding, the term with $\partial_i\partial_ju_i$ vanishes by continuity, and $u_k\partial_ju_i\partial_i\partial_ku_j=\tfrac12\partial_k(u_k\partial_ju_i\partial_iu_j)$ has zero mean. Hence $\avg{A_{ki}A_{ij}A_{jk}}=0$. Summing the representation over $i,j,k$ gives $3a_1+9a_2+27a_3+30a_4+36a_5=3(a_1+3a_2+9a_3+10a_4+12a_5)=0$.
+
+\textbf{Solving.} The first three conditions give $a_5=-\tfrac34a_2$, $a_3=-\tfrac32a_1-a_2$ and $a_4=-\tfrac32a_3-a_5$. Substituting in the fourth fixes $a_2=-\tfrac43a_1$ and hence $a_3=-\tfrac16a_1$, $a_4=-\tfrac34a_1$, $a_5=a_1$ (sympy agrees).
+
+\textbf{The skewness.} For all indices equal to $1$ every delta equals $1$: $H_{111111}=a_1+3a_2+3a_3+2a_4+6a_5=a_1\big(1-4-\tfrac12-\tfrac32+6\big)=a_1$. So $\avg{(\partial_1u_1)^3}=a_1=S\avg{(\partial_1u_1)^2}^{3/2}=S(\varepsilon/15\nu)^{3/2}$.
+
+\textbf{Vortex stretching and the dissipation-rate production.} Write $\omega_i=\varepsilon_{iab}\partial_au_b$. Then $\avg{\omega_i\omega_j\partial_ju_i}=\varepsilon_{iab}\varepsilon_{jcd}H_{bdiacj}$; expanding the product of permutation symbols into deltas and substituting the $a_n$ gives $-\tfrac{35}2a_1$, and $H_{iikkqq}=\tfrac{35}2a_1$ (both evaluated by explicit summation). As $S<0$ in turbulence, $a_1<0$ and $\avg{\omega_i\omega_j\partial_ju_i}>0$: vortex stretching dominates and the enstrophy production is positive. With $S=-0.5$, $\varepsilon=1$ m$^2$/s$^3$, $\nu=1.5\times10^{-5}$ m$^2$/s the production is $\tfrac{35}2\cdot0.5\cdot2.96\times10^5=2.6\times10^6$ s$^{-3}$ (illustrative $S$).
+
+\textbf{What to remember.} One number, the derivative skewness, fixes all the third-order velocity-gradient moments of isotropic turbulence.
+\end{qa}
+
+%%CH 31
+\begin{qa}[notebook P108]{An incompressible flow $\bm U=\avg{\bm U}+\bm u$ carries a passive scalar $\phi=\avg\phi+\phi'$ of molecular diffusivity $\Gamma$, obeying $\partial\phi/\partial t+\bm U\!\cdot\!\nabla\phi=\Gamma\nabla^2\phi$. Show that $\bm U\phi-\avg{\bm U\phi}=\bm U\phi'+\bm u\avg\phi-\avg{\bm u\phi'}$, hence that $\mathrm D\phi'/\mathrm Dt=-\bm u\!\cdot\!\nabla\avg\phi+\nabla\!\cdot\!\avg{\bm u\phi'}+\Gamma\nabla^2\phi'$ with $\mathrm D/\mathrm Dt=\partial_t+\bm U\!\cdot\!\nabla$, that $2\phi'\nabla^2\phi'=\nabla^2(\phi'^2)-2\nabla\phi'\!\cdot\!\nabla\phi'$, and from these that the scalar variance obeys $\bar{\mathrm D}\avg{\phi'^2}/\mathrm Dt+\nabla\!\cdot\!\bm T'=P_\phi-\varepsilon_\phi$ with $\bm T'=\avg{\bm u\phi'^2}-\Gamma\nabla\avg{\phi'^2}$, $P_\phi=-2\avg{\bm u\phi'}\!\cdot\!\nabla\avg\phi$ and $\varepsilon_\phi=2\Gamma\avg{\nabla\phi'\!\cdot\!\nabla\phi'}$.}\label{ch31:cp-p108}
+\textbf{Algebra.} $\bm U\phi=(\avg{\bm U}+\bm u)(\avg\phi+\phi')=\avg{\bm U}\avg\phi+\avg{\bm U}\phi'+\bm u\avg\phi+\bm u\phi'$ and $\avg{\bm U\phi}=\avg{\bm U}\avg\phi+\avg{\bm u\phi'}$. Subtracting, and using $\avg{\bm U}\phi'+\bm u\phi'=\bm U\phi'$, gives $\bm U\phi-\avg{\bm U\phi}=\bm U\phi'+\bm u\avg\phi-\avg{\bm u\phi'}$.
+
+\textbf{Fluctuation equation.} Since $\nabla\!\cdot\!\bm U=0$, the scalar equation is $\partial_t\phi+\nabla\!\cdot\!(\bm U\phi)=\Gamma\nabla^2\phi$. Its mean is $\partial_t\avg\phi+\nabla\!\cdot\!(\avg{\bm U}\avg\phi+\avg{\bm u\phi'})=\Gamma\nabla^2\avg\phi$. Subtract:
+\[\partial_t\phi'+\nabla\!\cdot\!(\bm U\phi'+\bm u\avg\phi-\avg{\bm u\phi'})=\Gamma\nabla^2\phi'.\]
+With $\nabla\!\cdot\!\bm U=\nabla\!\cdot\!\bm u=0$ the divergence is $\bm U\!\cdot\!\nabla\phi'+\bm u\!\cdot\!\nabla\avg\phi-\nabla\!\cdot\!\avg{\bm u\phi'}$, so $\mathrm D\phi'/\mathrm Dt=-\bm u\!\cdot\!\nabla\avg\phi+\nabla\!\cdot\!\avg{\bm u\phi'}+\Gamma\nabla^2\phi'$.
+
+\textbf{Identity.} $\nabla^2(\phi'^2)=\nabla\!\cdot\!(2\phi'\nabla\phi')=2\phi'\nabla^2\phi'+2\nabla\phi'\!\cdot\!\nabla\phi'$, which rearranges to $2\phi'\nabla^2\phi'=\nabla^2(\phi'^2)-2\nabla\phi'\!\cdot\!\nabla\phi'$.
+
+\textbf{Variance.} Multiply the fluctuation equation by $2\phi'$: $\mathrm D(\phi'^2)/\mathrm Dt=-2\phi'\bm u\!\cdot\!\nabla\avg\phi+2\phi'\nabla\!\cdot\!\avg{\bm u\phi'}+\Gamma[\nabla^2(\phi'^2)-2\nabla\phi'\!\cdot\!\nabla\phi']$. Take the mean: the second term vanishes because $\nabla\!\cdot\!\avg{\bm u\phi'}$ is not random and $\avg{\phi'}=0$. On the left, $\avg{\mathrm D\phi'^2/\mathrm Dt}=\partial_t\avg{\phi'^2}+\avg{\bm U}\!\cdot\!\nabla\avg{\phi'^2}+\nabla\!\cdot\!\avg{\bm u\phi'^2}$ (incompressibility lets $\bm u$ move inside). Moving the $\bm u$ and diffusion terms to the left:
+\[\frac{\bar{\mathrm D}\avg{\phi'^2}}{\mathrm Dt}+\nabla\!\cdot\!\big(\avg{\bm u\phi'^2}-\Gamma\nabla\avg{\phi'^2}\big)=-2\avg{\bm u\phi'}\!\cdot\!\nabla\avg\phi-2\Gamma\avg{\nabla\phi'\!\cdot\!\nabla\phi'},\]
+which is the stated budget: transport $=$ production $-$ scalar dissipation.
+
+\textbf{What to remember.} Scalar variance is produced where the turbulent flux $\avg{\bm u\phi'}$ points down the mean gradient and destroyed only by molecular diffusion acting on small-scale gradients.
+\end{qa}
+
+%%CH 40
+\begin{qa}[notebook P121]{For an integer $n$ and a period $L$, show that $\int_0^L e^{2\pi inx/L}\,\mathrm dx$ equals $0$ for $n\ne0$ and $L$ for $n=0$. Hence show that the functions $\phi_n(x)=L^{-1/2}e^{2\pi inx/L}$ are orthonormal on $[0,L]$, that is $\int_0^L\phi_n\phi_m^\ast\,\mathrm dx=\delta_{nm}$ (the Fourier modes of a periodic velocity field).}\label{ch40:cp-p121}
+\textbf{The integral.} For $n=0$ the integrand is $1$, so the integral is $L$. For $n\ne0$ the antiderivative is $\dfrac{L}{2\pi in}e^{2\pi inx/L}$, hence
+\[\int_0^Le^{2\pi inx/L}\mathrm dx=\frac L{2\pi in}\big(e^{2\pi in}-1\big)=0,\]
+because $e^{2\pi in}=\cos2\pi n+i\sin2\pi n=1$ for integer $n$. In words: over a full period an oscillation with an integer number of cycles has equal positive and negative contributions in both the real and imaginary parts.
+
+\textbf{Orthonormality.} For integers $n,m$, $\phi_n\phi_m^\ast=L^{-1}e^{2\pi i(n-m)x/L}$ and $n-m$ is an integer. By the result above, $\int_0^L\phi_n\phi_m^\ast\,\mathrm dx=L^{-1}\cdot\{0\ \text{if}\ n\ne m,\ L\ \text{if}\ n=m\}=\delta_{nm}$.
+
+\textbf{Use.} For $u(x)=\sum_nc_n\phi_n(x)$, multiply by $\phi_m^\ast$ and integrate: $c_m=\int_0^Lu\,\phi_m^\ast\,\mathrm dx$, so the coefficients are extracted independently. With $\sum c_n\phi_n$ squared, cross terms drop out and $\int_0^L|u|^2\mathrm dx=\sum_n|c_n|^2$ (Parseval): the energy in a periodic box is the sum of the energies of the Fourier modes. Numerical check: $\int_0^1e^{2\pi i\,3x}\mathrm dx=0$.
+
+\textbf{What to remember.} Orthogonality needs an integer number of periods and a full-period integral; with a non-integer wavenumber the integral does not vanish and the modes are not orthogonal.
+\end{qa}

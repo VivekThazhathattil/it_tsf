@@ -1,0 +1,147 @@
+%%CH 39
+\begin{qa}[notebook Q61]{A first-order autonomous ordinary differential equation $\dot y=f(y)$ (a dot is $\mathrm d/\mathrm dt$, and the right-hand side depends on $y$ only, not on $t$) is given with $f$ continuous. How is its phase line constructed step by step: how are the equilibria found, how is the direction of motion between them determined, and how are the arrows read to judge stability?}\label{ch39:cp-q61}
+\textbf{Idea.} Because $f$ does not contain $t$, the velocity of $y$ is fixed by the position $y$ alone, like a steady one-dimensional flow field on a line. The phase line is the picture of that velocity field on the $y$-axis.
+
+\textbf{Step 1: equilibria.} Solve $f(y^*)=0$. Each root gives a constant solution $y(t)\equiv y^*$, since then $\dot y=0$. Mark these points on a vertical or horizontal $y$-axis.
+
+\textbf{Step 2: signs between equilibria.} The equilibria cut the axis into intervals. Inside an interval $f$ has no zero, so by continuity (intermediate value theorem) it has one fixed sign. Evaluate $f$ at one test point per interval.
+
+\textbf{Step 3: arrows.} If $f>0$ then $\dot y>0$, so $y$ increases with time: draw an arrow up (or right). If $f<0$, draw an arrow down (or left). A solution can never turn around inside an interval, so it moves monotonically.
+
+\textbf{Step 4: classify.} Look at the arrows on both sides of each equilibrium. Both pointing toward it: stable (attracting). Both pointing away: unstable. One toward and one away: semi-stable. Equivalently, if $f'(y^*)\neq0$, the perturbation $\eta=y-y^*$ obeys $\dot\eta\approx f'(y^*)\eta$, so $f'(y^*)<0$ means stable and $f'(y^*)>0$ means unstable.
+
+\textbf{Result.} Zeros of $f$ give the equilibria, the sign of $f$ gives the direction of motion, and the arrows give stability, all without solving the equation. (Example: $\dot y=y(1-y)$ gives $\leftarrow\bullet_0\rightarrow\bullet_1\leftarrow$, hence $0$ unstable, $1$ stable.)
+\end{qa}
+
+\begin{qa}[notebook Q62]{For a scalar autonomous equation $\dot y=f(y)$ define precisely an equilibrium (fixed point) $y^*$, and the three kinds of local behaviour: Lyapunov stable (and asymptotically stable), unstable, and semi-stable. How is each recognised from the arrows of the phase line, and how does the linearisation help? Illustrate with $\dot y=y(1-y)$.}\label{ch39:cp-q62}
+\textbf{Equilibrium.} A number $y^*$ with $f(y^*)=0$. The solution that starts there stays there for all time, $y(t)\equiv y^*$, because $\dot y=0$.
+
+\textbf{Stable (Lyapunov).} For every $\varepsilon>0$ there is $\delta>0$ such that $|y(0)-y^*|<\delta$ implies $|y(t)-y^*|<\varepsilon$ for all $t\ge0$: nearby solutions stay nearby. It is \emph{asymptotically stable} if in addition $y(t)\to y^*$ as $t\to\infty$. On the phase line this is the pattern $\rightarrow\bullet\leftarrow$ (arrows point toward $y^*$ from both sides).
+
+\textbf{Unstable.} Not stable: some arbitrarily small perturbations leave a neighbourhood. In one dimension the pattern is $\leftarrow\bullet\rightarrow$ (arrows point away on both sides).
+
+\textbf{Semi-stable.} Solutions approach from one side and leave on the other: $\rightarrow\bullet\rightarrow$ or $\leftarrow\bullet\leftarrow$. It is stable from one side and unstable from the other.
+
+\textbf{Linearisation.} With $\eta=y-y^*$, Taylor expansion gives $\dot\eta=f'(y^*)\eta+O(\eta^2)$, so $\eta(t)\approx\eta(0)\ee^{f'(y^*)t}$. If $f'(y^*)<0$ perturbations decay (asymptotically stable); if $f'(y^*)>0$ they grow (unstable). If $f'(y^*)=0$ the test is silent, and semi-stability typically appears there.
+
+\textbf{Example.} $f(y)=y(1-y)$ has equilibria $y^*=0,1$; $f>0$ on $0<y<1$ and $f<0$ for $y<0$ or $y>1$. The phase line is $\leftarrow\bullet_0\rightarrow\bullet_1\leftarrow$, so $y^*=0$ is unstable ($f'(0)=1>0$) and $y^*=1$ is asymptotically stable ($f'(1)=-1<0$).
+\end{qa}
+
+\begin{qa}[notebook Q63]{For $\dot y=f(y)$ with an equilibrium $y^*$ ($f(y^*)=0$), explain the linearisation criterion: why $f'(y^*)<0$ implies stability, $f'(y^*)>0$ implies instability, and why $f'(y^*)=0$ is inconclusive. Give examples that show the inconclusive case.}\label{ch39:cp-q63}
+\textbf{Linearise.} Put $\eta=y-y^*$ and expand $f$ about $y^*$. Since $f(y^*)=0$,
+\[ \dot\eta=f(y^*+\eta)=f'(y^*)\,\eta+O(\eta^2). \]
+Dropping the quadratic remainder gives $\dot\eta=f'(y^*)\eta$, with solution $\eta(t)=\eta(0)\ee^{f'(y^*)t}$.
+
+\textbf{$f'(y^*)<0$.} The factor $\ee^{f'(y^*)t}\to0$, so small perturbations decay exponentially: asymptotically stable. In the phase line, $f\approx f'(y^*)(y-y^*)$ is positive for $y<y^*$ and negative for $y>y^*$, so arrows point inward, $\rightarrow\bullet\leftarrow$. The neglected $O(\eta^2)$ term is much smaller than the linear one for small $\eta$, so it cannot reverse this.
+
+\textbf{$f'(y^*)>0$.} Perturbations grow like $\ee^{f'(y^*)t}$ while small: arrows point outward, $\leftarrow\bullet\rightarrow$, unstable.
+
+\textbf{$f'(y^*)=0$.} The linear equation is $\dot\eta=0$ and says nothing; the quadratic and higher terms decide. Three cases at $y^*=0$ all have $f'(0)=0$:
+\begin{itemize}
+\item $\dot y=y^2$: $\dot y\ge0$ on both sides, so arrows $\bullet\rightarrow$ on the right and $\rightarrow\bullet$ on the left: semi-stable.
+\item $\dot y=-y^3$: $\dot y<0$ for $y>0$ and $\dot y>0$ for $y<0$: asymptotically stable, though only algebraically.
+\item $\dot y=y^3$: unstable.
+\end{itemize}
+\textbf{Result.} The criterion is decisive exactly when $f'(y^*)\neq0$ (a \emph{hyperbolic} equilibrium); otherwise the first nonzero Taylor term must be examined (next question). \textbf{Common mistake:} concluding ``neutral'' from $f'(y^*)=0$; in one dimension the system is never neutral in that sense, it is decided by the higher-order term.
+\end{qa}
+
+\begin{qa}[notebook Q64]{For $\dot y=f(y)$ with an equilibrium $y^*$ where $f'(y^*)=0$ (so linearisation fails), how is stability decided from the first nonzero term of the Taylor expansion of $f$? Apply the rule to $\dot y=y^2$ and $\dot y=-y^3$ and solve both equations explicitly.}\label{ch39:cp-q64}
+\textbf{Local model.} Let $\eta=y-y^*$ and let $m\ge2$ be the first order with $f^{(m)}(y^*)\neq0$. Then
+\[ \dot\eta\approx a_m\eta^m,\qquad a_m=\frac{f^{(m)}(y^*)}{m!}. \]
+\textbf{Odd $m$.} $\eta^m$ changes sign across $y^*$. If $a_m<0$: $\dot\eta<0$ for $\eta>0$ and $\dot\eta>0$ for $\eta<0$, arrows inward, asymptotically stable. If $a_m>0$: arrows outward, unstable.
+
+\textbf{Even $m$.} $\eta^m\ge0$ on both sides, so $\dot\eta$ has the same sign on both sides: semi-stable (arrows right on both sides if $a_m>0$, left if $a_m<0$).
+
+\textbf{$\dot y=y^2$.} Here $f(0)=f'(0)=0$ and the first nonzero term is $m=2$, $a_2=1>0$: semi-stable. Separating, $\mathrm dy/y^2=\mathrm dt$ gives $-1/y=t+c$, i.e. $y(t)=y_0/(1-y_0t)$. For $y_0<0$ the solution rises toward $0$ for all time; for $y_0>0$ it blows up at the finite time $t=1/y_0$.
+
+\textbf{$\dot y=-y^3$.} Again $f'(0)=0$, but the first nonzero term is cubic with $a_3=-1<0$: asymptotically stable. Separating, $\mathrm dy/y^3=-\mathrm dt$ gives $1/(2y^2)=t+1/(2y_0^2)$, i.e.
+\[ y(t)=\frac{y_0}{\sqrt{1+2y_0^2t}}\sim\pm\frac1{\sqrt{2t}}\quad(t\to\infty). \]
+The decay is algebraic, not exponential, because there is no linear restoring term. (Both formulas were checked symbolically.)
+
+\textbf{Result.} The parity of $m$ and the sign of $a_m$ decide: odd and negative stable, odd and positive unstable, even semi-stable.
+\end{qa}
+
+\begin{qa}[notebook Q67]{What is a bifurcation of a one-parameter autonomous equation $\dot y=f(y;r)$? Using $\dot y=y^2-r$, show how the equilibria are created or destroyed and change stability as the parameter $r$ passes through $0$, and describe the bifurcation diagram.}\label{ch39:cp-q67}
+\textbf{Definition.} A \emph{bifurcation} is a qualitative change of the phase line (number, position or stability of the equilibria) when the parameter $r$ varies. The values of $r$ where it happens are bifurcation points. Equilibria satisfy $f(y^*;r)=0$ and their stability is read from $f_y(y^*;r)$.
+
+\textbf{Example $f=y^2-r$.} Equilibria: $y^2=r$.
+\begin{itemize}
+\item $r<0$: no real root; $f=y^2-r>0$ everywhere, so every solution increases forever, $\uparrow$. There are no equilibria.
+\item $r=0$: one double root $y^*=0$, $\dot y=y^2\ge0$, so the arrows are $\bullet\uparrow$ and the equilibrium is semi-stable.
+\item $r>0$: two equilibria $y^*=\pm\sqrt r$. With $f_y=2y$: $f_y(-\sqrt r)=-2\sqrt r<0$, stable; $f_y(+\sqrt r)=+2\sqrt r>0$, unstable. The phase line is $\uparrow\bullet_{-\sqrt r}\downarrow\bullet_{+\sqrt r}\uparrow$.
+\end{itemize}
+\textbf{Interpretation.} As $r$ increases through $0$, a stable and an unstable equilibrium appear together out of nothing (or, read in the direction of decreasing $r$, collide and annihilate). This is a \emph{saddle-node} (fold) bifurcation. The distance between the two roots grows like $\sqrt r$.
+
+\textbf{Bifurcation diagram.} Plot $y^*$ against $r$: the parabola $r=y^{*2}$ opening to the right with vertex at the origin. The lower branch $y^*=-\sqrt r$ is drawn solid (stable) and the upper branch $y^*=+\sqrt r$ dashed (unstable). Nothing exists to the left of the vertex.
+
+\textbf{Fluid analogy.} The onset of a steady flow state (for example a new steady convection roll pattern) is a fold of this kind.
+\end{qa}
+
+\begin{qa}[notebook Q68]{Can a solution of an autonomous equation $\dot y=f(y)$, with $f$ locally Lipschitz continuous, starting away from an equilibrium $y^*$ ($f(y^*)=0$) reach $y^*$ in a finite time? Explain why or why not, give examples, and show how the answer changes if $f$ is not Lipschitz.}\label{ch39:cp-q68}
+\textbf{Answer.} No. A solution with $y(t_0)\neq y^*$ can approach $y^*$ only as $t\to\infty$.
+
+\textbf{Proof.} Locally Lipschitz $f$ gives uniqueness of solutions of initial value problems (Picard--Lindel\"of). Suppose $y(T)=y^*$ at a finite time $T$. The constant function $\tilde y(t)\equiv y^*$ also solves $\dot y=f(y)$ and has the same value at $T$. By uniqueness $y\equiv\tilde y$ on the whole interval of existence, so $y(t_0)=y^*$, contradicting $y(t_0)\neq y^*$.
+
+\textbf{Geometric view.} Solution curves in the $(t,y)$ plane cannot cross. The equilibrium is the horizontal line $y=y^*$; another solution reaching it at finite $T$ would cross that line.
+
+\textbf{Examples.} $\dot y=-y$ has $y=y_0\ee^{-t}\neq0$ for all finite $t$ but tends to $0$. $\dot y=-y^3$ gives $y=y_0/\sqrt{1+2y_0^2t}\neq0$, tending to $0$ only algebraically.
+
+\textbf{Failure without Lipschitz continuity.} For $\dot y=-\sqrt{|y|}$ (not Lipschitz at $0$), take $y>0$: $\mathrm dy/\sqrt y=-\mathrm dt$ gives $2\sqrt y=C-t$, i.e. $y=(C-t)^2/4$, which reaches $0$ at the finite time $t=C$ and can then stay at $0$ (the equilibrium solution), because uniqueness is lost at $y=0$. (Verified symbolically.)
+
+\textbf{Result.} Stable equilibria of Lipschitz scalar equations are approached only asymptotically; finite-time arrival is possible only when uniqueness fails.
+\end{qa}
+
+\begin{qa}[notebook Q69]{What are the limitations of phase-line analysis of $\dot y=f(y)$? When does it fail or have to be extended (higher dimensions, non-autonomous equations, quantitative questions, non-Lipschitz right-hand sides, degenerate equilibria, parameter dependence)?}\label{ch39:cp-q69}
+The phase line works because the state space is a one-dimensional ordered line and the sign of $f(y)$ fixes the direction of motion. Each limitation removes one of these ingredients.
+\begin{enumerate}
+\item \textbf{More than one variable.} For $\dot{\mathbf y}=\mathbf f(\mathbf y)$ with $\mathbf y\in\mathbb R^n$, $n\ge2$, motion is no longer left or right. One needs the phase plane or phase space. For example, $\ddot x+g(x,\dot x)=0$ becomes $\dot x=v$, $\dot v=-g(x,v)$ in the $(x,v)$ plane. New behaviour appears that cannot occur on a line: closed orbits, spirals, limit cycles and (for $n\ge3$) chaos. A scalar autonomous flow can never oscillate, since trajectories on a line cannot cross or turn around.
+\item \textbf{Explicit time dependence.} For $\dot y=f(t,y)$, as for $\dot y=-y+\sin t$, the sign of $\dot y$ at a fixed $y$ changes with $t$, so no single static arrow diagram exists. Tools: direction fields, Poincar\'e maps, Floquet theory (periodic forcing), Lyapunov methods, numerical integration.
+\item \textbf{Only qualitative information.} The phase line gives monotonicity, equilibria and stability, not explicit formulas, transition times or decay rates (these need the solution or at least $f'(y^*)$).
+\item \textbf{Lack of uniqueness.} If $f$ is not Lipschitz (e.g.\ $\dot y=\sqrt{|y|}$) solutions may merge or branch at an equilibrium, and the phase line does not say which continuation occurs.
+\item \textbf{Degenerate equilibria.} At $f'(y^*)=0$ linearisation is silent; the sign pattern of $f$ (or the first nonzero Taylor term) is needed.
+\item \textbf{Parameter dependence.} Near a bifurcation of $\dot y=f(y;r)$ the picture changes with $r$, and one must follow equilibria through a bifurcation diagram.
+\end{enumerate}
+\textbf{Result.} Phase-line analysis is complete only for scalar, autonomous, uniquely solvable equations.
+\end{qa}
+
+\begin{qa}[notebook Q70]{Derive the characteristic equation for the second-order linear homogeneous equation with constant real coefficients $ay''+by'+cy=0$ ($a\neq0$), and explain how its roots determine the form of the general solution in the three cases of distinct real, repeated real, and complex conjugate roots.}\label{ch39:cp-q70}
+\textbf{Derivation.} Because the equation is linear with constant coefficients, differentiation reproduces an exponential. Try $y=\ee^{rx}$, so $y'=r\ee^{rx}$ and $y''=r^2\ee^{rx}$. Substitution gives $(ar^2+br+c)\ee^{rx}=0$. Since $\ee^{rx}\neq0$,
+\[ ar^2+br+c=0,\qquad r_{1,2}=\frac{-b\pm\sqrt{\Delta}}{2a},\quad\Delta=b^2-4ac. \]
+\textbf{Case $\Delta>0$ (two distinct real roots).} $\ee^{r_1x}$ and $\ee^{r_2x}$ are independent solutions:
+\[ y=C_1\ee^{r_1x}+C_2\ee^{r_2x}. \]
+\textbf{Case $\Delta=0$ (double root $r=-b/(2a)$).} Only one exponential, $\ee^{rx}$. A second independent solution is $x\ee^{rx}$ (by reduction of order $y=v(x)\ee^{rx}$, which gives $v''=0$): check, $y''+(b/a)y'+(c/a)y=\ee^{rx}\,[v''+(2r+b/a)v'+(r^2+br/a+c/a)v]$ and the last two brackets vanish. So
+\[ y=(C_1+C_2x)\ee^{rx}. \]
+\textbf{Case $\Delta<0$ (complex pair $r=\alpha\pm\mathrm i\beta$).} Here $\alpha=-b/(2a)$, $\beta=\sqrt{4ac-b^2}/(2a)$. Euler's formula $\ee^{(\alpha\pm\mathrm i\beta)x}=\ee^{\alpha x}(\cos\beta x\pm\mathrm i\sin\beta x)$ gives two real independent solutions (real and imaginary parts):
+\[ y=\ee^{\alpha x}\,(C_1\cos\beta x+C_2\sin\beta x). \]
+\textbf{Interpretation.} Real parts of the roots set growth or decay ($\alpha<0$ decays), imaginary parts set oscillation frequency: exponential behaviour, critically damped behaviour, or an exponentially modulated oscillation, like the over-, critically and under-damped oscillator.
+\end{qa}
+
+\begin{qa}[notebook Q71]{State and prove the existence and uniqueness theorem for the initial value problem $ay''+by'+cy=0$, $y(x_0)=y_0$, $y'(x_0)=v_0$ with constants $a\neq0$, $b$, $c$. Then show how the Wronskian $W(y_1,y_2)=y_1y_2'-y_2y_1'$ of two solutions confirms that they are linearly independent and that every solution is a combination of them.}\label{ch39:cp-q71}
+\textbf{Theorem.} For any $x_0,y_0,v_0$ the problem has exactly one solution, defined for all real $x$.
+
+\textbf{Existence.} Write $v=y'$. The equation is the first-order linear system $\frac{\mathrm d}{\mathrm dx}(y,v)^{\mathsf T}=A(y,v)^{\mathsf T}$ with constant matrix $A$ having rows $(0,1)$ and $(-c/a,-b/a)$. A linear system with continuous (here constant) coefficients has a solution on the whole line for any initial vector (Picard iteration, or the matrix exponential $\ee^{A(x-x_0)}$). Equivalently, the characteristic roots give two solutions $y_1,y_2$ (previous question) and the initial data are matched below.
+
+\textbf{Uniqueness.} If $y,\tilde y$ both solve the problem, $z=y-\tilde y$ solves the equation with $z(x_0)=z'(x_0)=0$. Let $E=z^2+z'^2$. Using $z''=-(b/a)z'-(c/a)z$,
+\[ E'=2zz'+2z'z''=2zz'(1-c/a)-2(b/a)z'^2,\quad |E'|\le ME,\ M=1+\left|\tfrac ca\right|+2\left|\tfrac ba\right|, \]
+because $2|zz'|\le E$. Gr\"onwall's inequality gives $E(x)\le E(x_0)\ee^{M|x-x_0|}=0$, so $z\equiv0$.
+
+\textbf{Wronskian.} For two solutions, $W'=y_1y_2''-y_2y_1''=-\frac ba(y_1y_2'-y_2y_1')=-\frac baW$, hence (Abel's formula)
+\[ W(x)=W(x_0)\exp\!\big[-\tfrac ba(x-x_0)\big]. \]
+So $W$ is either zero everywhere or nonzero everywhere. If $W\neq0$, then $c_1y_1+c_2y_2\equiv0$ forces (with its derivative) a linear system with determinant $W$, hence $c_1=c_2=0$: the solutions are independent.
+
+\textbf{Every solution is a combination.} To fit the data we need $C_1y_1(x_0)+C_2y_2(x_0)=y_0$, $C_1y_1'(x_0)+C_2y_2'(x_0)=v_0$, a linear system whose determinant is $W(x_0)\neq0$, so $C_1,C_2$ exist and are unique. By the uniqueness theorem the resulting combination is the solution. Thus $\{y_1,y_2\}$ is a fundamental set.
+\end{qa}
+
+\begin{qa}[notebook Q72]{Solve $y''-3y'+2y=0$ with the characteristic equation, write the general solution, and verify with the Wronskian that the two basic solutions are linearly independent.}\label{ch39:cp-q72}
+\textbf{Characteristic equation.} With $y=\ee^{rx}$, $y'=r\ee^{rx}$, $y''=r^2\ee^{rx}$, the equation becomes $(r^2-3r+2)\ee^{rx}=0$, so
+\[ r^2-3r+2=(r-1)(r-2)=0,\qquad r_1=1,\ r_2=2. \]
+The discriminant is $9-8=1>0$: two distinct real roots.
+
+\textbf{General solution.} $y_1=\ee^{x}$, $y_2=\ee^{2x}$, and
+\[ y(x)=C_1\ee^{x}+C_2\ee^{2x}. \]
+\textbf{Wronskian.}
+\[ W(y_1,y_2)=\begin{vmatrix}\ee^x&\ee^{2x}\\ \ee^x&2\ee^{2x}\end{vmatrix}=2\ee^{3x}-\ee^{3x}=\ee^{3x}. \]
+This is nonzero for every real $x$ (and equals $W(0)\ee^{3x}$ with $W(0)=1$, as Abel's formula with $-b/a=3$ predicts). Hence $\ee^x$ and $\ee^{2x}$ are linearly independent and form a fundamental set; every solution has the above form.
+
+\textbf{Check.} Substituting $\ee^x$: $1-3+2=0$; $\ee^{2x}$: $4-6+2=0$. (A symbolic solver returns the same general solution.)
+\end{qa}

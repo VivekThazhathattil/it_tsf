@@ -1,0 +1,103 @@
+%%CH 07
+\begin{qa}[notebook Q1274]{Which practical links (cellular and Wi-Fi radio, optical fibre, a geostationary satellite link, a deep-space probe) are modelled as band-limited Gaussian channels $Y=X+Z$ with capacity $C=W\log_2\!\big(1+\frac{P}{N_0W}\big)$ bit/s, where $W$ is the bandwidth, $P$ the received signal power and $N_0=k_BT_{\rm sys}$ the one-sided noise density set by the system noise temperature $T_{\rm sys}$? For each, say why the Gaussian model is reasonable, what it leaves out, and give a number.}\label{ch07:cp-q1274}
+The model is a \emph{first-order budget} of three resources, bandwidth $W$, power $P$ and noise density $N_0$. Think of it as the laminar-flow estimate for a pipe: it gives the right scale, and the practical effects (fading, nonlinearity, interference) play the role of roughness and transition.
+
+\emph{Why Gaussian.} Receiver thermal noise is the sum of an enormous number of independent microscopic agitations, so by the central limit theorem it is Gaussian, and its spectrum is flat over the band, $N_0=k_BT_{\rm sys}$ with the exact SI value $k_B=1.380649\times10^{-23}$ J/K. The questions the model answers are: what rate is possible for given $(W,P/N_0)$, how much power a target rate needs, and how far a real modulation-and-code is from $C$.
+
+\emph{Wireless (cellular, Wi-Fi).} Spectrum is licensed in blocks of width $W$, and each OFDM subcarrier is close to a flat Gaussian sub-channel with its own SNR (frequency selectivity, interference and fading are what the model ignores). Illustration (assumed numbers): $W=20$ MHz at $25$ dB SNR gives $C=20\times10^6\log_2(1+316.2)=166$ Mbit/s; real links reach perhaps half of this after coding, overhead and fading margins.
+
+\emph{Fibre.} Bandwidth is enormous (THz) and the dominant noise is amplified spontaneous emission from the repeater amplifiers, again nearly Gaussian after many amplifiers. What breaks the model is the Kerr nonlinearity: raising $P$ raises the effective noise (self-interference), so the effective SNR has a maximum at an optimum launch power and capacity does \emph{not} grow like $\log P$ without limit. Dispersion and polarisation effects also need equalisation.
+
+\emph{Geostationary satellite.} Assume $T_{\rm sys}=150$ K and $W=36$ MHz: the noise power is $k_BT_{\rm sys}W=7.46\times10^{-14}$ W ($-131$ dBW). A $10$ dB SNR needs only $7.5\times10^{-13}$ W received and gives $C=36\times10^6\log_2 11=124.5$ Mbit/s. Rain fade, Doppler, phase noise and the nonlinear high-power amplifier are the neglected impairments.
+
+\emph{Deep space.} The received power is tiny, so the link is power-limited: use as much bandwidth as is useful, $C\to P/(N_0\ln2)$. With assumed $P=10^{-18}$ W and $T_{\rm sys}=20$ K, $N_0=2.76\times10^{-22}$ W/Hz and $C_\infty=5.2$ kbit/s; for $W=1$ MHz the formula gives $5.2$ kbit/s already, for $W=100$ Hz only $0.52$ kbit/s. Operating near this limit requires $E_b/N_0$ close to $\ln2=-1.59$ dB, which is why such links use the strongest error-correcting codes.
+
+\emph{What to remember.} The AWGN formula is a benchmark: first fix $W$, $P$, $N_0$ (link budget), compute $C$, then subtract the losses of fading, interference, nonlinearity, finite blocklength and implementation.
+\end{qa}
+\begin{qa}[notebook Q1282]{Compare a channel with white Gaussian noise and one with coloured Gaussian noise of the \emph{same total noise power}, in terms of capacity, optimal input signalling and receiver design. Use two uses of a channel $\bm Y=\bm X+\bm Z$ with total input power $P=2$ (that is, $\E\|\bm X\|^2\le2$), noise covariance $K=I$ (white) or $K=\begin{psmallmatrix}1&0.8\\0.8&1\end{psmallmatrix}$ (coloured), and compute the capacities in bit.}\label{ch07:cp-q1282}
+Both noises have $\mathrm{tr}K=2$, so the \emph{total} noise power is the same, but in the coloured case it is distributed unequally over directions.
+
+\emph{White case.} All directions are equally noisy, so the best input splits the power equally, $P/2=1$ per use: $C=2\cdot\frac12\log_2(1+1)=1$ bit per two uses. Capacity depends only on total noise power, and the receiver is the plain matched filter plus a decoder that treats all components alike.
+
+\emph{Coloured case.} $K$ is symmetric, so $K=U\Lambda U^{\mathsf T}$ with $U$ orthogonal. Its eigenvalues are $1\pm0.8$, that is $\lambda_1=1.8$ (direction $(1,1)/\sqrt2$, where the noise samples add) and $\lambda_2=0.2$ (direction $(1,-1)/\sqrt2$, where they cancel). The change of variables $\tilde{\bm Y}=U^{\mathsf T}\bm Y$ keeps the power and gives two independent channels with noise $1.8$ and $0.2$. Water-filling $P_i=(\mu-\lambda_i)^+$ with $\sum P_i=2$: if both are used, $2\mu-2=2$, so $\mu=2>1.8$ is consistent, and $P_1=0.2$ on the noisy direction, $P_2=1.8$ on the clean one. Hence
+\[
+C=\tfrac12\log_2\tfrac{2}{1.8}+\tfrac12\log_2\tfrac{2}{0.2}=0.076+1.661=1.737\ \text{bit}.
+\]
+Sending equal power on the two original samples instead gives $\frac12\log_2(1+\frac1{1.8})+\frac12\log_2(1+\frac1{0.2})=1.611$ bit, so the shaping of the input spectrum is worth $0.126$ bit. The coloured channel is better than the white one ($1.737$ against $1.0$ bit) \emph{because} the noise is unevenly spread: one direction is almost clean and carries nearly all the power.
+
+\emph{Receiver.} Coloured noise calls for a \emph{whitening} operation $K^{-1/2}\bm Y$ (here $\Lambda^{-1/2}U^{\mathsf T}\bm Y$), after which the noise is $\mathcal N(0,I)$ and standard decoding applies; in the frequency domain this is equalisation, with each frequency weighted by its reliability $1/S_N(f)$. With frequency-dependent noise the integral $\int\frac12\log_2(1+S_X/S_N)\dd f$ with water-filling $S_X=(\mu-S_N)^+$ replaces $W\log_2(1+P/N_0W)$.
+
+\emph{What to remember.} Same total noise power does not mean same capacity: unequal noise spectra help, if the transmitter knows them and shapes the input; ignoring the colouring wastes capacity.
+\end{qa}
+\begin{qa}[notebook Q1283]{Where do coloured-noise models matter in practice (wireless links with interference, optical amplifier chains, underwater acoustics, radar clutter, low-frequency electronic $1/f$ noise)? Work out a numerical example in which a one-sided noise density $N(f)=N_0(1+f_c/f)$ with corner frequency $f_c=1$ kHz acts on a band $100\le f\le4000$ Hz and the signal power is $P=N_0W$ with $W=3900$ Hz: compare the rate predicted by a white-noise model with those achieved with flat and with water-filled power.}\label{ch07:cp-q1283}
+\emph{Why colour appears.} Noise is coloured whenever something with memory or frequency selectivity shapes it: a filter (a white input of density $S_{\rm in}$ comes out with $S_{\rm out}=|H|^2S_{\rm in}$), a resonance, absorption that grows with frequency, or other users occupying only part of the band. Examples: in wireless links the interference of other transmitters occupies particular bands and adds to the nearly white thermal floor, and OFDM handles it by adapting power and rate per subcarrier; in optical chains the amplifier noise is shaped by the optical filters and dispersion; in underwater acoustics shipping noise dominates at low frequency and wave noise, absorption and marine life shape other bands; in radar the clutter from terrain, sea and weather is strongly correlated in time, hence non-white; in electronics flicker noise has density $\propto1/f$ at low frequency. Assuming white noise in these cases mis-allocates power and over-predicts the rate, as the example shows.
+
+\emph{Example} (normalised so $N_0=1$, rates in bit/s, $P=3900$). With the white model (noise density $N_0$, i.e.\ ignoring the $1/f$ rise) the predicted rate is $W\log_2(1+P/W)=3900$ bit/s. The true density $N(f)=1+1000/f$ has average $1.95$ over the band, so the actual SNR is lower. With power spread flat, $S_X=P/W=1$, the rate is $\int_{100}^{4000}\log_2\!\big(1+1/N(f)\big)\dd f=2648$ bit/s. Water-filling $S_X=(\mu-N(f))^+$ with $\int S_X\dd f=P$ gives $\mu=2.70$ and the band below $587$ Hz is not used at all (there $N(f)>\mu$); the rate is $\int\log_2(\mu/N)\dd f$ over the used band $=2799$ bit/s (all numbers computed numerically). So the white-noise model overestimates by $39\%$, and knowledge of $N(f)$ recovers $6\%$ over the flat design.
+
+\emph{What to remember.} Colour turns one scalar channel into many sub-channels of unequal quality: avoid the bad frequencies, or code them strongly, and base the design on the measured noise spectrum.
+\end{qa}
+\begin{qa}[notebook Q1284]{What limits the analysis and use of Gaussian channels with coloured noise: estimation of the noise spectrum $S_N(f)$ and of the channel response $H(f)$, non-stationary noise, correlated (non-Gaussian) interference, and finite observation time? Quantify the effect of an error in the estimate of $S_N(f)$ and of a switching noise spectrum in a small numerical example.}\label{ch07:cp-q1284}
+The capacity formula $\int\frac12\log_2\big(1+S_X|H|^2/S_N\big)\dd f$ with water-filling is an asymptotic result for \emph{known, stationary, Gaussian} noise observed for a long time. Each of those conditions is a limitation.
+
+\emph{Estimation.} $S_N(f)$ and $H(f)$ must be measured. A Welch estimate averaging $K$ independent segments has a relative standard deviation of $1/\sqrt K$ at each frequency (a chi-square variable with $2K$ degrees of freedom), so $K=100$ segments leave $10\%$ error ($\pm0.4$ dB), $K=10$ about $32\%$. The consequence for the rate is of \emph{second order}, since the optimum is flat: in the example of the previous question (band $100$--$4000$ Hz, $N=1+1000/f$, $P=3900$) a smooth random error in $\ln S_N$ of rms $10\%$, $30\%$ or $50\%$, used to water-fill and then evaluated on the true noise, costs about $0.26\%$, $2.6\%$ and $6.7\%$ of the water-filled rate of $2799$ bit/s (random errors drawn and averaged numerically). Bad estimates matter most at the edge of the used band, where a frequency is wrongly switched on or off.
+
+\emph{Non-stationarity.} If the noise statistics change, one fixed water-filling is not optimal. Two parallel sub-channels with noise $(0.5,4)$ in state A and $(4,0.5)$ in state B (equally likely), power $2$: adapting gives $1.16$ bit per use (all power on the clean sub-channel in each state), while the fixed allocation $(1,1)$ made for the average noise gives $0.95$ bit, a loss of $18\%$. Mobility, interference bursts, temperature drift all act this way.
+
+\emph{Interference.} Treating other users as Gaussian noise is a worst-case but convenient assumption: if the interference has structure it can be decoded and removed, and if it is impulsive or bursty the Gaussian model underestimates the risk.
+
+\emph{Finite time.} Fourier modes are exactly independent only for infinite observation. For a block of $n$ samples the covariance is a finite Toeplitz matrix, spectral estimates are noisy, and the code operates below capacity by a term $\sim\sqrt{V/n}\,Q^{-1}(\epsilon)$. Add implementation limits: peak-power limits, discrete modulations, regulatory spectral masks, feedback delay.
+
+\emph{What to remember.} Capacity gives the ceiling; estimation error, change of noise, structure of interference and finite length each lower it, usually by a small second-order amount for modest spectrum errors but by a lot when the noise state changes and the transmitter cannot follow.
+\end{qa}
+%%CH 05
+\begin{qa}[notebook Q1286]{On the Gaussian channel $Y_i=X_i+Z_i$ with independent noise $Z_i\sim\mathcal N(0,N)$ and average power constraint $\frac1n\sum_i\E X_i^2\le P$, the transmitter learns every earlier output without error, $X_i=f_i(W,Y^{i-1})$ for a message $W$. Prove that the capacity with feedback is still $\frac12\log_2(1+P/N)$, and show where the proof would fail for correlated noise.}\label{ch05:cp-q1286}
+\emph{Statement (Shannon).} Noiseless feedback does not raise the capacity of a memoryless channel; for the Gaussian channel the proof must use differential entropies.
+
+\emph{Step 1 (Fano).} For a message with rate $R$ and vanishing error, $nR\le I(W;Y^n)+n\epsilon_n$.
+
+\emph{Step 2 (chain rule).} $I(W;Y^n)=\sum_{i}\big[h(Y_i|Y^{i-1})-h(Y_i|Y^{i-1},W)\big]$.
+
+\emph{Step 3 (the key step).} Given $(W,Y^{i-1})$ the input $X_i$ is known, and $Y_i=X_i+Z_i$. Because $X_i$ and $Y^{i-1}$ are functions of $(W,Z^{i-1})$ and the noise is white, $Z_i$ is independent of $(W,Y^{i-1},X_i)$. Therefore $h(Y_i|Y^{i-1},W)=h(Z_i)=\frac12\log_2(2\pi\ee N)$. The feedback cannot reduce this term: past noise tells nothing about the new noise.
+
+\emph{Step 4 (maximum entropy).} $h(Y_i|Y^{i-1})\le h(Y_i)\le\frac12\log_2\big(2\pi\ee(P_i+N)\big)$ with $P_i=\E X_i^2$, using that $Z_i$ is independent of $X_i$ and that the Gaussian maximises entropy for given variance.
+
+\emph{Step 5 (Jensen).} Combining, $I(W;Y^n)\le\sum_i\frac12\log_2(1+P_i/N)\le\frac n2\log_2\big(1+\frac1n\sum_iP_i/N\big)\le\frac n2\log_2(1+P/N)$ by concavity of the logarithm and the power constraint. Hence $R\le\frac12\log_2(1+P/N)+\epsilon_n$, and since this rate is achievable without feedback, $C_{\rm fb}=C$.
+
+\emph{Numbers.} $P/N=10$: $C=1.730$ bit per use. Over two uses an uneven split $P_1=18,P_2=2$ (average $10$) gives only $\frac12\log_219+\frac12\log_23=2.92$ bit, less than $2C=3.46$ bit: equal power is the best, as Jensen says.
+
+\emph{Where it fails.} With correlated noise Step 3 is false: $h(Z_i|Z^{i-1})<h(Z_i)$, because past noise, which the transmitter can compute as $Y_j-X_j$, helps predict the present noise. The feedback input can then exploit this, and capacity may rise (the quantity to maximise becomes the directed information).
+
+\emph{What to remember.} Feedback helps when the channel has memory, not when each noise value is fresh. Even in the memoryless case it can still improve reliability.
+\end{qa}
+\begin{qa}[notebook Q1291]{Show that the Schalkwijk--Kailath feedback scheme on the Gaussian channel $Y_k=X_k+Z_k$ ($Z_k\sim\mathcal N(0,N)$, power $P$ per use, noiseless feedback) is a Kalman filter, and say how the same estimation viewpoint applies to feedback over a channel with coloured (state-space) noise.}\label{ch05:cp-q1291}
+\emph{Set-up.} The message is a real number $\theta$ of unit variance (a point of a PAM constellation). The receiver wants to estimate $\theta$; the transmitter, through feedback, knows the receiver's estimate. Let $\mathrm{snr}=P/N$.
+
+\emph{Step 1.} The transmitter sends $X_1=\sqrt P\theta$. The receiver forms $\hat\theta_1=Y_1/\sqrt P$ and its error is $\varepsilon_1=Z_1/\sqrt P$, with variance $\sigma_1^2=N/P$. The transmitter also knows $\varepsilon_1$, since $Y_1-X_1=Z_1$.
+
+\emph{Step $k\ge2$.} The transmitter sends the rescaled current error, $X_k=\sqrt P\,\varepsilon_{k-1}/\sigma_{k-1}$ (power $P$). The receiver sees the measurement of the unknown quantity $\varepsilon_{k-1}$,
+\[
+Y_k=h_k\varepsilon_{k-1}+Z_k,\qquad h_k=\sqrt P/\sigma_{k-1},
+\]
+and corrects its estimate: $\hat\theta_k=\hat\theta_{k-1}-g_kY_k$.
+
+\emph{This is the Kalman measurement update for a static state with no process noise.} Prior variance $\sigma_{k-1}^2$, observation gain $h_k$, measurement noise $N$: the Kalman gain is $g_k=\dfrac{\sigma_{k-1}^2h_k}{h_k^2\sigma_{k-1}^2+N}$ and the posterior variance is
+\[
+\sigma_k^2=\Big(\frac1{\sigma_{k-1}^2}+\frac{h_k^2}{N}\Big)^{-1}=\frac{\sigma_{k-1}^2}{1+\mathrm{snr}},\qquad\text{so}\quad\sigma_n^2=\frac NP(1+\mathrm{snr})^{-(n-1)}.
+\]
+Each channel use divides the error variance by $1+\mathrm{snr}=2^{2C}$, which is exactly the information $C=\frac12\log_2(1+\mathrm{snr})$ gained per use. Simulation check ($\mathrm{snr}=3$, $4\times10^5$ trials, $\theta$ uniform): the empirical error variances for $k=1,\dots,6$ are $0.3330,0.0832,0.0207,0.00518,0.00129,0.00032$, against $\frac13 4^{-(k-1)}=0.3333,0.0833,0.0208,0.0052,0.0013,0.00033$. A message set of $2^{nR}$ points has spacing $\propto2^{-nR}$, so the error probability, a Gaussian tail $Q(d/2\sigma_n)$ with $d/\sigma_n\propto2^{n(C-R)}$, falls doubly exponentially.
+
+\emph{Coloured or state-space noise.} If $Z_i=aZ_{i-1}+W_i$ (an AR(1) noise), the transmitter reconstructs the past noise exactly, $Z_{i-1}=Y_{i-1}-X_{i-1}$, and a Kalman predictor gives $\hat Z_i=aZ_{i-1}$ with prediction-error variance $\sigma_W^2<\mathrm{Var}\,Z_i=\sigma_W^2/(1-a^2)$. The feedback strategy is then an estimate-and-control loop on the noise state, which is why feedback can raise capacity there but not for white noise (the noise state is empty). Since Gaussian laws are fixed by means and covariances, the optimal strategies reduce to propagating means and covariances, as in the Kalman filter.
+
+\emph{What to remember.} Schalkwijk--Kailath is sequential estimation: each use sends the receiver's remaining error, and the Kalman variance recursion is the whole analysis.
+\end{qa}
+\begin{qa}[notebook Q1294]{What are the limitations of, and open questions in, feedback capacity analysis for multi-user Gaussian channels, fading channels, finite blocklength and networks? Quantify the finite-blocklength case: for a Gaussian channel at SNR $=1$ (0 dB) with error probability $\epsilon=10^{-3}$, how many channel uses are needed to send $100$ bits without feedback, and what is the corresponding length with variable-length stop feedback?}\label{ch05:cp-q1294}
+\emph{Multi-user channels.} Feedback does not raise the capacity of a point-to-point memoryless channel, but in multi-user channels it can enlarge the capacity region, because the transmitters can use the outputs to coordinate: the capacity region of the Gaussian multiple-access channel and of the Gaussian broadcast channel is larger with feedback (Ozarow; Ozarow and Leung), as is the achievable region of the interference channel. The capacity regions of general networks with feedback (relay, interference) are mostly unknown, and the quantities needed are causal ones, such as directed information, rather than plain mutual information.
+
+\emph{Fading.} The channel gain $H_i$ changes with time, $Y_i=H_iX_i+Z_i$; feedback delivers channel-state information to the transmitter, which can then adapt power and rate. The open problems are the value of delayed, noisy and quantised feedback, the optimal compression of the feedback itself, and performance under realistic mobility.
+
+\emph{Finite blocklength.} The asymptotic statement $C_{\rm fb}=C$ says nothing at moderate $n$. Without feedback the achievable rate at length $n$ and error $\epsilon$ obeys the normal approximation $R\approx C-\sqrt{V/n}\,Q^{-1}(\epsilon)+\frac{\log_2n}{2n}$, with the dispersion $V=\frac{\mathrm{snr}(\mathrm{snr}+2)}{2(1+\mathrm{snr})^2}\log_2^2\ee$ bit$^2$ for the Gaussian channel. For $\mathrm{snr}=1$, $C=0.5$ bit and $V=0.781$ bit$^2$. At $\epsilon=10^{-3}$, $Q^{-1}=3.09$: $n=100$ gives $R=0.26$ ($52\%$ of $C$), $n=200$ gives $0.33$ ($65\%$), $n=1000$ gives $0.42$ ($84\%$). Sending $k=100$ bits then requires solving $nR(n)=100$, which gives $n\approx284$ uses, against $k/C=200$ at capacity. With variable-length coding and a stop-feedback signal (the receiver tells the transmitter when it has decoded) the expected length is close to $k/C$ plus lower-order terms, since the $\sqrt n$ dispersion penalty is removed (Polyanskiy, Poor and Verd\'u); here about $200$ uses instead of $284$. The open questions concern the best feedback strategies at short blocks, ultra-reliable low-latency links, and noisy or rate-limited feedback.
+
+\emph{General limitations.} Most results assume ideal noiseless, instantaneous feedback and the idealised Gaussian noise model, and schemes such as Schalkwijk--Kailath are fragile when the feedback is noisy; optimal strategies can be hard to compute and implement.
+
+\emph{What to remember.} Feedback leaves point-to-point capacity unchanged, but it enlarges regions in networks, improves finite-length performance and delay, and the interesting open problems are those with imperfect feedback.
+\end{qa}

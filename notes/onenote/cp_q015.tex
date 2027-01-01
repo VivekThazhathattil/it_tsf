@@ -1,0 +1,185 @@
+%%CH 40
+\begin{qa}[notebook Q235]{A second-order linear partial differential equation $A\,u_{xx}+B\,u_{xy}+C\,u_{yy}+(\text{lower-order terms})=0$ is elliptic if $B^2-4AC<0$, parabolic if $B^2-4AC=0$ and hyperbolic if $B^2-4AC>0$. For each type, with the canonical example (Laplace equation $u_{xx}+u_{yy}=0$, heat equation $u_t=\kappa u_{xx}$ with $\kappa>0$, wave equation $u_{tt}=c^2u_{xx}$ with wave speed $c$), state which initial and boundary conditions make the problem well-posed in the sense of Hadamard (a solution exists, is unique and depends continuously on the data).}\label{ch40:cp-q235}
+\textbf{Idea.} The type tells how information travels. Elliptic equations describe equilibria (like the pressure field of an incompressible flow): every point is coupled to the whole boundary and there is no time direction. Parabolic and hyperbolic equations describe evolution: the state must be given at one instant, and the boundary only controls what enters or leaves.
+
+\textbf{Elliptic, $\nabla^2u=u_{xx}+u_{yy}=0$ in a domain $\Omega\subset\R^2$.} Prescribe one condition on the whole boundary $\partial\Omega$. Dirichlet: $u=g$ on $\partial\Omega$. Neumann: $\partial u/\partial n=h$ on $\partial\Omega$ ($n$ the outward normal), which requires the compatibility condition $\oint_{\partial\Omega}h\,\dd s=0$ and fixes $u$ only up to an additive constant. Robin (mixed) data $\alpha u+\partial u/\partial n=h$ with $\alpha\ge0$ also work. No initial condition exists because there is no time.
+
+\textbf{Parabolic, $u_t=\kappa u_{xx}$ on $0<x<L$.} The equation is first order in $t$, so one initial condition $u(x,0)=f(x)$ is needed, plus one condition at each end for $t>0$: Dirichlet $u(0,t)=g_1(t)$, $u(L,t)=g_2(t)$, or Neumann $u_x(0,t)=h_1(t)$, $u_x(L,t)=h_2(t)$, or Robin. Diffusion is only well-posed forward in time.
+
+\textbf{Hyperbolic, $u_{tt}=c^2u_{xx}$ on $0<x<L$.} The equation is second order in $t$, so two initial conditions are needed, the initial displacement $u(x,0)=f(x)$ and the initial velocity $u_t(x,0)=g(x)$, plus one condition at each end, for example $u(0,t)=u(L,t)=0$. Information moves along the characteristics $x\pm ct=\text{const}$ at finite speed $c$.
+
+\textbf{Remember.} Elliptic: boundary data all around. Parabolic: one initial condition plus boundary data. Hyperbolic: two initial conditions plus boundary data. Wrong or surplus data (see the next questions) violate existence, uniqueness or continuous dependence.
+\end{qa}
+
+\begin{qa}[notebook Q236]{Define the Dirichlet, Neumann and Robin boundary conditions for a field $u$ on the boundary $\partial\Omega$ of a domain $\Omega$ (outward unit normal $n$), write them mathematically, and give one physical example of each, using heat conduction (temperature $u$, conductivity $k$) or potential flow.}\label{ch40:cp-q236}
+\textbf{Dirichlet} prescribes the value of the field: $u=g$ on $\partial\Omega$. Example: a wall held at constant temperature $u(0,t)=T_0$ by contact with a large reservoir. In fluid mechanics, the no-slip condition prescribes the velocity itself.
+
+\textbf{Neumann} prescribes the normal derivative, that is the flux: $\partial u/\partial n=\nabla u\cdot n=h$. Fourier's law gives the heat flux $q_n=-k\,\partial u/\partial n$, so $h$ is a prescribed heat flux and $h=0$ is a perfectly insulated wall. In incompressible potential flow with velocity potential $\phi$ ($\mathbf v=\nabla\phi$), $\partial\phi/\partial n=0$ says that the normal velocity vanishes, an impermeable wall. For elliptic problems pure Neumann data fix $u$ only up to an additive constant, since $\nabla u$ is unchanged.
+
+\textbf{Robin} (mixed) combines both: $a\,u+b\,\partial u/\partial n=c$ with given functions $a,b,c$ on the boundary. Example: convective (Newton) cooling of a surface exchanging heat with a fluid of temperature $u_\infty$ through a heat-transfer coefficient $h$:
+\[ -k\,\frac{\partial u}{\partial n}=h\,(u-u_\infty)\quad\Longleftrightarrow\quad h\,u+k\,\frac{\partial u}{\partial n}=h\,u_\infty , \]
+so $a=h$, $b=k$, $c=hu_\infty$. The heat leaving the solid by conduction equals the heat carried away by the fluid.
+
+\textbf{Limits.} For $h\to\infty$ the surface temperature is forced to $u_\infty$ (Dirichlet). For $h\to0$ no heat leaves, $\partial u/\partial n\to0$ (Neumann, insulation). Robin therefore interpolates between the two.
+
+\textbf{Remember.} Dirichlet: state given. Neumann: flux given. Robin: a linear relation between state and flux.
+\end{qa}
+
+\begin{qa}[notebook Q237]{Why does an elliptic equation such as Laplace's equation $\nabla^2u=0$ need only boundary conditions, while the heat equation $u_t=\kappa u_{xx}$ (parabolic) and the wave equation $u_{tt}=c^2u_{xx}$ (hyperbolic) need both initial and boundary conditions? Explain through the characteristics of $A\,u_{xx}+B\,u_{xt}+C\,u_{tt}+(\text{lower order})=0$ and the discriminant $\Delta=B^2-4AC$.}\label{ch40:cp-q237}
+\textbf{Characteristics.} Curves along which the data cannot be freely prescribed and along which information travels satisfy $A\,(\dd t)^2-B\,\dd x\,\dd t+C\,(\dd x)^2=0$. The number of real solutions is set by the sign of $\Delta=B^2-4AC$.
+
+\textbf{Elliptic ($\Delta<0$).} For $u_{xx}+u_{yy}=0$ the relation is $(\dd x)^2+(\dd y)^2=0$, which has no real solution: there are no real characteristics, so no preferred direction of propagation and no time-like variable. The solution at a point depends on the boundary data everywhere: the maximum principle gives $\max_\Omega u=\max_{\partial\Omega}u$, so the interior is controlled by the boundary alone. The problem is an equilibrium (steady conduction, electrostatics, potential flow). An initial condition would have no meaning, and data on a single curve gives an unstable problem (see the Cauchy problem for Laplace).
+
+\textbf{Parabolic ($\Delta=0$).} For $u_t=\kappa u_{xx}$ the relation is $(\dd t)^2=0$: one repeated family, $t=\text{const}$. The equation is first order in $t$, so one initial profile $u(x,0)=f(x)$ determines the evolution. Boundary conditions are still needed to say how heat enters or leaves the ends, for example $u(0,t)=g_1(t)$, $u(L,t)=g_2(t)$. Diffusion is irreversible and formally has infinite signal speed, yet it is causal: the future depends on the past.
+
+\textbf{Hyperbolic ($\Delta>0$).} For $u_{tt}=c^2u_{xx}$ the relation is $(\dd t)^2-c^2(\dd x)^2=0$: two real families $x\pm ct=\text{const}$ with finite speed $c$. The equation is second order in $t$, so both $u(x,0)=f(x)$ and $u_t(x,0)=g(x)$ are needed (displacement and velocity of a string), and boundary conditions such as $u(0,t)=u(L,t)=0$ describe the reflection at the ends.
+
+\textbf{Remember.} The order in time counts the initial conditions (0, 1, 2); the real characteristics decide whether a time-like evolution exists at all.
+\end{qa}
+
+\begin{qa}[notebook Q238]{State Hadamard's three conditions for a well-posed problem (existence, uniqueness, continuous dependence of the solution on the data). Explain how the type of the partial differential equation (elliptic, parabolic, hyperbolic) and the choice of boundary and initial conditions affect them, with the Dirichlet problem for $\nabla^2u=0$, the heat equation, the wave equation and the backward heat equation as examples.}\label{ch40:cp-q238}
+\textbf{Definition.} For a problem $Lu=f$ with auxiliary conditions, Hadamard requires (i) existence of a solution, (ii) uniqueness, and (iii) continuous dependence: $\|u_\epsilon-u\|\le C\|f_\epsilon-f\|$ for data perturbed from $f$ to $f_\epsilon$, with $C$ independent of the perturbation. Condition (iii) matters because measured data always contain errors; without it small noise destroys the answer.
+
+\textbf{Uniqueness is proved for the difference} $w=u_1-u_2$ of two solutions, which solves the homogeneous problem, by an energy estimate or a maximum principle.
+
+\textbf{Elliptic.} For $\nabla^2u=0$ in $\Omega$, $u=g$ on $\partial\Omega$: the maximum principle gives uniqueness and $\max_\Omega|u|\le\max_{\partial\Omega}|g|$, which is the stability bound. Wrong data break it: prescribing both $u$ and $\partial u/\partial n$ on all of $\partial\Omega$ is over-determined (no solution in general); pure Neumann data determine $u$ only up to a constant and need $\oint h\,\dd s=0$.
+
+\textbf{Parabolic.} For $u_t=\kappa\nabla^2u$ with $u(x,0)=f$ and $u=g$ on $\partial\Omega$, one initial condition suffices. With homogeneous boundary data $\frac{\dd}{\dd t}\|u-v\|_{L^2}^2=-2\kappa\|\nabla(u-v)\|_{L^2}^2\le0$, so differences decay: uniqueness and stability.
+
+\textbf{Hyperbolic.} For $u_{tt}=c^2\nabla^2u$ two initial conditions $u(x,0)=f$, $u_t(x,0)=g$ are required. The energy $E=\tfrac12\int(u_t^2+c^2|\nabla u|^2)\,\dd\Omega$ is conserved for homogeneous boundary conditions, hence stability with respect to the initial data. Data prescribed on a characteristic do not determine the solution uniquely.
+
+\textbf{Ill-posed example.} The backward heat equation $u_t=-\kappa u_{xx}$ has Fourier modes $\hat u_k(t)=\hat u_k(0)\,\ee^{+\kappa k^2t}$: errors at high wavenumber $k$ grow without bound, so (iii) fails.
+
+\textbf{Remember.} Well-posedness depends jointly on equation type, the amount of data (matching the order in time) and where it is placed (non-characteristic surfaces).
+\end{qa}
+
+\begin{qa}[notebook Q239]{Give examples of ill-posed problems caused by incorrect auxiliary conditions: (a) Dirichlet data alone for the wave equation $u_{tt}=c^2u_{xx}$ on a bounded region, (b) the Cauchy problem for Laplace's equation (value and normal derivative given on a line), (c) the backward heat equation $u_t=-\kappa u_{xx}$. For each say which of existence, uniqueness or continuous dependence fails and show it.}\label{ch40:cp-q239}
+\textbf{(a) Wave equation with boundary data only: no uniqueness.} Take $0<x<L$ with $u(0,t)=u(L,t)=0$ and no initial data. For every integer $n$,
+\[ u_n=\sin\frac{n\pi x}{L}\Big(A_n\cos\frac{n\pi ct}{L}+B_n\sin\frac{n\pi ct}{L}\Big) \]
+satisfies the equation and both boundary conditions, with $A_n,B_n$ arbitrary: infinitely many solutions. The initial displacement and velocity fix the coefficients. Similarly, a Dirichlet condition on the four sides of a closed rectangle $0<x<L$, $0<t<T$ is bad: $u=\sin(n\pi x/L)\sin(n\pi ct/L)$ vanishes on all four sides whenever $cT/L$ is an integer, so uniqueness depends on arithmetic of the geometry. (Over-prescribing data, such as $u$ and $\partial u/\partial n$ everywhere on a boundary, can also remove existence.)
+
+\textbf{(b) Cauchy problem for Laplace: no continuous dependence (Hadamard).} Solve $u_{xx}+u_{yy}=0$ for $y>0$ with $u(x,0)=0$, $u_y(x,0)=\sin(nx)/n$. The solution is
+\[ u_n(x,y)=\frac{\sin(nx)\sinh(ny)}{n^2}. \]
+(Check: $u_{xx}=-n^2u_n$, $u_{yy}=+n^2u_n$.) The data $\to0$ as $n\to\infty$, yet at $y=1$ the amplitude $\sinh n/n^2\to\infty$. The data on one curve produce exponentially growing modes $\ee^{ny}$, because an elliptic problem needs data all around the boundary. This is the instability met in continuation of harmonic fields from partial boundary measurements.
+
+\textbf{(c) Backward heat equation.} The forward equation damps modes, $\hat u_k(t)=\hat u_k(0)\ee^{-\kappa k^2t}$. In the backward equation $\hat u_k(t)=\hat u_k(0)\ee^{+\kappa k^2t}$: a perturbation of size $\epsilon$ in mode $k$ becomes $\epsilon\ee^{\kappa k^2t}$, unbounded as $k\to\infty$. Reconstructing a fine-scale past from diffused data amplifies noise without limit.
+
+\textbf{Remember.} Each example fails by (a) too little data (non-uniqueness), (b) and (c) the wrong direction or place of data (no stability).
+\end{qa}
+
+\begin{qa}[notebook Q240]{Compare the well-posedness of the Dirichlet, Neumann and Robin boundary-value problems for Laplace's equation $\nabla^2u=0$ in a bounded domain $\Omega$. Which are well-posed, what is the compatibility condition for the Neumann problem, and how is uniqueness shown?}\label{ch40:cp-q240}
+Laplace's equation is elliptic, so well-posedness depends on the boundary data alone. In each case let $u_1,u_2$ be two solutions with the same data and $w=u_1-u_2$, which solves the homogeneous problem.
+
+\textbf{Dirichlet} ($u=g$ on $\partial\Omega$). Then $w$ is harmonic with $w=0$ on $\partial\Omega$, and the maximum principle gives $w\equiv0$: unique. Stability follows from $\max_\Omega|u|\le\max_{\partial\Omega}|g|$. Existence holds for sufficiently regular $g$ and $\partial\Omega$. The problem is well-posed.
+
+\textbf{Neumann} ($\partial u/\partial n=h$). If $u$ is a solution so is $u+C$, so the solution is unique only up to a constant (fixed, for example, by $\int_\Omega u\,\dd\Omega=0$). Existence needs a compatibility condition. By the divergence theorem
+\[ 0=\int_\Omega\nabla^2u\,\dd\Omega=\oint_{\partial\Omega}\frac{\partial u}{\partial n}\,\dd s=\oint_{\partial\Omega}h\,\dd s , \]
+so the net outward flux must vanish: with no sources inside, a steady field cannot have net flux through the boundary. With this condition and the normalisation, the problem is well-posed.
+
+\textbf{Robin} ($a\,u+b\,\partial u/\partial n=c$). For $w$, multiply $\nabla^2w=0$ by $w$ and use Green's identity:
+\[ \int_\Omega|\nabla w|^2\,\dd\Omega+\oint_{\partial\Omega}\frac ab\,w^2\,\dd s=0 . \]
+If $a/b\ge0$ on the boundary and $a\not\equiv0$, both terms vanish, so $\nabla w=0$, $w$ is constant, and the boundary term forces $w\equiv0$: unique, with existence and stability under these sign conditions. (If $a\equiv0$ it reduces to Neumann.) With the opposite sign of $a/b$ uniqueness can fail, which is why the sign matters.
+
+\textbf{Remember.} Dirichlet: well-posed. Neumann: well-posed modulo constants and with zero net flux. Robin: well-posed when $a/b\ge0$ (not identically zero).
+\end{qa}
+
+\begin{qa}[notebook Q241]{For the one-dimensional wave equation $u_{tt}=c^2u_{xx}$ on $0<x<L$, $t>0$, with initial data $u(x,0)=f(x)$, $u_t(x,0)=g(x)$, discuss the well-posedness of the initial-boundary value problem with Dirichlet ($u=0$), Neumann ($u_x=0$) and Robin ($u_x=\alpha_1u$ at $x=0$, $u_x=-\alpha_2u$ at $x=L$, with $\alpha_1,\alpha_2\ge0$ constants) boundary conditions, using the energy $E(t)=\tfrac12\int_0^L(u_t^2+c^2u_x^2)\,\dd x$.}\label{ch40:cp-q241}
+\textbf{Energy identity.} Differentiate, substitute $u_{tt}=c^2u_{xx}$, integrate by parts:
+\[ \frac{\dd E}{\dd t}=\int_0^L(u_tu_{tt}+c^2u_xu_{xt})\,\dd x=c^2\int_0^L\partial_x(u_tu_x)\,\dd x=c^2\big[u_tu_x\big]_0^L . \]
+Everything depends on this boundary term. For two solutions with the same data, their difference has zero initial energy, so conserved (or non-increasing) energy gives uniqueness and continuous dependence on $(f,g)$.
+
+\textbf{Dirichlet} $u(0,t)=u(L,t)=0$. Then $u_t=0$ at both ends, the boundary term vanishes, $E(t)=E(0)$. A fixed-end string reflects waves without gain or loss. Existence: $u=\sum_n(A_n\cos\omega_nt+B_n\sin\omega_nt)\sin(n\pi x/L)$, $\omega_n=n\pi c/L$, with $A_n,B_n$ the sine coefficients of $f$ and $g/\omega_n$. Well-posed.
+
+\textbf{Neumann} $u_x(0,t)=u_x(L,t)=0$ (free ends). The boundary term vanishes again, so $E$ is conserved: uniqueness and stability. The eigenfunctions are cosines and a zero mode appears, $u=A_0+B_0t+\sum_{n\ge1}(\dots)\cos(n\pi x/L)$: constant states satisfy the boundary condition (displacement can drift linearly with $B_0=\frac1L\int g$, while the energy stays bounded). First-order compatibility with the data: $f'(0)=f'(L)=0$ and $g'(0)=g'(L)=0$. Well-posed.
+
+\textbf{Robin.} Using $u_x(0)=\alpha_1u(0)$ and $u_x(L)=-\alpha_2u(L)$, the boundary term is $c^2[-\alpha_2u_tu|_L-\alpha_1u_tu|_0]=-\tfrac{c^2}2\frac{\dd}{\dd t}[\alpha_2u(L)^2+\alpha_1u(0)^2]$. Hence the modified energy
+\[ \tilde E=E+\tfrac{c^2}2\big[\alpha_1u(0,t)^2+\alpha_2u(L,t)^2\big] \]
+is conserved, and for $\alpha_i\ge0$ it is non-negative (positive definite): the ends are elastic springs that store energy. This gives uniqueness and stability: well-posed. The limits $\alpha_i\to\infty$ and $\alpha_i=0$ recover Dirichlet and Neumann. For $\alpha_i<0$ the ends feed energy in and exponentially growing modes appear, so the sign condition matters.
+
+\textbf{Remember.} All three are well-posed with two initial conditions; the test is the sign of the boundary energy flux.
+\end{qa}
+
+\begin{qa}[notebook Q242]{For the heat equation $u_t=\kappa u_{xx}$ on $0<x<L$ ($u$ temperature, $\kappa>0$ diffusivity), explain the role of boundary conditions, why the initial condition is essential, and how Dirichlet conditions (fixed wall temperature) differ physically from Neumann conditions (prescribed heat flux, insulated wall).}\label{ch40:cp-q242}
+\textbf{Why an initial condition.} The equation is first order in time: it says how the existing temperature field evolves, not what it is. Take homogeneous Dirichlet conditions $u(0,t)=u(L,t)=0$. Every
+\[ u_n=A_n\,\ee^{-\kappa(n\pi/L)^2t}\sin\frac{n\pi x}{L} \]
+solves the equation and the boundary conditions, with arbitrary $A_n$. The coefficients are fixed only by $u(x,0)=f(x)=\sum A_n\sin(n\pi x/L)$. Short waves decay fastest ($\ee^{-\kappa k^2t}$), so the field smooths progressively and forgets the fine detail of $f$.
+
+\textbf{Dirichlet, $u(0,t)=T_1$, $u(L,t)=T_2$.} The ends are connected to reservoirs able to supply or absorb any amount of heat. The steady state solves $u_{xx}=0$: $u_s=T_1+(T_2-T_1)x/L$, and all transients decay to it. With zero boundary values, $E=\tfrac12\int u^2\,\dd x$ obeys $\dot E=-\kappa\int u_x^2\,\dd x+\kappa[uu_x]_0^L=-\kappa\int u_x^2\,\dd x\le0$.
+
+\textbf{Neumann, $u_x=0$ at both ends.} With Fourier's law $q=-ku_x$ this is zero heat flux: perfectly insulated walls. Now
+\[ \frac{\dd}{\dd t}\int_0^Lu\,\dd x=\kappa\,[u_x]_0^L=0 , \]
+so the total heat is conserved: heat is only redistributed. Constants satisfy the boundary condition, and
+\[ u(x,t)\to\frac1L\int_0^Lf(x)\,\dd x , \]
+the initial mean temperature. With non-zero $u_x=q_1,q_2$ heat enters or leaves at a given rate.
+
+\textbf{Comparison.} Dirichlet fixes the temperature at the wall and the heat flux adjusts; Neumann fixes the flux and the temperature adjusts. Dirichlet fixes the final state, Neumann conserves the total heat and keeps the mean.
+
+\textbf{Remember.} Initial condition: which field is evolving. Boundary conditions: how it exchanges heat with the surroundings.
+\end{qa}
+
+\begin{qa}[notebook Q243]{Explain how the classification of a second-order linear partial differential equation $A\,u_{xx}+B\,u_{xt}+C\,u_{tt}+(\text{lower order})=0$ as elliptic, parabolic or hyperbolic determines its characteristic directions and where boundary and initial data may be placed. Explain space-like and time-like curves and why data may not be prescribed on a characteristic.}\label{ch40:cp-q243}
+\textbf{Characteristics.} Curves satisfying $A(\dd t)^2-B\,\dd x\,\dd t+C(\dd x)^2=0$; the sign of $\Delta=B^2-4AC$ gives the number of real families.
+
+\textbf{Elliptic ($\Delta<0$).} For $u_{xx}+u_{yy}=0$: $(\dd x)^2+(\dd y)^2=0$ has no real solution, so there are no characteristics, no direction of propagation and global coupling. The well-posed problem is a boundary-value problem, $u=g$ on $\partial\Omega$; an initial-value (Cauchy) formulation is ill-posed.
+
+\textbf{Parabolic ($\Delta=0$).} For $u_t-\kappa u_{xx}=0$: $(\dd t)^2=0$, one repeated family $t=\text{const}$. Time has a single direction. Data: $u(x,0)=f$ on the non-characteristic line $t=0$ (the evolution is determined transversely to it), plus conditions at the spatial ends.
+
+\textbf{Hyperbolic ($\Delta>0$).} For $u_{tt}-c^2u_{xx}=0$: $(\dd t)^2-c^2(\dd x)^2=0$, so $\dd x/\dd t=\pm c$ and the characteristics are $x\pm ct=\text{const}$. Information travels along them at finite speed.
+
+\textbf{Space-like and time-like curves.} Call a curve $x(t)$ space-like if $|\dd x/\dd t|>c$ (outside the cone of characteristic directions, flatter than the characteristics in the $(x,t)$ plane) and time-like if $|\dd x/\dd t|<c$. The line $t=0$ is space-like: every characteristic crosses it exactly once, so $u$ and $u_t$ can be given freely there and determine the solution (Cauchy data). The walls $x=0$ and $x=L$ are time-like: characteristics cross them with time, entering or leaving the domain, so one boundary condition there controls the incoming wave and the outgoing wave is determined by the interior.
+
+\textbf{Why not on a characteristic.} On a curve with $|\dd x/\dd t|=c$ the equation gives no information on the transverse derivative. For example $u=F(x-ct)$ with arbitrary $F$ has the same data on $x-ct=0$ as $u=0$, so uniqueness fails (and arbitrary data may not be extendable at all).
+
+\textbf{Remember.} Data go on non-characteristic surfaces: initial data on space-like, boundary data on time-like surfaces.
+\end{qa}
+
+\begin{qa}[notebook Q244]{For the Tricomi equation $u_{xx}+x\,u_{yy}=0$, which changes type across the line $x=0$, find where it is elliptic and hyperbolic, find its characteristics, and explain why boundary conditions and well-posedness are difficult for variable-coefficient equations of mixed type.}\label{ch40:cp-q244}
+\textbf{Type.} With $A=1$, $B=0$, $C=x$: $\Delta=B^2-4AC=-4x$. So $x>0$: $\Delta<0$, elliptic; $x<0$: $\Delta>0$, hyperbolic; $x=0$: parabolic degeneracy, the transition (sonic) line. For a variable-coefficient equation the type is local and may change over the domain.
+
+\textbf{Characteristics for $x<0$.} The relation $A(\dd y)^2-B\,\dd x\,\dd y+C(\dd x)^2=0$ gives $(\dd y)^2+x(\dd x)^2=0$, so
+\[ \frac{\dd y}{\dd x}=\pm\sqrt{-x},\qquad y=\mp\tfrac23(-x)^{3/2}+\text{const} . \]
+These are two families of cusped (semicubical) curves. They meet the line $x=0$ tangentially to it, where the two families merge: the characteristic structure collapses there.
+
+\textbf{Difficulties.}
+\begin{enumerate}
+\item \emph{Incompatible data requirements.} An elliptic region wants data all around its boundary; a hyperbolic region wants data on non-characteristic curves compatible with causal propagation. No single prescription works everywhere. Dirichlet data on the whole boundary of the hyperbolic part over-determine it, too few data in the elliptic part destroy uniqueness. A classical admissible formulation (Tricomi problem) gives $u$ on a curve closing the elliptic region and on one characteristic of the hyperbolic region.
+\item \emph{Degeneracy at the sonic line.} The principal symbol $A\xi^2+B\xi\eta+C\eta^2=\xi^2+x\eta^2$ changes sign, so neither the coercive elliptic estimates nor the energy estimates of hyperbolic equations hold uniformly. Solutions can have singular derivatives at $x=0$ even for smooth data, and existence theory needs weighted spaces.
+\item \emph{Numerics.} Elliptic parts use global (relaxation) solvers, hyperbolic parts need upwinding along characteristics, and a scheme must change character across the sonic line.
+\end{enumerate}
+
+\textbf{Physical example.} Steady transonic potential flow is elliptic where the Mach number is $M<1$ and hyperbolic where $M>1$, with the sonic line $M=1$ playing the role of $x=0$; upstream data influence the whole subsonic region but only travel along Mach lines in the supersonic region.
+
+\textbf{Remember.} Mixed type means different data on different parts, and the transition line is where standard well-posedness theory fails.
+\end{qa}
+
+\begin{qa}[notebook Q245]{Prove uniqueness for the Dirichlet problem ($\nabla^2u=0$ in a bounded connected domain $\Omega$, $u=g$ on $\partial\Omega$) and show what uniqueness holds for the Neumann problem ($\partial u/\partial n=h$ on $\partial\Omega$), using both the maximum principle and an energy argument (Green's first identity).}\label{ch40:cp-q245}
+\textbf{Setup.} If $u_1,u_2$ solve the same problem, then $w=u_1-u_2$ solves the homogeneous problem (same equation, zero data), by linearity.
+
+\textbf{Dirichlet, maximum principle.} The strong maximum principle says a harmonic function that attains its maximum or minimum at an interior point is constant. Here $w=0$ on $\partial\Omega$, so $\max_\Omega w=\max_{\partial\Omega}w=0$ and $\min_\Omega w=\min_{\partial\Omega}w=0$. Hence $w\equiv0$ and $u_1=u_2$.
+
+\textbf{Dirichlet, energy.} Multiply $\nabla^2w=0$ by $w$ and integrate. Green's first identity gives
+\[ 0=\int_\Omega w\nabla^2w\,\dd\Omega=-\int_\Omega|\nabla w|^2\,\dd\Omega+\oint_{\partial\Omega}w\,\frac{\partial w}{\partial n}\,\dd s . \]
+The boundary term vanishes since $w=0$, so $\int|\nabla w|^2\,\dd\Omega=0$, $\nabla w=0$, $w$ is constant, and the constant is $0$ because $w=0$ on the boundary.
+
+\textbf{Neumann.} For $w=u_1-u_2$ now $\partial w/\partial n=0$ on $\partial\Omega$, so the same boundary term vanishes and again $\int|\nabla w|^2\,\dd\Omega=0$, $w=C$. But the constant is no longer pinned: $u_1=u_2+C$. The solution is unique only up to an additive constant, since fluxes are fixed but not the absolute level; it is fixed by a normalisation such as $\int_\Omega u\,\dd\Omega=0$. (The maximum principle argument also gives constancy of $w$: by Hopf's lemma a non-constant harmonic function cannot have a zero normal derivative at a boundary maximum.)
+
+\textbf{Existence condition.} Integrating $\nabla^2u=0$ and using the divergence theorem, $\oint_{\partial\Omega}h\,\dd s=0$: no net flux without interior sources.
+
+\textbf{Remember.} Both proofs rest on the positivity of the Dirichlet integral $\int|\nabla w|^2\,\dd\Omega$; Dirichlet data kill the constant mode, Neumann data do not.
+\end{qa}
+
+\begin{qa}[notebook Q246]{What are compatibility conditions between initial and boundary data for partial differential equations? Derive them for the heat equation $u_t=\kappa u_{xx}$ and the wave equation $u_{tt}=c^2u_{xx}$ on $0<x<L$, $t>0$ with Dirichlet and Neumann boundary data, and for the Neumann problem of Laplace's equation, and say what goes wrong when they fail.}\label{ch40:cp-q246}
+\textbf{Idea.} The initial line $t=0$ and the boundary lines $x=0,L$ meet at the corners $(0,0)$ and $(L,0)$. A smooth solution has a single value of $u$ and its derivatives there, so the data given on the two lines cannot be independent. Setting $t=0$ in the boundary conditions and in their time derivatives, using the PDE to trade time derivatives for space derivatives, gives a hierarchy of conditions.
+
+\textbf{Heat equation, Dirichlet} $u(x,0)=f$, $u(0,t)=g_1(t)$, $u(L,t)=g_2(t)$. Zeroth order (continuity): $f(0)=g_1(0)$, $f(L)=g_2(0)$. First order: $u_t(0,0)=g_1'(0)$ and the PDE gives $u_t=\kappa u_{xx}=\kappa f''(0)$, so
+\[ g_1'(0)=\kappa f''(0),\qquad g_2'(0)=\kappa f''(L) , \]
+and so on for higher derivatives. Neumann $u_x(0,t)=h_1$, $u_x(L,t)=h_2$: $f'(0)=h_1(0)$, $f'(L)=h_2(0)$.
+
+\textbf{Wave equation, homogeneous Dirichlet} $u(0,t)=u(L,t)=0$, $u(x,0)=f$, $u_t(x,0)=g$. Then $f(0)=f(L)=0$, and differentiating the boundary condition in time, $g(0)=g(L)=0$. Using $u_{tt}=c^2u_{xx}$ and $u_{tt}(0,t)=0$: $f''(0)=f''(L)=0$. For Neumann $u_x=0$: $f'(0)=f'(L)=0$, $g'(0)=g'(L)=0$.
+
+\textbf{Laplace, Neumann.} Not an evolution problem, but the divergence theorem gives the global condition $\oint_{\partial\Omega}h\,\dd s=\int_\Omega\nabla^2u\,\dd\Omega=0$ (net flux zero).
+
+\textbf{If they fail.} The solution is not smooth at the corner. Heat: a mismatch such as $f(0)\ne g_1(0)$ is smoothed instantly, creating steep gradients (an initial boundary layer) and the solution is discontinuous at the corner. Wave: discontinuities cannot be smoothed; singularities start at the corner and propagate along characteristics $x=\pm ct$. Laplace: no solution exists at all.
+
+\textbf{Remember.} Compatibility is consistency at the corners; it decides the smoothness of the solution, and for elliptic Neumann problems, even its existence.
+\end{qa}

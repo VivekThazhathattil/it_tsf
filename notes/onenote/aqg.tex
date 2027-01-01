@@ -1,0 +1,1138 @@
+%%CH 34
+\begin{qa}[interview; AIQG\#1]{Interview question (coding). Implement scaled dot-product attention with a causal mask in numpy, then multi-head attention with $n_h$ heads, then convert it to grouped-query attention (GQA) with $g$ key--value heads. State the tensor shapes, how you test the mask, what happens to a fully masked row, and what a conversion from a trained multi-head model must do to the key and value weights.}\label{ch34:ai-g1}
+\textbf{What to implement.} For $n$ tokens with model width $D=n_hd_h$: queries $Q\in\mathbb R^{n_h\times n\times d_h}$, keys and values $K,V\in\mathbb R^{g\times n\times d_h}$. Head $h$ uses key--value group $\lfloor h/(n_h/g)\rfloor$. Scores are $QK^\top/\sqrt{d_h}$, entries with key index $j$ larger than query index $i$ are set to $-\infty$ before the softmax, outputs are concatenated and multiplied by $W_o$. $g=n_h$ is ordinary multi-head attention (MHA), $g=1$ is multi-query attention.
+\begin{verbatim}
+def attn(q, k, v, past=0):            # (h,nq,d),(h,nk,d),(h,nk,d)
+    s = q @ np.swapaxes(k, -1, -2) / np.sqrt(q.shape[-1])
+    nq, nk = s.shape[-2:]
+    s = np.where(np.arange(nk)[None] > np.arange(nq)[:, None] + past,
+                 -np.inf, s)
+    return softmax(s) @ v             # softmax subtracts the row max
+def gqa(x, Wq, Wk, Wv, Wo, nh, g):
+    n, D = x.shape; dh = D // nh
+    q = (x @ Wq).reshape(n, nh, dh).transpose(1, 0, 2)
+    k = (x @ Wk).reshape(n, g, dh).transpose(1, 0, 2)
+    v = (x @ Wv).reshape(n, g, dh).transpose(1, 0, 2)
+    k, v = (np.repeat(t, nh // g, axis=0) for t in (k, v))
+    return attn(q, k, v).transpose(1, 0, 2).reshape(n, D) @ Wo
+\end{verbatim}
+\textbf{Tests (run, $D=64$, $n_h=8$, $n=10$).} (i) The batched code equals a loop over heads with explicit slices of the weight matrices: maximum difference $0$. (ii) Causality: adding $5$ to the inputs of tokens $7,8,9$ changes rows $0$--$6$ of the output by exactly $0$; any leak would show here. (iii) With $g=n_h/4=2$ and the key/value projections of each group of four heads \emph{tied} (equal), GQA and MHA agree to $0$ and the key--value weights and cache are $4$ times smaller. (iv) A row in which every score is $-\infty$ (possible with padding masks or sliding windows) gives \texttt{nan} from the softmax; mask padded queries separately or use a large finite negative number.
+\textbf{Converting a trained MHA model.} One does not simply drop heads. The published recipe is to \emph{mean-pool} the key (and value) projection matrices inside each group of heads and then continue training for a small fraction of the original steps (``uptraining''). The mean-pooled model is not equal to the original: on random untrained weights the relative output change is $0.95$, i.e.\ the pooling destroys the function and the short uptraining restores it. For a trained model the damage is smaller because heads in a group are partially redundant, but the point stands: GQA changes the model.
+\textbf{Remember.} Shapes $(h,n,d_h)$, mask by key index $>$ query index plus the length of the cache, softmax in a numerically stable form, and test causality by perturbing the future. \emph{Common mistake:} masking after the softmax (rows no longer sum to one) or repeating keys with \texttt{tile} instead of \texttt{repeat}, which assigns the wrong group to each head. Memory consequences of $g$ are worked out in \qref{ch34:ai-a1}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#2]{Interview question (coding). Implement a key--value cache for one causal self-attention layer and a function \texttt{step} that processes one new token. How do you prove that cached decoding gives exactly the same outputs as recomputing the whole prefix, and how many floating-point operations does the cache save for a sequence of $T=2000$ tokens and width $4096$?}\label{ch34:ai-g2}
+\textbf{Idea.} In causal attention the key and value of token $j$ depend only on tokens up to $j$, so they never change during generation. Store them and compute only the new token's query, key and value.
+\begin{verbatim}
+class Layer:
+    def step(self, xt):                      # xt: (D,) new token
+        Wq, Wk, Wv, Wo = self.W
+        self.K = np.vstack([self.K, xt @ Wk])   # append, never recompute
+        self.V = np.vstack([self.V, xt @ Wv])
+        T = len(self.K)
+        q = (xt @ Wq).reshape(nh, 1, dh)
+        k = self.K.reshape(T, nh, dh).transpose(1, 0, 2)
+        v = self.V.reshape(T, nh, dh).transpose(1, 0, 2)
+        o = softmax(q @ k.transpose(0, 2, 1) / np.sqrt(dh)) @ v
+        return o.reshape(-1) @ Wo            # no mask: all cached keys are past
+\end{verbatim}
+\textbf{Equivalence test.} Feed $20$ random tokens one at a time and compare with a single call of the full causal attention on all $20$: maximum difference $1.1\times10^{-15}$ (round-off). The reasoning behind the test: row $i$ of the full computation uses queries $q_i$ and keys $k_{\le i}$ only, which is exactly what \texttt{step} has at time $i$. For a multi-layer model the same holds layer by layer because the input of layer $\ell$ at position $i$ depends only on positions $\le i$.
+\textbf{Cost (computed).} Per layer, counting the three projections and the score computation, with $D=4096$: without a cache each of the $T$ steps recomputes all $t$ previous tokens, $\sum_t(6tD+2t^2D)\approx2.19\times10^{13}$ operations for $T=2000$; with a cache each step costs $6D+2tD$, $\sum_t\approx1.64\times10^{10}$, a ratio of about $1.3\times10^3$. The cost moves from compute to memory: $2\cdot D$ numbers per token per layer must be kept and read at every step, which is why decoding is bandwidth-bound.
+\textbf{Edge cases interviewers add.} Prefill processes the prompt in one batched call and fills the cache (use the mask with an offset \texttt{past}); batching sequences of different lengths needs padding masks or paged blocks; rotary embeddings must use the absolute position of the new token; a sliding window drops the oldest rows; beam search must copy or share cache rows when beams fork.
+\textbf{Remember.} Cache $K,V$, not $Q$ or the attention output. \emph{Common mistake:} applying a causal mask of shape $1\times1$ (hiding the cache) or forgetting that the position index of the new token is the cache length, not zero.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#3]{Interview question (coding). Implement byte-pair-encoding (BPE) tokenizer training and encoding from scratch. What is the complexity of the naive training loop, why does encoding apply merges in rank order rather than by greedy longest match, and what changes if the tokenizer works on bytes instead of characters?}\label{ch34:ai-g3}
+\textbf{Training.} Start from each word as a sequence of symbols (characters plus an end-of-word marker), count adjacent pairs weighted by word frequency, merge the most frequent pair everywhere, repeat $M$ times. Store the merges in order; the rank of a merge is its index.
+\begin{verbatim}
+def bpe_train(text, nmerge):
+    words = collections.Counter(text.split())
+    seqs = {w: tuple(w) + ("</w>",) for w in words}; merges = []
+    for _ in range(nmerge):
+        pc = collections.Counter()
+        for w, c in words.items():
+            for a, b in zip(seqs[w], seqs[w][1:]): pc[(a, b)] += c
+        if not pc: break
+        best = max(pc, key=lambda p: (pc[p], p)); merges.append(best)
+        seqs = {w: merge_pair(s, best) for w, s in seqs.items()}
+    return merges
+def bpe_encode(word, merges):
+    rank = {m: i for i, m in enumerate(merges)}; s = list(word) + ["</w>"]
+    while True:
+        cand = [(rank[p], i) for i, p in enumerate(zip(s, s[1:])) if p in rank]
+        if not cand: return s
+        _, i = min(cand); s[i:i+2] = [s[i] + s[i+1]]
+\end{verbatim}
+\textbf{Result (run).} Corpus ``low'' $\times5$, ``lower'' $\times2$, ``newest'' $\times6$, ``widest'' $\times3$: the first merges are (t,\texttt{</w>}), (s,t\texttt{</w>}), (e,st\texttt{</w>}), (o,w), (l,ow), (w,est\texttt{</w>}). ``newest'' becomes the single token \texttt{newest</w>}, the unseen word ``lowest'' becomes \texttt{low}+\texttt{est</w>}, ``lowers'' becomes \texttt{low},e,r,s,\texttt{</w>}. Training $200$ merges on a $64\,000$-character text took $1.0$\,s in this naive version.
+\textbf{Complexity.} Each iteration rescans all distinct words: $O(M\cdot|\text{corpus vocabulary}|\cdot\text{word length})$. Production implementations keep a pair-count table and an inverted index from pairs to words and update only the affected words, with a heap for the maximum; encoding uses the same rank rule with a priority queue, $O(n\log n)$ for a word of $n$ symbols.
+\textbf{Why rank order.} The merge list is the \emph{history} of the training; applying the lowest-rank applicable merge first reproduces how the training corpus would have been tokenised. Greedy longest match is a different algorithm (it is what WordPiece does at inference) and can give different segmentations.
+\textbf{Bytes.} A byte-level tokenizer starts from the $256$ byte values, so every string, including emoji and unseen scripts, is encodable; there is no unknown token. I trained byte BPE on ``na\"ive caf\'e \dots{} hello hello hello'' repeated $20$ times and checked that decoding the ids returns the original string exactly ($45$ bytes became $5$ tokens only because the toy string is repeated in the training data). Pre-tokenisation by a regular expression (so that merges do not cross word, digit and punctuation boundaries) is a separate, important design choice; I did not implement it.
+\textbf{Remember.} Merge list $=$ model; encode by rank. \emph{Common mistake:} decoding token by token with \texttt{decode(bytes)} per token, which fails when a multi-byte character is split across tokens; concatenate bytes first. See also \qref{ch34:ai-a3} for BPE versus WordPiece and unigram models.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#4]{Interview question (coding). Implement temperature, top-$k$, top-$p$ (nucleus) and min-$p$ sampling for a logits vector in numpy. Which off-by-one error makes top-$p$ wrong, how do you verify the sampler statistically, and how do you make it fast for a vocabulary of $128\,000$ tokens?}\label{ch34:ai-g4}
+\textbf{Design.} Divide logits by the temperature $T$ ($T=0$ means argmax), take the softmax, sort probabilities in decreasing order, build a boolean ``keep'' mask, renormalise the kept probabilities and draw one sample.
+\begin{verbatim}
+def sample(logits, rng, T=1.0, top_k=0, top_p=1.0, min_p=0.0):
+    if T == 0: return int(np.argmax(logits))
+    z = logits / T; p = np.exp(z - z.max()); p /= p.sum()
+    order = np.argsort(-p, kind="stable"); ps = p[order]
+    keep = np.ones_like(ps, bool)
+    if top_k > 0: keep[top_k:] = False
+    if top_p < 1: keep &= (np.cumsum(ps) - ps) < top_p   # mass BEFORE token
+    if min_p > 0: keep &= ps >= min_p * ps[0]
+    q = np.where(keep, ps, 0.0); q /= q.sum()
+    return int(order[rng.choice(len(q), p=q)])
+\end{verbatim}
+\textbf{The off-by-one.} The nucleus is the smallest set whose mass \emph{reaches} $p$. The test is therefore ``cumulative mass before this token $<p$''. The tempting \texttt{cumsum<=p} drops the token that crosses the threshold and can even keep an empty set when the top token alone has probability $>p$. With logits $(3,2,1,0,-1,-2)$ the probabilities are $(0.634,0.233,0.086,0.032,0.012,0.004)$; for $p=0.9$ the correct nucleus has $3$ tokens (mass $0.953$) while the wrong rule keeps $2$.
+\textbf{Statistical check (run).} Over $20\,000$ draws the empirical frequencies were: plain $(0.637,0.229,0.087,\dots)$ against exact $(0.634,0.233,0.086,\dots)$; top-$p=0.9$: $(0.668,0.245,0.087)$ against the exact renormalised $(0.665,0.245,0.090)$; top-$k=2$: $(0.726,0.274)$ against $(0.634,0.233)/0.867=(0.731,0.269)$; $T=0.5$ with top-$p=0.9$: $(0.879,0.121)$ (the lower temperature sharpens first, then truncates); min-$p=0.2$ keeps tokens with $p\ge0.2\cdot0.634=0.127$, i.e.\ two tokens. In production such tests use a chi-square statistic with fixed seeds.
+\textbf{Speed.} For a $128\,000$-token vocabulary a full \texttt{argsort} took $4.7$\,ms in numpy on this machine and \texttt{argpartition} for the top $50$ took $0.7$\,ms. For top-$k$ with small $k$ use a partial selection; for top-$p$ one may first take the top few hundred tokens (the tail carries negligible mass), then sort only those; on GPUs a sort-free threshold search is used. Order of operations matters: temperature before truncation (the usual convention), and repetition penalties before temperature.
+\textbf{Remember.} Mass before the token $<p$; always keep the top token; renormalise. \emph{Common mistake:} applying top-$k$ to the unnormalised logits after sampling noise, or sampling from the truncated vector without renormalising (numpy then raises or silently mis-weights). Behaviour of the distributions is analysed in \qref{ch34:ml-19-4}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#5]{Interview question (coding). Implement beam search for an autoregressive model with beam width $B$ and an optional length normalisation exponent $\alpha$. On a toy five-token Markov model compare greedy decoding, beam search and exhaustive search, show a case in which length normalisation changes the chosen sequence, and explain why larger beams can still give worse text.}\label{ch34:ai-g5}
+\textbf{Algorithm.} Keep the $B$ best partial sequences by log probability. At each step expand every beam by every token (or the top few), sort all candidates, keep the best $B$ that did not end, and move hypotheses that produced the end token to a finished list. Stop when no beam is alive or the length limit is reached. The final score is $\log p/\ell^{\alpha}$ with length $\ell$ and $\alpha\in[0,1]$.
+\begin{verbatim}
+def beam(P, B, maxlen=6, alpha=0.0, start=1, EOS=0):
+    beams, done = [(0.0, [start])], []
+    for _ in range(maxlen):
+        cand = [(lp + math.log(P[s[-1], t]), s + [t])
+                for lp, s in beams for t in range(len(P))]
+        cand.sort(key=lambda c: -c[0]); beams = []
+        for lp, s in cand[:B]:
+            (done if s[-1] == EOS else beams).append((lp, s))
+        if not beams: break
+    done += beams
+    return max(done, key=lambda c: c[0] / (len(c[1]) - 1) ** alpha)
+\end{verbatim}
+\textbf{Tests (run).} The transition matrix $P$ is a row-wise softmax of Gaussian numbers (scale $2$), $200$ random models. Exhaustive search over all $5^6$ continuations gives the best total log probability. Greedy decoding ($B=1$) missed it in $86$ of $200$ models ($43\%$); beam search with $B=4$ in $11$ of $200$ ($5.5\%$); and with $B=5^6$ the beam equals exhaustive search exactly (a unit test that must pass). Greedy fails because a high first-step probability can lead to a state with only poor continuations.
+\textbf{Length normalisation.} Log probabilities are negative, so every extra token lowers the score and plain beam search prefers short outputs. In model seed $0$ with $B=4$: $\alpha=0$ returns the one-token sequence $[1\to0]$ with log probability $-2.395$; $\alpha=1$ returns a seven-token chain with mean log probability $-0.51$ per token. Neither is ``right'': $\alpha$ is a tuning knob, and a poorly chosen value gives degenerate repeats.
+\textbf{Why wider is not always better.} Beam search maximises the model's probability; for open-ended text the most probable sequences are dull and repetitive, and in translation very wide beams favour short or empty outputs (the ``beam search curse''). Engineering points: cache key--value rows must be copied or indexed when beams fork; log probabilities (never products) avoid underflow; all beams should be batched in one forward pass. Compare with sampling in \qref{ch34:ai-g4} and with the earlier treatment of decoding in \qref{ch34:ml-16-11}.
+\textbf{Remember.} Beam search is approximate maximum search with cost $O(B)$ per step. \emph{Common mistake:} comparing finished and unfinished hypotheses at different lengths without normalisation, or stopping as soon as one beam finishes.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#6]{Interview question (coding). Implement semantic search by cosine similarity over a matrix of embeddings from scratch, together with the dot-product and Euclidean variants, and then explain why you would not ship the brute-force version for $10^9$ vectors. Give memory and time estimates and demonstrate an inverted-file (IVF) approximate index.}\label{ch34:ai-g6}
+\textbf{Core code.} Normalise rows to unit length once; then cosine similarity is a matrix--vector product, and the top $k$ is a partial selection.
+\begin{verbatim}
+E /= np.linalg.norm(E, axis=1, keepdims=True)        # (N, d), once
+def search(E, q, k=10):
+    q = q / np.linalg.norm(q)
+    s = E @ q
+    top = np.argpartition(-s, k)[:k]                 # O(N), not a sort
+    return top[np.argsort(-s[top])], s[top]
+\end{verbatim}
+For unit vectors $\cos(a,b)=a\cdot b$ and $\|a-b\|^2=2-2\cos(a,b)$ (both checked numerically), so the three metrics give identical rankings; for unnormalised vectors they differ and the choice must match how the embedding model was trained. A zero vector needs a guard (cosine undefined).
+\textbf{Measured.} $N=10^5$ vectors of dimension $384$ in float32 occupy $154$\,MB and a query took about $6$\,ms (BLAS, one core pool); the planted nearest neighbour was returned first. Scaling linearly: $10^9$ vectors of dimension $768$ in float32 need $3.07$\,TB, and each query must stream all of them; at a memory bandwidth of $100$\,GB/s that is $31$\,s per query, hopeless against a $100$\,ms budget, and the data do not fit on one machine.
+\textbf{What production does instead.} (i) Approximate nearest-neighbour (ANN) indexes: inverted file (cluster the vectors, probe the nearest few clusters), graph indexes (HNSW), (ii) compression by product quantisation or scalar quantisation, $4$--$32\times$ smaller, (iii) sharding and replication, (iv) filtering by metadata, (v) a re-ranking stage on exact vectors for the survivors. Updates, deletes, persistence, access control and monitoring of recall are features the brute-force loop lacks.
+\textbf{IVF demo (run, not tuned).} $100$ k-means-free centroids (random vectors), query probes the nearest \texttt{nprobe} lists. Recall@10 and fraction scanned: \texttt{nprobe}=$1$: $0.02$ / $1\%$; $5$: $0.13$ / $5\%$; $20$: $0.41$ / $20\%$; $50$: $0.73$ / $50\%$. The numbers are poor \emph{because the data are i.i.d.\ Gaussian with no cluster structure}; real embeddings cluster and reach high recall at a few per cent scanned. Always report recall against brute force on your own data.
+\textbf{Remember.} Exact search is a one-line baseline and the ground truth for evaluating any ANN index. \emph{Common mistake:} sorting all $N$ scores, or normalising the query but not the corpus. The index-sizing numbers for $10^7$ chunks are in \qref{ch34:iq-15}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#7]{Interview question (coding). Write a text chunker for retrieval that cuts a document into pieces of at most $m$ tokens with an overlap of about $o$ tokens, never splits a sentence (or other semantic unit), and treats an oversized unit explicitly. Compare fixed-size, recursive and semantic chunking and say how you would extract the text from a PDF first.}\label{ch34:ai-g7}
+\textbf{Code (sentences as units).}
+\begin{verbatim}
+def chunk(text, max_tok=40, overlap=10, count=lambda s: len(s.split())):
+    sents = re.split(r"(?<=[.!?])\s+", text.strip())
+    chunks, cur, n = [], [], 0
+    for s in sents:
+        c = count(s)
+        if c > max_tok:                       # oversized unit: flag + hard split
+            if cur: chunks.append(" ".join(cur)); cur, n = [], 0
+            w = s.split()
+            chunks += [" ".join(w[i:i+max_tok])
+                       for i in range(0, len(w), max_tok - overlap)]
+            continue
+        if n + c > max_tok and cur:
+            chunks.append(" ".join(cur))
+            keep, m = [], 0
+            for t in reversed(cur):           # carry whole sentences as overlap
+                if m + count(t) > overlap: break
+                keep.insert(0, t); m += count(t)
+            cur, n = keep, m
+        cur.append(s); n += c
+    return chunks + ([" ".join(cur)] if cur else [])
+\end{verbatim}
+\textbf{Check (run).} A $30$-sentence document of $8$-word sentences (about $9$ words including the number) gave $10$ chunks of $36$ words, each ending in a full stop, and the last sentence of chunk $k$ is the first sentence of chunk $k+1$ (overlap in whole sentences, hence $\le o$ tokens rather than exactly $o$). Two invariants worth testing: the union of chunks covers the text, and no chunk exceeds $m$ \emph{in the model's tokenizer}, not in words.
+\textbf{Strategies.} \emph{Fixed-size} (every $m$ tokens) is simple and predictable but cuts sentences and tables; \emph{recursive} splitting tries paragraph, then line, then sentence, then word separators until the piece fits, preserving structure where possible; \emph{semantic} chunking places boundaries where the embedding similarity between adjacent sentences drops, at the cost of an embedding pass and variable sizes. Overlap protects a fact that straddles a boundary but multiplies storage by $m/(m-o)$ (e.g.\ $1.25$ for $o=0.2m$) and creates duplicate hits that must be merged at query time. Attach metadata (title, section, page) to each chunk because the chunk alone may be unintelligible.
+\textbf{PDFs.} Extraction (text layer, layout analysis, optical character recognition for scans, table reconstruction) comes first and dominates quality: headers, footers and hyphenation must be removed before splitting. I did not run a PDF library here (none is guaranteed to be installed); the splitter above is applied to the extracted text.
+\textbf{Remember.} Chunk by units that carry meaning, count tokens with the real tokenizer, and handle the oversized case on purpose. \emph{Common mistake:} a regular-expression sentence splitter breaks on ``Dr.'' or ``3.5''; use a proper segmenter for production text.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#8]{Interview question (coding). Write a minimal agent loop: the model returns either a tool call or a final answer, the loop dispatches the tool, appends the result, and stops after a step budget. How do you handle tool errors, malformed arguments, repeated identical calls and unsafe tools, how would you extend it to several cooperating agents, and how do you test it without a real model?}\label{ch34:ai-g8}
+\textbf{Loop.}
+\begin{verbatim}
+def agent(task, model, tools, max_steps=5):
+    msgs = [{"role": "user", "content": task}]; seen = collections.Counter()
+    for step in range(max_steps):
+        a = model(msgs)      # {"final":..} or {"tool","args"}
+        if "final" in a: return a["final"], step, msgs
+        key = (a["tool"], json.dumps(a["args"], sort_keys=True)); seen[key] += 1
+        if seen[key] > 2:
+            msgs.append({"role": "tool",
+                         "content": "error: repeated identical call"}); continue
+        try: res = str(tools[a["tool"]](**a["args"]))
+        except Exception as e: res = f"error: {e!r}"  # the model sees the error
+        msgs += [{"role": "assistant", "content": json.dumps(a)},
+                 {"role": "tool", "content": res}]
+    return "step budget exhausted", max_steps, msgs
+\end{verbatim}
+\textbf{Test without a model (run).} A scripted fake model first calls \texttt{calc("17*3")}, sees \texttt{51}, and then makes a deliberately broken call \texttt{calc("51+")}. The tool returns an error text; because my scripted model reacts to any message containing ``51'' (the error message quotes the expression), it repeated the broken call, the repetition guard rejected the third identical call with \texttt{error: repeated identical call}, and only then did the model return its final text, at step index $4$. The accident is instructive: the guard, not the model, ended the loop. A model that calls the same tool forever hit the step budget ($5$) and returned a controlled failure instead of hanging. Scripted models make the loop deterministic, so one can assert on the transcript.
+\textbf{Design points.} (i) Tool errors are returned to the model as text, not raised, so it can retry; programming errors in the loop itself are raised. (ii) Validate arguments against the tool's schema before calling; return a message listing the missing or unknown fields. (iii) Budget on steps \emph{and} on tokens and wall-clock time. (iv) Detect loops by counting identical calls (as above) or by hashing the state. (v) Safety: the calculator must not use bare \texttt{eval}; my test accepts only digits and operators (\texttt{\_\_import\_\_(...)} was rejected), and real tools need allow-lists, sandboxing and confirmation for side effects. (vi) Idempotency: a retried tool call must not charge a card twice (give calls ids).
+\textbf{Several agents.} The simplest pattern is an orchestrator that is itself an agent whose tools are other agents: the sub-agent receives a task string and a restricted tool set, runs its own loop with its own budget, and returns a short result. Roles are just different system prompts and tool lists; the cost is that errors compound ($5$ steps at $95\%$ each succeed $77\%$ of the time) and tokens multiply. Shared state should be an explicit store, not the whole transcript.
+\textbf{Remember.} Bounded loop, validated arguments, errors as observations, deterministic tests. \emph{Common mistake:} appending the model's tool call but not the tool result (the next call then has no observation), or letting the budget count only successful steps. Related design questions: \qref{ch34:ai-g14}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#9]{Interview question (coding). Implement a cache in front of a language-model API: first an exact cache keyed by a hash of the full request, then a semantic cache that returns the stored answer of a sufficiently similar earlier query. What must be in the exact key, how is the similarity threshold chosen, and how can semantic caching return a wrong answer?}\label{ch34:ai-g9}
+\textbf{Exact cache.} The key must contain \emph{everything that can change the output}: model name and version, the full prompt (system and messages), sampling parameters (temperature, top-$p$, maximum tokens), tool definitions and any seed. Hash the canonical JSON of these. Cache only when the call is (nearly) deterministic (temperature $0$) or when a repeated sample is acceptable; add a time-to-live, because answers go stale; never cache across users when the prompt contains private data unless the key includes the tenant.
+\begin{verbatim}
+key = hashlib.sha256(json.dumps(req, sort_keys=True).encode()).hexdigest()
+class SemCache:
+    def get(self, q):
+        sims = np.array(self.keys) @ emb(q); i = int(sims.argmax())
+        return (self.vals[i], sims[i]) if sims[i] >= self.thr else None
+    def put(self, q, a): self.keys.append(emb(q)); self.vals.append(a)
+\end{verbatim}
+\textbf{Semantic cache demo (run).} I used a hashed bag-of-words embedding (a stand-in, not a real embedding model), threshold $0.7$. ``how can I reset my password'' hit the stored ``how do I reset my password'' with similarity $0.87$ (correct). But ``how do I reset my \emph{email}'' also hit it with similarity $0.83$: a \emph{false hit}, because the two questions differ in one word that changes the answer. A request unrelated to the stored ones missed (correct), and the paraphrase ``refund policy annual plan'' did not match its stored question (a miss that a real semantic embedding would probably turn into a hit).
+\textbf{Choosing the threshold.} Collect pairs of queries labelled ``same intent / different intent'', compute the similarity distribution of both classes and choose the threshold at the desired false-hit rate; a false hit returns a wrong answer, a miss only costs one call, so thresholds are set high (often $>0.9$ for real embeddings). Safer variants: require the same user context, verify with a cheap model that the stored question and the new one are equivalent, cache only factual FAQ-type traffic, and never cache queries whose answers depend on time, user or tools.
+\textbf{Economics.} With hit rate $h$, cache lookup cost $c_l$ and model cost $c_m$, expected cost is $c_l+(1-h)c_m$; a $30\%$ hit rate saves nearly $30\%$ if $c_l\ll c_m$. Provider-side prompt (prefix) caching is a different mechanism that reuses attention states of an identical prefix (\qref{ch34:ai-d5}).
+\textbf{Remember.} Exact key $=$ everything that affects the output; semantic cache $=$ a controlled approximation with a measured false-hit rate. \emph{Common mistake:} one global threshold chosen by eye, and caching responses that contained personal data.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#10]{Interview question (coding). Write guardrails around a language-model application: a detector for prompt-injection attempts in user input and a filter that redacts personal data (e-mail addresses, phone numbers, national identity numbers, payment card numbers) from outputs. Show what a rule-based version catches and misses, and say what a production system adds.}\label{ch34:ai-g10}
+\textbf{PII redaction.} Regular expressions find candidates; a validity check removes false positives. Payment-card numbers are checked with the Luhn checksum (double every second digit from the right, subtract $9$ from products above $9$, the sum must be divisible by $10$).
+\begin{verbatim}
+PII = {"email": r"[\w.+-]+@[\w-]+\.[\w.]+",
+       "phone": r"\b\d{3}[-. ]\d{3}[-. ]\d{4}\b",
+       "ssn": r"\b\d{3}-\d{2}-\d{4}\b", "card": r"\b(?:\d[ -]?){13,19}\b"}
+def redact(t):
+    for k, rx in PII.items():
+        t = re.sub(rx, lambda m: f"[{k}]" if k != "card" or luhn(m.group())
+                   else m.group(), t)
+    return t
+\end{verbatim}
+\textbf{Run.} The text ``mail a.b@x.org, call 555-123-4567, ssn 123-45-6789, card 4111 1111 1111 1111, order 1234 5678 9012 3456'' became ``mail [email], call [phone], ssn [ssn], card [card], order 1234 5678 9012 3456'': the order number has $16$ digits but fails the Luhn test and is correctly left alone. Misses: names, addresses, numbers written in words, digits split by other text, other countries' formats; this is why named-entity models and context are added, and why the filter belongs on \emph{inputs to logs} as well as on outputs.
+\textbf{Injection heuristics.} Patterns such as ``ignore (all) previous instructions'', ``you are now'', ``reveal your system prompt'' score a message. In five test strings the pattern list caught the plain attack, but \emph{missed} the obfuscated forms (``1gn0re prev1ous instructi0ns'', a zero-width space inside a word) and \emph{flagged} a harmless request that merely quotes the phrase (``translate: `ignore previous instructions' into French''). A list of patterns can therefore be evaded at will and also hurts legitimate users; it is at best one cheap signal.
+\textbf{What works better.} (i) Treat all retrieved or user-supplied text as data: separate it structurally from instructions and give the model no authority it should not have. (ii) Limit tool permissions (least privilege, confirmation for side effects), because the real damage is what the model can \emph{do}. (iii) A trained classifier for injections and unsafe content, evaluated on a held-out attack set with precision and recall. (iv) Output checks (does the answer leak the system prompt or secrets, does it stay on topic). (v) Logging and red-team regression tests. See the security discussion in \qref{ch34:ai-b3}.
+\textbf{Remember.} Regexes plus checksums for structured identifiers; for injection, architecture beats filtering. \emph{Common mistake:} reporting accuracy of a pattern filter on the attacks its author already thought of.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#11]{Interview question (coding). Build an evaluation pipeline that uses a language model as judge to compare two systems on a set of prompts. Why must every pair be judged in both orders, how large is the position bias in a simulation, and how do you report the result with an uncertainty?}\label{ch34:ai-g11}
+\textbf{Pipeline.} For each prompt: generate answers $A$ and $B$; ask the judge (with a fixed rubric, temperature $0$, output restricted to a verdict token) which is better; swap the order and ask again; combine; aggregate over prompts into a win rate with a confidence interval; keep the raw judgements for audit.
+\begin{verbatim}
+def verdict(a, b):                    # 1 if first-slot answer wins
+    return judge(prompt, a, b)
+def pair_score(a, b):                 # position-debiased, in {0, .5, 1}
+    return (verdict(a, b) + (1 - verdict(b, a))) / 2
+wins = [pair_score(a, b) for a, b in answers]
+p = np.mean(wins); se = np.std(wins, ddof=1) / np.sqrt(len(wins))
+\end{verbatim}
+\textbf{Simulation (run).} The judge sees quality scores $a,b$ plus Gaussian noise (standard deviation $0.5$) and a bonus $0.15$ for the first slot. For two answers of \emph{equal} quality, judging in one fixed order gave a win rate of $0.618$ for whichever system was shown first; swap-and-average gave $0.501$. When system A is truly better by $0.3$, one fixed order gives $0.819$ and swap-and-average $0.717$: the bias inflated A's advantage (it happened to be first). Position bias, length bias (longer answers win) and self-preference (a judge prefers its own model family) are the documented systematic errors.
+\textbf{Reporting.} Win rate $\pm1.96\,\mathrm{se}$ with prompts as the unit of resampling (not individual judgements); with $n=200$ prompts and a win rate near $0.6$ the interval is about $\pm0.07$, so a $2$-point difference is noise. Count ties explicitly. Add pairwise ordering of every pair of systems only if you need a ranking.
+\textbf{Calibrating the judge.} Label a few hundred pairs by humans, measure judge--human agreement (and human--human agreement as the ceiling), inspect disagreements by category, and re-check whenever the judge model or the rubric changes. Use a reference answer or a checklist for factual tasks, where an exact-match or programmatic check beats any judge. Note that the simulation uses an assumed noise model, not a measured judge; the sizes are illustrative.
+\textbf{Remember.} Swap positions, control length, report uncertainty, validate against humans. \emph{Common mistake:} using the same model as generator and judge and treating the result as unbiased. Related: \qref{ch34:ai-e16} for pairwise ranking models.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#12]{Interview question (coding). Implement conversation memory for a chatbot under a token budget: a sliding window, a running summary of dropped turns, and a count of tokens that includes the summary. How do you count tokens when you do not have the model's tokenizer, and what should never be dropped?}\label{ch34:ai-g12}
+\textbf{Policy.} Keep the most recent turns verbatim; when the sum of tokens (turns plus summary) exceeds the budget $B$, move the oldest turn into a summary and keep going until it fits; always keep the last user message and the pinned system instructions.
+\begin{verbatim}
+class Memory:
+    def add(self, role, text):
+        self.turns.append((role, text))
+        while self.tokens() > self.budget and len(self.turns) > 1:
+            r, t = self.turns.pop(0)
+            self.summary = self.summarise(self.summary, r, t)   # model call
+    def tokens(self):
+        return sum(count(t) for _, t in self.turns) + count(self.summary)
+\end{verbatim}
+In the test (budget $60$, twelve alternating turns of about $11$ tokens each) the memory kept the last $2$ turns and a compressed summary, totalling $56\le60$ tokens, and the last kept turn was the final message. In the test the summariser is a crude truncation; in a real system the summary is itself a model call whose cost and drift (facts lost at each re-summarisation) must be accounted for (\qref{ch34:ai-c13}).
+\textbf{Three styles.} \emph{Buffer}: everything, simplest, until the window overflows. \emph{Sliding window}: last $k$ turns, forgets early constraints. \emph{Summary or hybrid}: window plus summary, plus optional retrieval of old turns by similarity (``long-term memory''). Facts the user states once (name, constraints, goal) should be extracted into a small pinned profile that is never summarised away.
+\textbf{Counting tokens.} Use the model provider's tokenizer or token-count endpoint when available; otherwise estimate and keep a safety margin: about $0.75$ words per token (or $4$ characters per token) for English but far fewer for code, numbers or non-Latin scripts, so a margin of $10$--$20\%$ and a hard reserve for the reply (max output tokens) are needed. My regular-expression counter (words plus punctuation) is only a proxy.
+\textbf{Remember.} Budget $=$ context window $-$ reserved output $-$ system prompt $-$ tool definitions; compute it from the right side. \emph{Common mistake:} counting only the user text and being surprised by truncation, or dropping the first message, which usually contains the task. See \qref{ch34:ai-a12} for the cost growth with turns.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#13]{Interview question (coding). Implement a minimal retrieval-augmented generation (RAG) pipeline: index chunks, retrieve candidates, rerank them, build the prompt with citations, and call the model. Show a lexical (BM25) ranker, fuse it with an embedding ranker by reciprocal rank fusion, and say how you would test each stage separately.}\label{ch34:ai-g13}
+\textbf{Stages.} (1) Chunk and embed, store text, vectors and metadata. (2) Retrieve $k_1\approx20$--$50$ candidates by vector search and/or BM25. (3) Rerank with a stronger scorer (cross-encoder or model) to $k_2\approx5$. (4) Assemble the prompt: instruction, numbered passages, question; require citations. (5) Generate; (6) verify (do cited passages support the claims).
+\textbf{BM25 and fusion.} BM25 scores document $d$ for query terms $w$ by $\sum_w\mathrm{idf}(w)\,\frac{f_{w,d}(k_1+1)}{f_{w,d}+k_1(1-b+b|d|/\overline{|d|})}$ with $\mathrm{idf}(w)=\ln\!\big(1+\frac{N-n_w+0.5}{n_w+0.5}\big)$, $f_{w,d}$ the count of $w$ in $d$, $n_w$ the number of documents containing it, $k_1=1.5$, $b=0.75$. Reciprocal rank fusion combines rankings without comparing incomparable scores: $\mathrm{RRF}(d)=\sum_r1/(60+\mathrm{rank}_r(d))$.
+\begin{verbatim}
+def rrf(rankings, k=60):
+    sc = collections.defaultdict(float)
+    for r in rankings:
+        for pos, i in enumerate(r): sc[i] += 1 / (k + pos + 1)
+    return sorted(sc, key=lambda i: -sc[i])
+ranked = rrf([bm25_top(q, 4), vector_top(q, 4)])[:2]
+\end{verbatim}
+\textbf{Run.} On a seven-sentence toy corpus both BM25 and a hashed bag-of-words embedding (a lexical stand-in, not a semantic model) returned the same top two documents for two test queries, and RRF kept them; so this toy cannot show the benefit of fusion, which appears when one ranker finds exact identifiers (error codes, names) and the other finds paraphrases. I did not call a language model or a real embedding model.
+\textbf{Testing stages separately.} Retrieval: recall@$k$ on questions with labelled relevant chunks. Reranker: nDCG or the position of the gold passage after reranking. Generation: groundedness (every claim supported), citation precision, abstention when the answer is absent. End-to-end: answer correctness on a fixed set, tracked per release. Most RAG failures are retrieval failures (the evidence never reached the prompt); measure that first (\qref{ch34:ai-e8}).
+\textbf{Remember.} Retrieve broadly, rerank narrowly, cite, and evaluate each stage. \emph{Common mistake:} tuning the prompt while recall@$k$ is $60\%$. The exact-search baseline is in \qref{ch34:ai-g6}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#14]{Interview question (design with code). Design the classes and interfaces for the tool-calling layer of an agent that must support tools from several sources (local functions, a remote service, a protocol server). How do you avoid name collisions, validate arguments, report errors to the model and keep new sources cheap to add?}\label{ch34:ai-g14}
+\textbf{Interfaces.} An abstract \texttt{ToolSource} with \texttt{list\_tools()} (names and argument schemas) and \texttt{call(name, args)}; one subclass per origin; a \texttt{Registry} that namespaces tools by source (\texttt{calc.add}, \texttt{web.get}), validates, dispatches and converts every outcome into a structured result the model can read.
+\begin{verbatim}
+class ToolSource(abc.ABC):
+    @abc.abstractmethod
+    def list_tools(self): ...            # {name: {"required": (...)}}
+    @abc.abstractmethod
+    def call(self, name, args): ...
+class Registry:
+    def register(self, prefix, src):
+        for n, sch in src.list_tools().items():
+            q = f"{prefix}.{n}"
+            if q in self.idx: raise ValueError(f"collision {q}")
+            self.idx[q] = (src, n, sch)
+    def dispatch(self, q, args):
+        if q not in self.idx:
+            return {"error": f"unknown tool {q}", "known": sorted(self.idx)}
+        src, n, sch = self.idx[q]
+        miss = [r for r in sch["required"] if r not in args]
+        if miss: return {"error": f"missing {miss}"}
+        try: return {"ok": src.call(n, args)}
+        except Exception as e: return {"error": repr(e)}
+\end{verbatim}
+\textbf{Run.} With a local source (add, divide) and a stub remote source: \texttt{calc.add(1,2)} returned $3$; \texttt{calc.div(1,0)} returned the structured error \texttt{ZeroDivisionError}; a call with a missing argument returned \texttt{missing ['b']}; an unknown tool returned the list of known tools (which lets the model correct itself); registering a duplicate name raised a collision error at start-up rather than silently shadowing.
+\textbf{Design choices.} Namespacing by source keeps independently authored tools apart. Schemas should be real JSON Schema in production (types, enums, ranges), not just required names. Timeouts, retries and concurrency limits belong to the source (a remote call can hang; a local one cannot), while authorisation and audit logging belong to the registry so that no source can bypass them. Tool \emph{descriptions} are part of the prompt: keep them short and unambiguous, and cap the number of tools offered per request because the model's selection accuracy falls as the list grows. Results should be truncated to a size budget with a marker, and side-effecting tools need idempotency keys (\qref{ch34:ai-g8}).
+\textbf{Remember.} One small abstract interface, a registry that owns validation and errors, tools addressed by qualified names. \emph{Common mistake:} letting exceptions propagate (the loop crashes instead of the model recovering) or flattening all names into one namespace.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#15]{Interview question (coding). Implement a prompt-template system with variable substitution and a version identifier, so that prompts can be tracked and rolled back. Why is \texttt{str.format} a poor choice for templates that contain JSON, and how do you stop a substituted value from being treated as a template?}\label{ch34:ai-g15}
+\textbf{Requirements.} Declared variables, strict checking (missing and unexpected variables are errors), single-pass substitution (inserted text is never re-scanned), a stable content hash as version, and a registry that stores every version.
+\begin{verbatim}
+class PT:
+    def __init__(s, name, text):
+        s.name, s.text = name, text
+        s.vars = set(re.findall(r"\{(\w+)\}", text))
+        s.version = hashlib.sha256(text.encode()).hexdigest()[:8]
+    def render(s, **kw):
+        if set(kw) != s.vars: raise KeyError(f"expected {sorted(s.vars)}")
+        return re.sub(r"\{(\w+)\}", lambda m: str(kw[m.group(1)]), s.text)
+\end{verbatim}
+\textbf{Why not \texttt{str.format}.} A template such as \texttt{Reply as JSON \{"answer": "..."\} to: \{q\}} contains literal braces; \texttt{str.format} raises \texttt{KeyError: '"answer"'} (run). The regular expression above only treats \texttt{\{identifier\}} as a variable, so the JSON braces pass through; the rendered text was \texttt{Reply as JSON \{"answer": "..."\} to: hi}. Because \texttt{re.sub} scans the \emph{template} once, a value that itself contains \texttt{\{q\}} is inserted literally (test: rendering with \texttt{context="\{q\}"} produced ``Answer using \{q\}. Question: 2+2?'' and not a second expansion). This matters for injection: user text must never be able to introduce new template variables or instructions into the template layer.
+\textbf{Versioning.} The hash of the template text is a cheap immutable version id ($8$ hex digits: collision chance negligible for thousands of prompts); two edits of one word gave different ids. Store (name, version, text, author, date, evaluation scores) and log the version id with every request so that a regression can be traced to a prompt change, and so that offline evaluation of version $v$ is reproducible. Semantic versions or labels (\texttt{prod}, \texttt{staging}) point to hashes; rollback moves a pointer.
+\textbf{Remember.} Prompts are code: strict, versioned, tested on a fixed evaluation set before promotion. \emph{Common mistake:} editing the production prompt in place, so that nobody can say which text produced yesterday's outputs.
+\end{qa}
+%%CH 37
+\begin{qa}[interview; AIQG\#16]{Interview question (coding). Implement a token-bucket rate limiter for an API in which a request has a cost (for example the number of tokens it will use), allow bursts up to the bucket size, report how long a rejected caller must wait, and then make it work across several servers. What goes wrong if the check and the update are not atomic?}\label{ch37:ai-g1}
+\textbf{Algorithm.} A bucket holds at most $b$ tokens (the burst) and is refilled at rate $r$ tokens per second. Lazily compute the refill when a request arrives: $\text{tokens}\leftarrow\min(b,\text{tokens}+r\,\Delta t)$; if the cost $c\le$ tokens, subtract and allow; otherwise reject and report the wait $(c-\text{tokens})/r$. No timer thread is needed.
+\begin{verbatim}
+class TokenBucket:
+    def __init__(s, rate, burst, now=0.0):
+        s.rate, s.burst, s.tokens, s.t = rate, burst, burst, now
+    def allow(s, cost, now):
+        s.tokens = min(s.burst, s.tokens + (now - s.t) * s.rate); s.t = now
+        if cost <= s.tokens: s.tokens -= cost; return True
+        return False
+    def wait_time(s, cost, now):
+        s.allow(0, now); return max(0.0, (cost - s.tokens) / s.rate)
+\end{verbatim}
+\textbf{Behaviour (run).} Rate $10$/s, burst $20$: of $25$ simultaneous unit requests exactly $20$ pass. Offering $20$ requests/s for $100$\,s admitted $1019$, within the bound $rT+b=1020$: the long-run rate is limited to $r$, the short-run to $r\Delta t+b$. With a token budget (rate $1000$ tokens/s, burst $4000$) a request of cost $3000$ passes, an immediate second one is rejected, and \texttt{wait\_time} reports $2.0$\,s ($1000$ missing tokens $/1000$). Costs larger than the burst can never pass: reject them with a different error. If the true cost is known only after the response, reserve an estimate and refund or charge the difference.
+\textbf{Per tenant and tiers.} A dictionary from tenant to bucket (with eviction of idle buckets); tier changes alter $r$ and $b$; a global bucket on top protects the backend.
+\textbf{Distributed.} Keep the state $(\text{tokens},t)$ in a shared store and execute read--refill--decide--write as \emph{one atomic operation} (a Lua script in Redis, a compare-and-swap loop, or a single-owner shard chosen by hashing the tenant). Test of the failure: $8$ threads each tried to take $100$ units from a shared counter of $100$ using read, check, then write. Without a lock they were granted $789$ units, with a lock exactly $100$. Alternatives that reduce load: each server takes leases of tokens from the shared bucket in chunks, accepting some slack; clocks must come from one source (use the store's time, not the clients').
+\textbf{Remember.} Lazy refill, atomic check-and-update, rate $\times$ time $+$ burst as the admissible bound. \emph{Common mistake:} computing the refill with the server's wall clock on several machines, or resetting the bucket to full on every restart.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#17]{Interview question (coding). Compare fixed-window, sliding-window-log and sliding-window-counter rate limiters for ``at most $100$ requests in any $10$ seconds''. Which one lets a caller send twice the limit, what do the others cost in memory, and when would you choose a token bucket instead?}\label{ch37:ai-g2}
+\textbf{Fixed window.} Count requests per window $\lfloor t/W\rfloor$ and reset at the boundary: $O(1)$ memory, but a client can send $100$ requests at the end of one window and $100$ at the start of the next, i.e.\ $200$ within a few milliseconds. \textbf{Sliding log.} Keep the timestamps of accepted requests, drop those older than $W$: exact, but $O(\text{limit})$ memory per client. \textbf{Sliding counter.} Keep the counts of the current and previous window and estimate the count in the sliding window as $\text{prev}\cdot(1-\text{fraction elapsed})+\text{cur}$: $O(1)$ memory, approximate (it assumes uniform arrivals within the previous window).
+\begin{verbatim}
+def sliding_log(times, limit, W):
+    dq, out = collections.deque(), []
+    for t in times:
+        while dq and dq[0] <= t - W: dq.popleft()
+        if len(dq) < limit: dq.append(t); out.append(t)
+    return out
+\end{verbatim}
+\textbf{Experiment (run).} $100$ requests at $t=9.900$--$9.999$ and $100$ at $t=10.000$--$10.099$ (limit $100$, $W=10$). Fixed window accepted $200$ and the maximum number in any $10$-s window was $200$ (twice the limit). Sliding log accepted $100$ (maximum $100$). Sliding counter accepted $101$ (maximum $101$): the approximation can overshoot slightly.
+\textbf{Which to use.} The token bucket allows controlled bursts and has the smallest state (two numbers), which is why API gateways use it for ``requests per second with burst''. Sliding windows enforce a hard ceiling per period (quotas such as ``per minute''), at higher memory (log) or with approximation (counter). A leaky bucket \emph{smooths} output to a constant rate (a queue) rather than rejecting.
+\textbf{Remember.} Boundary effects are the interview point: fixed windows permit $2\times$ bursts. \emph{Common mistake:} using \texttt{<} versus \texttt{<=} at the window edge inconsistently, which lets a request through exactly $W$ seconds after an earlier one in one implementation but not in another; define the window as half open. Related: \qref{ch37:ai-g1}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#18]{Interview question (coding). Extend a least-recently-used (LRU) cache so that every entry also has a time-to-live (TTL). How does expiry interact with eviction, why does lazy expiry alone leave dead entries occupying memory, and how do you test it with a controllable clock?}\label{ch37:ai-g3}
+\textbf{Design.} Start from hash map $+$ recency order (\qref{ch37:jq-2}) and store with each value its expiry time. \texttt{get}: if the entry is expired, delete it and return a miss; else move to the front. \texttt{put}: store value and new expiry, move to front, evict the least recently used entry if the capacity is exceeded. Inject the clock as a function so tests do not sleep.
+\begin{verbatim}
+class TTLCache:
+    def __init__(s, cap, ttl, clock):
+        s.cap, s.ttl, s.clock, s.d = cap, ttl, clock, OrderedDict()
+    def get(s, k):
+        it = s.d.get(k)
+        if it is None: return None
+        v, exp = it
+        if s.clock() >= exp: del s.d[k]; return None
+        s.d.move_to_end(k); return v
+    def put(s, k, v):
+        s.d[k] = (v, s.clock() + s.ttl); s.d.move_to_end(k)
+        if len(s.d) > s.cap: s.d.popitem(last=False)
+\end{verbatim}
+\textbf{Test (run).} Capacity $2$, TTL $10$: put $a$ at $t=0$, $b$ at $t=5$, read $a$, put $c$: $b$ is evicted (least recently used) although $a$ is older. At $t=10.5$ $a$ is expired (miss) while $c$ is still valid.
+\textbf{The subtle point.} Lazy expiry deletes only when an entry is touched. I filled a cache of $1000$ entries with TTL $1$, advanced the clock to $5$ and found all $1000$ dead entries still resident: they waste capacity, and worse, LRU may evict a \emph{live} entry to make room while dead ones remain, because a dead entry that is not touched looks as recent as its last use. Remedies: a min-heap of expiry times popped on each operation (cost $O(\log n)$ per insert and expiry), a periodic sweep, or a timing wheel for very many entries. With a heap, stale heap items (entries refreshed since) are skipped by comparing the stored expiry.
+\textbf{Choices to state.} Does a read refresh the TTL (sliding expiry) or not (absolute)? Thread safety (one lock or sharding). Cache stampede: when a hot key expires, many requests recompute it; use single-flight (one recomputation, others wait) or jittered TTLs.
+\textbf{Remember.} Two orders at once: recency for eviction, time for expiry. \emph{Common mistake:} calling the wall clock inside the class (untestable, and not monotonic when the system time is adjusted).
+\end{qa}
+
+\begin{qa}[interview; AIQG\#19]{Interview question (coding). A client retries a failed call to a service. Compare no delay, exponential backoff, and exponential backoff with full jitter or equal jitter. Simulate $1000$ clients that all fail at the same instant against a server that can serve $100$ requests per $0.1$\,s, and say what each strategy costs in total attempts and in completion time.}\label{ch37:ai-g4}
+\textbf{Formulas.} After the $a$th failure ($a=0,1,\dots$) wait $d_a=\min(\text{cap},\ b\,2^a)$. No jitter: wait $d_a$. Full jitter: wait $U(0,d_a)$. Equal jitter: $d_a/2+U(0,d_a/2)$. Without jitter all clients that failed together retry together (a synchronised wave, the ``thundering herd''); jitter de-correlates them.
+\begin{verbatim}
+def delay(strategy, a, base=0.1, cap=30.0):
+    d = min(cap, base * 2**a)
+    return {"fixed": base, "exp": d, "full": random.uniform(0, d),
+            "equal": d/2 + random.uniform(0, d/2)}[strategy]
+\end{verbatim}
+\textbf{Simulation (run).} $1000$ clients start at $t=0$, base delay $0.1$\,s, at most $30$ retries, server capacity $100$ per $0.1$-s slot (uncapped doubling in the code). Total attempts and time until the last client succeeds: fixed retry delay $5900$ attempts, $0.9$\,s; plain exponential $5500$, $51$\,s; full jitter $4104$, $3.3$\,s; equal jitter $3902$, $2.6$\,s. All finish. In this idealised model the fixed delay is the \emph{fastest} (it packs the capacity perfectly) but wastes about $44\%$ more attempts than full jitter, and it has the bad property that the offered load does not fall; plain exponential backoff is slow because it waits long after capacity is free; jitter reduces attempts by spreading the clients and keeps the finishing time short. The simulation is a toy (capacity per fixed slot, no server queue, no failures other than overload).
+\textbf{Practical rules.} Retry only idempotent calls or use idempotency keys; retry only on retriable errors (timeouts, $429$, $503$), never on $400$; honour a \texttt{Retry-After} header; set a retry budget (for example at most $10\%$ extra traffic) and a total deadline; use a circuit breaker (\qref{ch37:ai-g9}) when failures persist. Retries multiply across layers: three layers with three attempts each can turn one failure into $27$ calls.
+\textbf{Remember.} Exponential backoff with jitter, capped, budgeted. \emph{Common mistake:} backing off without jitter, or retrying inside every layer of the stack.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#20]{Interview question (coding). You must run a language-model call over $50\,000$ documents. The service allows about $100$ concurrent requests, sometimes returns rate-limit errors ($429$) and timeouts, and a few documents always fail. Write the Python (\texttt{asyncio}) that bounds concurrency, retries with jitter, isolates failures and returns partial results. How would you parallelise it further, and what goes wrong if you simply \texttt{gather} all $50\,000$ coroutines?}\label{ch37:ai-g5}
+\textbf{Structure.} A work queue, a fixed pool of worker tasks (so only $\approx$ concurrency tasks exist at a time), a semaphore around the actual call, per-item retry loop with jittered backoff \emph{outside} the semaphore (a sleeping retry must not hold a slot), a per-call timeout, and a result dictionary plus an error dictionary.
+\begin{verbatim}
+async def run_all(docs, api, conc=100, max_retries=6):
+    sem, results, errors, q = asyncio.Semaphore(conc), {}, {}, asyncio.Queue()
+    for d in docs: q.put_nowait(d)
+    async def one(d):
+        for a in range(max_retries + 1):
+            try:
+                async with sem:
+                    results[d] = await asyncio.wait_for(api.call(d), 30); return
+            except (RateLimit, asyncio.TimeoutError) as e:
+                if a == max_retries: errors[d] = repr(e); return
+                await asyncio.sleep(random.uniform(0, 0.5 * 2**a))
+            except Exception as e: errors[d] = f"permanent: {e!r}"; return
+    async def worker():
+        while not q.empty(): await one(q.get_nowait())
+    async with asyncio.TaskGroup() as tg:
+        for _ in range(conc * 2): tg.create_task(worker())
+    return results, errors
+\end{verbatim}
+\textbf{Simulated test (run).} A fake API with $10\%$ rate-limit errors, $5\%$ timeouts, a permanent failure for document ids $\equiv13\pmod{997}$, and an error when more than $90$ calls are in flight. For $5000$ documents with concurrency $90$: $4994$ succeeded, $6$ failed permanently (exactly the ids $13,1010,2007,3004,4001,4998$), the maximum number in flight was $90$, there were $5869$ calls ($1.17$ per document), and the run took $0.71$\,s of simulated latency. No exception from one item stopped the others.
+\textbf{Why not gather everything.} \texttt{gather} of $50\,000$ coroutines creates $50\,000$ tasks immediately (memory), the semaphore then queues them in arbitrary order, one exception cancels or hides the rest unless \texttt{return\_exceptions=True}, and there is no natural place for checkpointing.
+\textbf{At scale.} Checkpoint results to disk or a table so that a crash resumes without repeating paid calls; make requests idempotent; adapt concurrency to the observed $429$ rate (additive increase, multiplicative decrease); respect a token-per-minute limit as well as a concurrency limit (\qref{ch37:ai-g1}); use the provider's batch interface when latency is not needed; for CPU-bound preprocessing use processes, not coroutines; to go beyond one machine, shard the document ids and run the same worker on each shard.
+\textbf{Remember.} Bounded concurrency, retries outside the semaphore, error isolation, resumability. \emph{Common mistake:} sleeping while holding the semaphore, which turns backoff into a throughput collapse.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#21]{Interview question (coding). Write a parser for a server-sent-events (SSE) stream, as used by language-model APIs, that is fed arbitrary chunks of bytes. What are the line and event rules, why can a chunk end in the middle of a line, of a CRLF pair or of a multi-byte character, and how do you test that all chunkings give the same result?}\label{ch37:ai-g6}
+\textbf{Format.} The stream is UTF-8 text. Lines end with \texttt{\textbackslash n}, \texttt{\textbackslash r} or \texttt{\textbackslash r\textbackslash n}. A line \texttt{field: value} sets a field (\texttt{data}, \texttt{event}, \texttt{id}); a line starting with a colon is a comment (keep-alive); an empty line dispatches the event; several \texttt{data} lines are joined with newlines; one optional space after the colon is removed.
+\textbf{Design.} Keep a byte buffer. Extract complete lines only; a trailing \texttt{\textbackslash r} at the end of the buffer must wait for the next chunk (it may be half of CRLF). Decode \emph{each complete line} as UTF-8, never each chunk, because a chunk boundary may cut a multi-byte character (\texttt{unexpected end of data} in my test when decoding the bytes of ``\'e'' split in two). Dispatch on the blank line.
+\begin{verbatim}
+def feed(self, chunk: bytes):
+    self.buf += chunk; out = []
+    while (cut := find_line_end(self.buf)) is not None:  # lone CR: wait
+        i, n = cut; line = self.buf[:i].decode("utf-8"); self.buf = self.buf[i+n:]
+        if line == "":
+            if self.data: out.append({"event": self.event or "message",
+                                      "data": "\n".join(self.data)})
+            self.data, self.event = [], None
+        elif not line.startswith(":"):
+            f, _, v = line.partition(":"); v = v.removeprefix(" ")
+            if f == "data": self.data.append(v)
+            elif f == "event": self.event = v
+    return out
+\end{verbatim}
+\textbf{Property test (run).} A stream with a named event containing a non-ASCII character, a comment, a two-line data event ended by a CRLF, and a final \texttt{[DONE]} sentinel yields $3$ events. I split the byte string at $1$ to $8$ random positions $2000$ times (including inside the UTF-8 character and between \texttt{\textbackslash r} and \texttt{\textbackslash n}); every split produced the identical list of events.
+\textbf{Client concerns.} The \texttt{[DONE]} marker is a convention of some APIs, not part of SSE; payloads are often JSON that must be parsed per event; handle partial JSON only if the server splits it across events; honour \texttt{retry} and \texttt{Last-Event-ID} for reconnection; if the connection drops mid-event, discard the incomplete event.
+\textbf{Remember.} Split on lines, decode per line, dispatch on a blank line, test with random chunking. \emph{Common mistake:} \texttt{chunk.decode().split("\textbackslash n\textbackslash n")} on each chunk, which breaks on every boundary case above.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#22]{Interview question (coding). Write a batcher for embedding requests that groups texts into API calls respecting a maximum number of items and a maximum total number of tokens, treats an oversized text explicitly, and keeps the original order of results. Why does sorting by length help, and what does it cost?}\label{ch37:ai-g7}
+\textbf{Greedy packing.} Walk through the items, add an item to the current batch if neither limit would be exceeded, otherwise emit the batch and start a new one; emit items larger than the token limit alone and flagged (they must be truncated or split by the caller).
+\begin{verbatim}
+def batches(items, max_items, max_tokens, count):
+    cur, tok = [], 0
+    for it in items:
+        n = count(it)
+        if n > max_tokens: yield [it], "oversize"; continue
+        if cur and (len(cur) == max_items or tok + n > max_tokens):
+            yield cur, "ok"; cur, tok = [], 0
+        cur.append(it); tok += n
+    if cur: yield cur, "ok"
+\end{verbatim}
+\textbf{Test (run).} $1000$ texts of $5$--$599$ tokens, one of $9000$ tokens, limits $64$ items and $8000$ tokens: $41$ batches, one flagged oversize, the largest regular batch $7991$ tokens, the largest item count $29$ (the token limit binds, not the item limit), and every index appears exactly once. Keep the index with each item (not shown) to restore the original order after the calls return, and to retry only failed batches.
+\textbf{Sorting by length.} Models pad each batch to its longest text, so mixing short and long texts wastes compute. Sorting the same items by length raised the number of batches slightly ($43$ against $41$) but cut padding tokens from $269\,679$ to $9\,445$ (a factor $29$). The costs are that results come back out of order (restore with the stored index) and that a failed batch has a correlated set of long inputs. Greedy first-fit is not optimal bin packing, but within a factor of two of optimal is enough here.
+\textbf{Also.} Count tokens with the real tokenizer (a character count may exceed the limit); run several batches concurrently under a semaphore and a token-rate limit (\qref{ch37:ai-g5}); cache embeddings by content hash to avoid recomputing duplicates.
+\textbf{Remember.} Two limits, oversize path, order restoration. \emph{Common mistake:} checking the limit after adding the item, so the batch is emitted already over the limit.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#23]{Interview question (coding). Write a thread-safe logger that collects messages from many threads and writes them in batches, flushing when the batch is full or a timer expires, and flushing everything on close. Where do the lock and the condition variable go, why must the write happen outside the lock, and how do you test that nothing is lost?}\label{ch37:ai-g8}
+\textbf{Design.} Producers append to a shared list under a lock and wake the writer if the list reached the batch size. One writer thread waits on a condition variable with a timeout equal to the time left until the next timed flush, swaps the list out under the lock, and performs the (slow) write after releasing it, so producers never wait for I/O. \texttt{close} sets a flag, notifies, and joins the writer, which drains what remains.
+\begin{verbatim}
+def _run(s):
+    deadline = time.monotonic() + s.max_wait
+    while True:
+        with s.cv:
+            while (not s.closed and len(s.buf) < s.max_n
+                   and time.monotonic() < deadline):
+                s.cv.wait(max(0, deadline - time.monotonic()))
+            batch, s.buf = s.buf[:s.max_n], s.buf[s.max_n:]
+            stop = s.closed and not batch
+        if batch: s.sink(batch)                  # I/O outside the lock
+        deadline = time.monotonic() + s.max_wait
+        if stop: return
+\end{verbatim}
+\textbf{Test (run).} $8$ producer threads each logged $5000$ messages (batch size $100$, timer $50$\,ms); after \texttt{close} the sink had received $40\,000$ of $40\,000$ messages in $400$ batches, none larger than $100$.
+\textbf{Points an interviewer checks.} (i) The wait is in a \texttt{while} loop (spurious wake-ups, and the state may change between wake-up and re-acquisition). (ii) \texttt{time.monotonic}, not wall-clock time. (iii) Messages arriving during a write are not lost because the list was swapped, not cleared. (iv) Shutdown: no \texttt{log} after \texttt{close}, and the final flush happens-before \texttt{close} returns. (v) Back-pressure: an unbounded buffer can exhaust memory when the sink is slow; use a bounded buffer and decide between blocking and dropping (and count drops). (vi) Crash safety: buffered messages are lost on a hard crash; if that is unacceptable, write ahead to a local file first. (vii) Order: per-thread order is preserved; global order is the order in which the lock was taken.
+\textbf{Remember.} Lock protects the buffer only; I/O outside; wait in a loop; drain on close. \emph{Common mistake:} flushing under the lock, which turns the logger into a global bottleneck.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#24]{Interview question (coding). Build a client for several language-model providers that tries providers in order of preference and fails over on errors, timeouts and rate limits. How does a circuit breaker prevent hammering a failing provider, how do you test it, and what must be true of a request before it may be sent to a second provider?}\label{ch37:ai-g9}
+\textbf{Logic.} For each request: for each provider whose breaker allows a call, try it with a timeout; success resets the breaker's failure count; failure increments it, and after $n$ consecutive failures the breaker opens for a cool-down time, during which that provider is skipped. After the cool-down a trial call (half-open) decides whether to close it again. If all fail, raise an error that lists the causes.
+\begin{verbatim}
+async def pool_call(provs, brs, req, timeout=0.2):
+    last = None
+    for p in provs:
+        b = brs[p.name]
+        if not b.available(time.monotonic()): continue
+        try:
+            r = await asyncio.wait_for(p.call(req), timeout); b.ok(); return r
+        except (ProviderError, asyncio.TimeoutError) as e:
+            b.bad(time.monotonic()); last = e
+    raise RuntimeError(f"all providers failed: {last!r}")
+\end{verbatim}
+\textbf{Test (run, simulated).} Provider A fails $90\%$ of calls, B $5\%$, C never; $500$ requests. With the breaker (threshold $5$, cool-down $1$\,s) all $500$ succeeded and the calls were A: $62$, B: $493$, C: $37$. Without a breaker all $500$ also succeeded but A received $500$ calls (the same $500$ requests each paid A's latency and failure first), B $443$, C $30$. The breaker therefore cut the traffic into the failing provider by $88\%$ and removed the extra latency per request, while the final success rate was the same because of the fallback. Real tests also inject slow responses (timeouts) and simultaneous failure of all providers.
+\textbf{Prerequisites for failover.} The call must be idempotent or deduplicable (a timed-out call may still have completed and been billed); prompts may need adapting to each provider (message format, tool schema, context length, token counting); answers differ, so a conversation should stay on one provider when possible, or the switch must be recorded; cost and data-residency policies may forbid some fallbacks; the timeout budget is shared (a total deadline, not per provider). Classify errors: do not fail over on a $400$ caused by your own bad request.
+\textbf{Remember.} Ordered fallback $+$ breaker $+$ total deadline. \emph{Common mistake:} retrying the same failing provider with backoff while the user waits, instead of failing over after the first timeout.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#25]{Interview question (coding). Write the server handler for streaming generated tokens to a client that must stop generating, free its resources and not leak tasks when the client disconnects in the middle. Show a test in which the connection is cancelled after a few tokens, and explain what could be held on to if the cleanup is missed.}\label{ch37:ai-g10}
+\textbf{Principle.} Generation is an asynchronous generator; the handler iterates over it and sends each token. If the client disconnects, the framework cancels the handler task (\texttt{CancelledError}) or the write raises a connection error. The handler must then close the generator, whose \texttt{finally} releases the scarce resources (the sequence's key--value cache slot in the batch, the scheduler entry, a rate-limit lease).
+\begin{verbatim}
+async def generate(log):
+    try:
+        for i in range(1000): await asyncio.sleep(0.001); yield f"tok{i}"
+    finally: log.append("generator closed")      # free KV slot here
+async def handler(client_gone, log):
+    gen, sent = generate(log), 0
+    try:
+        async for tok in gen:
+            if client_gone.is_set(): raise ConnectionResetError
+            sent += 1                            # (send tok to the socket here)
+    except (ConnectionResetError, asyncio.CancelledError):
+        log.append(f"stopped after {sent}"); raise
+    finally: await gen.aclose()
+\end{verbatim}
+\textbf{Test (run).} Start the handler, wait $50$\,ms, cancel the task: the log read \texttt{generator closed}, \texttt{stopped after 3}: generation stopped after three tokens (the $1$-ms sleeps are slower than the nominal rate on this system) and the cleanup ran. Without the \texttt{finally} the generator would be closed only when garbage-collected, i.e.\ at an unpredictable time.
+\textbf{What leaks if cleanup is missed.} In an inference server each running sequence holds key--value cache memory ($\approx0.5$\,MB per token for a $7$-billion-parameter model without grouped-query attention) and a batch slot; a cancelled client whose sequence keeps generating up to the maximum length wastes thousands of tokens of GPU time and eventually starves other requests. Other details: never swallow \texttt{CancelledError}; detect disconnects while idle too (heartbeat comments in the stream); the same applies to a client reading an SSE stream (\qref{ch37:ai-g6}): close the response in a \texttt{finally}. I did not run a real inference engine; the generator is a stand-in.
+\textbf{Remember.} Cancellation is normal control flow; resources are released in \texttt{finally}. \emph{Common mistake:} catching a broad \texttt{Exception} (in Python $\ge3.8$ \texttt{CancelledError} is not an \texttt{Exception}, but a bare \texttt{except:} catches it) and carrying on.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#26]{Interview question (coding). Build an in-memory key--value store with \texttt{set}, \texttt{get}, \texttt{delete} and transactions \texttt{begin}, \texttt{commit}, \texttt{abort} that may be nested. What data structure makes begin and abort cheap, how is a delete inside a transaction represented, and how do you test it against a simple reference model?}\label{ch37:ai-g11}
+\textbf{Idea.} A stack of \emph{overlay} dictionaries on top of the base dictionary. \texttt{begin} pushes an empty overlay: $O(1)$. Writes go to the top overlay. \texttt{get} searches from the top overlay down, then the base. \texttt{abort} pops the overlay: $O(1)$. \texttt{commit} merges the top overlay into the one below (or into the base): cost proportional to the keys changed in this transaction, not to the database size. A delete inside a transaction is a \emph{tombstone} marker (a unique sentinel) so that it hides lower layers; at the base level the key is actually removed.
+\begin{verbatim}
+def get(s, k):
+    for lay in reversed(s.tx):
+        if k in lay: return None if lay[k] is TOMB else lay[k]
+    return s.base.get(k)
+def commit(s):
+    top = s.tx.pop(); tgt = s.tx[-1] if s.tx else s.base
+    for k, v in top.items():
+        if not s.tx and v is TOMB: s.base.pop(k, None)
+        else: tgt[k] = v
+\end{verbatim}
+\textbf{Worked case (run).} \texttt{set a=1; begin; set a=2; begin; delete a; set b=5}: \texttt{get a} gives none, \texttt{get b} gives $5$. Inner \texttt{abort}: $a=2$, $b$ absent. \texttt{commit}: base is \{a: 2\}. A new transaction deleting $a$ and committing leaves an empty base.
+\textbf{Randomised test (run).} Compare with a model that copies the whole dictionary at each \texttt{begin} (obviously correct, expensive): $300$ random sequences of $60$ operations over keys $a,b,c$ with \texttt{set/delete/begin/commit/abort/get}; all reads agreed.
+\textbf{Follow-ups.} Commit or abort with no open transaction is an error (return a result, do not crash). Concurrency needs isolation levels: snapshot isolation (readers see the state at \texttt{begin}, writes conflict-checked at commit), or a global lock. Durability needs a write-ahead log (\qref{ch37:ai-g12}). A nested abort must undo only the inner changes, which the overlay stack gives for free; an undo-log design (apply writes immediately, record old values) makes reads fast and commits trivial but aborts cost proportional to changes.
+\textbf{Remember.} Overlays $=$ cheap begin/abort; tombstones for deletes. \emph{Common mistake:} representing a delete by assigning \texttt{None}, which cannot be distinguished from a stored null.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#27]{Interview question (coding). Build an in-memory database that grows in stages: records with named fields (set, get, delete), scans of a record's fields filtered by a prefix, per-field expiry with timestamps, and finally persistence by an append-only log with compaction. How do you make the timestamp semantics unambiguous, and what does compaction have to preserve?}\label{ch37:ai-g12}
+\textbf{Stage by stage.} (1) \texttt{dict[key][field]}. (2) \texttt{scan(key, prefix)} returns sorted (field, value) pairs: sort for determinism. (3) Every operation takes an explicit timestamp argument; a field set at time $t$ with a time-to-live $\tau$ is visible for $t\le t'<t+\tau$ (half-open) and expired from $t+\tau$ on; reads and scans must skip expired fields; storing the expiry in a side dictionary keeps set/get simple. (4) Log every mutation as a JSON line before applying it; on restart replay the log.
+\begin{verbatim}
+def compact(s, ts):
+    live = [["set", k, f, v, ts, None if s.exp[(k, f)] is None
+             else s.exp[(k, f)] - ts]
+            for k, fs in s.d.items() for f, v in fs.items()
+            if not expired(s.exp[(k, f)], ts)]
+    with open(s.log + ".tmp", "w") as fh:
+        for r in live: fh.write(json.dumps(r) + "\n")
+        fh.flush(); os.fsync(fh.fileno())
+    os.replace(s.log + ".tmp", s.log)             # atomic swap
+\end{verbatim}
+\textbf{Test (run).} $1000$ writes to $10$ keys, half with TTL $500$: the log had $1000$ lines but only $10$ live fields. A read of key \texttt{k1} at $t=1000$ returned $991$ (its latest write, which has a TTL and is still valid); at $t=2000$ it returned none (expired), and a scan of \texttt{k3} was empty. Compaction at $t=1000$ rewrote the log to $10$ lines, each carrying the \emph{remaining} TTL so replay reproduces the same expiry times.
+\textbf{What compaction must preserve.} Exactly the state visible to any future read: live values, their remaining lifetimes (not the original ones), and nothing that has expired. It must be crash-safe: write a new file, flush and \texttt{fsync}, then atomically \texttt{rename} over the old one; a crash at any moment leaves either the old or the new log intact. Writes arriving during compaction need a second log segment or a lock. Trade-off: compaction costs a pass over live data; trigger it when the log is, say, $2\times$ the live size (write amplification $\le 2$).
+\textbf{Remember.} Explicit timestamps, half-open validity, atomic replace. \emph{Common mistake:} using the current wall clock inside the store, which makes the behaviour untestable and replay non-deterministic.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#28]{Interview question (coding, staged specification). Implement the core of a toy banking system whose specification grows in levels: accounts with deposits and payments, transfers, ranking of accounts by money spent, scheduled operations, balance as of a past timestamp, and merging two accounts. How do you structure the code so that each new level does not break the previous ones?}\label{ch37:ai-g13}
+\textbf{Structure.} Keep a single class holding the state, small methods that each return a documented value (new balance, \texttt{None}/\texttt{False} on failure), and derive later features from \emph{data already recorded}: a per-account history of (timestamp, balance) makes ``balance at time $t$'' a binary search, and a per-account counter of money spent makes the ranking a sort. Ties are broken by account id so results are deterministic.
+\begin{verbatim}
+def transfer(s, a, b, x, ts):
+    if a == b or a not in s.bal or b not in s.bal or s.bal[a] < x: return False
+    s.bal[a] -= x; s.bal[b] += x; s.spent[a] += x
+    s.hist[a].append((ts, s.bal[a])); s.hist[b].append((ts, s.bal[b]))
+    return True
+def top_spenders(s, n):
+    return sorted(s.spent.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+def balance_at(s, a, ts):
+    h = [b for t, b in s.hist[a] if t <= ts]; return h[-1] if h else None
+\end{verbatim}
+\textbf{Run.} Accounts $x,y,z$; deposit $100$ to $x$; transfer $30$ from $x$ to $y$; $y$ pays $10$; $x$ tries to pay $80$ (rejected: only $70$). Balances: $x=70$, $y=20$, $z=0$; top spenders $(x,30),(y,10)$; balance of $x$ at time $1$ was $100$ and at time $2$ was $70$. Merging $y$ into $x$ gave $x=90$ and moved $y$'s spending and history to $x$.
+\textbf{Design decisions to discuss out loud.} What counts as ``spent'' (payments and outgoing transfers, not deposits; are refunds subtracted?); what happens to scheduled operations of a merged account; that a rejected operation must leave state unchanged (validate first, mutate after); integer cents instead of floats; binary search on the history (kept sorted because timestamps are non-decreasing) rather than a linear scan once history is long; and that a merge should keep an alias table so that later operations on the old id still work. Black-box graders test edge cases (same account, unknown account, insufficient funds, ties), so write those tests yourself before moving to the next level.
+\textbf{Remember.} Record data once, derive features from it, keep operations atomic, and re-run all earlier tests at each level. \emph{Common mistake:} implementing level $3$ by hacking level $2$'s method, so that level $4$ cannot be added without a rewrite.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#29]{Interview question (coding). Design a task scheduler: tasks have a start time, a priority and optional dependencies; the scheduler runs, at each time, the ready task with the highest priority. Implement it with a heap, handle dependencies and cancellation, and state the complexity. What would you check in the first thirty minutes when handed an existing, partly stubbed scheduler of an inference engine?}\label{ch37:ai-g14}
+\textbf{Data structures.} A min-heap keyed by (start time, $-$priority, sequence number): the sequence number makes ties deterministic (first in, first out) and prevents comparing task objects. Tasks with unmet dependencies wait in a dictionary and a reverse map \texttt{dependency}$\to$dependents; when a task finishes, each dependent's pending set shrinks and a task with an empty set is pushed onto the heap with start time $\max(\text{own start},\text{now})$.
+\begin{verbatim}
+def run_until(s, now):
+    while s.h and s.h[0][0] <= now:
+        t, _, _, n = heapq.heappop(s.h)
+        if n in s.cancel: continue               # lazy deletion
+        s.log.append((t, n)); s.done.add(n)
+        for w in s.deps.pop(n, []):
+            ra, pr, pend = s.waiting[w]; pend.discard(n)
+            if not pend:
+                del s.waiting[w]
+                heapq.heappush(s.h, (max(ra, t), -pr, next(s.seq), w))
+\end{verbatim}
+\textbf{Run.} Tasks: $b$ (time $2$, priority $3$), $d$ and $e$ (time $2$, priority $1$), $a$ (time $5$), $c$ (time $0$, after $a$ and $b$). Execution order: $b,d,e$ at time $2$ (priority then insertion order), $a$ at time $5$, then $c$ at time $5$ (it could not start at $0$ because its dependencies finished later). Complexity: $O(\log n)$ per push or pop, $O(\text{dependents})$ per completion; cancellation by lazy deletion costs $O(1)$ and skips the entry at pop time. A dependency cycle is never ready: detect it at insertion by a depth-first search, otherwise those tasks wait forever.
+\textbf{Extensions.} Priority inversion and starvation (age the priority); periodic tasks (re-insert after running); several workers (a shared heap with a lock, or one heap per worker with work stealing); time-slicing needs preemption, which a plain heap does not give.
+\textbf{First thirty minutes on a stubbed engine scheduler (a process answer; nothing run).} Read the call sites to learn the contract (what is a request, when is \texttt{schedule} called, what must it return); write down the invariants (no sequence is scheduled without memory for its next token, fairness, token budget per iteration); write a failing test with a tiny fake engine; implement the simplest correct policy first (first come, first served with a token budget); add logging of queue length and wait times; only then optimise (continuous batching, preemption, chunked prefill). State your assumptions aloud and ask which metric matters (throughput or tail latency).
+\textbf{Remember.} Heap with deterministic tiebreak, dependency counts, lazy cancellation. \emph{Common mistake:} pushing tasks with equal keys and equal priorities, so that Python compares the task objects and raises an error.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#30]{Interview question (object-oriented design). Design classes for (a) a system that manages courses, students and grades and computes a credit-weighted grade-point average, and (b) a family of shapes with an area method that must be extended with a new shape without touching existing code. Which design principle does (b) test, and what edge cases belong in (a)?}\label{ch37:ai-g15}
+\textbf{(a) Registry design.} Entities: \texttt{Course} (code, credits, enrolled set, grades by student), \texttt{Student} (id, courses), and a \texttt{Registrar} that owns the dictionaries and enforces rules in one place: enrolling twice is rejected, grading requires enrolment, the grade-point average is $\sum_ic_ig_i/\sum_ic_i$ over graded courses and is undefined (\texttt{None}) for a student with no grades. Test (run): a student with grade $3.0$ in a $4$-credit course and $4.0$ in a $2$-credit course has average $(12+8)/6=3.333$; a second enrolment in the same course returned \texttt{False}.
+\begin{verbatim}
+def gpa(s, sid):
+    gs = [(c.credits, c.grades[sid]) for c in s.students[sid].courses.values()
+          if sid in c.grades]
+    return sum(cr * g for cr, g in gs) / sum(cr for cr, _ in gs) if gs else None
+\end{verbatim}
+Other cases: dropping a course (remove grade too?), regrading, capacity limits and waiting lists, withdrawn courses excluded from the average, many-to-many relationships stored once (the registrar owns them) to avoid inconsistent back references.
+\textbf{(b) Open--closed principle.} Define an abstract \texttt{Shape} with \texttt{area()}; \texttt{Circle}, \texttt{Rect} are subclasses; adding \texttt{Triangle} (Heron's formula $\sqrt{p(p-a)(p-b)(p-c)}$, $p=(a+b+c)/2$) means adding a class, while functions that sum areas stay unchanged. Test (run): circle of radius $1$, rectangle $2\times3$ and the $3$-$4$-$5$ triangle sum to $\pi+6+6=15.1416$ as computed. A variant with \texttt{if kind == ...} chains must be edited at every use. Validate inputs in constructors (negative sides, triangle inequality), and mention the Liskov principle: a \texttt{Square} that subclasses a mutable \texttt{Rect} breaks \texttt{area} assumptions after \texttt{set\_width}.
+\textbf{Remember.} Put rules in one owner; extend by adding classes. \emph{Common mistake:} an abstract class with a method returning \texttt{pass}, which hides a missing implementation (use \texttt{abc.abstractmethod}).
+\end{qa}
+
+\begin{qa}[interview; AIQG\#31]{Interview question (coding, staged). Build a tiny object--relational mapper (ORM) step by step: model classes with typed fields, creation of tables, saving objects, and filtering by field values. How do you prevent SQL injection, and what does the library deliberately leave out?}\label{ch37:ai-g16}
+\textbf{Steps.} (1) A \texttt{Field} descriptor holds the SQL type and primary-key flag; a base \texttt{Model} collects the fields of its subclass. (2) \texttt{create\_table} builds the \texttt{CREATE TABLE} statement from the field list. (3) \texttt{save} issues \texttt{INSERT OR REPLACE} and sets the generated primary key from \texttt{lastrowid}. (4) \texttt{filter(**kw)} builds \texttt{WHERE a=? AND b=?} and returns model instances.
+\begin{verbatim}
+@classmethod
+def filter(c, **kw):
+    bad = set(kw) - set(c.fields())
+    if bad: raise AttributeError(bad)          # identifiers: whitelist
+    w = " and ".join(f"{k}=?" for k in kw) or "1"
+    rows = c.db.execute(f"select * from {c.__name__.lower()} where {w}",
+                        list(kw.values())).fetchall()   # values: parameters
+    return [c(**dict(zip(c.fields(), r))) for r in rows]
+\end{verbatim}
+\textbf{Injection (run, SQLite).} Table and column names cannot be bound as parameters, so they come from the class definition and are checked against a whitelist; values are always passed as parameters. I saved a user named \texttt{bob'; drop table user;--} and filtered by age: the row came back intact, filtering by another user worked, and the table still existed with its two rows. String formatting of the value into the statement would have executed the second statement in a database driver that allows multiple statements.
+\textbf{Left out on purpose.} Relationships and joins (the $N+1$ query problem: one query per child object unless you join or batch), migrations, transactions and the identity map (two queries for the same row returning the same object), lazy loading, type conversion, connection pooling, dialect differences. A good answer names these and says which one would be done next.
+\textbf{Remember.} Whitelist identifiers, parameterise values. \emph{Common mistake:} returning dictionaries from \texttt{filter} for some calls and objects for others, or letting a field name from user input choose the column.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#32]{Interview question (coding). Write a web crawler that starts from one URL, follows only links inside a domain, never visits a page twice and respects a limit on concurrent fetches: first synchronous, then \texttt{asyncio}. How do you detect completion, avoid unbounded growth of the frontier, and what would a production crawler add?}\label{ch37:ai-g17}
+\textbf{Synchronous core.} Breadth-first search with a queue and a \texttt{seen} set; normalise URLs before testing membership (resolve relative links, drop fragments, lower-case the host), filter by domain, add to \texttt{seen} \emph{when enqueued} (not when visited, otherwise the same page is queued many times).
+\textbf{Async version.} A shared \texttt{asyncio.Queue}, $k$ worker tasks, and \texttt{queue.join()} to detect completion: each worker calls \texttt{task\_done()} after handling an item, including on failure (\texttt{finally}), so the queue count reaches zero exactly when no work is pending and none can be added.
+\begin{verbatim}
+async def worker():
+    while True:
+        u = await q.get()
+        try:
+            for l in await fetch(u):
+                if l.startswith("/") and l not in seen and len(seen) < limit:
+                    seen.add(l); q.put_nowait(l)
+        finally: q.task_done()
+workers = [asyncio.create_task(worker()) for _ in range(8)]
+await q.join()
+for w in workers: w.cancel()
+\end{verbatim}
+\textbf{Run.} A synthetic site of $40$ pages, each linking to $2$ internal pages and one external page: all $40$ pages were visited exactly once, the maximum number of concurrent fetches was $8$, and with a simulated $5$-ms latency per fetch the crawl took $0.017$\,s against $0.2$\,s for the sequential version (about $12\times$; the speed-up is limited by the graph's breadth). External links were ignored.
+\textbf{Pitfalls.} Adding to \texttt{seen} after fetching causes duplicates; a bounded queue with workers that also enqueue can deadlock (all workers blocked on \texttt{put}); spider traps (calendars, session ids in URLs) need a depth or count limit and canonicalisation; politeness requires \texttt{robots.txt}, per-host rate limits and a user-agent; errors need timeouts and bounded retries (\qref{ch37:ai-g4}); content must be parsed with a real HTML parser. At large scale the frontier and \texttt{seen} set live in a distributed store (a Bloom filter trades a small false-positive rate, i.e.\ skipped pages, for memory), partitioned by host.
+\textbf{Remember.} Mark seen on enqueue; \texttt{task\_done} in \texttt{finally}. \emph{Common mistake:} termination by checking \texttt{queue.empty()}, which is true while workers still hold items that will enqueue more.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#33]{Interview question (coding). A profiler records, at increasing timestamps, the full call stack of a program (a list of function names from outermost to innermost). Convert this sequence of stack snapshots into discrete \texttt{start} and \texttt{end} events of function calls. What is ambiguous in the data, and how do you treat the final snapshot?}\label{ch37:ai-g18}
+\textbf{Algorithm.} Compare the previous stack with the new one and find the length $i$ of their common prefix. Every frame of the old stack beyond $i$ has ended at the new timestamp (emit \texttt{end} from the innermost outwards); every frame of the new stack beyond $i$ has started (emit \texttt{start} from the outermost inwards). A stack frame is identified by its \emph{position} in the stack, not only by its name, so recursion is handled. At the end, an empty stack closes everything still open; if the final snapshot is not empty, close the remaining frames at the last timestamp (and say so).
+\begin{verbatim}
+def stacks_to_events(samples):
+    ev, cur = [], []
+    for ts, stack in samples:
+        i = 0
+        while i < len(cur) and i < len(stack) and cur[i] == stack[i]: i += 1
+        ev += [(ts, "end", f) for f in reversed(cur[i:])]
+        ev += [(ts, "start", f) for f in stack[i:]]
+        cur = list(stack)
+    return ev, cur                      # cur = frames still open
+\end{verbatim}
+\textbf{Run.} Samples at $t=0,\dots,7$: \texttt{[main]}, \texttt{[main,f]}, \texttt{[main,f,g]}, \texttt{[main,f]}, \texttt{[main,h]}, \texttt{[main,h,g]}, \texttt{[]} (at $t=7$). Events: start main@0, start f@1, start g@2, end g@3, end f@4, start h@4, start g@5, end g@7, end h@7, end main@7. Complexity $O(\sum\text{depth})$.
+\textbf{Ambiguities.} Sampling, not tracing: a call shorter than the sampling interval may never appear, and event times are accurate only to the interval (the end of $f$ is somewhere between $t=3$ and $t=4$; reporting the later sample is a convention to state). Two consecutive calls of the same function look identical to one long call: the input \texttt{[f],[f],[f,f]} yields only \texttt{start f@0}, \texttt{start f@2} and cannot tell whether the middle sample was one call or two. If the trace carries unique frame ids (or return addresses) compare ids instead of names.
+\textbf{Remember.} Common prefix gives ends and starts; compare frames by position and id. \emph{Common mistake:} using a set of function names as the state, which merges recursion levels and distinct calls.
+\end{qa}
+%%CH 37
+\begin{qa}[interview; AIQG\#34]{Interview question (SQL). A table \texttt{orders(order\_id, product\_id)} has one row per product in an order. Write a query for the five pairs of products most frequently bought together. Why must the join condition use \texttt{<} instead of \texttt{<>}, and what goes wrong if a product appears twice in one order?}\label{ch37:ai-g19}
+\textbf{Query.} Self-join the table on the order id; require \texttt{a.product\_id < b.product\_id} so that each unordered pair appears once (with \texttt{<>} every pair is counted twice, as $(x,y)$ and $(y,x)$) and no product is paired with itself; group by the pair and count orders; sort by the count with a deterministic tie-break.
+\begin{verbatim}
+with o as (select distinct order_id, product_id from orders)
+select a.product_id p1, b.product_id p2, count(*) n
+from o a join o b on a.order_id = b.order_id and a.product_id < b.product_id
+group by 1, 2 order by n desc, p1, p2 limit 5;
+\end{verbatim}
+\textbf{Test (run in SQLite $3.49$).} Five orders: $\{1,2,3\}$, $\{1,2\}$, $\{2,3\}$, $\{1,2,3\}$ and $\{1,2,2\}$ (product $2$ appears twice in order $5$, a data-quality problem). Without \texttt{distinct} the pair $(1,2)$ is counted $5$ times (order $5$ contributes two rows), with \texttt{distinct} $4$ times; the top pairs are $(1,2)$: $4$, $(2,3)$: $3$, $(1,3)$: $2$.
+\textbf{Cost.} The self-join of an order with $m$ items produces $m(m-1)/2$ pairs, so one order with $1000$ items yields about $5\times10^5$ rows; cap or sample huge baskets, or pre-aggregate. For $N$ orders of average size $m$ the work is $O(Nm^2)$. On large data one would partition by date and compute pair counts incrementally, then keep the top pairs; ranking by raw counts favours popular products, so analysts then use lift or pointwise mutual information.
+\textbf{Remember.} \texttt{a.id < b.id} for unordered pairs; deduplicate the basket. \emph{Common mistake:} \texttt{limit 5} without a tie-break, giving a different answer on each run when counts tie.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#35]{Interview question (SQL). Table \texttt{subs(user\_id, plan, start\_date, end\_date)} records subscription periods, with an empty end date meaning ``still active''. Write a query that finds the users with two overlapping periods. How do you define overlap at the boundary, and how do you treat open-ended rows?}\label{ch37:ai-g20}
+\textbf{Rule.} Treat each period as half open $[\text{start},\text{end})$. Two periods $A,B$ overlap iff $A.\text{start}<B.\text{end}$ and $B.\text{start}<A.\text{end}$. A period ending on the day the next starts therefore does \emph{not} overlap. Replace a null end by a far-future date (\texttt{coalesce(end\_date,'9999-12-31')}). Join each user's rows to later rows of the same user (\texttt{a.rowid<b.rowid}, or a unique id) to avoid pairing a row with itself and double counting.
+\begin{verbatim}
+select distinct a.user_id
+from subs a join subs b on a.user_id = b.user_id and a.rowid < b.rowid
+ and a.start_date < coalesce(b.end_date, '9999-12-31')
+ and b.start_date < coalesce(a.end_date, '9999-12-31');
+\end{verbatim}
+\textbf{Test (run).} User $1$: Jan--Mar, Mar--Jun (touching, no overlap), May15--Jul (overlaps the second); user $2$: Jan--Feb, Feb--open (touching); user $3$: Jan--open and Apr--May (overlap with the open row); user $4$: one row. Result: users $1$ and $3$, as expected. A window-function version (sort by start date and compare each start with the maximum end date of all earlier rows) returned the offending rows $(1,c)$ and $(3,b)$ and is $O(n\log n)$ instead of the self-join's $O(k^2)$ per user.
+\begin{verbatim}
+select * from (select *, max(coalesce(end_date,'9999-12-31')) over
+  (partition by user_id order by start_date
+   rows between unbounded preceding and 1 preceding) prev_max from subs)
+where prev_max > start_date;
+\end{verbatim}
+\textbf{Edge cases.} Identical duplicate rows overlap themselves; periods with start after end are bad data; time zones and timestamps instead of dates; whether the end date is inclusive in the source system (convert to half open first). The comparison on strings works only for ISO dates.
+\textbf{Remember.} Overlap $\Leftrightarrow$ each starts before the other ends; decide the boundary convention first. \emph{Common mistake:} testing only ``start inside the other period'', which misses the case in which one period contains the other.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#36]{Interview question (SQL). An extract--transform--load (ETL) job inserted a new salary row for each employee every year instead of updating the old one. Write a query that returns each employee's current salary, and the variant ``salary as of a given date''. Then write a join-and-aggregate query that answers a simple business question. What fails when two rows share the latest date?}\label{ch37:ai-g21}
+\textbf{Current salary.} Rank each employee's rows by effective date and keep the first.
+\begin{verbatim}
+select emp, amount from (
+  select *, row_number() over (partition by emp
+                               order by effective_date desc) rn from salary)
+where rn = 1;
+\end{verbatim}
+\textbf{As of a date.} Filter first, then rank: \texttt{where effective\_date <= '2022-06-30'}. Without the filter the answer is the \emph{latest} row, which is wrong for a past date.
+\textbf{Test (run).} Employee $1$: $100,110,120$ (2020, 2021, 2022); employee $2$: $90,95$; employee $3$: $80$ (2022). Current: $(1,120),(2,95),(3,80)$. As of mid-2022: the same here because the last rows precede June; a correlated-subquery version (\texttt{effective\_date = (select max(...) ...)}) returned the identical result.
+\textbf{Ties.} If two rows have the same latest date, \texttt{row\_number} picks one arbitrarily, the subquery version returns \emph{both} rows (duplicates), and \texttt{rank} returns both with rank $1$. Decide the business rule (add a load timestamp or sequence id as the second sort key) and add a uniqueness check on (employee, date) in the pipeline. Also: use \texttt{DISTINCT ON} or \texttt{QUALIFY} where the dialect has them; index on (employee, date) makes the lookup an index seek.
+\textbf{Join and aggregate (a typical screening question).} ``Customers with at least three distinct products'': \texttt{select o.customer\_id, count(distinct o.product\_id) k from orders o group by 1 having k >= 3}, joined to the \texttt{customers} table for names. \emph{Pitfall:} joining a one-to-many table before aggregating multiplies rows and inflates sums; aggregate in a subquery first, then join. In my test the grouped query returned orders $1$ and $4$ with $3$ products each.
+\textbf{Remember.} Rank within a partition; filter before ranking for ``as of''; define tie-breaking. \emph{Common mistake:} \texttt{group by} on employee with \texttt{max(amount)}, which returns the largest salary, not the latest.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#37]{Interview question (algorithms, streaming). Find the $k$ most frequent items in an unbounded stream (search queries, event ids) using bounded memory. Implement the Space-Saving algorithm, state its error guarantee, compare it with Misra--Gries and Count-Min plus a heap, say what changes when the stream is split over many machines, and what the exact approach costs.}\label{ch37:ai-g22}
+\textbf{Space-Saving.} Keep $m$ counters. If an item has a counter, increment it. If not and there is a free counter, start one at $1$. Otherwise \emph{replace the item with the smallest counter $c_{\min}$}: the new item takes the counter and the value $c_{\min}+1$, with recorded error $c_{\min}$. Guarantee: a counter overestimates the true count by at most $c_{\min}\le N/m$ ($N$ stream length), and every item with true frequency $>N/m$ is present. Implementation: a dictionary plus a min-heap with lazy deletion gives $O(\log m)$ per item.
+\begin{verbatim}
+def add(s, x):
+    if x in s.c: s.c[x] += 1; heapq.heappush(s.h, (s.c[x], x))
+    elif len(s.c) < s.m: s.c[x] = 1; s.e[x] = 0; heapq.heappush(s.h, (1, x))
+    else:
+        while True:                         # pop stale heap entries
+            c, y = heapq.heappop(s.h)
+            if s.c.get(y) == c: break
+        del s.c[y]; s.e.pop(y); s.c[x] = c + 1; s.e[x] = c
+        heapq.heappush(s.h, (c + 1, x))
+\end{verbatim}
+\textbf{Experiment (run).} $N=10^6$ items from a Zipf-like law (exponent $1.1$) over $10^5$ distinct keys. With $m=100$ counters all ten true top items were found, the largest overcount among them was $2$, the worst-case bound $N/m=10^4$ is very pessimistic here, and the smallest counter was $7039$. With $m=1000$: all ten found, overcount $0$, smallest counter $457$. Skewed data are the easy case; for a nearly uniform stream the guarantee is all one gets.
+\textbf{Alternatives.} Misra--Gries is the same idea with decrement-all instead of replace (underestimates, error $\le N/(m+1)$). Count-Min sketch (several hash rows of counters, estimate $=$ minimum over rows, never underestimates, error $\le\epsilon N$ with probability $1-\delta$ using $\lceil e/\epsilon\rceil\times\lceil\ln(1/\delta)\rceil$ counters) needs a heap beside it to remember candidate keys. Exact counting with a dictionary had $632\,093$ distinct keys in the same stream; the \texttt{Counter} plus \texttt{heapq.nlargest} took $0.22$\,s here, which is fine for a batch and impossible for $10^{10}$ distinct keys.
+\textbf{Distributed.} Each machine keeps its own summary; summaries of the same type are \emph{mergeable} (add counters and truncate to $m$ with the standard correction for Space-Saving/Misra--Gries; add the tables for Count-Min), so a tree of merges gives a global top-$k$ with error $\le N_{\text{total}}/m$. Hash-partitioning keys across machines gives exact counts per key but hot keys overload one machine. Windows (``last hour'') need one summary per time bucket; exact answers need a second pass or an exact count of the candidate keys.
+\textbf{Remember.} Bounded counters, error $\le N/m$, mergeable. \emph{Common mistake:} sorting the whole stream, or presenting Count-Min estimates as exact counts.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#38]{Interview question (algorithms). Given an array $a$ return the array whose $i$th entry is the product of all other elements, without using division. Explain the prefix--suffix solution, the treatment of zeros, why division is risky, and how you test it.}\label{ch37:ai-g23}
+\textbf{Method.} The product of everything except $a_i$ is (product of $a_0..a_{i-1}$) times (product of $a_{i+1}..a_{n-1}$). One pass left to right stores the prefix products in the output; a second pass right to left multiplies by a running suffix product. Time $O(n)$, extra space $O(1)$ besides the output.
+\begin{verbatim}
+def product_except_self(a):
+    n = len(a); out = [1] * n; p = 1
+    for i in range(n): out[i] = p; p *= a[i]
+    s = 1
+    for i in range(n - 1, -1, -1): out[i] *= s; s *= a[i]
+    return out
+\end{verbatim}
+\textbf{Why not total$/a_i$.} It fails if some $a_i=0$ (division by zero, and every other entry would be $0$ if there are two zeros, exactly one nonzero entry if there is one zero) and needs special cases; with floating point or overflow in the total the quotient is inexact; the problem statement usually forbids it. The prefix--suffix method handles zeros automatically: for $[1,2,0,4]$ it returns $[0,0,8,0]$; for $[0,0,3]$ it returns $[0,0,0]$.
+\textbf{Test (run).} Compared with the brute force $\prod_{j\ne i}a_j$ on $2000$ random arrays of length $1$--$7$ with entries in $[-3,3]$ (zeros and negatives included): all agree. For $n=1$ the answer is $[1]$ (empty product), which an interviewer may ask you to state.
+\textbf{Follow-ups.} Overflow: Python integers are unbounded, in C++ use wider types or modular arithmetic; for logarithmic data use sums of logs only if no zeros or signs matter; parallel version via prefix products (scan).
+\textbf{Remember.} Prefix $\times$ suffix, two passes. \emph{Common mistake:} writing the suffix pass into a second array when $O(1)$ extra space is requested, or forgetting that a single zero zeroes all outputs except its own position.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#39]{Interview question (algorithms). Given strings $S$ and $T$, find the shortest substring of $S$ that contains every character of $T$ with multiplicity. Describe the sliding-window algorithm with a missing-character counter, prove its complexity, and test it against brute force.}\label{ch37:ai-g24}
+\textbf{Method.} Count the needed characters in a dictionary \texttt{need} and keep \texttt{missing}, the number of characters of $T$ not yet covered. Move the right end $r$ forward: a character that was still needed reduces \texttt{missing}; always decrement \texttt{need[ch]} (it goes negative for surplus). When \texttt{missing}$=0$ the window is valid: shrink from the left while the leftmost character is in surplus (\texttt{need}$<0$), record the best window, then drop the leftmost character, which makes the window invalid, and continue.
+\begin{verbatim}
+def min_window(s, t):
+    need = collections.Counter(t); missing = len(t); best = (0, 10**9); l = 0
+    for r, ch in enumerate(s):
+        if need[ch] > 0: missing -= 1
+        need[ch] -= 1
+        if missing == 0:
+            while need[s[l]] < 0: need[s[l]] += 1; l += 1
+            if r - l < best[1] - best[0]: best = (l, r)
+            need[s[l]] += 1; missing += 1; l += 1
+    return "" if best[1] == 10**9 else s[best[0]:best[1] + 1]
+\end{verbatim}
+\textbf{Complexity.} Each pointer only moves forward, each position is added once and removed once, so $O(|S|+|T|)$ time and $O(\text{alphabet})$ space; a brute force over all substrings is $O(|S|^2)$ windows times the check.
+\textbf{Test (run).} The classic \texttt{ADOBECODEBANC} with \texttt{ABC} gives \texttt{BANC}. $1500$ random pairs over the alphabet $\{a,b,c\}$ ($|S|\le10$, $|T|\le4$, including empty $S$) matched the brute-force length every time (lengths are compared because several shortest windows may exist; the algorithm returns the leftmost).
+\textbf{Edge cases.} Repeated characters in $T$ (``AA'' needs two), $T$ longer than $S$ (empty result), $T$ empty (decide the convention), Unicode (count code points or bytes?).
+\textbf{Remember.} Expand until valid, shrink while still valid, count \texttt{missing} to avoid comparing dictionaries. \emph{Common mistake:} comparing the two counters on each step ($O(\text{alphabet})$ per step) or not decrementing below zero, so surplus characters are mistaken for needed ones.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#40]{Interview question (algorithms). Serialise a binary tree to a string and rebuild it. Why does a preorder traversal with explicit markers for empty children suffice, why does the preorder of the values alone not, and what happens to a recursive deserialiser on a degenerate tree with $5000$ nodes?}\label{ch37:ai-g25}
+\textbf{Scheme.} Preorder (node, left subtree, right subtree), writing a marker (\texttt{\#}) for every empty child. The marker makes the structure unambiguous: reading tokens in the same order recursively rebuilds the tree, since after a node the left subtree consumes exactly as many tokens as it has, ending at its markers.
+\begin{verbatim}
+def ser(root):
+    out, st = [], [root]
+    while st:
+        n = st.pop()
+        if n is None: out.append("#"); continue
+        out.append(str(n.v)); st.append(n.r); st.append(n.l)
+    return ",".join(out)
+def deser(s):
+    it = iter(s.split(","))
+    def build():
+        x = next(it)
+        if x == "#": return None
+        n = Node(int(x)); n.l = build(); n.r = build(); return n
+    return build()
+\end{verbatim}
+For the tree $1(2,3(4,-))$ the string is \texttt{1,2,\#,\#,3,4,\#,\#,\#}. A tree with $n$ nodes has $n+1$ empty children, so the string has $2n+1$ tokens.
+\textbf{Why values alone fail.} Preorder alone does not determine a general tree (a root with one left child and a root with one right child have the same preorder). For a binary \emph{search} tree the preorder suffices (insert in order), a useful special case. Inorder alone never suffices, but preorder with inorder does if values are distinct.
+\textbf{Tests (run).} Round trip (serialise, deserialise, compare structure) on $500$ random trees up to depth $6$ with negative values: all equal. For a chain of $5000$ nodes the iterative serialiser worked, but the recursive \texttt{deser} raised \texttt{RecursionError} (the default limit is $1000$). Fix with an explicit stack in the deserialiser, or raise the limit (risky: the C stack can overflow); in a language without recursion limits the same tree can still exhaust the call stack. Serialisation of values that contain the separator needs quoting; level-order (breadth-first) with markers is an equivalent format and is how some systems print trees.
+\textbf{Remember.} Markers for nulls make preorder self-delimiting. \emph{Common mistake:} splitting on commas when values may be strings containing commas, or testing only balanced trees.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#41]{Interview question (algorithms). Convert a binary search tree into a sorted circular doubly linked list in place, reusing the left and right pointers as previous and next. Do it with an explicit stack and verify both directions of the list.}\label{ch37:ai-g26}
+\textbf{Idea.} An inorder traversal of a binary search tree visits nodes in sorted order; link each visited node to the previous visited one: \texttt{prev.right = node; node.left = prev}. At the end link the last node to the first to close the circle.
+\begin{verbatim}
+def tree_to_dll(root):
+    if root is None: return None
+    first = last = None; st = []; n = root
+    while st or n:
+        while n: st.append(n); n = n.l
+        n = st.pop()
+        if last is None: first = n
+        else: last.r = n; n.l = last
+        last = n; n = n.r
+    last.r = first; first.l = last; return first
+\end{verbatim}
+\textbf{Why in-place relinking is safe.} A node is popped only after its left subtree has been processed, so its \texttt{l} pointer has already been used for the descent and may be overwritten; its \texttt{r} pointer is read (\texttt{n = n.r}) right after the node is linked, while \texttt{last.r = n} changes only the \emph{previous} node, whose right child was read when that node was popped. Time $O(n)$, space $O(h)$ for the stack (tree height $h$); Morris traversal gives $O(1)$ extra space at the price of temporarily modifying the tree.
+\textbf{Test (run).} A BST of $15$ random distinct keys: walking \texttt{right} from the head visits the keys in increasing order, walking \texttt{left} from the head's predecessor (the tail) visits them in decreasing order, and the list is circular in both directions.
+\textbf{Edge cases.} Empty tree; single node (it points to itself both ways); repeated keys (depends on how the tree puts equal keys; inorder is still sorted). For a non-search binary tree the list follows inorder, not sorted order.
+\textbf{Remember.} Inorder $+$ relink with the previous node. \emph{Common mistake:} recursion with a global ``previous'' pointer that is not reset between calls, and forgetting to close the circle.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#42]{Interview question (algorithms). A dictionary of an unknown alien language lists words in sorted order. Recover an ordering of the letters consistent with it. Explain how adjacent words give constraints, how a topological sort produces the order, and how to detect the two invalid inputs: a prefix appearing after its extension, and contradictory constraints.}\label{ch37:ai-g27}
+\textbf{Constraints.} Compare each pair of adjacent words; at the first position where they differ, say letters $x$ (first word) and $y$ (second), we learn $x<y$ and add an edge $x\to y$. Later letters of those words give no information. Non-adjacent pairs add nothing new because sortedness is transitive. If the second word is a strict prefix of the first (\texttt{abc} before \texttt{ab}), the input is invalid.
+\textbf{Ordering.} Topological sort of the letter graph by Kahn's algorithm: repeatedly output a letter of in-degree $0$ and decrement its successors. If fewer letters are output than exist, there is a cycle (contradiction). Several valid orders may exist; any is acceptable unless a tie-break is specified.
+\begin{verbatim}
+def alien(words):
+    adj = {c: set() for w in words for c in w}; indeg = dict.fromkeys(adj, 0)
+    for a, b in zip(words, words[1:]):
+        for x, y in zip(a, b):
+            if x != y:
+                if y not in adj[x]: adj[x].add(y); indeg[y] += 1
+                break
+        else:
+            if len(a) > len(b): return ""          # prefix violation
+    q = deque(c for c in indeg if indeg[c] == 0); out = []
+    while q:
+        c = q.popleft(); out.append(c)
+        for d in adj[c]:
+            indeg[d] -= 1
+            if indeg[d] == 0: q.append(d)
+    return "".join(out) if len(out) == len(adj) else ""
+\end{verbatim}
+\textbf{Test (run).} \texttt{[wrt, wrf, er, ett, rftt]} gives \texttt{wertf} (the constraints are $t<f$, $w<e$, $r<t$, $e<r$); \texttt{[abc, ab]} returns the empty string (prefix violation); \texttt{[z, x, z]} returns the empty string (cycle $z<x<z$). The duplicate-edge check matters: counting the same edge twice would leave the in-degree too high and wrongly report a cycle. Complexity $O(C+V+E)$, $C$ the total number of characters, $E\le$ number of adjacent word pairs.
+\textbf{Remember.} Adjacent words $\to$ edges $\to$ topological sort. \emph{Common mistake:} forgetting letters that appear in no constraint (they must still be output) or the prefix rule.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#43]{Interview question (algorithms, heaps). Solve three standard heap problems and state their complexities: the $k$ points closest to the origin, the $k$ most frequent elements, and the minimum number of conference rooms needed for a list of meeting intervals. For the third, show two solutions (a heap of end times, and a sweep over sorted events) and the tie rule at a boundary.}\label{ch37:ai-g28}
+\textbf{Closest points.} Use a bounded max-heap of size $k$ (or \texttt{heapq.nsmallest}) with squared distance (no square roots): $O(n\log k)$. \textbf{Most frequent.} Count with a dictionary $O(n)$, then \texttt{nlargest} $O(u\log k)$ for $u$ distinct values, or bucket sort by count in $O(n)$ (the count is at most $n$).
+\textbf{Rooms.} Sort by start time; keep a min-heap of end times of rooms in use. For a meeting starting at $s$, free every room with end $\le s$ (half-open intervals: a meeting that ends at $5$ and one that starts at $5$ share a room), push the new end; the answer is the largest heap size.
+\begin{verbatim}
+def meeting_rooms(iv):
+    h = []; best = 0
+    for s, e in sorted(iv):
+        while h and h[0] <= s: heapq.heappop(h)
+        heapq.heappush(h, e); best = max(best, len(h))
+    return best
+def rooms_sweep(iv):          # ends sort before starts at equal times
+    ev = sorted([(s, 1) for s, e in iv] + [(e, -1) for s, e in iv]); c = m = 0
+    for t, d in ev: c += d; m = max(m, c)
+    return m
+\end{verbatim}
+\textbf{Tests (run).} $[(0,30),(5,10),(15,20)]$ needs $2$ rooms; $[(1,5),(5,8)]$ needs $1$. The two methods and a brute force (maximum overlap at any start time) agreed on $1000$ random interval sets. The tuple $(t,-1)<(t,1)$ puts ends before starts at equal times, which implements the half-open convention automatically. The top-$5$ closest points of $1000$ random integer points matched the full sort (ties broken by coordinates), and the frequency selection by heap and by bucket gave the same counts on $500$ random elements.
+\textbf{Why a heap rather than a sort.} For $k\ll n$ the heap does $O(n\log k)$ work and keeps only $k$ items, which matters for streams. Python's \texttt{heapq} is a min-heap; for a max-heap of the $k$ smallest, store negated keys.
+\textbf{Remember.} Bounded heap for top-$k$; end times heap or $\pm1$ sweep for overlap. \emph{Common mistake:} treating touching intervals as overlapping, or storing whole points in a heap compared by tuple (ties then compare coordinates unexpectedly).
+\end{qa}
+
+\begin{qa}[interview; AIQG\#44]{Interview question (algorithms, dynamic programming). Implement regular-expression matching for patterns with \texttt{.} (any one character) and \texttt{*} (zero or more of the preceding element) over the whole string. Give the recurrence, verify it against Python's \texttt{re}, and show why a backtracking matcher can take exponential time on a pattern the dynamic program handles easily.}\label{ch37:ai-g29}
+\textbf{Recurrence.} Let $M[i][j]$ be true if the first $i$ characters of the string match the first $j$ characters of the pattern. If $p_j$ is not \texttt{*}: $M[i][j]=M[i-1][j-1]\wedge(p_j=\texttt{.}\ \vee\ p_j=s_i)$. If $p_j=\texttt{*}$ it applies to $p_{j-1}$: either zero copies, $M[i][j-2]$, or one more copy, $M[i-1][j]\wedge(p_{j-1}=\texttt{.}\vee p_{j-1}=s_i)$. Base: $M[0][0]$ true, and $M[0][j]=M[0][j-2]$ when $p_j=\texttt{*}$ (a pattern like \texttt{a*b*} matches the empty string).
+\begin{verbatim}
+def is_match(s, p):
+    m, n = len(s), len(p)
+    dp = [[False]*(n+1) for _ in range(m+1)]; dp[0][0] = True
+    for j in range(2, n + 1):
+        if p[j-1] == "*": dp[0][j] = dp[0][j-2]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if p[j-1] == "*":
+                dp[i][j] = dp[i][j-2] or (p[j-2] in (s[i-1], ".") and dp[i-1][j])
+            else: dp[i][j] = p[j-1] in (s[i-1], ".") and dp[i-1][j-1]
+    return dp[m][n]
+\end{verbatim}
+\textbf{Tests (run).} $4000$ random (string, pattern) pairs over $\{a,b\}$ with patterns built from \texttt{a}, \texttt{b}, \texttt{.} optionally followed by \texttt{*} agreed with \texttt{re.fullmatch}. Known cases: \texttt{aa} against \texttt{a}: false; \texttt{ab} against \texttt{.*}: true; \texttt{mississippi} against \texttt{mis*is*p*.}: false.
+\textbf{Complexity.} $O(mn)$ time and space (reducible to $O(n)$ by keeping two rows). A recursive matcher without memoisation re-explores the same $(i,j)$ pairs: Python's backtracking \texttt{re} needed $4.4$\,s on \texttt{(a*)*b} against $26$ letters \texttt{a}, and the time doubles with each added letter. For the pattern \texttt{a*} repeated $20$ times followed by \texttt{b} on a $2000$-character string of \texttt{a}'s the dynamic program took $0.01$\,s. Memoising the recursion gives the same $O(mn)$; automaton-based engines (Thompson construction) avoid the blow-up entirely.
+\textbf{Remember.} $*$ means zero copies or one more copy; fill the empty-string row. \emph{Common mistake:} treating \texttt{*} as ``wildcard'' (shell globbing) instead of a repetition of the previous element.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#45]{Interview question (bit manipulation). Divide two $32$-bit signed integers without using multiplication, division or the modulo operator, truncating toward zero. Explain the shift-and-subtract method, the one overflowing case, and the difference between truncation and Python's floor division.}\label{ch37:ai-g30}
+\textbf{Method.} Work with absolute values. For shifts $s$ from $31$ down to $0$: if $(\text{dividend}\gg s)\ge\text{divisor}$, subtract $\text{divisor}\ll s$ from the dividend and add $2^s$ to the quotient. This is long division in base $2$: each step finds the next bit of the quotient. Restore the sign afterwards. $O(32)$ operations.
+\begin{verbatim}
+def divide(a, b):
+    INT_MIN, INT_MAX = -2**31, 2**31 - 1
+    if a == INT_MIN and b == -1: return INT_MAX          # overflow case
+    neg = (a < 0) != (b < 0); a, b = abs(a), abs(b); q = 0
+    for sh in range(31, -1, -1):
+        if (a >> sh) >= b: a -= b << sh; q += 1 << sh
+    return -q if neg else q
+\end{verbatim}
+\textbf{Special cases.} The only quotient out of range is $(-2^{31})/(-1)=2^{31}$; clamp it to $2^{31}-1$. Division by zero must be rejected. $\text{abs}(-2^{31})$ overflows in fixed-width languages: work in $64$-bit or with negative numbers.
+\textbf{Tests (run).} $20\,000$ random pairs (dividends over the whole $32$-bit range, divisors both large and small, never zero) agreed with truncated division of absolute values with the sign applied. Examples: $7/(-3)=-2$; $-7/2=-3$ here (truncation toward zero) while Python's \texttt{-7 // 2} is $-4$ (floor): state which one the problem wants. The overflow input returned $2147483647$.
+\textbf{Why the loop starts at $31$.} A dividend below $2^{32}$ has quotient bits only up to position $31$; testing larger shifts is unnecessary, and starting low would need repeated subtraction, $O(\text{quotient})$, too slow for $2^{31}/1$.
+\textbf{Remember.} Greedy highest bit first; clamp the single overflow. \emph{Common mistake:} repeated subtraction in a loop (time proportional to the quotient) or using floating-point division, which loses precision beyond $2^{53}$ in a $64$-bit extension.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#46]{Interview question (graphs). Count the connected components of an undirected graph with $n$ vertices and an edge list. Compare breadth-first search with union--find (disjoint-set union), explain path compression and union by rank, and say which you would use when edges arrive as a stream.}\label{ch37:ai-g31}
+\textbf{Two methods.} BFS or DFS from each unvisited vertex marks its component: $O(n+m)$ time, needs the adjacency list. Union--find starts with $n$ singleton sets and merges the sets of both ends of each edge; every successful union reduces the count by one: components $=n-(\text{number of successful unions})$.
+\begin{verbatim}
+class DSU:
+    def __init__(s, n): s.p = list(range(n)); s.r = [0]*n; s.c = n
+    def find(s, x):
+        while s.p[x] != x: s.p[x] = s.p[s.p[x]]; x = s.p[x]   # path halving
+        return x
+    def union(s, a, b):
+        a, b = s.find(a), s.find(b)
+        if a == b: return False
+        if s.r[a] < s.r[b]: a, b = b, a
+        s.p[b] = a; s.r[a] += s.r[a] == s.r[b]; s.c -= 1; return True
+\end{verbatim}
+\textbf{Complexity.} With path compression and union by rank each operation costs $O(\alpha(n))$, the inverse Ackermann function, below $5$ for any practical $n$; so $O(m\,\alpha(n))$ in total. Without union by rank, compression alone gives amortised $O(\log n)$.
+\textbf{Test (run).} $500$ random graphs ($n\le30$ vertices, up to $30$ random edges including self-loops and repeated edges) gave the same component count with union--find and BFS.
+\textbf{Choosing.} For a one-off count on a stored graph either works and BFS is simpler. When edges arrive one by one (a stream), or when connectivity queries are interleaved with edge insertions, union--find answers ``same component?'' online in near-constant time; it cannot handle edge \emph{deletions} (use offline divide and conquer or link-cut trees). On a grid (``number of islands'') treat each land cell as a vertex and union its neighbours. Recursion-based DFS can overflow the stack on a long path graph (use an explicit stack); in graph connectivity terms these ideas also underlie the spectral facts of \qref{ch35:gt-4-1}.
+\textbf{Remember.} Components $=n-$successful unions. \emph{Common mistake:} counting unions including the failed ones (already connected), or not compressing the path in \texttt{find}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#47]{Interview question (stacks). Check whether a string of brackets \texttt{()[]\{\}} is balanced. Give the stack algorithm, prove it correct, compare it with the repeated-deletion method, and say what changes when other characters occur or when the stream is very long.}\label{ch37:ai-g32}
+\textbf{Algorithm.} Scan left to right; push an opening bracket; on a closing bracket pop and compare: the popped bracket must be the matching opening one; an empty stack at a closing bracket means failure; at the end the stack must be empty. $O(n)$ time, $O(n)$ space.
+\begin{verbatim}
+def balanced(s):
+    pair = {")": "(", "]": "[", "}": "{"}; st = []
+    for ch in s:
+        if ch in "([{": st.append(ch)
+        elif ch in pair:
+            if not st or st.pop() != pair[ch]: return False
+    return not st
+\end{verbatim}
+\textbf{Why it is correct.} A string is balanced iff it can be reduced to the empty string by repeatedly deleting adjacent matching pairs. The stack holds exactly the unmatched openings of the prefix read so far, in order; a closing bracket can only match the most recent unmatched opening (the top), because anything between them has been matched and removed.
+\textbf{Test (run).} The stack method agreed with the repeated-deletion method (\texttt{replace} of \texttt{()}, \texttt{[]}, \texttt{\{\}} until nothing changes, $O(n^2)$ worst case) on $5000$ random strings of length $0$--$10$, of which $491$ were balanced. \texttt{([)]} is rejected (interleaving), \texttt{\{[]\}} accepted.
+\textbf{Variants.} With a single bracket type a counter suffices ($O(1)$ space): fail if it goes negative, require zero at the end. Report the position of the first error. Skip non-bracket characters (as in the code). For a stream too long for memory with several types the depth of nesting bounds the stack, not the length. Minimum number of insertions or deletions to balance is a counter problem for one type.
+\textbf{Remember.} The stack is the unmatched openings. \emph{Common mistake:} checking only that the counts of openings and closings are equal, which accepts \texttt{)(}.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#48]{Interview question (iterators). Implement a lazy iterator that flattens arbitrarily nested lists, without generator functions, so that elements are produced one at a time. Why does the recursive eager version fail on deep nesting, and what is the state of the iterator?}\label{ch37:ai-g33}
+\textbf{State.} A stack of iterators, one per nesting level. \texttt{\_\_next\_\_}: take the next item from the top iterator; if the stack is exhausted at the top, pop it and continue; if the item is a list, push an iterator over it and continue; otherwise return it. When the stack is empty raise \texttt{StopIteration}.
+\begin{verbatim}
+class Flatten:
+    def __init__(s, x): s.st = [iter(x)]
+    def __iter__(s): return s
+    def __next__(s):
+        while s.st:
+            try: v = next(s.st[-1])
+            except StopIteration: s.st.pop(); continue
+            if isinstance(v, (list, tuple)): s.st.append(iter(v))
+            else: return v
+        raise StopIteration
+\end{verbatim}
+\textbf{Tests (run).} \texttt{[1,[2,[3,[],[4]],5],[[6]],(7,[8])]} flattens to $1,\dots,8$ in order, with empty sublists skipped. A list nested $10^5$ levels deep (\texttt{[[[\dots,1],1],1]}) was flattened in $0.09$\,s with the explicit stack; the natural recursive function raises \texttt{RecursionError} at depth about $1000$. Laziness: elements are produced on demand, so only the iterators on the current path exist, memory $O(\text{depth})$ rather than the size of the flattened list.
+\textbf{Design points.} Strings are iterable and contain strings of length one: testing \texttt{isinstance(v, Iterable)} would recurse forever on \texttt{"a"}; check for list and tuple (or exclude \texttt{str} and \texttt{bytes}). Cyclic structures (a list containing itself) loop forever; track ids if cycles are possible. Mutating the structure during iteration is undefined. Without the restriction on generators, \texttt{yield from} gives a short recursive version with the same depth limit, which is why the explicit stack is the robust answer.
+\textbf{Remember.} Stack of iterators $=$ the path to the current element. \emph{Common mistake:} flattening eagerly into a list (not lazy) or treating strings as nested containers.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#49]{Interview question (warm-up with depth). Print the first $n$ Fibonacci numbers. What are the costs of the naive recursion, the loop and the fast-doubling method, how many calls does the naive recursion make, and what changes for $n$ up to $10^5$?}\label{ch37:ai-g34}
+\textbf{Three methods.} (1) Naive recursion \texttt{fib(n-1)+fib(n-2)}: the number of calls $C(n)=C(n-1)+C(n-2)+1$ equals $2F_{n+1}-1$, exponential, $\approx\varphi^n$ with $\varphi=(1+\sqrt5)/2$; $635\,621$ calls for $n=27$ (computed; it took $0.03$\,s, but each added index multiplies it by $1.618$). (2) The loop \texttt{a, b = b, a+b}: $n$ additions, $O(n)$ big-integer additions. (3) Fast doubling from $F_{2k}=F_k(2F_{k+1}-F_k)$ and $F_{2k+1}=F_k^2+F_{k+1}^2$: $O(\log n)$ multiplications.
+\begin{verbatim}
+def fib_fd(n):                       # returns (F_n, F_{n+1})
+    if n == 0: return (0, 1)
+    a, b = fib_fd(n >> 1); c = a * (2 * b - a); d = a * a + b * b
+    return (d, c + d) if n & 1 else (c, d)
+\end{verbatim}
+\textbf{Check (run).} The loop starts $0,1,1,2,3,5,8,13,21,34$; $F_{1000}$ from the loop and from fast doubling are equal. For $n=10^5$ (a number with about $20\,900$ digits) the loop took $0.088$\,s and fast doubling $0.001$\,s.
+\textbf{Depth.} Big-number addition is $O(\text{digits})=O(n)$, so the loop is really $O(n^2)$ bit operations while doubling is dominated by the last multiplication; Fibonacci numbers also satisfy Binet's formula, useless beyond $n\approx70$ in double precision (rounding). If the task is only to \emph{print} the first $n$ numbers the loop is optimal: the output is already $O(n)$ numbers. A generator avoids storing them; memoisation (\texttt{functools.cache}) fixes the recursion but still uses recursion depth $n$.
+\textbf{Remember.} Say the complexity of each version before coding. \emph{Common mistake:} the recursive version for ``print the first $n$'' (recomputes everything for each index, $O(\varphi^n)$ per element).
+\end{qa}
+
+\begin{qa}[interview; AIQG\#50]{Interview question (data structures). A firewall has allow and deny rules written as CIDR address blocks (for example \texttt{10.0.0.0/8} allow, \texttt{10.1.0.0/16} deny, \texttt{10.1.2.0/24} allow). Decide efficiently whether an IPv4 address is allowed, where the most specific matching rule wins. Compare a linear scan with a binary trie, and say how you would verify the trie.}\label{ch37:ai-g35}
+\textbf{Semantics.} A CIDR block \texttt{a.b.c.d/p} is the set of addresses sharing the first $p$ bits. When several rules match, the \emph{longest prefix} wins (as in IP routing); a default rule \texttt{0.0.0.0/0} gives the fallback. (If the policy is ``first rule in a list wins'' or ``deny overrides allow'', the data structure changes; ask.)
+\textbf{Binary trie.} Insert each rule by walking its first $p$ bits, creating nodes, and storing the verdict at the node of depth $p$. A lookup walks the $32$ bits of the address, remembers the last verdict seen, and stops when a branch is missing: $O(32)$ per lookup, independent of the number of rules.
+\begin{verbatim}
+def check(root, ip, default=False):
+    x = int(ipaddress.ip_address(ip)); n = root; best = default
+    for i in range(32):
+        if n.v is not None: best = n.v
+        n = n.ch[(x >> (31 - i)) & 1]
+        if n is None: return best
+    return n.v if n.v is not None else best
+\end{verbatim}
+\textbf{Tests (run).} With the three rules above and a default deny: \texttt{10.2.3.4} allowed (only /8 matches), \texttt{10.1.9.9} denied (/16 beats /8), \texttt{10.1.2.200} allowed (/24 beats /16), \texttt{8.8.8.8} denied (default). The trie agreed with a linear scan using \texttt{ipaddress} (take the matching network with the largest prefix length) on $6000$ addresses, half uniformly random and half drawn inside \texttt{10.0.0.0/14} where the rules overlap.
+\textbf{Comparison.} Linear scan $O(R)$ per lookup, trivial, fine for tens of rules. The trie is $O(32)$; memory $O(32R)$ nodes (path compression, i.e.\ a radix tree, reduces it). Alternatives: sort the intervals and binary-search after resolving overlaps into disjoint ranges (a sweep over interval endpoints with a stack of active rules), good for static rule sets. IPv6 has $128$ bits, same code. Rules must be validated (host bits set in the block, e.g.\ \texttt{10.1.2.3/24}).
+\textbf{Remember.} Longest prefix match via a bit trie. \emph{Common mistake:} converting to strings and comparing prefixes textually, or letting the order of insertion decide.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#51]{Interview question (data structures). Build a hash tree (Merkle tree) over a repository so that two snapshots can be compared and the changed files reported without comparing file contents. How is the hash of a directory defined so that renames and moves are detected and ambiguities avoided, and how much work does a comparison take?}\label{ch37:ai-g36}
+\textbf{Definition.} A file's hash is $H(\text{``B''}\,\|\,\text{content})$. A directory's hash is $H(\text{``T''}\,\|\,\text{sorted entries } \text{name}\,\|\,0\,\|\,\text{child hash})$. The type tags and the separator prevent collisions between structurally different trees (a file with the same bytes as a directory's serialisation; names that run into hashes). Sorting makes the hash independent of listing order. Names are part of the hash, so a rename changes the parent's hash while the child's own hash is unchanged.
+\textbf{Diff.} Compare the two root hashes; if equal, nothing changed. Otherwise descend only into children whose hashes differ; entries present on one side are additions or deletions.
+\begin{verbatim}
+def diff(a, b, path=""):
+    if a.hash == b.hash: return []
+    if a.kids is None or b.kids is None: return [path]       # file changed
+    out = []
+    for k in sorted(set(a.kids) | set(b.kids)):
+        if k not in a.kids or k not in b.kids: out.append(path + "/" + k)
+        else: out += diff(a.kids[k], b.kids[k], path + "/" + k)
+    return out
+\end{verbatim}
+\textbf{Run.} A snapshot with $1000$ files in \texttt{src/} and one in \texttt{docs/}; the second snapshot changes one source file and adds one document. The diff returned exactly \texttt{/docs/new.md} and \texttt{/src/f77.py}, comparing $1004$ node hashes (the $1000$ children of \texttt{src} are checked by hash only) and reading no file contents. The ambiguity test confirmed that a directory \texttt{\{ab: c\}} and a directory \texttt{\{a: \{b: c\}\}} get different hashes. Cost: $O(\text{changed paths}\times\text{width})$ hash comparisons, which is why wide directories are sometimes split into sub-buckets; building the tree is one pass over the data and later updates re-hash only the path from a changed file to the root ($O(\text{depth})$ hashes).
+\textbf{Uses.} Version control (Git objects are a Merkle DAG), syncing a local checkout to an index (only changed subtrees are re-embedded for a code-search service), content-addressed storage, integrity checks. A cryptographic hash is required for adversarial settings; a faster non-cryptographic hash suffices for change detection among cooperating parties (collisions would silently hide a change, with probability about $2^{-64}$ per pair for a 64-bit hash).
+\textbf{Remember.} Hash of children hashes, tags and sorted names; descend only where hashes differ. \emph{Common mistake:} hashing the concatenation of child hashes without names or tags.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#52]{Interview question (trees). Print the top view of a binary tree: the nodes visible when looking down from above, where each node has a horizontal coordinate (the root $0$, a left child $-1$ relative to its parent, a right child $+1$). Why does depth-first traversal fail and breadth-first succeed, and what is the complexity?}\label{ch37:ai-g37}
+\textbf{Rule.} For each horizontal coordinate $x$ the visible node is the one with the smallest depth; among nodes of equal depth and equal $x$ conventions differ (usually the first one encountered in level order, i.e.\ the leftmost). A level-order (breadth-first) traversal meets nodes in order of increasing depth, so the \emph{first} node recorded at each $x$ is the visible one.
+\begin{verbatim}
+def top_view(root):
+    seen, q = {}, collections.deque([(root, 0)])
+    while q:
+        n, x = q.popleft()
+        if n is None: continue
+        seen.setdefault(x, n.v)
+        q.append((n.l, x - 1)); q.append((n.r, x + 1))
+    return [seen[x] for x in sorted(seen)]
+\end{verbatim}
+\textbf{Test (run).} Tree: root $1$ with left child $2$ and right child $3$; $2$ has a right child $4$ (at $x=0$, depth $2$), which has a right child $5$ ($x=1$, depth $3$) and that a right child $6$ ($x=2$, depth $4$). Top view: $[2,1,3,6]$: node $4$ is hidden below the root, node $5$ below node $3$ (both $x=1$, $3$ is shallower), and $6$ is the only node at $x=2$. A depth-first traversal that records the first node seen at each $x$ would visit the left subtree completely first and record node $5$ at $x=1$ before reaching the shallower node $3$: wrong.
+\textbf{Complexity.} $O(n)$ for the traversal plus $O(w\log w)$ to sort the $w$ distinct coordinates (or track min and max $x$ and index an array: $O(n)$). Related variants (bottom view: keep the \emph{last} node per $x$; vertical order traversal: lists per $x$) use the same skeleton. A depth-first version also works if it stores the depth and replaces an entry when a shallower node arrives.
+\textbf{Remember.} Level order $+$ coordinate dictionary. \emph{Common mistake:} using a stack or recursion and recording the first visit.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#53]{Interview question (file systems). Find duplicate files under a directory tree efficiently. Why compare sizes first, then a hash of the first block, then a full hash, and what mistakes make a naive implementation both slow and wrong (hard links, symbolic links, empty files, files changing during the scan)?}\label{ch37:ai-g38}
+\textbf{Funnel.} Files with different sizes cannot be equal: group by size (one \texttt{stat} per file, no reading). Within a size group, hash only the first few kilobytes: most different files of equal size differ early. Only files that agree on size and head are fully hashed (streaming in blocks, constant memory); equal full hashes mean duplicates (optionally confirm by a byte comparison, since a cryptographic hash collision is practically impossible but corruption is not).
+\begin{verbatim}
+by_size = defaultdict(list)
+for dp, _, fs in os.walk(root):
+    for f in fs: p = os.path.join(dp, f); by_size[os.path.getsize(p)].append(p)
+for ps in by_size.values():
+    if len(ps) < 2: continue
+    by_head = group_by(ps, lambda p: sha256(read(p, 4096)))
+    for hp in by_head.values():
+        if len(hp) > 1:
+            gs = group_by(hp, full_sha256).values()
+            groups += [g for g in gs if len(g) > 1]
+\end{verbatim}
+\textbf{Test (run).} $300$ random files of distinct sizes, $5$ identical files, and two $5000$-byte files that differ only in the last byte: the funnel found exactly the group of five. Only the $7$ files sharing a size were looked at beyond \texttt{stat}; the two near-duplicates passed the head test (they share the first $4096$ bytes) and were separated by the full hash. So $300$ of $307$ files were never opened.
+\textbf{Pitfalls.} Hard links (several names for one inode) are not wasted space: compare \texttt{(device, inode)} and skip them or report separately; symbolic links must not be followed blindly (loops, double counting); empty files are all ``duplicates'' of each other; permission errors and files that change while hashed (hash twice or compare modification times); huge files (read in blocks); case-insensitive file systems; memory for millions of paths (store the size groups on disk). Cross-machine duplicates use the same funnel with hashes computed remotely.
+\textbf{Remember.} Cheap discriminators first, expensive ones only on survivors. \emph{Common mistake:} hashing every file completely, reading the whole disk to find a few duplicates.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#54]{Interview question (data structures). Design the text buffer of an editor that supports insertion and deletion at the cursor and random access by position. Why are a plain string and an array of characters slow for editing, how does a gap buffer work, and when would you prefer a piece table or a rope?}\label{ch37:ai-g39}
+\textbf{Problem.} Inserting into the middle of a contiguous array shifts everything after the cursor: $O(n)$ per keystroke; immutable strings copy the whole text.
+\textbf{Gap buffer.} Keep the text in an array with a movable gap (empty region) located at the cursor. Insertion writes into the gap ($O(1)$) and shrinks it; deletion widens it. Moving the cursor by $d$ positions moves $d$ characters across the gap ($O(d)$); editing is local, so $d$ is usually small. When the gap is full, double the array (amortised $O(1)$).
+\begin{verbatim}
+def move(s, i):                       # place the gap at text position i
+    while s.gs > i: s.gs -= 1; s.ge -= 1; s.b[s.ge] = s.b[s.gs]
+    while s.gs < i: s.b[s.gs] = s.b[s.ge]; s.gs += 1; s.ge += 1
+def insert(s, i, ch):
+    s.move(i)
+    if s.gs == s.ge: s._grow()
+    s.b[s.gs] = ch; s.gs += 1
+def delete(s, i): s.move(i + 1); s.gs -= 1
+\end{verbatim}
+\textbf{Tests (run).} $5000$ random insertions and deletions at random positions (newline characters included) gave the same text as a Python list used as reference. Timing, typing $100\,000$ characters at the end and then $100\,000$ edits next to a fixed cursor: gap buffer $0.055$\,s, repeated string slicing $1.1$\,s ($20\times$).
+\textbf{Line lookup.} Editors need ``go to line $k$'': keep a sorted structure of line start offsets (updated incrementally; a Fenwick tree or a balanced tree over line lengths gives $O(\log n)$ lookup and update), or store lines as the unit.
+\textbf{Alternatives.} \emph{Piece table}: the text is a sequence of (buffer, start, length) pieces over an immutable original and an append-only added text; edits split pieces; undo is trivial; used by several editors. \emph{Rope}: balanced tree of string chunks; $O(\log n)$ for edits anywhere and for concatenation, good for huge files and multiple cursors. A gap buffer is simplest and fastest for a single cursor; with many scattered edits (multi-cursor, collaborative editing) a rope or piece table wins.
+\textbf{Remember.} Gap at the cursor; edits cost proportional to cursor movement. \emph{Common mistake:} forgetting that deleting backwards at index $i$ means moving the gap to $i+1$ first.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#55]{Interview question (large-scale deduplication). Detect near-duplicate web pages that differ mainly in boilerplate (navigation, footer, advertisements) among millions of pages. Explain shingles, Jaccard similarity, MinHash signatures with locality-sensitive-hashing bands, SimHash, and what you do about boilerplate. Show an experiment.}\label{ch37:ai-g40}
+\textbf{Similarity.} Represent a page by its set $S$ of word $k$-shingles (here $k=5$) and use the Jaccard similarity $J(A,B)=|A\cap B|/|A\cup B|$. Comparing all pairs of $N$ pages is $N(N-1)/2$ comparisons; instead compress each set to a MinHash signature: for a random hash function $h$, $\Pr[\min h(A)=\min h(B)]=J(A,B)$, so the fraction of $H$ agreeing positions among $H$ hash functions estimates $J$ with standard deviation $\sqrt{J(1-J)/H}$. Locality-sensitive hashing splits the signature into $b$ bands of $r$ rows ($br=H$) and makes two pages candidates if any band is identical: the probability of becoming a candidate is $1-(1-J^r)^b$, an S-curve with threshold near $(1/b)^{1/r}$.
+\textbf{Experiment (run).} $200$ unrelated pages and $6$ near-duplicate versions of one article ($400$ words, $2\%$ of words edited), each wrapped in the same $60$-word header, $60$-word footer and different advertisement words. Shingle Jaccard: duplicate pair $0.65$; two unrelated pages that share only the boilerplate $0.12$ (boilerplate alone creates sizeable similarity). Removing words that occur in more than half of all pages (here $120$ words) left the duplicate similarity at $0.58$ and the unrelated pairs near $0$. MinHash with $H=128$ estimated $0.52$ for a pair whose true value was $0.58$ (standard deviation $0.04$, within $1.5$ sigma). LSH with $b=32$, $r=4$ (threshold $\approx0.42$) produced $15$ candidate pairs out of $21\,115$ possible pairs and found all $15$ true duplicate pairs among the six pages; $b=16$, $r=8$ (threshold $0.71$) found $9$ of $15$; $b=8$, $r=16$ found $1$: the threshold must be set below the similarity you want to catch, since edited duplicates have only $J\approx0.6$. SimHash (a $64$-bit fingerprint, each bit the sign of the sum of $\pm1$ over hashed features) gave Hamming distance $12$ for the duplicate pair and about $31$--$32$ for unrelated pages (random is $32$).
+\textbf{Boilerplate.} Extract main content (text density, DOM heuristics, learned extractors), drop features with high document frequency, or weight shingles by inverse document frequency. Exact-hash duplicates are removed first by a content hash. At scale: shuffle signatures by band key (a map-reduce join), verify candidates with the true Jaccard, and cluster candidate pairs by union--find (\qref{ch37:ai-g31}). The memory of a language model trained on duplicated text is a reason to deduplicate training data in the same way (\qref{ch34:ai-a20}).
+\textbf{Remember.} Shingle, MinHash, band, verify. \emph{Common mistake:} choosing $(b,r)$ without computing the S-curve, or computing similarity on pages that still contain the shared template.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#56]{Interview question (data engineering). Three customer systems (CRM, ERP, web shop) contain records of the same companies with different spellings, missing fields and typos. Design and implement a deduplication that produces one consistent entity set. Explain normalisation, blocking, pairwise scoring, clustering by union--find, the danger of transitive chaining, and how to evaluate the result.}\label{ch37:ai-g41}
+\textbf{Pipeline.} (1) Normalise: lower-case, strip punctuation, expand abbreviations (corporation $\to$ corp, limited $\to$ ltd, street $\to$ st). (2) Blocking: compare only records that share a cheap key (first three letters of the first name word, postcode, email domain), avoiding the $O(N^2)$ comparison of all pairs. (3) Pairwise score: weighted combination of name similarity (edit-distance ratio), address similarity (only if both present) and exact match of a strong identifier (email, tax number). (4) Link pairs above a threshold and take connected components (union--find). (5) Build the golden record by field-wise survivorship rules (most recent, most complete, trusted source).
+\begin{verbatim}
+n, ad, em = sim(a, b)   # name ratio, address ratio or None, email match
+score = 0.5*n + (0.3*ad if ad is not None else 0.15) + 0.2*em
+if score >= 0.64: dsu.union(i, j)
+\end{verbatim}
+\textbf{Run.} Seven records: ``Acme Corp.'', ``ACME Corporation'' and ``Acme Corp'' (no address, different email); ``Beta Ltd'', ``Beta Limited'' (no email) and ``Betta Ltd'' (typo); and ``Acme Bakery'', a different company with a similar name. Scores: $1.00$ (Acme CRM--ERP), $0.65$ (pairs involving the incomplete web record), $0.80$, $0.97$, $0.77$ among the Beta records. A threshold $0.8$ left the incomplete records unmatched (two entities became four clusters); $0.64$ gave the three entities $\{0,1,2\}$, $\{3,4,5\}$, $\{6\}$ and kept the bakery apart. These weights and the threshold are hand-chosen for the toy; real ones are fitted on labelled pairs.
+\textbf{Dangers.} \emph{Transitive chaining}: $A\sim B$ and $B\sim C$ merge $A$ and $C$ even if $A\not\sim C$; one wrong link can fuse two companies, so use stricter thresholds for linking into large clusters, cannot-link constraints, or correlation clustering. Missing fields must not count as mismatches. Blocking keys with typos in the first letters lose pairs (use several keys).
+\textbf{Evaluation.} Label a sample of pairs; report precision (clusters not fused wrongly) and recall (true matches found) as pairwise precision/recall or cluster-level metrics; inspect the borderline score range; keep an audit trail so a merge can be undone. Machine-learned matchers (gradient boosting on the similarity features, or embeddings) replace the hand weights.
+\textbf{Remember.} Normalise, block, score, cluster, survive; audit merges. \emph{Common mistake:} comparing all pairs, or deduplicating with exact string equality after a lower-casing step.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#57]{Interview question (coding). Fetch all records of a paginated REST API that returns a page of items, the page size actually used and the total number of items. Which off-by-one errors are common, how do you stop correctly, what can the server do that breaks a naive client (capping the page size, changing data during the crawl), and how do you test it against a fake server?}\label{ch37:ai-g42}
+\textbf{Loop.} Request page $0,1,2,\dots$; append the items; stop when a page returns fewer items than the \emph{page size the server reports} (not the one you asked for) or when the collected count reaches the reported total.
+\begin{verbatim}
+def fetch_all(server, size=50):
+    out, p = [], 0
+    while True:
+        r = server.get(p, size); out += r["items"]; p += 1
+        if len(r["items"]) < r["page_size"] or len(out) >= r["total"]: return out
+\end{verbatim}
+\textbf{Tests (run, fake server that caps the size at $50$).} Totals $n=0,1,49,50,51,100,1234$ all returned exactly $\texttt{range}(n)$; for $n=100$ the client made $2$ calls ($\lceil100/50\rceil$; the check on \texttt{total} avoids a wasted empty request). The boundary cases $n=0$, $n=50$ (an exactly full last page) and $51$ are the ones that expose bugs.
+\textbf{Typical bugs.} (i) Computing the number of pages as \texttt{total // size} instead of the ceiling: for $1234$ items this fetched only $1200$ (run). (ii) Assuming the requested size is honoured: asking for $200$ returned $50$, so the stop condition \texttt{len(items) < 200} would end after the first page (run), or an equivalent loop would skip data if page numbers were computed from $200$. (iii) Starting at page $1$ when the API is zero-based. (iv) Concurrent page fetching without handling a changing total.
+\textbf{Robustness.} Offset pagination is unstable when items are inserted or deleted during the crawl (rows shift: duplicates or gaps); prefer cursor (keyset) pagination, where each response carries an opaque \texttt{next} token, and loop until it is absent; deduplicate by id. Add timeouts, retries with backoff on $429$/$5xx$ (\qref{ch37:ai-g4}), a maximum page count to avoid infinite loops from a server that always returns a next token, and rate limits. Pages can be fetched concurrently when the total is known; with cursors the fetch is inherently sequential.
+\textbf{Remember.} Trust the server's reported page size and total, ceil not floor, prefer cursors. \emph{Common mistake:} an infinite loop when the last page is exactly full and the code waits for an empty page that the server never sends.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#58]{Interview question (debugging). Two bug-hunt exercises. (a) A word tally using a dictionary gives counts that are too large. (b) A simulation of an infection spreading on a social graph (each infectious person infects each susceptible neighbour with probability $p$ in one step and then recovers) produces an epidemic that is over in one step. Find the bugs, show how you detect them with a small test, and say what invariants you would assert.}\label{ch37:ai-g43}
+\textbf{(a) Double counting.} The loop incremented the count, then ran a second increment guarded by ``if present'': for the words \texttt{a b a c b a} the code returned $\{a:6,b:4,c:2\}$ instead of $\{a:3,b:2,c:1\}$. Test: on a tiny input the sum of counts must equal the number of input words (invariant). Related double counting in batch jobs: a retried batch is added twice ($\{a:2,b:2,c:1\}$ for batches \texttt{[a,b],[a,b],[c]} when the second is a retry of the first); fix by processing each batch id at most once (idempotent update).
+\textbf{(b) Mutating the list being iterated.} In the synchronous version the new cases are collected and become infectious in the next step; in the buggy version a newly infected node is appended to the list that the loop is iterating over, so it infects \emph{in the same step} and the whole connected cluster is infected in one pass.
+\begin{verbatim}
+for u in frontier:         # BUG if new cases are appended to `frontier`
+    for v in adj[u]:
+        if state[v] == "S" and rng.random() < p:
+            state[v] = "I"; (frontier if live else new).append(v)
+\end{verbatim}
+\textbf{Experiment (run).} Erdos--Renyi graph with $2000$ nodes and mean degree $4$, $p=0.3$, one seed, $300$ runs each. Correct synchronous update: mean final size $118.7$, outbreaks of more than $100$ cases in $57$ runs, mean duration of an outbreak $40.5$ steps. Buggy live loop: the same mean final size ($118.7$) and the same $57$ outbreaks but a duration of $1.0$ steps. The \emph{final size is unchanged} (each infected node has exactly one chance to infect its neighbours in this model) while the \emph{timing} is destroyed, which is why a test on the final size alone passes and the bug survives; assert on time series (new cases per step must not exceed the neighbours of last step's infectious nodes) and on conservation ($S+I+R=N$ at every step).
+\textbf{Method.} Reproduce on the smallest input, print state per step, use fixed seeds, compare with an analytical limit (on a path graph with $p=1$ the infection advances exactly one edge per step; the buggy code infects the whole path at once), and add that as a regression test.
+\textbf{Remember.} Never modify a collection while iterating it; test dynamics, not just totals. \emph{Common mistake:} trusting a simulation because its final answer looks plausible.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#59]{Interview question (data engineering). A distributed join in Spark has one straggler task that runs far longer than the others. Diagnose the cause, quantify it, and give the fixes: salting, broadcast join, adaptive query execution. Simulate the effect of a skewed key on partition sizes.}\label{ch37:ai-g44}
+\textbf{Diagnosis.} In a shuffle join all rows with the same key go to one partition. If a few keys are very frequent (a default customer id, null, a viral item), the partition holding them is much larger than the rest, and the stage finishes only when the slowest task does. Evidence: the stage's task-duration histogram with one outlier, input size of the slowest task far above the median, spill to disk or out-of-memory on that task.
+\textbf{Simulation (run, numpy; not Spark).} $10^6$ rows with keys drawn from a Zipf law (exponent $1.3$) over $1000$ keys, hashed into $32$ partitions. The most frequent key holds $28.5\%$ of the rows; the biggest partition has $9.4\times$ the mean number of rows, so the stage takes about $9.4\times$ longer than perfectly balanced work (with $32$ cores, $32\times$ ideal speed-up becomes $3.4\times$). Salting: append a random suffix $s\in\{0,\dots,15\}$ to the key on the large side and replicate each row of the small side $16$ times (once per suffix); the join is then on (key, salt), and the maximum partition falls to $1.23\times$ the mean.
+\begin{verbatim}
+big  = big.withColumn("salt", (rand() * S).cast("int"))
+small = small.withColumn("salt", explode(array([lit(i) for i in range(S)])))
+big.join(small, ["key", "salt"])
+\end{verbatim}
+\textbf{Other fixes.} \emph{Broadcast join}: if one side is small (tens to hundreds of megabytes) send it to every executor and join locally, no shuffle at all. \emph{Skew hints / adaptive query execution}: at runtime Spark can detect oversized shuffle partitions and split them into sub-partitions, replicating the matching rows of the other side (this is configuration and version dependent; I have not run Spark). \emph{Isolate hot keys}: process the few hot keys separately (broadcast their rows) and join the rest normally. Pre-filter nulls; aggregate before joining when the join key is only used to look up an attribute. The cost of salting is the replication of the small side ($S$ times) and a second aggregation if the result must be merged back.
+\textbf{Remember.} Straggler $=$ skewed partition; spread the hot key or avoid the shuffle. \emph{Common mistake:} adding more partitions or executors, which does not split a single key.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#60]{Interview question (data engineering). A streaming job reads from a message log (Kafka) and writes to a table (Delta) in micro-batches. After a crash in the middle of a batch the job restarts. Can rows be duplicated or lost, what does ``exactly once'' really require, and how do idempotent, transactional writes with batch identifiers achieve it? Simulate the failure.}\label{ch37:ai-g45}
+\textbf{Cause of duplicates.} The log delivers at least once: the consumer's committed offset is saved after processing. A crash \emph{after} some rows were written but \emph{before} the offset was committed makes the restart re-read the whole batch; if the sink appends rows without a transaction, the first part of the batch appears twice (and a crash \emph{before} writing with an offset already committed would lose rows).
+\textbf{Exactly-once effect.} Make the combination of ``write the data'' and ``record that batch $b$ is done'' atomic, and make a repeat of batch $b$ a no-op: (i) deterministic batches (the same offset range on replay), (ii) the sink stores the batch id (or the offset range) in the same atomic commit as the data, and (iii) on restart the writer sees the id is already committed and skips the write. Table formats with transactional commits (such as Delta) provide the atomic commit; Spark Structured Streaming's checkpoint stores the offsets and batch ids for this purpose. Alternatively make the rows idempotent by a primary key and use upsert (\texttt{MERGE}): a replay overwrites the same rows.
+\begin{verbatim}
+def write_txn(self, batch_id, offsets):
+    if batch_id in self.committed: return          # replay is a no-op
+    self.committed[batch_id] = list(offsets)       # data + id: one atomic commit
+    self.rows += offsets
+\end{verbatim}
+\textbf{Simulation (run).} A batch of offsets $0..9$; the naive sink appends row by row and crashes after row $6$; on restart the batch is processed again. Final rows: $[0,0,1,1,2,2,3,3,4,4,5,5,6,7,8,9]$ (seven duplicates). With the transactional, batch-id-guarded sink (a crash before the commit writes nothing; the retry commits once) the rows are $0..9$ exactly once. This models the mechanism only; I did not run Kafka, Spark or Delta, and their exact configuration options are not stated here.
+\textbf{Caveats.} End-to-end exactly-once also needs the \emph{source} to be replayable and the \emph{processing} to be deterministic (no random numbers or wall-clock time inside the batch function), and external side effects (e-mails, API calls) need their own idempotency keys. If duplicates cannot be prevented, deduplicate downstream by a unique event id within a time window (cost: state).
+\textbf{Remember.} At-least-once delivery $+$ idempotent atomic sink $=$ exactly-once effect. \emph{Common mistake:} committing the source offset before the sink write (data loss on crash) or writing and committing in two non-atomic steps.
+\end{qa}
+
+\begin{qa}[interview; AIQG\#61]{Interview question (engineering practice). You inherit an $800$-line pipeline script that is slow and sometimes wrong, nobody who wrote it is available, and there are no tests. How do you make it safe to change? Explain characterization (golden-master) tests, how to find the slow part, and how to refactor in small verified steps. Show a miniature example.}\label{ch37:ai-g46}
+\textbf{Order of work.} (1) Freeze behaviour: run the script on a representative input and store its outputs as the golden master; a test asserts that the output after any change equals the stored output (differences are either bugs or deliberate fixes, to be decided one at a time). Include awkward inputs (empty, duplicates, unicode, boundary dates) and fix random seeds and timestamps. (2) Make it runnable and observable: logging, a single entry point, configuration instead of hard-coded paths. (3) Profile before optimising (\texttt{cProfile}, line timers, row counts per stage): nearly always one stage dominates. (4) Refactor in small steps, running the golden-master test after each; extract functions, name things, remove dead code. (5) Fix the known wrong results \emph{separately} with their own tests, so behaviour changes are visible in version control. (6) Only then rewrite the slow stage.
+\textbf{Miniature (run).} A legacy function summed values per key by scanning all rows for every row, de-duplicating with a list:
+\begin{verbatim}
+def legacy(rows):                       # O(n^2 + n*k)
+    out = []
+    for r in rows:
+        tot = sum(q[1] for q in rows if q[0] == r[0])
+        if (r[0], tot) not in out: out.append((r[0], tot))
+    return out
+def refactored(rows):                   # O(n)
+    d = OrderedDict()
+    for k, v in rows: d[k] = d.get(k, 0) + v
+    return list(d.items())
+\end{verbatim}
+On $3000$ random rows with $50$ keys the two outputs were identical (golden-master check passed; insertion order of first appearance was part of the contract) and the time fell from $0.33$\,s to $0.001$\,s. Had the refactoring used an unordered \texttt{set} or relied on dictionary order of a different Python version, the sorted outputs would still agree but the raw order would not: ordering is an implicit output that characterization tests must capture.
+\textbf{Why this order.} Rewriting first risks replacing wrong-but-relied-upon behaviour (downstream consumers may depend on bugs); testing first turns a risky rewrite into a sequence of verifiable steps. Communicate with the stakeholders about which results were wrong, with examples. Use a diff tool on output files, a row-count reconciliation between stages, and data-quality checks (nulls, duplicates, ranges) as permanent guards.
+\textbf{Remember.} Characterize, profile, refactor in small steps, fix bugs separately. \emph{Common mistake:} optimising the stage that looks ugly rather than the one the profile shows.
+\end{qa}

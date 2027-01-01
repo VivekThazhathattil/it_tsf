@@ -1,0 +1,293 @@
+%%CH 39
+\begin{qa}[notebook Q181]{Consider the regular Sturm--Liouville problem $-(p\,y')'+q\,y=\lambda\, r\,y$ on $a<x<b$, with $p>0$, $r>0$ continuous and self-adjoint separated boundary conditions. (a) Prove the Sturm comparison theorem: if $u$ solves the equation with $\lambda=\lambda_1$ and $v$ solves it with $\lambda=\lambda_2>\lambda_1$, then $v$ has a zero between any two consecutive zeros of $u$. (b) State the oscillation theorem (the $n$-th eigenfunction has exactly $n-1$ interior zeros) and explain how it links the ordering of the eigenvalues to the number of oscillations.}\label{ch39:cp-q181}
+\textbf{Idea.} A larger $\lambda$ acts like a stiffer spring in $y''\approx-(\lambda r/p)y$, so the solution wiggles faster. The proof turns this into a sign contradiction.
+
+\textbf{(a) Comparison.} Let $x_1<x_2$ be consecutive zeros of $u$ and take $u>0$ on $(x_1,x_2)$. Suppose $v$ has no zero in $(x_1,x_2)$; take $v>0$ there (so $v\ge0$ at the ends). Multiply the equation of $u$ by $v$, that of $v$ by $u$, and subtract:
+\[ -v(pu')'+u(pv')'=(\lambda_1-\lambda_2)\,r\,uv. \]
+The left side is $-\tfrac{\mathrm d}{\mathrm dx}\big[p(vu'-uv')\big]$ (Lagrange identity), hence
+\[ \frac{\mathrm d}{\mathrm dx}\Big[p\,(vu'-uv')\Big]=(\lambda_2-\lambda_1)\,r\,uv. \]
+Integrate from $x_1$ to $x_2$. Since $u(x_1)=u(x_2)=0$ the bracket reduces to $p\,v\,u'$ at the ends:
+\[ p(x_2)v(x_2)u'(x_2)-p(x_1)v(x_1)u'(x_1)=(\lambda_2-\lambda_1)\int_{x_1}^{x_2}r\,uv\,\mathrm dx. \]
+Because $u>0$ inside, $u'(x_1)\ge0$ and $u'(x_2)\le0$, so the left side is $\le0$. The right side is strictly positive ($\lambda_2>\lambda_1$, $r>0$, $uv>0$). Contradiction: $v$ must vanish somewhere in $(x_1,x_2)$.
+
+\textbf{(b) Oscillation theorem.} The eigenvalues are simple and ordered, $\lambda_1<\lambda_2<\cdots\to\infty$, and the eigenfunction $\varphi_n$ has exactly $n-1$ zeros in $(a,b)$. A sketch uses the Pr\"ufer angle $y=\rho\sin\theta$, $py'=\rho\cos\theta$, which obeys $\theta'=\cos^2\theta/p+(\lambda r-q)\sin^2\theta$. At a zero of $y$ one has $\theta=m\pi$ and $\theta'=1/p>0$, so $\theta$ crosses multiples of $\pi$ only upward: the zero count is the number of multiples of $\pi$ passed. By comparison $\theta(b;\lambda)$ increases with $\lambda$ without bound, so the boundary condition at $b$ is met successively when $\theta$ has gained one more multiple of $\pi$: the $n$-th eigenvalue gives $n-1$ interior zeros. Between consecutive zeros of $\varphi_n$ there is then a zero of $\varphi_{n+1}$ (zeros interlace), as (a) predicts.
+
+\textbf{Check.} $-y''=\lambda y$ on $(0,\pi)$ with $y(0)=y(\pi)=0$ gives $\lambda_n=n^2$, $\varphi_n=\sin nx$ with $n-1$ interior zeros.
+
+\textbf{Remember.} More nodes means larger gradient energy, hence larger eigenvalue; counting nodes labels the eigenvalue.
+\end{qa}
+
+\begin{qa}[notebook Q182]{For the regular Sturm--Liouville operator $Ly=-(p\,y')'+q\,y$ on $a<x<b$ with homogeneous self-adjoint boundary conditions and weight $r>0$, the eigenfunctions satisfy $L\varphi_n=\lambda_n r\varphi_n$. How is the Green's function $G(x,\xi)$, the solution of $L_xG=\delta(x-\xi)$ with the same boundary conditions, constructed from these eigenfunctions, and how does one solve $Lu=f$ with it? Illustrate with $-u''=f$ on $0<x<L$, $u(0)=u(L)=0$.}\label{ch39:cp-q182}
+\textbf{Idea.} The delta source is a superposition of all modes; each mode responds to its share by simple division by its eigenvalue, like inverting a matrix in its eigenbasis.
+
+\textbf{Step 1: expand.} The eigenfunctions are orthogonal with weight $r$, $\int_a^b\varphi_m\varphi_n r\,\mathrm dx=N_n\delta_{mn}$, and complete. Write $G(x,\xi)=\sum_n c_n(\xi)\varphi_n(x)$.
+
+\textbf{Step 2: apply $L_x$.} Using $L\varphi_n=\lambda_n r\varphi_n$,
+\[ \sum_n c_n(\xi)\lambda_n r(x)\varphi_n(x)=\delta(x-\xi). \]
+
+\textbf{Step 3: expand the delta.} Completeness with weight $r$ reads $\delta(x-\xi)=r(x)\sum_n\varphi_n(x)\varphi_n(\xi)/N_n$. Comparing coefficients of $\varphi_n(x)$ gives $c_n=\varphi_n(\xi)/(\lambda_nN_n)$, so
+\[ G(x,\xi)=\sum_{n=1}^{\infty}\frac{\varphi_n(x)\varphi_n(\xi)}{\lambda_nN_n}. \]
+(For orthonormal $\varphi_n$, $N_n=1$.) This requires $0$ not to be an eigenvalue.
+
+\textbf{Step 4: solution.} $u(x)=\int_a^bG(x,\xi)f(\xi)\,\mathrm d\xi=\sum_n\frac{\varphi_n(x)}{\lambda_nN_n}\int_a^b\varphi_nf\,\mathrm d\xi$: this is exactly the eigenfunction expansion of $u$.
+
+\textbf{Properties.} The series is symmetric, $G(x,\xi)=G(\xi,x)$ (self-adjointness). Integrating $-(pG_x)'=\delta(x-\xi)$ across $\xi$ shows $G$ is continuous there and $p(\xi)\,[G_x(\xi^+)-G_x(\xi^-)]=-1$.
+
+\textbf{Example.} $\varphi_n=\sin(n\pi x/L)$, $\lambda_n=(n\pi/L)^2$, $N_n=L/2$ (here $r=1$):
+\[ G=\frac{2}{L}\sum_{n\ge1}\frac{\sin(n\pi x/L)\sin(n\pi\xi/L)}{(n\pi/L)^2}=\begin{cases}x(L-\xi)/L,&x<\xi,\\ \xi(L-x)/L,&x>\xi.\end{cases} \]
+Check: the slope jumps from $(L-\xi)/L$ to $-\xi/L$, a jump of $-1$ as required. Numerically ($L=1$, $x=0.3$, $\xi=0.6$) the series gives $0.1200$, the closed form $0.3\times0.4=0.12$.
+
+\textbf{Remember.} The source must be $\delta(x-\xi)$ (not $r\delta$) for $u=\int G f$ to solve $Lu=f$; high modes enter with weight $1/\lambda_n$ and are damped.
+\end{qa}
+
+\begin{qa}[notebook Q183]{For the regular Sturm--Liouville problem $-(p\,y')'+q\,y=\lambda\,r\,y$ with $p,r>0$ and self-adjoint boundary conditions, define the Rayleigh quotient $R[y]=\int_a^b(p\,y'^2+q\,y^2)\,\mathrm dx\big/\int_a^b r\,y^2\,\mathrm dx$ and prove the variational (minimum and min--max) characterisation of the eigenvalues $\lambda_1<\lambda_2<\cdots$. Give a worked example and mention the consequences.}\label{ch39:cp-q183}
+\textbf{Rayleigh quotient.} Multiply the equation by $y$ and integrate by parts; the boundary term vanishes for self-adjoint boundary conditions, so for an eigenfunction $R[\varphi_n]=\lambda_n$.
+
+\textbf{Minimum principle.} Let $\varphi_n$ be eigenfunctions normalised by $\int r\varphi_m\varphi_n=\delta_{mn}$. Any admissible $y=\sum c_n\varphi_n$ gives
+\[ \int r\,y^2=\sum c_n^2,\qquad \int(p\,y'^2+q\,y^2)=\sum\lambda_nc_n^2,\qquad R[y]=\frac{\sum\lambda_nc_n^2}{\sum c_n^2}\ge\lambda_1, \]
+with equality only if $y\propto\varphi_1$. So $\lambda_1=\min_{y\ne0}R[y]$.
+
+\textbf{Higher eigenvalues.} If $y\perp\varphi_1,\dots,\varphi_{n-1}$ (weight $r$), the sum starts at $k=n$ and $R[y]\ge\lambda_n$, hence
+\[ \lambda_n=\min_{y\perp\varphi_1,\dots,\varphi_{n-1}}R[y]. \]
+Without knowing the lower eigenfunctions (Courant--Fischer):
+\[ \lambda_n=\min_{\dim S=n}\ \max_{0\ne y\in S}R[y]=\max_{\dim W=n-1}\ \min_{0\ne y\perp W}R[y]. \]
+Reason: any $n$-dimensional $S$ contains a nonzero $y\perp\varphi_1,\dots,\varphi_{n-1}$, so $\max_SR\ge\lambda_n$; equality holds for $S=\mathrm{span}(\varphi_1,\dots,\varphi_n)$.
+
+\textbf{Example.} $-y''=\lambda y$ on $(0,1)$, $y(0)=y(1)=0$ (exact $\lambda_1=\pi^2=9.8696$). The trial function $y=x(1-x)$ gives $R=\int(1-2x)^2/\int x^2(1-x)^2=(1/3)/(1/30)=10$: only $1.3\%$ above the exact value and never below it. This is the Rayleigh--Ritz idea. The bound $R\ge\pi^2$ is the Poincar\'e inequality $\int y^2\le\pi^{-2}\int y'^2$.
+
+\textbf{Consequences.} Every extra constraint raises the minimum, which explains $\lambda_1<\lambda_2<\cdots$; enlarging $q$ or $p$ raises all eigenvalues; $R$ is a (strain energy)/(weighted mass) ratio, so $\lambda_n=\omega_n^2$ in vibration problems. Remember: the minimiser need only be admissible (satisfy the essential boundary conditions), which is why trial functions work.
+\end{qa}
+
+\begin{qa}[notebook Q184]{For the free damped oscillator $m\ddot x+c\dot x+kx=0$ with $m>0$, $c\ge0$, $k>0$, use the discriminant of the characteristic equation to derive the conditions for underdamped, critically damped and overdamped motion. Define the natural frequency $\omega_n$ and the damping ratio $\zeta$, and write the general solution in each case.}\label{ch39:cp-q184}
+\textbf{Characteristic equation.} Try $x=\mathrm e^{rt}$: $mr^2+cr+k=0$, so $r=\dfrac{-c\pm\sqrt{c^2-4mk}}{2m}$, with discriminant $\Delta=c^2-4mk$.
+
+\textbf{Definitions.} $\omega_n=\sqrt{k/m}$ (frequency without damping), critical damping coefficient $c_c=2\sqrt{mk}=2m\omega_n$, and
+\[ \zeta=\frac{c}{c_c}=\frac{c}{2\sqrt{mk}}=\frac{c}{2m\omega_n}. \]
+Dividing by $m$: $\ddot x+2\zeta\omega_n\dot x+\omega_n^2x=0$, with roots $r=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^2-1}$. Also $\Delta=4mk(\zeta^2-1)$, so the sign of $\Delta$ is the sign of $\zeta-1$.
+
+\begin{itemize}
+\item $\Delta<0$, $\zeta<1$ (underdamped): complex roots $-\zeta\omega_n\pm\mathrm i\omega_d$, $\omega_d=\omega_n\sqrt{1-\zeta^2}$, and $x=\mathrm e^{-\zeta\omega_nt}(A\cos\omega_dt+B\sin\omega_dt)$.
+\item $\Delta=0$, $\zeta=1$ (critical): double root $-\omega_n$ and $x=(A+Bt)\mathrm e^{-\omega_nt}$.
+\item $\Delta>0$, $\zeta>1$ (overdamped): two distinct negative real roots $r_{\pm}=-\omega_n(\zeta\mp\sqrt{\zeta^2-1})$ and $x=A\mathrm e^{r_+t}+B\mathrm e^{r_-t}$.
+\end{itemize}
+For $c=0$ the roots are $\pm\mathrm i\omega_n$ (undamped oscillation). In all cases with $c>0$ the real parts are negative, so $x\to0$.
+
+\textbf{Remember.} $\zeta$ is the damping measured in units of the critical value; the threshold for oscillation is $c=2\sqrt{mk}$, not $c=\omega_n$.
+\end{qa}
+
+\begin{qa}[notebook Q185]{Compare the physical behaviour of the underdamped ($\zeta<1$), critically damped ($\zeta=1$) and overdamped ($\zeta>1$) free response of $m\ddot x+c\dot x+kx=0$, where $\omega_n=\sqrt{k/m}$ and $\zeta=c/(2\sqrt{mk})$. Give a numerical comparison for a unit initial displacement and typical engineering examples (door closer, shock absorber, series RLC circuit) for each regime.}\label{ch39:cp-q185}
+\textbf{Energy picture.} The spring stores energy, the mass moves it as kinetic energy, and the damper removes it: $E=\tfrac12m\dot x^2+\tfrac12kx^2$, $\dot E=-c\dot x^2\le0$. The regime depends on how fast the damper removes energy compared with the exchange rate $\omega_n$.
+
+\textbf{Underdamped.} Roots $-\zeta\omega_n\pm\mathrm i\omega_d$: the mass overshoots, rings with frequency $\omega_d=\omega_n\sqrt{1-\zeta^2}$ and an envelope $\mathrm e^{-\zeta\omega_nt}$. Phase portrait: a spiral into the origin. Examples: tuning fork, lightly damped structures, passenger-car suspension (designed with a damping ratio of a few tenths so a bump is absorbed in about one or two overshoots), series RLC with small $R$.
+
+\textbf{Critical.} Double root $-\omega_n$; $x=(1+\omega_nt)\mathrm e^{-\omega_nt}$ for $x(0)=1$, $\dot x(0)=0$; no overshoot. Examples: dead-beat galvanometers and pointer instruments, a door closer tuned to shut without slamming or lingering, the RLC circuit with $R=2\sqrt{L/C}$.
+
+\textbf{Overdamped.} Distinct negative roots; one fast and one slow mode; the slow one dominates and for $\zeta\gg1$ decays at about $\omega_n/(2\zeta)=k/c$. Creeping return with no overshoot. Examples: a heavily oiled hydraulic closer, high-resistance RLC circuits.
+
+\textbf{Numbers} ($\omega_n=1$, $x(0)=1$, $\dot x(0)=0$; time to stay within $2\%$, computed numerically):
+\begin{itemize}
+\item $\zeta=0.1$: first overshoot $73\%$ (formula $\mathrm e^{-\pi\zeta/\sqrt{1-\zeta^2}}$), settles at $t=38.4$.
+\item $\zeta=0.7$: overshoot $4.6\%$, settles at $5.98$.
+\item $\zeta=1$: no overshoot, settles at $5.83$.
+\item $\zeta=2$: settles at $14.9$; $\zeta=5$: at $38.8$.
+\end{itemize}
+For an RLC circuit with $L=1$ mH, $C=1\ \mu$F: $\omega_n=3.16\times10^4$ rad/s and critical resistance $2\sqrt{L/C}=63.2\ \Omega$; $\zeta=\tfrac R2\sqrt{C/L}$.
+
+\textbf{Remember.} Settling is not fastest at $\zeta=1$: a little under-damping ($\zeta\approx0.7$--$0.8$, overshoot $1$--$5\%$) settles sooner, which is why such values are common design targets.
+\end{qa}
+
+\begin{qa}[notebook Q186]{For $m\ddot x+c\dot x+kx=0$ with damping ratio $\zeta=c/(2\sqrt{mk})<1$ and $\omega_n=\sqrt{k/m}$, derive the general real solution. Show how the complex roots lead to the form $\mathrm e^{-\zeta\omega_nt}[A\cos\omega_dt+B\sin\omega_dt]$, express it as an amplitude and phase, and fix the constants from $x(0)=x_0$ and $\dot x(0)=v_0$.}\label{ch39:cp-q186}
+\textbf{Roots.} Dividing by $m$: $\ddot x+2\zeta\omega_n\dot x+\omega_n^2x=0$, characteristic equation $r^2+2\zeta\omega_nr+\omega_n^2=0$, so $r=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^2-1}$. For $\zeta<1$, $\sqrt{\zeta^2-1}=\mathrm i\sqrt{1-\zeta^2}$ and
+\[ r_{1,2}=-\zeta\omega_n\pm\mathrm i\omega_d,\qquad \omega_d=\omega_n\sqrt{1-\zeta^2}. \]
+
+\textbf{Complex solution.} $x=C_1\mathrm e^{(-\zeta\omega_n+\mathrm i\omega_d)t}+C_2\mathrm e^{(-\zeta\omega_n-\mathrm i\omega_d)t}=\mathrm e^{-\zeta\omega_nt}\big(C_1\mathrm e^{\mathrm i\omega_dt}+C_2\mathrm e^{-\mathrm i\omega_dt}\big)$.
+
+\textbf{Real form.} For real $x$ the constants are complex conjugates, $C_2=\overline{C_1}$. Euler's formula $\mathrm e^{\pm\mathrm i\omega_dt}=\cos\omega_dt\pm\mathrm i\sin\omega_dt$ gives
+\[ x=\mathrm e^{-\zeta\omega_nt}\,[A\cos\omega_dt+B\sin\omega_dt],\quad A=C_1+C_2,\ B=\mathrm i(C_1-C_2)\ \text{(both real).} \]
+The real part $-\zeta\omega_n$ of the root is the decay rate, the imaginary part $\omega_d$ the oscillation frequency.
+
+\textbf{Amplitude and phase.} With $X_0=\sqrt{A^2+B^2}$, $\tan\phi=B/A$: $x=X_0\mathrm e^{-\zeta\omega_nt}\cos(\omega_dt-\phi)$.
+
+\textbf{Initial conditions.} $x(0)=A=x_0$. Differentiating, $\dot x(0)=-\zeta\omega_nA+\omega_dB=v_0$, so
+\[ A=x_0,\qquad B=\frac{v_0+\zeta\omega_nx_0}{\omega_d}. \]
+Check: for $\zeta\to0$ this becomes $x_0\cos\omega_nt+(v_0/\omega_n)\sin\omega_nt$.
+
+\textbf{Remember.} Damping lowers the frequency, $\omega_d<\omega_n$, only at second order, $\omega_d\approx\omega_n(1-\zeta^2/2)$.
+\end{qa}
+
+\begin{qa}[notebook Q187]{For the free damped oscillator $m\ddot x+c\dot x+kx=0$ define and derive the natural frequency $\omega_n$, the damped natural frequency $\omega_d$, the damping ratio $\zeta$ and the logarithmic decrement $\delta$ (the natural logarithm of the ratio of two successive displacement peaks), and explain their physical meaning. Show how $\zeta$ is obtained from a measured $\delta$.}\label{ch39:cp-q187}
+\textbf{Natural frequency.} Dividing by $m$ gives $\ddot x+2\zeta\omega_n\dot x+\omega_n^2x=0$ with $\omega_n=\sqrt{k/m}$, the frequency of the undamped system $m\ddot x+kx=0$ (period $T_n=2\pi/\omega_n$): the inertia--stiffness time scale.
+
+\textbf{Damping ratio.} $\zeta=\dfrac{c}{2m\omega_n}=\dfrac{c}{2\sqrt{mk}}=\dfrac{c}{c_c}$: the damping relative to the critical value $c_c=2\sqrt{mk}$. It is dimensionless.
+
+\textbf{Damped frequency.} For $\zeta<1$ the roots are $-\zeta\omega_n\pm\mathrm i\omega_d$ with $\omega_d=\omega_n\sqrt{1-\zeta^2}<\omega_n$, the frequency actually seen, $T_d=2\pi/\omega_d$.
+
+\textbf{Logarithmic decrement.} The response is $x=X_0\mathrm e^{-\zeta\omega_nt}\cos(\omega_dt-\phi)$. Displacement maxima occur where $\dot x=0$, which repeats exactly every $T_d$, and the cosine factor has the same value at each, so successive peaks differ only by the exponential:
+\[ \frac{x_n}{x_{n+1}}=\mathrm e^{\zeta\omega_nT_d},\qquad \delta=\ln\frac{x_n}{x_{n+1}}=\zeta\omega_nT_d=\frac{2\pi\zeta}{\sqrt{1-\zeta^2}}. \]
+Over $N$ cycles, $\delta=\tfrac1N\ln(x_n/x_{n+N})$, which reduces measurement error.
+
+\textbf{Inversion.} Squaring, $\delta^2(1-\zeta^2)=4\pi^2\zeta^2$, so $\zeta=\dfrac{\delta}{\sqrt{4\pi^2+\delta^2}}$ (for small damping, $\zeta\approx\delta/2\pi$).
+
+\textbf{Numbers.} If successive peaks fall by a factor $\mathrm e^{0.5}=1.65$, $\delta=0.5$ and $\zeta=0.0793$. Conversely $\zeta=0.1$ gives $\delta=0.631$, a peak ratio $1.88$.
+
+\textbf{Remember.} $\omega_n$ sets the scale, $\zeta$ the relative dissipation, $\omega_d$ the ringing frequency, and $\delta$ the measurable decay per cycle, which gives $\zeta$ from a free-decay record without knowing $m$, $c$, $k$.
+\end{qa}
+
+\begin{qa}[notebook Q188]{For $m\ddot x+c\dot x+kx=0$ with damping ratio $\zeta=c/(2\sqrt{mk})>1$ and $\omega_n=\sqrt{k/m}$, derive the general solution. Why does the motion return to equilibrium without oscillating, and which time scale controls the return?}\label{ch39:cp-q188}
+\textbf{Roots.} From $r^2+2\zeta\omega_nr+\omega_n^2=0$: $r_{\pm}=-\omega_n\big(\zeta\mp\sqrt{\zeta^2-1}\big)$. For $\zeta>1$ the square root is real and, since $\sqrt{\zeta^2-1}<\zeta$, both roots are negative; $r_+$ is the slow one ($|r_+|<|r_-|$).
+
+\textbf{General solution.} $x(t)=C_+\mathrm e^{r_+t}+C_-\mathrm e^{r_-t}$. For $x(0)=x_0$, $\dot x(0)=v_0$:
+\[ C_+=\frac{v_0-r_-x_0}{r_+-r_-},\qquad C_-=\frac{r_+x_0-v_0}{r_+-r_-}. \]
+
+\textbf{No oscillation.} The roots have no imaginary part, so there are no sinusoids. Explicitly, $x=0$ requires $\mathrm e^{(r_+-r_-)t}=-C_-/C_+$, which has at most one solution because the exponential is monotonic: the trajectory crosses equilibrium at most once, so no repeated overshoot. Physically the damping force $c\dot x$ is larger than the critical value $2\sqrt{mk}\,\dot x$ and drains the kinetic energy before the spring can reverse the motion.
+
+\textbf{Time scales.} Fast mode $\tau_f=1/[\omega_n(\zeta+\sqrt{\zeta^2-1})]$, slow mode $\tau_s=1/[\omega_n(\zeta-\sqrt{\zeta^2-1})]$. After a short time the fast mode is gone and
+\[ x\sim C_+\mathrm e^{-t/\tau_s}. \]
+For $\zeta\gg1$, $\zeta-\sqrt{\zeta^2-1}\approx1/(2\zeta)$, so $1/\tau_s\approx\omega_n/(2\zeta)=k/c$: the system creeps back like an overdamped first-order system $c\dot x+kx=0$ (inertia negligible). Numerically $\zeta=5$ gives $|r_+|=0.101\omega_n$, close to $0.1$.
+
+\textbf{Remember.} More damping makes the return slower, not faster, once $\zeta>1$.
+\end{qa}
+
+\begin{qa}[notebook Q189]{Derive the general solution of $m\ddot x+c\dot x+kx=0$ for critical damping $\zeta=c/(2\sqrt{mk})=1$, with $\omega_n=\sqrt{k/m}$. Why is this the fastest return to equilibrium without oscillation, and why does it matter in engineering design?}\label{ch39:cp-q189}
+\textbf{Solution.} With $\zeta=1$ the equation is $\ddot x+2\omega_n\dot x+\omega_n^2x=0$, characteristic equation $(r+\omega_n)^2=0$, double root $r=-\omega_n$. One solution is $\mathrm e^{-\omega_nt}$; a second independent one is $t\,\mathrm e^{-\omega_nt}$ (check: $(\partial_t+\omega_n)[t\mathrm e^{-\omega_nt}]=\mathrm e^{-\omega_nt}$ and $(\partial_t+\omega_n)\mathrm e^{-\omega_nt}=0$, so $(\partial_t+\omega_n)^2$ annihilates it). Hence
+\[ x=(C_1+C_2t)\,\mathrm e^{-\omega_nt},\qquad C_1=x_0,\ C_2=v_0+\omega_nx_0. \]
+
+\textbf{Why ``fastest''.} The late-time decay rate is set by the root with the smallest $|\mathrm{Re}\,r|$:
+\begin{itemize}
+\item $\zeta<1$: rate $\zeta\omega_n<\omega_n$, with oscillation.
+\item $\zeta=1$: rate $\omega_n$, no oscillation.
+\item $\zeta>1$: slow root $\omega_n(\zeta-\sqrt{\zeta^2-1})<\omega_n$.
+\end{itemize}
+The rate is maximal at $\zeta=1$; $\zeta=1$ is the smallest damping that removes oscillation, so it has the fastest decay among non-oscillatory responses. Larger damping adds a slow mode.
+
+\textbf{Caveat.} For a given tolerance band, slightly under-damped designs can settle sooner. With $x_0=1$, $\dot x(0)=0$, $\omega_n=1$ the $2\%$ settling time is $5.83$ at $\zeta=1$ but $3.6$ at $\zeta\approx0.78$ (overshoot $1.5\%$), computed numerically.
+
+\textbf{Practical importance.} Where overshoot is unacceptable but speed is wanted (measuring-instrument pointers, door closers, servo positioners, RLC filters with $R=2\sqrt{L/C}$), the target is $c=c_c=2\sqrt{mk}$, i.e.\ $\zeta=1$. In practice parameters drift, so designers aim at or slightly above $\zeta=1$ for no overshoot, or near $0.7$ for speed.
+
+\textbf{Remember.} Critical damping is the boundary between complex and real roots, not a maximum of damping.
+\end{qa}
+
+\begin{qa}[notebook Q190]{Derive the steady-state solution of the forced damped oscillator $m\ddot x+c\dot x+kx=F_0\cos\omega t$ (with $m,c,k>0$): give the amplitude and the phase lag of the displacement relative to the force, first in terms of $m,c,k,\omega$ and then in terms of $\omega_n=\sqrt{k/m}$, $\zeta=c/(2m\omega_n)$ and $r=\omega/\omega_n$.}\label{ch39:cp-q190}
+\textbf{Complex trial.} Write $F_0\cos\omega t=\mathrm{Re}\{F_0\mathrm e^{\mathrm i\omega t}\}$ and $x_s=\mathrm{Re}\{X\mathrm e^{\mathrm i\omega t}\}$ with a complex amplitude $X$. Since $\dot x\to\mathrm i\omega x$, $\ddot x\to-\omega^2x$,
+\[ (k-m\omega^2+\mathrm ic\omega)\,X=F_0\ \Rightarrow\ X=\frac{F_0}{k-m\omega^2+\mathrm ic\omega}. \]
+
+\textbf{Modulus and argument.} Write $X=A\,\mathrm e^{-\mathrm i\phi}$. The modulus of the denominator gives the amplitude, its argument the lag:
+\[ A(\omega)=\frac{F_0}{\sqrt{(k-m\omega^2)^2+(c\omega)^2}},\qquad \tan\phi=\frac{c\omega}{k-m\omega^2},\quad 0\le\phi\le\pi. \]
+The quadrant is chosen so that $\sin\phi=c\omega/|\cdot|\ge0$; $\phi$ passes through $\pi/2$ where $k=m\omega^2$. Then
+\[ x_s(t)=A\cos(\omega t-\phi). \]
+
+\textbf{Dimensionless form.} Dividing by $k$ and using $k=m\omega_n^2$, $c\omega/k=2\zeta r$:
+\[ A=\frac{F_0/k}{\sqrt{(1-r^2)^2+(2\zeta r)^2}},\qquad \phi=\mathrm{atan2}\big(2\zeta r,\,1-r^2\big). \]
+Examples ($\zeta=0.1$): $r=0.5$, $\phi=7.6^\circ$; $r=1$, $\phi=90^\circ$; $r=2$, $\phi=172.4^\circ$.
+
+\textbf{Meaning.} The denominator is the vector sum of stiffness force $k$ (in phase), inertia force $-m\omega^2$ (opposite) and damping force $\mathrm ic\omega$ (quadrature). For $r\ll1$ the motion follows the force quasi-statically ($A\approx F_0/k$, $\phi\approx0$); for $r\gg1$ inertia controls ($\phi\to\pi$). The general solution is $x=x_h+x_s$, with $x_h$ the free response; $x_h\to0$ because $c>0$, so after the transient only $x_s$ remains.
+
+\textbf{Remember.} The response is always at the forcing frequency, with a lag between $0$ and $\pi$ (never a lead).
+\end{qa}
+
+\begin{qa}[notebook Q191]{Explain resonance in the forced oscillator $m\ddot x+c\dot x+kx=F_0\cos\omega t$ with $\omega_n=\sqrt{k/m}$ and $\zeta=c/(2m\omega_n)$. Derive the forcing frequency at which the displacement amplitude is largest for the undamped ($c=0$) and damped cases, and explain why the peak sits at $\omega=\omega_n$ only without damping.}\label{ch39:cp-q191}
+\textbf{Amplitude.} With $r=\omega/\omega_n$, the steady amplitude is $A=\dfrac{F_0}{k}\,M(r)$, $M=\big[(1-r^2)^2+(2\zeta r)^2\big]^{-1/2}$. Resonance is the peak of $M$, i.e.\ the minimum of $D(r)=(1-r^2)^2+4\zeta^2r^2$.
+
+\textbf{Undamped ($\zeta=0$).} $M=1/|1-r^2|\to\infty$ at $r=1$: resonance at $\omega=\omega_n$. There the particular solution is not bounded: $x_p=\dfrac{F_0}{2m\omega_n}\,t\sin\omega_nt$, amplitude growing linearly, since every push is in phase with the motion and nothing removes energy.
+
+\textbf{Damped.} $D'(r)=-4r(1-r^2)+8\zeta^2r=4r\,(r^2+2\zeta^2-1)=0$ gives $r_r^2=1-2\zeta^2$:
+\[ \omega_r=\omega_n\sqrt{1-2\zeta^2},\qquad 0<\zeta<\tfrac1{\sqrt2}. \]
+For $\zeta\ge1/\sqrt2$ the factor $r^2+2\zeta^2-1>0$ for all $r>0$, so $D$ increases and the response falls monotonically from $F_0/k$: no peak. The peak value is finite, e.g.\ $M_{\max}=5.025$ for $\zeta=0.1$ (at $r=0.990$).
+
+\textbf{Why not at $\omega_n$.} At $r=1$ stiffness and inertia cancel ($k-m\omega^2=0$) but the damping term $c\omega$ remains, so $|k-m\omega^2+\mathrm ic\omega|=c\omega_n\ne0$. Moving $\omega$ slightly below $\omega_n$ lowers $c\omega$ (the loss term $4\zeta^2r^2$ in $D$ increases with $r$) at only a second-order cost in $(1-r^2)^2$, so the minimum of $D$ shifts to $r<1$. The shift is $O(\zeta^2)$: $1\%$ at $\zeta=0.1$, $9\%$ at $\zeta=0.3$.
+
+\textbf{Remember.} Velocity-amplitude resonance ($\omega A$ maximal) does occur exactly at $\omega=\omega_n$ for any $\zeta$; only the displacement peak is shifted.
+\end{qa}
+
+\begin{qa}[notebook Q192]{For the forced oscillator $m\ddot x+c\dot x+kx=F_0\cos\omega t$ with dynamic magnification factor $M(r)=\big[(1-r^2)^2+(2\zeta r)^2\big]^{-1/2}$ ($r=\omega/\omega_n$, $\zeta=c/(2m\omega_n)$), show mathematically how raising the damping ratio $\zeta$ changes the peak position, the peak height and the sharpness (half-power bandwidth) of the resonance.}\label{ch39:cp-q192}
+\textbf{Peak position.} For $0<\zeta<1/\sqrt2$ the maximum of $M$ is at $r_r=\sqrt{1-2\zeta^2}$ (from $\mathrm d[(1-r^2)^2+4\zeta^2r^2]/\mathrm dr=0$): it moves to lower frequency as $\zeta$ increases and disappears at $\zeta=1/\sqrt2$.
+
+\textbf{Peak height.} At $r_r$: $1-r_r^2=2\zeta^2$, so $D=4\zeta^4+4\zeta^2(1-2\zeta^2)=4\zeta^2(1-\zeta^2)$ and
+\[ M_r=\frac{1}{2\zeta\sqrt{1-\zeta^2}},\qquad A_r=\frac{F_0}{k}M_r\approx\frac{F_0}{2k\zeta}\quad(\zeta\ll1). \]
+$M_r$ decreases monotonically with $\zeta$ (e.g.\ $\zeta=0.05$: $10.0$; $0.1$: $5.03$; $0.3$: $1.75$): the amplitude is inversely proportional to the damping.
+
+\textbf{Sharpness.} Power is proportional to $A^2$. At $r=1$, $M(1)=1/(2\zeta)$. The half-power points satisfy $M^2=\tfrac12M(1)^2$, i.e.\ $(1-r^2)^2+4\zeta^2r^2=8\zeta^2$, whose roots are
+\[ r_\pm^2=1-2\zeta^2\pm2\zeta\sqrt{1+\zeta^2}\ \Rightarrow\ r_\pm\approx1\pm\zeta,\quad \Delta\omega=\omega_+-\omega_-\approx2\zeta\omega_n \]
+(exactly $\Delta r=0.1005$ for $\zeta=0.05$ and $0.204$ for $\zeta=0.1$, against $2\zeta=0.1$ and $0.2$). The quality factor is $Q=\omega_n/\Delta\omega\approx1/(2\zeta)$.
+
+\textbf{Conclusion.} Increasing $\zeta$ lowers the peak as $1/\zeta$, widens it proportionally to $\zeta$ (so $M_r\,\Delta\omega\approx$ const), and moves it slightly below $\omega_n$.
+
+\textbf{Physical reason.} Energy dissipated per cycle grows with $c$ ($\dot E=-c\dot x^2$), so the forcing can pump up less stored energy before losses balance the input; this also makes the response less frequency-selective.
+\end{qa}
+
+\begin{qa}[notebook Q193]{For $m\ddot x+c\dot x+kx=F_0\cos\omega t$ the total response is the sum of a transient (the free solution) and a steady state. Compare the transient behaviour in the underdamped, critically damped and overdamped cases with the steady-state behaviour near resonance, and discuss what each means in mechanical vibration, control systems and electrical circuits.}\label{ch39:cp-q193}
+\textbf{Decomposition.} $x(t)=x_h(t)+x_s(t)$. The transient $x_h$ carries the initial conditions; the steady state $x_s=\dfrac{F_0/k}{\sqrt{(1-r^2)^2+(2\zeta r)^2}}\cos(\omega t-\phi)$ ($r=\omega/\omega_n$, $\zeta=c/(2\sqrt{mk})$) does not depend on them. For $c>0$ the transient decays and $x\to x_s$.
+
+\textbf{Transients} (roots of $r^2+2\zeta\omega_nr+\omega_n^2=0$).
+\begin{itemize}
+\item $\zeta<1$: $x_h=\mathrm e^{-\zeta\omega_nt}(A\cos\omega_dt+B\sin\omega_dt)$, decay time $1/(\zeta\omega_n)$, ringing and overshoot. Fast response, poor settling.
+\item $\zeta=1$: $x_h=(A+Bt)\mathrm e^{-\omega_nt}$, no overshoot, the largest decay rate among non-oscillatory cases.
+\item $\zeta>1$: $x_h=C_1\mathrm e^{r_1t}+C_2\mathrm e^{r_2t}$, no overshoot, slow tail of time scale $\approx2\zeta/\omega_n$.
+\end{itemize}
+
+\textbf{Steady state and resonance.} For weak damping the amplitude peaks near $r\approx1$ with height $F_0/(2k\zeta)$, and for $\zeta\to0$ it diverges. The transient also matters: when $\omega\approx\omega_n$ and $\zeta$ is small, the sum of the forced and free parts produces beating, and the time to reach the steady amplitude is of order $1/(\zeta\omega_n)$.
+
+\textbf{Implications.}
+\begin{itemize}
+\item Mechanical: resonance of bridges, blades or wings must be avoided or damped (fatigue, flutter); suspensions use $\zeta$ of a few tenths as a compromise between comfort and settling.
+\item Control: damping near $0.7$ or critical gives fast settling with little overshoot; a lightly damped resonance amplifies noise or destabilises a loop.
+\item Electrical: a series RLC has $\zeta=\tfrac R2\sqrt{C/L}$; small $R$ gives a sharp resonance used for tuning and filtering, larger $R$ gives a broadband, non-ringing response.
+\end{itemize}
+
+\textbf{Remember.} The transient chooses how the system gets there, the steady state where it ends up; damping controls both the settling time and the resonant peak.
+\end{qa}
+
+\begin{qa}[notebook Q194]{Derive the quality factor $Q$ of the damped oscillator $m\ddot x+c\dot x+kx=F_0\cos\omega t$ (defined as $2\pi$ times the maximum stored energy divided by the energy dissipated per cycle) and its half-power bandwidth $\Delta\omega$, and express both through the damping ratio $\zeta=c/(2\sqrt{mk})$ and $\omega_n=\sqrt{k/m}$. Give the result for a series RLC circuit.}\label{ch39:cp-q194}
+\textbf{Energy definition.} Take the response at $\omega=\omega_n$: $x=A\sin\omega_nt$. The total energy is constant, $\tfrac12m\dot x^2+\tfrac12kx^2=\tfrac12kA^2$ (since $m\omega_n^2=k$), and in one period $T=2\pi/\omega_n$ the dissipation is
+\[ \Delta E=\int_0^Tc\dot x^2\,\mathrm dt=cA^2\omega_n^2\cdot\frac{T}{2}=\pi c\,\omega_nA^2. \]
+Hence
+\[ Q=2\pi\frac{\tfrac12kA^2}{\pi c\,\omega_nA^2}=\frac{k}{c\,\omega_n}=\frac{m\omega_n}{c}=\frac1{2\zeta}. \]
+
+\textbf{Bandwidth.} The amplitude is $A(r)=(F_0/k)\big[(1-r^2)^2+(2\zeta r)^2\big]^{-1/2}$ with $A(1)=F_0/(2k\zeta)$. For $\zeta\ll1$ set $r=1+\epsilon$: $1-r^2\approx-2\epsilon$, $2\zeta r\approx2\zeta$, so $A\approx\dfrac{F_0/k}{2\sqrt{\epsilon^2+\zeta^2}}$. Half power means $A^2=\tfrac12A(1)^2$:
+\[ \frac1{4(\epsilon^2+\zeta^2)}=\frac12\,\frac1{4\zeta^2}\ \Rightarrow\ \epsilon=\pm\zeta. \]
+So $\omega_\pm\approx\omega_n(1\pm\zeta)$ and $\Delta\omega\approx2\zeta\omega_n$. (Exact roots: $r_\pm^2=1-2\zeta^2\pm2\zeta\sqrt{1+\zeta^2}$; for $\zeta=0.05$ the exact $Q=\omega_n/\Delta\omega=9.95$ against $10$.)
+
+\textbf{Relations.}
+\[ Q\approx\frac{\omega_n}{\Delta\omega}\approx\frac1{2\zeta}. \]
+For a free decay, the logarithmic decrement $\delta\approx2\pi\zeta$ gives $Q\approx\pi/\delta$: $Q$ is about $\pi$ times the number of cycles over which the amplitude falls by $1/\mathrm e$.
+
+\textbf{Series RLC.} $L\ddot q+R\dot q+q/C=V_0\cos\omega t$ maps to $m\to L$, $c\to R$, $k\to1/C$: $\omega_n=1/\sqrt{LC}$, $\zeta=\tfrac R2\sqrt{C/L}$, so $Q=\dfrac1R\sqrt{L/C}$. For $L=1$ mH, $C=1\ \mu$F, $R=1\ \Omega$: $\omega_n=3.16\times10^4$ rad/s, $Q=31.6$, $\Delta\omega\approx1000$ rad/s.
+
+\textbf{Remember.} High $Q$ means little loss per cycle, a tall and narrow peak.
+\end{qa}
+
+\begin{qa}[notebook Q195]{How is the forced equation $m\ddot x+kx=F_0\cos\omega t$ solved when the forcing frequency equals the natural frequency, $\omega=\omega_n=\sqrt{k/m}$ (true resonance)? Why does the usual trial solution fail, what is the particular solution, and what changes when damping $c>0$ is present?}\label{ch39:cp-q195}
+\textbf{Why the usual trial fails.} Divide by $m$: $\ddot x+\omega_n^2x=(F_0/m)\cos\omega_nt$. The homogeneous solution is $C_1\cos\omega_nt+C_2\sin\omega_nt$, which already contains the forcing term. The standard trial $a\cos\omega_nt+b\sin\omega_nt$ is annihilated by the operator $\mathrm d^2/\mathrm dt^2+\omega_n^2$ and cannot equal the right side.
+
+\textbf{Resonant ansatz.} Multiply by $t$ (as for a double root): $x_p=At\sin\omega_nt$. Then
+\[ \dot x_p=A\sin\omega_nt+A\omega_nt\cos\omega_nt,\quad \ddot x_p=2A\omega_n\cos\omega_nt-A\omega_n^2t\sin\omega_nt, \]
+so $\ddot x_p+\omega_n^2x_p=2A\omega_n\cos\omega_nt$. Matching $2A\omega_n=F_0/m$:
+\[ x_p=\frac{F_0}{2m\omega_n}\,t\sin\omega_nt,\qquad x=C_1\cos\omega_nt+C_2\sin\omega_nt+\frac{F_0}{2m\omega_n}\,t\sin\omega_nt. \]
+From rest, $x(0)=\dot x(0)=0$ gives $C_1=C_2=0$. A numerical integration with $F_0=m=1$, $\omega_n=2$ at $t=3.7$ gives $0.8313$, equal to $\tfrac14\,3.7\sin7.4$.
+
+\textbf{Origin.} The same result is the limit $\omega\to\omega_n$ of the off-resonant response $\dfrac{F_0}{m(\omega_n^2-\omega^2)}(\cos\omega t-\cos\omega_nt)$ (L'H\^opital in $\omega$), whose beat envelope lengthens until it becomes the linear growth.
+
+\textbf{Meaning.} The amplitude grows linearly, $|x|\le F_0t/(2m\omega_n)$, because the force $\cos\omega_nt$ is in phase with the velocity of the growing motion (which is $\propto t\cos\omega_nt$), so it does the same positive work every cycle, and there is no damping to remove it. In operator language, the forcing has a component along the null space of $\mathrm d^2/\mathrm dt^2+\omega_n^2$, so no bounded periodic solution exists.
+
+\textbf{With damping.} The steady state at $\omega=\omega_n$ is $x_s=\dfrac{F_0}{c\,\omega_n}\sin\omega_nt$ (the phase is $90^\circ$): finite, with amplitude $F_0/(c\omega_n)$ (confirmed numerically, $2.500$ for $F_0=1$, $c=0.2$, $\omega_n=2$). For small $\zeta$ the amplitude builds up as $\dfrac{F_0}{c\omega_n}\big(1-\mathrm e^{-\zeta\omega_nt}\big)$, matching the linear law $\frac{F_0}{2m\omega_n}t$ at $t\ll1/(\zeta\omega_n)$.
+
+\textbf{Remember.} Unbounded response needs both resonance and zero damping; use the ansatz $t\times$(homogeneous solution) whenever the forcing is itself a homogeneous solution.
+\end{qa}
+
+\begin{qa}[notebook Q196]{Discuss the stability of the equilibrium $(x,\dot x)=(0,0)$ and the energy dissipation of the damped oscillator $m\ddot x+c\dot x+kx=0$ with $m,k>0$, for $c>0$, $c=0$ and $c<0$. Use the energy $E=\tfrac12m\dot x^2+\tfrac12kx^2$ as a Lyapunov function, and relate the energy decay to $\zeta=c/(2\sqrt{mk})$, $\omega_n=\sqrt{k/m}$ and the logarithmic decrement.}\label{ch39:cp-q196}
+\textbf{Roots.} $r=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^2-1}$. For $c>0$ both roots have negative real part, so $x,\dot x\to0$: the equilibrium is asymptotically stable. Phase portrait: $0<\zeta<1$ spiral sink, $\zeta=1$ degenerate stable node, $\zeta>1$ stable node.
+
+\textbf{Energy.} $E>0$ except at the origin, and with $m\ddot x+kx=-c\dot x$,
+\[ \frac{\mathrm dE}{\mathrm dt}=\dot x\,(m\ddot x+kx)=-c\,\dot x^2. \]
+Thus $E$ never increases for $c\ge0$ and strictly decreases except at instants with $\dot x=0$ (these are isolated, so $E\to0$). This is the Lyapunov argument: energy lost irreversibly to heat.
+
+\textbf{Decay rate.} For $\zeta\ll1$ the amplitude envelope is $\mathrm e^{-\zeta\omega_nt}$, so $E\propto x^2$ falls like $\mathrm e^{-2\zeta\omega_nt}$ (twice the amplitude rate, since $E$ is quadratic). Between successive displacement peaks, $E_n/E_{n+1}=\mathrm e^{2\delta}$ with $\delta=2\pi\zeta/\sqrt{1-\zeta^2}$ the logarithmic decrement; for small $\zeta$ the fraction lost per cycle is $\approx4\pi\zeta=2\pi/Q$ (for $\zeta=0.05$: exact $0.467$, approximation $0.63$; for $\zeta=0.01$ they agree within $7\%$).
+
+\textbf{$c=0$.} $\dot E=0$: energy is conserved, orbits are closed ellipses; the origin is Lyapunov stable (neutrally) but not asymptotically stable.
+
+\textbf{$c<0$.} $\dot E=|c|\dot x^2\ge0$ and the roots have positive real part: the oscillation grows exponentially (negative damping, as in flutter, thermoacoustic instability or feedback loops).
+
+\textbf{Forced case.} With force $F(t)$ the transient dies for $c>0$ and only the bounded steady response remains; damping thereby limits the resonant energy accumulation.
+
+\textbf{Remember.} Damping $c>0$ is the energy sink that turns a neutrally stable oscillator into an asymptotically stable one.
+\end{qa}

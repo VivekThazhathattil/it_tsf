@@ -1,0 +1,1 @@
+page 20241110 | #1 | What does concurrent operation preference mean for wifi? | Wi-Fi product/standard feature (simultaneous dual-band operation); not information theory, turbulence or statistics used in the book

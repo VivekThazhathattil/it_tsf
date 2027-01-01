@@ -1,0 +1,458 @@
+%%CH 33
+\begin{qa}[interview; IQ33\#1]{Interview question (A/B testing). A website converts $5\%$ of visitors ($p_1=0.05$) and a new model is hoped to raise this to $5.25\%$. How many visitors per arm does a two-sided test at level $\alpha=0.05$ with power $80\%$ need, and what is a ``sample-ratio mismatch'' check?}\label{ch33:iq-1}
+\textbf{Idea.} An A/B test randomly splits users into control (conversion probability $p_1$) and treatment ($p_2$) and tests $H_0:p_1=p_2$. Think of measuring a small difference of two mean velocities in noisy turbulence: the number of independent samples needed grows as (noise/difference)$^2$.
+
+\textbf{Derivation.} The estimate $\hat p_2-\hat p_1$ has variance $[p_1(1-p_1)+p_2(1-p_2)]/n$ for $n$ users per arm. With $\delta=p_2-p_1$, $z_{1-\alpha/2}$ and $z_{1-\beta}$ the standard-normal quantiles (here $1.960$ and $0.842$), rejecting under $H_1$ with power $1-\beta$ requires $\delta=(z_{1-\alpha/2}+z_{1-\beta})\sqrt{\mathrm{Var}}$, so
+$$n=\frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,[p_1(1-p_1)+p_2(1-p_2)]}{\delta^2}.$$
+Numbers (computed): $\delta=0.0025$ gives $n=122\,121$ per arm, i.e.\ about $244\,000$ users. The rule of thumb $n\approx16\,p(1-p)/\delta^2$ (the factor $16\approx2\cdot(2.8)^2$) gives $121\,600$, within $0.5\%$. Halving the detectable lift quadruples $n$.
+
+\textbf{Sample-ratio mismatch (SRM).} If the design assigns $50/50$ but the logs show $50\,600$ versus $49\,400$ of $100\,000$ users, the chi-square statistic $\sum(O-E)^2/E=14.4$ ($1$ degree of freedom, $p=1.5\times10^{-4}$). Such a split is essentially impossible under honest randomisation, so the experiment is broken (bot filtering applied to one arm only, a crash in the new variant that loses logging, redirects) and \emph{no} effect estimate should be trusted. SRM is checked before looking at the metric.
+
+\textbf{What to remember.} (i) $n\propto\sigma^2/\delta^2$. (ii) Fix $n$ in advance (see the next question on peeking). (iii) A significant SRM invalidates the test, not just the sample size. (iv) Common mistake: sizing the test for the \emph{expected} lift instead of the smallest lift that is worth shipping.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#2]{Interview question. A data scientist checks the p-value of an A/B test every day and stops as soon as it falls below $0.05$. Why is the false-positive rate then much larger than $5\%$, how large is it for $K$ looks, and how does one test sequentially without this inflation?}\label{ch33:iq-2}
+\textbf{Idea.} A single look at fixed $n$ has false-positive probability $\alpha=0.05$. Each additional look is another chance for a noise excursion to cross the threshold; the union of many chances is larger. It is like declaring a ``transition to turbulence'' whenever any of $K$ noisy probe readings exceeds a threshold: the more readings, the more false alarms.
+
+\textbf{Experiment (simulated, $4000$ runs of pure-noise data, $N=10^4$ per arm, equally spaced looks, rejection if $|z|>1.96$ at any look).}
+\begin{center}\small\begin{tabular}{r|ccccc}
+looks $K$ & 1 & 2 & 5 & 10 & 20\\\hline
+false-positive rate & 0.047 & 0.086 & 0.134 & 0.200 & 0.249
+\end{tabular}\end{center}
+The test statistic $z_k=S_{n_k}/\sqrt{n_k}$ at look $k$ ($S_n$ the running sum of standardised differences) is correlated between looks, so the rate grows less than the Bonferroni bound $K\alpha$ but without limit (the law of the iterated logarithm says $|z|$ eventually exceeds any fixed threshold).
+
+\textbf{Fixes.} (i) \emph{Fixed horizon}: choose $n$ from the power calculation and look once. (ii) \emph{Group-sequential boundaries}: use a larger critical value at each look so that the overall error is $0.05$. For $K=5$ equally spaced looks I simulated the $95\%$ quantile of $\max_k|z_k|$ and got $2.40$ (constant, Pocock-type boundary); Bonferroni would use $2.58$ and is more conservative. (iii) \emph{Alpha spending} (Lan--DeMets) lets the looks be unplanned. (iv) \emph{Always-valid} methods (mixture sequential probability ratio test, Bayesian with a loss function) allow continuous monitoring.
+
+\textbf{What to remember.} The $p$-value is valid only for a stopping rule fixed in advance. Common mistake: believing that ``a Bayesian posterior can be peeked at freely'' without checking its frequentist behaviour under the stopping rule actually used.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#3]{Interview question (coupon collector). A data set is built by sampling images uniformly at random from $K=10$ equally likely classes. How many samples are needed on average until every class has appeared at least once? And if a rare class has probability $q=0.01$, how many samples are needed to collect $m=50$ examples of it?}\label{ch33:iq-3}
+\textbf{All classes (coupon collector).} After $j$ classes have been seen, the next new class appears with probability $(K-j)/K$, so the waiting time is geometric with mean $K/(K-j)$. Summing over $j=0,\dots,K-1$,
+$$\E[T]=K\sum_{i=1}^{K}\frac1i=K H_K\approx K(\ln K+0.5772).$$
+For $K=10$: $E[T]=29.29$ (computed; simulation of $20\,000$ runs gave $29.27$). For $K=100$: $518.7$. So one needs about $3\times$ the number of classes for $K=10$ and $5.2\times$ for $K=100$; the factor grows like $\ln K$. The last class costs the most: it alone needs $K=10$ draws on average.
+
+\textbf{Rare class.} The number of draws to obtain $m$ successes with success probability $q$ is negative binomial with mean $m/q$: $50/0.01=5000$ draws on average. The mean is not enough: the $95\%$ quantile is $6211$ draws (computed from the negative-binomial distribution), $24\%$ above the mean. If the budget is fixed instead, the count of rare examples is $\mathrm{Binomial}(n,q)$ and relative fluctuation $\sqrt{(1-q)/(nq)}$, e.g.\ $14\%$ for $n=5000$.
+
+\textbf{Consequences.} (i) A held-out test set must contain enough rare examples to estimate their metrics; with $50$ positives a recall estimate has standard error $\approx\sqrt{r(1-r)/50}\approx0.07$ for $r=0.5$. (ii) Stratified sampling or targeted collection beats uniform sampling for rare classes. (iii) The same calculation applies to ``how many random probes before every cell of a grid has been visited''.
+
+\textbf{What to remember.} $E[T]=KH_K$ and the mean for a given count is $m/q$; always add a quantile for planning. Common mistake: using $K\ln K$ without the $0.577K$ term for small $K$ (it gives $23.0$ instead of $29.3$ for $K=10$).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#4]{Interview question (streaming sample). Items arrive one at a time in a stream of unknown length $n$ and one may keep only $k$ of them in memory. Design an algorithm after which every item seen so far is in the kept sample with the same probability $k/n$, and prove it.}\label{ch33:iq-4}
+\textbf{Algorithm (reservoir sampling, ``Algorithm R'').} Keep the first $k$ items. For item number $i>k$, draw an integer $J$ uniformly from $\{1,\dots,i\}$; if $J\le k$, replace the $J$-th kept item by item $i$; otherwise discard item $i$. Memory is $O(k)$, time $O(1)$ per item, one pass.
+
+\textbf{Proof by induction.} Claim: after item $i$ each of the first $i$ items is in the reservoir with probability $k/i$. For $i=k$ it is $1$. Assume it holds after item $i-1$. Item $i$ enters with probability $k/i$, as required. An older item $j<i$ is in the reservoir with probability $k/(i-1)$; it survives step $i$ unless item $i$ enters ($k/i$) \emph{and} the replaced slot is the one holding $j$ (probability $1/k$), so it survives with probability $1-\frac{k}{i}\cdot\frac1k=\frac{i-1}{i}$. Its overall probability is $\frac{k}{i-1}\cdot\frac{i-1}{i}=\frac ki$. $\square$
+
+\textbf{Check by computation.} For $n=10,k=3$, running the algorithm $60\,000$ times gave inclusion frequencies between $0.2975$ and $0.3039$ for all ten items (target $0.3$).
+
+\textbf{Variants and why it is asked.} (i) Weighted items: give item $x$ the key $u^{1/w_x}$ with $u\sim U(0,1)$ and keep the $k$ largest keys (Efraimidis--Spirakis). (ii) Distributed streams: reservoirs merge. (iii) In ML it gives an unbiased mini-batch or validation sample from logs that do not fit in memory, or a fair subset of a stream of sensor snapshots. A fluid analogy is taking snapshots of a simulation that is too long to store.
+
+\textbf{What to remember.} The replacement probability $k/i$ must shrink as the stream grows; ``replace a random item with probability $1/2$'' is not uniform. Common mistake: shuffling the full data first (requires storing everything).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#5]{Interview question. How can one sample from a categorical distribution $p=(p_1,\dots,p_m)$ without computing a cumulative sum, and why does adding Gumbel noise to the log-probabilities and taking the arg max produce an exact sample? Which method is fastest for many draws from a fixed $p$?}\label{ch33:iq-5}
+\textbf{Standard method.} Compute the cumulative sums $c_j=\sum_{i\le j}p_i$, draw $u\sim U(0,1)$, return the first $j$ with $u<c_j$ (binary search, $O(\log m)$ per draw after $O(m)$ set-up).
+
+\textbf{Gumbel-max trick.} Let $g_i=-\ln(-\ln u_i)$ with $u_i\sim U(0,1)$ independent (standard Gumbel variables, density $\ee^{-g-\ee^{-g}}$). Then
+$$\Pr\big[\arg\max_i(\ln p_i+g_i)=j\big]=p_j.$$
+Proof: $\ln p_i+g_i$ is Gumbel with location $\ln p_i$, with cumulative distribution $F_i(x)=\exp(-p_i\ee^{-x})$. The maximum of independent variables has $\prod_iF_i(x)=\exp(-\ee^{-x}\sum_ip_i)$. The probability that $j$ is the winner is $\int f_j(x)\prod_{i\ne j}F_i(x)\,\dd x=\int p_j\ee^{-x}\exp(-\ee^{-x})\dd x=p_j$ (substitute $s=\ee^{-x}$). Unnormalised weights work too (the normaliser only shifts all Gumbel variables equally), which is why this is used with logits $z_i$: $\arg\max(z_i+g_i)$ is a sample from $\mathrm{softmax}(z)$ without computing exponentials and normalisers.
+
+\textbf{Check.} For $p=(0.5,0.3,0.15,0.05)$ and $2\times10^5$ draws, frequencies were $(0.4997,0.2994,0.1508,0.0500)$.
+
+\textbf{Alias method.} For many draws from a fixed $p$, Walker's alias table (build in $O(m)$) gives $O(1)$ per draw: split the probability mass into $m$ boxes each holding at most two outcomes.
+
+\textbf{Uses.} Sampling tokens from a language model (the logits are already available), differentiable relaxations of discrete choices (Gumbel--softmax: replace arg max by softmax with temperature), negative sampling proportional to frequency$^{3/4}$.
+
+\textbf{What to remember.} Gumbel noise is added to \emph{log}-probabilities; with a temperature, divide the logits before adding noise. Common mistake: adding Gaussian noise (it does not give $p_j$).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#6]{Interview question (near-duplicate detection). A corpus contains $10^8$ documents, each represented as a set of shingles (word $n$-grams). Comparing all pairs is impossible. How do MinHash and locality-sensitive hashing find pairs with Jaccard similarity $J=|A\cap B|/|A\cup B|$ above a threshold, and how are the number of bands $b$ and rows $r$ chosen?}\label{ch33:iq-6}
+\textbf{MinHash.} Apply a random permutation $\pi$ of all possible shingles and record the smallest permuted element of each set, $h_\pi(A)=\min_{x\in A}\pi(x)$. The minimum of $A\cup B$ is equally likely to be any element of $A\cup B$; the two minima coincide exactly when it lies in $A\cap B$. Hence $\Pr[h_\pi(A)=h_\pi(B)]=J(A,B)$: the fraction of agreeing coordinates in a signature of $\ell$ independent hashes estimates $J$ with standard error $\sqrt{J(1-J)/\ell}$. Check: for sets $A=\{0..99\}$, $B=\{40..139\}$ ($J=60/140=0.4286$) $3000$ random permutations gave a collision frequency $0.438$.
+
+\textbf{Banding (LSH).} Split the signature of length $\ell=br$ into $b$ bands of $r$ rows; two documents become a candidate pair if \emph{all} $r$ values agree in \emph{at least one} band. The probability is the S-curve
+$$P(J)=1-(1-J^r)^b,$$
+with its steepest rise near $J^*\approx(1/b)^{1/r}$. Computed examples (values at $J=0.3,0.5,0.7,0.8,0.9$): $(r,b)=(5,20)$: $0.047,0.47,0.975,1,1$ ($J^*=0.55$); $(10,10)$: $0,0.01,0.25,0.68,0.99$ ($J^*=0.79$); $(8,25)$: $0.002,0.09,0.77,0.99,1$ ($J^*=0.67$).
+
+\textbf{Design.} Pick $J^*$ at the target threshold, then trade false negatives (similar pairs missed, left of the curve) against false positives (verified afterwards by exact comparison, cheap). Cost: $O(n\ell)$ to compute signatures and $O(n)$ bucketing, instead of $O(n^2)$ pair comparisons.
+
+\textbf{In ML.} Deduplicating training corpora (duplicates inflate test scores and memorisation, see data leakage), finding contaminated benchmark items, clustering of similar flow snapshots by set descriptors.
+
+\textbf{What to remember.} MinHash estimates the \emph{Jaccard} similarity, not cosine; LSH turns it into a threshold search. Common mistake: using one band of many rows (no recall) or many bands of one row (almost everything is a candidate).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#7]{Interview question (feature hashing). A categorical feature (for example a user identifier) has $n=10^4$ distinct values and one wants a vector of $m=2^{16}$ columns instead of a one-hot encoding with $n$ columns. How does the hashing trick work, how many collisions happen, and why does a random sign make inner products unbiased?}\label{ch33:iq-7}
+\textbf{Method.} Choose a hash function $h:\text{values}\to\{1,\dots,m\}$ and a sign function $s:\text{values}\to\{\pm1\}$. The feature with value $v$ and magnitude $x_v$ adds $s(v)x_v$ to column $h(v)$. No dictionary is stored, unseen values at prediction time are handled automatically, and memory is fixed at $m$.
+
+\textbf{Collisions.} With $n$ values in $m$ columns, the expected number of colliding pairs is $\binom n2/m=762.9$ for $n=10^4,m=2^{16}$ (computed). The probability that a given value shares its column with at least one other is $1-(1-1/m)^{n-1}=0.141$; for $m=2^{14}$ it is $0.457$, for $m=2^{18}$ $0.037$, for $m=2^{20}$ $0.0095$. This is the birthday problem: collisions appear already when $n\sim\sqrt m$, but their \emph{effect} is small if most values are rare or the model is linear and regularised.
+
+\textbf{Unbiased inner products.} Let $\phi(x)_k=\sum_{v:h(v)=k}s(v)x_v$. Then $\langle\phi(x),\phi(y)\rangle=\sum_vx_vy_v+\sum_{v\ne w}s(v)s(w)x_vy_w\,\1[h(v)=h(w)]$. For independent random signs the cross terms have mean zero, so $\E\langle\phi(x),\phi(y)\rangle=\langle x,y\rangle$ and the variance is $\approx\frac1m\big(\|x\|^2\|y\|^2+\langle x,y\rangle^2\big)$. Check: $d=1000$ random features, $m=64$ columns, $400$ random hash functions: true inner product $1041.6$, mean of the estimates $1028.4$, standard deviation $196$ (prediction from the formula is of the same order, $\approx\sqrt{\|x\|^2\|y\|^2/64}\approx 190$). Without the signs, collisions add a positive bias.
+
+\textbf{What to remember.} The trick trades a controlled random error for fixed memory; $m$ should be several times larger than the number of \emph{frequent} values. Common mistakes: using Python's built-in \texttt{hash} (it is randomised per process, so train and serve differ), and losing interpretability (columns cannot be mapped back to values).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#8]{Interview question (collaborative filtering). A ratings matrix $R\in\R^{m\times n}$ ($m$ users, $n$ items) is only partly observed. Explain matrix factorisation $R_{ui}\approx p_u^\top q_i$ with $p_u,q_i\in\R^k$, derive the alternating-least-squares (ALS) update, and say why the regularisation constant $\lambda$ matters so much.}\label{ch33:iq-8}
+\textbf{Model.} Minimise over user factors $p_u$ and item factors $q_i$
+$$\sum_{(u,i)\in\Omega}(R_{ui}-p_u^\top q_i)^2+\lambda\Big(\sum_u\|p_u\|^2+\sum_i\|q_i\|^2\Big),$$
+where $\Omega$ is the set of observed entries. This is a low-rank (rank $k$) approximation fitted \emph{only} on $\Omega$; the singular value decomposition cannot be used directly because the matrix has holes.
+
+\textbf{ALS.} The objective is not jointly convex but is a ridge regression in each $p_u$ if all $q_i$ are fixed. Setting the gradient to zero gives
+$$p_u=\Big(\sum_{i\in\Omega_u}q_iq_i^\top+\lambda I\Big)^{-1}\sum_{i\in\Omega_u}R_{ui}q_i,$$
+where $\Omega_u$ are the items rated by user $u$; the item update is symmetric. Each sweep decreases the objective monotonically, the $m$ (and $n$) solves are independent (so parallel), and the cost is $O(|\Omega|k^2+(m+n)k^3)$.
+
+\textbf{Experiment.} Synthetic data: rank-$5$ truth plus noise of standard deviation $0.3$, $200$ users, $150$ items, $15\%$ observed ($\approx18$ ratings per user), $80\%$ of them used for training. Test RMSE (training RMSE in brackets): $k=5$, $\lambda=0.1$: $1.67$ ($0.42$); $k=5$, $\lambda=5$: $1.02$ ($0.62$); $k=20,\lambda=0.1$: $1.92$ ($0.02$); $k=20,\lambda=5$: $1.08$ ($0.60$); $k=20,\lambda=20$: $2.00$ (underfit, close to predicting a constant; $2.33$ is the RMSE of the global mean). Each user has only $\approx15$ training ratings and $k$ parameters to learn from them, so without regularisation the fit interpolates the noise.
+
+\textbf{What to remember.} The number of ratings per user, not the matrix size, controls the variance; $\lambda$ (and $k$) must be chosen on held-out \emph{entries}. Add biases (user mean, item mean) in practice. Common mistake: treating missing entries as zeros (that is a different problem, appropriate for implicit feedback with confidence weights).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#9]{Interview question (ML system design). Design a recommender for a catalogue of $10^8$ items that answers in about $100$ ms for each of $10^6$ users. Explain the retrieval--ranking cascade, why a single model cannot do both jobs, the cold-start problem, and the metrics.}\label{ch33:iq-9}
+\textbf{Latency budget as a funnel.} Scoring $10^8$ items with a rich model would take $10^8\times$ (a few $\mu$s) $\approx$ minutes. So use stages that shrink the candidate set while enlarging the model:
+\begin{enumerate}
+\item \emph{Candidate retrieval} ($10^8\to10^3$, a few ms): a two-tower model embeds the user (from history, context) and each item with separate networks and scores by a dot product $u^\top v$. Item embeddings are pre-computed and stored in an approximate nearest-neighbour index (HNSW or product quantisation, see the vector-search discussion in the deep-learning chapter), so a query costs $O(\log n)$ distance evaluations. The structure is a factorised model, as in matrix factorisation, with side features.
+\item \emph{Ranking} ($10^3\to10^2$, tens of ms): a heavy model (gradient boosting or a deep network) sees user, item and \emph{cross} features and predicts click and purchase probabilities.
+\item \emph{Re-ranking}: diversity, freshness, business rules, fairness constraints.
+\end{enumerate}
+A single model cannot do both: the cross-feature model needs the pair $(u,v)$ jointly and cannot be pre-indexed.
+
+\textbf{Cold start.} New items have no interactions: use content features (text, image embeddings) in the item tower and exploration (bandits, see the bandit question) to collect data. New users: popular and contextual items, quick onboarding questions.
+
+\textbf{Training pitfalls.} Only positives are observed: sample negatives (in-batch negatives are biased towards popular items; correct with $\log$ sampling probability); exposure bias (see the next questions on position bias); feedback loops that narrow the diversity; train--serve skew in features.
+
+\textbf{Metrics.} Offline: recall@$k$ for retrieval, NDCG and AUC for ranking; online: A/B tests on long-term metrics (retention), guardrails (latency, diversity). Offline and online metrics disagree often because logged data come from the old policy.
+
+\textbf{What to remember.} Say the funnel with numbers, the two-tower versus cross-feature trade-off, cold start and biases. Common mistake: proposing one big neural network scoring all items.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#10]{Interview question (ranking metrics). A search system returns six results with graded relevance $(3,2,3,0,1,2)$ in the displayed order. Define precision@$k$, DCG and NDCG, compute NDCG@6 for this list, and explain the logarithmic discount.}\label{ch33:iq-10}
+\textbf{Definitions.} Let $\mathrm{rel}_i$ be the graded relevance of the result at rank $i$. Precision@$k$ is the fraction of the first $k$ results that are relevant (binary labels). \emph{Discounted cumulative gain}:
+$$\mathrm{DCG}@k=\sum_{i=1}^{k}\frac{2^{\mathrm{rel}_i}-1}{\log_2(i+1)}.$$
+The numerator rewards highly relevant items exponentially (a ``3'' counts $7$, a ``1'' counts $1$); the denominator discounts lower positions. \emph{Normalised} DCG divides by the DCG of the ideal ordering (items sorted by relevance), so $\mathrm{NDCG}\in[0,1]$ and lists for different queries can be averaged.
+
+\textbf{Computation.} The discounts for ranks $1..6$ are $1,0.631,0.5,0.431,0.387,0.356$. The gains $2^{\mathrm{rel}}-1$ are $(7,3,7,0,1,3)$. So DCG $=7+1.893+3.5+0+0.387+1.069=13.848$. The ideal order is $(3,3,2,2,1,0)$ with gains $(7,7,3,3,1,0)$: $7+4.416+1.5+1.293+0.387+0=14.595$. Hence $\mathrm{NDCG}@6=13.848/14.595=0.949$ (computed). With linear gains ($\mathrm{rel}$ instead of $2^{\mathrm{rel}}-1$) the same list gives $0.961$, so the choice of gain matters a little.
+
+\textbf{Why $\log$.} The discount has no deep derivation; it is a smooth, slowly decaying position weight consistent with the empirical drop of examination probability, and $\log_2(i+1)$ equals $1$ at the top. It makes the metric sensitive to swaps at the top (swapping ranks $1,2$ changes the score by a factor $1-0.631$) and insensitive far down. Related metrics: MRR $=\frac1{|Q|}\sum_q1/\mathrm{rank}_q$ (first relevant result), recall@$k$, mean average precision.
+
+\textbf{What to remember.} NDCG is not differentiable in the scores (sorting), hence learning-to-rank uses surrogate pairwise or listwise losses. Common mistakes: using $\log_2 i$ (division by zero at rank $1$), forgetting the normalisation, and comparing NDCG@10 across queries with fewer than $10$ relevant items without noting that the ideal DCG differs.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#11]{Interview question (counterfactual ranking). Clicks on search results are logged. Why does the raw click-through rate of an item reflect both its relevance and its display position, and how does inverse-propensity weighting remove the position bias?}\label{ch33:iq-11}
+\textbf{Model (position-based click model).} A click on item $d$ shown at position $k$ happens if the user \emph{examines} position $k$ (probability $e_k$, decreasing in $k$) and finds the item relevant (probability $\rho_d$): $\Pr(\text{click})=e_k\rho_d$. The raw click-through rate of an item shown mostly at the top is large for reasons of position, and training a ranker on these clicks reinforces the old ranking (a feedback loop).
+
+\textbf{Inverse propensity scoring (IPS).} Weight each click by $1/e_k$. Then $\E[\text{click}/e_k]=\rho_d$ for every position where the item is shown: the weighted click rate is an unbiased estimate of relevance. The propensities $e_k$ are estimated by randomisation experiments (swap adjacent positions, or randomly shuffle a small fraction of traffic).
+
+\textbf{Experiment (simulation).} Five documents with true relevance $\rho=(0.5,0.3,0.2,0.4,0.1)$, examination probabilities $e=(1,0.6,0.4,0.3,0.2)$, random order, $2\times10^5$ impressions. Naive click rates $(0.251,0.148,0.100,0.200,0.050)$ are all about half of $\rho$ (they average the examination probability $0.5$) and so not comparable with true values; IPS estimates are $(0.4995,0.2955,0.1999,0.4007,0.0997)$, within $1.5\%$. If logging used a fixed ranking by relevance, the naive rates are $(0.50,0.12,0.06,0.24,0.02)$: the ratio of the first two documents is $4.2$, the true ratio $1.67$. The order happens to survive here but the magnitudes are strongly distorted.
+
+\textbf{Costs and caveats.} IPS has high variance when $e_k$ is small (weights up to $1/e_5=5$ here, much larger deep down the list); clipping the weights trades bias against variance. It requires the propensity model to be right and every item to have a nonzero chance of exposure (overlap). The same idea evaluates new policies from old logs (off-policy evaluation).
+
+\textbf{What to remember.} Clicks are biased by exposure; correct by $1/\text{propensity}$. Common mistake: dividing by the click rate of the position instead of the \emph{examination} probability, which double-counts the relevance of what was shown there.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#12]{Interview question (censored data). To estimate how long customers stay (or how long a component lasts) one observes lifetimes $T$, but at the end of the study many customers are still active, so only $\min(T,C)$ with a censoring time $C$ is known. Why does dropping or ignoring censored cases bias the estimate, and how does one estimate the rate correctly?}\label{ch33:iq-12}
+\textbf{Idea.} A censored record says ``$T>c$'', not ``$T=c$''. Dropping it removes precisely the long survivors; averaging the observed times treats a still-running customer as having just left. Both underestimate the lifetime.
+
+\textbf{Experiment (simulated).} Exponential lifetimes with rate $\lambda=0.1$ (true mean $10$), uniform censoring on $[0,15]$, $n=2000$, $54.5\%$ censored. Mean of uncensored times only: $4.00$; mean of all observed times $\min(T,C)$: $4.89$; true $10$. Both are off by a factor of two.
+
+\textbf{Likelihood with censoring.} An event at $t_i$ contributes the density $f(t_i)=\lambda\ee^{-\lambda t_i}$; a censored record contributes the survival probability $S(c_i)=\ee^{-\lambda c_i}$. With $d$ events and total observed time $\sum_it_i$,
+$$\ln L=d\ln\lambda-\lambda\sum_it_i\quad\Rightarrow\quad\hat\lambda=\frac{d}{\sum_it_i}=\frac{\text{events}}{\text{exposure}},$$
+with standard error $\hat\lambda/\sqrt d$. Here $\hat\lambda=0.0930\pm0.0031$ (true $0.1$, a deviation of about $2\sigma$ in this run), so $1/\hat\lambda=10.8$. Censored cases contribute exposure but no event.
+
+\textbf{Without a parametric form (Kaplan--Meier).} At each event time $t_j$ with $d_j$ events and $n_j$ still at risk, $\hat S(t)=\prod_{t_j\le t}(1-d_j/n_j)$. In the simulation $\hat S(5)=0.628$ versus the true $\ee^{-0.5}=0.607$, whereas the naive fraction of observed times above $5$ is $0.406$.
+
+\textbf{Machine-learning relevance.} Churn and predictive-maintenance labels (``did it fail within $90$ days?'') are censored by the observation window: recent cases look like survivors. Use survival models (Cox proportional hazards $h(t|x)=h_0(t)\ee^{\beta^\top x}$, discrete-time hazard models) or restrict to cohorts with a full window.
+
+\textbf{What to remember.} Events$/$exposure, not events$/$count. Common mistake: labelling every unfinished case ``no event'' and training a classifier on it.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#13]{Interview question. For count data (number of defects per batch, arrivals per hour) with exposure $t_i$ and features $x_i$, one assumes $y_i\sim\mathrm{Poisson}(\mu_i)$ with $\mu_i=t_i\ee^{\beta^\top x_i}$. Derive the likelihood equations and the Newton (IRLS) update, say what the ``offset'' is, and why ordinary least squares on $y$ is wrong.}\label{ch33:iq-13}
+\textbf{Model.} Poisson regression is a generalised linear model with the log link: $\ln\mu_i=\ln t_i+\beta^\top x_i$, where the known term $\ln t_i$ (the \emph{offset}) has a fixed coefficient $1$. The Poisson variance equals the mean, so the noise is not constant and the data are non-negative integers.
+
+\textbf{Likelihood.} $\ln L=\sum_i[y_i\ln\mu_i-\mu_i-\ln y_i!]$. With $\partial\mu_i/\partial\beta=\mu_ix_i$,
+$$\nabla_\beta\ln L=\sum_ix_i(y_i-\mu_i)=X^\top(y-\mu),\qquad -\nabla^2\ln L=X^\top WX,\quad W=\mathrm{diag}(\mu_i).$$
+The first equation says the residuals are orthogonal to every feature (with an intercept, the fitted counts sum to the observed total). The log-likelihood is concave, so Newton's method, $\beta\leftarrow\beta+(X^\top WX)^{-1}X^\top(y-\mu)$, i.e.\ iteratively reweighted least squares, converges to the unique maximum. The inverse of $X^\top WX$ at the optimum is the covariance of $\hat\beta$.
+
+\textbf{Numerical check.} $n=5000$, true $\beta=(0.3,0.8,-0.5)$, exposures uniform on $[0.5,3]$. IRLS converges in $5$ iterations (gradient $<10^{-6}$): $\hat\beta=(0.304,0.790,-0.490)$ with standard errors $(0.010,0.007,0.007)$. Omitting the offset (fitting $y$ without exposure) gives $(0.618,1.194,-0.757)$: badly biased because the variation of exposure leaks into the features.
+
+\textbf{Why not OLS.} OLS ignores $\mathrm{Var}(y)=\mu$ (heteroscedastic), can predict negative counts, and models $\E[y]$ linearly rather than multiplicatively. A log transform of $y$ fails for $y=0$ and gives the geometric mean, not the mean.
+
+\textbf{Extensions.} Overdispersion ($\mathrm{Var}>\mathrm{mean}$): negative binomial or quasi-Poisson (scale the covariance by the Pearson $\chi^2/\mathrm{d.o.f.}$). Excess zeros: zero-inflated models. Deviance $2\sum[y_i\ln(y_i/\mu_i)-(y_i-\mu_i)]$ replaces the residual sum of squares.
+
+\textbf{What to remember.} Rate $=$ count$/$exposure via the offset; log link gives multiplicative effects, $\ee^{\beta_j}$ being a rate ratio. Common mistake: using the exposure as an ordinary feature with a free coefficient.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#14]{Interview question (CTR prediction). To train a click model on an enormous log with $1\%$ positives, one keeps all positives and only a fraction $w=0.1$ of the negatives. The model then outputs a probability $q$ that is too large. Derive the correction that recovers the true probability $p$, and explain what the training on the subsample changes and what it preserves.}\label{ch33:iq-14}
+\textbf{Idea.} Discarding negatives multiplies the odds of the positive class by $1/w$ in the training data, but it does not change the \emph{ordering} of examples by risk.
+
+\textbf{Derivation.} Let the true probability of a click be $p$ and let a negative be kept with probability $w$ (a positive is always kept). Among \emph{kept} examples, Bayes' rule gives
+$$q=\Pr(y=1\mid x,\text{kept})=\frac{p}{p+(1-p)w},\qquad\text{so}\qquad\frac q{1-q}=\frac1w\,\frac p{1-p}.$$
+Invert the odds: $\dfrac p{1-p}=w\,\dfrac q{1-q}$, i.e.
+$$p=\frac{q}{q+(1-q)/w}.$$
+Example: $q=0.1$, $w=0.1$ gives $p=0.0110$; so a model output of ten percent on the sampled data means one percent on the real traffic. In logit terms the correction is the constant shift $\mathrm{logit}\,p=\mathrm{logit}\,q+\ln w$.
+
+\textbf{Numerical check.} I simulated $2\times10^6$ cases with logits $\mathcal N(-5,1.5^2)$ (base rate $1.83\%$). After keeping $10\%$ of negatives the positive rate is $15.7\%$ ($8.6\times$ larger), and the mean of the sampled-data probabilities $q$ is $0.157$, in agreement. Applying the correction returns $p$ exactly (it is an identity), while the uncorrected values are calibrated only for the subsampled distribution (in each bin the observed positive frequency equalled the mean $q$: e.g.\ $0.179$ versus $0.178$).
+
+\textbf{What changes and what does not.} Ranking metrics (AUC) are unchanged by a monotone map such as this; calibration, log-loss, expected revenue and thresholds are changed and must use the corrected $p$. The same correction applies to class weights (weighting negatives by $1/w$ instead gives the same fit with a different variance).
+
+\textbf{What to remember.} Subsampling negatives shifts the logit by $\ln w$. Common mistake: ignoring the shift in a bidding or budgeting system that multiplies $p$ by a value (it overpays by $1/w$ for small $p$).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#15]{Interview question (German tank problem). Serial numbers $1,\dots,N$ of an unknown number $N$ of items (say, how many training documents exist, or how many tanks) are seen; one draws $k=5$ numbers without replacement and the largest is $m$. Why is $m$ a biased estimate of $N$, and what is an unbiased one?}\label{ch33:iq-15}
+\textbf{Idea.} The largest seen can never exceed $N$, so it is systematically too low. The bias is large for small samples.
+
+\textbf{Expected maximum.} For $k$ draws without replacement from $\{1,\dots,N\}$, $\E[m]=k(N+1)/(k+1)$. For $N=500$, $k=5$: $\E[m]=417.5$; simulation ($10^5$ runs) gave $417.4$. So the naive estimate $m$ is $82.5$ too low on average.
+
+\textbf{Unbiased estimator.} The minimum-variance unbiased estimator is
+$$\hat N=m\Big(1+\frac1k\Big)-1.$$
+Intuition: the gaps between the $k$ sampled numbers (and the gap below the smallest and above the largest) are on average of equal size $\approx N/k$; one expects one more gap of the same size above $m$, hence $m+m/k$ (minus $1$ for discreteness). Check: the mean of $\hat N$ over the $10^5$ simulations was $499.9$ (true $500$).
+
+\textbf{Maximum likelihood fails.} The likelihood is $1/\binom Nk$ for $N\ge m$ and decreasing in $N$, so the maximum-likelihood estimate is $m$ itself: biased low. Likelihood is not automatically unbiased.
+
+\textbf{Applications.} Estimating the size of a population from identifiers, the number of unseen classes or users, collisions in a hash space, the size of an unseen test set from the highest sequence number, estimating the total number of objects in a database from a crawl. The Bayesian answer with a uniform prior up to some cap gives a posterior mean also above $m$.
+
+\textbf{What to remember.} The maximum of a sample underestimates the maximum of the population by $\approx$ (range)$/k$. Common mistake: using the sample maximum, or twice the sample mean (which is also nearly unbiased but has far larger variance, about $N^2/(3k)$ versus $N^2/k^2$).
+\end{qa}
+
+\begin{qa}[interview; IQ33\#16]{Interview question (high-dimensional geometry). Where is a point drawn uniformly from the unit ball in $d$ dimensions? What fraction of the volume lies within $5\%$ of the surface, what is the median radius, and how does one sample uniformly from the ball and from the sphere?}\label{ch33:iq-16}
+\textbf{Volume scaling.} The volume of a ball of radius $r$ in $d$ dimensions is $V_dr^d$. The fraction of the unit-ball volume at distance more than $r$ from the centre is $1-r^d$. So the thin shell $0.95<r<1$ has volume fraction $1-0.95^d$ (computed): $9.8\%$ for $d=2$, $40.1\%$ for $d=10$, $92.3\%$ for $d=50$, $99.4\%$ for $d=100$. The median radius solves $r^d=\tfrac12$: $r=2^{-1/d}=0.707$ (d=2), $0.933$ ($10$), $0.986$ ($50$), $0.993$ ($100$). In high dimension almost all the volume sits at the surface, just as in high dimension almost all of the volume of a cube is in its corners.
+
+\textbf{Sampling.} Draw $g\sim\mathcal N(0,I_d)$; the direction $g/\|g\|$ is uniform on the sphere (the Gaussian density depends only on $\|g\|$, so it is rotation invariant). For the ball, multiply by a radius $R=U^{1/d}$ with $U\sim U(0,1)$ (the radial density is $\propto r^{d-1}$). Rejection sampling from the enclosing cube fails: the acceptance probability is $V_d/2^d$, which is $0.785$ for $d=2$ and $2.5\times10^{-3}$ for $d=10$ (it falls super-exponentially).
+
+\textbf{Gaussian annulus.} A standard Gaussian vector in $d=100$ has $\|g\|=9.97\pm0.71$ (computed from $10^5$ samples; theory $\sqrt d\pm1/\sqrt2$): the norm concentrates within a shell of relative width $1/\sqrt{2d}$ around $\sqrt d$, although the density is highest at the origin. The origin is the most probable \emph{point} but not a typical one.
+
+\textbf{Consequences for ML.} Distances between random points concentrate (nearest-neighbour search degrades), interpolating latent codes along a straight line passes through atypically small norms (use spherical interpolation), and a prior $\mathcal N(0,I)$ for generative models is effectively a thin shell. In a fluid language: the phase-space volume of a high-dimensional system is concentrated on constant-energy shells, which is the basis of the microcanonical ensemble.
+
+\textbf{What to remember.} Volume fraction at radius $\le r$ is $r^d$. Common mistake: believing that uniformly random points in a high-dimensional ball are near the centre.
+\end{qa}
+
+\begin{qa}[interview; IQ33\#17]{Interview question (ML system design). Design a real-time card-fraud detector that must score each transaction within $50$ ms. Which features, labels, model, metric and monitoring would you use, given that only $0.1\%$ of transactions are fraudulent and that fraud labels arrive weeks later?}\label{ch33:iq-17}
+\textbf{Requirements first.} Latency $50$ ms (so the model and its features must be cheap), extreme imbalance ($1$ in $1000$), costs asymmetric (a missed fraud costs the transaction amount, a false decline costs a customer), adversaries who adapt, and \emph{delayed, partial labels}.
+
+\textbf{Features.} Transaction (amount, merchant category, country), account history aggregated over windows (count and sum in the last $1$ min, $1$ h, $1$ day: computed in a streaming feature store so training and serving use the same code), device and location mismatches, graph features (accounts sharing a device). Use point-in-time-correct values to avoid leakage.
+
+\textbf{Labels.} Chargebacks arrive after $30$--$90$ days; recent transactions look legitimate only because the label is missing (censoring, as in the survival question). Train on data older than the maturation window, weighting by delay; use analyst-confirmed fraud as fast signals. Declined transactions have no outcome: selection bias, so keep a small random approve-all holdout for unbiased evaluation.
+
+\textbf{Model.} Gradient-boosted trees on tabular features ($\sim1$ ms), possibly with a small neural network for sequences; a rules layer for hard constraints; negative downsampling with the logit correction of the earlier question to keep probabilities calibrated.
+
+\textbf{Metric and threshold.} Not accuracy ($99.9\%$ by always approving): precision--recall curve, and expected cost $c_{FN}\,\mathrm{FN}+c_{FP}\,\mathrm{FP}$ with the threshold set from costs and review capacity (analysts can review a fixed number of cases per day, so ``recall at a given alert rate'' is the business metric).
+
+\textbf{Monitoring.} Drift of feature distributions (population stability index), score distribution, alert rate, and delayed performance on matured labels; shadow-deploy a new model and compare before switching; automated retraining weekly, because fraud patterns change fast.
+
+\textbf{What to remember.} Mention imbalance, label delay, selection bias, feature consistency and cost-based thresholds. Common mistake: random shuffled cross-validation (leaks the future, see the time-series validation question) and reporting ROC-AUC alone.
+\end{qa}
+%%CH 34
+\begin{qa}[interview; IQ34\#1]{Interview question (debugging). A freshly written neural-network classifier with $K=10$ classes does not learn: the loss stays high. Give a systematic checklist, with the expected numbers, to find the bug (initial loss, overfitting one small batch, learning-rate test, gradient check).}\label{ch34:iq-1}
+\textbf{Principle.} Debug by making the problem trivially easy first, then add complexity; a model that cannot overfit $8$ examples has a bug, not a capacity or data problem. It is like checking a CFD code on a manufactured solution before running the real flow.
+
+\textbf{Checklist with numbers (small experiment: $20$ inputs, one hidden layer of $64$ ReLU units, $256$ examples, plain gradient descent).}
+\begin{enumerate}
+\item \emph{Loss at initialisation.} For small random logits the softmax is nearly uniform and the cross-entropy is $\ln K=2.303$. My run with standard (He) initialisation gave $2.57$ (logits not tiny; still near $\ln K$). A first loss of $170$ appeared when the weights were scaled $10\times$ (saturated, overconfident logits): wrong initial scale. A first loss far from $\ln K$ signals mis-scaled outputs or labels.
+\item \emph{Overfit one small batch.} Training on $8$ examples drove the loss from $2.69$ to $0.0072$ in $200$ steps. If this fails: a wrong gradient, labels not aligned with inputs, a missing activation, frozen parameters, or a learning rate too small.
+\item \emph{Learning-rate extremes.} With a learning rate of $30$ the loss went $2.54,26.9,\infty,\text{NaN}$: divergence. Sweep $10^{-5}$ to $10$ on a log scale for a few hundred steps; the best value lies just below the divergence point.
+\item \emph{Typical bugs.} Applying softmax twice (the network outputs probabilities and the loss applies softmax again): with $K=10$ the loss was stuck at $2.01$ after $300$ steps where the correct code reached $0.19$, because the second softmax compresses the logits into $[0,1]$ and the gradient is damped. Others: forgetting to zero accumulated gradients, wrong dimension in a reduction (a sum over the batch instead of a mean multiplies the effective learning rate by the batch size), dropout or batch-norm in the wrong mode at evaluation, shuffling inputs and labels separately, normalising with test statistics.
+\item \emph{Gradient check.} Compare backpropagation with central differences $[f(\theta+h)-f(\theta-h)]/2h$ in float64 with $h\sim10^{-5}$; the relative error should be $\lesssim10^{-6}$ (see the backpropagation question).
+\item \emph{Then} look at data (visualise a batch with its labels), the learning curves (train versus validation) and the per-class errors.
+\end{enumerate}
+\textbf{What to remember.} Expected initial loss $\ln K$, overfit-one-batch test, LR sweep, gradient check, and the habit of changing one thing at a time. Common mistake: tuning hyperparameters of a pipeline that has a silent bug.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#2]{Interview question. What is a mixture-of-experts (MoE) transformer layer, how does top-$k$ routing work, why does it have many more parameters than it uses per token, and why is a load-balancing loss needed? Compute total and active parameters for $L=32$ layers, model width $d=4096$, $E=8$ experts with feed-forward width $d_{ff}=14336$, top-$k=2$.}\label{ch34:iq-2}
+\textbf{Idea.} In a dense transformer every token passes through the same feed-forward block (FFN). An MoE layer replaces the FFN by $E$ parallel FFNs (``experts'') and a small router $g(x)=\mathrm{softmax}(W_rx)\in\R^E$ that sends each token to its $k$ highest-scoring experts. The output is $\sum_{e\in\mathrm{top}\text{-}k}\tilde g_e(x)\,\mathrm{FFN}_e(x)$ with the selected gate values renormalised to sum to one. Capacity (total parameters) grows with $E$, compute per token only with $k$.
+
+\textbf{Numbers (my hypothetical configuration, computed).} A SwiGLU feed-forward block has three matrices, $3\,d\,d_{ff}=176.2$ million parameters per expert. Attention with $8$ key--value heads of size $128$ has $2d^2+2d\cdot1024=41.9$ million per layer. Without embeddings: total $=L(E\cdot176.2+41.9)\,\mathrm{M}=46.4\times10^9$; active per token $=L(k\cdot176.2+41.9)\,\mathrm{M}=12.6\times10^9$. So one pays the \emph{compute} of a $12.6$B dense model for the \emph{quality capacity} of up to $46$B parameters, but the memory of all $46$B must be held (in GPU memory or sharded across devices), and the decode step is memory-bound (see the earlier question on inference).
+
+\textbf{Load balancing.} Without a constraint the router collapses: a few experts get all tokens, receive all gradient, and improve further (rich get richer), while others stay untrained. The auxiliary loss $\mathcal L_{\mathrm{aux}}=E\sum_{e=1}^{E}f_eP_e$ uses the fraction $f_e$ of tokens sent to expert $e$ and the mean router probability $P_e$; it equals $1$ for a uniform load and is larger otherwise (e.g.\ $1.4$ for $f=(0.3,0.2,0.1,0.1,0.1,0.1,0.05,0.05)$). It is added with a small coefficient. Further tricks: capacity factors that drop overflow tokens, noise in the router, router z-loss for stability.
+
+\textbf{Trade-offs.} Gains: more knowledge per training FLOP. Costs: communication (all-to-all between devices holding different experts), memory, training instability, a harder fine-tuning and a batch-size dependence of the load (small batches use few experts).
+
+\textbf{What to remember.} Total parameters $\ne$ active parameters. Common mistake: quoting an MoE as if it were a dense model of its total size for inference speed.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#3]{Interview question. Assume the final loss of a language model of $N$ parameters trained on $D$ tokens is $L(N,D)=E+A N^{-\alpha}+B D^{-\beta}$ and the training compute is $C=6ND$. For a fixed $C$, derive the compute-optimal $N$ and $D$, and explain why ``train on about $20$ tokens per parameter'' is not a law of nature.}\label{ch34:iq-3}
+\textbf{Setup.} $E$ is the irreducible loss (entropy of text); $A N^{-\alpha}$ is the penalty for a finite model, $BD^{-\beta}$ for finite data. The compute $C=6ND$ is the standard count: $\approx2N$ FLOPs per token forward and $\approx4N$ backward.
+
+\textbf{Derivation.} Eliminate $D=C/(6N)$: $L=E+AN^{-\alpha}+B(6N/C)^{\beta}$. Setting $\partial L/\partial N=0$,
+$$-\alpha AN^{-\alpha-1}+\beta B\Big(\frac6C\Big)^{\beta}N^{\beta-1}=0\ \Rightarrow\ N^{\alpha+\beta}=\frac{\alpha A}{\beta B}\Big(\frac C6\Big)^{\beta}.$$
+Hence
+$$N_{\mathrm{opt}}\propto C^{\beta/(\alpha+\beta)},\qquad D_{\mathrm{opt}}\propto C^{\alpha/(\alpha+\beta)},$$
+and the two exponents add to one. If $\alpha=\beta$ both are $1/2$: double the compute, scale the model and the data by $\sqrt2$ each.
+
+\textbf{Numerical check.} I used illustrative constants $E=1.7$, $A=400$, $B=410$, $\alpha=0.34$, $\beta=0.28$ (of the order of published fits, not a reproduction of them) and minimised numerically: for $C=10^{21},10^{22},10^{23}$ FLOP the optimum $N$ is $1.78\times10^9$, $5.04\times10^9$, $1.43\times10^{10}$ in agreement with the closed form to $5$ digits; the exponent is $\beta/(\alpha+\beta)=0.452$, and the optimal tokens per parameter $D/N$ is $52,66,82$: it grows with $C$ because $\alpha\ne\beta$.
+
+\textbf{Why not a fixed ratio.} The ratio $D/N\propto C^{(\alpha-\beta)/(\alpha+\beta)}$ depends on the fitted exponents, on data quality and repetition, on the architecture. And the compute-optimal model is not the \emph{cost-optimal} one when the model is served to many users: inference cost is $2N$ per generated token, so one trains a smaller model on far more tokens than compute-optimality suggests (a $7$B model on trillions of tokens).
+
+\textbf{What to remember.} Two power laws plus $C=6ND$ give two power-law allocations. Common mistake: extrapolating the fitted law far beyond its range or forgetting that it ignores data repetition and inference cost.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#4]{Interview question (retrieval design). A search system has a keyword ranker (BM25) and a dense-embedding ranker, each returning a ranked list. How does reciprocal rank fusion (RRF) merge them, why does it need no score calibration, and when is hybrid search better than either alone?}\label{ch34:iq-4}
+\textbf{Problem.} BM25 scores are unbounded and depend on the query; cosine similarities lie in $[-1,1]$ and cluster in a narrow band. Adding or averaging raw scores mixes incompatible scales; normalising them is fragile.
+
+\textbf{RRF.} Use only the ranks. For each document $d$ and each ranker $r$ with rank $\mathrm{rank}_r(d)$,
+$$\mathrm{RRF}(d)=\sum_{r}\frac1{k+\mathrm{rank}_r(d)},$$
+with $k=60$ the customary constant (documents missing from a list contribute nothing). Large $k$ flattens the weights so that agreement among rankers matters more than being first in one; small $k$ rewards the top ranks.
+
+\textbf{Worked example.} BM25 list $(d_3,d_1,d_7,d_2,d_5)$, dense list $(d_1,d_4,d_3,d_9,d_2)$. $d_1$: $\frac1{62}+\frac1{61}=0.03252$; $d_3$: $\frac1{61}+\frac1{63}=0.03227$; $d_2$: $\frac1{64}+\frac1{65}=0.03101$; $d_4$: $0.01613$; $d_7$: $0.01587$. Fused order: $d_1,d_3,d_2,d_4,d_7$ (computed). The documents found by both rankers ($d_1,d_3,d_2$) beat any found by one ranker only, even $d_3$ which is first for BM25. With $k=5$ the order starts $d_1,d_3,d_2,d_4$ as well but the gaps are far larger ($0.31$ versus $0.29$ versus $0.21$).
+
+\textbf{When hybrid helps.} Dense retrieval captures paraphrase and semantics but misses exact identifiers, rare names, part numbers and out-of-vocabulary terms; BM25 does the reverse. A fused list has higher recall@$k$ for the downstream reader (for example a language model in retrieval-augmented generation). A learned alternative: train a cross-encoder reranker on the top $50$--$100$ fused candidates (slower but sees query and document jointly).
+
+\textbf{What to remember.} Fusion by ranks avoids calibration; retrieval and reranking are different stages with different recall/precision goals. Common mistake: tuning $k$ and weights on a handful of queries; evaluate on a labelled set with recall@$k$ and NDCG.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#5]{Interview question. For embedding vectors, when do the dot product, the cosine similarity and the Euclidean distance give the same nearest neighbours and when not? Show the identity for unit vectors, and give a numerical example in which they disagree.}\label{ch34:iq-5}
+\textbf{Identities.} For vectors $a,b$: $\|a-b\|^2=\|a\|^2+\|b\|^2-2a\cdot b$, and $\cos\theta=a\cdot b/(\|a\|\|b\|)$. If both are \emph{normalised} ($\|a\|=\|b\|=1$) then $\|a-b\|^2=2-2\cos\theta$ and the dot product equals the cosine: all three induce the same ranking of candidates for a query (verified numerically: for two random unit vectors in $\R^5$ both sides equal $2.1889$). Thus ``normalise embeddings, then use the fastest operation'' is standard: a dot-product index (inner-product search) serves cosine as well.
+
+\textbf{When they differ.} Without normalisation the dot product rewards long vectors (frequent or ``important'' items often have larger norms) and the distance penalises them in a different way. Query $q=(1,0)$ and three documents $d_1=(3,0.5)$, $d_2=(0.9,0.1)$, $d_3=(0.2,0.9)$. Dot products: $3.0,0.9,0.2$ (best: $d_1$). Cosines: $0.986,0.994,0.217$ (best: $d_2$). Euclidean distances: $2.06,0.14,1.20$ (best: $d_2$). So the dot product prefers the long vector $d_1$ pointing roughly the right way, cosine and distance the nearly identical vector $d_2$.
+
+\textbf{Which to use.} The loss decides: contrastive training with a cosine similarity (CLIP, sentence encoders) should be searched with cosine; matrix-factorisation recommenders trained with a dot product encode popularity in the norm, which may be wanted. Euclidean distance is natural for clustering and for metric-learning losses.
+
+\textbf{High-dimensional caveat.} In high dimension distances between random points concentrate and a few vectors become neighbours of everything (\emph{hubness}); centring the embeddings, whitening, or using local scaling mitigates this (the earlier question on nearest neighbours in high dimension).
+
+\textbf{What to remember.} Unit norm makes the three equivalent. Common mistake: indexing unnormalised vectors with an inner-product index and evaluating with cosine (the recall numbers disagree), or forgetting to normalise the \emph{query} (harmless for ranking in a fixed query but not across queries).
+\end{qa}
+
+\begin{qa}[interview; IQ34\#6]{Interview question (metric learning). Define the triplet loss $\max(0,\|f(a)-f(p)\|-\|f(a)-f(n)\|+m)$ for an anchor $a$, a positive $p$ and a negative $n$ with margin $m$. What are easy, semi-hard and hard negatives, and why does the choice of negatives decide whether training works?}\label{ch34:iq-6}
+\textbf{Idea.} Learn an embedding $f$ such that items of the same identity (the same person's face, the same product) are close and different ones are at least a margin $m$ further. It is a loss on \emph{relative} distances: the distance to the negative must exceed the distance to the positive by $m$.
+
+\textbf{Numerical example.} Take the anchor at $0$ on a line, the positive at distance $1$ and margin $m=0.5$. A negative at distance $5$ (easy) gives loss $\max(0,1-5+0.5)=0$: no gradient. A negative at distance $1.2$ (semi-hard: farther than the positive but inside the margin) gives $1-1.2+0.5=0.3$. A negative at distance $0.5$ (hard: closer than the positive) gives $1-0.5+0.5=1.0$.
+
+\textbf{Why sampling matters.} Most random triplets are easy and contribute nothing, so the effective batch is almost empty; gradient signal comes from the hard ones. But choosing the \emph{hardest} negatives in a batch early on can collapse the embedding (all points mapped to one point is a local minimum, since a constant embedding gives $d_{ap}=d_{an}=0$ and loss $m$, a ``safe'' state) and amplifies label noise (a mislabelled image is always the hardest negative). The compromise of FaceNet-type training is \emph{semi-hard mining} (negatives with $d_{ap}<d_{an}<d_{ap}+m$) in large batches, or online mining inside the batch.
+
+\textbf{Related losses.} Contrastive pair loss $y\,d^2+(1-y)\max(0,m-d)^2$, the InfoNCE loss (a softmax over many negatives at once, see the contrastive-learning section, which needs no mining because it weights harder negatives more automatically through the exponential), and proxy-based losses that replace sampled pairs by one learned prototype per class.
+
+\textbf{Practicalities.} Normalise the embedding to unit length (distances then live on a sphere), use batches that contain several samples per identity ($P\times K$ sampling), and evaluate by retrieval (recall@$1$) on unseen identities, not by classification accuracy.
+
+\textbf{What to remember.} Zero loss for easy triplets, collapse for the hardest ones, semi-hard in between. Common mistake: evaluating with identities seen in training.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#7]{Interview question. A convolutional layer maps $C_{in}=128$ channels to $C_{out}=128$ channels with a $3\times3$ kernel. Compare its parameters and multiply--adds with a depthwise-separable convolution (a depthwise $3\times3$ followed by a pointwise $1\times1$), and explain what is lost.}\label{ch34:iq-7}
+\textbf{Standard convolution.} Every output channel combines all input channels over a $k\times k$ window: parameters $C_{in}C_{out}k^2=128\cdot128\cdot9=147\,456$ (ignoring biases). On a feature map with $H\times W$ positions the multiply--adds are $HW$ times that.
+
+\textbf{Depthwise-separable factorisation.} (i) Depthwise: one $k\times k$ filter \emph{per channel}, no mixing across channels: $C_{in}k^2=1152$ parameters. (ii) Pointwise: a $1\times1$ convolution mixing channels at each position: $C_{in}C_{out}=16\,384$. Total $17\,536$. The ratio separable$/$standard is $\frac1{C_{out}}+\frac1{k^2}=0.0078+0.1111=0.1189$, i.e.\ a reduction by a factor $8.41$ (computed; the same factor applies to the multiply--adds because both scale with $HW$). For $k=3$ the reduction approaches $9$ for large $C_{out}$.
+
+\textbf{What is lost.} A standard convolution can learn filters whose spatial pattern differs for each input--output channel pair, a rank-$\min(\cdot)$ tensor $W\in\R^{k^2\times C_{in}\times C_{out}}$. The separable form forces a rank-one structure per pair: the spatial filter depends only on the input channel, the channel mixing only on the output channel. Expressivity is lower but, given the same budget, one can make the network wider and deeper; this is why MobileNet and Xception-type models reach similar accuracy at an order of magnitude less compute.
+
+\textbf{Practical caveats.} The depthwise step has a low arithmetic intensity (few FLOPs per byte moved) so on GPUs the measured speed-up is smaller than the FLOP ratio, while on mobile CPUs it is close. Dilated and grouped convolutions are related factorisations ($g$ groups divide the parameters by $g$). The $1\times1$ convolution alone is a per-position fully connected layer, used to change the number of channels (bottlenecks in ResNets).
+
+\textbf{What to remember.} $\frac1{C_{out}}+\frac1{k^2}$. Common mistake: counting only the depthwise step, or comparing FLOPs without comparing accuracy at equal compute.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#8]{Interview question (training stability). During pre-training of a large model the loss suddenly spikes by a large factor and may or may not recover. List the likely causes and remedies, and explain with the Adam update why a single huge gradient causes a step of bounded but large size.}\label{ch34:iq-8}
+\textbf{The Adam step.} Adam keeps an exponential average $m$ of the gradient (decay $\beta_1=0.9$) and of its square $v$ (decay $\beta_2=0.999$) and updates by $\eta\,m/\sqrt v$. In steady state with noise-dominated gradients of scale $\sigma$ the typical step is $\sqrt{(1-\beta_1)/(1+\beta_1)}\approx0.23$ in units of $\eta$ (my simulation: root-mean-square $0.24$). Suppose a single gradient $g=100\sigma$ arrives. Then $m\approx(1-\beta_1)g=0.1g$ and $v\approx\sigma^2+(1-\beta_2)g^2=\sigma^2+0.001g^2$; for large $g$ the ratio tends to $0.1g/\sqrt{0.001g^2}=0.1/\sqrt{0.001}=3.16$. Simulated step: $3.0$, followed by a slow decay ($2.6,2.4,2.1,2.0,\dots$ over the next steps), i.e.\ about $13\times$ the normal step size, sustained for tens of iterations because $m$ forgets only with the factor $0.9$ per step. Moreover the spike has inflated $v$ (decay $0.999$), so the \emph{following} normal gradients give smaller steps for about a thousand iterations. If the gradient scale rises tenfold permanently, the first $50$ steps average $|{\rm step}|=1.19$ against $0.18$ before (a factor $6.7$) until $v$ catches up.
+
+\textbf{Causes.} (i) A bad data batch (very long or corrupted sequences, repeated tokens). (ii) Learning rate too high for the current sharpness, especially after warm-up. (iii) Attention logits that grow unboundedly (softmax saturation) or large activations in some layers. (iv) Mixed-precision overflow or too small Adam $\epsilon$. (v) Correlated updates in the second-moment estimate after a distribution change (see the numbers above).
+
+\textbf{Remedies.} Gradient-norm clipping (e.g.\ at $1$), a longer warm-up, lower peak learning rate or larger $\beta_2$ adjustments ($0.95$ is sometimes used in large runs so $v$ adapts faster), query--key normalisation, a z-loss on the final logits ($\mathcal L=\ldots+10^{-4}\ln^2 Z$ with $Z=\sum\ee^{z}$), skipping the batch and restarting from the last checkpoint with a different data order, monitoring per-layer gradient norms.
+
+\textbf{What to remember.} Adam's step is bounded by about $(1-\beta_1)/\sqrt{1-\beta_2}\approx3.16$ per spike, which is still $\sim13$ times the typical step. Common mistake: restarting the same run with the same data order and expecting a different outcome.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#9]{Interview question (LLM practicalities). A language model solves a task correctly with probability $p=0.6$ in a single sample. Majority voting over $n$ independent samples (self-consistency) is used. What accuracy results for $n=5,21,101$? Why does the real gain stop much earlier, and what is the limit if the samples are correlated?}\label{ch34:iq-9}
+\textbf{Independent samples (Condorcet).} The number of correct samples is $\mathrm{Binomial}(n,p)$ and the vote is correct if it exceeds $n/2$. Computed: $n=1$: $0.600$; $n=5$: $0.683$; $n=21$: $0.826$; $n=101$: $0.979$. For $p<1/2$ the vote gets \emph{worse}: more samples make the wrong answer certain.
+
+\textbf{Correlated samples.} The samples come from the same model and prompt; whether the task is ``easy'' or ``hard'' is shared. Model it with a task-dependent probability $\pi\sim\mathrm{Beta}(a,b)$ of mean $0.6$ and given pairwise correlation $\rho$ between samples, $a+b=1/\rho-1$ (beta--binomial). Computed accuracy for $n=5,21,101$: $\rho=0.1$: $0.655,0.704,0.728$; $\rho=0.3$: $0.626,0.638,0.642$; $\rho=0.5$: $0.611,0.615,0.616$. As $n\to\infty$ the vote accuracy tends to $\Pr[\pi>1/2]$, which is the fraction of tasks on which the model is \emph{more likely than not} right; for $\rho=0.1$ it is about $0.73$, not $1$. Voting cannot fix tasks where the model is systematically wrong.
+
+\textbf{Practical points.} (i) Voting requires a canonical answer (a number, a label, a code output) to compare; free text needs a verifier or a similarity clustering. (ii) Cost grows linearly in $n$. (iii) A good verifier (unit tests for code, a reward model) helps more than voting: best-of-$n$ with a perfect verifier succeeds if \emph{any} sample is correct, i.e.\ with probability $1-(1-p)^n$ ($0.99$ for $n=5$ if independent). (iv) Sampling temperature adds diversity (lower $\rho$) but lowers per-sample accuracy $p$.
+
+\textbf{What to remember.} Independent voting amplifies $p>1/2$ quickly, correlation caps the gain at the fraction of ``solvable'' tasks. Common mistake: using the binomial formula for the samples of one model and reporting the optimistic numbers.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#10]{Interview question (estimation). Estimate the cost and latency of serving a $7$-billion-parameter language model in half precision for a chatbot: memory, the time to generate one token for one user, the time to process a $2000$-token prompt, and the GPU cost per request, stating all assumptions.}\label{ch34:iq-10}
+\textbf{Assumptions (illustrative, not measured).} Weights in 16 bit: $2$ bytes per parameter. One accelerator with $80$ GB memory, effective memory bandwidth $2$ TB/s and effective arithmetic throughput $10^{14}$ FLOP/s (about $40\%$ of a nominal peak). Rent price $\$2$ per GPU-hour. Prompt $2000$ tokens, answer $300$ tokens.
+
+\textbf{Memory.} Weights $7\times10^9\times2=14$ GB. The rest is for the key--value cache, which per token and layer stores $2d_{kv}$ numbers; the cache is what limits the number of concurrent users.
+
+\textbf{Decoding one token.} Each generated token needs one pass over all weights: $14$ GB $/\,2$ TB/s $=7$ ms. This step is \emph{memory-bound}: its arithmetic ($2N=14$ GFLOP) would take only $0.14$ ms at the assumed throughput. Hence $\approx143$ tokens per second for one user and $300\times7=2.1$ s for the answer. Batching $B$ users shares the same weight read, so throughput rises almost linearly with $B$ until compute or the cache saturates.
+
+\textbf{Prompt processing (prefill).} The $2000$ tokens are processed in parallel: $2N\times2000=2.8\times10^{13}$ FLOP, $0.28$ s at $10^{14}$ FLOP/s: \emph{compute-bound}.
+
+\textbf{Cost.} With batch $32$ the decode time per request is $2.1/32=0.066$ s of GPU time; plus $0.28$ s of prefill: $0.35$ s. At $\$2/3600$ per GPU-second: $\$1.9\times10^{-4}$ per request, about $\$190$ per day for $10^6$ requests (computed). Prefill dominates the cost here; prefix caching of a shared system prompt and shorter prompts reduce it directly.
+
+\textbf{Levers.} Quantise to $8$ or $4$ bits (fewer bytes per weight: decoding speeds up in proportion since it is bandwidth-bound), grouped-query attention (a smaller cache), continuous batching, speculative decoding, tensor parallelism for latency.
+
+\textbf{What to remember.} Decode: bytes$/$bandwidth. Prefill: FLOPs$/$throughput. State the assumptions. Common mistake: using FLOPs to estimate decode latency.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#11]{Interview question. A language model has width $d=4096$, $L=32$ layers and a vocabulary of $V=128\,000$ tokens. How much of the compute and of the parameters belongs to the output (softmax) layer, how much memory do the logits of a training batch need, and what are the remedies?}\label{ch34:iq-11}
+\textbf{Output layer.} The final linear map $W_{\mathrm{out}}\in\R^{d\times V}$ turns a hidden vector into $V$ logits. Parameters: $dV=5.24\times10^8$. Per token it costs $2dV=1.05$ GFLOP. A transformer layer has about $12d^2$ parameters (attention $4d^2$, a feed-forward block with width $4d$: $8d^2$), so $32$ layers have $6.4\times10^9$ parameters and cost $2\times6.4\times10^9=12.9$ GFLOP per token. The output layer therefore takes $1.05/(12.9+1.05)=7.5\%$ of the forward FLOPs and $8\%$ of the parameters (computed). For a small model with large $V$ this fraction is much larger.
+
+\textbf{Memory of logits.} For a micro-batch of $8192$ tokens the logits matrix has $8192\times128\,000=1.05\times10^9$ entries: in float32 $4.2$ GB (computed), plus the same size for the softmax and the gradient, all alive at the same time at the end of the forward pass: often the peak of the memory. Computing the loss in chunks (fusing the matrix product, log-softmax and cross-entropy, recomputing in the backward pass) removes this peak.
+
+\textbf{Other remedies.} \emph{Weight tying}: use the embedding matrix (transposed) as $W_{\mathrm{out}}$ and save $dV$ parameters. \emph{Sampled softmax}, \emph{noise-contrastive estimation} and \emph{adaptive/hierarchical softmax} approximate the normalisation sum over $V$ using a few negatives or a tree of classes; they are training-time approximations, biased for the true probabilities, and at generation time the full softmax is still needed. \emph{Better tokenisation} (a larger vocabulary gives shorter sequences: fewer layer-FLOPs per text but a larger output layer, a trade-off).
+
+\textbf{Numerical stability.} Compute the loss with the log-sum-exp trick in float32 even if the network runs in half precision, since the exponentials overflow beyond $z\approx11$ in float16.
+
+\textbf{What to remember.} Cost $\propto dV$ per token, memory $\propto(\text{tokens})\times V$. Common mistake: ignoring the logits when sizing the maximum batch.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#12]{Interview question (numerics). Why does training in 16-bit floating point (fp16) need ``loss scaling'' while bfloat16 does not? Give the ranges and show how many small gradients underflow.}\label{ch34:iq-12}
+\textbf{Number formats.} fp16 has $5$ exponent bits and $10$ mantissa bits: the largest value is $65\,504$, the smallest normal number $6.1\times10^{-5}$, the smallest subnormal $6.0\times10^{-8}$, and the relative resolution $2^{-10}\approx10^{-3}$ (machine epsilon $9.8\times10^{-4}$). bfloat16 keeps the $8$ exponent bits of float32 (range $\sim10^{-38}$ to $3\times10^{38}$) with only $7$ mantissa bits (epsilon about $8\times10^{-3}$, coarser).
+
+\textbf{The problem.} Gradients in deep networks are often tiny. In fp16 anything below $\sim3\times10^{-8}$ becomes zero. Experiment: $10^5$ gradient entries drawn from $\mathcal N(0,(10^{-6})^2)$, cast to fp16: $2.3\%$ became exactly $0$ (and many more lost digits as subnormals). Multiplying the loss by $S=1024$ before backpropagation (gradients scale by the chain rule) reduced the zero fraction to $4\times10^{-5}$; $S=2^{16}$ gave no underflow at all in this example (the scaled values are about $0.07$, still far below the overflow limit).
+
+\textbf{Loss scaling recipe.} Keep a float32 \emph{master copy} of the weights; run the forward and backward passes in fp16 with the loss multiplied by $S$; unscale the gradients (divide by $S$) in float32; if any gradient is infinite or NaN, skip the step and halve $S$; after, say, $2000$ successful steps double $S$ (dynamic loss scaling).
+
+\textbf{Why the master copy.} An update $\eta g$ added to a weight near $1$ is lost if it is smaller than the spacing: in fp16, $1+10^{-4}$ rounds back to $1$ (computed), whereas $1+5\times10^{-4}$ rounds to $1.001$. Small learning-rate updates need float32 accumulation. Also sums (softmax normalisers, layer-norm variances, loss reductions) are done in float32.
+
+\textbf{Why bfloat16 is easier.} The range equals float32, so neither underflow nor overflow of gradients is a problem and no scaling is needed; the price is coarser rounding of each number, which noisy SGD tolerates. Hence the popularity of bfloat16 for large models.
+
+\textbf{What to remember.} fp16: narrow range, finer precision: needs scaling. bf16: wide range, coarse precision. Common mistake: believing that the master weights can be kept in fp16 as well.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#13]{Interview question. An autoencoder (or its linear version, principal component analysis) is trained on normal sensor data and a large reconstruction error is used to flag anomalies. Why can an obvious anomaly be reconstructed perfectly and therefore be missed? Demonstrate with a numerical example.}\label{ch34:iq-13}
+\textbf{Idea.} An autoencoder learns to reconstruct points that lie near the \emph{manifold of normal data}; the reconstruction error measures the distance to that manifold, not the distance to the normal \emph{distribution}. An anomaly that lies on the manifold but far from the data cloud has zero error.
+
+\textbf{Experiment.} Normal data: $2000$ points in $d=20$ dimensions generated in a $3$-dimensional subspace with standard deviations $(3,2,1.5)$ plus noise $0.05$ in all directions. A linear autoencoder with a bottleneck of $3$ (equal to PCA with three components) gives a mean reconstruction error of $0.20$, with the $99$th percentile at $0.29$ (threshold). Two types of anomalies, $200$ points each: (A) ordinary Gaussian points in all $20$ dimensions (off the subspace); (B) points inside the subspace with standard deviation $12$ in each direction (norm $18.2$, five times the typical norm $3.6$ of normal data). Result: type A has mean error $4.05$ and is detected $100\%$; type B has mean error $0.042$ and is detected $0\%$ (below even normal data, since the large component is reconstructed exactly and the noise component is the same).
+
+\textbf{Remedies.} (i) Use the latent code as well: a Mahalanobis distance or likelihood in the latent space (the density of the code, as in a variational autoencoder, or the PCA statistic $T^2$ along with the residual statistic $Q$, as in classical process monitoring). (ii) Add a density model (normalising flow) or a one-class method. (iii) A bottleneck that is too wide reconstructs everything (including anomalies), too narrow rejects normal variability; select it with a validation set that contains known anomalies if possible. (iv) Denoising autoencoders and contractive penalties make the map less of an identity. (v) Note that deep autoencoders can reconstruct unseen types of data surprisingly well (a model trained on one image set reconstructs other images), so error is a weak detector there.
+
+\textbf{What to remember.} Reconstruction error detects \emph{off-manifold} anomalies only. Common mistake: using the error alone as an anomaly score without testing against in-distribution but extreme samples.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#14]{Interview question. Why can a sufficiently large network fit completely random labels, and what does this say about the classical explanation of generalisation by ``small capacity''? Illustrate with the number of parameters needed to interpolate $n=200$ random labels.}\label{ch34:iq-14}
+\textbf{Observation (Zhang et al., 2017).} Large networks trained with SGD reach zero training error on image sets whose labels have been randomly permuted, yet the same networks generalise on the true labels. A capacity measure (VC dimension, Rademacher complexity of the whole class) that is large enough to fit noise cannot by itself explain good generalisation on real labels.
+
+\textbf{Simplest demonstration.} Take $n=200$ points in $d=30$ dimensions with labels $\pm1$ chosen by coin flips. A fixed random hidden layer with $p$ ReLU units followed by a least-squares readout (a random-feature model, linear in $p$ parameters) has a feature matrix $F\in\R^{n\times p}$; for $p\ge n$ it is generically of rank $n$ and fits any labels exactly. Computed training accuracy: $p=50$: $0.73$; $p=100$: $0.87$; $p=200$: $1.00$; $p=400$ and $2000$: $1.00$. Test accuracy on fresh random labels is $0.50$ throughout, as it must be: there is nothing to learn. So memorisation capacity switches on at $p\approx n$ (the interpolation threshold, where the double-descent peak of the test error on real data sits).
+
+\textbf{Implications.} (i) A model's ability to fit noise does not prevent it from learning real structure; \emph{which} interpolating solution is found matters. Gradient descent from small initialisation selects the minimum-norm (smoothest) interpolant in linear and kernel regimes: an implicit regularisation. (ii) The randomisation test is a practical sanity check: if a model reaches the same training loss on shuffled labels, its training loss says little about learning; compare validation performance. (iii) Explicit regularisation (weight decay, dropout, augmentation) improves accuracy but is not what prevents memorisation. (iv) Memorisation has consequences for privacy (membership inference) and for noisy labels, where a large network eventually fits the wrong labels, so one uses early stopping or robust losses.
+
+\textbf{What to remember.} Capacity to interpolate noise does not imply bad generalisation on structured data. Common mistake: concluding that bigger models always overfit, or that they never do.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#15]{Interview question (system design with numbers). Design the index for semantic search over $N=10^7$ text chunks represented by $768$-dimensional embeddings. How much memory do the vectors need in float32, float16 and with product quantisation (PQ) at $96$ bytes per vector, what does brute-force search cost per query, and why is approximate search used?}\label{ch34:iq-15}
+\textbf{Memory (computed).} float32: $10^7\times768\times4=30.7$ GB; float16: $15.4$ GB; product quantisation (the vector is split into $96$ sub-vectors, each replaced by the index of the nearest of $256$ centroids, one byte each): $10^7\times96=0.96$ GB, a $32\times$ compression at the price of an approximation error in the distances. A graph index of the HNSW type stores about $2M$ neighbour ids per vector ($M=32$ gives $2.6$ GB with $4$-byte ids), additional to the vectors if these are kept uncompressed.
+
+\textbf{Brute force.} One query against all vectors costs $2Nd=1.5\times10^{10}$ multiply--adds ($15.4$ GFLOP), and the whole $30.7$ GB must be read: at $2$ TB/s memory bandwidth that is $15$ ms \emph{at best}, per query. A thousand queries per second would need $15$ GPUs' worth of bandwidth, and exact search is not scalable to $10^9$ vectors.
+
+\textbf{Approximate nearest neighbours.} (i) \emph{HNSW}: a hierarchical navigable small-world graph; a query greedily walks from a coarse layer to the finest, visiting of the order of a few thousand vectors instead of $10^7$ (typical, not measured here), with recall governed by the search breadth \texttt{ef}. (ii) \emph{IVF}: cluster vectors in $\sqrt N\approx3000$ cells (k-means) and search only the $n_{\text{probe}}$ nearest cells; combined with PQ (IVF-PQ) it fits billions of vectors on one machine. (iii) Tune recall versus latency on a held-out query set with exact search as ground truth (recall@$10$).
+
+\textbf{Filters and updates.} Metadata filters (tenant, date) interact badly with graph search (the filter can disconnect the walk): pre-filter by partition or post-filter with over-fetching. Index builds and deletions are costly; use a segment structure with periodic merging.
+
+\textbf{Quality is not only the index.} Chunk size and overlap, the embedding model, query rewriting, hybrid search and reranking (see the fusion question) often matter more than the last $2\%$ of ANN recall.
+
+\textbf{What to remember.} Memory $=Nd\times$bytes; brute force is bandwidth-bound; ANN trades recall for speed. Common mistake: forgetting the index overhead and replicas when sizing memory.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#16]{Interview question. Activation (gradient) checkpointing stores only some layer activations during the forward pass and recomputes the others in the backward pass. For a network of $L=48$ equal layers, what checkpoint spacing minimises memory, how much memory is saved, and how much extra compute does it cost?}\label{ch34:iq-16}
+\textbf{Setting.} Backpropagation needs the activations of every layer. Storing them all costs $L$ memory units (one unit per layer). With checkpointing one keeps the input of every $s$-th layer (a \emph{segment} boundary); during the backward pass one segment at a time is recomputed from its checkpoint and its internal activations are held while that segment is differentiated.
+
+\textbf{Memory.} Stored checkpoints: $L/s$. Activations held inside the segment being processed: $s$. Total $M(s)=L/s+s$. Minimising over $s$: $\dd M/\dd s=-L/s^2+1=0\Rightarrow s=\sqrt L$, $M_{\min}=2\sqrt L$. For $L=48$ the best integer is $s=7$ with $M=48/7+7=13.86$ (while $2\sqrt{48}=13.86$), against $48$ without checkpointing: $3.5\times$ less memory (computed).
+
+\textbf{Compute.} Without checkpointing: one forward cost $F$ and a backward cost about $2F$ (it needs gradients with respect to activations and weights), total $3F$. With checkpointing every layer is recomputed once more in the forward direction: total $4F$, an overhead of $33\%$ (the backward pass is unchanged). Cost versus gain: one-third more time buys a several-fold larger batch or model.
+
+\textbf{Practice.} Frameworks checkpoint each transformer block ($s=1$ in the sense of one block per segment boundary, giving memory $\sim L\times$ (block input)$+$ one block's internal activations), because the internal activations of a block (attention scores, feed-forward intermediates) are much larger than its input. Selective recomputation (recompute only the cheap but large operations, such as the attention softmax) saves most of the memory for a few percent of compute; combining with FlashAttention makes the attention matrix never stored. Recursive (multi-level) checkpointing gives $O(L^{1/k})$ memory for $k$ extra forward passes.
+
+\textbf{What to remember.} $M=L/s+s$, optimum $2\sqrt L$, one extra forward pass. Common mistake: expecting checkpointing to help the memory of weights and optimiser state (it only affects activations) or to be free.
+\end{qa}
+
+\begin{qa}[interview; IQ34\#17]{Interview question. How does the gradient noise scale $\mathcal B_{\mathrm{noise}}=\mathrm{tr}\,\Sigma/\|G\|^2$ determine the ``critical batch size'' beyond which larger mini-batches stop reducing the number of training steps? Derive the optimal step and the decrease of the loss for a quadratic model and check it numerically.}\label{ch34:iq-17}
+\textbf{Setup.} Let $G=\nabla L(\theta)$ be the true gradient, $\Sigma$ the covariance matrix of the per-example gradient, $H$ the Hessian, and $\hat g_B$ the mini-batch gradient of $B$ examples: mean $G$, covariance $\Sigma/B$. A step $\theta\to\theta-\varepsilon\hat g_B$ changes the loss, to second order and in expectation, by
+$$\E\,\Delta L=-\varepsilon\|G\|^2+\tfrac12\varepsilon^2\Big(G^\top HG+\frac{\mathrm{tr}(H\Sigma)}{B}\Big).$$
+(The noise adds a positive curvature penalty proportional to $1/B$.) For $H=\lambda I$: $\E\Delta L=-\varepsilon\|G\|^2+\frac12\lambda\varepsilon^2\|G\|^2(1+\mathcal B_{\mathrm{noise}}/B)$ with $\mathcal B_{\mathrm{noise}}=\mathrm{tr}\Sigma/\|G\|^2$.
+
+\textbf{Optimal step and decrease.} Minimising over $\varepsilon$:
+$$\varepsilon_{\mathrm{opt}}(B)=\frac1{\lambda(1+\mathcal B_{\mathrm{noise}}/B)},\qquad -\Delta L_{\mathrm{opt}}(B)=\frac{\|G\|^2}{2\lambda}\,\frac1{1+\mathcal B_{\mathrm{noise}}/B}.$$
+So the best progress per step saturates at $\|G\|^2/2\lambda$ for $B\gg\mathcal B_{\mathrm{noise}}$ (full-batch gradient descent), and for $B\ll\mathcal B_{\mathrm{noise}}$ it is proportional to $B$ (a larger batch is as good as a proportionally larger learning rate: the linear scaling rule). To reach a given loss one needs steps $S=S_{\min}(1+\mathcal B_{\mathrm{noise}}/B)$ and $E=BS=E_{\min}(1+B/\mathcal B_{\mathrm{noise}})$ examples; at $B=\mathcal B_{\mathrm{noise}}$ one needs twice the minimum steps and twice the minimum data: the \emph{critical batch size}.
+
+\textbf{Numerical check.} $D=10$ coordinates, $\lambda=2$, $\theta=\mathbf1$ ($G=2\cdot\mathbf1$, $\|G\|^2=40$), per-coordinate gradient noise variance $4$, so $\mathrm{tr}\Sigma=40$ and $\mathcal B_{\mathrm{noise}}=1$. Monte Carlo over $4000$ batches per step size; best $\varepsilon$ (theory) and loss decrease (theory): $B=1$: $0.26$ ($0.25$), $5.08$ ($5.00$); $B=4$: $0.40$ ($0.40$), $8.01$ ($8.00$); $B=16$: $0.47$ ($0.47$), $9.42$ ($9.41$); $B=256$: $0.50$ ($0.50$), $9.96$ ($9.96$).
+
+\textbf{Practice.} $\mathcal B_{\mathrm{noise}}$ is small early in training (gradients large and coherent) and grows as the loss falls (the gradient shrinks while the noise persists), so the useful batch size increases during training; harder tasks have larger values. It is estimated by comparing gradient norms at two batch sizes. Beyond $\mathcal B_{\mathrm{noise}}$ more GPUs reduce wall-clock time very little.
+
+\textbf{What to remember.} Small batches: noise-dominated, scale the learning rate with $B$; large batches: curvature-limited. Common mistake: scaling the learning rate linearly forever (it fails beyond the critical batch size).
+\end{qa}

@@ -1,0 +1,223 @@
+%%CH 05
+\begin{qa}[notebook Q725]{Fano's inequality $H(X|Y)\le\Hb(P_e)+P_e\log_2(M-1)$ bounds the uncertainty about a variable $X$ with $M$ values left after observing $Y$, where $P_e$ is the error probability of the best guess $\hat X(Y)$ and $\Hb$ is the binary entropy. When does equality hold, when is it loose, and how does it compare with the Hellman--Raviv bound $P_e\le\frac12H(X|Y)$ (entropy in bits)?}\label{ch05:cp-q725}
+\textbf{Equality.} Fano's proof uses two inequalities: $H(E|\hat X)\le H(E)=\Hb(P_e)$ for the error indicator $E=\1\{\hat X\ne X\}$, and $H(X|E=1,\hat X)\le\log(M-1)$. Equality needs (i) the error event independent of the guess $\hat X$, and (ii) given an error, $X$ uniform on the $M-1$ wrong values (and $\hat X$ a sufficient description of $Y$ for $X$). Example: $X$ uniform on $4$ values, $Y=X$ with probability $0.9$, otherwise uniform on the other three values; then $H(X|Y)=\Hb(0.1)+0.1\log_23=0.627$ bit exactly.
+
+\textbf{Looseness.} Fano uses only $P_e$ and $M$, not the shape of the wrong-answer distribution. Take $Y=X$ with probability $0.9$ and otherwise always the same wrong value $X+1\bmod4$. Then given $Y=y$, $X$ is $y$ or $y-1$ with probabilities $0.9,0.1$, so $H(X|Y)=\Hb(0.1)=0.469$ bit and $P_e=0.1$, while Fano's right side is $0.627$. Read backwards, Fano only guarantees $P_e\ge0.0685$ (the root of $\Hb(p)+p\log_23=0.469$), against the true $0.1$: errors concentrated on one value cost less entropy than Fano allows.
+
+\textbf{Hellman--Raviv.} It goes the other way, $P_e\le\frac12H(X|Y)$: here $0.1\le0.234$, true but also not tight. So Fano lower-bounds the error from the entropy, Hellman--Raviv upper-bounds it. Sharper statements use the whole posterior: $P_e=1-\E\max_xP(x|Y)$ is exact, and Feder--Merhav-type bounds relate $P_e$ and $H(X|Y)$ more tightly than Fano by optimising over posterior shapes.
+
+\textbf{What to remember.} Fano is exact only for the symmetric ``uniform wrong value'' channel; its strength is that it is simple and gives a clean converse when $\log M$ grows with the block length, not that it is sharp pointwise.
+\end{qa}
+
+\begin{qa}[notebook Q728]{Fano's inequality needs a finite alphabet of $M$ values. How is it used for a continuous or infinite parameter $\theta$ observed through data $Z$ (for example to bound the error of any estimator)? Describe the reduction to a finite packing set, the resulting bound, and the main technical difficulties.}\label{ch05:cp-q728}
+\textbf{Idea.} Replace the continuous problem by a finite hypothesis-testing problem, to which ordinary Fano applies; differential entropy is not used because it can be negative and is not invariant.
+
+\textbf{Reduction.} Choose parameters $\theta_1,\dots,\theta_M$ that are $2\epsilon$-separated, $d(\theta_i,\theta_j)\ge2\epsilon$ for $i\ne j$ (a packing set, $M=$ packing number). Draw an index $V$ uniformly on $\{1,\dots,M\}$ and data $Z\sim P_{\theta_V}$. Given any estimator $\hat\theta(Z)$, define $\hat V$ as the index of the nearest $\theta_j$. If $d(\hat\theta,\theta_V)<\epsilon$ then $\hat V=V$ (by the triangle inequality), so $\Pr[d(\hat\theta,\theta_V)\ge\epsilon]\ge\Pr[\hat V\ne V]$.
+
+\textbf{Fano.} For uniform $V$, $H(V|Z)=\log M-\I{V}{Z}$ and $H(V|Z)\le\log2+P_e\log M$ (using $\Hb\le\log2$), hence
+\[\Pr[\hat V\ne V]\ge1-\frac{\I{V}{Z}+\log2}{\log M}.\]
+The mutual information is bounded through the pairwise divergences, since $\I{V}{Z}=\min_Q\frac1M\sum_iD(P_{\theta_i}\|Q)\le\frac1{M^2}\sum_{i,j}D(P_{\theta_i}\|P_{\theta_j})\le\max_{i,j}D(P_{\theta_i}\|P_{\theta_j})$ (take $Q$ equal to the mixture, then the average over $j$ by convexity). So if the data cannot separate the hypotheses ($\I{V}{Z}\ll\log M$), every estimator errs by at least $\epsilon$ with probability bounded away from $0$.
+
+\textbf{Difficulties.} (i) Constructing a large packing set whose points are still statistically close (the tradeoff between $\log M$ and the divergence). (ii) Bounding $\I{V}{Z}$ for the model at hand, which needs divergences to be finite (singular measures give $D=\infty$). (iii) Translating a probability of misidentification into the risk of the continuous loss (a Markov-inequality step, which loses constants). (iv) The bound only gives the correct rate, not sharp constants.
+\end{qa}
+
+\begin{qa}[notebook Q730]{Compare Fano's inequality with the data-processing inequality, Pinsker's inequality $D(P\|Q)\ge2\,\mathrm{TV}(P,Q)^2$ (in nats) and plain mutual-information bounds $\I{X}{Y}\le C$. What does each one conclude, and when is Fano the right tool? Give a numerical illustration of Fano and of Pinsker.}\label{ch05:cp-q730}
+\textbf{What each says.}
+\begin{itemize}
+\item \emph{Data processing:} for a Markov chain $X\to Y\to Z$, $\I{X}{Z}\le\I{X}{Y}$. It says how information can only shrink along processing; it does not mention error probabilities.
+\item \emph{Pinsker:} total variation is controlled by relative entropy, $\mathrm{TV}\le\sqrt{D/2}$ (nats). Useful to turn a small divergence into closeness of two distributions, hence into a bound on the advantage of distinguishing \emph{two} hypotheses.
+\item \emph{Mutual-information bounds} such as $\I{X}{Y}\le C$ (capacity) or $\I{V}{Z}\le\max D(P_i\|P_j)$ quantify how much the observation can reveal, with no decision involved.
+\item \emph{Fano:} converts that information into an operational statement, $P_e\ge1-\frac{\I{X}{Y}+1}{\log M}$ for uniform $X$ over $M$ alternatives: not enough information implies a large error.
+\end{itemize}
+\textbf{Choosing.} Use Fano when the goal is a lower bound on error among many ($M\gg2$) alternatives (channel converse, minimax lower bounds); data processing when tracking information through a pipeline; Pinsker for two-point (Le Cam) arguments or to compare distributions; the mutual-information bound as the ingredient that feeds Fano.
+
+\textbf{Numbers.} (a) $P=\mathcal N(0,1)$, $Q=\mathcal N(0.5,1)$: $D=0.5^2/2=0.125$ nat, $\mathrm{TV}=2\Phi(0.25)-1=0.197$, so Pinsker's lower bound $2\,\mathrm{TV}^2=0.078\le0.125$ holds (loose by a factor $1.6$). (b) $M=1024$ equally likely hypotheses and $\I{X}{Y}=5$ bits: $P_e\ge1-\frac{5+1}{10}=0.4$; Pinsker alone, being a two-hypothesis tool, gives nothing comparable.
+\end{qa}
+
+\begin{qa}[notebook Q731]{A decoder may output a list $\mathcal L(Y)$ of at most $L$ candidates for a variable $X$ with $M$ values, and an error occurs when $X\notin\mathcal L(Y)$, with probability $P_e$. Derive a version of Fano's inequality for this list decoding and illustrate it with $M=1024$, $L=8$ and $\I{X}{Y}=5$ bits for uniform $X$.}\label{ch05:cp-q731}
+\textbf{Setup.} Let $E=\1\{X\notin\mathcal L(Y)\}$, $\Pr(E=1)=P_e$. Pad each list to exactly $L$ elements (this does not increase the error).
+
+\textbf{Derivation.} Since $E$ is a function of $(X,Y)$, the chain rule gives $H(X|Y)=H(E,X|Y)=H(E|Y)+H(X|E,Y)$. Bound $H(E|Y)\le H(E)=\Hb(P_e)$. If $E=0$, $X$ is one of the $L$ list entries, so $H(X|E=0,Y)\le\log L$. If $E=1$, $X$ is outside the list, one of $M-L$ values, so $H(X|E=1,Y)\le\log(M-L)$. Therefore
+\[H(X|Y)\le\Hb(P_e)+(1-P_e)\log L+P_e\log(M-L).\]
+Using $\Hb\le1$ bit and $(1-P_e)\log L+P_e\log(M-L)\le\log L+P_e\log\frac ML$ gives the simplified form $H(X|Y)\le1+\log L+P_e\log\frac ML$. For uniform $X$, $H(X|Y)=\log M-\I{X}{Y}$, so
+\[P_e\ge1-\frac{\I{X}{Y}+1}{\log(M/L)}.\]
+For $L=1$ this reduces to ordinary Fano (with $\log M$ instead of $\log(M-1)$).
+
+\textbf{Numbers.} $M=1024$, $L=8$, $\I{X}{Y}=5$ bits: $P_e\ge1-\frac6{10-3}=0.143$; solving the unsimplified inequality $\Hb(p)+(1-p)\cdot3+p\log_21016=5$ gives the sharper $P_e\ge0.187$. A random-table check ($2\times10^4$ joint laws, best list chosen by posterior probability) confirmed the inequality in every case. Allowing $8$ guesses lowers the error floor, but only through the effective alphabet size $M/L$.
+\end{qa}
+
+\begin{qa}[notebook Q733]{What are the limitations of Fano's inequality $H(X|Y)\le\Hb(P_e)+P_e\log_2(M-1)$, and of its inverted form $P_e\ge1-\frac{\I{X}{Y}+1}{\log_2M}$, when the error probability is very small or very large (or $M$ is small)? Give numerical examples.}\label{ch05:cp-q733}
+\textbf{Very small $P_e$.} The inequality is first-order correct only if the wrong values are spread uniformly. Example: $M=4$, errors concentrated on one value with $P_e=10^{-3}$: the true $H(X|Y)=\Hb(10^{-3})=0.0114$ bit, but Fano's right side is $0.0114+10^{-3}\log_23=0.0130$. More importantly, Fano's inverse from the true $H=0.0114$ yields only $P_e\ge8.6\times10^{-4}$, and it says nothing about how fast $P_e$ can decay with block length; for exponents one needs sphere-packing, random-coding or strong-converse techniques.
+
+\textbf{Large $P_e$ or small $M$.} The simplified form replaces $\Hb(P_e)$ by $1$ bit and $\log(M-1)$ by $\log M$; the $1$ bit is a large price when $\log M$ is small. Example: $M=8$, $\I{X}{Y}=2$ bits (so $H(X|Y)=1$ bit): the simplified bound gives $P_e\ge1-\frac{3}{3}=0$, vacuous, while the exact inverse of $\Hb(p)+p\log_27=1$ gives $P_e\ge0.144$. For $M=2$ the term $\log(M-1)$ vanishes and Fano reduces to $H(X|Y)\le\Hb(P_e)$, which still has to be inverted through $\Hb$ and is weaker than direct binary tests (Neyman--Pearson, Le Cam).
+
+\textbf{Structural.} Fano ignores the posterior's shape: two problems with the same $H(X|Y)$ and $M$ can have different Bayes error. It is effective when $\log M$ grows linearly with the block length and the goal is a weak converse; it is not a tight finite-sample bound.
+\end{qa}
+
+\begin{qa}[notebook Q734]{Show how Fano's inequality extends when the decoder also has side information $Z$ (the estimate is $\hat X(Y,Z)$), express the bound through the conditional mutual information $\I{X}{Y|Z}$ for $X$ uniform and independent of $Z$, and mention how it is refined further. Illustrate with $M=16$ and $\I{X}{Y|Z}=2$ bits.}\label{ch05:cp-q734}
+\textbf{Conditional Fano.} Let $\hat X=\hat X(Y,Z)$, $E=\1\{\hat X\ne X\}$, $P_e=\Pr(E=1)$. The chain-rule argument of Fano's inequality, conditioned on $(Y,Z)$, gives
+\[H(X|Y,Z)\le\Hb(P_e)+P_e\log(M-1).\]
+(This is simply Fano applied to the pair $(Y,Z)$ as observation, so nothing is gained mathematically; what is gained is the interpretation.)
+
+\textbf{Mutual-information form.} If $X$ is uniform and independent of $Z$, then $\I{X}{Y,Z}=\I{X}{Z}+\I{X}{Y|Z}=\I{X}{Y|Z}$ by the chain rule, so $H(X|Y,Z)=\log M-\I{X}{Y|Z}$. Using $\Hb\le1$ bit and $\log(M-1)<\log M$,
+\[P_e\ge1-\frac{\I{X}{Y|Z}+1}{\log M}.\]
+The relevant information is what $Y$ adds beyond $Z$; information already contained in $Z$ is useless when $Z$ is independent of $X$. The same holds in security: an adversary who knows $Z$ gains only $\I{X}{Y|Z}$.
+
+\textbf{Refinements.} Keep $\Hb(P_e)$ instead of $1$; use list sizes or nonuniform priors; or use metric packing numbers: $P_e\ge1-\frac{\I{V}{Y}+\log2}{\log N(\epsilon)}$ for a packing of size $N(\epsilon)$.
+
+\textbf{Numbers.} $M=16$, $\I{X}{Y|Z}=2$ bits: the simplified form gives $P_e\ge1-\frac{3}{4}=0.25$, while inverting exactly $\Hb(p)+p\log_215=4-2=2$ bits gives $P_e\ge0.290$.
+\end{qa}
+
+\begin{qa}[notebook Q735]{How does Fano's inequality turn an information-leakage bound into a guarantee about an adversary? A secret $S$ is uniform on $M=2^{20}$ values and an adversary observes $Y$ with leakage $\I{S}{Y}=10$ bits. What error probability must any guessing strategy have, and what are the limits of this argument?}\label{ch05:cp-q735}
+\textbf{Argument.} Any attack is an estimator $\hat S(Y)$ with error probability $P_e=\Pr(\hat S\ne S)$. Fano gives $H(S|Y)\le\Hb(P_e)+P_e\log(M-1)\le1+P_e\log M$ (bits). For uniform $S$, $H(S|Y)=\log M-\I{S}{Y}$, hence
+\[P_e\ge1-\frac{\I{S}{Y}+1}{\log M}.\]
+Small leakage compared with $\log M$ forces a large probability of misidentifying the secret. If the adversary also knows side information $Z$ independent of $S$, the leakage that counts is $\I{S}{Y|Z}$.
+
+\textbf{Numbers.} $\log_2M=20$, leakage $10$ bits: $P_e\ge1-\frac{11}{20}=0.45$. Conversely, an attack with $P_e\to0$ requires $\I{S}{Y}\gtrsim\log M(1-P_e)-1$, i.e.\ nearly all $20$ bits must leak.
+
+\textbf{Limits.} Fano controls the probability of \emph{exactly} recovering a uniform secret. It says nothing about partial or attribute inference (learning one bit of $S$ with high confidence), nor about worst-case guarantees over adversary side information, for which stronger notions (maximal leakage, differential privacy) are needed. The bound is also weak if the secret is far from uniform (use guesswork or min-entropy instead).
+\end{qa}
+
+%%CH 17
+\begin{qa}[notebook Q732]{Explain how Fano's inequality gives the converse of the Slepian--Wolf theorem: two correlated i.i.d. sources $X^n,Y^n$ are encoded separately at rates $R_X,R_Y$ to indices $J_X=f_X(X^n)$, $J_Y=f_Y(Y^n)$, and a joint decoder recovers both with vanishing error probability. Derive the three rate constraints, and say how the argument changes for Wyner--Ziv coding (decoder side information $Y^n$, distortion $D$).}\label{ch17:cp-q732}
+\textbf{Fano step.} Let $P_e^{(n)}=\Pr[(\hat X^n,\hat Y^n)\ne(X^n,Y^n)]\to0$. Fano with alphabet size $|\mathcal X|^n|\mathcal Y|^n$ gives $H(X^n,Y^n|J_X,J_Y)\le1+P_e^{(n)}n\log(|\mathcal X||\mathcal Y|)=n\epsilon_n$, $\epsilon_n\to0$.
+
+\textbf{Sum rate.} $nH(X,Y)=H(X^n,Y^n)=\I{X^nY^n}{J_XJ_Y}+H(X^nY^n|J_XJ_Y)\le H(J_X,J_Y)+n\epsilon_n\le n(R_X+R_Y)+n\epsilon_n$, because the indices take at most $2^{nR_X}2^{nR_Y}$ values. Hence $R_X+R_Y\ge H(X,Y)$.
+
+\textbf{Individual rates.} If the decoder were also given $Y^n$, Fano gives $H(X^n|J_X,Y^n)\le n\epsilon_n$ (the pair is recovered, so $X^n$ is too). Then $nH(X|Y)=H(X^n|Y^n)=\I{X^n}{J_X|Y^n}+H(X^n|J_X,Y^n)\le H(J_X)+n\epsilon_n\le nR_X+n\epsilon_n$, so $R_X\ge H(X|Y)$; symmetrically $R_Y\ge H(Y|X)$. The three bounds define the Slepian--Wolf region.
+
+\textbf{Wyner--Ziv.} The decoder has $Y^n$ and outputs $\hat X^n$ with $\E d(X^n,\hat X^n)\le D$. Fano is not applied to $X^n$ itself (reproduction is lossy) but, if at all, to an auxiliary description identified by the decoder; the core of the converse is $nR\ge H(J)\ge\I{X^n}{J|Y^n}$, followed by single-letterisation with the auxiliary variable $U_i=(J,Y^{i-1},Y_{i+1}^n)$ to reach $R\ge\min[\I{X}{U}-\I{Y}{U}]$ over $U$ with a decoding function $\hat X(U,Y)$ meeting the distortion. Fano is only the tool that makes the near-lossless parts of the argument vanish.
+\end{qa}
+
+%%CH 22
+\begin{qa}[notebook Q729]{How is Fano's inequality used to prove minimax lower bounds in statistical learning? Prove that estimating the mean $\theta\in\mathbb R^d$ of $\mathcal N(\theta,\sigma^2I_d)$ from $n$ independent samples has minimax squared-error risk of order $\sigma^2d/n$.}\label{ch22:cp-q729}
+\textbf{Method.} Reduce estimation to identification of one of $M$ well-separated hypotheses and apply Fano to the index. If the data carry much less than $\log M$ nats about the index, no estimator can find it, so the risk is bounded below.
+
+\textbf{Construction.} For $d\ge16$ take $\Theta=\{\pm\delta\}^d$ and a subset $\{\theta_1,\dots,\theta_M\}$ with $M\ge2^{d/8}$ whose pairwise Hamming distance is at least $d/8$ (Varshamov--Gilbert). Then $\|\theta_i-\theta_j\|^2\ge4\delta^2\frac d8=\frac{\delta^2d}2$ and any estimator with $\|\hat\theta-\theta_V\|^2<\epsilon^2=\frac{\delta^2d}8$ identifies the index $V$.
+
+\textbf{Information.} Draw $V$ uniformly and $Z=(Z_1,\dots,Z_n)\sim\mathcal N(\theta_V,\sigma^2I)^{\otimes n}$. Then $\I{V}{Z}\le\max_{i,j}D(P_i\|P_j)=\max\frac{n\|\theta_i-\theta_j\|^2}{2\sigma^2}\le\frac{n\cdot4\delta^2d}{2\sigma^2}=\frac{2n\delta^2d}{\sigma^2}$.
+
+\textbf{Fano.} With $\log M\ge\frac d8\ln2$ (nats), $\Pr[\hat V\ne V]\ge1-\frac{\I{V}{Z}+\ln2}{\ln M}$. Choose $\delta^2=\frac{\sigma^2\ln2}{64n}$; then $\I{V}{Z}\le\frac{d\ln2}{32}$ and the ratio is $\le\frac14+\frac8d\le\frac34$ for $d\ge16$, so $\Pr[\hat V\ne V]\ge\frac14$. By Markov, $\sup_\theta\E\|\hat\theta-\theta\|^2\ge\epsilon^2\cdot\frac14=\frac{\delta^2d}{32}=\frac{\sigma^2\ln2}{2048}\,\frac dn$.
+
+\textbf{Conclusion.} The risk is at least a constant times $\sigma^2d/n$, matching the sample mean's risk $\sigma^2d/n$. Meaning for learning: below $n\sim d$ samples cannot identify the target, and the bound holds for every estimator, not just the sample mean.
+\end{qa}
+
+\begin{qa}[notebook Q736]{Define a sufficient statistic $T(X)$ for a parameter $\theta$, state the Neyman--Fisher factorization theorem and prove it for a discrete sample space, and explain why it is central.}\label{ch22:cp-q736}
+\textbf{Definition.} $X\sim P_\theta$, $\theta\in\Theta$. A statistic $T=T(X)$ is sufficient for $\theta$ if the conditional law of $X$ given $T=t$ does not depend on $\theta$.
+
+\textbf{Theorem.} For pmf $f_\theta$ (or densities with respect to a common dominating measure), $T$ is sufficient iff $f_\theta(x)=g_\theta(T(x))\,h(x)$ with $h\ge0$ independent of $\theta$.
+
+\textbf{Proof, factorization $\Rightarrow$ sufficiency.} For $T(x)=t$, $\Pr_\theta(X=x|T=t)=\frac{f_\theta(x)}{\sum_{y:T(y)=t}f_\theta(y)}=\frac{g_\theta(t)h(x)}{g_\theta(t)\sum_{y:T(y)=t}h(y)}=\frac{h(x)}{\sum_{y:T(y)=t}h(y)}$, free of $\theta$ (the factor $g_\theta(t)$ cancels, assuming it is positive). For $x$ with $T(x)\ne t$ the probability is $0$.
+
+\textbf{Sufficiency $\Rightarrow$ factorization.} Write $f_\theta(x)=\Pr_\theta(T=T(x))\cdot\Pr_\theta(X=x|T=T(x))$. By sufficiency the second factor does not depend on $\theta$; call it $h(x)$, and call the first $g_\theta(T(x))$. (The continuous case is the same with conditional densities and a dominating measure.)
+
+\textbf{Why central.} It turns a probabilistic condition (a conditional law free of $\theta$) into an algebraic test on the likelihood: all $\theta$-dependence passes through $T(x)$. So the likelihood function, hence MLE, likelihood ratio and Bayes posterior, depend on the data only through $T$; the rest of the sample, with law independent of $\theta$, is noise for inference on $\theta$. Example: i.i.d. Bernoulli data, $f_\theta=\theta^{\sum x_i}(1-\theta)^{n-\sum x_i}$, so $T=\sum x_i$ with $h\equiv1$.
+\end{qa}
+
+\begin{qa}[notebook Q737]{Define a sufficient statistic, a minimal sufficient statistic and a complete statistic for i.i.d. data from a family $f_\theta$. Give an example of each and the logical relation among the three.}\label{ch22:cp-q737}
+\textbf{Sufficient.} $T(X)$ is sufficient if the conditional law of the sample given $T$ is free of $\theta$; equivalently $f_\theta(x)=g_\theta(T(x))h(x)$. Example: $X_i\sim\mathcal N(\mu,\sigma^2)$, $\sigma^2$ known: from $\sum(x_i-\mu)^2=\sum(x_i-\bar x)^2+n(\bar x-\mu)^2$ the density factors as $h(x)\,g_\mu(\bar x)$, so $\bar X$ is sufficient for $\mu$.
+
+\textbf{Minimal sufficient.} $T$ is sufficient and is a function of every other sufficient statistic, so it is the coarsest sufficient reduction. Criterion: $T(x)=T(y)$ iff $f_\theta(x)/f_\theta(y)$ does not depend on $\theta$. Example: $X_i\sim\mathrm{Poisson}(\lambda)$, $f_\lambda(x)=\ee^{-n\lambda}\lambda^{\sum x_i}/\prod x_i!$, so $\frac{f_\lambda(x)}{f_\lambda(y)}=\lambda^{\sum x_i-\sum y_i}\frac{\prod y_i!}{\prod x_i!}$ is free of $\lambda$ iff $\sum x_i=\sum y_i$: $T=\sum X_i$ is minimal sufficient.
+
+\textbf{Complete.} $T$ is complete if $\E_\theta[g(T)]=0$ for all $\theta$ implies $g(T)=0$ almost surely for all $\theta$ (no nonzero function of $T$ is an unbiased estimator of zero). Example: Poisson, $T\sim\mathrm{Poisson}(n\lambda)$; $0=\sum_tg(t)\ee^{-n\lambda}\frac{(n\lambda)^t}{t!}$ for all $\lambda>0$ gives, after multiplying by $\ee^{n\lambda}$, a power series $\sum g(t)(n\lambda)^t/t!$ vanishing on an interval, so every coefficient $g(t)=0$.
+
+\textbf{Relations.} Complete and sufficient $\Rightarrow$ minimal sufficient (when a minimal sufficient statistic exists); minimal sufficient $\Rightarrow$ sufficient; the converses fail. Example: $\mathcal N(\theta,\theta^2)$ has minimal sufficient statistic $(\sum x_i,\sum x_i^2)$ which is not complete. Sufficiency preserves information, minimality compresses maximally, completeness makes unbiased estimators based on $T$ unique (Lehmann--Scheff\'e).
+\end{qa}
+
+\begin{qa}[notebook Q738]{Prove that if $T(X)$ is a sufficient statistic for $\theta$, then any one-to-one function $S=\varphi(T)$ of $T$ is also sufficient.}\label{ch22:cp-q738}
+\textbf{Proof via factorization.} By the factorization theorem $f_\theta(x)=g_\theta(T(x))h(x)$. Since $\varphi$ is one-to-one on the range of $T$, an inverse $\varphi^{-1}$ exists and $T(x)=\varphi^{-1}(S(x))$. Define $\tilde g_\theta(s)=g_\theta(\varphi^{-1}(s))$. Then $f_\theta(x)=\tilde g_\theta(S(x))h(x)$, which is a factorization through $S$ with the same $h$, so $S$ is sufficient.
+
+\textbf{Proof via level sets.} $S(x)=S(y)\iff\varphi(T(x))=\varphi(T(y))\iff T(x)=T(y)$ (injectivity). So $S$ and $T$ partition the sample space into identical sets, and conditioning on $\{S=s\}$ is conditioning on $\{T=\varphi^{-1}(s)\}$. The conditional law of $X$ is therefore the same and free of $\theta$.
+
+\textbf{Remark.} Only injectivity is needed. A many-to-one $\varphi$ merges level sets and can lose sufficiency (e.g.\ $\varphi(t)=t^2$ for $T=\bar X$ with $\mu$ of unknown sign). Example: $(\sum X_i,\sum X_i^2)$ and $(\bar X,S^2)$ carry the same information for $(\mu,\sigma^2)$.
+\end{qa}
+
+\begin{qa}[notebook Q741]{What is a minimal sufficient statistic? Show how to construct it from the likelihood ratio, and prove that it is a function of every other sufficient statistic.}\label{ch22:cp-q741}
+\textbf{Definition.} $T$ is minimal sufficient if it is sufficient and, for every sufficient $S$, $T=\varphi(S)$ for some function $\varphi$: it is the coarsest data reduction that loses nothing about $\theta$.
+
+\textbf{Construction.} Assume the densities $f_\theta$ share a support. Define $x\sim y$ iff $f_\theta(x)/f_\theta(y)$ does not depend on $\theta$, and let $T(x)$ be the equivalence class of $x$ (any labelling of the classes).
+
+\textbf{$T$ is sufficient.} Pick a representative $x_t$ of each class $t$. For $x$ in class $t$, $f_\theta(x)=f_\theta(x_t)\cdot\frac{f_\theta(x)}{f_\theta(x_t)}=g_\theta(t)h(x)$ with $g_\theta(t)=f_\theta(x_t)$ and $h(x)=f_\theta(x)/f_\theta(x_t)$, which is free of $\theta$ because $x\sim x_t$. By factorization, $T$ is sufficient.
+
+\textbf{$T$ is a function of every sufficient $S$.} Let $S$ be sufficient: $f_\theta(x)=a_\theta(S(x))b(x)$. If $S(x)=S(y)$ then $\frac{f_\theta(x)}{f_\theta(y)}=\frac{a_\theta(S(x))b(x)}{a_\theta(S(y))b(y)}=\frac{b(x)}{b(y)}$, free of $\theta$, so $x\sim y$ and $T(x)=T(y)$. Hence $T$ is constant on each level set of $S$, so $T=\varphi(S)$ is well defined.
+
+\textbf{Meaning.} Minimality merges exactly the samples that carry the same relative evidence about every parameter value, and no more. Example: Poisson sample, classes are fixed values of $\sum x_i$.
+\end{qa}
+
+\begin{qa}[notebook Q742]{Show that for a full-rank exponential family $f_\eta(x)=h(x)\exp\{\eta^\top T(x)-A(\eta)\}$, with natural parameter space containing an open set of $\mathbb R^k$, the natural statistic $T$ is sufficient, minimal sufficient and complete. Why does completeness matter?}\label{ch22:cp-q742}
+\textbf{Sufficient.} $f_\eta(x)=g_\eta(T(x))h(x)$ with $g_\eta(t)=\exp\{\eta^\top t-A(\eta)\}$: factorization.
+
+\textbf{Minimal.} For two samples, $\frac{f_\eta(x)}{f_\eta(y)}=\frac{h(x)}{h(y)}\exp\{\eta^\top[T(x)-T(y)]\}$. This is independent of $\eta$ iff the linear function $\eta\mapsto\eta^\top[T(x)-T(y)]$ is constant on the open parameter set, which forces $T(x)=T(y)$ (a linear function that is constant on an open set has zero gradient). Conversely $T(x)=T(y)$ makes the ratio $h(x)/h(y)$. So the classes of the likelihood-ratio criterion are exactly the level sets of $T$.
+
+\textbf{Complete.} Suppose $\E_\eta[a(T)]=0$ for all $\eta$ in the open set. With $\nu$ the law of $T$ under the base measure $h\,\mathrm d\mu$, $\int a(t)\ee^{\eta^\top t}\,\mathrm d\nu(t)=0$ for all $\eta$ in the open set. Writing $a=a^+-a^-$ this says the Laplace transforms of the two positive measures $a^\pm\mathrm d\nu$ agree on an open set, so by uniqueness of the multivariate Laplace transform the measures coincide: $a(T)=0$ $P_\eta$-almost surely for all $\eta$.
+
+\textbf{Full rank matters.} If $T$ satisfied a linear constraint, or $\eta$ lay on a curve ($\mathcal N(\theta,\theta^2)$), the argument fails; the statistic is still sufficient but not complete.
+
+\textbf{Why completeness.} By the Lehmann--Scheff\'e theorem, any unbiased estimator that is a function of a complete sufficient statistic is the unique minimum-variance unbiased estimator: sufficiency removes irrelevant variation (Rao--Blackwell) and completeness guarantees that no other unbiased function of $T$ exists. It is also the hypothesis of Basu's theorem.
+\end{qa}
+
+\begin{qa}[notebook Q743]{State Basu's theorem and prove it. Use it to show that for $X_1,\dots,X_n$ i.i.d. $\mathcal N(\mu,\sigma^2)$ with $\sigma^2$ known, the sample mean $\bar X$ and the sample variance $S^2$ are independent.}\label{ch22:cp-q743}
+\textbf{Statement.} A statistic $A(X)$ is ancillary if its law does not depend on $\theta$. Basu: if $T$ is complete and sufficient for $\theta$ and $A$ is ancillary, then $T$ and $A$ are independent for every $\theta$.
+
+\textbf{Proof.} Fix a set $B$ and let $c_B=\Pr(A\in B)$ (the same for all $\theta$ by ancillarity). Put $\psi_B(T)=\Pr(A\in B\,|\,T)$; since $T$ is sufficient, the conditional law of $X$ given $T$, hence of $A(X)$ given $T$, is free of $\theta$, so $\psi_B$ is a genuine statistic. Then $\E_\theta[\psi_B(T)-c_B]=\Pr(A\in B)-c_B=0$ for all $\theta$. Completeness gives $\psi_B(T)=c_B$ almost surely, i.e.\ $\Pr(A\in B|T)=\Pr(A\in B)$ for every $B$: $A$ is independent of $T$.
+
+\textbf{Application.} For $\sigma^2$ known, $\bar X\sim\mathcal N(\mu,\sigma^2/n)$ is a complete sufficient statistic for $\mu$ (full-rank exponential family; sufficiency also follows from $\sum(x_i-\mu)^2=\sum(x_i-\bar x)^2+n(\bar x-\mu)^2$). The residual vector $R=(X_1-\bar X,\dots,X_n-\bar X)$ is ancillary: replacing $X_i$ by $X_i+c$ leaves $R$ unchanged, so its law (that of $\sigma R$ with $\mu=0$) does not depend on $\mu$. Basu gives $\bar X\perp R$, and so $\bar X\perp S^2=\frac1{n-1}\|R\|^2$.
+
+\textbf{Check.} Simulation, $n=10$, $\mu=2$, $\sigma=1$, $2\times10^5$ samples: correlation of $\bar X$ with $S^2$ is $0.0009$ (zero within noise), compared with $0.994$ for the dependent pair $(\bar X,\bar X^2)$.
+
+\textbf{Significance.} Independence follows from structure alone, with no integration. It is the cleanest route to the $t$ distribution, since $t=\sqrt n(\bar X-\mu)/S$ has independent numerator and denominator.
+\end{qa}
+
+\begin{qa}[notebook Q744]{Explain why the Neyman--Pearson test depends only on a sufficient statistic, and how a monotone likelihood ratio in the sufficient statistic leads to a uniformly most powerful (UMP) one-sided test. Work the example of $n=25$ samples of $\mathcal N(\mu,\sigma^2)$ with $\sigma=2$ known, testing $\mu\le0$ against $\mu>0$ at level $0.05$.}\label{ch22:cp-q744}
+\textbf{Neyman--Pearson depends only on $T$.} For simple hypotheses $H_0:\theta_0$ against $H_1:\theta_1$, the Neyman--Pearson lemma says the most powerful level-$\alpha$ test rejects when the likelihood ratio $\Lambda(x)=f_{\theta_1}(x)/f_{\theta_0}(x)$ is large. If $f_\theta=g_\theta(T(x))h(x)$, the factor $h(x)$ cancels: $\Lambda(x)=\frac{g_{\theta_1}(T(x))}{g_{\theta_0}(T(x))}$. So the optimal rejection region is a region in the space of $T$ alone; the rest of the data is irrelevant.
+
+\textbf{Monotone likelihood ratio.} For a one-parameter exponential family $f_\theta=h(x)\exp\{\eta(\theta)T(x)-A(\theta)\}$ with $\eta$ increasing, and $\theta_1>\theta_0$, $\Lambda=\exp\{[\eta(\theta_1)-\eta(\theta_0)]T-[A(\theta_1)-A(\theta_0)]\}$ increases with $T$. The rejection region ``$\Lambda>k$'' is then ``$T>c$'', with $c$ fixed by the level at $\theta_0$ alone, hence the \emph{same} region for every $\theta_1>\theta_0$. A single test that is most powerful against every simple alternative is UMP (Karlin--Rubin); for the composite null $\theta\le\theta_0$ the level is largest at $\theta_0$ because the power function is increasing.
+
+\textbf{Example.} $T=\bar X$ and $\Lambda=\exp\{\frac{n(\mu_1-\mu_0)}{\sigma^2}\bar X-\frac{n(\mu_1^2-\mu_0^2)}{2\sigma^2}\}$ increases in $\bar X$. Reject when $\bar X>c$ with $c=z_{0.95}\sigma/\sqrt n=1.645\cdot2/5=0.658$. Its power at $\mu=1$ is $1-\Phi\big(\frac{(0.658-1)\sqrt{25}}{2}\big)=0.804$, and no other level-$0.05$ test has greater power at any $\mu>0$. For a two-sided alternative no UMP test exists.
+\end{qa}
+
+\begin{qa}[notebook Q745]{What are the limitations of sufficient statistics in high-dimensional or nonparametric problems? When does a useful (low-dimensional) sufficient statistic not exist, and when does it give no compression?}\label{ch22:cp-q745}
+\textbf{When compression works.} For i.i.d. data, a sufficient statistic of fixed dimension independent of $n$ exists (Pitman--Koopman--Darmois, under regularity and fixed support) only for exponential families $f_\theta=h\exp\{\eta(\theta)^\top T-A\}$. Then $n$ observations reduce to the $k$ numbers $\sum T(x_i)$ (for the Gaussian with unknown mean and variance, $(\sum x_i,\sum x_i^2)$).
+
+\textbf{Outside exponential families.} The minimal sufficient statistic grows with $n$. For a Cauchy location family the minimal sufficient statistic is the whole set of order statistics (no reduction beyond forgetting the order). Mixtures: the likelihood $\prod_i\sum_k\pi_kf_k(x_i;\theta_k)$ has no low-dimensional factorization, the minimal sufficient statistic is essentially the whole set of data.
+
+\textbf{Nonparametric.} For $X_i\sim f$ with $f$ an arbitrary density, the parameter is the infinite-dimensional $f$ and the minimal sufficient statistic is the empirical measure, i.e.\ the sample up to permutation: no reduction beyond forgetting order. Same for regression $Y_i=f(x_i)+\varepsilon_i$ with unknown $f$.
+
+\textbf{High dimension.} For $X_i\sim\mathcal N_p(\mu,\Sigma)$ the sufficient statistic $(\sum X_i,\sum X_iX_i^\top)$ has $p+\frac{p(p+1)}2$ numbers against $np$ data values, so it compresses only if $n>\frac{p+3}2$; for $p\gg n$ it is as large as the data and the sample covariance is singular. When the parameter dimension grows with $n$, the statistic grows too.
+
+\textbf{Other limits.} Sufficiency preserves \emph{all} information about $\theta$, including nuisance parameters one does not care about, and exact sufficient statistics are often intractable in latent-variable models. In practice one therefore uses approximate summaries, variational posteriors or learned representations that keep only task-relevant information.
+\end{qa}
+
+\begin{qa}[notebook Q746]{Derive a sufficient statistic for $(\mu,\sigma^2)$ from $n$ i.i.d. $\mathcal N(\mu,\sigma^2)$ observations and prove that it is minimal.}\label{ch22:cp-q746}
+\textbf{Likelihood.} $f(x)=(2\pi\sigma^2)^{-n/2}\exp\{-\frac1{2\sigma^2}\sum(x_i-\mu)^2\}$. Expanding the square,
+\[f(x)=(2\pi\sigma^2)^{-n/2}\exp\Big\{-\frac{1}{2\sigma^2}\sum x_i^2+\frac{\mu}{\sigma^2}\sum x_i-\frac{n\mu^2}{2\sigma^2}\Big\}.\]
+The data enter only through $T(x)=(\sum x_i,\sum x_i^2)$, and $h(x)\equiv1$ (the remaining factors depend on $x$ only through $T$). By the factorization theorem $T$ is sufficient. The map $T\leftrightarrow(\bar x,s^2)$, $s^2=\frac1{n-1}(\sum x_i^2-n\bar x^2)$, is one-to-one, so $(\bar X,S^2)$ is sufficient as well.
+
+\textbf{Minimality.} For two samples $x,y$,
+\[\ln\frac{f(x)}{f(y)}=-\frac{1}{2\sigma^2}\Big(\sum x_i^2-\sum y_i^2\Big)+\frac{\mu}{\sigma^2}\Big(\sum x_i-\sum y_i\Big).\]
+This is independent of $(\mu,\sigma^2)$ iff both brackets vanish: take $\mu=0$ and vary $\sigma^2$ to force $\sum x_i^2=\sum y_i^2$, then vary $\mu$ to force $\sum x_i=\sum y_i$. Hence the ratio is free of the parameters iff $T(x)=T(y)$, so by the likelihood-ratio criterion $T$ is minimal sufficient. (It is also complete, being the natural statistic of a full-rank two-parameter exponential family.)
+
+\textbf{Meaning.} All $n$ values reduce to two numbers; what is thrown away (the arrangement of the points on the sphere $\sum x_i^2=$ const within the hyperplane $\sum x_i=$ const) has a law independent of $(\mu,\sigma^2)$.
+\end{qa}
+
+\begin{qa}[notebook Q747]{How does sufficiency extend to Bayesian statistics? Show that the posterior of $\theta$ depends on the data only through a sufficient statistic, and work out the Gaussian example: prior $\mu\sim\mathcal N(0,1)$, $n=10$ observations of $\mathcal N(\mu,\sigma^2)$ with $\sigma=2$ and sample mean $\bar x=1.5$.}\label{ch22:cp-q747}
+\textbf{Posterior depends only on $T$.} With prior $\pi(\theta)$ and sufficient $T$, $f_\theta(x)=g_\theta(T(x))h(x)$, so
+\[\pi(\theta|x)=\frac{g_\theta(T(x))h(x)\pi(\theta)}{\int g_\vartheta(T(x))h(x)\pi(\vartheta)\,\mathrm d\vartheta}=\frac{g_\theta(T(x))\pi(\theta)}{\int g_\vartheta(T(x))\pi(\vartheta)\,\mathrm d\vartheta}.\]
+The data factor $h(x)$ cancels, so $\pi(\theta|x)=\pi(\theta|T(x))$. Equivalently $\theta\to T\to X$ is a Markov chain: given $T$, the sample adds nothing about $\theta$. All Bayesian outputs (posterior mean, credible sets, predictive $p(x_{\rm new}|x)$) can be computed from $T$ alone, whatever the prior.
+
+\textbf{Exponential families.} $\pi(\theta|x)\propto\pi(\theta)\exp\{\eta(\theta)^\top T(x)-A(\theta)\}$: $T$ enters linearly in the exponent, which is why conjugate priors are closed under updating (update the hyperparameters by adding $T$).
+
+\textbf{Example.} The likelihood is $\propto\exp\{-\frac{n}{2\sigma^2}(\bar x-\mu)^2\}$, so $T=\bar X$. The posterior is Gaussian with precision $\frac1{\tau_n^2}=\frac1{\tau_0^2}+\frac n{\sigma^2}$ and mean $\mu_n=\tau_n^2\big(\frac{\mu_0}{\tau_0^2}+\frac{n\bar x}{\sigma^2}\big)$. With $\mu_0=0$, $\tau_0=1$, $n=10$, $\sigma=2$: $\tau_n^2=1/(1+2.5)=0.2857$ and $\mu_n=0.2857\cdot3.75=1.071$. The prior (mean $0$) pulls the sample mean $1.5$ toward zero and the variance shrinks from $1$ to $0.286$.
+
+\textbf{Limit.} For nonparametric models the parameter is a function, no finite-dimensional sufficient statistic exists, and the posterior depends on increasingly detailed features of the sample.
+\end{qa}
+
+\begin{qa}[notebook Q748]{How do sufficient statistics relate to data compression and to the information bottleneck? Show that a sufficient statistic is the lossless extreme of the bottleneck problem $\min_{p(z|x)}\I{X}{Z}-\beta\I{Z}{Y}$, and that the minimal sufficient statistic is the most compressed such representation.}\label{ch22:cp-q748}
+\textbf{Sufficiency as lossless compression.} $T=T(X)$ is sufficient for a target variable $Y$ (a parameter $\theta$ or a label) if $Y\to T\to X$ also holds, i.e.\ $\I{Y}{X|T}=0$. By the chain rule, $\I{Y}{X}=\I{Y}{T}+\I{Y}{X|T}=\I{Y}{T}$ (since $T$ is a function of $X$): the data-processing inequality $\I{Y}{T}\le\I{Y}{X}$ holds with equality exactly for sufficient statistics. In the factorization $f_\theta=g_\theta(T)h(x)$ the part $h(x)$ carries nothing about $\theta$ and can be discarded, so $T$ is the optimal lossless compression \emph{for inference}. An exponential family compresses $n$ samples to a fixed number of values.
+
+\textbf{Information bottleneck.} The bottleneck seeks a stochastic map $X\to Z$ minimising $\I{X}{Z}-\beta\I{Z}{Y}$: $\I{X}{Z}$ is the cost (bits kept about the input), $\I{Z}{Y}$ the retained relevant information, and $\beta$ trades them. By data processing $\I{Z}{Y}\le\I{X}{Y}$ for any $Z$. For $\beta\to\infty$ the retained information is pushed to its maximum $\I{X}{Y}$, achieved precisely by sufficient $Z$; among those, minimising $\I{X}{Z}$ picks the most compressed one.
+
+\textbf{Minimal sufficient is the bottleneck optimum.} If $S$ is any sufficient statistic and $T$ minimal sufficient, then $T=\varphi(S)$, so $X\to S\to T$ and $\I{X}{T}\le\I{X}{S}$: the minimal sufficient statistic has the least $\I{X}{Z}$ (for deterministic $Z$, the smallest entropy $H(Z)$) among all sufficient representations. For finite $\beta$ the bottleneck gives an approximate sufficient statistic, with $\I{Z}{Y}<\I{X}{Y}$ in exchange for a smaller $\I{X}{Z}$.
+
+\textbf{Machine learning.} A learned feature $Z$ that predicts a label $Y$ well, $\I{Z}{Y}\approx\I{X}{Y}$, while being much smaller than the input, acts as an approximate sufficient statistic. Exact sufficiency exists essentially only in low-dimensional parametric (exponential-family) models, hence the use of approximate bottlenecks.
+\end{qa}

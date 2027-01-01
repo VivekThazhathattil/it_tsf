@@ -1,0 +1,33 @@
+from figstyle import *
+rng=np.random.default_rng(1)
+# (1) integral scale from a synthetic hot-wire record (exponential correlation, U=10 m/s, T_int=10 ms)
+fs=20000.;dt=1/fs;T=0.01;n=int(4/dt);a=np.exp(-dt/T);w=rng.standard_normal(n)*np.sqrt(1-a*a);u=np.zeros(n)
+for i in range(1,n):u[i]=a*u[i-1]+w[i]
+lag=np.arange(0,int(0.05*fs));R=np.array([np.mean(u[:n-l]*u[l:]) for l in lag])/np.mean(u*u);tau=lag*dt*1e3
+Tint=np.trapezoid(R[:np.argmax(R<0.0)] if (R<0).any() else R,tau[:np.argmax(R<0.0)] if (R<0).any() else tau)
+print('Tint ms (to first zero)',Tint,'-> L11 =',10*Tint*1e-3,'m')
+fig,ax=plt.subplots(1,2,figsize=(6.8,2.7))
+ax[0].plot(np.arange(2000)*dt*1e3,u[:2000],'k-',lw=0.7);ax[0].set_xlabel(r'$t$ [ms]');ax[0].set_ylabel(r"$u'/u'_{\rm rms}$");ax[0].set_xlim(0,100)
+ax[1].plot(tau,R,'k-',label='measured');ax[1].plot(tau,np.exp(-tau/10),'r--',label=r'$e^{-\tau/T}$, $T=10$ ms')
+ax[1].fill_between(tau,0,np.exp(-tau/10),color='c',alpha=0.25);ax[1].plot([0,10,10],[1,1,0],'b-.',lw=1.2,label='equal-area rectangle')
+ax[1].axhline(0,color='gray',lw=0.5);ax[1].set_xlabel(r'$\tau$ [ms]');ax[1].set_ylabel(r'$R(\tau)/R(0)$');ax[1].set_xlim(0,50);ax[1].set_ylim(-0.15,1.1);ax[1].legend(fontsize=7)
+fig.tight_layout();save(fig,'ch13_integral_scale',params=dict(fs=fs,T_ms=10,U=10))
+# (2) eddy turnover quantities in the inertial range, Re0=1e6
+Re0=1e6;eta=Re0**-0.75;l=np.logspace(np.log10(eta),0,200)
+fig,ax=plt.subplots(figsize=(5.2,3.0))
+ax.loglog(l,l**(1/3),'k-',label=r'$u(\ell)/u_0=(\ell/\ell_0)^{1/3}$');ax.loglog(l,l**(2/3),'r--',label=r'$\tau(\ell)/\tau_0=(\ell/\ell_0)^{2/3}$');ax.loglog(l,Re0*l**(4/3),'b-.',label=r'$\mathrm{Re}(\ell)=u\ell/\nu$')
+ax.axhline(1,color='gray',lw=0.5);ax.axvline(eta,color='gray',ls=':',lw=0.8);ax.text(eta*1.3,3e3,r'$\eta/\ell_0=10^{-4.5}$',fontsize=8)
+ax.set_xlabel(r'$\ell/\ell_0$');ax.set_ylabel('eddy quantities');ax.set_xlim(1e-5,1);ax.legend(fontsize=7,loc='upper left')
+print('Re(eta)',Re0*eta**(4/3))
+fig.tight_layout();save(fig,'ch13_inertial_scales',params=dict(Re0=Re0))
+# (3) synthetic velocity signal with -5/3 spectrum, split at a cut-off
+N=2**16;f=np.fft.rfftfreq(N,1.0)[1:];amp=np.zeros(N//2+1);amp[1:]=f**(-5/6)*np.exp(-(f/0.15)**2)*(f>1/4096.)
+ph=np.exp(2j*np.pi*rng.random(N//2+1));uh=amp*ph;sig=np.fft.irfft(uh,N);sig/=sig.std()
+low=np.fft.irfft(np.where(np.arange(N//2+1)/N<1/200.,uh,0),N);low/=np.fft.irfft(uh,N).std()
+fig,ax=plt.subplots(1,2,figsize=(6.8,2.7),gridspec_kw=dict(width_ratios=[1.5,1]))
+tt=np.arange(N)[:4000];ax[0].plot(tt,sig[:4000],'k-',lw=0.5,label='full signal');ax[0].plot(tt,low[:4000],'r-',lw=1.3,label='large eddies only')
+ax[0].set_xlabel(r'$t$ [samples]');ax[0].set_ylabel(r"$u'/u'_{\rm rms}$");ax[0].set_xlim(0,4000);ax[0].legend(fontsize=7,loc='upper right',ncol=2);ax[0].set_ylim(-4.2,5.2)
+P=np.abs(uh[1:])**2;sm=np.convolve(P,np.ones(5)/5,'same')
+ax[1].loglog(f,P,color='0.7',lw=0.3);ax[1].loglog(f,sm,'k-',lw=0.8);ax[1].loglog([2e-3,5e-2],[3e3,3e3*(5e-2/2e-3)**(-5/3)],'r--')
+ax[1].set_xlabel(r'frequency $f$ [1/sample]');ax[1].set_ylabel(r'$E(f)$ [arb.]');ax[1].set_xlim(1e-4,0.5)
+fig.tight_layout();save(fig,'ch13_signal_spectrum',params=dict(N=N,slope='-5/3',cut=1/200))

@@ -1,0 +1,619 @@
+%%CH 01
+\begin{qa}[E2-201 PS2.3]{The binary entropy function is $f(p)=-p\log_2p-(1-p)\log_2(1-p)$ for $0\le p\le1$. What are its derivative at an interior point and its one-sided derivatives at $p=0$ and $p=1$, and what does the answer say about how sensitive the entropy is to a tiny amount of randomness?}\label{ch01:ei-ps2-3}
+\textbf{Idea.} The function $f(p)$ is the uncertainty (in bits) of a coin that shows heads with probability $p$. Near $p=0$ the coin is almost deterministic, and we ask how fast the uncertainty grows when a little randomness is added.
+
+\textbf{Derivative.} For $0<p<1$, using $\frac{\mathrm d}{\mathrm dp}(p\log_2p)=\log_2p+\log_2\ee$ and $\frac{\mathrm d}{\mathrm dp}((1-p)\log_2(1-p))=-\log_2(1-p)-\log_2\ee$, the $\log_2\ee$ terms cancel:
+\[f'(p)=-\log_2p+\log_2(1-p)=\log_2\frac{1-p}{p}.\]
+It vanishes at $p=\frac12$ (the maximum, $f=1$ bit), is positive for $p<\frac12$ and negative for $p>\frac12$.
+
+\textbf{End points.} As $p\to0^+$, $\frac{1-p}{p}\to\infty$, so $f'(p)\to+\infty$; as $p\to1^-$, $f'(p)\to-\infty$. The graph of $f$ leaves $p=0$ and $p=1$ with a vertical tangent. Concretely, $f(p)=p\log_2\frac1p+p\log_2\ee+O(p^2)$ for small $p$, which is much larger than $p$ itself: $f(0.001)=0.0114$ bits, eleven times the probability $0.001$.
+
+\textbf{Meaning.} A source that is almost deterministic (rare flips, rare ``events'') still carries an entropy that grows faster than linearly in the flip probability, because specifying \emph{where} the rare event occurs costs about $\log_2\frac1p$ bits per event. A practical consequence is that estimating tiny probabilities from data is delicate, since the entropy estimate reacts strongly to them.
+
+\textbf{What to remember.} $f'(p)=\log_2\frac{1-p}{p}$, infinite at both ends, zero at $p=\frac12$; $f$ is concave.
+\end{qa}
+
+\begin{qa}[E2-201 PS2.5]{For two discrete random variables $X$ and $Y$, $H(X|Y=y)$ denotes the entropy of the conditional pmf of $X$ given the particular observation $Y=y$, and $H(X)$ is the unconditional entropy. Is it possible that $H(X|Y=y)>H(X)$ for some value $y$? Prove or disprove.}\label{ch01:ei-ps2-5}
+\textbf{Answer: yes, it is possible} (the statement ``conditioning reduces entropy'' holds only on average, $H(X|Y)=\sum_y P(y)H(X|Y=y)\le H(X)$, not outcome by outcome).
+
+\textbf{Intuition.} An observation can make you \emph{more} confused: a weather forecast that says ``cloudy'' may move a nearly certain ``no rain'' into a coin flip, even though on average forecasts are informative.
+
+\textbf{Example.} Let $X\in\{0,1\}$ with $P(X=1)=0.1$ and let $Y\in\{a,b\}$ with $P(Y=a)=0.2$, $P(Y=b)=0.8$, where $P(X=1|Y=a)=\frac12$ and $P(X=1|Y=b)=0$. Consistency: $P(X=1)=0.2\cdot\frac12+0.8\cdot0=0.1$. Then
+\begin{itemize}
+\item $H(X)=h_b(0.1)=0.469$ bit,
+\item $H(X|Y=a)=h_b(\frac12)=1$ bit $>0.469$ bit,
+\item $H(X|Y=b)=0$,
+\item average: $H(X|Y)=0.2\cdot1+0.8\cdot0=0.2$ bit $<H(X)$.
+\end{itemize}
+So $H(X|Y=a)>H(X)$ although $H(X|Y)<H(X)$. (The numbers were checked numerically.)
+
+\textbf{Why this does not contradict the theory.} The inequality $H(X|Y)\le H(X)$ is equivalent to $I(X;Y)\ge0$, which is an average over $y$ of the relative entropy $D(P_{X|Y=y}\|P_X)$. That relative entropy is $\ge0$ for every $y$, but $H(X|Y=y)-H(X)$ is not equal to minus it; the two differ by a cross-entropy term, so individual terms may have either sign.
+
+\textbf{What to remember.} On average information never hurts; a single observation can raise the uncertainty.
+\end{qa}
+
+\begin{qa}[E2-201 PS3.10]{A source emits i.i.d.\ letters from a finite alphabet with true pmf $P$, but the code designer wrongly assumes the pmf $Q$ (with $Q(a)>0$ for all $a$) and gives letter $a$ a binary codeword of length $\ell(a)=\lceil-\log_2Q(a)\rceil$. Bound the expected codeword length in terms of the entropy $H(P)$ and the relative entropy $D(P\|Q)$, and say how the bound changes when blocks of $n$ letters are coded and as $n\to\infty$.}\label{ch01:ei-ps3-10}
+\textbf{Existence of the code.} The lengths satisfy $\sum_a2^{-\ell(a)}\le\sum_aQ(a)=1$ because $2^{-\lceil t\rceil}\le2^{-t}$, so by Kraft's inequality a prefix-free code with these lengths exists.
+
+\textbf{Bound.} With $L=\E_P[\ell(A)]$ and $-\log_2Q(a)\le\ell(a)<-\log_2Q(a)+1$,
+\[L\ \ge\ \sum_aP(a)\log_2\frac1{Q(a)}=\sum_aP(a)\Big[\log_2\frac{P(a)}{Q(a)}+\log_2\frac1{P(a)}\Big]=D(P\|Q)+H(P),\]
+and similarly $L<H(P)+D(P\|Q)+1$. Hence
+\[H(P)+D(P\|Q)\ \le\ L\ <\ H(P)+D(P\|Q)+1 .\]
+The \emph{excess} over the entropy is $D(P\|Q)$ (the price of the wrong model) plus at most $1$ bit of rounding loss. For $Q=P$ this is the usual $H\le L<H+1$.
+
+\textbf{Blocks.} Code blocks of $n$ letters with the product model $Q^n$. Since both laws are products, $H(P^n)=nH(P)$ and $D(P^n\|Q^n)=nD(P\|Q)$, so the expected length $L_n$ of a block obeys $nH+nD\le L_n<nH+nD+1$, i.e.\ per letter
+\[H(P)+D(P\|Q)\le\frac{L_n}n<H(P)+D(P\|Q)+\frac1n .\]
+As $n\to\infty$ the rounding loss disappears but the mismatch penalty does not: $L_n/n\to H(P)+D(P\|Q)$.
+
+\textbf{Example (checked).} $P=(\frac12,\frac14,\frac14)$, $Q=(\frac14,\frac14,\frac12)$: $H(P)=1.5$, $D(P\|Q)=0.25$, lengths $(2,2,1)$ give $L=1.75=H+D$ exactly.
+
+\textbf{What to remember.} Blocking cures the integer-rounding loss, never the model mismatch: the cost of using $Q$ instead of $P$ is $D(P\|Q)$ bits per letter, which is why relative entropy is the natural ``distance'' for compression.
+\end{qa}
+
+\begin{qa}[E2-201 PS4.1]{A binary memoryless source is known to be one of two kinds: $\Pr\{X=1\}=0.75$ or $\Pr\{X=1\}=0.4$, but neither encoder nor decoder knows which. A fixed-length lossless code maps each block of $n$ symbols to one of $2^{r(n,\epsilon)}$ messages, and the error probability must be at most $\epsilon$ whichever source is active. What is $\lim_{n\to\infty}\frac1nr(n,\epsilon)$ for $0<\epsilon<1$?}\label{ch01:ei-ps4-1}
+\textbf{Answer.} $\displaystyle\lim_{n\to\infty}\frac1nr(n,\epsilon)=\max\{h_b(0.75),h_b(0.4)\}=h_b(0.4)\approx0.971$ bit per symbol.
+
+\textbf{Numbers.} $h_b(0.75)=0.811$ bit and $h_b(0.4)=0.971$ bit.
+
+\textbf{Achievability.} For each source $i$ let $A_i$ be its $\delta$-typical set; $\Pr_i(A_i)\ge1-\epsilon$ for large $n$ and $|A_i|\le2^{n(H_i+\delta)}$, where $H_i$ is its entropy. Index the union $A_1\cup A_2$: it has at most $2^{n(H_1+\delta)}+2^{n(H_2+\delta)}\le2\cdot2^{n(\max_iH_i+\delta)}$ members, so a rate $\max_iH_i+2\delta$ suffices, with error at most $\epsilon$ under either source.
+
+\textbf{Converse.} The code must work in particular when the source is the one with the larger entropy ($p=0.4$, because $0.4$ is closer to $\frac12$). A set of block sequences with probability $\ge1-\epsilon$ under that source has at least $2^{n(H-\delta)}$ members for large $n$ (otherwise the source coding converse would be violated), so $r(n,\epsilon)\ge n(0.971-\delta)$.
+
+\textbf{Interpretation.} Not knowing the parameter costs nothing in rate, provided the rate is set by the \emph{worst} case: it is the larger of the two entropies. The decoder never needs to learn which source is active because the same index set serves both; with a continuum of candidate sources the same idea (types) gives universal codes whose overhead is only $O(\log n/n)$ per symbol.
+
+\textbf{What to remember.} For a fixed-length code that has to work for a family of sources, the rate is the supremum of the entropies in the family.
+\end{qa}
+
+%%CH 02
+\begin{qa}[E2-201 PS4.4]{Let $\mathcal A$ be a finite alphabet and $\mathcal T_n$ the set of $n$-types on it (empirical distributions of sequences of length $n$); for a type $P$ the type class $A_n(P)$ is the set of sequences with empirical distribution $P$. A source emits i.i.d.\ letters with pmf $P$, a type in $\mathcal T_n$, so that $n$-letter sequences have probability $P^n$. Show that $P^n(A_n(P))\ge P^n(A_n(\hat P))$ for every type $\hat P\in\mathcal T_n$: the type class of the true distribution is the most probable one.}\label{ch02:ei-ps4-4}
+\textbf{Idea.} All sequences in one type class have the same probability, so the probability of the class is (number of sequences) times (probability of one sequence). We compare two such products and show that the ratio is $\ge1$ using a simple factorial inequality. Think of $P$ as the equilibrium distribution of a gas and $\hat P$ as a macrostate with different occupation numbers: the most likely macrostate is the one that matches the underlying probabilities.
+
+\textbf{Probability of a class.} A sequence of type $\hat P$ contains each letter $a$ exactly $n\hat P(a)$ times, so its $P^n$-probability is $\prod_aP(a)^{n\hat P(a)}$, and the class has $\frac{n!}{\prod_a(n\hat P(a))!}$ members:
+\[P^n(A_n(\hat P))=\frac{n!}{\prod_a(n\hat P(a))!}\prod_aP(a)^{n\hat P(a)} .\]
+If $P(a)=0$ for some $a$ with $\hat P(a)>0$, then $P^n(A_n(\hat P))=0$ and there is nothing to show, so assume $\hat P(a)=0$ wherever $P(a)=0$ (only letters with $P(a)>0$ are summed over).
+
+\textbf{Ratio.} Dividing the expression for $\hat P=P$ by the one for general $\hat P$, the factor $n!$ cancels:
+\[\frac{P^n(A_n(P))}{P^n(A_n(\hat P))}=\prod_a\frac{(n\hat P(a))!}{(nP(a))!}\,P(a)^{n(P(a)-\hat P(a))}.\]
+\textbf{Factorial inequality.} For non-negative integers $u,v$: $\frac{u!}{v!}\ge v^{\,u-v}$ (with $0^0=1$). If $u\ge v$, $u!/v!=(v+1)\cdots u\ge v^{u-v}$; if $u<v$, $u!/v!=1/[(u+1)\cdots v]\ge v^{-(v-u)}$. Apply it with $u=n\hat P(a)$ and $v=nP(a)$:
+\[\frac{(n\hat P(a))!}{(nP(a))!}\ge\big(nP(a)\big)^{n(\hat P(a)-P(a))}.\]
+Multiplying by $P(a)^{n(P(a)-\hat P(a))}$ leaves $n^{\,n(\hat P(a)-P(a))}$, so the ratio is at least $\prod_an^{\,n(\hat P(a)-P(a))}=n^{\,n\sum_a(\hat P(a)-P(a))}=n^0=1$, because both types sum to $1$. Hence $P^n(A_n(P))\ge P^n(A_n(\hat P))$.
+
+\textbf{Check.} For $n=20$, $P=(0.3,0.7)$ the class probabilities $\binom{20}{j}0.3^j0.7^{20-j}$ peak at $j=6=nP(1)$ (checked numerically).
+
+\textbf{What to remember.} The type class of the true law is the most probable class, yet its probability is small (about $1/\sqrt n$ per free parameter); typical sets are made of many classes close to $P$.
+\end{qa}
+
+%%CH 03
+\begin{qa}[E2-201 PS5.1]{A scalar observation is $X=\mu_0+Z$ under hypothesis $H_0$ and $X=\mu_1+Z$ under $H_1$, with $\mu_1>\mu_0$ and $Z\sim\mathcal N(0,1)$. Find the likelihood ratio, the log-likelihood ratio and the relative entropy $D(P_1\|P_0)$ between the two densities (natural logarithms), and discuss the notable properties of this relative entropy.}\label{ch03:ei-ps5-1}
+\textbf{Densities.} $P_i=\mathcal N(\mu_i,1)$, $p_i(x)=\frac1{\sqrt{2\pi}}\mathrm e^{-(x-\mu_i)^2/2}$.
+
+\textbf{Likelihood ratio.} Dividing and expanding the squares,
+\[\frac{p_1(x)}{p_0(x)}=\exp\Big[\tfrac12(x-\mu_0)^2-\tfrac12(x-\mu_1)^2\Big]=\exp\Big[(\mu_1-\mu_0)\Big(x-\frac{\mu_0+\mu_1}2\Big)\Big],\]
+so the log-likelihood ratio is the \emph{linear} function $\ell(x)=(\mu_1-\mu_0)\big(x-\frac{\mu_0+\mu_1}2\big)$: the test ``$\ell(x)\ge\tau$'' is a threshold test on $x$ itself.
+
+\textbf{Relative entropy.} $D(P_1\|P_0)=\E_1[\ell(X)]$ with $X\sim\mathcal N(\mu_1,1)$, so $X-\frac{\mu_0+\mu_1}2$ has mean $\frac{\mu_1-\mu_0}2$ and
+\[D(P_1\|P_0)=\frac{(\mu_1-\mu_0)^2}2\ \text{nats}=\frac{(\mu_1-\mu_0)^2}{2\ln2}\ \text{bits}.\]
+\textbf{Properties.} (i) It depends only on the separation $d=\mu_1-\mu_0$ (in units of the noise standard deviation), not on the absolute locations: a signal-to-noise ratio $d^2$, halved. (ii) It is quadratic in $d$: doubling the separation quadruples the information per observation, and the Stein exponent of the optimal test for $n$ observations is $nd^2/2$. (iii) Under $H_1$ the log-likelihood ratio is $\mathcal N(\frac{d^2}2,d^2)$ and under $H_0$ it is $\mathcal N(-\frac{d^2}2,d^2)$, i.e.\ its mean equals the relative entropy and its variance is twice that value. (iv) It is symmetric, $D(P_1\|P_0)=D(P_0\|P_1)$, which is special to location families with equal variances.
+
+\textbf{What to remember.} For Gaussian shifts $D=\frac12(\text{shift}/\sigma)^2$, the half squared signal-to-noise ratio.
+\end{qa}
+
+\begin{qa}[E2-201 PS5.2]{Compute the relative entropy $D(P_1\|P_0)$ (in nats) between two zero-mean Gaussian laws $P_1=\mathcal N(0,\sigma_1^2)$ and $P_0=\mathcal N(0,\sigma_0^2)$ with different variances.}\label{ch03:ei-ps5-2}
+\textbf{Setup.} With densities $p_i(x)=(2\pi\sigma_i^2)^{-1/2}\mathrm e^{-x^2/2\sigma_i^2}$, the log-likelihood ratio is
+\[\ln\frac{p_1(x)}{p_0(x)}=\ln\frac{\sigma_0}{\sigma_1}-\frac{x^2}{2\sigma_1^2}+\frac{x^2}{2\sigma_0^2}.\]
+\textbf{Averaging under $P_1$.} Since $\E_1[X^2]=\sigma_1^2$,
+\[D(P_1\|P_0)=\ln\frac{\sigma_0}{\sigma_1}-\frac12+\frac{\sigma_1^2}{2\sigma_0^2}=\frac12\Big[\frac{\sigma_1^2}{\sigma_0^2}-1-\ln\frac{\sigma_1^2}{\sigma_0^2}\Big].\]
+With $r=\sigma_1^2/\sigma_0^2$ this is $\frac12(r-1-\ln r)$, which is $\ge0$ (because $\ln r\le r-1$), vanishes only at $r=1$, and blows up logarithmically as $r\to0$ and linearly as $r\to\infty$.
+
+\textbf{Numerical check.} For $\sigma_1=2$, $\sigma_0=1$: $r=4$, $D=\frac12(3-\ln4)=0.8069$ nats, which agrees with numerical integration of $\int p_1\ln(p_1/p_0)$; for the reverse order $r=\frac14$ the same formula gives $0.3181$ nats.
+
+\textbf{Remark.} The asymmetry means that a ``too narrow'' model (small $\sigma_0$) is punished more severely than a ``too wide'' one: with data from $P_1$ and the model $P_0$, a narrow model assigns tiny density to the tails.
+
+\textbf{What to remember.} $D(\mathcal N(0,\sigma_1^2)\|\mathcal N(0,\sigma_0^2))=\frac12(r-1-\ln r)$ with $r=\sigma_1^2/\sigma_0^2$.
+\end{qa}
+
+\begin{qa}[E2-201 PS5.3]{Let $X$ be Poisson with mean $\lambda$ and $Y$ Poisson with mean $\mu$ ($\lambda,\mu>0$). Compute the relative entropy $D(P_X\|P_Y)$ in nats.}\label{ch03:ei-ps5-3}
+\textbf{Setup.} $P_X(k)=\mathrm e^{-\lambda}\lambda^k/k!$ and $P_Y(k)=\mathrm e^{-\mu}\mu^k/k!$ on $k=0,1,2,\dots$; the factorials cancel in the ratio:
+\[\ln\frac{P_X(k)}{P_Y(k)}=-\lambda+\mu+k\ln\frac\lambda\mu .\]
+\textbf{Averaging under $P_X$.} Using $\E_X[k]=\lambda$,
+\[D(P_X\|P_Y)=\mu-\lambda+\lambda\ln\frac\lambda\mu .\]
+\textbf{Checks.} It is $\ge0$ because $\ln t\le t-1$ with $t=\mu/\lambda$ gives $\lambda\ln\frac\lambda\mu\ge\lambda-\mu$, with equality only for $\lambda=\mu$. A numerical sum of $P_X\ln(P_X/P_Y)$ over $k$ for $\lambda=3$, $\mu=5$ gives $0.46752$, matching the formula $5-3+3\ln0.6=0.46752$. The reverse order gives $\lambda-\mu+\mu\ln\frac\mu\lambda=0.5541$, a different number, so the relative entropy is asymmetric.
+
+\textbf{Meaning.} It is the expected extra log-loss paid when events that really occur at rate $\lambda$ are modelled as occurring at rate $\mu$: the same shape $\mu-\lambda+\lambda\ln(\lambda/\mu)$ as the Gaussian variance case (a function $r-1-\ln r$ of a ratio, up to a factor).
+
+\textbf{What to remember.} $D(\mathrm{Poi}(\lambda)\|\mathrm{Poi}(\mu))=\lambda\ln\frac\lambda\mu-\lambda+\mu$.
+\end{qa}
+
+\begin{qa}[E2-201 PS5.4]{Is the relative entropy symmetric, $D(P\|Q)=D(Q\|P)$, for (a) two Gaussians $\mathcal N(\mu_0,1)$ and $\mathcal N(\mu_1,1)$ with different means, (b) two zero-mean Gaussians with variances $\sigma_0^2$ and $\sigma_1^2$, and (c) two Poisson laws with means $\lambda$ and $\mu$? Give the formulas and a numerical comparison.}\label{ch03:ei-ps5-4}
+\textbf{General fact.} $D(P\|Q)=\sum P\ln\frac PQ$ is not symmetric and is not a metric (no triangle inequality). In the three standard families:
+
+\textbf{(a) Gaussian shifts.} $D(P_1\|P_0)=\frac{(\mu_1-\mu_0)^2}2=D(P_0\|P_1)$: \emph{symmetric}. The reason is that interchanging the two laws only reflects the density about the midpoint $\frac{\mu_0+\mu_1}2$, and the variance is common.
+
+\textbf{(b) Gaussian variances.} With $r=\sigma_1^2/\sigma_0^2$: $D(P_1\|P_0)=\frac12(r-1-\ln r)$ but $D(P_0\|P_1)=\frac12(\frac1r-1+\ln r)$. They are equal only if $r=1$. For $r=4$: $0.8069$ versus $0.3181$ nats.
+
+\textbf{(c) Poisson.} $D(P_X\|P_Y)=\lambda\ln\frac\lambda\mu-\lambda+\mu$ and $D(P_Y\|P_X)=\mu\ln\frac\mu\lambda-\mu+\lambda$, which differ unless $\lambda=\mu$: for $\lambda=3$, $\mu=5$ they are $0.4675$ and $0.5541$ nats.
+
+\textbf{Interpretation and consequence.} The direction matters: $D(P\|Q)$ is the cost of coding data from $P$ with a code built for $Q$, and in hypothesis testing it is the exponent of one type of error (Stein), the reverse order giving the exponent for the other error. Symmetric alternatives, such as the average $\frac12[D(P\|Q)+D(Q\|P)]$ (the ``Jeffreys divergence'') or the Chernoff information, are used when symmetry is needed. For small separations all these directions agree to second order (see the Fisher-information expansion of the next question).
+
+\textbf{What to remember.} Only the Gaussian shift family is symmetric; variance or rate changes are not.
+\end{qa}
+
+\begin{qa}[E2-201 PS5.5]{Compute, for small $h>0$, the second-order behaviour of the relative entropy for three cases: (a) $\mathcal N(\mu_0+h,\sigma^2)$ against $\mathcal N(\mu_0,\sigma^2)$ with $\sigma=1$; (b) $\mathcal N(0,\sigma_0^2+h)$ against $\mathcal N(0,\sigma_0^2)$; (c) Poisson with mean $\lambda+h$ against Poisson with mean $\lambda$. Show that each equals $\frac12J\,h^2+O(h^3)$, where $J$ is the Fisher information of the parameter, and prove this holds generally.}\label{ch03:ei-ps5-5}
+\textbf{(a) Mean.} $D=\frac{h^2}2$, so $J=1$ for the mean of a unit-variance Gaussian.
+
+\textbf{(b) Variance.} With $r=1+h/\sigma_0^2$, $D=\frac12(r-1-\ln r)$ and $r-1-\ln r=\frac{(r-1)^2}2-\dots$, so $D\approx\frac{h^2}{4\sigma_0^4}$: $J=\frac1{2\sigma_0^4}$, the Fisher information of the variance $v=\sigma^2$ (indeed $J(v)=\frac1{2v^2}$).
+
+\textbf{(c) Poisson.} $D(\mathrm{Poi}(\lambda+h)\|\mathrm{Poi}(\lambda))=(\lambda+h)\ln\frac{\lambda+h}\lambda-h=\frac{h^2}{2\lambda}+O(h^3)$ (expand $\ln(1+h/\lambda)$ to third order), so $J=\frac1\lambda$, the Fisher information of a Poisson mean.
+
+\textbf{General proof.} Let $P_\theta$ be a smooth family with positive pmf/density and $J(\theta)=\E_\theta[(\partial_\theta\ln P_\theta)^2]$. Put $g(h)=D(P_\theta\|P_{\theta+h})=\E_\theta[\ln P_\theta-\ln P_{\theta+h}]$. Then $g(0)=0$, and
+\[g'(0)=-\E_\theta[\partial_\theta\ln P_\theta]=-\sum_x\partial_\theta P_\theta(x)=-\partial_\theta1=0,\]
+\[g''(0)=-\E_\theta[\partial_\theta^2\ln P_\theta]=J(\theta)\]
+(the last equality is the standard identity obtained by differentiating $\sum_xP_\theta\,\partial_\theta\ln P_\theta=0$ once more). A Taylor expansion gives $g(h)=\frac12J(\theta)h^2+O(h^3)$. The same holds for $D(P_{\theta+h}\|P_\theta)$, which is why asymmetry disappears at second order.
+
+\textbf{Numerical check.} For $h=0.01$, $\sigma_0=1$: exact $2.4835\times10^{-5}$ against $\frac14h^2=2.5\times10^{-5}$; for $\lambda=2$: $2.4958\times10^{-5}$ against $\frac{h^2}{2\lambda}=2.5\times10^{-5}$.
+
+\textbf{What to remember.} Locally relative entropy is a metric with the Fisher information as the metric tensor: $D\approx\frac12Jh^2$; the Cram\'er--Rao bound and the Stein exponent are both controlled by $J$.
+\end{qa}
+
+\begin{qa}[E2-201 PS5.6]{Let $P_0,P_1$ be pmfs on a finite alphabet $\mathcal A$ with all probabilities positive, and let $D_1=\{a:P_1(a)/P_0(a)\ge\theta_0\}$ be a likelihood-ratio decision region for $H_1$ ($\theta_0>0$). Let $C_1\subseteq\mathcal A$ be any other region with $P_0(C_1)\le P_0(D_1)$. Show that $P_1(C_1^c)\ge P_1(D_1^c)$: no other test with at most the same false-alarm probability has a smaller miss probability (the Neyman--Pearson lemma).}\label{ch03:ei-ps5-6}
+\textbf{Idea.} Each letter $a$ is a ``purchase'' of false-alarm cost $P_0(a)$ for detection gain $P_1(a)$. The likelihood ratio is the price-to-benefit ratio, and the best strategy under a budget on false alarms buys the letters with the highest ratio.
+
+\textbf{Key pointwise inequality.} For every $a\in\mathcal A$,
+\[\big(\mathbf 1_{D_1}(a)-\mathbf 1_{C_1}(a)\big)\big(P_1(a)-\theta_0P_0(a)\big)\ge0 .\]
+Indeed, if $a\in D_1\setminus C_1$ the first factor is $+1$ and $P_1(a)\ge\theta_0P_0(a)$; if $a\in C_1\setminus D_1$ the first factor is $-1$ and $P_1(a)<\theta_0P_0(a)$; if $a$ is in both or in neither region the product is $0$.
+
+\textbf{Summing over $a$.} This gives
+\[\big[P_1(D_1)-P_1(C_1)\big]-\theta_0\big[P_0(D_1)-P_0(C_1)\big]\ge0 .\]
+By hypothesis $P_0(D_1)-P_0(C_1)\ge0$ and $\theta_0>0$, so $P_1(D_1)\ge P_1(C_1)$. Taking complements, $P_1(C_1^c)=1-P_1(C_1)\ge1-P_1(D_1)=P_1(D_1^c)$. \qed
+
+\textbf{Remarks.} (i) Positivity of the probabilities is used only to define the ratio. (ii) Equality requires the letters with $P_1=\theta_0P_0$ to be handled consistently; randomised tests are needed to meet an arbitrary false-alarm level exactly on a discrete alphabet. (iii) This is why every sensible detector is a threshold on the log-likelihood ratio, as in the Gaussian example $\ell(x)=(\mu_1-\mu_0)(x-\frac{\mu_0+\mu_1}2)$.
+
+\textbf{What to remember.} Among all tests with false-alarm probability at most $\alpha$, the likelihood-ratio test minimises the miss probability.
+\end{qa}
+
+\begin{qa}[E2-201 PS5.7]{A fair six-sided die is thrown $n=100$ times and the observed average number of dots per throw is $5$ (instead of the expected $3.5$). Which distribution $P^*$ on $\{1,\dots,6\}$ is the empirical distribution of the throws close to with overwhelming probability, given this observation? Compute it numerically and compare with other candidates such as $80$ sixes and $20$ ones.}\label{ch03:ei-ps5-7}
+\textbf{Principle (Sanov / conditional limit).} The probability that the empirical distribution (type) of $n$ fair throws is near $Q$ is about $2^{-nD(Q\|U)}$ with $U$ the uniform pmf. Among all $Q$ with mean $\sum_iiQ(i)=5$ the most probable one minimises $D(Q\|U)=\log_26-H(Q)$, i.e.\ it \emph{maximises the entropy $H(Q)$} subject to the mean constraint.
+
+\textbf{Solution.} With a Lagrange multiplier $t$ for the mean constraint, stationarity of $H(Q)+t\sum_i iQ(i)$ gives the exponential family
+\[P^*(i)=\frac{\mathrm e^{ti}}{\sum_{j=1}^6\mathrm e^{tj}},\qquad \sum_{i=1}^6iP^*(i)=5 .\]
+The mean is increasing in $t$, so the equation has a unique root, found numerically (bisection): $t=0.6296$, i.e.\ each pip count is more likely than the previous one by the factor $\mathrm e^t=1.877$:
+\[P^*=(0.0205,\ 0.0385,\ 0.0723,\ 0.1357,\ 0.2548,\ 0.4781).\]
+Its mean is $5$ (checked), its entropy is $H(P^*)=1.9728$ bits, so $D(P^*\|U)=\log_26-1.9728=0.6121$ bit and the probability of seeing a type near $P^*$ is about $2^{-61}$.
+
+\textbf{Comparison.} ``$80$ sixes and $20$ ones'' also has mean $0.8\cdot6+0.2\cdot1=5$, but $H=h_b(0.2)=0.722$ bit, so $D=1.863$ bits and its probability is about $2^{-186}$: astronomically less likely, because it forces the four middle faces never to appear. Among all outcomes consistent with average $5$, the multiplicity of sequences (number of ways) is largest for $P^*$.
+
+\textbf{Meaning.} The observation that the empirical mean is $5$ does not make all arrangements with that mean equally likely; counting sequences (the method of types) selects the maximum-entropy distribution. This is exactly Boltzmann's derivation of the canonical distribution: with energy $i$ and temperature parameter $t=-1/k_BT$, the occupation numbers follow $\mathrm e^{ti}$.
+
+\textbf{What to remember.} Conditioning an i.i.d.\ sequence on its empirical mean gives the exponentially tilted law $\propto\mathrm e^{ti}$, the minimiser of $D(Q\|U)$.
+\end{qa}
+
+\begin{qa}[E2-201 PS5.10]{Two coins have heads probabilities $p$ and $r$. One of them is chosen and tossed $n$ times, giving $X_1,\dots,X_n$. Only the number of heads $Y=\sum_iX_i$ is stored and the sequence is deleted. Compare $D(P_p^n\|P_r^n)$ (relative entropy between the laws of the full sequence under the two coins) with $D(P_{Y,p}\|P_{Y,r})$ (between the laws of $Y$), identify the loss, and interpret it for deciding which coin was used.}\label{ch03:ei-ps5-10}
+\textbf{Full sequence.} For i.i.d.\ tosses $D(P_p^n\|P_r^n)=nD(p\|r)$ with $D(p\|r)=p\log\frac pr+(1-p)\log\frac{1-p}{1-r}$.
+
+\textbf{Compressed data.} The probability of a sequence $x^n$ with $y$ heads is $p^y(1-p)^{n-y}$, and $Y\sim\mathrm{Bin}(n,p)$ gives each such sequence the probability $P_{Y,p}(y)/\binom ny$. The factor $\binom ny$ is the same under both coins, so
+\[\frac{P_p^n(x^n)}{P_r^n(x^n)}=\frac{P_{Y,p}(y)}{P_{Y,r}(y)}\quad\text{for all sequences with }y\text{ heads.}\]
+Taking the $P_p^n$-expectation of the logarithm,
+\[D(P_p^n\|P_r^n)=\E_p\log\frac{P_{Y,p}(Y)}{P_{Y,r}(Y)}=D(P_{Y,p}\|P_{Y,r}).\]
+\textbf{Loss.} In general the data-processing inequality only says that $D$ cannot increase under processing ($D(P_{Y,p}\|P_{Y,r})\le D(P_p^n\|P_r^n)$), but here the \emph{loss is exactly zero}: $D(P_p^n\|P_r^n)-D(P_{Y,p}\|P_{Y,r})=0$. For instance, $\mathrm{Bin}(n,p)$ against $\mathrm{Bin}(n,r)$ has relative entropy $nD(p\|r)$.
+
+\textbf{Interpretation.} The number of heads $Y$ is a \emph{sufficient statistic} for the unknown bias: given $Y$, the order of heads and tails is uniformly distributed over the $\binom ny$ arrangements whichever coin was used, so it carries no information about the coin. Deleting the sequence therefore costs nothing in discriminability: the best test (likelihood ratio) and the error exponents of Stein's lemma and Chernoff information are the same whether based on $Y$ or on the full sequence. (Equality in the data-processing inequality holds precisely for sufficient statistics.)
+
+\textbf{What to remember.} Data processing is lossless for relative entropy exactly when the processing is a sufficient statistic for the hypotheses.
+\end{qa}
+
+\begin{qa}[E2-201 PS6.10]{Let $P_0$ and $P_1$ be pmfs on a finite alphabet with all probabilities positive, and for $\theta\in[0,1]$ define the geometric mixture $P_\theta(x)=\dfrac{P_1(x)^\theta P_0(x)^{1-\theta}}{\sum_aP_1(a)^\theta P_0(a)^{1-\theta}}$. Show that $D(P_\theta\|P_0)$ is increasing in $\theta$.}\label{ch03:ei-ps6-10}
+\textbf{Rewrite as an exponential family.} Let $L(x)=\ln\frac{P_1(x)}{P_0(x)}$ and $\Lambda(\theta)=\ln\sum_aP_0(a)\mathrm e^{\theta L(a)}$. Then
+\[P_\theta(x)=P_0(x)\,\mathrm e^{\theta L(x)-\Lambda(\theta)} ,\]
+a tilting of $P_0$; $\Lambda(0)=0$, $\Lambda(1)=0$.
+
+\textbf{Relative entropy.} $\ln\frac{P_\theta}{P_0}=\theta L-\Lambda(\theta)$, so
+\[D(P_\theta\|P_0)=\theta\,\E_\theta[L]-\Lambda(\theta).\]
+\textbf{Derivatives.} For an exponential family $\Lambda'(\theta)=\E_\theta[L]$ and $\Lambda''(\theta)=\Var_\theta(L)\ge0$ (differentiate under the finite sum: $\Lambda'=\frac{\sum P_0L\mathrm e^{\theta L}}{\sum P_0\mathrm e^{\theta L}}$). Therefore
+\[\frac{\mathrm d}{\mathrm d\theta}D(P_\theta\|P_0)=\Lambda'+\theta\Lambda''-\Lambda'=\theta\,\Var_\theta(L)\ge0 .\]
+So $D(P_\theta\|P_0)$ is non-decreasing in $\theta$, and strictly increasing on $(0,1]$ unless $L$ is constant (that is, unless $P_1=P_0$). It runs from $D(P_0\|P_0)=0$ at $\theta=0$ to $D(P_1\|P_0)$ at $\theta=1$.
+
+\textbf{Interpretation.} The curve $\theta\mapsto P_\theta$ is the path from $P_0$ to $P_1$ along which the Chernoff information is computed: the distance from $P_0$ grows monotonically as one moves along it. Similarly $D(P_\theta\|P_1)$ decreases with $\theta$.
+
+\textbf{What to remember.} Along an exponential tilt, $\frac{\mathrm d}{\mathrm d\theta}D(P_\theta\|P_0)=\theta\Var_\theta(L)$.
+\end{qa}
+
+%%CH 04
+\begin{qa}[E2-201 PS7.1]{Let $(X_i,Y_i)$ be i.i.d.\ pairs with joint pmf $P$ on a finite alphabet $\mathcal A\times\mathcal B$ and marginals $P_X,P_Y$. For $\epsilon>0$ let $A(n,\epsilon)$ be the set of pairs of sequences $(x^n,y^n)$ whose joint empirical distribution is within $\epsilon$ of $P$ (in every entry) and whose two marginal empirical distributions are within $\epsilon$ of $P_X$ and $P_Y$. Prove the joint asymptotic equipartition property: (a) $\Pr\{(X^n,Y^n)\in A(n,\epsilon)\}\to1$; (b) every element has $2^{-n(H(X,Y)+\delta)}\le P^n(x^n,y^n)\le2^{-n(H(X,Y)-\delta)}$ with $\delta\to0$ as $\epsilon\to0$, so $|A(n,\epsilon)|\le2^{n(H(X,Y)+\delta)}$ and $|A(n,\epsilon)|\ge(1-\epsilon)2^{n(H(X,Y)-\delta)}$ for large $n$; (c) if $\tilde X^n\sim P_X^n$ and $\tilde Y^n\sim P_Y^n$ are independent, $\Pr\{(\tilde X^n,\tilde Y^n)\in A(n,\epsilon)\}\le2^{-n(I(X;Y)-3\delta')}$ and $\ge(1-\epsilon)2^{-n(I(X;Y)+3\delta')}$ for large $n$, for a $\delta'\to0$.}\label{ch04:ei-ps7-1}
+\textbf{Notation.} Write $N(a,b)$ for the number of positions $i$ with $(x_i,y_i)=(a,b)$; the joint empirical distribution is $\hat P(a,b)=N(a,b)/n$. Restrict to the support $\mathcal S=\{(a,b):P(a,b)>0\}$ (pairs outside it never occur).
+
+\textbf{(a)} For each fixed $(a,b)$, $\hat P(a,b)$ is the average of the i.i.d.\ indicators $\mathbf 1\{(X_i,Y_i)=(a,b)\}$ with mean $P(a,b)$, so the weak law of large numbers gives $\Pr\{|\hat P(a,b)-P(a,b)|>\epsilon\}\to0$. The marginal empirical distributions are sums of entries of $\hat P$ and also satisfy the law of large numbers. A finite union bound over the finitely many entries gives $\Pr\{A(n,\epsilon)\}\to1$.
+
+\textbf{(b)} For a pair of sequences with joint empirical distribution $\hat P$,
+\[-\frac1n\log P^n(x^n,y^n)=\sum_{(a,b)\in\mathcal S}\hat P(a,b)\log\frac1{P(a,b)} .\]
+In $A(n,\epsilon)$ this differs from $H(X,Y)=\sum P\log\frac1P$ by at most $\epsilon\sum_{\mathcal S}\log\frac1{P(a,b)}=:\delta$, giving the two-sided bound on $P^n(x^n,y^n)$. Then $1\ge\sum_{A}P^n\ge|A|\,2^{-n(H+\delta)}$ yields the upper bound on $|A|$, and for large $n$ part (a) gives $1-\epsilon\le\sum_AP^n\le|A|\,2^{-n(H-\delta)}$, the lower bound.
+
+\textbf{(c)} The same computation applies to the marginals: if $(x^n,y^n)\in A$ then $x^n$ and $y^n$ separately satisfy $2^{-n(H(X)+\delta_X)}\le P_X^n(x^n)\le2^{-n(H(X)-\delta_X)}$ and likewise for $y^n$ with $\delta_X,\delta_Y\to0$ as $\epsilon\to0$. For independent $\tilde X^n,\tilde Y^n$ the pair has probability $P_X^n(x^n)P_Y^n(y^n)$, so for $(x^n,y^n)\in A$ it lies in $[2^{-n(H(X)+H(Y)+\delta_X+\delta_Y)},2^{-n(H(X)+H(Y)-\delta_X-\delta_Y)}]$. Summing over $A$,
+\[\Pr\{(\tilde X^n,\tilde Y^n)\in A\}\le|A|\,2^{-n(H(X)+H(Y)-\delta_X-\delta_Y)}\le2^{-n(H(X)+H(Y)-H(X,Y)-\delta-\delta_X-\delta_Y)}=2^{-n(I(X;Y)-3\delta')}\]
+with $\delta'=\max(\delta,\delta_X,\delta_Y)$; and with the lower bound on $|A|$ the probability is $\ge(1-\epsilon)2^{-n(I(X;Y)+3\delta')}$.
+
+\textbf{Role.} Part (c) is the heart of channel coding: an independently drawn wrong codeword looks jointly typical with the received word only with probability about $2^{-nI(X;Y)}$, so about $2^{nI}$ codewords can be packed without confusion. This version uses ``strong'' typicality (empirical frequencies), whereas the entropy-based version uses ``weak'' typicality.
+
+\textbf{What to remember.} Joint typical sets contain $2^{nH(X,Y)}$ pairs, and independent sequences are jointly typical with probability $2^{-nI(X;Y)}$.
+\end{qa}
+
+\begin{qa}[E2-201 PS7.5]{A channel has the $7$-bit words $\{0,1\}^7$ as input and output alphabet. With probability $\frac18$ the word is received without error, and with probability $\frac18$ each, exactly one specific one of the seven bits is flipped (so the eight error patterns are equiprobable, independent of the input). What is its capacity per use (per $7$-bit word)? Give a code that operates at capacity and find its error probability.}\label{ch04:ei-ps7-5}
+\textbf{Model.} $Y=X\oplus E$ (bitwise XOR) where the error pattern $E$ is uniform on the eight words $\{0000000,e_1,\dots,e_7\}$ ($e_i$ has a $1$ in position $i$) and independent of $X$.
+
+\textbf{Capacity.} $I(X;Y)=H(Y)-H(Y|X)=H(Y)-H(E)$. Since $E$ is uniform on $8$ patterns, $H(E)=3$ bits. Also $H(Y)\le\log_22^7=7$ bits, with equality for uniform $X$ (the output is then uniform, because adding an independent $E$ to a uniform $X$ gives a uniform word). Hence
+\[C=7-3=4\ \text{bits per use (per word)}.\]
+\textbf{A code at capacity.} Use the $(7,4)$ Hamming code: the $16$ words with zero syndrome. $16=2^4$ messages means exactly $4$ bits per use, so the rate equals $C$. The code has minimum distance $3$, so the Hamming balls of radius $1$ around the $16$ codewords (each with $1+7=8$ words) are disjoint and fill all $16\cdot8=128=2^7$ words: the code is \emph{perfect}. A received word is either a codeword (no error) or lies in exactly one ball, and decoding to the centre of that ball is always correct, because the channel changes at most one bit.
+
+\textbf{Error probability.} Zero. We checked by enumeration that all $16\times8=128$ (codeword, error pattern) combinations are decoded correctly with the syndrome decoder.
+
+\textbf{Remarks.} (i) The Shannon theorem normally needs long blocks and a vanishing error; here one channel use already is a block, and the perfect code reaches capacity with zero error. (ii) The picture is a sphere-packing: the noise blur has size $2^{H(E)}=8$, the output space $2^7=128$, and capacity $\log\frac{128}8=4$ is the logarithm of the number of non-overlapping blurs. (iii) The channel looks like a noisy typewriter with $2^7$ keys in a binary guise.
+
+\textbf{What to remember.} For additive noise on a group, $C=\log|\text{alphabet}|-H(\text{noise})$, and perfect codes meet it with zero error.
+\end{qa}
+
+\begin{qa}[E2-201 PS7.8]{A binary symmetric channel with crossover probability $\delta$ ($0<\delta<\frac12$) is used $n$ times. For an arbitrary codeword $x^n$, which output strings can occur with positive probability, and what is the zero-error capacity of the channel, i.e.\ the largest rate of codes that never make a decoding error?}\label{ch04:ei-ps7-8}
+\textbf{Support of the output.} Sending $x^n$ and receiving $y^n$ has probability $\delta^{d}(1-\delta)^{n-d}$, where $d$ is the Hamming distance between $x^n$ and $y^n$. Since $\delta>0$ and $1-\delta>0$, this is positive for \emph{every} $y^n\in\{0,1\}^n$: the support of the output distribution is the full set $\{0,1\}^n$, independent of the codeword.
+
+\textbf{Consequence for zero error.} If a code has two distinct codewords $x^n\ne x'^n$, then any $y^n$ is a possible output of both. Whatever decoder is used, $y^n$ is assigned to at most one of them, so the other is decoded wrongly with positive probability; this holds for every block length $n$. A code with zero error probability can therefore contain only one codeword, i.e.\ $M=1$ and rate $\frac1n\log M=0$.
+
+\textbf{Zero-error capacity.} Hence $C_0=0$, although the Shannon capacity is $C=1-h_b(\delta)>0$. The gap is the difference between ``error probability exactly $0$'' and ``error probability $\to0$ as $n\to\infty$'': the latter is possible at any rate below $C$ because the confusable outputs of two codewords are extremely unlikely.
+
+\textbf{What to remember.} The zero-error capacity is governed only by which outputs are possible (the confusability graph), not by their probabilities: a channel in which every input can produce every output has $C_0=0$.
+\end{qa}
+
+\begin{qa}[E2-201 PS7.9]{A Z-channel has binary input and output with $W(0|0)=1$ and $W(1|1)=\varepsilon$, $W(0|1)=1-\varepsilon$ ($0<\varepsilon<1$): a transmitted $0$ is always received correctly, while a transmitted $1$ survives only with probability $\varepsilon$. Let $C(\varepsilon)$ be its capacity. Show that $\lim_{\varepsilon\to0}C(\varepsilon)/\varepsilon=1/e$ when information is measured in nats, and check numerically.}\label{ch04:ei-ps7-9}
+\textbf{Mutual information.} Let $p=\Pr\{X=1\}$. The output is $1$ only if the input is $1$ and survives, so $\Pr\{Y=1\}=p\varepsilon$, and given $X=0$ the output is deterministic. With natural logarithms and $h(t)=-t\ln t-(1-t)\ln(1-t)$,
+\[I(X;Y)=H(Y)-H(Y|X)=h(p\varepsilon)-p\,h(\varepsilon),\qquad C(\varepsilon)=\max_{0\le p\le1}\big[h(p\varepsilon)-p\,h(\varepsilon)\big].\]
+\textbf{Small-$\varepsilon$ expansion.} Put $t=p\varepsilon$ (small). Then $h(t)=t\ln\frac1t+t+O(t^2)$ and $p\,h(\varepsilon)=\frac t\varepsilon\big(\varepsilon\ln\frac1\varepsilon+\varepsilon+O(\varepsilon^2)\big)=t\ln\frac1\varepsilon+t+O(t\varepsilon)$. Subtracting,
+\[I=t\ln\frac1t-t\ln\frac1\varepsilon+O(t\varepsilon)=\varepsilon\,p\ln\frac1p+O(\varepsilon^2)\]
+(using $t=p\varepsilon$: $t\ln\frac\varepsilon t=\varepsilon p\ln\frac1p$). Hence $C(\varepsilon)/\varepsilon\to\max_{0\le p\le1}p\ln\frac1p$. The function $p\ln\frac1p$ has derivative $\ln\frac1p-1=0$ at $p=1/e$, where its value is $\frac1e$. Therefore
+\[\lim_{\varepsilon\to0}\frac{C(\varepsilon)}\varepsilon=\frac1e\ \text{nats}\qquad\Big(=\frac{\log_2\mathrm e}{\mathrm e}=0.5307\ \text{bit if the logarithm is base }2\Big),\]
+with the optimal input probability tending to $p^*=1/e=0.368$ (not $\frac12$): ones are used less often because they are unreliable.
+
+\textbf{Numerical check (maximising over $p$).} In nats: $C/\varepsilon=0.38010,\ 0.36905,\ 0.36800,\ 0.367891$ for $\varepsilon=10^{-1},10^{-2},10^{-3},10^{-4}$, converging to $0.367879=1/e$; in bits $0.5484,0.5324,0.5309,0.53075\to0.53074$.
+
+\textbf{Convention warning.} Some books write the Z-channel with $W(1|1)=1-\varepsilon$ (small $\varepsilon$ then means a nearly perfect channel and $C\to1$ bit); the statement above uses the convention in the question, where $\varepsilon\to0$ is the nearly useless limit. The constant is $1/e$ in nats and $\log_2\mathrm e/\mathrm e$ in bits.
+
+\textbf{What to remember.} A very noisy asymmetric channel has capacity linear in the survival probability, with slope $1/e$ nats, using the unreliable symbol with probability $1/e$.
+\end{qa}
+
+\begin{qa}[E2-201 PS8.2]{Let $P_X$ be a pmf on an alphabet $\mathcal A$ and $f:\mathcal A\times\mathcal B\to[0,\infty)$ a function with $\E_{P_X}[f(X,y)]=1$ for every $y\in\mathcal B$ (for example a ratio of densities). A random code has $M$ codewords $x_1,\dots,x_M$ drawn i.i.d.\ from $P_X$; message $1$ is sent, producing a channel output $y$ that depends only on $x_1$. Let $A_i=\{f(x_i,y)>\tau\}$ be the event that codeword $i$ passes a threshold test with threshold $\tau>0$. Show $\Pr\big(\bigcup_{i=2}^MA_i\,\big|\,\text{message }1\big)\le M/\tau$.}\label{ch04:ei-ps8-2}
+\textbf{Independence.} The output $y$ is produced from $x_1$ (and channel noise) only. The other codewords $x_i$, $i\ge2$, are independent of $(x_1,y)$ and have law $P_X$. Hence, conditionally on $y$, each $x_i$ ($i\ge2$) is still distributed as $P_X$.
+
+\textbf{Markov's inequality for one wrong codeword.} For fixed $y$, $f(X,y)\ge0$ has mean $1$ by hypothesis, so
+\[\Pr\{f(x_i,y)>\tau\,|\,y\}\le\frac{\E[f(x_i,y)]}\tau=\frac1\tau .\]
+Averaging over $y$ keeps the bound: $\Pr(A_i|\text{message }1)\le1/\tau$ for each $i\ge2$.
+
+\textbf{Union bound.} There are $M-1$ wrong codewords, so
+\[\Pr\Big(\bigcup_{i=2}^MA_i\,\Big|\,\text{message }1\Big)\le\sum_{i=2}^M\Pr(A_i|\text{message }1)\le\frac{M-1}\tau\le\frac M\tau .\]
+\textbf{Use.} Take $f(x,y)=\frac{W(y|x)}{P_Y(y)}$ for a channel $W$ with output marginal $P_Y$ under $P_X$; then $\E_{P_X}f(X,y)=1$ for each $y$ with $P_Y(y)>0$. Applied to $n$-letter blocks and with $\tau=M2^{n\eta}$, the probability that some wrong codeword passes the test is at most $2^{-n\eta}$, while the transmitted codeword passes it with high probability whenever $\log M<nI(X;Y)-n\eta$ (the information density concentrates around $nI(X;Y)$): this is the threshold-decoding proof of the channel coding theorem.
+
+\textbf{What to remember.} Markov plus the union bound: $M$ wrong competitors, each passing a threshold $\tau$ with probability $\le1/\tau$, so one needs $\tau\gg M$.
+\end{qa}
+
+\begin{qa}[E2-201 PS8.8]{A discrete channel with finite alphabets and fixed transition probabilities $W(y|x)=P_{Y|X}(y|x)$ has a capacity-achieving input pmf $P_X^*$ with output pmf $P_Y^*$ (so $C=I(P_X^*,W)$). For an input pmf $P_X$ and an output pmf $Q$ define $f(P_X,Q)=\sum_xP_X(x)D(W(\cdot|x)\|Q)$ (the relative entropy of the channel from $Q$, averaged over the input). Show the saddle-point property $f(P_X,P_Y^*)\le f(P_X^*,P_Y^*)\le f(P_X^*,Q)$ for every $P_X$ and every $Q$, and identify the middle term.}\label{ch04:ei-ps8-8}
+\textbf{Middle term.} $f(P_X^*,P_Y^*)=\sum_xP_X^*(x)D(W(\cdot|x)\|P_Y^*)=I(X;Y)=C$ (mutual information is the average relative entropy between the conditional output law and the output marginal).
+
+\textbf{Right inequality, $f(P_X^*,Q)\ge C$.} For any $Q$, $f(P_X^*,Q)=\sum_xP_X^*(x)\sum_yW\log\frac W{Q}=\sum_xP_X^*\sum_yW\log\frac W{P_Y^*}+\sum_yP_Y^*(y)\log\frac{P_Y^*(y)}{Q(y)}=C+D(P_Y^*\|Q)\ge C.$ So $Q=P_Y^*$ is the best ``reference'' output law: the capacity is a min over $Q$ as well,
+\[C=\min_Q\max_xD(W(\cdot|x)\|Q)\ \ (\text{the minimax form}).\]
+\textbf{Left inequality, $f(P_X,P_Y^*)\le C$.} It suffices to show $D(W(\cdot|x)\|P_Y^*)\le C$ for every $x$, since $f(P_X,P_Y^*)$ is an average of these numbers. Perturb the optimal input toward a single letter $x$: $P_\lambda=(1-\lambda)P_X^*+\lambda\delta_x$, $\lambda\in[0,1]$. Write $I(\lambda)=\sum_{x'}P_\lambda(x')D(W(\cdot|x')\|P_{Y,\lambda})$ with $P_{Y,\lambda}=(1-\lambda)P_Y^*+\lambda W(\cdot|x)$. Differentiating at $\lambda=0$, the derivative of the weights $P_\lambda(x')$ gives $\sum_{x'}(\delta_x-P_X^*)(x')D(W(\cdot|x')\|P_Y^*)=D(W(\cdot|x)\|P_Y^*)-C$, and the derivative of the second argument gives $-\sum_{x'}P_X^*(x')\sum_yW(y|x')\frac{\partial_\lambda P_{Y,\lambda}(y)}{P_Y^*(y)}=-\sum_y\partial_\lambda P_{Y,\lambda}(y)=0$ (the output probabilities keep summing to one), so
+\[I'(0)=D(W(\cdot|x)\|P_Y^*)-C .\]
+Optimality of $P_X^*$ implies $I'(0)\le0$ (we cannot increase $I$ by moving into the simplex), i.e.\ $D(W(\cdot|x)\|P_Y^*)\le C$ for all $x$, with equality whenever $P_X^*(x)>0$. These are the Kuhn--Tucker conditions for capacity.
+
+\textbf{Numerical check.} For $W=\begin{psmallmatrix}0.9&0.1&0\\0.2&0.5&0.3\end{psmallmatrix}$, the Blahut--Arimoto iteration gives $P_X^*=(0.535,0.465)$ and $D(W(\cdot|x)\|P_Y^*)=0.4306$ bit for both letters, equal to $C$.
+
+\textbf{What to remember.} $(P_X^*,P_Y^*)$ is a saddle point: no input can do better against the optimal output law than $C$, and no output reference law does better than $P_Y^*$ against the optimal input.
+\end{qa}
+
+%%CH 05
+\begin{qa}[E2-201 PS7.10]{Can source--channel separation be used for a two-terminal system (one source, one noisy channel) when the transmitter has perfect feedback of the channel outputs? In particular, can a stationary ergodic source with entropy rate $H$ greater than the capacity $C$ of a discrete memoryless channel be reliably transmitted over that channel with perfect feedback?}\label{ch05:ei-ps7-10}
+\textbf{Answer.} Separation still holds, and \emph{no}: if $H>C$ the source cannot be transmitted reliably even with perfect feedback, because feedback does not increase the capacity of a DMC.
+
+\textbf{Feedback does not help (proof sketch).} Let $V^n$ be the source block, encoded as $X_i=X_i(V^n,Y^{i-1})$ (the transmitter knows all past outputs $Y^{i-1}$) and decoded as $\hat V^n(Y^n)$. By data processing, $I(V^n;\hat V^n)\le I(V^n;Y^n)$. Expanding with the chain rule,
+\[I(V^n;Y^n)=\sum_{i=1}^n\big[H(Y_i|Y^{i-1})-H(Y_i|Y^{i-1},V^n)\big].\]
+Since $X_i$ is a function of $(V^n,Y^{i-1})$ and the channel is memoryless, $H(Y_i|Y^{i-1},V^n)=H(Y_i|Y^{i-1},V^n,X_i)=H(Y_i|X_i)$. Using $H(Y_i|Y^{i-1})\le H(Y_i)$,
+\[I(V^n;Y^n)\le\sum_i\big[H(Y_i)-H(Y_i|X_i)\big]=\sum_iI(X_i;Y_i)\le nC.\]
+\textbf{Converse for the source.} Fano's inequality gives, for the error probability $P_e^{(n)}=\Pr\{\hat V^n\ne V^n\}$, $H(V^n)\le1+P_e^{(n)}\log|\mathcal V^n|+I(V^n;\hat V^n)\le1+P_e^{(n)}n\log|\mathcal V|+nC$. Dividing by $n$ and letting $n\to\infty$, $H\le C$ if $P_e^{(n)}\to0$. So $H>C$ makes reliable transmission impossible, with or without feedback.
+
+\textbf{Separation.} Conversely, if $H<C$ then separate source coding at rate close to $H$ followed by a channel code (without any feedback) succeeds. So feedback never changes the condition ``$H<C$'' for the two-terminal case; the optimal system can be designed as two independent blocks, with feedback only possibly simplifying the codes (shorter delay, better error exponent, e.g.\ Schalkwijk--Kailath for Gaussian channels).
+
+\textbf{Caveat.} Separation can fail for several terminals (multiple-access or broadcast channels with correlated sources), but not for one source and one channel.
+
+\textbf{What to remember.} Feedback leaves the capacity of a memoryless point-to-point channel unchanged; hence $H<C$ remains necessary and sufficient.
+\end{qa}
+
+%%CH 06
+\begin{qa}[E2-201 PS8.1]{Let $X,Y$ be real random variables with joint law $P_{XY}$. A partition $\mathcal P$ of the real line into intervals defines the quantised variable $[X]_{\mathcal P}$ (the index of the cell containing $X$), and likewise $\mathcal Q$ for $Y$. If $\mathcal P'$ refines $\mathcal P$ and $\mathcal Q'$ refines $\mathcal Q$ (every old cell is a union of new cells), show that $I([X]_{\mathcal P};[Y]_{\mathcal Q})\le I([X]_{\mathcal P'};[Y]_{\mathcal Q'})$: coarser quantisation can only lose information.}\label{ch06:ei-ps8-1}
+\textbf{Idea.} A coarse reading of a measurement is a function of the fine reading (merge the fine cells), and processing cannot create information. This is the data-processing inequality applied on both sides.
+
+\textbf{Step 1: functions of the data.} Since $\mathcal P'$ refines $\mathcal P$, there is a map $g$ from the cells of $\mathcal P'$ to those of $\mathcal P$ with $[X]_{\mathcal P}=g([X]_{\mathcal P'})$ (each fine cell lies in exactly one coarse cell). Likewise $[Y]_{\mathcal Q}=k([Y]_{\mathcal Q'})$.
+
+\textbf{Step 2: data processing, one variable at a time.} For any random variables, if $U\to V\to W$ is a Markov chain then $I(U;W)\le I(U;V)$. Here $g([X]_{\mathcal P'})$ is a deterministic function of $[X]_{\mathcal P'}$, so (taking $U=[Y]_{\mathcal Q'}$ and treating $[X]_{\mathcal P}$ as the processed version of $[X]_{\mathcal P'}$)
+\[I([X]_{\mathcal P};[Y]_{\mathcal Q'})\le I([X]_{\mathcal P'};[Y]_{\mathcal Q'}).\]
+Applying the same argument to the second argument,
+\[I([X]_{\mathcal P};[Y]_{\mathcal Q})\le I([X]_{\mathcal P};[Y]_{\mathcal Q'})\le I([X]_{\mathcal P'};[Y]_{\mathcal Q'}).\]
+\textbf{Equivalent proof via the chain rule.} $I(A,g(A);B)=I(A;B)$ (a function adds nothing), and $I(A,g(A);B)=I(g(A);B)+I(A;B|g(A))\ge I(g(A);B)$.
+
+\textbf{Consequences.} The mutual information of the continuous variables is defined as the supremum over all finite partitions, $I(X;Y)=\sup_{\mathcal P,\mathcal Q}I([X]_{\mathcal P};[Y]_{\mathcal Q})$; because refinements increase it, this supremum is a limit along successively finer partitions and is well defined even when the individual differential entropies are infinite. In contrast, the \emph{entropy} $H([X]_{\mathcal P})$ itself diverges as the partition is refined (it behaves like $h(X)-\log\Delta$ for a cell width $\Delta$), which is why mutual information, not entropy, is the meaningful quantity for continuous variables. Fluid analogy: coarse-graining a measured field (averaging over a larger cell) can only reduce the information it contains about another field.
+
+\textbf{What to remember.} Mutual information is monotone under refinement of the quantisation; the continuous $I(X;Y)$ is the limit of the discrete ones.
+\end{qa}
+
+\begin{qa}[E2-201 PS8.3]{Let $X_1,\dots,X_n$ be i.i.d.\ with density $f$ and differential entropy $h=h(X)$ (finite, in bits). Define the typical set $A(n,\epsilon)=\{x^n\in\mathbb R^n:\ |-\frac1n\log f(x^n)-h|\le\epsilon\}$ with $f(x^n)=\prod_if(x_i)$. Show (a) $\Pr\{A(n,\epsilon)\}\to1$, (b) $\mathrm{Vol}(A(n,\epsilon))\le2^{n(h+\epsilon)}$ for all $n$, and (c) $\mathrm{Vol}(A(n,\epsilon))\ge(1-\epsilon)2^{n(h-\epsilon)}$ for $n$ large enough.}\label{ch06:ei-ps8-3}
+\textbf{(a)} The variables $-\log f(X_i)$ are i.i.d.\ with mean $h(X)$, so by the weak law of large numbers $-\frac1n\log f(X^n)=\frac1n\sum_i[-\log f(X_i)]\to h$ in probability, i.e.\ $\Pr\{|\cdot-h|>\epsilon\}\to0$, which is exactly $\Pr\{A(n,\epsilon)\}\to1$.
+
+\textbf{(b) Upper bound on the volume.} On $A(n,\epsilon)$ we have $f(x^n)\ge2^{-n(h+\epsilon)}$. Integrating the density over $A$ cannot exceed $1$:
+\[1\ge\int_Af(x^n)\,\mathrm dx^n\ge2^{-n(h+\epsilon)}\int_A\mathrm dx^n=2^{-n(h+\epsilon)}\mathrm{Vol}(A),\]
+hence $\mathrm{Vol}(A)\le2^{n(h+\epsilon)}$.
+
+\textbf{(c) Lower bound on the volume.} By (a), for $n$ large $\Pr\{A\}\ge1-\epsilon$. On $A$, $f(x^n)\le2^{-n(h-\epsilon)}$. Therefore
+\[1-\epsilon\le\int_Af\,\mathrm dx^n\le2^{-n(h-\epsilon)}\mathrm{Vol}(A),\]
+so $\mathrm{Vol}(A)\ge(1-\epsilon)2^{n(h-\epsilon)}$.
+
+\textbf{Meaning.} Almost all the probability sits in a set of volume $\approx2^{nh(X)}$, so $2^{h}$ is the ``effective side length'' per coordinate of the region the random vector occupies: for a uniform variable on $[0,a]$, $h=\log a$ and the set has volume $a^n$; for $\mathcal N(0,\sigma^2)$, $h=\frac12\log(2\pi\mathrm e\sigma^2)$, the effective side is $\sqrt{2\pi\mathrm e}\,\sigma\approx4.13\sigma$. Fluid analogy: $2^{nh}$ is the volume of phase space that a statistically stationary flow visits.
+
+\textbf{What to remember.} Same proof as the discrete AEP, with probabilities replaced by densities and cardinalities by volumes.
+\end{qa}
+
+\begin{qa}[E2-201 PS8.7]{Let $X_G\sim\mathcal N(0,P)$ and $Z_G\sim\mathcal N(0,\sigma^2)$ be independent, let $X$ be any random variable with mean $0$ and variance $P$ independent of $Z_G$, and let $Z$ be any noise with mean $0$ and variance $\sigma^2$ independent of $X_G$. Prove the saddle-point inequalities $I(X;X+Z_G)\le I(X_G;X_G+Z_G)\le I(X_G;X_G+Z)$, and state what each says (the first is the AWGN capacity; the second is the worst-case-noise statement).}\label{ch06:ei-ps8-7}
+\textbf{Direction note.} The first inequality is written with the sign $\ge$ in the problem sheet, but the correct (and the capacity-proving) direction is $\le$: the Gaussian input maximises the information. For example binary $\pm\sqrt P$ input at $P=\sigma^2=1$ gives $0.486$ bit against $\frac12\log_2(1+1)=0.5$ bit (checked numerically), which contradicts $\ge$. So the claim proved here is the chain with $\le$.
+
+\textbf{First inequality (Gaussian input is best against Gaussian noise).} $I(X;X+Z_G)=h(X+Z_G)-h(Z_G)$. The sum $X+Z_G$ has variance $P+\sigma^2$, and among all densities with a given variance the Gaussian has the largest differential entropy, so $h(X+Z_G)\le\frac12\log2\pi\mathrm e(P+\sigma^2)$. With $h(Z_G)=\frac12\log2\pi\mathrm e\sigma^2$,
+\[I(X;X+Z_G)\le\tfrac12\log\Big(1+\frac P{\sigma^2}\Big)=I(X_G;X_G+Z_G),\]
+the capacity of the AWGN channel with power $P$ and noise variance $\sigma^2$, attained by $X_G$.
+
+\textbf{Second inequality (Gaussian noise is worst for a Gaussian input).} Let $Y=X_G+Z$. Use the linear estimate $\hat X=aY$ with $a=\frac P{P+\sigma^2}$. Conditioning reduces differential entropy, and a shift does not change it:
+\[h(X_G|Y)\le h(X_G-aY)\le\tfrac12\log\big(2\pi\mathrm e\,\E(X_G-aY)^2\big).\]
+Because $X_G$ and $Z$ are independent and have zero mean, $\E(X_G-aY)^2=(1-a)^2P+a^2\sigma^2=\frac{P\sigma^2}{P+\sigma^2}$, no matter what the distribution of $Z$ is (only its variance enters). Hence
+\[I(X_G;Y)=h(X_G)-h(X_G|Y)\ge\tfrac12\log(2\pi\mathrm eP)-\tfrac12\log\Big(2\pi\mathrm e\frac{P\sigma^2}{P+\sigma^2}\Big)=\tfrac12\log\Big(1+\frac P{\sigma^2}\Big).\]
+That is $I(X_G;X_G+Z)\ge I(X_G;X_G+Z_G)$.
+
+\textbf{Interpretation.} $(X_G,Z_G)$ is a saddle point of $I(X;X+Z)$: the sender maximises over inputs with power $P$, the adversary (nature) minimises over noises with power $\sigma^2$, and both choose Gaussians, with value $\frac12\log(1+P/\sigma^2)$. Consequently, (i) the Gaussian channel is the hardest among all additive-noise channels of given noise power, so a code designed for Gaussian noise gives rate $\frac12\log(1+P/\sigma^2)$ whatever the true noise distribution with that variance; (ii) a jammer with power budget $\sigma^2$ does best by sending Gaussian noise. In turbulence language, the Gaussian is the least informative fluctuation of a given energy.
+
+\textbf{What to remember.} Gaussian input maximises, Gaussian noise minimises, and the saddle value is $\frac12\log(1+P/\sigma^2)$.
+\end{qa}
+
+\begin{qa}[E2-201 PS8.9]{An ideal gas of non-interacting particles of mass $m$ moves in a long horizontal container in one dimension and is reflected elastically at the walls. The velocity $V$ of a particle has density $p$ with $\E[V]=0$ and mean kinetic energy $\E[\frac12mV^2]=\frac12m\sigma^2$ (the temperature is proportional to the mean kinetic energy). Which density $p$ maximises the differential entropy $h(p)=-\int p\ln p\,\mathrm dv$, and how is the result interpreted?}\label{ch06:ei-ps8-9}
+\textbf{Maximisation.} The constraints are $\int p=1$, $\E V=0$, $\E V^2=\sigma^2$. Let $\varphi$ be the $\mathcal N(0,\sigma^2)$ density. For any density $p$ with these moments,
+\[0\le D(p\|\varphi)=\int p\ln\frac p\varphi=-h(p)-\int p\ln\varphi=-h(p)+\tfrac12\ln(2\pi\sigma^2)+\frac{\E V^2}{2\sigma^2},\]
+and $\E V^2=\sigma^2$ gives $h(p)\le\frac12\ln(2\pi\mathrm e\sigma^2)=h(\varphi)$, with equality iff $p=\varphi$. Therefore the maximiser is
+\[p(v)=\frac1{\sqrt{2\pi\sigma^2}}\exp\Big(-\frac{v^2}{2\sigma^2}\Big)=\sqrt{\frac m{2\pi k_BT}}\,\mathrm e^{-mv^2/2k_BT},\qquad\sigma^2=\frac{k_BT}m ,\]
+where the identification of $T$ uses the equipartition value $\frac12m\sigma^2=\frac12k_BT$ for one translational degree of freedom.
+
+\textbf{Interpretation.} This is the one-dimensional \emph{Maxwell--Boltzmann velocity distribution}. In the language of statistical mechanics the system is described macroscopically only by its mean energy, and the maximum-entropy (most probable) microscopic description compatible with that knowledge is the Gaussian. Counting argument: among all ways of distributing the particles over velocity cells with a given total energy, the Gaussian occupation has by far the most arrangements (this is the continuum version of the die with average $5$: an exponential tilt $\mathrm e^{-\beta E}$ of the uniform law, here $E=\frac12mv^2$). In three dimensions the product of three such Gaussians gives the Maxwell speed distribution $\propto v^2\mathrm e^{-mv^2/2k_BT}$.
+
+\textbf{Remark.} The mean-zero constraint is automatic: maximising entropy with only the second moment fixed already gives a zero-mean Gaussian (a drift would add kinetic energy for no gain in entropy).
+
+\textbf{What to remember.} Maximum entropy at fixed mean energy gives the Boltzmann factor, hence the Maxwellian velocity law $\mathcal N(0,k_BT/m)$.
+\end{qa}
+
+%%CH 07
+\begin{qa}[E2-201 PS8.10]{A code of rate $R$ bits per second is used on a band-limited additive white Gaussian noise channel of bandwidth $W$ Hz with noise power spectral density $N_0/2$ and average transmit power $P$. (a) How much energy does it spend per transmitted bit? (b) What is the smallest energy per bit with which reliable communication is possible at all? (c) What bandwidth is needed, at fixed power $P$, to approach that minimum?}\label{ch07:ei-ps8-10}
+\textbf{(a) Energy per bit.} Power is energy per second and the rate is bits per second, so $E_b=P/R$ joules per bit.
+
+\textbf{(b) Minimum energy per bit.} Reliable communication needs $R<C=W\log_2\big(1+\frac P{N_0W}\big)$. Hence
+\[E_b=\frac PR>\frac PC=N_0\,\frac{x}{\log_2(1+x)},\qquad x=\frac P{N_0W}\ (\text{the signal-to-noise ratio in the band}).\]
+The function $\frac x{\log_2(1+x)}=\ln2\cdot\frac{x}{\ln(1+x)}$ is increasing in $x$ and tends to $\ln2$ as $x\to0$ (since $\ln(1+x)\approx x$). Numerically: $x=10,1,0.1,0.01,10^{-4}$ give $2.89,1.00,0.727,0.697,0.6932$. Therefore
+\[E_b\ge N_0\ln2\approx0.693\,N_0,\qquad\frac{E_b}{N_0}\ge\ln2=-1.59\ \text{dB}\]
+(the \emph{Shannon limit}); no code of any rate or complexity can do better, and one can approach it only in the limit of vanishing spectral efficiency $R/W\to0$.
+
+\textbf{(c) Bandwidth.} At fixed power, $C=W\log_2(1+\frac P{N_0W})\to\frac P{N_0\ln2}$ as $W\to\infty$ (increasing in $W$, saturating). To spend close to $N_0\ln2$ per bit one therefore needs $x=\frac P{N_0W}\ll1$, i.e.\ $W\gg P/N_0$: a very large bandwidth, spreading the signal thinly (spread-spectrum). For $E_b$ within $1\%$ of the limit one needs $\frac{x}{\ln(1+x)}\le1.01$, i.e.\ $x\lesssim0.02$, so $W\gtrsim50P/N_0$.
+
+\textbf{Interpretation.} Power-limited channels (deep-space links) trade bandwidth for energy: each doubling of the rate at fixed $W$ costs more than a doubling of power, whereas widening the bandwidth is cheap in energy. A wide, weak signal in a stirred fluid behaves similarly: spreading energy over many modes keeps each mode below the noise floor yet the total information remains.
+
+\textbf{What to remember.} $E_b/N_0\ge\ln2$ ($-1.59$ dB) and it is approached only as the bandwidth grows without limit.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.1]{A source $X$ on a finite alphabet has a distortion measure $d(x,\hat x)$ with a finite maximum distortion, and rate--distortion function $R(D)$, known to be convex, non-increasing and equal to $0$ for large $D$. Deduce that $R(D)$ is strictly decreasing on $0\le D\le D_{\max}$, the smallest distortion at which it reaches zero.}\label{ch07:ei-ps10-1}
+\textbf{Setup.} Let $D_{\max}=\min_{\hat x}\E[d(X,\hat x)]<\infty$ be the distortion of the best constant reproduction. Then $R(D)=0$ for $D\ge D_{\max}$, because a constant needs no bits, and $R(D)>0$ for $D<D_{\max}$ (otherwise the minimising test channel would have $I(X;\hat X)=0$, hence $\hat X$ independent of $X$, hence distortion $\ge D_{\max}$).
+
+\textbf{Argument.} Suppose, for contradiction, that $R(D_1)=R(D_2)>0$ for some $0\le D_1<D_2<D_{\max}$. A convex function has non-decreasing slopes (difference quotients). On $[D_1,D_2]$ the slope is $0$, so for every $D>D_2$ the slope between $D_2$ and $D$ is $\ge0$. But $R$ is non-increasing, so that slope is also $\le0$; hence the slope is zero and $R(D)=R(D_2)>0$ for all $D>D_2$. This contradicts $R(D)=0$ for $D\ge D_{\max}$. So no flat piece exists before the curve reaches zero: $R$ is \emph{strictly} decreasing on $[0,D_{\max}]$.
+
+\textbf{Consequences.} (i) Every extra bit of tolerated distortion buys a strictly smaller rate, so the rate constraint is active: the optimal test channel meets the distortion constraint with equality, $\E d=D$, for $D<D_{\max}$. (ii) $R$ is continuous on $(0,D_{\max})$ (convex functions are) and has a well-defined inverse, the distortion--rate function $D(R)$, which is also strictly decreasing for $0\le R\le R(0)$.
+
+\textbf{What to remember.} Convex plus non-increasing plus eventually zero forces strict decrease until the zero is reached; a flat piece at a positive level is impossible.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.3]{A Gaussian source $X\sim\mathcal N(0,\sigma^2)$ is quantised by a one-bit scalar quantiser (no block coding): $\hat X=-c$ if $X<0$ and $\hat X=+c$ if $X\ge0$, with squared-error distortion. Show that the optimal reproduction level is $c=\sigma\sqrt{2/\pi}$ with expected distortion $\E(X-\hat X)^2=(1-\frac2\pi)\sigma^2$, and compare with the Shannon distortion--rate bound $D=\sigma^22^{-2R}$ at $R=1$ bit.}\label{ch07:ei-ps10-3}
+\textbf{Decision cells.} By symmetry and the nearest-neighbour rule, the best cells for two levels $\pm c$ are $X<0$ and $X\ge0$.
+
+\textbf{Optimal levels.} Given a cell, the level minimising the mean squared error is the conditional mean (centroid): $c=\E[X|X\ge0]$. For $X\sim\mathcal N(0,\sigma^2)$,
+\[\E[X\mathbf 1\{X\ge0\}]=\int_0^\infty x\frac{\mathrm e^{-x^2/2\sigma^2}}{\sqrt{2\pi}\sigma}\mathrm dx=\frac\sigma{\sqrt{2\pi}},\qquad\Pr\{X\ge0\}=\tfrac12,\]
+so $c=\frac{\sigma/\sqrt{2\pi}}{1/2}=\sigma\sqrt{\frac2\pi}\approx0.798\,\sigma$.
+
+\textbf{Distortion.} Using $\E[(X-\hat X)^2]=\E X^2-\E\hat X^2$ (valid because $\hat X=\E[X|\text{cell}]$ makes the error orthogonal to $\hat X$): $\E\hat X^2=c^2=\frac{2\sigma^2}\pi$, hence
+\[D_{1\text{-bit}}=\sigma^2\Big(1-\frac2\pi\Big)=0.3634\,\sigma^2 .\]
+A numerical integration of $\int\varphi(x)(x-c\,\mathrm{sgn}\,x)^2\mathrm dx$ gives the same value.
+
+\textbf{Comparison with Shannon.} For a rate $R=1$ bit per sample the distortion--rate function of a Gaussian source is $D(R)=\sigma^22^{-2R}=0.25\,\sigma^2$. The scalar quantiser is a factor $0.3634/0.25=1.45$ worse, i.e.\ $1.62$ dB. In rate terms, the Shannon bound reaches the distortion $0.3634\sigma^2$ with $R=\frac12\log_2\frac1{0.3634}=0.730$ bit, so the quantiser wastes $0.27$ bit per sample.
+
+\textbf{Interpretation.} The gap is the price of coding sample by sample; it can be closed only by coding long blocks (vector quantisation). At high resolution an entropy-coded uniform scalar quantiser stays $\frac12\log_2\frac{\pi\mathrm e}6=0.254$ bit (1.53 dB) above the Shannon bound.
+
+\textbf{What to remember.} One-bit Gaussian quantiser: levels $\pm0.798\sigma$, distortion $0.363\sigma^2$, versus the Shannon limit $0.25\sigma^2$.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.5]{Prove that $(1-xy)^m\le1-y+\mathrm e^{-mx}$ for all $x,y\in[0,1]$ and every integer $m\ge1$ (an inequality used in the achievability proof of the rate--distortion theorem).}\label{ch07:ei-ps10-5}
+\textbf{Idea.} For fixed $x$ and $m$, view the left side as a function of $y$ that is convex, so it lies below the chord joining its values at the end points $y=0$ and $y=1$.
+
+\textbf{Convexity.} Put $g(y)=(1-xy)^m$. For $x,y\in[0,1]$ the base $1-xy\in[0,1]$ is non-negative, and $g''(y)=m(m-1)x^2(1-xy)^{m-2}\ge0$, so $g$ is convex on $[0,1]$.
+
+\textbf{Chord bound.} A convex function lies below the chord between $y=0$ and $y=1$: since $g(0)=1$ and $g(1)=(1-x)^m$, for $y\in[0,1]$
+\[g(y)\le(1-y)\,g(0)+y\,g(1)=1-y+y(1-x)^m .\]
+\textbf{Exponential bound.} For $x\in[0,1]$, $1-x\le\mathrm e^{-x}$, and raising to the power $m$ (both sides non-negative) gives $(1-x)^m\le\mathrm e^{-mx}$. With $0\le y\le1$,
+\[(1-xy)^m\le1-y+y\,\mathrm e^{-mx}\le1-y+\mathrm e^{-mx}.\qquad\blacksquare\]
+(A numerical scan over a grid of $x,y\in[0,1]$ and $m=1,\dots,29$ shows the difference is never negative; it is zero at the corners.)
+
+\textbf{Use.} In random coding for lossy compression, $(1-xy)^m$ is the probability that none of $m$ independent random codewords covers a given source sequence when each covers it with probability $xy$; the inequality splits this into a term $1-y$ plus $\mathrm e^{-mx}$, which is doubly-exponentially small once $m\gg1/x$.
+
+\textbf{What to remember.} Chord of a convex function in $y$, then $(1-x)^m\le\mathrm e^{-mx}$.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.6]{A binary source $X\sim\mathrm{Bernoulli}(\frac12)$ is reproduced as $\hat X\in\{0,1\}$ with the one-sided distortion $d(0,0)=d(1,1)=0$, $d(1,0)=1$, $d(0,1)=\infty$ (a $0$ must never be reproduced as a $1$). Find the rate--distortion function $S(D)=\min\{I(X;\hat X):\E d(X,\hat X)\le D\}$ for $0\le D\le\frac12$.}\label{ch07:ei-ps10-6}
+\textbf{Reduction to one parameter.} Finite expected distortion forces $\Pr\{\hat X=1|X=0\}=0$, so $X=0$ is always reproduced as $0$. Let $q=\Pr\{\hat X=0|X=1\}$ be the only free parameter. Then
+\[\E d=\Pr\{X=1\}\,q\cdot1=\frac q2,\qquad \Pr\{\hat X=1\}=\frac{1-q}2 .\]
+\textbf{Mutual information.} $H(\hat X|X)=\frac12h_b(q)$ (nothing is random when $X=0$), so
+\[I(X;\hat X)=H(\hat X)-H(\hat X|X)=h_b\Big(\frac{1-q}2\Big)-\frac12h_b(q) .\]
+\textbf{Eliminating $q$.} The constraint $\E d=q/2\le D$ means $q\le2D$, and $I$ decreases as $q$ increases on $[0,1]$ (checked numerically: from $1$ bit at $q=0$ to $0$ at $q=1$), so the constraint is active: $q=2D$ and
+\[\boxed{S(D)=h_b\Big(\frac12-D\Big)-\frac12h_b(2D),\qquad0\le D\le\frac12,}\]
+with $S(D)=0$ for $D\ge\frac12$. Values: $S(0)=1$ bit, $S(0.1)=0.610$, $S(0.2)=0.396$, $S(0.3)=0.236$, $S(0.4)=0.108$, $S(0.5)=0$.
+
+\textbf{Comparison.} For ordinary Hamming distortion the same source has $R(D)=1-h_b(D)$, e.g.\ $0.531$ bit at $D=0.1$, against $0.610$ bit here: the one-sided infinite penalty forbids the cheap error $0\to1$, so more rate is needed. The slope of $S$ at $D=0$ is $-\infty$.
+
+\textbf{What to remember.} An infinite distortion removes a whole branch of the test channel (here $0\to1$) and leaves one free parameter; then $S(D)=h_b(\frac12-D)-\frac12h_b(2D)$.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.7]{A binary source $X\sim\mathrm{Bernoulli}(\frac12)$ is reproduced as $\hat X\in\{0,1\}$ with the asymmetric distortion $d(0,0)=d(1,1)=0$, $d(0,1)=a>0$, $d(1,0)=b>0$. Fix a test channel $p(\hat x|x)$ with $\alpha=p(1|0)$, $\beta=p(0|1)$, evaluate $I(X;\hat X)$ and $D=\E d$, and find $R(D)$.}\label{ch07:ei-ps10-7}
+\textbf{Evaluation.} With $\Pr\{\hat X=1\}=\frac{\alpha+1-\beta}2$ and $H(\hat X|X)=\frac12[h_b(\alpha)+h_b(\beta)]$,
+\[I(X;\hat X)=h_b\Big(\frac{1+\alpha-\beta}2\Big)-\frac{h_b(\alpha)+h_b(\beta)}2,\qquad D=\frac{a\alpha+b\beta}2 .\]
+$R(D)$ is the minimum of $I$ over $(\alpha,\beta)\in[0,1]^2$ subject to $D\le D_0$.
+
+\textbf{Symmetric case $a=b$.} Then $D=\frac a2(\alpha+\beta)$ and the minimum is at $\alpha=\beta=D/a$, giving $R(D)=1-h_b(D/a)$ for $0\le D\le a/2$.
+
+\textbf{General case: Lagrangian solution.} Minimising $I+sD$ with a slope parameter $s>0$ gives the well-known form of the optimal test channel $p(\hat x|x)=q(\hat x)\mathrm e^{-sd(x,\hat x)}/Z_x$ where $q$ is the output pmf and $Z_x=\sum_{\hat x}q(\hat x)\mathrm e^{-sd(x,\hat x)}$, with the requirement that $\sum_x\frac12\mathrm e^{-sd(x,\hat x)}/Z_x=1$ for every $\hat x$ with $q(\hat x)>0$. Write $u=\mathrm e^{-sa}$, $v=\mathrm e^{-sb}$. Solving the two linear conditions and then $q_0+uq_1=Z_0$, $q_0+q_1=1$ gives
+\[Z_0=\frac{1-uv}{2(1-v)},\quad Z_1=\frac{1-uv}{2(1-u)},\quad q_1=\frac{1-Z_0}{1-u},\quad q_0=1-q_1,\]
+\[\alpha=\frac{q_1u}{Z_0},\qquad\beta=\frac{q_0v}{Z_1},\qquad D(s)=\frac{a\alpha+b\beta}2,\qquad R(s)=-\frac{sD}{\ln2}-\frac12\log_2(Z_0Z_1)\ \text{bits}.\]
+This is the parametric form of $R(D)$ (obtained from $I=\sum p(x)p(\hat x|x)\log\frac{p(\hat x|x)}{q(\hat x)}=-sD\log_2\mathrm e-\sum p(x)\log_2Z_x$). It is valid for $s\ge s_0$, where $s_0$ is the root of $q_0=0$ (for $a<b$, i.e.\ $u>v$: $1+uv=2u$; for $a>b$ the roles of $u,v$ are exchanged, giving $1+uv=2v$); for smaller $s$ (large $D$) the optimum is a constant reproduction and $R=0$, reached at $D_{\max}=\frac12\min(a,b)$.
+
+\textbf{Numerical check.} $a=1$, $b=3$: $s_0=0.6094$ and $R(D_{\max}=0.5)=0$; $s=1$ gives $D=0.2950$, $R=0.2334$ bit; $s=2.5$ gives $D=0.0454$, $R=0.7743$ bit; $s=6$ gives $D=0.0012$, $R=0.9875$ bit, all agreeing with a Blahut--Arimoto computation, and $R\to1$ bit as $D\to0$. For $a=b$ the parametric formulas reduce to $1-h_b(D/a)$ (checked).
+
+\textbf{What to remember.} With asymmetric costs the optimal test channel is asymmetric and the output is not uniform; $R(D)$ is only available parametrically, and equals $0$ for $D\ge\frac12\min(a,b)$.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.8]{A source $X$ is uniform on $\{1,\dots,m\}$ and the reproduction alphabet is the same, with Hamming distortion $d(x,\hat x)=\mathbf 1\{x\ne\hat x\}$ (so the expected distortion is the error probability). Find the rate--distortion function $R(D)$.}\label{ch07:ei-ps10-8}
+\textbf{Answer.} For $0\le D\le1-\frac1m$,
+\[R(D)=\log_2m-h_b(D)-D\log_2(m-1),\]
+and $R(D)=0$ for $D\ge1-\frac1m$ (the constant guess is right with probability $\frac1m$).
+
+\textbf{Lower bound.} For any test channel with error probability $P_e=\Pr\{X\ne\hat X\}=\E d\le D$, Fano's inequality gives $H(X|\hat X)\le h_b(P_e)+P_e\log_2(m-1)$. Hence
+\[I(X;\hat X)=H(X)-H(X|\hat X)\ge\log_2m-h_b(P_e)-P_e\log_2(m-1).\]
+The right-hand side is decreasing in $P_e$ on $[0,1-\frac1m]$ (its derivative is $\log_2\frac{P_e}{(1-P_e)(m-1)}$, which is $\le0$ exactly when $P_e\le1-\frac1m$), so it is minimised at $P_e=D$: $R(D)\ge\log_2m-h_b(D)-D\log_2(m-1)$.
+
+\textbf{Achievability.} Choose the backward test channel: $\hat X$ uniform on $\{1,\dots,m\}$ and $X=\hat X$ with probability $1-D$, otherwise $X$ is uniform over the other $m-1$ values. Then $X$ is uniform, $\Pr\{X\ne\hat X\}=D$ and $H(X|\hat X)=h_b(D)+D\log_2(m-1)$, so Fano's bound holds with equality.
+
+\textbf{Check.} For $m=4$ a Blahut--Arimoto run at slope $s=0.5$ gives $D=0.6453$, $I=0.0390$ bit, and the formula gives $2-h_b(0.6453)-0.6453\log_23=0.0390$; at $s=1.5$: $D=0.4010$, $I=0.3929$, formula $0.3929$. For $m=2$ the formula reduces to $1-h_b(D)$.
+
+\textbf{What to remember.} $R(D)=\log m-h_b(D)-D\log(m-1)$: the rate needed to name the symbol minus the ``slack'' that tolerated errors provide.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.9]{A uniform binary source $X\in\{0,1\}$ is reproduced in $\hat X\in\{0,1,\mathrm e\}$, where $\mathrm e$ is an erasure symbol, with $d(x,\hat x)=0$ if $\hat x=x$, $1$ if $\hat x=\mathrm e$, and $\infty$ if $\hat x$ is the wrong bit. Find the rate--distortion function $R(D)$.}\label{ch07:ei-ps10-9}
+\textbf{Answer.} $R(D)=1-D$ bits for $0\le D\le1$.
+
+\textbf{Structure of admissible test channels.} Finite expected distortion forbids ever reproducing a bit wrongly, so $\hat X\in\{X,\mathrm e\}$ with probability one, and $\E d=\Pr\{\hat X=\mathrm e\}\le D$.
+
+\textbf{Lower bound.} $I(X;\hat X)=H(X)-H(X|\hat X)=1-H(X|\hat X)$. If $\hat X\in\{0,1\}$, then $X=\hat X$ is known, so $H(X|\hat X=\hat x)=0$; only when $\hat X=\mathrm e$ can some uncertainty remain, and it is at most $1$ bit. Hence
+\[H(X|\hat X)=\Pr\{\hat X=\mathrm e\}\,H(X|\hat X=\mathrm e)\le\Pr\{\hat X=\mathrm e\}\le D,\qquad I(X;\hat X)\ge1-D .\]
+\textbf{Achievability.} Choose the binary erasure channel with erasure probability $D$ as the test channel: $\hat X=X$ with probability $1-D$ and $\hat X=\mathrm e$ with probability $D$, independent of $X$. Then $H(X|\hat X=\mathrm e)=H(X)=1$ and $I(X;\hat X)=1-D$, and $\E d=D$. So $R(D)=1-D$, a straight line from $1$ bit at $D=0$ to $0$ at $D=1$.
+
+\textbf{Interpretation.} The rate is the fraction of the source bits that must be conveyed: the encoder simply describes a $(1-D)$ fraction of them and declares the rest erased. The curve is a straight line, unlike the strictly convex $1-h_b(D)$ of Hamming distortion. It is also the capacity $1-D$ of a binary erasure channel with erasure probability $D$: the source and the channel are matched in a dual way.
+
+\textbf{What to remember.} Erasure distortion makes the test channel an erasure channel, and $R(D)=1-D$ is exactly linear.
+\end{qa}
+
+%%CH 20
+\begin{qa}[E2-201 PS1.1]{For a real sequence $(a_n)$ write $a_n\le_nb_n$ if $a_n\le b_n$ for all sufficiently large $n$, and define $\limsup a_n=\inf_{n\ge0}\sup_{m\ge n}a_m$ and $\liminf a_n=\sup_{n\ge0}\inf_{m\ge n}a_m$. Prove: (i) if $a_n\le_na+\epsilon$ for every $\epsilon>0$, then $\limsup a_n\le a$; (ii) $a_n\le_nb_n$ implies $\limsup a_n\le\limsup b_n$; (iii) if $a=\limsup a_n$ is finite, then for every $\epsilon>0$ the inequality $a_n>a-\epsilon$ holds for infinitely many $n$; (iv) the analogous statements for $\liminf$; (v) $\liminf a_n\le\limsup a_n$; (vi) $\liminf a_n=\limsup a_n=a$ (finite) if and only if for every $\epsilon>0$ there is $N$ with $|a_n-a|\le\epsilon$ for all $n\ge N$.}\label{ch20:ei-ps1-1}
+\textbf{Preliminary.} $s_n=\sup_{m\ge n}a_m$ is non-increasing in $n$ (a smaller set), so $\limsup a_n=\inf_ns_n=\lim_ns_n$ and for every $N$, $\limsup a_n\le s_N$.
+
+\textbf{(i)} Fix $\epsilon>0$. There is $N$ with $a_m\le a+\epsilon$ for all $m\ge N$, so $s_N\le a+\epsilon$ and $\limsup a_n\le s_N\le a+\epsilon$. As $\epsilon$ is arbitrary, $\limsup a_n\le a$.
+
+\textbf{(ii)} Choose $N$ with $a_m\le b_m$ for $m\ge N$. For $n\ge N$, $\sup_{m\ge n}a_m\le\sup_{m\ge n}b_m$. Taking $n\to\infty$ (the limit of the non-increasing sequences) gives $\limsup a_n\le\limsup b_n$.
+
+\textbf{(iii)} Suppose for some $\epsilon>0$ that $a_n>a-\epsilon$ happens only finitely often. Then $a_n\le_na-\epsilon$, so by (ii) with the constant sequence $b_n\equiv a-\epsilon$ (whose $\limsup$ is $a-\epsilon$) $\limsup a_n\le a-\epsilon<a$, contradicting $a=\limsup a_n$.
+
+\textbf{(iv)} Apply the above to $-a_n$ using $\liminf a_n=-\limsup(-a_n)$: if $a_n\ge_na-\epsilon$ for all $\epsilon>0$ then $\liminf a_n\ge a$; $a_n\ge_nb_n$ implies $\liminf a_n\ge\liminf b_n$; and if $a=\liminf a_n$ is finite then $a_n<a+\epsilon$ for infinitely many $n$, for each $\epsilon>0$.
+
+\textbf{(v)} For any $n,k$ put $N=\max(n,k)$; then $\inf_{m\ge n}a_m\le a_N\le\sup_{m\ge k}a_m$. Taking the supremum over $n$ on the left and then the infimum over $k$ on the right, $\liminf a_n\le\limsup a_n$.
+
+\textbf{(vi)} ($\Leftarrow$) If $|a_n-a|\le\epsilon$ for $n\ge N$, then $\limsup a_n\le a+\epsilon$ and $\liminf a_n\ge a-\epsilon$, so with (v) $a-\epsilon\le\liminf\le\limsup\le a+\epsilon$ for every $\epsilon$, i.e.\ both equal $a$. ($\Rightarrow$) Since $s_n=\sup_{m\ge n}a_m\downarrow a<a+\epsilon$, there is $N_1$ with $s_{N_1}<a+\epsilon$, i.e.\ $a_n\le a+\epsilon$ for $n\ge N_1$; and by the definition of $\liminf$ (the same argument for the non-decreasing $\inf_{m\ge n}a_m\uparrow a$) there is $N_2$ with $a_n\ge a-\epsilon$ for $n\ge N_2$; take $N=\max(N_1,N_2)$.
+
+\textbf{What to remember.} $\limsup$ is the largest and $\liminf$ the smallest limit point; a sequence converges exactly when they coincide.
+\end{qa}
+
+\begin{qa}[E2-201 PS4.2]{A fair coin is tossed $2k$ times. Show that the probability $\binom{2k}k/2^{2k}$ of exactly $k$ heads tends to $0$ as $k\to\infty$, even though $k$ heads is the most likely single outcome count.}\label{ch20:ei-ps4-2}
+\textbf{Idea.} The $2k+1$ possible head counts share total probability $1$; the middle one is the biggest, but it still gets a vanishing share because the distribution spreads over a width of order $\sqrt k$.
+
+\textbf{An elementary bound.} Let $p_k=\binom{2k}k4^{-k}=\prod_{i=1}^k\frac{2i-1}{2i}$ (use $\binom{2k}k=\frac{(2k)!}{k!k!}$ and $(2k)!=\prod(2i-1)\prod(2i)$). Since $(2i-1)(2i+1)\le(2i)^2$, we have $\frac{2i-1}{2i}\le\frac{2i}{2i+1}$, so
+\[p_k\le\prod_{i=1}^k\frac{2i}{2i+1}.\]
+Multiplying this by the original product,
+\[p_k^2\le\prod_{i=1}^k\frac{2i-1}{2i}\cdot\frac{2i}{2i+1}=\prod_{i=1}^k\frac{2i-1}{2i+1}=\frac1{2k+1},\]
+a telescoping product. Hence
+\[0<p_k\le\frac1{\sqrt{2k+1}}\to0.\]
+\textbf{Exact asymptotics.} Stirling's formula gives $p_k\sim1/\sqrt{\pi k}$. Numerically $p_{500}=0.02523$, the bound gives $0.0316$ and $1/\sqrt{500\pi}=0.02523$.
+
+\textbf{Interpretation.} The head count is a discrete variable with $2k+1$ possible values, and the central limit theorem says the head count is spread over about $\sqrt{k/2}$ values around $k$, so each gets a share $\sim1/\sqrt k$. Yet the \emph{relative} frequency $\frac{\#\text{heads}}{2k}$ concentrates at $\frac12$ (law of large numbers), and polynomial, not exponential, smallness is why the most likely type class in the method of types is still not negligible.
+
+\textbf{What to remember.} $\binom{2k}k/4^k\approx1/\sqrt{\pi k}\to0$, and $\le1/\sqrt{2k+1}$ exactly.
+\end{qa}
+
+\begin{qa}[E2-201 PS4.3]{Show that the central binomial coefficient is the largest in its row: $\binom{2k}k\ge\binom{2k}l$ for every $l=0,1,\dots,2k$ (hint: $a!/b!\ge b^{a-b}$ for integers $a\ge b\ge0$), and deduce that the probability of exactly $k$ heads in $2k$ fair tosses is at least $\frac1{2k+1}$.}\label{ch20:ei-ps4-3}
+\textbf{Reduction.} By the symmetry $\binom{2k}l=\binom{2k}{2k-l}$ it suffices to treat $l=k+j$ with $0\le j\le k$.
+
+\textbf{Ratio.} 
+\[\frac{\binom{2k}k}{\binom{2k}{k+j}}=\frac{(k+j)!\,(k-j)!}{k!\,k!}=\frac{(k+j)!/k!}{k!/(k-j)!}.\]
+\textbf{Numerator.} By the hint with $a=k+j$, $b=k$: $\frac{(k+j)!}{k!}=(k+1)\cdots(k+j)\ge k^j$.
+
+\textbf{Denominator.} $\frac{k!}{(k-j)!}=k(k-1)\cdots(k-j+1)\le k^j$ ($j$ factors, each at most $k$).
+
+Therefore the ratio is at least $k^j/k^j=1$: $\binom{2k}k\ge\binom{2k}{k+j}$ for all $j$.
+
+\textbf{Probability bound.} The $2k+1$ numbers $\binom{2k}l$ add up to $2^{2k}$ and none exceeds $\binom{2k}k$, so $2^{2k}\le(2k+1)\binom{2k}k$, i.e.
+\[\Pr\{k\text{ heads in }2k\text{ tosses}\}=\frac{\binom{2k}k}{2^{2k}}\ge\frac1{2k+1}.\]
+Together with the upper bound $\frac1{\sqrt{2k+1}}$, the probability decays only polynomially: $\frac1{2k+1}\le p_k\le\frac1{\sqrt{2k+1}}$ (numerically $p_{50}=0.0796$ lies between $0.0099$ and $0.0995$).
+
+\textbf{Use.} The same idea (a largest term among polynomially many) shows that the biggest type class has probability at least $(n+1)^{-|\mathcal A|}$, so the most likely type is exponentially far from negligible compared with unlikely ones.
+
+\textbf{What to remember.} Binomial coefficients $\binom{2k}l$ rise to $l=k$ then fall, and a largest term among $2k+1$ equal-sum terms is $\ge\frac1{2k+1}$ of the total.
+\end{qa}
+
+\begin{qa}[E2-201 PS4.10]{Give two pmfs $P_1$ and $P_2$ on the same finite alphabet for which the relative entropies differ, $D(P_1\|P_2)\ne D(P_2\|P_1)$, and explain what this says about relative entropy as a ``distance''.}\label{ch20:ei-ps4-10}
+\textbf{Example 1 (finite values).} $P_1=(0.9,0.1)$, $P_2=(0.5,0.5)$ on $\{0,1\}$, logarithms base $2$:
+\[D(P_1\|P_2)=0.9\log_2\frac{0.9}{0.5}+0.1\log_2\frac{0.1}{0.5}=0.7634-0.2322=0.531\text{ bit},\]
+\[D(P_2\|P_1)=0.5\log_2\frac{0.5}{0.9}+0.5\log_2\frac{0.5}{0.1}=-0.4240+1.1610=0.737\text{ bit}.\]
+\textbf{Example 2 (infinite versus finite).} $P_1=(\frac12,\frac12)$, $P_2=(1,0)$: $D(P_1\|P_2)=\frac12\log\frac{1/2}0+\ldots=\infty$ (letter $1$ is possible under $P_1$ but impossible under $P_2$), while $D(P_2\|P_1)=1\cdot\log_2\frac1{1/2}=1$ bit.
+
+\textbf{Interpretation.} $D(P\|Q)$ is the expected extra number of bits per letter when data from $P$ are coded with a code designed for $Q$ (the mismatch loss), and in testing it is the error exponent for one of the two error types. These two tasks are different for the two orders. So $D$ is non-negative and zero only for $P=Q$, but it is not symmetric and does not satisfy the triangle inequality, hence it is a ``divergence'', not a metric. Symmetrised variants (Jensen--Shannon divergence $\frac12D(P\|M)+\frac12D(Q\|M)$ with $M=\frac{P+Q}2$, whose square root is a metric) are used when a symmetric measure is needed.
+
+\textbf{What to remember.} $D(P\|Q)\ne D(Q\|P)$ in general; the support of $Q$ must contain that of $P$ for $D(P\|Q)$ to be finite.
+\end{qa}
+
+\begin{qa}[E2-201 PS6.2]{For discrete random variables $X,Y,Z$ the conditional mutual information is $I(X;Y|Z)=H(X|Z)+H(Y|Z)-H(X,Y|Z)$. (a) Show that it equals the conditional relative entropy $D(P_{XY|Z}\|P_{X|Z}P_{Y|Z}\,|\,P_Z)=\sum_zP_Z(z)\,D(P_{XY|Z=z}\|P_{X|Z=z}P_{Y|Z=z})$. (b) Deduce the chain rule $I(X_1,\dots,X_n;Y)=I(X_1;Y)+\sum_{i=2}^nI(X_i;Y|X_1,\dots,X_{i-1})$.}\label{ch20:ei-ps6-2}
+\textbf{(a)} Write the conditional relative entropy with the full joint pmf as the weight:
+\[\sum_{x,y,z}P(x,y,z)\log\frac{P(x,y|z)}{P(x|z)P(y|z)}=\E\log P(X,Y|Z)-\E\log P(X|Z)-\E\log P(Y|Z).\]
+Recognising the three conditional entropies, this is $-H(X,Y|Z)+H(X|Z)+H(Y|Z)=I(X;Y|Z)$. Since for each $z$ the inner term is a relative entropy, which is $\ge0$ and $=0$ iff the conditional law factorises, we get immediately $I(X;Y|Z)\ge0$ with equality iff $X$ and $Y$ are conditionally independent given $Z$ (i.e.\ $X\to Z\to Y$ is a Markov chain).
+
+\textbf{(b)} Use $I(U;Y)=H(U)-H(U|Y)$ and the chain rule for entropy, $H(X_1,\dots,X_n)=\sum_iH(X_i|X^{i-1})$ (with $X^{i-1}=(X_1,\dots,X_{i-1})$), both unconditionally and given $Y$:
+\[I(X^n;Y)=\sum_{i=1}^n\big[H(X_i|X^{i-1})-H(X_i|X^{i-1},Y)\big]=\sum_{i=1}^nI(X_i;Y|X^{i-1}),\]
+where for $i=1$ the conditioning is empty and the term is $I(X_1;Y)$. This is the stated chain rule.
+
+\textbf{Meaning.} Information about $Y$ carried by a vector can be accounted for one component at a time, each new component contributing only what it adds beyond the previous ones (the conditional term can exceed or fall below the unconditional one: conditioning can increase mutual information when the variables are dependent, e.g.\ $Y=X_1\oplus X_2$ with independent fair bits has $I(X_1;Y)=0$ but $I(X_2;Y|X_1)=1$ bit).
+
+\textbf{What to remember.} $I(X;Y|Z)$ is the average over $z$ of the divergence from conditional independence, and the chain rule is the entropy chain rule applied twice.
+\end{qa}
+
+\begin{qa}[E2-201 PS7.6]{Let $F_0=1$, $F_1=2$ and $F_n=F_{n-1}+F_{n-2}$. Show that $F_n$ grows exponentially: there is $\lambda>1$ with $\frac1n\log F_n\to\log\lambda$. What changes if $F_n=\sum_{i=1}^ka_iF_{n-i}$ with given initial conditions?}\label{ch20:ei-ps7-6}
+\textbf{Simple bounds first.} Since $F_n\ge2F_{n-2}$ and $F_n\le2F_{n-1}$, $2^{n/2}\le F_n\le2^{n+1}$: growth is exponential, with rate in $[\frac12,1]$ bits per step.
+
+\textbf{Exact solution.} Try $F_n=\lambda^n$ in the recurrence: $\lambda^2=\lambda+1$, so $\lambda_\pm=\frac{1\pm\sqrt5}2$ (the golden ratio $\phi=1.618$ and $\psi=-0.618$). The general solution is $F_n=c_1\phi^n+c_2\psi^n$; the initial conditions $c_1+c_2=1$, $c_1\phi+c_2\psi=2$ give $c_1=\frac{2-\psi}{\phi-\psi}>0$. As $|\psi|<1$,
+\[F_n=c_1\phi^n\big(1+o(1)\big),\qquad\frac1n\log F_n=\log\phi+\frac{\log c_1}n+o\Big(\frac1n\Big)\to\log\phi .\]
+So $\lambda=\phi=\frac{1+\sqrt5}2$ and the growth rate is $\log_2\phi=0.6942$ bit per step (numerically, $\frac1{2000}\log_2F_{2000}=0.6944$).
+
+\textbf{General linear recurrence.} Let $\lambda_1,\dots,\lambda_r$ be the distinct roots of the characteristic polynomial $x^k-\sum_ia_ix^{k-i}$. Then $F_n=\sum_jP_j(n)\lambda_j^n$ with polynomials $P_j$ fixed by the initial conditions. Hence
+\[\limsup\frac1n\log|F_n|=\log\max\{|\lambda_j|:P_j\not\equiv0\},\]
+the largest modulus among the roots that actually occur. If $a_i\ge0$, not all zero, and the initial values are positive, the Perron--Frobenius theorem says the root of largest modulus is a positive real $\lambda$ with $|\lambda_j|\le\lambda$ for all others and it has a positive coefficient, so $F_n\ge0$ grows like $\lambda^n$ up to polynomial factors and $\frac1n\log F_n\to\log\lambda$ (when two roots share the largest modulus, for instance $F_n=aF_{n-2}$, the limit still exists for positive $F_n$). If initial conditions are tuned so that the dominant root's coefficient vanishes, the growth rate is set by the next root.
+
+\textbf{Meaning.} In coding, $\log\lambda$ is the entropy rate (capacity) of a noiseless constrained system: e.g.\ the number of binary strings of length $n$ without two consecutive $0$s is exactly $F_n$ (check: $F_0=1$, $F_1=2$, $F_2=3$), and the maximum information rate of such strings is $\log_2\phi=0.694$ bit per symbol.
+
+\textbf{What to remember.} Exponential growth rate = log of the dominant root of the characteristic equation.
+\end{qa}
+
+\begin{qa}[E2-201 PS10.10]{Verify the variational formula $\log\E_P[X]=\sup_Q\big(\E_Q[\log X]-D(Q\|P)\big)$ for a positive random variable $X$ on a finite set with a pmf $P$, the supremum being over pmfs $Q$ absolutely continuous with respect to $P$ (Donsker--Varadhan / Gibbs variational principle), and explain its importance in statistical mechanics.}\label{ch20:ei-ps10-10}
+\textbf{Proof.} Let $Z=\E_P[X]=\sum_xP(x)X(x)>0$ and define the ``tilted'' pmf $Q^*(x)=\frac{P(x)X(x)}Z$. For any $Q\ll P$ (so $Q\ll Q^*$ because $X>0$),
+\[\E_Q[\log X]-D(Q\|P)=\sum_xQ(x)\Big[\log X(x)-\log\frac{Q(x)}{P(x)}\Big]=\sum_xQ(x)\log\frac{X(x)P(x)}{Q(x)}=\sum_xQ(x)\log\frac{Z\,Q^*(x)}{Q(x)}=\log Z-D(Q\|Q^*).\]
+Since $D(Q\|Q^*)\ge0$ with equality iff $Q=Q^*$, the supremum is $\log Z=\log\E_P[X]$, attained exactly at $Q^*\propto PX$. (A numerical check with random $P,X$ confirms the identity.)
+
+\textbf{Statistical mechanics.} Take the states $x$ with energies $E(x)$, the counting measure as $P$ (unnormalised: the same algebra applies) and $X=\mathrm e^{-\beta E}$, $\beta=1/k_BT$. The formula becomes
+\[\log Z=\log\sum_x\mathrm e^{-\beta E(x)}=\max_Q\Big[S(Q)-\beta\,\E_Q E\Big],\qquad S(Q)=-\sum_xQ\log Q,\]
+i.e.\ the Helmholtz free energy $F=-k_BT\log Z$ is the \emph{minimum} over distributions of $U-TS$ (mean energy minus $T$ times entropy), and the minimiser $Q^*\propto\mathrm e^{-\beta E}$ is the Boltzmann distribution. Thus it is the \emph{Gibbs variational principle}: equilibrium balances low energy against high entropy; the gap $D(Q\|Q^*)$ is the free-energy excess of a non-equilibrium state in units of $k_BT$ (this is the basis of the second law in the form of the H-theorem and of mean-field approximations, where one minimises over a simple family of $Q$).
+
+\textbf{Other uses.} Large-deviation theory (Varadhan's lemma), PAC-Bayes bounds, and the evidence lower bound of variational inference ($X=p(x,z)/q(z)$) all rest on the same identity.
+
+\textbf{What to remember.} $\log\E_PX=\max_Q[\E_Q\log X-D(Q\|P)]$, with maximiser $Q^*\propto PX$.
+\end{qa}

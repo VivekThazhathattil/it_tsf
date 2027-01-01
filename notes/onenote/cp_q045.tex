@@ -1,0 +1,199 @@
+%%CH 02
+\begin{qa}[notebook Q864]{A source emits independent, identically distributed (i.i.d.) symbols $X_1,X_2,\dots$ with pmf $p(x)$ on a finite alphabet. Compute its entropy rate with both definitions, $\lim_n\frac1nH(X_1,\dots,X_n)$ and $\lim_nH(X_n|X_{n-1},\dots,X_1)$, check that they agree, and explain why an i.i.d. process is a special case of a stationary process with the largest entropy rate for its one-symbol law.}\label{ch02:cp-q864}
+\textbf{Idea.} The entropy rate is the number of new bits of randomness produced per symbol. If every symbol is fresh and unrelated to the past, this is just the entropy of one symbol; this is the reference case against which memory is measured.
+
+\textbf{Block definition.} Independence factorises the joint pmf, $p(x_1,\dots,x_n)=\prod_kp(x_k)$, so the entropy is additive: $H(X_1,\dots,X_n)=\sum_{k=1}^nH(X_k)$. The symbols are identically distributed, so every term equals $H(X_1)$ and $H(X_1,\dots,X_n)=nH(X_1)$. Dividing by $n$ gives $H(X_1)$ for every $n$, hence the limit is $H(X_1)$.
+
+\textbf{Conditional definition.} Independence means $X_n$ carries no information about the past, so $H(X_n|X_{n-1},\dots,X_1)=H(X_n)=H(X_1)$ for every $n$, and the limit is again $H(X_1)$. The two definitions agree: $\bar H=H(X_1)=-\sum_xp(x)\log p(x)$.
+
+\textbf{Stationarity.} For any shift $m$, $\Pr(X_{m+1}=x_1,\dots,X_{m+n}=x_n)=\prod_kp(x_k)=\Pr(X_1=x_1,\dots,X_n=x_n)$: all finite-dimensional laws are shift invariant, so the process is strictly stationary. The converse fails: a stationary Markov chain has the same marginal at every time but dependent neighbours.
+
+\textbf{Largest rate.} For any stationary process, conditioning reduces entropy and stationarity shifts indices, so $H(X_n|X_{n-1},\dots,X_1)\le H(X_n)=H(X_1)$ and $\bar H\le H(X_1)$, with equality exactly when the symbols are independent. Memory only ever lowers the rate.
+
+\textbf{Numbers.} For $p=(\frac12,\frac14,\frac14)$, $H(X_1)=\frac12\cdot1+\frac14\cdot2+\frac14\cdot2=1.5$ bits; enumerating all $3^n$ strings gives $H(X^n)/n=1.5$ for every $n$ (checked numerically). A code for blocks therefore needs $1.5$ bits per symbol, not more.
+
+\textbf{What to remember.} i.i.d. means $\bar H=H(X_1)$ already at $n=1$ (no transient); for a process with memory the two definitions approach $\bar H$ only in the limit, from above.
+\end{qa}
+
+\begin{qa}[notebook Q866]{The entropy rate of a process $X_1,X_2,\dots$ can be defined as the block rate $\lim_n\frac1nH(X_1,\dots,X_n)$ or as the conditional rate $\lim_nH(X_n|X_{n-1},\dots,X_1)$. For stationary processes these agree. What goes wrong without stationarity: give a process for which the conditional limit does not exist while the block limit does, and one for which neither limit exists, and say whether the two limits can ever both exist and differ.}\label{ch02:cp-q866}
+\textbf{Idea.} By the chain rule the block entropy per symbol is the running average of the numbers $a_k=H(X_k|X_{k-1},\dots,X_1)$; the conditional definition looks at $a_n$ itself. Stationarity forces $a_k$ to decrease monotonically, so it converges and its average converges to the same limit. Without stationarity $a_k$ may wander.
+
+\textbf{Exact relation.} $\frac1nH(X_1,\dots,X_n)=\frac1n\sum_{k=1}^na_k$ holds for every process, stationary or not. If $a_n\to a$ then the averages converge to $a$ as well (Ces\`aro: the first terms are divided by $n$ and fade out). Hence the two limits can never both exist and differ; the only failures are that $a_n$ has no limit (the block limit may or may not exist), and stationarity is what rules this out: it gives $a_{k+1}\le a_k$ (more past, less uncertainty; the shift of indices needs stationarity) and $a_k\ge0$.
+
+\textbf{Example 1 (conditional limit fails, block limit exists).} Let the $X_n$ be independent, with $X_n$ a fair bit for odd $n$ and $X_n=0$ for even $n$. Then $a_n=H(X_n)$ alternates $1,0,1,0,\dots$ and has no limit, but $\frac1nH(X^n)=\lceil n/2\rceil/n\to\frac12$ bit per symbol.
+
+\textbf{Example 2 (neither limit exists).} Keep independence but let $X_n$ be a fair bit when $\lfloor\log_2n\rfloor$ is even and $X_n=0$ otherwise (regimes of growing length $1,2,4,8,\dots$, so $a_n=1$ on $[4^j,2\cdot4^j)$ and $0$ on $[2\cdot4^j,4^{j+1})$). The running average oscillates: at $n=2^{13}$ it is $0.667$ and at $n=2^{14}$ it is $0.333$ (computed); the limit inferior is $\frac13$ and the limit superior $\frac23$. One must then say which rate is meant (a limsup, a liminf, or a time-dependent rate).
+
+\textbf{Where stationarity was used.} (i) Monotonicity of $a_k$, via $H(X_k|X_{k-1},\dots,X_2)=H(X_{k-1}|X_{k-2},\dots,X_1)$, which asserts that $(X_2,\dots,X_k)$ and $(X_1,\dots,X_{k-1})$ have the same law; (ii) subadditivity $H(X_1^{m+n})\le H(X_1^m)+H(X_1^n)$, which needs $H(X_{m+1}^{m+n})=H(X_1^n)$.
+
+\textbf{What to remember.} A process whose statistics change with time has no single entropy rate unless one specifies how to average; stationarity is what makes the two natural definitions coincide.
+\end{qa}
+
+\begin{qa}[notebook Q867]{A stationary ergodic source with memory has entropy rate $\bar H$. Explain how the two definitions of $\bar H$ (block entropy per symbol and conditional entropy given the past) relate to the typical-set size, to the lossless compression limit and to predictability, and illustrate with a binary Markov source that moves $0\to1$ with probability $0.2$ and $1\to0$ with probability $0.4$: why can this correlated source be compressed below the single-symbol entropy, and how does a coder that uses the previous symbol as context achieve this?}\label{ch02:cp-q867}
+\textbf{Idea.} Write the probability of a block as a product of one-step predictions. Its negative logarithm, the ideal code length, is then a sum of ``surprises'', each of which has the conditional entropy as its mean. Averaging per symbol gives the entropy rate.
+
+\textbf{Block form: typical sets.} By the Shannon--McMillan--Breiman theorem $-\frac1n\log P(X_1^n)\to\bar H=\lim\frac1nH(X_1^n)$. So most of the probability sits on about $2^{n\bar H}$ typical blocks of probability about $2^{-n\bar H}$ each, and naming one needs about $n\bar H$ bits: any rate $R>\bar H$ is achievable and any $R<\bar H$ fails.
+
+\textbf{Conditional form: sequential coding.} The chain rule gives $-\log P(x_1^n)=-\sum_k\log P(x_k|x_1^{k-1})$. A coder (arithmetic coding) that spends $-\log P(x_k|x_1^{k-1})$ bits on symbol $k$ has mean cost $H(X_k|X_1^{k-1})\downarrow\bar H$ per symbol. Thus compression is ``predict, then code the residual surprise''; a small $\bar H$ means good predictability, and $0\le\bar H\le\log|\mathcal A|$ with $\log|\mathcal A|$ reached only by i.i.d. uniform symbols.
+
+\textbf{Numbers.} For the chain with rows $(0.8,0.2)$ and $(0.4,0.6)$ the stationary law solves $0.2\pi_0=0.4\pi_1$, i.e.\ $\pi=(\frac23,\frac13)$. The one-symbol entropy is $h_b(\frac13)=0.918$ bit, so a coder ignoring memory needs $0.918$ bit/symbol (a symbol-by-symbol Huffman code gives $1$). The entropy rate is $\bar H=\frac23h_b(0.2)+\frac13h_b(0.4)=\frac23(0.722)+\frac13(0.971)=0.805$ bit. The block averages are $H(X^n)/n=0.918,0.862,0.843,0.833,\dots\to0.805$ (exactly $\bar H+(0.918-0.805)/n$). A simulation of $2\times10^5$ steps gives a mean context-coded length $0.805$ bit/symbol, against $0.920$ for the memoryless code: a saving of $12\%$.
+
+\textbf{Why correlation helps.} After a $0$ the next symbol is $0$ with probability $0.8$, so one spends little on the likely repeat and much on the rare change; the previous symbol carries $I(X_n;X_{n-1})=0.918-0.805=0.113$ bit about the next, and exactly this amount is saved.
+
+\textbf{What to remember.} The two definitions are two views of one number: $H(X^n)/n$ counts the typical blocks, $H(X_n|X^{n-1})$ prices each new symbol given the past.
+\end{qa}
+
+\begin{qa}[notebook Q869]{Prove that the limit $\bar H=\lim_n\frac1nH(X_1,\dots,X_n)$ exists for every stationary process on a finite alphabet, using subadditivity of the block entropy and Fekete's lemma, and state what Fekete's lemma says about the value of the limit.}\label{ch02:cp-q869}
+\textbf{Idea.} Cutting a block in two can only lose information about the dependence between the pieces, so the joint entropy is at most the sum of the entropies of the pieces. Sequences with this property have a limit of $s_n/n$.
+
+\textbf{Subadditivity.} Let $s_n=H(X_1^n)\ge0$. By the chain rule and because conditioning reduces entropy,
+\[s_{m+n}=H(X_1^m)+H(X_{m+1}^{m+n}|X_1^m)\le H(X_1^m)+H(X_{m+1}^{m+n}).\]
+Stationarity says $(X_{m+1},\dots,X_{m+n})$ has the same law as $(X_1,\dots,X_n)$, so $H(X_{m+1}^{m+n})=s_n$. Therefore $s_{m+n}\le s_m+s_n$.
+
+\textbf{Fekete's lemma.} If $s_{m+n}\le s_m+s_n$ then $\lim_ns_n/n$ exists and equals $\inf_ns_n/n$. Proof sketch: fix $m$ and write $n=qm+r$ with $0\le r<m$. Subadditivity gives $s_n\le q\,s_m+s_r$, so $s_n/n\le\frac{qm}{n}\frac{s_m}{m}+\frac{\max_{r<m}s_r}{n}$; as $n\to\infty$, $qm/n\to1$ and the last term $\to0$, hence $\limsup s_n/n\le s_m/m$ for every $m$. Taking the infimum over $m$, $\limsup\le\inf\le\liminf$, so the limit exists and is the infimum. The limit is finite since $0\le s_n\le n\log|\mathcal A|$.
+
+\textbf{Check.} For the stationary chain with rows $(0.8,0.2)$, $(0.4,0.6)$, $s_n/n=0.805+0.113/n$ is decreasing and tends to its infimum $0.805$ bit, exactly as the lemma predicts.
+
+\textbf{Remark.} Subadditivity alone gives the existence of the block rate; equality with $\lim H(X_n|X_{n-1},\dots,X_1)$ needs in addition that this sequence converges, which follows from monotonicity (itself a consequence of stationarity) and the Ces\`aro argument.
+
+\textbf{What to remember.} Existence of the limit is a statement about subadditive sequences, and stationarity is exactly what makes the entropy subadditive.
+\end{qa}
+
+\begin{qa}[notebook Q871]{How do stationarity, ergodicity and the asymptotic equipartition property (AEP) fit together for a source with memory? In particular give an example of a stationary source whose entropy rate exists but for which $-\frac1n\log P(X_1^n)$ does not converge to it.}\label{ch02:cp-q871}
+\textbf{Idea.} Three separate ingredients: stationarity makes the entropy rate well defined, ergodicity makes one long record representative of the whole ensemble, and the AEP is the resulting statement that the surprise per symbol of a single record equals the rate.
+
+\textbf{Stationarity.} The law of $(X_1,\dots,X_n)$ equals that of $(X_{m+1},\dots,X_{m+n})$, which gives the existence of $\bar H=\lim\frac1nH(X_1^n)$ (an ensemble quantity, an average over all possible records).
+
+\textbf{Ergodicity.} Time averages along a single record equal ensemble averages; equivalently, there is no event invariant under the time shift with probability strictly between $0$ and $1$ (no hidden regimes that, once entered, last forever).
+
+\textbf{AEP (Shannon--McMillan--Breiman).} For a stationary ergodic source, $-\frac1n\log P(X_1^n)\to\bar H$ with probability one. Consequently about $2^{n\bar H}$ blocks of probability $\approx2^{-n\bar H}$ carry almost all the probability, and $n\bar H$ bits describe a typical block.
+
+\textbf{Counterexample without ergodicity.} Choose one of two coins once and for all, with $\theta=1$ or $2$ equally likely, and toss it forever: heads probability $p_1=0.05$ or $p_2=0.5$. The process is stationary and $\bar H=\frac12h_b(0.05)+\frac12h_b(0.5)=\frac12(0.286)+\frac12(1)=0.643$ bit. But along a record from coin $j$, $-\frac1n\log P(X_1^n)\to h_b(p_j)$, i.e.\ $0.286$ or $1$ bit, each with probability $\frac12$; the limit is random and never equals $0.643$. A simulation with $n=10^5$ gives $0.288$ for coin $1$ and $1.000$ for coin $2$. The reason: the event ``coin $=1$'' is invariant under the shift but has probability $\frac12$, so the process is not ergodic.
+
+\textbf{What to remember.} Stationarity gives the number $\bar H$, ergodicity makes it observable in one record. Without ergodicity the entropy rate is the average of the rates of the ergodic components, and each single record shows only its own component's rate (compression with respect to the ensemble is still possible at rate $\bar H$ on average).
+\end{qa}
+
+\begin{qa}[notebook Q872]{Give examples of stationary processes on a finite alphabet of size $m$ with (a) zero entropy rate, (b) positive entropy rate smaller than $\log m$, (c) the maximum entropy rate $\log m$; justify each and show that the maximum cannot be exceeded.}\label{ch02:cp-q872}
+\textbf{Idea.} The entropy rate is the number of fresh bits produced per symbol, $\bar H=\lim_nH(X_n|X_{n-1},\dots,X_1)$, so it is zero if the past eventually determines the future and maximal if the past does not help at all.
+
+\textbf{(a) Zero.} Let $Z$ be a fair bit and $X_n=Z$ for all $n$. The process is stationary; each symbol has $H(X_n)=1$ bit but $H(X_1^n)=H(Z)=1$ bit for every $n$, so $\frac1nH(X_1^n)=1/n\to0$. Another example is the alternating sequence $0101\dots$ or $1010\dots$, with the phase chosen by a fair coin: the randomness is a single bit paid once. Zero entropy rate does not mean ``no randomness at all'', only no new randomness per unit time.
+
+\textbf{(b) Positive but below $\log m$.} The stationary two-state chain with $\Pr(0\to1)=0.2$ and $\Pr(1\to0)=0.4$ has stationary law $(\frac23,\frac13)$ and $\bar H=\frac23h_b(0.2)+\frac13h_b(0.4)=0.805$ bit, between $0$ and $\log2=1$. A general two-state chain with $\Pr(0\to1)=p$, $\Pr(1\to0)=q$ has $\bar H=\frac{q\,h_b(p)+p\,h_b(q)}{p+q}$.
+
+\textbf{(c) Maximum.} The i.i.d. uniform process, $\Pr(X_n=x)=1/m$ independently, has $\bar H=\log m$ ($1$ bit for $m=2$: fair coin flips). It cannot be beaten: $H(X_n|X_{n-1},\dots,X_1)\le H(X_n)\le\log m$, the second inequality because the uniform law has maximal entropy on $m$ points. Equality in the first needs independence, in the second a uniform marginal, so i.i.d. uniform is the only maximiser.
+
+\textbf{What to remember.} $0\le\bar H\le\log m$; the position in this range measures how much of the next symbol can be predicted from the past.
+\end{qa}
+
+\begin{qa}[notebook Q874]{Why is the entropy rate of a stationary first-order Markov chain generally smaller than the entropy of its one-time marginal distribution, when does equality hold, and what is the difference in terms of mutual information?}\label{ch02:cp-q874}
+\textbf{Idea.} The marginal entropy $H(X_n)$ measures the uncertainty about the state when nothing is known about the previous state. The entropy rate is the uncertainty that remains once the previous state is known. Knowledge of the previous state can only reduce the uncertainty.
+
+\textbf{Derivation.} For a stationary first-order chain $\bar H=H(X_n|X_{n-1})$, and since conditioning cannot increase entropy $H(X_n|X_{n-1})\le H(X_n)$. The gap is the mutual information between consecutive states,
+\[H(X_n)-\bar H=H(X_n)-H(X_n|X_{n-1})=I(X_n;X_{n-1})\ge0 .\]
+Equality holds iff $I(X_n;X_{n-1})=0$, i.e.\ iff $X_n$ is independent of $X_{n-1}$, which for a Markov chain means that all rows of the transition matrix are equal (an i.i.d. process).
+
+\textbf{Example 1 (sticky symmetric chain).} A binary chain stays in its state with probability $0.99$. The stationary law is uniform, so $H(X_n)=1$ bit, but $\bar H=h_b(0.01)=0.081$ bit, and $I(X_n;X_{n-1})=0.919$ bit: the previous state nearly determines the next.
+
+\textbf{Example 2.} The chain with rows $(0.8,0.2)$, $(0.4,0.6)$ has $\pi=(\frac23,\frac13)$, $H(X_n)=0.918$ bit and $\bar H=0.805$ bit; the gap $I=0.113$ bit is small because the chain forgets quickly.
+
+\textbf{What to remember.} Entropy rate $=$ marginal entropy minus the information that the present carries about the next step. It equals the marginal entropy only for memoryless sources.
+\end{qa}
+
+\begin{qa}[notebook Q875]{What roles do stationarity and ergodicity play in defining and estimating the entropy rate $\bar H=-\sum_i\pi_i\sum_jP_{ij}\log P_{ij}$ of a finite-state Markov chain with transition matrix $P$? What happens if the chain is started away from $\pi$, or has several closed classes?}\label{ch02:cp-q875}
+\textbf{Idea.} The formula is an average over states of the uncertainty about the next step, weighted by how often each state is visited. Stationarity supplies the weights $\pi$; ergodicity makes the time average along one record equal that ensemble average.
+
+\textbf{Stationarity.} If $X_1\sim\pi$ with $\pi P=\pi$, every $X_n\sim\pi$ and $H(X_n|X_{n-1})=\sum_i\pi_iH(P_{i\cdot})$ is the same for all $n$; this constant is $\bar H$.
+
+\textbf{Non-stationary start.} For an irreducible aperiodic finite chain, $\Pr(X_n=i)\to\pi_i$ whatever the initial law, so $H(X_n|X_{n-1})\to\bar H$ and the entropy rate is unchanged: the initial law affects only a transient. For the chain with rows $(0.8,0.2)$, $(0.4,0.6)$ started in state $0$, $H(X_n|X_{n-1})=0.722,0.772,0.792,0.800,0.803,0.804,0.8046,0.8048,\dots\to0.805$ bit, while $H(X_n)=0,0.722,0.855,0.895,\dots\to0.918$ bit.
+
+\textbf{Ergodicity.} A finite irreducible chain is ergodic: the fraction of time in state $i$ tends to $\pi_i$ and the fraction of transitions $i\to j$ to $\pi_iP_{ij}$. Hence along one record $-\frac1n\log P(x_1^n)=-\frac1n\sum_k\log P_{x_kx_{k+1}}\to\bar H$ (almost surely), and $\bar H$ can be estimated from one long record by counting transitions and plugging the estimated $\pi$ and $P$ into the formula.
+
+\textbf{Several closed classes.} Take four states with two disconnected blocks: states $1,2$ jump to either of $\{1,2\}$ with probability $\frac12$ each (row entropy $1$ bit) and states $3,4$ stay with probability $0.9$ and switch with $0.1$ (row entropy $h_b(0.1)=0.469$ bit). The chain has many stationary laws (any mixture of the two class laws), and the sample-path rate is $1$ bit or $0.469$ bit according to the class in which the record starts (simulated: $1.000$ and $0.471$). There is no single rate for all records: the ensemble rate is the mixture of the class rates.
+
+\textbf{What to remember.} Stationarity fixes the formula, irreducibility (with aperiodicity for convergence of the marginals) makes it unique and observable from one record.
+\end{qa}
+
+\begin{qa}[notebook Q877]{Find the entropy rate of a stationary Markov chain on $m$ states in the two limiting cases (a) deterministic transitions, each state having exactly one possible successor, and (b) uniform transitions $P_{ij}=1/m$. Show that these are the smallest and largest possible values.}\label{ch02:cp-q877}
+\textbf{Formula.} $\bar H=\sum_i\pi_iH(P_{i\cdot})$, where $H(P_{i\cdot})=-\sum_jP_{ij}\log P_{ij}$ is the entropy of row $i$: the average, over the stationary state law, of the uncertainty about the next step.
+
+\textbf{(a) Deterministic.} Each row has a single entry $1$, so $H(P_{i\cdot})=-1\log1=0$ (with $0\log0=0$) and $\bar H=0$. Once the present state is known the whole future follows. Example: the cycle $0\to1\to0\to\cdots$ with a randomly chosen starting phase has $H(X_1^n)=1$ bit for all $n$ and rate $\frac1n\to0$: the single bit of initial randomness is not renewed.
+
+\textbf{(b) Uniform.} Every row is $(\frac1m,\dots,\frac1m)$ with entropy $\log m$, so $\bar H=\sum_i\pi_i\log m=\log m$ whatever $\pi$ is. The next state is then independent of the present one and uniform: the process is i.i.d. uniform. For $m=4$ the rate is $2$ bits per symbol.
+
+\textbf{Bounds.} Each row entropy lies in $[0,\log m]$, so $0\le\bar H\le\log m$, with $0$ iff all rows are point masses and $\log m$ iff every row is uniform. Intermediate chains lie in between: the chain with rows $(0.8,0.2),(0.4,0.6)$ has $\bar H=0.805$ bit, between $0$ and $1$.
+
+\textbf{What to remember.} Deterministic dynamics gives zero rate (no new randomness), fully random dynamics gives the maximum $\log m$; the entropy rate of a real system sits between and measures how chaotic or how noisy its symbolic dynamics is.
+\end{qa}
+
+\begin{qa}[notebook Q878]{Where is the entropy rate of a Markov or hidden Markov source used in practice (language modelling, statistical physics, bioinformatics, dynamical systems)? State the quantity it measures in each case and illustrate with a verified numerical example, such as perplexity of a two-state model and the symbolic entropy rate of a chaotic map.}\label{ch02:cp-q878}
+\textbf{Common meaning.} In all applications the entropy rate answers: how many bits of genuinely new information does each step contribute once the memory of the system is used for prediction? Its exponential $2^{\bar H}$ is the effective number of equally likely choices per step.
+
+\textbf{Language models.} A model that predicts the next token from a limited context (an $n$-gram, a Markov model) is judged by its cross-entropy in bits per token, and \emph{perplexity} is $2^{\text{cross-entropy}}$. For a source with true entropy rate $\bar H$ no model can have lower mean perplexity than $2^{\bar H}$. Example: the binary chain with rows $(0.8,0.2),(0.4,0.6)$ has $\bar H=0.805$ bit, perplexity $2^{0.805}=1.75$, versus $1.89$ if memory is ignored and $2$ for a fair coin: using the context the model behaves as if only $1.75$ choices were open at each step.
+
+\textbf{Statistical physics.} Markov chains describe the hopping of a system among states (spins, molecular conformations); the entropy rate is the randomness produced by the dynamics per step (a Kolmogorov--Sinai-type rate), zero for deterministic dynamics, related to but different from thermodynamic entropy production, which measures irreversibility (time asymmetry).
+
+\textbf{Bioinformatics.} Markov and hidden Markov models of DNA and protein sequences; a region of lower entropy rate is more constrained or repetitive, which is used to flag low-complexity or conserved regions and to compare models by code length.
+
+\textbf{Dynamical systems.} Record the symbol $0$ or $1$ according to whether $x_t$ lies below or above the middle of the interval for the logistic map $x\mapsto4x(1-x)$ (conjugate to the tent map, with Lyapunov exponent $\ln2$). The symbolic sequence has entropy rate $\log_22=1$ bit per iteration: a simulation of $10^6$ orbits gives $H(X_1^n)/n=1.000$ for $n=1,\dots,8$ (it is an i.i.d. fair-coin sequence). Chaos shows up as a positive rate (for such maps equal to the positive Lyapunov exponent in bits, Pesin's identity), a periodic orbit as zero.
+
+\textbf{What to remember.} Entropy rate is the common currency of predictability: compression limit, minimal perplexity, rate of randomness production and measure of chaos.
+\end{qa}
+
+\begin{qa}[notebook Q879]{A hidden Markov model (HMM) has a hidden stationary Markov chain $X_1,X_2,\dots$ with transition matrix $P_{ij}$ and, at each time, an observed symbol $Y_n$ drawn from an emission law $B_i(y)=\Pr(Y_n=y|X_n=i)$ depending only on the current hidden state. How does the entropy rate of the observed process $Y$ differ from that of an ordinary Markov chain, and why is $Y$ itself not a Markov chain?}\label{ch02:cp-q879}
+\textbf{Idea.} Think of a flow whose state (laminar or turbulent) is hidden, observed through a noisy probe: the probe signal looks random, and old readings still contain evidence about the current hidden state, so the whole past matters for the prediction of the next reading.
+
+\textbf{Ordinary chain.} For a stationary first-order chain the past beyond the present state is irrelevant, so $\bar H(X)=H(X_2|X_1)=-\sum_i\pi_i\sum_jP_{ij}\log P_{ij}$, a finite sum.
+
+\textbf{HMM.} The observed rate is $\bar H(Y)=\lim_nH(Y_n|Y_{n-1},\dots,Y_1)=\lim\frac1nH(Y_1^n)$. The predictive law is
+\[\Pr(Y_n=y|Y_1^{n-1})=\sum_i\beta_n(i)B_i(y),\qquad\beta_n(i)=\Pr(X_n=i|Y_1^{n-1}),\]
+a mixture whose weights, the belief about the hidden state, depend on the whole observed past. So $Y$ is not Markov of any finite order in general, and $H(Y_n|Y_{n-1})$ is only an upper bound for $\bar H(Y)$.
+
+\textbf{Numbers.} Take a hidden symmetric chain that flips with probability $0.2$ (so $\bar H(X)=h_b(0.2)=0.722$ bit) and observe $Y_n=X_n\oplus N_n$ with independent noise $\Pr(N_n=1)=0.05$. Exact enumeration gives $H(Y_n|Y^{n-1})=1.000,\ 0.8222,\ 0.8185,\ 0.8183,\dots$ for $n=1,2,3,4$: the sequence still changes after $n=2$, which a first-order Markov chain would not allow, and settles at $\bar H(Y)=0.8183$ bit. A lower bound with the extra conditioning $X_1$ is $0.2864,\ 0.7780,\ 0.8173,\ 0.8183$.
+
+\textbf{What to remember.} Hiding the state makes the entropy rate an average over a random belief vector instead of a finite sum over states; the observed rate here, $0.818$, is above $\bar H(X)=0.722$ because the noise adds randomness.
+\end{qa}
+
+\begin{qa}[notebook Q883]{How can the entropy rate of an HMM be estimated or bounded numerically: by Monte Carlo simulation with the forward algorithm, by using the Baum--Welch fitted model, and by matrix products of the sequence probability? Illustrate with a hidden symmetric binary chain that flips with probability $0.2$ observed through a binary symmetric channel with crossover probability $0.05$.}\label{ch02:cp-q883}
+\textbf{Idea.} The Shannon--McMillan--Breiman theorem turns the entropy rate into the average per-symbol code length of one long record; the only difficulty is to compute $\Pr(y_1^N)$ efficiently.
+
+\textbf{(a) Monte Carlo with the forward algorithm.} Simulate $X$ and $Y$ for $N$ steps. Compute the forward vector $\alpha_n(i)=\Pr(Y_1^n,X_n=i)$ by $\alpha_{n+1}(j)=\sum_i\alpha_n(i)P_{ij}B_j(y_{n+1})$. To avoid underflow normalise at each step by $c_n=\sum_i(\alpha_{n-1}P)_iB_i(y_n)$ (this is the predictive probability of $y_n$), so that $\log\Pr(y_1^N)=\sum_n\log c_n$ and
+\[\bar H(Y)\approx-\frac1N\sum_{n=1}^N\log_2c_n .\]
+Cost $O(Nk^2)$ for $k$ hidden states. For the example, $N=10^6$ gives $0.8188$ bit; the statistical error is of order $N^{-1/2}$.
+
+\textbf{(b) Baum--Welch.} This expectation-maximisation algorithm estimates $P$ and $B$ from a record when they are unknown (it does not itself compute the entropy rate and finds only a local maximum of the likelihood). One then plugs the fitted model into (a), or averages the one-step predictive entropies $H(Y_n|y_1^{n-1})$ computed by the same filter.
+
+\textbf{(c) Matrix products and bounds.} With $(M_y)_{ij}=P_{ij}B_j(y)$, $\Pr(y_1^n)=\pi^{\!\top}\mathrm{diag}(B_{\cdot}(y_1))M_{y_2}\cdots M_{y_n}\mathbf 1$ (a random matrix product, so $\bar H$ is a Lyapunov exponent). Exact sums over all $2^n$ sequences give the sandwich $H(Y_n|Y^{n-1},X_1)\le\bar H(Y)\le H(Y_n|Y^{n-1})$: here $0.2864,0.7780,0.8173,0.8183$ below and $1.0000,0.8222,0.8185,0.8183$ above for $n=1,\dots,4$, converging to $0.8183$ bit; the Monte Carlo value agrees.
+
+\textbf{What to remember.} No closed form, but the limit is easy to bracket for short memory and to estimate by simulation: use normalised forward probabilities.
+\end{qa}
+
+\begin{qa}[notebook Q884]{Compare the entropy rate $\bar H(X)$ of a hidden stationary Markov chain with the entropy rate $\bar H(Y)$ of an observation process $Y_n$ emitted from it (emission law $B_i(y)$ depending on the current hidden state). Why are they usually different, which inequalities hold between them, and what are the extreme cases?}\label{ch02:cp-q884}
+\textbf{Idea.} The observed process is the hidden one seen through an emission mechanism, which can add randomness (noise) and can destroy information (many states look alike). The two effects push in opposite directions, so there is no universal ordering, but there are bounds.
+
+\textbf{Deterministic function.} If $Y_n=g(X_n)$ then $Y_1^n$ is a function of $X_1^n$, so $H(Y_1^n)\le H(X_1^n)$ and $\bar H(Y)\le\bar H(X)$. For example $X$ i.i.d.\ uniform on $\{1,2,3\}$ ($\bar H=\log_23=1.585$ bit) and $g$ merging states $2,3$ give $\bar H(Y)=h_b(\frac13)=0.918$ bit.
+
+\textbf{Noisy emission.} Let emissions be conditionally independent given the hidden path. Then $H(Y_1^n)\ge H(Y_1^n|X_1^n)=n\,H(Y|X)$ and $H(Y_1^n)\le H(X_1^n)+H(Y_1^n|X_1^n)$, so
+\[H(Y|X)\le\bar H(Y)\le\min\{H(Y_1),\ \bar H(X)+H(Y|X)\},\]
+where $H(Y|X)=\sum_i\pi_iH(B_i)$. The output can exceed the hidden rate: a constant hidden state with fair-coin emission has $\bar H(X)=0$, $\bar H(Y)=1$ bit. It can also be lower: if all states emit the same law $B$, then $Y$ is i.i.d.\ with $\bar H(Y)=H(B)$ whatever $\bar H(X)$ is. If $Y=X$ (perfect observation) the rates are equal.
+
+\textbf{Numbers.} Hidden chain flipping with probability $0.2$: $\bar H(X)=0.722$ bit; observation through a binary symmetric channel with crossover $0.05$: $H(Y|X)=h_b(0.05)=0.286$. The bounds give $0.286\le\bar H(Y)\le\min\{1,\,1.008\}=1$, and the exact value is $\bar H(Y)=0.818$ bit, larger than $\bar H(X)$ because additive independent noise cannot decrease the block entropy ($H(Y^n)\ge H(Y^n|N^n)=H(X^n)$).
+
+\textbf{What to remember.} $\bar H(Y)$ depends on the transition matrix and the emission law jointly and is determined by prediction from the observed past, not by $\bar H(X)$ alone.
+\end{qa}
+
+\begin{qa}[notebook Q885]{A hidden stationary binary Markov chain flips its state with probability $0.2$ at each step and is observed through a binary symmetric channel $Y_n=X_n\oplus N_n$ with independent noise bits, $\Pr(N_n=1)=\epsilon$. How does the entropy rate of $Y$ depend on the noise level $\epsilon$, and what are the limits $\epsilon=0$ and $\epsilon=\frac12$?}\label{ch02:cp-q885}
+\textbf{Idea.} Noise has two effects: it adds randomness of its own, and it blurs the evidence about the hidden state, making the next observation harder to predict from past observations. Both increase the entropy rate here; the limit of complete noise is a fair coin.
+
+\textbf{$\epsilon=0$.} $Y=X$, so $\bar H(Y)=\bar H(X)=h_b(0.2)=0.722$ bit.
+
+\textbf{$\epsilon=\frac12$.} Each $Y_n$ is a fair bit independent of everything else (a fair bit added modulo $2$ to anything gives a fair bit independent of it), so $Y$ is i.i.d.\ uniform and $\bar H(Y)=1$ bit (the maximum for a binary alphabet): the hidden dynamics is invisible, and the information $I(X_n;Y_n)=1-h_b(\epsilon)$ between state and observation falls to $0$.
+
+\textbf{General $\epsilon$.} Since $Y^n=X^n\oplus N^n$ with independent noise, $H(Y^n)\ge H(Y^n|N^n)=H(X^n)$, so $\bar H(Y)\ge\bar H(X)$; and $H(Y^n)\le H(X^n)+H(N^n)$ gives $\bar H(Y)\le\bar H(X)+h_b(\epsilon)$ (also $\le1$). The exact value has no closed form but is bracketed by exact sums over all $2^n$ sequences (conditional entropy with and without conditioning on $X_1$, $n=18$, agreeing to $4$ decimals):
+\begin{center}\begin{tabular}{ccccccc}\toprule
+$\epsilon$&$0$&$0.01$&$0.05$&$0.1$&$0.25$&$0.5$\\\midrule
+$\bar H(Y)$ (bit)&$0.7219$&$0.7448$&$0.8183$&$0.8835$&$0.9793$&$1.0000$\\\bottomrule
+\end{tabular}\end{center}
+The rate increases steadily from $\bar H(X)$ to $1$ bit. Note that the entropy rate rising does not mean the output carries more useful information: the information the observations give about the hidden state falls as $\epsilon$ grows, so the output becomes both less predictable and less informative about $X$.
+
+\textbf{What to remember.} Noise destroys predictability: the entropy rate of the observed signal grows with the noise level up to the maximum, at which the hidden dynamics can no longer be detected.
+\end{qa}

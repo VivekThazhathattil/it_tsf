@@ -1,0 +1,717 @@
+%%CH 35
+\begin{qa}[interview; IQ35\#1]{A project consists of tasks with durations, where some tasks may start only after others have finished (task $u$ before task $v$ is an arrow $u\to v$). How do you find a valid order of the tasks, detect that the requirements contradict each other, and compute the earliest finishing time of the whole project (the critical path), and why is this easy although the longest path in a general graph is NP-hard?}\label{ch35:iq-1}
+\textbf{Idea.} The precedence arrows form a directed graph; a valid schedule exists exactly when this graph has no directed cycle, i.e.\ it is a directed acyclic graph (DAG). A \emph{topological order} lists the nodes so that every arrow points forward. Think of a river network without loops: water always flows downhill, so you can sort all junctions by height.
+
+\textbf{Algorithm (Kahn).} Count the incoming arrows (in-degree) of every node. Repeatedly remove a node with in-degree $0$, output it, and decrease the in-degree of its successors. If all $n$ nodes get output, the order is valid; if the queue empties early, the remaining nodes lie on or behind a cycle, which proves the requirements are contradictory. Cost $O(n+m)$ for $n$ nodes and $m$ arrows. A depth-first search gives the same: list nodes by decreasing finishing time, and an arrow to a node that is still ``in progress'' reveals a cycle.
+
+\textbf{Critical path.} Let $d_v$ be the duration of task $v$ and $F_v$ its earliest finishing time. Then $F_v=d_v+\max_{u\to v}F_u$ (with $\max\emptyset=0$), evaluated in topological order; the project time is $\max_vF_v$. This is dynamic programming: when $v$ is processed all its predecessors are already final. Each arrow is touched once, so again $O(n+m)$.
+
+\textbf{Worked example (computed).} Tasks $A,\dots,F$ with durations $3,2,4,2,3,1$ and arrows $A\to C$, $B\to C$, $B\to D$, $C\to E$, $D\to E$, $C\to F$, $E\to F$. Topological order $A,B,C,D,E,F$; earliest finishes $F_A=3$, $F_B=2$, $F_C=4+\max(3,2)=7$, $F_D=2+2=4$, $F_E=3+\max(7,4)=10$, $F_F=1+\max(7,10)=11$. The project takes $11$ time units and the critical path is $A\to C\to E\to F$ ($3+4+3+1$); delaying any of those tasks delays everything. The graph has exactly $5$ valid topological orders (enumerated by computer), so the order is far from unique; it is unique iff consecutive nodes in the order are joined by an arrow, i.e.\ the DAG contains a Hamiltonian path.
+
+\textbf{Why the longest path is easy here.} In a general graph, the longest simple path contains the Hamiltonian-path problem (is there a path through all nodes?), hence is NP-hard. In a DAG no walk can revisit a node, so ``longest walk'' and ``longest path'' coincide and the recursion above is exact. Negating the durations turns the same code into a shortest-path routine that works with negative weights on a DAG.
+
+\textbf{Remember.} Topological order exists iff no directed cycle; Kahn or DFS in $O(n+m)$; the critical path is a DP in that order. \emph{Common mistake:} using Dijkstra for longest paths (it requires non-negative weights and minimisation).
+\end{qa}
+
+\begin{qa}[interview; IQ35\#2]{What is the union--find (disjoint-set) data structure, how do union by rank and path compression make $m$ operations on $n$ elements cost almost linear time, how does it detect cycles in Kruskal's algorithm and track connected components while edges arrive one by one, and what goes wrong without the two tricks?}\label{ch35:iq-2}
+\textbf{Task.} Maintain a partition of $n$ items into groups, supporting \texttt{find}$(x)$ (which group is $x$ in?) and \texttt{union}$(x,y)$ (merge their groups). Each group is stored as a tree with a root as its label; \texttt{parent}$[x]$ points towards the root, and \texttt{find} follows parents until it reaches a node that is its own parent. Two items are in the same group iff their roots agree.
+
+\textbf{Two tricks.} \emph{Union by rank (or size):} attach the root of the shallower tree below the root of the deeper one; the depth then never exceeds $\log_2n$. \emph{Path compression:} after a \texttt{find}, point every node on the path directly at the root, so later finds are cheap. With both, a sequence of $m$ operations costs $O(m\,\alpha(n))$, where $\alpha$ is the inverse Ackermann function, which is below $5$ for every $n$ that fits in the universe; for practical purposes it is constant. (Each trick alone gives $O(m\log n)$; the sharp $\alpha$ bound is Tarjan's theorem and I quote it, not derive it.)
+
+\textbf{Use for graphs.} Kruskal: sort edges by weight; accept edge $(u,v)$ iff $\texttt{find}(u)\ne\texttt{find}(v)$, then \texttt{union}. An edge whose ends are already in one group would close a cycle. Dynamic connectivity for edge \emph{insertions}: after each new edge the number of components decreases by one exactly when the union merged two groups; used for percolation simulations (Newman--Ziff), where one adds bonds in random order and tracks the largest cluster. It cannot handle edge deletions.
+
+\textbf{Experiment (computed).} Build a chain of $4000$ unions so that the tree is a single path with node $0$ at the bottom, then call \texttt{find}$(0)$ $4000$ times. Counting parent-pointer steps: no tricks $24{,}002{,}000$; path compression only $11{,}999$; union by rank only $11{,}997$ (the tree never became tall); both $11{,}997$. The adversarial input turns the naive structure quadratic.
+
+\textbf{Remember.} Two arrays, two small tricks, near-constant amortised time. \emph{Common mistake:} forgetting that the bound is \emph{amortised} (a single \texttt{find} can still cost $\log n$), and trying to delete edges.
+\end{qa}
+
+\begin{qa}[IQ35\#3]{How do the largest and smallest eigenvalues $\lambda_1\ge\dots\ge\lambda_n$ of the adjacency matrix $A$ of a graph bound its chromatic number $\chi$ (the least number of colours in a proper colouring), what are Wilf's bound $\chi\le1+\lambda_1$ and Hoffman's bound $\chi\ge1-\lambda_1/\lambda_n$, and how tight are they on the Petersen graph, odd cycles and complete graphs?}\label{ch35:iq-3}
+\textbf{Idea.} Spectral numbers see global structure, so they can limit how many colours are needed. Both bounds come from the adjacency spectrum alone and are cheap, while $\chi$ itself is NP-hard.
+
+\textbf{Upper bound (Wilf).} A graph with maximum degree $\Delta$ needs at most $\Delta+1$ colours (greedy). Wilf sharpened this to $\chi\le1+\lambda_1$, which is never worse because $\lambda_1\le\Delta$, with equality exactly for regular graphs. Proof idea: repeatedly delete a vertex of minimum degree to get a degeneracy ordering; a subgraph's top eigenvalue is at most $\lambda_1$ and at least its average degree, so every subgraph has a vertex of degree $\le\lambda_1$, and colouring in the reverse deletion order needs at most $\lfloor\lambda_1\rfloor+1$ colours.
+
+\textbf{Lower bound (Hoffman).} $\chi\ge1-\lambda_1/\lambda_n$. Sketch: if the vertices split into $\chi$ independent sets, the matrix $A$ has a zero diagonal block in each class; applying the interlacing/Rayleigh-quotient argument to the block-partitioned $A$ shows that $\lambda_n\le-\lambda_1/(\chi-1)$ (I quote this standard result rather than prove it fully).
+
+\textbf{Numbers (computed).} Greedy DSATUR colourings gave the actual $\chi$ for these examples, all matching.
+\begin{center}\small\begin{tabular}{lcccc}graph & $\lambda_1$ & $\lambda_n$ & $\lceil1-\lambda_1/\lambda_n\rceil$ & Wilf $\lfloor1+\lambda_1\rfloor$\\\hline
+Petersen & $3$ & $-2$ & $3$ ($2.5$) & $4$\\
+$C_5$ & $2$ & $-1.618$ & $3$ ($2.24$) & $3$\\
+$K_5$ & $4$ & $-1$ & $5$ & $5$\\
+$K_{3,3}$ & $3$ & $-3$ & $2$ & $4$
+\end{tabular}\end{center}
+The true values are $\chi=3,3,5,2$. So Hoffman is exact for $K_n$ and for every bipartite graph with an edge ($\lambda_n=-\lambda_1$ gives $\chi\ge2$), and for the Petersen graph it gives $3$ after rounding up.
+
+\textbf{When they fail.} Hoffman is only a bound: the Mycielski (Gr\"otzsch) graph has $\chi=4$, no triangle, and $1-\lambda_1/\lambda_n\approx2.37$. Wilf's bound is poor for stars ($\lambda_1=\sqrt{n-1}$ but $\chi=2$).
+
+\textbf{Remember.} $1-\lambda_1/\lambda_n\le\chi\le1+\lambda_1$. \emph{Common mistake:} applying the bound with the Laplacian spectrum, or forgetting that both bounds hold for \emph{simple undirected} graphs.
+\end{qa}
+
+\begin{qa}[interview; IQ35\#4]{Describe Karger's random contraction algorithm for the minimum cut of an undirected graph with $n$ nodes: why does a single run find a fixed minimum cut with probability at least $2/(n(n-1))$, how many repetitions give a high success probability, and how good is the bound in practice?}\label{ch35:iq-4}
+\textbf{Task.} A cut splits the nodes into two non-empty sets; its size is the number of edges between them. The min-cut is the smallest cut, a measure of how easily a network (say a pipe or communication network) can be torn apart; it equals the max-flow between worst-case terminals.
+
+\textbf{Algorithm.} Pick a uniformly random remaining edge, \emph{contract} it (merge its ends into one super-node, delete self-loops, keep parallel edges), and repeat until two super-nodes remain; the edges between them form a cut. Equivalent, simpler to code: shuffle the edge list and union ends (union--find) until two components remain.
+
+\textbf{Why it works.} Let the minimum cut have size $k$. Every node has degree $\ge k$ (else its star is a smaller cut), so with $n'$ nodes left there are at least $kn'/2$ edges. The chance that the next contracted edge belongs to the fixed minimum cut is at most $k/(kn'/2)=2/n'$. Contraction never destroys the min-cut unless a cut edge is chosen, so
+\[P(\text{success})\ge\prod_{n'=3}^{n}\Bigl(1-\frac2{n'}\Bigr)=\prod_{n'=3}^n\frac{n'-2}{n'}=\frac{2}{n(n-1)}=\binom n2^{-1}.\]
+Since the events ``failure in each run'' are independent, $T=\binom n2\ln n$ runs give failure probability $\le(1-1/\binom n2)^T\le e^{-\ln n}=1/n$. Each run costs $O(m)$ with union--find, total $O(n^2m\log n)$ (Karger--Stein improves this).
+
+\textbf{Numbers (computed).} The bound is a worst case. On two $K_5$ cliques joined by one edge ($n=10$, min-cut $1$) the measured success frequency over $20{,}000$ runs was $0.50$ versus the bound $2/90=0.022$; on the Petersen graph (min-cut $3$) the measured frequency was $0.55$. A graph where many minimum cuts exist helps; the bound is sharp only for the cycle, which has $\binom n2$ minimum cuts.
+
+\textbf{Side result.} The same proof shows that a graph has at most $\binom n2$ distinct minimum cuts.
+
+\textbf{Remember.} Random contraction is a Monte Carlo algorithm with one-sided error (it never returns a cut smaller than the truth). \emph{Common mistake:} contracting nodes uniformly instead of edges, or removing parallel edges (that would bias the choice).
+\end{qa}
+
+\begin{qa}[interview; IQ35\#5]{How does one decide in linear time whether a Boolean formula that is a conjunction of two-literal clauses (2-SAT, such as $(x_1\lor x_2)\land(\lnot x_1\lor x_3)\land\dots$) can be satisfied, using strongly connected components of an implication graph, and why is the same question for three-literal clauses (3-SAT) NP-complete?}\label{ch35:iq-5}
+\textbf{Task.} Variables $x_1,\dots,x_n$ take values true or false. A clause $(a\lor b)$ says at least one of the literals $a,b$ (a variable or its negation) is true. We ask for an assignment satisfying all clauses.
+
+\textbf{Implication graph.} The clause $(a\lor b)$ is equivalent to the two implications $\lnot a\Rightarrow b$ and $\lnot b\Rightarrow a$. Build a directed graph with $2n$ nodes (one for each literal) and these two arrows per clause: $m$ clauses give $2m$ arrows. Reading arrows as ``if this is true, that must be true'', the graph describes how truth propagates, like flow directions in a network.
+
+\textbf{Theorem.} The formula is satisfiable iff no variable $x$ lies in the same strongly connected component (SCC) as $\lnot x$.
+\emph{Why.} If $x$ and $\lnot x$ are in one SCC then $x\Rightarrow\lnot x$ and $\lnot x\Rightarrow x$ are both forced, a contradiction. Conversely, if no variable is in a conflict, contract the SCCs to a DAG, order it topologically, and set a literal true when its SCC comes \emph{later} in the topological order than the SCC of its negation. One checks that no implication goes from true to false, so all clauses hold. Tarjan's or Kosaraju's SCC algorithm runs in $O(n+m)$, so 2-SAT is solvable in linear time (and the assignment comes for free).
+
+\textbf{Check (computed).} For $(x_1\lor x_2)(\lnot x_1\lor x_3)(\lnot x_2\lor\lnot x_3)(x_2\lor x_3)$ brute force finds exactly two solutions, $(0,1,0)$ and $(1,0,1)$, and the SCC test says satisfiable. For the four clauses on two variables with all sign combinations, $x_1$ and $\lnot x_1$ share an SCC and brute force finds no solution. On $500$ random 2-SAT instances ($5$ variables, $3$ to $14$ clauses) the SCC test agreed with brute force in all $500$ cases.
+
+\textbf{Contrast with 3-SAT.} A three-literal clause $(a\lor b\lor c)$ is not equivalent to a set of pairwise implications (``if $a$ and $b$ are false then $c$ is true'' involves two premises), so truth no longer propagates along a graph. Cook--Levin gives NP-completeness of 3-SAT; the cliff between 2 and 3 is a classic interview point (like 2-colouring versus 3-colouring).
+
+\textbf{Remember.} 2-SAT is graph reachability in disguise. \emph{Common mistake:} forgetting the contrapositive arrow, which makes the graph asymmetric.
+\end{qa}
+
+\begin{qa}[IQ35\#6]{Why does solving a sparse linear system $Ax=b$ that comes from a grid or mesh (the graph Laplacian of an $k\times k$ grid plus a small shift) by Cholesky or LU factorisation create many new non-zeros (fill-in), how does the node ordering decide how many, and how do the natural, reverse Cuthill--McKee and nested-dissection orderings compare in numbers?}\label{ch35:iq-6}
+\textbf{Idea.} Eliminating an unknown from a linear system is the same as removing a node from the graph of the matrix and joining all its neighbours into a clique (the \emph{elimination game}): unknown $i$ couples to unknown $j$ after elimination if they had a common eliminated neighbour. Each new edge is a new non-zero (fill) in the factors. A fluid-dynamics picture: removing a junction from a pipe network and replacing it by direct pipes between all its neighbours (the Schur complement).
+
+\textbf{Orderings.} The order of elimination is a permutation of the nodes and the factor size depends on it enormously, although the answer $x$ does not.
+\begin{itemize}\item \emph{Natural (row by row) ordering} of a $k\times k$ grid gives a band of width $k$: about $k$ non-zeros per row in the factor, total $\sim2k^3=2n^{3/2}$ with $n=k^2$.
+\item \emph{Reverse Cuthill--McKee} (RCM) reorders by breadth-first levels to reduce the bandwidth; the band structure remains, so $O(n^{3/2})$ with a better constant.
+\item \emph{Nested dissection} removes a separator (a line of about $\sqrt n$ nodes) that cuts the grid in two, orders the two halves first and the separator last, and recurses. George (1973) showed fill $O(n\log n)$ and work $O(n^{3/2})$ for 2D grids; for 3D grids fill is $O(n^{4/3})$.\end{itemize}
+Finding the ordering with the least fill is NP-hard; practical codes use heuristics (minimum degree, METIS nested dissection).
+
+\textbf{Numbers (computed).} SciPy's SuperLU with the elimination order fixed to the stated permutation and no pivoting, on the 5-point Laplacian plus $10^{-3}I$ (so that it is positive definite). The entries are nnz$(L)+$nnz$(U)-n$.
+\begin{center}\small\begin{tabular}{rrrrr}$k$ & $n=k^2$ & natural & RCM & nested dissection\\\hline
+$30$ & $900$ & $53{,}158$ & $37{,}730$ & $26{,}848$\\
+$60$ & $3600$ & $428{,}518$ & $295{,}060$ & $149{,}220$\\
+$100$ & $10000$ & $1{,}990{,}198$ & $1{,}353{,}100$ & $507{,}492$
+\end{tabular}\end{center}
+The original matrix has only $4380,\ 17760,\ 49600$ non-zeros. Going from $k=30$ to $100$ ($n$ grows $11\times$) the natural ordering grows $37\times$, RCM $36\times$ and nested dissection $19\times$, consistent with $n^{3/2}\approx37\times$ versus $n\log n\approx 15$--$20\times$.
+
+\textbf{Remember.} The sparsity of $A$ is not the sparsity of its factor; ordering is a graph problem, and the separator size ($\sqrt n$ in 2D) controls the cost. \emph{Common mistake:} forming $A^{-1}$ explicitly (it is completely dense).
+\end{qa}
+
+\begin{qa}[IQ35\#7]{Given a flow $f_e$ along each pipe of a network (any numbers, not necessarily satisfying mass conservation), how do you split it into a ``potential'' part that is driven by node pressures and a divergence-free ``loop'' part, using the incidence matrix and the graph Laplacian, and how many independent loops does the network have?}\label{ch35:iq-7}
+\textbf{Setup.} The network has $n$ nodes and $m$ pipes, each with an orientation $a\to b$. The incidence matrix $B\in\mathbb R^{n\times m}$ has $B_{ae}=-1$, $B_{be}=+1$ for pipe $e=(a\to b)$. Then $(B^{\top}p)_e=p_b-p_a$ is the pressure difference along pipe $e$ (a discrete \emph{gradient}), and $(Bf)_v$ is the net outflow minus inflow at node $v$ (a discrete \emph{divergence}). The Laplacian is $L=BB^{\top}$ (unit conductances).
+
+\textbf{Decomposition.} Look for $p$ minimising $\|f-B^{\top}p\|^2$. Setting the gradient to zero gives the normal equations $BB^{\top}p=Bf$, i.e.\ $Lp=Bf$, solvable because $Bf$ sums to zero. Then $f=B^{\top}p+c$ with $c=f-B^{\top}p$ satisfying $Bc=Bf-Lp=0$: the remainder has zero divergence, a circulation. The two parts are orthogonal, $\langle B^{\top}p,c\rangle=p^{\top}Bc=0$. This is the discrete Helmholtz decomposition ($f=\nabla\phi+$ divergence-free field). The circulation space is the kernel of $B$ (the cycle space) and has dimension $m-n+1$ for a connected graph, the number of independent loops; for a planar graph this is the number of bounded faces.
+
+\textbf{Example (computed).} Square $0\!-\!1\!-\!2\!-\!3\!-\!0$ with the diagonal $0\!-\!2$ ($n=4$, $m=5$), $f=(2,\,1,\,-1,\,0.5,\,1.5)$ on pipes $01,12,23,30,02$. Solving $Lp=Bf$ gives $p=(-0.75,\,0.5625,\,0.875,\,-0.6875)$, the potential part $B^{\top}p=(1.3125,\,0.3125,\,-1.5625,\,-0.0625,\,1.625)$ and the loop part $c=(0.6875,\,0.6875,\,0.5625,\,0.5625,\,-0.125)$. Checks: $Bc=0$ to machine precision, $\langle B^{\top}p,c\rangle=0$, and the cycle space has dimension $5-4+1=2$ (two loops, the two triangles).
+
+\textbf{Interpretation.} The potential part is the flow a resistive network would carry for the given sources and sinks (see the pipe-network question in this chapter); the circulation is a flow that carries no net transport, in a real network it would be killed by friction unless driven by a pump in a loop.
+
+\textbf{Remember.} Gradient, divergence and Laplacian are $B^{\top}$, $B$ and $BB^{\top}$; $\ker B$ is the loop space of dimension $m-n+1$. \emph{Common mistake:} forgetting the orientation signs; reversing a pipe flips the sign of $f_e$.
+\end{qa}
+
+\begin{qa}[interview; IQ35\#8]{What is the stable-marriage problem, how does the Gale--Shapley proposal algorithm find a stable matching, why does it always terminate within $n^2$ proposals, and who is better off, the proposers or the receivers?}\label{ch35:iq-8}
+\textbf{Problem.} There are $n$ men and $n$ women, each ranking all members of the other side. A matching pairs each man to one woman. A pair $(m,w)$ who are not matched to each other is \emph{blocking} if $m$ prefers $w$ to his partner and $w$ prefers $m$ to hers; a matching with no blocking pair is \emph{stable}. The same structure appears in assigning medical graduates to hospitals or jobs to processors.
+
+\textbf{Algorithm.} While some man is free, he proposes to the highest-ranked woman on his list to whom he has not yet proposed. A woman who is free accepts; if engaged she keeps whichever of her current fianc\'e and the new proposer she prefers and rejects the other (who becomes free again).
+
+\textbf{Properties.} (i) \emph{Termination in at most $n^2$ proposals:} each man proposes to each woman at most once. (ii) \emph{Perfect matching:} a woman, once proposed to, stays engaged; if a man were left unmatched after exhausting his list, he would have proposed to all women, all of whom would be engaged, but there are as many women as men, a contradiction. (iii) \emph{Stability:} suppose $m$ prefers $w$ to his final partner. Then he proposed to $w$ earlier and was rejected, so $w$ held, and kept improving to, someone she ranks above $m$; thus she does not form a blocking pair. (iv) \emph{Optimality:} the result is the best stable partner for every proposer simultaneously and the worst for every receiver, so who proposes matters. Swapping roles gives the other extreme; the stable matchings form a lattice.
+
+\textbf{Example (computed).} Three men with preferences $(0,1,2),(1,0,2),(0,1,2)$ and three women with $(1,0,2),(0,1,2),(0,1,2)$. Men proposing gives man $i$ to woman $i$ (5 proposals); women proposing gives $\{0\!-\!1,\ 1\!-\!0,\ 2\!-\!2\}$, a different stable matching. On $300$ random $n=6$ instances a brute-force check found the Gale--Shapley output stable every time.
+
+\textbf{Average cost.} For random preferences the number of proposals is about $n\ln n$ (coupon collector): measured $208,\ 1168,\ 5705$ for $n=50,\ 200,\ 800$ versus $n\ln n=196,\ 1060,\ 5348$, far below the worst case $n^2$.
+
+\textbf{Remember.} Deferred acceptance; $O(n^2)$ worst case; proposer-optimal. \emph{Common mistake:} thinking the matching is unique, or that the algorithm maximises total satisfaction.
+\end{qa}
+
+\begin{qa}[interview; IQ35\#9]{What is the largest number of edges a triangle-free graph on $n$ nodes can have (Mantel's theorem, the first case of Tur\'an's theorem), how is the bound proved in a few lines, which graph attains it, and how does this generalise?}\label{ch35:iq-9}
+\textbf{Claim.} A simple graph with no three mutually adjacent nodes has at most $\lfloor n^2/4\rfloor$ edges, with equality for the complete bipartite graph $K_{\lfloor n/2\rfloor,\lceil n/2\rceil}$. A triangle-free graph is a graph where any two adjacent nodes have disjoint neighbourhoods.
+
+\textbf{Proof by degrees.} Take an edge $uv$. Its ends have no common neighbour, so $d_u+d_v\le n$. Sum over all $m$ edges: $\sum_{uv\in E}(d_u+d_v)=\sum_vd_v^2\le nm$. By Cauchy--Schwarz $\sum_vd_v^2\ge(\sum_vd_v)^2/n=4m^2/n$. Hence $4m^2/n\le nm$ and $m\le n^2/4$.
+
+\textbf{Proof by an independent set.} Let $v$ have maximum degree $\Delta$. Its neighbours form an independent set (no triangle). Every edge has at least one end outside this set, so $m\le\sum_{w\notin N(v)}d_w\le(n-\Delta)\Delta\le n^2/4$ by AM--GM.
+
+\textbf{Equality.} Both proofs are tight only if all degrees equal $n/2$ and the neighbourhoods are independent, forcing the complete balanced bipartite graph; bipartite graphs have no odd cycles at all. Note the spectral view: for $K_{n/2,n/2}$ the top adjacency eigenvalue is $n/2$.
+
+\textbf{Check (computed).} Exhaustive search over all triangle-free graphs gives maximal edge counts $2,4,6,9,12,16$ for $n=3,\dots,8$, exactly $\lfloor n^2/4\rfloor$.
+
+\textbf{Tur\'an's theorem.} A graph with no clique of size $r+1$ has at most $(1-1/r)n^2/2$ edges, attained by the complete $r$-partite graph with parts as equal as possible. Mantel is $r=2$. It underlies extremal graph theory (and Ramsey-type arguments).
+
+\textbf{Interview variant.} ``Seventeen people at a party: show there must be three mutual acquaintances if each knows at least $9$ others'': with $n=17$ the Mantel bound is $72$ edges, whereas $\delta\ge9$ means $m\ge17\cdot9/2=76.5$, so a triangle exists.
+
+\textbf{Remember.} $\max|E|=\lfloor n^2/4\rfloor$ for triangle-free graphs. \emph{Common mistake:} assuming extremal graphs are unique for $r>2$ when $r\nmid n$ (they are unique but unbalanced by at most one).
+\end{qa}
+
+\begin{qa}[interview; IQ35\#10]{How does the minimum-spanning-tree (MST) heuristic give a $2$-approximation for the metric travelling-salesman problem (TSP), why does the triangle inequality matter, and how good is it on random point sets?}\label{ch35:iq-10}
+\textbf{Problem.} Given $n$ points with distances $d_{ij}$ obeying the triangle inequality $d_{ik}\le d_{ij}+d_{jk}$, find the shortest closed tour visiting each point once. It is NP-hard; heuristics with proven guarantees are common interview material.
+
+\textbf{Algorithm.} (1) Compute an MST $T$ of the complete graph on the points, weight $w(T)$. (2) Walk around $T$ in depth-first (preorder) order. (3) Output the points in the order of their first visit and return to the start (``shortcutting'').
+
+\textbf{Why it is within a factor $2$.} (i) \emph{Lower bound:} deleting any one edge of the optimal tour leaves a spanning tree, so $w(T)\le\mathrm{OPT}$. (ii) A full depth-first walk traverses every tree edge twice: length $2w(T)\le2\,\mathrm{OPT}$. (iii) Shortcutting skips already-visited nodes; by the triangle inequality a detour is never shorter than the direct hop, so the tour is no longer than the walk. Hence the tour has length $\le2\,\mathrm{OPT}$. Without the triangle inequality shortcuts can be arbitrarily costly, and in fact no constant-factor approximation exists for general TSP unless P=NP. Christofides' improvement replaces the doubling of the tree by a minimum-weight perfect matching of the odd-degree tree nodes and achieves $3/2$ (quoted, not derived).
+
+\textbf{Experiment (computed).} For $60$ random sets of $9$ points in the unit square, with the exact optimum from brute force over all $8!$ tours: mean ratio (tour/OPT) $1.125$, worst $1.321$; and $w(T)/\mathrm{OPT}$ never exceeded $0.805$. The worst-case factor $2$ is not seen on random inputs.
+
+\textbf{Remember.} MST $\le$ OPT $\le$ tour from MST $\le2\,$MST. \emph{Common mistake:} applying this to non-metric costs, or running DFS without shortcutting (that would visit nodes repeatedly).
+\end{qa}
+
+\begin{qa}[interview; IQ35\#11]{Derive the adjacency spectrum of the Petersen graph (ten nodes, every node of degree $3$, any two adjacent nodes having no common neighbour and any two non-adjacent nodes exactly one) without a computer, and use it to count its spanning trees and read off other properties.}\label{ch35:iq-11}
+\textbf{Counting walks of length two.} Let $A$ be the $10\times10$ adjacency matrix. $(A^2)_{ij}$ counts common neighbours of $i,j$ (walks of length $2$). On the diagonal this is the degree $3$; for adjacent pairs it is $0$; for non-adjacent pairs it is $1$. With $I$ the identity and $J$ the all-ones matrix:
+\[A^2=3I+0\cdot A+1\cdot(J-I-A)\quad\Longrightarrow\quad A^2+A-2I=J.\]
+This is the defining identity of a \emph{strongly regular} graph with parameters $(10,3,0,1)$.
+
+\textbf{Eigenvalues.} The all-ones vector $\mathbf 1$ is an eigenvector, $A\mathbf 1=3\mathbf 1$, and $J\mathbf 1=10\cdot\mathbf 1$ (check: $9+3-2=10$). Any other eigenvector $v$ is orthogonal to $\mathbf1$ (symmetric matrix), so $Jv=0$, and $\lambda^2+\lambda-2=0$ gives $\lambda=1$ or $\lambda=-2$. Let their multiplicities be $a$ and $b$. The trace of $A$ is zero: $3+a-2b=0$, with $a+b=9$. So $a=5,\ b=4$: spectrum $\{3,\,1^{5},\,(-2)^{4}\}$, confirmed numerically.
+
+\textbf{Spanning trees.} The Laplacian $L=3I-A$ has eigenvalues $0,\,2^{5},\,5^{4}$. By Kirchhoff's matrix-tree theorem, $\tau=\frac1n\prod_{\mu\ne0}\mu=\frac1{10}\,2^5\,5^4=2000$ (also verified from $\det(L+J)/n^2=2000$).
+
+\textbf{Further facts (computed or standard).} Diameter $2$, girth $5$, chromatic number $3$, automorphism group of order $120$ (it is $S_5$, vertices being the $2$-subsets of $\{1,\dots,5\}$ with edges between disjoint pairs). The Moore bound $1+3+3\cdot2=10$ shows it is the unique $(3,5)$-cage. Its smallest adjacency eigenvalue $-2$ and $\lambda_1=3$ give Hoffman's bound $\chi\ge2.5$, so $\chi\ge3$.
+
+\textbf{Remember.} Strongly regular implies a quadratic equation for $A$ on $\mathbf1^{\perp}$, hence only three eigenvalues; multiplicities follow from the trace. \emph{Common mistake:} forgetting to treat $\mathbf1$ separately.
+\end{qa}
+
+\begin{qa}[IQ35\#12]{What is the maximum-cut problem (split the nodes of a graph into two sets to maximise the number of edges between them), why is a random split already a $1/2$-approximation, what does the largest Laplacian eigenvalue say through the bound $\mathrm{maxcut}\le n\lambda_{\max}(L)/4$, and how is this related to the Ising spin glass?}\label{ch35:iq-12}
+\textbf{Problem.} Given a graph with $m$ edges, assign each node $x_i=\pm1$; edge $ij$ is cut iff $x_i\ne x_j$. The size of the cut is $\sum_{ij\in E}(1-x_ix_j)/2$. Maximising this is NP-hard (it is the ground state of an antiferromagnetic Ising model: maximum cut means minimum energy $\sum_{ij}x_ix_j$).
+
+\textbf{Random cut.} Put each node on a random side independently. Each edge is cut with probability $1/2$, so the expected cut is $m/2\ge\mathrm{OPT}/2$ since $\mathrm{OPT}\le m$. (Derandomisation by the method of conditional expectations gives a deterministic greedy $1/2$-approximation.) Measured on the Petersen graph, $m=15$: the mean random cut was $7.51$ ($20{,}000$ samples), against the exact maximum $12$ (so the ratio $0.63$ here).
+
+\textbf{Spectral upper bound.} The cut size is $\frac14x^{\top}Lx$ with $L=D-A$ the Laplacian, since $x^{\top}Lx=\sum_{ij\in E}(x_i-x_j)^2$ and each cut edge contributes $4$. As $x^{\top}x=n$, Rayleigh gives $x^{\top}Lx\le n\lambda_{\max}$, hence $\mathrm{maxcut}\le n\lambda_{\max}(L)/4$.
+
+\textbf{Numbers (computed; maxcut by exhaustive search).}
+\begin{center}\small\begin{tabular}{lcccc}graph & $m$ & maxcut & $n\lambda_{\max}/4$ & $m/2$\\\hline
+$C_5$ & $5$ & $4$ & $4.52$ & $2.5$\\
+Petersen & $15$ & $12$ & $12.5$ & $7.5$\\
+$K_6$ & $15$ & $9$ & $9$ & $7.5$\\
+$K_{3,3}$ & $9$ & $9$ & $9$ & $4.5$\\
+wheel with $6$ nodes & $10$ & $7$ & $9$ & $5$
+\end{tabular}\end{center}
+The spectral bound is exact for $K_6$ and bipartite graphs ($K_{3,3}$) and is otherwise an upper bound.
+
+\textbf{Better approximation.} Goemans and Williamson (1995) relax $x_i=\pm1$ to unit vectors, solve a semidefinite programme and round with a random hyperplane, guaranteeing $\ge0.878\,\mathrm{OPT}$ (quoted; under the unique games conjecture this is optimal).
+
+\textbf{Remember.} $\mathrm{cut}=\frac14x^{\top}Lx$; bipartite graphs are the easy case (the cut is all $m$ edges). \emph{Common mistake:} confusing max-cut (NP-hard) with min-cut (polynomial by max-flow).
+\end{qa}
+
+\begin{qa}[interview; IQ35\#13]{How can you find the diameter (longest shortest path) of a tree with two breadth-first searches, why does the method work for trees, and why does it fail for general graphs?}\label{ch35:iq-13}
+\textbf{Task.} In a tree with $n$ nodes the diameter is the largest distance between any two nodes (counted in edges). A naive method runs a BFS from each node, $O(n^2)$. A classic interview trick does it in $O(n)$.
+
+\textbf{Algorithm.} (1) Run BFS from an arbitrary node $a$ and let $u$ be the farthest node found. (2) Run BFS from $u$; the largest distance found is the diameter.
+
+\textbf{Proof (sketch, even diameter $D=2r$; the odd case uses the central edge).} All longest paths of a tree pass through one centre node $c$ with every node within distance $r$ of $c$ (otherwise a longer path exists). A diameter has its two ends at distance exactly $r$ from $c$, in different branches at $c$. Start at $a$, in some branch (or at $c$ itself). At least one node at distance $r$ from $c$ lies in a branch different from $a$'s. Therefore the farthest node $u$ from $a$ satisfies $d(a,u)=d(a,c)+r$, so $u$ is at distance exactly $r$ from $c$ and in another branch than $a$. Pairing $u$ with a distance-$r$ node in a third branch (or the diameter end in a branch different from $u$'s), $d(u,\cdot)=2r$; so $u$ is a diameter end and the second BFS returns $D$.
+
+\textbf{Check (computed).} On $300$ random labelled trees with $2$ to $30$ nodes the double BFS gave the exact diameter every time.
+
+\textbf{Failure for graphs with cycles.} Pairs of shortest paths need not be unique, and the farthest node from $a$ need not be peripheral. A random connected graph on $9$ nodes (G(9,0.25), seed $1$, starting node $3$) gave a first-BFS farthest node $u=4$ for which the second BFS found only $3$, but the true diameter is $4$. In general, the two-sweep gives a lower bound on the diameter (and is excellent in practice for real networks, where it is the starting point of the iFUB algorithm), but not an exact answer; exact diameters in general graphs need all-pairs BFS, $O(nm)$.
+
+\textbf{Remember.} Farthest-from-anywhere is a diameter endpoint in a tree. \emph{Common mistake:} using it for weighted graphs with negative edges or for cyclic graphs and trusting the output.
+\end{qa}
+
+%%CH 36
+\begin{qa}[interview; IQ36\#1]{How is an ordinal-pattern (permutation) transition network built from a scalar time series $x_1,x_2,\dots$ (Bandt--Pompe), what do its nodes and links mean, why do forbidden patterns appear for deterministic chaos but not for noise, and what does it cost to use it on velocity probes of a turbulent flow?}\label{ch36:iq-1}
+\textbf{Construction.} Fix an embedding dimension $d$ (say $3$) and a delay $\tau$ (here $1$). Slide a window of $d$ consecutive samples $(x_i,x_{i+\tau},\dots,x_{i+(d-1)\tau})$ along the series and replace each window by the ranking of its values (its \emph{ordinal pattern}, one of $d!$ permutations: for $d=3$ the pattern ``up--up'', ``up--down'', and so on). Each distinct pattern is a node; draw a directed link from the pattern of window $i$ to the pattern of window $i+1$, weighted by how often that transition occurs. Only the \emph{order} of values matters, so the method is invariant to monotone distortions (calibration changes) and robust to outliers.
+
+\textbf{What it measures.} The node weights give the permutation entropy $H=-\sum p_\pi\ln p_\pi$ (normalised by $\ln d!$); the link structure tells which dynamical transitions are possible. Consecutive windows share $d-1$ values, so from any pattern at most $d$ successors are possible: for $d=3$ at most $6\times3=18$ links.
+
+\textbf{Deterministic versus random (computed).} $2\times10^5$ samples. White noise: all $6$ patterns, all $18$ links ($d=3$); $24$ patterns and $96$ links ($d=4$); normalised entropy $\approx1$. Logistic map $x\mapsto4x(1-x)$: only $5$ of $6$ patterns ($d=3$; the strictly decreasing triple $x_n>x_{n+1}>x_{n+2}$ never occurs), $9$ links; $12$ of $24$ patterns for $d=4$ with $23$ links; $31$ of $120$ for $d=5$; the normalised entropies are $0.83,\ 0.74,\ 0.68$. These missing patterns (\emph{forbidden patterns}) are a signature of determinism: a finite-memory random process fills all patterns once the series is long enough. A smooth sine wave sampled finely has $6$ patterns but only $10$ links.
+
+\textbf{For turbulence data.} Velocity series from a hot wire or probe are sampled well above the dissipation frequency, so adjacent samples are strongly correlated and most windows are monotone; the delay $\tau$ must be chosen near the decorrelation time, or the network is dominated by two patterns. The series should be long ($\gg d!$ windows); the dimension $d$ is limited by $d!\ll N$. Measurement noise fills forbidden patterns, so ``forbidden'' is a statistical statement.
+
+\textbf{Remember.} Ordinal network $=$ symbol dynamics on rank patterns; node count and entropy detect determinism vs noise. \emph{Common mistake:} ties (equal values) must be broken consistently (by time order or tiny noise), otherwise quantised data yield spurious patterns.
+\end{qa}
+
+\begin{qa}[IQ36\#2]{What is a fractal (self-similar) network, how does the box-covering method count the minimum number $N_B(\ell_B)$ of boxes of diameter $\ell_B$ needed to cover it, why does a small-world network give an exponential rather than a power-law decay of $N_B$, and what would you conclude from a log--log plot?}\label{ch36:iq-2}
+\textbf{Idea.} Cover a set with boxes of size $\ell$; if $N(\ell)\propto\ell^{-d_B}$ the set is fractal with box dimension $d_B$ (for a line $d_B=1$, for a plane $2$). For a network, ``size'' is the shortest-path distance. A \emph{box} of size $\ell_B$ is a set of nodes whose pairwise distances are all $<\ell_B$; $N_B(\ell_B)$ is the least number of boxes covering all nodes.
+
+\textbf{Algorithm (greedy, an upper bound).} Finding the minimum covering is NP-hard (equivalent to colouring an auxiliary graph: join two nodes when their distance is $\ge\ell_B$, then each colour class is a box). Practical codes use randomised greedy colouring or the compact-box-burning heuristics, repeating several random orders and keeping the smallest $N_B$.
+
+\textbf{Expectation.} For a $d$-dimensional lattice with $N$ nodes, $N_B/N\sim\ell_B^{-d}$ so the log--log slope gives $d$. For a small-world network the number of nodes within distance $\ell$ grows exponentially, $\sim e^{\ell/\ell_0}$, so one box of size $\ell_B$ swallows an exponential number of nodes and $N_B\sim N e^{-\ell_B/\ell_0}$, which is a straight line in a semi-log plot but a curve in a log--log plot. Fractal networks (a few real examples are reported, such as parts of the web and protein networks, and certain deterministic flower models) have $N_B\sim\ell_B^{-d_B}$ and are not small-world in the same sense. The hubs of fractal networks tend to repel each other (negative degree correlation) instead of linking together.
+
+\textbf{Numbers (computed; greedy, best of $2$--$3$ random orders).} A $40\times40$ lattice ($N=1600$) gave $N_B=874,\,460,\,288,\,150,\,89,\,46$ for $\ell_B=2,3,4,6,8,12$, a log--log slope of $-1.65$ (the exact exponent is $-2$; the discrepancy comes from boundary effects, a non-optimal greedy cover, and a small range of scales). A Barab\'asi--Albert graph with $N=1600$ and $m=2$ (diameter $8$): $N_B=1010,\,326,\,203,\,51,\,3$ for $\ell_B=2,3,4,6,8$ , which collapses to $1$ at $\ell_B=$ diameter$+1$: no power law is possible over more than a decade, because the diameter is only $8$.
+
+\textbf{What to conclude.} A straight log--log line over at least one decade with a diameter much larger than $\ell_B$ suggests fractality; a curve concave in the log--log plot, or a straight line in semi-log, suggests a small world. The box-covering exponent depends on the covering algorithm (it is NP-hard), so quote the method.
+
+\textbf{Remember.} $d_B$ is the slope of $\log N_B$ versus $\log\ell_B$; small-world networks have $d_B=\infty$ in this sense. \emph{Common mistake:} fitting a power law to a graph whose diameter is smaller than the range of $\ell_B$ used.
+\end{qa}
+
+\begin{qa}[interview; IQ36\#3]{How do you rank players or teams from the outcomes of pairwise matches: why is the simple win count unfair, how do the Bradley--Terry model (estimated by maximum likelihood), the Elo rating and PageRank on a ``who beat whom'' network differ, and what do they give on a small example?}\label{ch36:iq-3}
+\textbf{Problem.} The matches form a weighted directed network (an arrow from loser to winner, weight the number of wins). Counting wins ignores who the opponent was: beating a strong team should count more.
+
+\textbf{Bradley--Terry (BT).} Give team $i$ a positive strength $s_i$ and assume $P(i\text{ beats }j)=s_i/(s_i+s_j)$ (a logistic model in $\ln s$). With $w_{ij}$ the number of times $i$ beat $j$, the log-likelihood is $\sum_{i\ne j}w_{ij}[\ln s_i-\ln(s_i+s_j)]$, concave in $\ln s$. Setting its derivative to zero gives the fixed-point (minorise--maximise) iteration
+\[s_i\leftarrow\frac{W_i}{\sum_{j\ne i}(w_{ij}+w_{ji})/(s_i+s_j)},\qquad W_i=\sum_jw_{ij},\]
+followed by normalisation (strengths are defined up to a scale). It converges if the network of results is strongly connected; if some team never lost, the estimate diverges (a known pitfall).
+
+\textbf{Elo.} Ratings $R_i$ are updated after each game: $R_i\leftarrow R_i+K(\text{result}-E_{ij})$ with $E_{ij}=1/(1+10^{(R_j-R_i)/400})$. It is stochastic gradient ascent of the BT likelihood with $\log$-strength $=R\ln10/400$; the last results weigh most, and the outcome depends on the order of the games. A $400$ point difference corresponds to a win probability $10/11=0.909$.
+
+\textbf{PageRank.} Arrow loser$\to$winner with weight wins, damping $0.85$: the rank flows to teams that beat many teams that are themselves highly ranked.
+
+\textbf{Example (computed).} Four teams $A,B,C,D$ with results (wins of row over column) $A$: $4,3,3$ against $B,C,D$; $B$: $1,3,2$ against $A,C,D$; $C$: $2,2,4$ against $A,B,D$; $D$: $0,1,1$. Total wins $10,6,8,2$. BT strengths (normalised to sum $1$): $0.540,\ 0.191,\ 0.212,\ 0.056$, so $P(A\text{ beats }B)=0.738$. PageRank scores: $0.311,\ 0.262,\ 0.318,\ 0.108$, which puts $C$ on top because $C$ beat $B$ and $A$ often; Elo ($K=32$, one random order of the games) gave $1591,\ 1493,\ 1486,\ 1430$, ranking $B$ above $C$, opposite to BT: close teams swap with the order of games. The three methods agree on the broad picture but not the fine order.
+
+\textbf{Remember.} BT is the statistical model, Elo its online version, PageRank a network heuristic with no probability of victory. \emph{Common mistake:} using win percentages for teams who played different opponents.
+\end{qa}
+
+\begin{qa}[interview; IQ36\#4]{How do you simulate an SIR epidemic on a network exactly in continuous time (Gillespie or event-driven simulation), why is a fixed-time-step simulation approximate, and how do the simulated final outbreak sizes compare with the theory $S=1-e^{-cTS}$ on a random network?}\label{ch36:iq-4}
+\textbf{Model.} Each infected node recovers at rate $\mu$ and transmits along each link to a susceptible neighbour at rate $\beta$. All waiting times are exponential (memoryless).
+
+\textbf{Gillespie.} At any moment the total event rate is $\Lambda=\beta\,n_{SI}+\mu\,n_I$, with $n_{SI}$ the number of susceptible--infected links and $n_I$ the number of infected nodes. (i) Draw the time to the next event $\Delta t=-\ln u/\Lambda$ with $u$ uniform. (ii) Pick the event type: infection with probability $\beta n_{SI}/\Lambda$ (choose uniformly one $S$--$I$ link and infect its susceptible end), else recovery (choose an infected node uniformly). (iii) Update the lists and repeat until $n_I=0$. This is statistically exact. Cost: one event per step, so cheap in the sparse early phase; keep the list of $S$--$I$ links updated rather than recomputing it, or use the event-driven alternative: when a node is infected at time $t$ draw its recovery time and, for every neighbour, a transmission time; keep a time-ordered queue.
+
+\textbf{Time-stepped.} Using probabilities $\beta\,dt$ and $\mu\,dt$ per step is only correct for $dt\to0$ (the chance of two events in one step is ignored), costs a factor $1/dt$ more, and breaks the order of simultaneous events.
+
+\textbf{Theory.} Bond-percolation mapping: a link transmits with probability $T=\beta/(\beta+\mu)$. On an Erd\H{o}s--R\'enyi graph with mean degree $c$ the final fraction infected $S$ of a large outbreak solves $S=1-e^{-cTS}$ (valid above the threshold $cT>1$).
+
+\textbf{Numbers (computed).} $N=1500$, $c=4$, $\beta=0.5$, $\mu=1$ so $T=1/3$ and $cT=4/3>1$: the fixed-point equation gives $S=0.454$. In $60$ Gillespie runs started from $5$ random infected nodes, $55$ gave a large outbreak (the other $5$ died out early) with mean final size $0.440$ and mean duration $20.1$ time units. The $3\%$ difference is of the order expected from finite $N$ and from counting seeds.
+
+\textbf{Remember.} Draw $\Delta t$ from the total rate and choose the event proportionally to its rate. \emph{Common mistake:} averaging over all runs including extinct ones, which mixes two outcomes; report the probability of a large outbreak and the size of the large outbreaks separately.
+\end{qa}
+
+\begin{qa}[IQ36\#5]{How can one measure how different two networks are: why do identical degree sequences or identical adjacency spectra not imply isomorphism, what are graph edit distance, spectral distance and Weisfeiler--Leman hashing, and which counter-examples show their limits?}\label{ch36:iq-5}
+\textbf{Why comparison is hard.} Exact comparison is graph isomorphism (neither known to be in P nor NP-complete; quasi-polynomial time by Babai). Approximate similarity is needed to compare, for example, an experimental flow network with a model.
+
+\textbf{Edit distance.} The graph edit distance (GED) is the minimum number of edge/node insertions and deletions turning one graph into the other (for same-size graphs with free relabelling, $\min_P\tfrac12\|A_1-PA_2P^{\top}\|_1$ over permutations $P$). It is a true metric and interpretable, but NP-hard in general.
+
+\textbf{Spectral distance.} Compare sorted eigenvalues of the adjacency or Laplacian matrix, e.g.\ $\|\lambda(L_1)-\lambda(L_2)\|_2$. It is cheap and permutation invariant, but cospectral non-isomorphic graphs have distance $0$.
+
+\textbf{WL hashing.} Colour refinement (Weisfeiler--Leman) repeatedly relabels every node by the multiset of its neighbours' labels; two graphs get different histograms if they are distinguishable by this test. It is the basis of graph kernels and graph neural networks, but it cannot distinguish regular graphs of equal degree.
+
+\textbf{Counter-examples (computed).}
+\begin{itemize}\item The star $K_{1,4}$ and the $4$-cycle plus an isolated node have the \emph{same adjacency spectrum} $\{-2,0,0,0,2\}$ and the same number of edges ($4$) and nodes ($5$), yet are not isomorphic. Their Laplacian spectra are $\{0,1,1,1,5\}$ and $\{0,0,2,2,4\}$ (the second has two zeros: two components), with $\ell_2$ distance $2.0$; the graph edit distance (edge edits with relabelling) is $4$.
+\item The $6$-cycle and two disjoint triangles are both $2$-regular on $6$ nodes: the WL hashes coincide although the graphs differ (one component versus two). Their adjacency spectra do differ ($\{2,1,1,-1,-1,-2\}$ versus $\{2,2,-1,-1,-1,-1\}$), and the edge-edit distance is $4$. So no single cheap invariant is complete; combine several.\end{itemize}
+
+\textbf{Practical advice.} For large networks compare distributions: degrees, clustering, path lengths, graphlet counts, spectral densities. Use a null model to know how large a distance is by chance.
+
+\textbf{Remember.} Similar spectrum does not mean similar graph; WL equivalence does not mean isomorphism. \emph{Common mistake:} comparing unnormalised Laplacian spectra of graphs of different sizes without scaling.
+\end{qa}
+
+\begin{qa}[interview; IQ36\#6]{What is personalised PageRank (random walk with restart), why is it $\mathrm{ppr}=(1-\alpha)(I-\alpha P^{\top})^{-1}e_s$ for a seed node $s$, how does it localise on the community of the seed, and how is the local clustering by a sweep cut on a ring of cliques?}\label{ch36:iq-6}
+\textbf{Definition.} A walker on an undirected graph with transition matrix $P=D^{-1}A$ follows a random link with probability $\alpha$ (for example $0.85$) and with probability $1-\alpha$ jumps back to the seed $s$. Its stationary distribution $p$ obeys $p=\alpha P^{\top}p+(1-\alpha)e_s$ ($e_s$ is the unit vector of $s$), hence $p=(1-\alpha)(I-\alpha P^{\top})^{-1}e_s=(1-\alpha)\sum_{t\ge0}\alpha^t(P^{\top})^te_s$. In words: the walker's position after $t$ steps weighted by the geometric distribution $\alpha^t(1-\alpha)$ of the time since the last restart. Entries sum to $1$. For $e_s$ replaced by the uniform vector one recovers ordinary PageRank (see the PageRank question of the previous chapter).
+
+\textbf{Localisation.} A small $\alpha$ restarts often, so the walk stays near $s$; a large $\alpha$ lets it explore like the uniform stationary state. If $s$ lies in a dense cluster joined to the rest by few links, the walk is trapped there for $\sim$ the escape time, and $p/d$ (degree-normalised) is nearly constant on the cluster and low outside.
+
+\textbf{Local clustering (sweep).} Sort nodes by $p_i/d_i$ decreasing and examine the sets $S_k$ of the first $k$ nodes: choose the $k$ with the smallest conductance $\phi(S)=\mathrm{cut}(S)/\min(\mathrm{vol}(S),\mathrm{vol}(\bar S))$. Andersen--Chung--Lang proved that this finds a set of conductance $O(\sqrt{\phi^{*}})$ near any good cluster, in time depending on the cluster rather than the graph, using a push algorithm (quoted).
+
+\textbf{Example (computed).} A ring of $8$ cliques of $6$ nodes (neighbouring cliques joined by one link), seed in clique $0$. With $\alpha=0.85$ the walker spends $72\%$ of the stationary probability in its own clique ($6$ of $48$ nodes); with $\alpha=0.5$, $89\%$. The result matches NetworkX's personalised PageRank to $10^{-9}$. The sweep cut returns $18$ nodes (the seed's clique and its two neighbours, conductance $0.022$) for $\alpha=0.85$ and $24$ nodes for $\alpha=0.5$; the conductance of the single clique ($2/30=0.067$) is higher than that of an arc of three cliques ($2/90$) because the ring offers only two cut links whatever the arc length. Conductance does not prefer the ``true'' module here; use the mass fraction too.
+
+\textbf{Uses.} Recommendation (who-to-follow), local community detection, semi-supervised labelling, node proximity.
+
+\textbf{Remember.} $p=(1-\alpha)\sum\alpha^t(P^{\top})^te_s$; sweep over $p/d$. \emph{Common mistake:} sorting by $p_i$ rather than $p_i/d_i$ (this prefers hubs).
+\end{qa}
+
+\begin{qa}[interview; IQ36\#7]{In a network whose degrees follow a power law $P(k)\propto k^{-\gamma}$, what fraction of all links is attached to the top $1\%$, the top $20\%$ of nodes? Derive the general formula for the share of the top fraction $q$ of nodes, find the exponent that produces the ``80/20 rule'', and say when the formula is reliable.}\label{ch36:iq-7}
+\textbf{Setup.} Treat $k$ as continuous with density $P(k)=(\gamma-1)k_{\min}^{\gamma-1}k^{-\gamma}$ for $k\ge k_{\min}$ and $\gamma>2$ (so that the mean degree is finite). The mean degree is $\langle k\rangle=\frac{\gamma-1}{\gamma-2}k_{\min}$.
+
+\textbf{Top fraction.} The fraction of nodes with degree above $k^{*}$ is $q=(k^{*}/k_{\min})^{-(\gamma-1)}$, so $k^{*}=k_{\min}q^{-1/(\gamma-1)}$. The degree sum held by these nodes is $N\int_{k^{*}}^{\infty}kP(k)\,dk=N\frac{\gamma-1}{\gamma-2}k_{\min}^{\gamma-1}(k^{*})^{2-\gamma}$. Dividing by the total $N\langle k\rangle$:
+\[\frac{\text{links of the top fraction }q}{\text{all link-ends}}=\Bigl(\frac{k^{*}}{k_{\min}}\Bigr)^{2-\gamma}=q^{\frac{\gamma-2}{\gamma-1}}.\]
+(Fractions are of link-ends; a link between two top nodes counts twice.)
+
+\textbf{Numbers (computed, with $2\times10^6$ sampled degrees to check).}
+\begin{center}\small\begin{tabular}{lccc}$\gamma$ & top $1\%$ & top $20\%$ & top $50\%$\\\hline
+$2.2$ formula (sampled) & $0.464\ (0.393)$ & $0.765\ (0.733)$ & $0.891\ (0.876)$\\
+$2.5$ formula (sampled) & $0.215\ (0.218)$ & $0.585\ (0.586)$ & $0.794\ (0.794)$\\
+$3.0$ formula (sampled) & $0.100\ (0.101)$ & $0.447\ (0.448)$ & $0.707\ (0.707)$
+\end{tabular}\end{center}
+The $80/20$ rule ($q=0.2$, share $0.8$) needs $(\gamma-2)/(\gamma-1)=\ln0.8/\ln0.2=0.139$, i.e.\ $\gamma=2.16$. For the typical $\gamma=2.5$, the top $1\%$ hold about a fifth of all link-ends.
+
+\textbf{Reliability.} As $\gamma\to2^{+}$ the mean degree diverges and sampled shares converge slowly (the $\gamma=2.2$ sample shows $0.393$ against the formula's $0.464$); a real network has a cutoff $k_{\max}\sim N^{1/(\gamma-1)}$, which reduces the share. For $\gamma\le2$ the formula fails (a finite fraction of links attach to nodes of degree $\sim N$).
+
+\textbf{Remember.} Share of top $q$ $=q^{(\gamma-2)/(\gamma-1)}$. \emph{Common mistake:} using the formula with $\gamma<2$ or ignoring the cutoff.
+\end{qa}
+
+\begin{qa}[IQ36\#8]{What is core--periphery structure in a network (a densely connected core, a sparsely connected periphery that links mainly to the core), how does it differ from community structure, why does modularity maximisation fail to detect it, and which simple method finds it?}\label{ch36:iq-8}
+\textbf{Definition.} In the Borgatti--Everett ideal picture the nodes are split into a core $C$ and a periphery $P$; core--core links are dense, core--periphery links are present with intermediate probability, and periphery--periphery links are rare. Examples: trade networks (rich hub countries), the rich-club of airports, brain hubs, citation cores.
+
+\textbf{Contrast with communities.} In community structure the dense blocks are \emph{within} groups and the links \emph{between} groups are sparse, so a good partition has $p_{\text{in}}\gg p_{\text{out}}$ (assortative). Core--periphery has a block matrix $\begin{pmatrix}p_{cc}&p_{cp}\\p_{cp}&p_{pp}\end{pmatrix}$ with $p_{cc}>p_{cp}>p_{pp}$ and $p_{cp}\gg p_{pp}$, a \emph{non-assortative} pattern. A stochastic block model with free block probabilities represents both (see the stochastic-block-model question of the previous chapter); modularity assumes that links prefer to stay inside groups, so it is blind to the second pattern.
+
+\textbf{Numbers (computed, one random sample).} $200$ nodes, a core of $40$ nodes, $p_{cc}=0.6$, $p_{cp}=0.3$, $p_{pp}=0.03$. Greedy modularity maximisation returned $4$ communities of sizes $64,\,61,\,52,\,23$ with modularity only $0.124$, and the $40$ core nodes were spread as $14,\,13,\,10,\,3$ over them: the core is cut into pieces. Ranking nodes by degree and taking the top $40$ recovers the core exactly ($40$ of $40$); ranking by the $k$-core number recovered $38$ of $40$ in the top quintile.
+
+\textbf{Methods.} (i) Degree or coreness ranking (cheap, works when the core is much denser). (ii) The Borgatti--Everett correlation score: maximise the correlation between the adjacency matrix and the ideal block matrix over assignments. (iii) A non-assortative SBM fitted by maximum likelihood or Bayesian inference, which can find core--periphery, communities and bipartite structure automatically. (iv) The rich-club coefficient normalised against a degree-preserving null model: see the rich-club question of this chapter for why the raw coefficient grows trivially with degree.
+
+\textbf{Caveat.} Scale-free networks look core--periphery even in a configuration-model null; a significance test against that null is needed.
+
+\textbf{Remember.} Modularity looks for \emph{assortative} blocks; core--periphery is hub-driven and needs a degree/coreness view or a general SBM. \emph{Common mistake:} reporting the pieces of a core as separate communities.
+\end{qa}
+
+\begin{qa}[interview; IQ36\#9]{Why does the number of people infected by one case (the offspring distribution) matter beyond its mean $R_0$ (superspreading, negative-binomial dispersion $k$), what is the extinction probability of a branching process with Poisson versus negative-binomial offspring with the same mean, and how large a share of infections comes from the top fifth of cases?}\label{ch36:iq-9}
+\textbf{Idea.} Early in an outbreak each case independently produces $Z$ new cases, a Galton--Watson branching process. With mean $R_0=E[Z]>1$ the outbreak survives with probability $1-q$, where $q$ is the extinction probability, the smallest root in $[0,1]$ of $q=G(q)$ with $G(s)=E[s^Z]$ the generating function of $Z$. The variance of $Z$ changes $q$ drastically at fixed $R_0$.
+
+\textbf{Poisson versus negative binomial.} In a homogeneous population $Z\sim\mathrm{Poisson}(R_0)$ and $G(s)=e^{R_0(s-1)}$. With strong individual heterogeneity (contact-network hubs, behaviour) the offspring distribution is often modelled as negative binomial with mean $R_0$ and dispersion $k$: $G(s)=[1+R_0(1-s)/k]^{-k}$, variance $R_0(1+R_0/k)$. $k\to\infty$ gives Poisson; small $k$ means most cases infect nobody and a few infect many. On a network, the offspring count of a node reached through a link is related to the excess degree distribution, so degree heterogeneity produces a small $k$ (compare the friendship-paradox question in this chapter).
+
+\textbf{Numbers (computed).} Mean $R_0=2.5$:
+\begin{center}\small\begin{tabular}{lccc}offspring law & extinction prob.\ $q$ & P(case infects nobody) & share of infections from the top $20\%$ of cases\\\hline
+Poisson & $0.107$ & $0.082$ & $0.39$\\
+neg.\ binomial $k=1$ (geometric) & $0.400$ & --- & ---\\
+neg.\ binomial $k=0.5$ & $0.558$ & $0.41$ & $0.69$\\
+neg.\ binomial $k=0.1$ & $0.861$ & $0.72$ & $0.97$
+\end{tabular}\end{center}
+(Probabilities and shares from the fixed-point iteration and $10^6$ sampled cases.) With $k=0.1$ about $86\%$ of introductions fizzle out, yet when one does take off it grows like any outbreak with the same $R_0$. Surveillance and control must therefore target \emph{clusters} (backward contact tracing finds the source of a cluster) rather than the average case.
+
+\textbf{Estimating $k$.} From the observed distribution of secondary cases per source (cluster sizes) by maximum likelihood; $k$ needs many observed chains and is sensitive to under-reporting and to interventions.
+
+\textbf{Remember.} Extinction probability depends on the whole offspring distribution through $q=G(q)$, not only on $R_0$. \emph{Common mistake:} assuming $R_0>1$ guarantees a large outbreak; $P(\text{outbreak})=1-q$.
+\end{qa}
+
+\begin{qa}[IQ36\#10]{Why is a network built by projecting a bipartite network (people and the events they attend) onto one side full of artificial triangles, how is modularity defined for the bipartite network itself (Barber's modularity), and how large is the effect in a numerical example?}\label{ch36:iq-10}
+\textbf{Projection.} In a bipartite graph, links join two node types (actors $a$ and events $e$) and never two nodes of the same type. The one-mode projection onto actors links two actors if they share at least one event. An event with $d$ attendees creates a clique of $d(d-1)/2$ links, so a single large event (a conference, a movie with a big cast) produces many triangles that are caused by the \emph{shared event} and say nothing about direct pairwise ties. Clustering and degrees of projections are therefore inflated, and the information on which event created each link is lost. Weighting links by the number of shared events or using resource-allocation weights ($1/(d_e-1)$ per shared event) reduces but does not remove the bias.
+
+\textbf{Barber's modularity.} For $m$ links, biadjacency matrix $B_{ia}$ (actor $i$, event $a$, entries $0/1$), degrees $k_i$ of actors and $d_a$ of events, and group labels $g_i$ (actors) and $h_a$ (events),
+\[Q_B=\frac1m\sum_{i,a}\Bigl(B_{ia}-\frac{k_id_a}{m}\Bigr)\delta(g_i,h_a).\]
+The null model keeps the degree of every actor and event and rewires at random; $k_id_a/m$ is the expected number of links between $i$ and $a$. Actors and events are assigned to common groups, and only actor--event pairs count.
+
+\textbf{Numbers (computed).} $40$ actors in two groups of $20$ and $10$ events in two groups of $5$; each actor makes $3$ attempts to attend an event, choosing an event of its own group with probability $0.85$ (duplicates removed, $m=100$ links). The planted partition has $Q_B=0.410$; a random partition of the same sizes gives $-0.005$ on average ($300$ trials). The projection onto actors has density $0.47$ and average clustering $0.74$, but a bipartite null model with the same degrees gives density $0.46$ and clustering $0.65$ ($30$ samples): most of the clustering is the artefact of the shared events. The ordinary modularity of the projection with the true partition is $0.298$ (unweighted) and $0.330$ (weighted by the number of shared events), both lower than $Q_B$ because the projection blurs groups.
+
+\textbf{Remember.} Never interpret the clustering of a projection without a bipartite null; use $Q_B$ or a bipartite SBM for communities. \emph{Common mistake:} computing ordinary modularity on a projection and calling the groups of actors independent of the events.
+\end{qa}
+
+\begin{qa}[interview; IQ36\#11]{How does belief propagation (message passing, the cavity method) predict the final size of an epidemic on a given network, why is it exact on trees and on locally tree-like random graphs, and how badly does it fail when the network has many short loops (clustering)?}\label{ch36:iq-11}
+\textbf{Setting.} For SIR (or bond percolation) each link transmits independently with probability $T$. A node is finally infected if a seed reaches it along a path of transmitting links. For a tree, paths are unique, so the events along different branches are independent; this is what makes an exact recursion possible.
+
+\textbf{Messages.} Let $h_{i\to j}$ be the probability that node $i$ becomes infected \emph{in the network from which $j$ has been removed} (the cavity). Each node is initially infected independently with probability $\rho$. Then
+\[h_{i\to j}=1-(1-\rho)\prod_{k\in\partial i\setminus j}\bigl(1-T\,h_{k\to i}\bigr),\]
+where $\partial i$ are the neighbours of $i$: node $i$ escapes only if it is not a seed and no neighbour (other than $j$) infects it. The recursion is iterated to a fixed point, and the marginal infection probability is $P_i=1-(1-\rho)\prod_{k\in\partial i}(1-Th_{k\to i})$. The expected final fraction is $N^{-1}\sum_iP_i$. This works for any given network, including heterogeneous ones, at cost $O(M)$ per sweep: a massive saving over Monte Carlo.
+
+\textbf{Why it is exact on trees.} Removing $j$ cuts a tree into independent subtrees, so the product over neighbours is exact. For a random graph with prescribed degrees the neighbourhood of a node is tree-like with probability $\to1$ as $N\to\infty$ (the typical loop has length $\sim\ln N$), so the result is asymptotically exact; it reproduces the generating-function results of the percolation question in this chapter.
+
+\textbf{What loops do.} If two neighbours of $i$ are themselves connected, their infection events are positively correlated, yet the product treats them as independent, so the probability of escaping all of them is underestimated and $P_i$ overestimated. Clustering therefore causes systematic over-prediction.
+
+\textbf{Numbers (computed; $T=0.3$, $\rho=0.02$; MC $=3000$ percolation samples).}
+\begin{center}\small\begin{tabular}{lccc}network & average clustering & message passing & Monte Carlo\\\hline
+random 3-regular, $N=300$ & $0.017$ & $0.0618$ & $0.0617$\\
+$8\times8$ periodic grid & $0$ (but $4$-cycles) & $0.166$ & $0.121$\\
+Zachary karate club & $0.571$ & $0.575$ & $0.188$\\
+$5$ cliques $K_6$ joined in a ring & $0.817$ & $0.539$ & $0.104$
+\end{tabular}\end{center}
+The tree-like graph agrees to $10^{-3}$ (within the Monte Carlo error); a grid with only $4$-cycles overshoots by $37\%$; the clustered graphs overshoot by factors $3$ to $5$.
+
+\textbf{Remedies.} Loop corrections, generalised BP on cliques, or (as in practice) direct simulation. Use BP as a fast first estimate and verify on a loopy network.
+
+\textbf{Remember.} Exact on trees, asymptotically exact on sparse random graphs with $\langle k\rangle=O(1)$, wrong for strongly clustered networks. \emph{Common mistake:} applying it to a real social or fluid-correlation network and trusting it without a Monte Carlo check.
+\end{qa}
+
+\begin{qa}[IQ36\#12]{How fast does an epidemic grow in its early phase on a random network with a given degree distribution, why is the growth rate $r=\beta(\kappa-2)-\mu$ with $\kappa=\langle k^2\rangle/\langle k\rangle$ (and not $\beta\langle k\rangle-\mu$), and what does this predict for Poisson versus heavy-tailed degrees?}\label{ch36:iq-12}
+\textbf{Setting.} SIR on a configuration-model network: an infected node transmits along each link to a susceptible neighbour at rate $\beta$ and recovers at rate $\mu$. Early on, nearly all neighbours are susceptible.
+
+\textbf{Why $\kappa$.} Follow a link to a random node: it has degree $k$ with probability $kP(k)/\langle k\rangle$, so its mean number of \emph{other} links (excess degree) is $\sum_kk(k-1)P(k)/\langle k\rangle=\kappa-1$ with $\kappa=\langle k^2\rangle/\langle k\rangle$. A newly infected node (reached through a link) therefore offers $\kappa-1$ new links, not $\langle k\rangle$ (the friendship-paradox effect). The transmissibility of one link is $T=\beta/(\beta+\mu)$, so $R_0=T(\kappa-1)$.
+
+\textbf{Growth rate (Euler--Lotka).} Each infected node infects along each of its $\kappa-1$ onward links after an exponential time with rate $\beta$, unless it recovers first. The rate of new infections $i(t)\propto e^{rt}$ then requires $(\kappa-1)\int_0^{\infty}\beta e^{-(\beta+\mu)\tau}e^{-r\tau}d\tau=1$, i.e.\ $(\kappa-1)\beta/(\beta+\mu+r)=1$, so
+\[r=\beta(\kappa-2)-\mu .\]
+Note that $r>0$ exactly when $\beta(\kappa-1)>\beta+\mu$, i.e.\ $R_0>1$. The naive well-mixed argument would give $r=\beta\langle k\rangle-\mu$, which overestimates for Poisson degrees ($\kappa=\langle k\rangle+1$ gives $\beta(\langle k\rangle-1)-\mu$) and underestimates strongly for heavy tails.
+
+\textbf{Numbers.} For $\beta=0.3$, $\mu=1$ in $N=40{,}000$-node configuration-model networks (event-driven simulation, fits of the cumulative infected count between $30$ and $600$ infected, only runs that took off):
+\begin{center}\small\begin{tabular}{lcccc}degrees & $\langle k\rangle$ & $\kappa$ & predicted $r$ & simulated $r$\\\hline
+Poisson, mean $6$ & $6.01$ & $7.01$ & $0.50$ & $0.53$ ($13$ runs)\\
+power law $\gamma=2.5$, $1\le k\le200$ & $1.87$ & $11.55$ & $1.87$ & $1.45$ ($4$ runs)
+\end{tabular}\end{center}
+The Poisson case agrees; for the heavy-tailed network $\langle k\rangle$ alone would predict $r<0$ (no growth) while $\kappa$ predicts rapid growth, and the simulation indeed grows quickly, but at a rate below the prediction. The few runs ($4$), the early depletion of the neighbours of hubs, and the short fitting window can explain this; the formula is the leading behaviour for $N\to\infty$ and I did not verify more precisely.
+
+\textbf{Consequence for data.} To infer $R_0$ from the doubling time $t_d=\ln2/r$ one needs the network (generation time distribution and $\kappa$).
+
+\textbf{Remember.} Hubs speed the early growth because the node reached by a link has $\kappa-1$ onward links. \emph{Common mistake:} using the mean degree $\langle k\rangle$ for the branching factor.
+\end{qa}
+
+%%CH 37
+\begin{qa}[interview; IQ37\#1]{What happens, step by step, between typing a web address such as \texttt{https://example.org/index.html} into a browser and seeing the page: name lookup (DNS), the connection (TCP), encryption (TLS), the request (HTTP), and how many network round trips does it cost?}\label{ch37:iq-1}
+\textbf{Idea.} The browser must turn a name into a machine address, open a reliable connection to it, agree on encryption keys, and only then ask for the page. Each phase needs at least one exchange of messages; the time for one request--reply pair is the \emph{round-trip time} (RTT).
+
+\textbf{Steps.}
+\begin{enumerate}
+\item \emph{Parse the URL}: scheme \texttt{https} (so port $443$), host \texttt{example.org}, path \texttt{/index.html}.
+\item \emph{DNS}: the host name is resolved to an IP address. The browser and operating-system caches are checked first; otherwise the configured recursive resolver is asked (usually over UDP, port $53$), which if necessary walks the hierarchy (root, \texttt{.org}, authoritative server) and caches the answer for the record's time-to-live. Cost: $0$ to $1$ RTT to the resolver (more if its cache is cold).
+\item \emph{TCP handshake}: SYN, SYN-ACK, ACK (three-way handshake) establishes sequence numbers, $1$ RTT before data can flow.
+\item \emph{TLS handshake}: client and server agree on a cipher, the server proves its identity by a certificate chain (checked against trusted authorities), and a shared session key is derived (ephemeral Diffie--Hellman). TLS~1.3: $1$ RTT; TLS~1.2: $2$ RTT; resumption can reduce it.
+\item \emph{HTTP request and response}: the browser sends \texttt{GET /index.html}; the server replies with headers and the HTML ($1$ RTT plus transmission). The browser then parses the HTML and issues further requests for style sheets, scripts and images, mostly in parallel (HTTP/2 multiplexes them on one connection; HTTP/3 uses QUIC over UDP and merges transport and TLS handshakes).
+\item \emph{Rendering}: the browser builds the document tree and the layout and paints.
+\end{enumerate}
+
+\textbf{Back-of-envelope.} With $\text{RTT}=50$\,ms: DNS $50$ + TCP $50$ + TLS~1.3 $50$ + HTTP $50$ $=200$\,ms before the first byte of HTML arrives, even on an infinitely fast link. With TLS~1.2 it is $250$\,ms. This is why latency, not bandwidth, dominates small pages, and why CDNs (placing servers close to users, reducing the RTT), connection reuse (keep-alive), and caching matter. The transfer time of the HTML itself is size$/$bandwidth, e.g.\ $100$\,kB at $50$\,Mbit/s $=16$\,ms.
+
+\textbf{Remember.} Name $\to$ address $\to$ connection $\to$ keys $\to$ request. \emph{Common mistake:} saying ``DNS makes the connection''; DNS only returns the address and TCP/TLS is separate.
+\end{qa}
+
+\begin{qa}[interview; IQ37\#2]{What are the differences between TCP and UDP, why does TCP's throughput depend on the round-trip time and the loss rate (the bandwidth--delay product and the Mathis formula), and which of the two would you choose for a live video call, for a file transfer and for MPI messages on a cluster?}\label{ch37:iq-2}
+\textbf{The two protocols.} Both carry data between programs on different machines, addressed by IP address and port. \emph{UDP} sends independent datagrams with no connection, no ordering, no retransmission, only a checksum; it is light and has no waiting. \emph{TCP} provides a reliable ordered byte stream: a handshake, sequence numbers, acknowledgements, retransmission of lost segments, flow control (do not overwhelm the receiver's buffer, the advertised window) and congestion control (do not overwhelm the network).
+
+\textbf{Window and delay.} To keep a link full the sender must have enough unacknowledged data in flight: window $\ge$ bandwidth--delay product (BDP) $=B\cdot\text{RTT}$. For $B=1$\,Gbit/s and $\text{RTT}=50$\,ms, BDP $=10^9\,\text{bit/s}\times0.05$\,s $=5\times10^7$ bit $=6.25$\,MB. A classical $64$\,kB window (without window scaling) would give $64\,\text{kB}/50\,\text{ms}\approx10$\,Mbit/s only.
+
+\textbf{Congestion control.} TCP increases the window until it sees a loss and then cuts it (additive increase, multiplicative decrease). A widely quoted model (Mathis et al.; quoted, not derived here) gives the steady-state throughput
+\[\text{rate}\approx\frac{\text{MSS}}{\text{RTT}}\frac{C}{\sqrt p},\quad C\approx1.22,\]
+for segment size MSS and loss probability $p$. With MSS $=1460$\,B, RTT $=50$\,ms: $p=10^{-4}$ gives $\approx28.5$\,Mbit/s, $p=10^{-6}$ gives $\approx285$\,Mbit/s. So even a $10$\,Gbit/s link is slow over long distances with a little loss; this is why wide-area data transfers use parallel streams or different algorithms.
+
+\textbf{Which to use.} Live video or voice: UDP (or QUIC/RTP), because a late packet is useless and retransmission would stall everything behind it (head-of-line blocking); loss is hidden by the codec. File transfer, web, email: TCP, correctness matters. MPI on a cluster: the interconnect usually bypasses TCP altogether (InfiniBand, RDMA or a user-space transport) to avoid kernel overhead; MPI over Ethernet runs on TCP, adding latency of tens of microseconds.
+
+\textbf{Remember.} TCP buys reliability with handshakes, ordering and waiting; UDP leaves it to the application. \emph{Common mistake:} saying UDP is ``faster'' per se; it simply does less, and the application must handle loss and congestion itself.
+\end{qa}
+
+\begin{qa}[interview; IQ37\#3]{What is the difference between a process and a thread, what is a race condition and how does a lock prevent it, and what is a deadlock (the four Coffman conditions, lock ordering as the cure) with a minimal example that was actually run?}\label{ch37:iq-3}
+\textbf{Process versus thread.} A \emph{process} is a running program with its own virtual address space, open files and at least one thread of execution; processes are isolated and communicate by pipes, sockets or shared memory. \emph{Threads} of one process share the same memory (and file descriptors) but have separate stacks and registers; they are cheaper to create and to switch, and communicate by simply reading and writing shared variables, which is the source of the main bugs.
+
+\textbf{Race condition.} If two threads execute $x\leftarrow x+1$, the operation is really load, add, store. Interleavings such as ``thread~1 loads $5$, thread~2 loads $5$, both store $6$'' lose an update. The result depends on timing and is not reproducible. A \emph{mutex} (lock) makes a critical section run in only one thread at a time: lock before the load, unlock after the store. Alternatives: atomic instructions, or avoiding shared state (message passing, thread-local data). The same bug type exists in MPI-free shared-memory solvers (OpenMP loops updating a shared sum need a \texttt{reduction} clause).
+
+\textbf{Deadlock.} Threads wait forever for each other. It requires four conditions (Coffman): (1) mutual exclusion (resources not shareable), (2) hold and wait (a thread holds a lock while asking for another), (3) no pre-emption (locks cannot be taken away), (4) circular wait (thread~1 waits for a lock held by thread~2 which waits for one held by thread~1). Break any one and deadlock is impossible. The cheapest cure is \emph{lock ordering}: all threads acquire locks in one global order (say $A$ before $B$), which excludes circular wait. Other cures: acquire all locks at once, use try-lock with timeout and back off, or avoid locks.
+
+\textbf{Experiment (run).} Two Python threads: thread~1 takes lock $A$, sleeps $0.2$\,s, then asks for $B$; thread~2 takes $B$, sleeps, then asks for $A$; each uses \texttt{acquire(timeout=1)} so the program cannot hang. Result: one of the two \texttt{acquire} calls timed out (returned \texttt{False}), which shows the circular wait; when the timed-out thread released its lock the other proceeded. With both threads taking $A$ then $B$, both \texttt{acquire} calls succeeded. (I did not reproduce a lost-update race in Python: with the global interpreter lock the interleaving of such a loop is rarely visible; races are very real in C or Java.)
+
+\textbf{Related.} A \emph{livelock} is a state where threads keep reacting to each other without progress; \emph{starvation} is a thread never getting the lock; the dining philosophers problem illustrates all of these.
+
+\textbf{Remember.} Shared memory needs synchronisation; deadlock needs a cycle; impose a global lock order. \emph{Common mistake:} holding a lock while calling unknown code or waiting for I/O.
+\end{qa}
+
+\begin{qa}[interview; IQ37\#4]{What is virtual memory: how are virtual addresses translated to physical ones with page tables and the translation lookaside buffer (TLB), why do page tables have several levels, what is a page fault, and how much can swapping slow a program down?}\label{ch37:iq-4}
+\textbf{Idea.} Every process sees its own private, contiguous address space. The hardware and operating system map small blocks of it, \emph{pages} (typically $4$\,KiB), to blocks of physical memory (\emph{frames}) or to disk. Benefits: isolation between processes, programs larger than RAM, shared libraries mapped once, memory allocated lazily.
+
+\textbf{Translation.} A virtual address splits into a page number and an offset within the page ($12$ bits for $4$\,KiB). The page number indexes a \emph{page table} that returns the frame number plus permission and presence bits. Because every memory access would need extra accesses to the table, the MMU caches recent translations in the TLB (tens to thousands of entries); a TLB hit costs nothing extra, a miss costs a table walk.
+
+\textbf{Why multi-level.} With $48$-bit addresses and $4$\,KiB pages there are $2^{36}$ pages; a flat table with $8$-byte entries would need $2^{36}\times8$\,B $=512$\,GiB per process. Real systems use a tree (four levels of $512$ entries, each level indexed by $9$ address bits: $4\times9+12=48$) so that only the parts of the address space that are in use have table pages.
+
+\textbf{Page faults.} Accessing a page that is not present traps into the kernel: either the page is on disk (major fault: read it, a millisecond-scale delay) or is a lazy-allocated or copy-on-write page (minor fault: the kernel finds or zeroes a frame, microseconds). Allocation with \texttt{malloc} usually succeeds even if memory is short (overcommit); the failure comes later as the out-of-memory killer.
+
+\textbf{Numbers (computed).} Effective access time $=(1-p)\,t_{\text{RAM}}+p\,t_{\text{fault}}$. With $t_{\text{RAM}}=100$\,ns and a disk fault of $8$\,ms, a $10\%$ slowdown ($110$\,ns) allows only $p\le1.25\times10^{-6}$, one fault per $800{,}000$ accesses. A TLB with $64$ entries covers only $64\times4\,\text{KiB}=256$\,KiB; with $2$\,MiB huge pages it covers $128$\,MiB, which is why large CFD arrays benefit from huge pages.
+
+\textbf{Remember.} Virtual address $=$ page number $+$ offset; TLB caches translations; thrashing happens when the working set exceeds RAM. \emph{Common mistake:} confusing virtual memory with swap; swap is only one use.
+\end{qa}
+
+\begin{qa}[interview; IQ37\#5]{Why is summing a large two-dimensional array row by row several times faster than column by column in a language that stores rows contiguously (C, NumPy), what does a cache line have to do with it, and what is the equivalent rule in Fortran and MATLAB?}\label{ch37:iq-5}
+\textbf{Memory hierarchy.} A processor reads memory in blocks (cache lines, typically $64$ bytes $=8$ doubles). The first access to a line is slow (main memory, $\sim100$\,ns); the other $7$ doubles in the same line are then free if they are used soon. Hardware prefetchers also detect sequential access and fetch ahead.
+
+\textbf{Layout.} In C and NumPy (row-major), \texttt{a[i][j]} and \texttt{a[i][j+1]} are adjacent in memory; \texttt{a[i][j]} and \texttt{a[i+1][j]} are a whole row apart. For an $N\times N$ array of doubles with $N=6000$ the stride is $N\cdot8=48{,}000$ bytes: each column access touches a new cache line (and often a new page) and uses only $8$ of the $64$ bytes loaded. Traversing along the contiguous index uses all $8$ values per line.
+
+\textbf{Measurement (run).} A $6000\times6000$ double array ($288$\,MB), NumPy sums: summing each contiguous row ($6000$ calls) took $0.026$\,s; summing each strided column took $0.251$\,s, i.e.\ $10.9$ times slower. A copy with transposition (\texttt{a.T.copy()}) took $0.305$\,s versus $0.061$\,s for a plain copy ($5\times$), the signature of non-contiguous reads. Whole-array \texttt{sum(axis=1)} and \texttt{sum(axis=0)} took similar times ($0.020$ and $0.015$\,s) since NumPy loops over the array in the memory-friendly order internally; the effect appears when the \emph{user} loops in the wrong order.
+
+\textbf{Rule of thumb.} The innermost loop must run over the index with stride $1$. C, C++, NumPy, Python lists of lists: last index. Fortran and MATLAB (column-major): the first index, so in Fortran \texttt{do j; do i; a(i,j)}. In a CFD code this decides how fields $u(i,j,k)$ should be ordered, and structure-of-arrays versus array-of-structures layouts matter for vectorisation (SIMD).
+
+\textbf{Related effects.} Blocking (tiling) matrix multiplication reuses a cache-sized sub-block many times; the arithmetic intensity (flops per byte) of stencil codes is so low that they are memory-bandwidth bound, not flop-bound.
+
+\textbf{Remember.} Same operation count, different speed: performance depends on the access pattern. \emph{Common mistake:} optimising the number of floating-point operations when the code waits for memory.
+\end{qa}
+
+\begin{qa}[interview; IQ37\#6]{Why does $0.1+0.2$ not equal $0.3$ in floating-point arithmetic, what are machine epsilon and catastrophic cancellation, and how do you rewrite $1-\cos x$ for small $x$ and the quadratic formula to avoid losing digits? Show numbers.}\label{ch37:iq-6}
+\textbf{Representation.} A double precision number has a sign, a $53$-bit significand and an exponent: $x=\pm1.f\times2^e$. Numbers such as $0.1$ and $0.2$ have no finite binary expansion (like $1/3$ in decimal), so they are stored rounded. The sum of the two rounded numbers is rounded again. In Python, \texttt{0.1+0.2} gives $0.30000000000000004$, which differs from the stored $0.3$ by $5.55\times10^{-17}$, one unit in the last place. Machine epsilon is the gap between $1$ and the next double: $\varepsilon=2^{-52}=2.22\times10^{-16}$ (single precision $1.19\times10^{-7}$). Relative rounding error of one operation is at most $\varepsilon/2$.
+
+\textbf{Catastrophic cancellation.} Subtracting two nearly equal numbers cancels the leading digits and leaves the rounding errors. Example: $1-\cos x$ at $x=10^{-8}$: the computer gives $\cos x=1$ exactly in double precision, so $1-\cos x=0$ (computed), while the true value is $x^2/2=5\times10^{-17}$. Rewrite $1-\cos x=2\sin^2(x/2)$: computed value $5.0\times10^{-17}$, correct. Quadratic $x^2+bx+c=0$ with $b=10^{8}$, $c=1$: the formula $(-b+\sqrt{b^2-4c})/2$ gave $-7.45\times10^{-9}$ (computed) versus the true root $\approx-10^{-8}$: $25\%$ wrong. Use the other root $q=-(b+\sqrt{b^2-4c})/2$ and then $x_1=q$, $x_2=c/q$ (Vieta), which gave $-1.0\times10^{-8}$ (computed from $c/q$ form).
+
+\textbf{Absorption and summation.} Adding a tiny number to a large one can do nothing: $(10^{16}+1)-10^{16}=0$ (computed), and in single precision $16{,}777{,}216+1=16{,}777{,}216$. Summing $0.1$ ten million times in a plain loop gave $999{,}999.99984$ (error $1.6\times10^{-4}$), NumPy's pairwise \texttt{np.sum} gave $999{,}999.9999999782$, and a single-precision loop adding $0.1$ a million times gave $100{,}958$ instead of $100{,}000$ ($1\%$ error). Compensated (Kahan) or pairwise summation reduces the error growth from $O(n\varepsilon)$ to $O(\varepsilon\log n)$.
+
+\textbf{Rules.} Never test floats for equality (compare with a tolerance); avoid subtracting nearly equal numbers (algebraic rewriting); sum small numbers first or pairwise; do not conclude that a result is accurate because it is smooth. In CFD, single precision halves memory and doubles speed but accumulates errors in long runs and in global sums.
+
+\textbf{Remember.} $\varepsilon\approx2.2\times10^{-16}$ (double); cancellation destroys relative accuracy, not absolute. \emph{Common mistake:} blaming ``Python'' (the behaviour is the IEEE-754 standard, the same in C and Fortran).
+\end{qa}
+
+\begin{qa}[interview; IQ37\#7]{State Amdahl's law for the speed-up of a program on $p$ processors when a fraction $s$ of the run time cannot be parallelised, derive it, contrast it with Gustafson's law, and say what each means for strong and weak scaling of a CFD code.}\label{ch37:iq-7}
+\textbf{Amdahl.} Let the run time on one processor be $1$; a fraction $s$ is serial and the rest $1-s$ is perfectly divisible. On $p$ processors the time is $T_p=s+(1-s)/p$ so the speed-up $S_p=T_1/T_p=1/\bigl(s+(1-s)/p\bigr)$. As $p\to\infty$, $S_p\to1/s$: the serial fraction is a hard ceiling.
+
+\textbf{Numbers (computed).}
+\begin{center}\small\begin{tabular}{lcccc}$s$ & $p=4$ & $16$ & $64$ & $1024$ (limit $1/s$)\\\hline
+$0.05$ & $3.48$ & $9.14$ & $15.42$ & $19.64$ ($20$)\\
+$0.01$ & $3.88$ & $13.91$ & $39.26$ & $91.18$ ($100$)
+\end{tabular}\end{center}
+So $5\%$ serial work already limits speed-up to $20$ regardless of the machine. Parallel efficiency is $S_p/p$: $0.57$ for $s=0.05$, $p=16$.
+
+\textbf{Gustafson.} Amdahl fixes the problem size (\emph{strong scaling}). In practice one uses more processors to solve a larger problem (a finer mesh) in the same time (\emph{weak scaling}). Let $s$ be the serial fraction \emph{of the parallel run} (measured on $p$ processors). The same work on one processor would take $s+(1-s)p$, so the scaled speed-up is $S_p=p-s(p-1)$, which is nearly linear in $p$: for $s=0.05$, $p=64$: $60.85$ (computed). Amdahl and Gustafson are the same arithmetic with a different definition of $s$.
+
+\textbf{Realism.} Real codes also have communication and load imbalance, so the overhead grows with $p$: a domain-decomposed solver has a surface-to-volume ratio ($\sim$ halo exchange) and global reductions (inner products in conjugate gradients, with latency growing like $\log p$), and the speed-up curve bends over or even falls. Strong-scaling plots (fixed grid) therefore saturate when each core holds only a few thousand cells; weak-scaling plots (fixed cells per core) keep efficiency high until communication latency in global operations bites.
+
+\textbf{Remember.} $S_p=1/(s+(1-s)/p)\le1/s$ (Amdahl); $S_p=p-s(p-1)$ (Gustafson). \emph{Common mistake:} using the single-core serial fraction in Gustafson's formula, or concluding that parallel computing is pointless because of Amdahl (large problems have small $s$).
+\end{qa}
+
+\begin{qa}[interview; IQ37\#8]{How does a hash table work, why is lookup $O(1)$ on average but $O(n)$ in the worst case, what do the load factor and the birthday paradox say about collisions, and what is a Bloom filter (how large must it be for a false-positive rate of $1\%$)?}\label{ch37:iq-8}
+\textbf{Hash table.} Store key--value pairs in an array of $M$ buckets; a hash function $h$ maps a key to an index $h(k)\bmod M$. Two keys can land in the same bucket (a \emph{collision}); resolve by chaining (a short list per bucket) or open addressing (probe the next slots). With $n$ stored keys, the \emph{load factor} is $\alpha=n/M$. For a good hash, chaining costs on average $1+\alpha/2$ probes for a successful lookup, so $O(1)$ if $\alpha$ is kept bounded by doubling $M$ (rehashing) when $\alpha$ exceeds a limit such as $0.75$; insertion is then $O(1)$ \emph{amortised}. The worst case is $O(n)$ if all keys collide (a bad or adversarial hash: hash-flooding attacks).
+
+\textbf{Collisions are unavoidable (birthday).} The expected number of colliding pairs among $n$ keys in $M$ slots is $\binom n2/M$: for $n=1000$, $M=10^6$ it is $0.4995$, i.e.\ about one collision already at $0.1\%$ load; the first collision is expected when $n\sim\sqrt{\pi M/2}$ (here $\approx1250$). Hence tables must handle collisions however large they are.
+
+\textbf{Bloom filter.} A bit array of $m$ bits and $k$ independent hash functions represents a set: to add an element set the $k$ bits $h_1(x),\dots,h_k(x)$; to query, answer ``possibly present'' if all $k$ bits are set, ``definitely absent'' otherwise. There are no false negatives; the false-positive probability after $n$ insertions is $\approx(1-e^{-kn/m})^k$, minimised at $k=(m/n)\ln2$ where it equals $2^{-k}=(0.6185)^{m/n}$. For $1\%$ you need $m/n\approx9.6$ bits per element and $k\approx7$ hash functions, independent of the element size.
+
+\textbf{Check (run, $n=50{,}000$ items, $2\times10^5$ absent probes, double hashing with a 64-bit mixer).}
+\begin{center}\small\begin{tabular}{cccc}$m/n$ & $k$ & theory & measured\\\hline
+$10$ & $7$ & $0.0082$ & $0.0083$\\
+$10$ & $3$ & $0.0174$ & $0.0174$\\
+$8$ & $5$ & $0.0217$ & $0.0218$\\
+$5$ & $3$ & $0.0918$ & $0.0920$
+\end{tabular}\end{center}
+Uses: web caches and databases checking ``is this key on disk at all?'' before an expensive read.
+
+\textbf{Remember.} Hash $=$ array index from a key; amortised $O(1)$ requires a bounded load; Bloom filters trade a small false-positive rate for $\sim10$ bits per item. \emph{Common mistake:} using a Bloom filter when deletions are needed (a counting Bloom filter is required) or when a false positive is unacceptable.
+\end{qa}
+
+\begin{qa}[interview; IQ37\#9]{Why does quicksort take $O(n\log n)$ comparisons on average but $O(n^2)$ in the worst case, how does the choice of pivot matter, why can no comparison-based sorting algorithm beat $\log_2(n!)\approx n\log_2n$ comparisons, and what do the counts look like for $n=2000$?}\label{ch37:iq-9}
+\textbf{Quicksort.} Choose a pivot, partition the array into elements smaller and larger than the pivot, and recurse on both parts. Each partition of $m$ elements costs $m-1$ comparisons.
+
+\textbf{Average case.} If the pivot is equally likely to have any rank, the comparison count satisfies $C_n=n-1+\frac2n\sum_{j=0}^{n-1}C_j$, which solves to $C_n\approx2n\ln n-2.85\,n$ (that is $1.39\,n\log_2n$ for large $n$). Random pivots (or median of three) make the bad cases improbable for \emph{every} input.
+
+\textbf{Worst case.} If the pivot is always the smallest or largest element, one side is empty and the sizes go $n-1,\,n-2,\dots$: $C_n=n(n-1)/2$. This happens for a naive ``last element'' pivot on already sorted input, a typical interview trap.
+
+\textbf{Lower bound.} A comparison sort is a binary decision tree whose leaves are the $n!$ possible orderings; a tree with $n!$ leaves has depth at least $\log_2(n!)=n\log_2n-1.44\,n+O(\log n)$ (Stirling). So every comparison sort needs $\Omega(n\log n)$ comparisons in the worst case; merge sort and heap sort reach $O(n\log n)$ always. Sorting by counting or radix (not comparing keys) can be $O(n)$ for integers of bounded size.
+
+\textbf{Counts (run, $n=2000$).} Last-element pivot on a sorted list: $1{,}999{,}000=n(n-1)/2$ comparisons. Random pivot on the same sorted list: $24{,}970$. Last-element pivot on a randomly shuffled list: $23{,}895$. For comparison, $2n\ln n=30{,}404$ (the leading term; subtracting $2.85n=5{,}700$ gives $24{,}700$ consistent with the two measurements), $n\log_2n=21{,}932$, and the information-theoretic minimum $\log_2n!=19{,}053$. So quicksort uses about $25\%$ more comparisons than the lower bound, but it is fast in practice because it is cache-friendly and sorts in place.
+
+\textbf{Stability and space.} Merge sort is stable (equal keys keep their order) but needs $O(n)$ extra memory; quicksort is in place but not stable; introsort (used in C++ \texttt{std::sort}) switches to heap sort when recursion gets deep, guaranteeing $O(n\log n)$.
+
+\textbf{Remember.} Average $\approx1.39\,n\log_2n$, worst $n^2/2$, lower bound $\log_2n!$. \emph{Common mistake:} ``sorted input is the best case'' (true for insertion sort, worst for a naive-pivot quicksort).
+\end{qa}
+
+\begin{qa}[IQ37\#10]{Why do Python threads not speed up CPU-bound code (the global interpreter lock), when do threads still help, how do processes or compiled extensions get around it, and what speed-ups were measured?}\label{ch37:iq-10}
+\textbf{The GIL.} The reference interpreter, CPython, protects its internal data (reference counts of every object) with one global lock: only one thread executes Python bytecode at a time. Threads therefore interleave on one core for Python-level computation: CPU-bound work gets no speed-up and sometimes a slowdown from switching. When a thread waits for I/O (network, disk, \texttt{sleep}) or runs inside a C library that releases the lock (NumPy on large arrays, many linear-algebra and compression routines), another thread can run: threads help for I/O-bound work and for numerical kernels in C.
+
+\textbf{Ways around it.} (i) \emph{Processes} (\texttt{multiprocessing}, \texttt{ProcessPoolExecutor}): separate interpreters with separate GILs; data must be copied or placed in shared memory, and starting a process costs tens to hundreds of milliseconds (on Windows, which spawns instead of forking). (ii) Vectorise with NumPy so the loop runs in C. (iii) Compiled extensions (Cython, Numba, C++) that release the lock. (iv) MPI for multiple nodes. Recent CPython versions have an experimental free-threaded build; I did not test it.
+
+\textbf{Experiment (run, Python 3.12 with the GIL, $16$ logical CPUs).} A pure-Python loop of $2\times10^7$ iterations ($\sum i^2\bmod7$), four tasks:
+\begin{center}\small\begin{tabular}{lc}method & wall time [s]\\\hline
+serial (4 tasks) & $4.32$\\
+4 threads & $4.36$\\
+4 processes & $1.69$
+\end{tabular}\end{center}
+Threads: no gain ($0.99\times$). Processes: $2.6\times$, not $4\times$, because of start-up and the cost of sending the results, and because the task is short. With a smaller task ($3\times10^6$ iterations) processes took $1.95$\,s against $0.66$\,s serial: a start-up cost above $1$\,s on this machine made parallelism a net loss. So the grain of work must be large compared with the overhead.
+
+\textbf{Remember.} CPU-bound pure Python: processes or vectorisation; I/O-bound: threads or \texttt{asyncio}. \emph{Common mistake:} ``multithreading in Python is useless''; it is useful for waiting, not for calculating.
+\end{qa}
+
+%%CH 38
+\begin{qa}[interview; IQ38\#1]{Estimate the engine power a car needs to cruise at $100$\,km/h on a flat road and the fuel consumption per $100$\,km, using only the drag law, a rolling-resistance coefficient and typical values for a family car (a Fermi estimate).}\label{ch38:iq-1}
+\textbf{Idea.} At constant speed the engine only has to overcome the aerodynamic drag and the rolling resistance of the tyres; power is force times speed. The estimate is accurate to perhaps $\pm30\%$, which is the aim of a Fermi question: get the order of magnitude and the dominant term.
+
+\textbf{Drag.} $F_D=\tfrac12\rho C_DAv^2$, with air density $\rho=1.2$\,kg/m$^3$, drag coefficient $C_D\approx0.30$, frontal area $A\approx2.2$\,m$^2$ and speed $v=100/3.6=27.8$\,m/s. Power $P_D=F_Dv=\tfrac12\rho C_DAv^3=\tfrac12(1.2)(0.30)(2.2)(27.8)^3=8.5$\,kW (computed). It grows as $v^3$: at $50$\,km/h it is $1.1$\,kW, at $130$\,km/h $18.6$\,kW.
+
+\textbf{Rolling resistance.} $F_R=C_{rr}mg$ with $C_{rr}\approx0.012$ and mass $m=1500$\,kg, so $F_R=176$\,N and $P_R=F_Rv=4.9$\,kW. It is proportional to $v$.
+
+\textbf{Total at the wheels:} $13.4$\,kW ($\approx18$ horsepower), perhaps one tenth of the engine's maximum power.
+
+\textbf{Fuel.} A petrol engine converts about $25\%$ of the fuel energy into work at this load (my assumption), so the fuel power is $13.4/0.25=53.6$\,kW. In one hour ($100$\,km) this is $193$\,MJ; the energy content of petrol is about $34$\,MJ per litre, giving $5.7$\,L per $100$\,km, which agrees with the common figure of $5$ to $7$\,L/100\,km for such cars.
+
+\textbf{Which term dominates?} At $100$\,km/h drag is $8.5/13.4\approx63\%$ of the power. The two forces are equal where $\tfrac12\rho C_DAv^2=C_{rr}mg$, i.e.\ $v=\sqrt{2\times176/(1.2\times0.30\times2.2)}=21$\,m/s $\approx76$\,km/h (each about $176$\,N); below this speed rolling resistance is the larger force. Fuel use per km therefore rises sharply above motorway speeds ($\propto v^2$ for drag) and streamlining pays on long trips.
+
+\textbf{Remember.} $P=\tfrac12\rho C_DAv^3+C_{rr}mgv$; drag per km grows as $v^2$. \emph{Common mistake:} forgetting the engine efficiency (so underestimating the fuel by a factor of four), or using $v$ in km/h.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#2]{``Is there a molecule from Julius Caesar's last breath in the next breath you take?'' Estimate the number of molecules in the atmosphere and in one breath, and compute the expected number of Caesar's molecules in your breath.}\label{ch38:iq-2}
+\textbf{Idea.} After two thousand years the molecules have mixed throughout the atmosphere. Then each molecule of his breath is equally likely to be anywhere, and the expected overlap is (molecules in his breath) $\times$ (fraction of the atmosphere that your breath is). This is the Fermi style: three numbers and a multiplication.
+
+\textbf{Mass of the atmosphere.} Surface pressure is the weight of the air column per area: $P=Mg/(4\pi R^2)$, so $M=4\pi R^2P/g$ with $R=6.371\times10^6$\,m, $P=1.013\times10^5$\,Pa and $g=9.81$\,m/s$^2$: $M=5.27\times10^{18}$\,kg (computed; no need to know the density profile). With a mean molar mass of $0.029$\,kg/mol and Avogadro's number $6.022\times10^{23}$, the number of molecules is $N=M/0.029\times6.022\times10^{23}=1.09\times10^{44}$.
+
+\textbf{A breath.} A breath of $0.5$\,L at body-ish conditions ($293$\,K here): $n=PV/(RT)=101325\times5\times10^{-4}/(8.314\times293)=0.0208$\,mol, i.e.\ $1.25\times10^{22}$ molecules.
+
+\textbf{Expected overlap.} $\lambda=\dfrac{n_{\text{breath}}^{2}}{N}=\dfrac{(1.25\times10^{22})^2}{1.09\times10^{44}}=1.4$ (computed: $1.43$). The number of shared molecules is approximately Poisson-distributed (many molecules, each with a tiny probability), so $P(\ge1)=1-e^{-1.43}=0.76$.
+
+\textbf{Caveats.} The mixing is only partial (the troposphere mixes in weeks to months within a hemisphere and across the equator in about a year, the stratosphere more slowly); some molecules have been absorbed (oxygen by respiration and photosynthesis, nitrogen by fixation, CO$_2$ exchanged with the ocean), and the answer depends on the breath volume squared. The robust conclusion is only that the expected number is of order $1$, not $10^{-10}$ or $10^{10}$. The same mathematics appears in the birthday problem and in estimating the chance that two samples share a molecule.
+
+\textbf{Remember.} Overlap $=n_1n_2/N$. \emph{Common mistake:} computing the chance that \emph{one} specific molecule is in your breath ($10^{-22}$) and stopping; there are $10^{22}$ candidate molecules.
+\end{qa}
+
+\begin{qa}[IQ38\#3]{What is $i^i$ (with $i=\sqrt{-1}$), why is the answer a real number, why is it multivalued, and what are $\sqrt i$ and $\ln(-1)$? Show how $e^{i\pi}=-1$ follows from the power series of the exponential.}\label{ch38:iq-3}
+\textbf{Euler's formula.} For real $\theta$, $e^{i\theta}=\sum_n(i\theta)^n/n!=\sum_n(-1)^n\theta^{2n}/(2n)!+i\sum_n(-1)^n\theta^{2n+1}/(2n+1)!=\cos\theta+i\sin\theta$ (even powers give the cosine series, odd powers the sine series, since $i^2=-1$). At $\theta=\pi$: $e^{i\pi}=-1$. At $\theta=\pi/2$: $e^{i\pi/2}=i$.
+
+\textbf{Complex powers.} For complex $a,b$ with $a\ne0$, define $a^b=e^{b\ln a}$ and the logarithm of a complex number $a=re^{i\varphi}$ as $\ln a=\ln r+i(\varphi+2\pi k)$ for any integer $k$ (the angle is determined only up to full turns). So the logarithm is multivalued: $\ln(-1)=i\pi(2k+1)$, principal value $i\pi$ (computed: $3.14159\,i$).
+
+\textbf{$i^i$.} $i=e^{i\pi/2}$, so $\ln i=i(\pi/2+2\pi k)$ and
+\[i^i=e^{i\cdot\ln i}=e^{i\cdot i(\pi/2+2\pi k)}=e^{-\pi/2-2\pi k}.\]
+The exponent $i\cdot i=-1$ turns the imaginary angle into a real number. The principal value ($k=0$) is $e^{-\pi/2}=0.2079$ (computed, in agreement with Python's \texttt{1j**1j}); other branches give $e^{-\pi/2-2\pi k}$, e.g.\ $111.3$ for $k=-1$ and $3.9\times10^{-4}$ for $k=1$. Each corresponds to a different way of winding around the origin. Compare with $\sqrt i=i^{1/2}=e^{(i\pi/2+2\pi ik)/2}=e^{i\pi/4}$ or $e^{i5\pi/4}$, that is $\pm(1+i)/\sqrt2$: only two values because $1/2$ has denominator $2$, whereas $i^i$ has infinitely many.
+
+\textbf{Why this matters.} The multivaluedness is the reason complex-analysis functions such as $\sqrt z$ and $\log z$ need branch cuts (see the branch-cut questions in this chapter). Interview follow-ups: ``Is $e^{i\pi}=-1$ consistent with $(e^{2i\pi})^{1/2}=e^{i\pi}$? And $1=e^{2\pi i}$, so $1^{1/2}=e^{\pi i}=-1$?'' The rule $(a^b)^c=a^{bc}$ holds only for a consistent choice of branches; in general $1^{1/2}=\pm1$ (both).
+
+\textbf{Remember.} $a^b=e^{b\ln a}$ with $\ln$ multivalued; $i^i=e^{-\pi/2}(\approx0.208)$ on the principal branch. \emph{Common mistake:} claiming that $i^i$ is imaginary or has a single value.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#4]{How does Heron's (Babylonian) method for $\sqrt2$ converge, why does it double the number of correct digits at each step (Newton's method with quadratic convergence), what is a case where Newton's method cycles forever, and how does it compare with bisection?}\label{ch38:iq-4}
+\textbf{Method.} To solve $f(x)=x^2-a=0$, Newton's iteration $x_{n+1}=x_n-f(x_n)/f'(x_n)$ becomes the average of $x_n$ and $a/x_n$: $x_{n+1}=\tfrac12(x_n+a/x_n)$. Geometrically one replaces the curve by its tangent and intersects with the axis.
+
+\textbf{Quadratic convergence.} Write $x_n=\sqrt a(1+\varepsilon_n)$. Then $x_{n+1}=\tfrac{\sqrt a}2\bigl(1+\varepsilon_n+\tfrac1{1+\varepsilon_n}\bigr)$ so $\varepsilon_{n+1}=\varepsilon_n^2/(2(1+\varepsilon_n))\approx\varepsilon_n^2/2$. The error is squared at each step: the number of correct digits doubles. General statement: if $f'(x^*)\ne0$ and $f''$ is bounded, $e_{n+1}\approx\frac{f''(x^*)}{2f'(x^*)}e_n^2$.
+
+\textbf{Computed iteration for $a=2$, $x_0=1$.}
+\begin{center}\small\begin{tabular}{cll}step & $x_n$ & $|x_n-\sqrt2|$\\\hline
+1 & $1.5$ & $8.6\times10^{-2}$\\
+2 & $1.4166666667$ & $2.5\times10^{-3}$\\
+3 & $1.4142156863$ & $2.1\times10^{-6}$\\
+4 & $1.4142135624$ & $1.6\times10^{-12}$\\
+5 & $1.4142135624$ & $2.2\times10^{-16}$ (machine precision)
+\end{tabular}\end{center}
+Exponents $-1,-3,-6,-12,-16$: digits $1,3,6,12,\ldots$ roughly doubling until round-off. Bisection, by contrast, gains one bit per step: $\log_2(10^{15})\approx50$ steps for an interval of length $1$ to reach $10^{-15}$, versus five Newton steps. Bisection is, however, guaranteed to converge for any continuous sign change, and needs no derivative.
+
+\textbf{Failure.} Newton can diverge, converge slowly (a multiple root gives only linear convergence with rate $1-1/m$ for multiplicity $m$), or cycle. For $f(x)=x^3-2x+2$ starting at $x_0=0$: $x_1=0-2/(-2)=1$, $x_2=1-1/1=0$, so the iterates alternate $0,1,0,1,\ldots$ (computed) although a real root exists near $-1.77$. Safeguards: a bracketing method (Brent) or damped Newton with line search; for systems $\mathbf F(\mathbf x)=0$ the Jacobian replaces $f'$.
+
+\textbf{Remember.} Newton squares the error near a simple root; start close, or safeguard. \emph{Common mistake:} assuming Newton always converges, or forgetting that for multiple roots the convergence is only linear.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#5]{In the secretary problem $n$ candidates are interviewed in random order and each must be accepted or rejected on the spot; what strategy maximises the probability of hiring the best one, why is it ``reject the first $n/e$ and take the next candidate better than all of them'', and what is the winning probability?}\label{ch38:iq-5}
+\textbf{Rule.} Let $r$ be a threshold. Reject the first $r$ candidates (just record the best among them, call it $b$). Afterwards accept the first candidate who is better than $b$. If no such candidate appears you end with the last one. This is the best among all strategies (an optimal stopping result, quoted).
+
+\textbf{Probability of success.} The best candidate is at position $j>r$ with probability $1/n$. We win if the best of the first $j-1$ candidates lies among the first $r$ (otherwise we would have stopped earlier on someone who is better than $b$ but not the best), which has probability $r/(j-1)$ independently of the best being at position $j$. So
+\[P_n(r)=\sum_{j=r+1}^n\frac1n\frac r{j-1}=\frac rn\sum_{j=r}^{n-1}\frac1j.\]
+Let $n\to\infty$, $r/n\to x$. The sum becomes $\int_x^1dt/t=-\ln x$, so $P(x)=-x\ln x$. Setting $\mathrm dP/\mathrm dx=-\ln x-1=0$ gives $x=1/e$ and $P=1/e\approx0.368$, independent of $n$: even for a million candidates one finds the best $37\%$ of the time.
+
+\textbf{Numbers (computed for $n=100$).} Exact $P_{100}(r)$: maximal at $r=37$ with $0.3710$; simulation ($4\times10^{4}$ trials per row):
+\begin{center}\small\begin{tabular}{rcccccc}$r$ & $10$ & $25$ & $37$ & $50$ & $70$\\\hline
+$P$ (simulated) & $0.235$ & $0.350$ & $0.372$ & $0.351$ & $0.252$
+\end{tabular}\end{center}
+The optimum is flat near $r=37$, so the exact threshold is not critical. A cautious threshold errs on the low side ($r=25$ loses only $2$ percentage points).
+
+\textbf{Variants.} If one wants to minimise the expected \emph{rank} of the hired candidate rather than maximise the chance of the very best, the optimal rule is a sequence of thresholds and the expected rank tends to a finite constant as $n\to\infty$ (quoted, not derived). Applications: house hunting, parking, selling an asset with unknown offers.
+
+\textbf{Remember.} Look at $n/e$, then leap; $P\to1/e$. \emph{Common mistake:} thinking that more candidates make it hopeless, or forgetting the one-sided (accept-or-reject, no recall) rule.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#6]{A fair coin is tossed repeatedly. Why is the mean waiting time for the pattern HH ($6$ tosses) longer than for HT ($4$), why does the pattern HHT beat HTT, and why is Penney's game non-transitive, with exact win probabilities for three-toss patterns?}\label{ch38:iq-6}
+\textbf{Waiting times.} Let $E_0$ be the expected number of tosses from a fresh start and $E_H$ from the state ``the last toss was H''. For HT: $E_0=1+\tfrac12E_H+\tfrac12E_0$ (a T leaves us at the start) and $E_H=1+\tfrac12\cdot0+\tfrac12E_H$ (a T finishes, an H keeps us in the state), so $E_H=2$ and $E_0=2+E_H=4$. For HH: $E_0=1+\tfrac12E_H+\tfrac12E_0$ as before, but now $E_H=1+\tfrac12\cdot0+\tfrac12E_0$ (a T throws the progress away), so $E_0=2+E_H=3+E_0/2$ and $E_0=6$. Conway's rule gives the same: sum $2^k$ over those lengths $k$ for which the first $k$ symbols of the pattern equal its last $k$; HH: $2+4=6$, HT: $4$, HHH: $14$, HTH: $10$, HHT: $8$ (computed). The overlap of HH with itself (a failed attempt may restart the pattern only partially) makes it come later on average.
+
+\textbf{Penney's game.} Player 1 picks a three-toss pattern, player 2 picks another; the first pattern to appear in the toss sequence wins. The exact win probabilities (computed as absorbing Markov chains) of the row pattern against the column pattern:
+\begin{center}\small\begin{tabular}{l|cccc}vs & HHH & HHT & HTH & HTT\\\hline
+THH & $7/8$ & $3/4$ & $1/2$ & $1/2$\\
+HHT & $1/2$ & -- & $2/3$ & $2/3$\\
+HTT & $3/5$ & $1/3$ & $1/2$ & --\\
+TTH & $7/10$ & $1/2$ & $5/8$ & $1/4$
+\end{tabular}\end{center}
+(For example THH beats HHH with probability $7/8$ and HHT with $3/4$; TTH beats THH with $2/3$.) The relation ``beats with probability $>1/2$'' is cyclic: $\text{HHT}\to\text{HTT}\to\text{TTH}\to\text{THH}\to\text{HHT}$, with probabilities $2/3,\ 3/4,\ 2/3,\ 3/4$ (all computed). So the second player can always choose a pattern that beats the first player's choice: the best reply to $(a,b,c)$ is $(\bar b,a,b)$ ($\bar b$ the opposite of $b$), which gives the second player an advantage between $2/3$ and $7/8$.
+
+\textbf{Intuition.} A pattern's first occurrence is determined by how its end overlaps the beginning of the other pattern: if the competitor's prefix is a suffix of yours, you are likely to be ``caught'' early. Expected waiting times do not determine who wins.
+
+\textbf{Remember.} Mean waiting time $=\sum2^k$ over self-overlaps; Penney's game is non-transitive, like intransitive dice. \emph{Common mistake:} assuming that the pattern with the shorter mean waiting time wins (THH and HHT both have mean waiting time $8$, yet THH beats HHT with probability $3/4$).
+\end{qa}
+
+\begin{qa}[IQ38\#7]{Which matrix identities are used again and again in interviews, namely $\operatorname{tr}(AB)=\operatorname{tr}(BA)$, the equality of the non-zero eigenvalues of $AB$ and $BA$ for rectangular matrices, the determinant of a rank-one update $\det(I+uv^{\top})=1+v^{\top}u$, and the Sherman--Morrison inverse, and how do you prove and use them (numerical check included)?}\label{ch38:iq-7}
+\textbf{Trace.} $\operatorname{tr}(AB)=\sum_{i,j}A_{ij}B_{ji}=\operatorname{tr}(BA)$ for $A\in\mathbb R^{m\times n}$ and $B\in\mathbb R^{n\times m}$ (sum over the same index pairs). Consequence: the trace is invariant under similarity $\operatorname{tr}(S^{-1}AS)=\operatorname{tr}(A)$, so it equals the sum of the eigenvalues. Cyclic only, not arbitrary permutations: $\operatorname{tr}(ABC)\ne\operatorname{tr}(BAC)$ in general.
+
+\textbf{$AB$ versus $BA$.} If $ABx=\lambda x$ with $\lambda\ne0$, then $y=Bx\ne0$ satisfies $BAy=BABx=\lambda Bx=\lambda y$: the same eigenvalue. So $AB$ and $BA$ have the same non-zero eigenvalues (with multiplicity); they differ only in the number of zero eigenvalues when the matrices are rectangular. Numerical check with random $A\in\mathbb R^{5\times3}$, $B\in\mathbb R^{3\times5}$: the $3\times3$ matrix $BA$ has eigenvalues $-1.557,\ 1.193,\ 5.099$; the $5\times5$ matrix $AB$ has these three plus two zeros (computed); both traces equal $4.7346$. For square $A,B$ the characteristic polynomials of $AB$ and $BA$ coincide, e.g.\ $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, $B=\begin{pmatrix}0&1\\0&0\end{pmatrix}$: both products have eigenvalues $\{1,0\}$ (computed), although $AB\ne BA$. The singular values of $A$ are the square roots of the eigenvalues of $A^{\top}A$ and of $AA^{\top}$, an application of the same fact.
+
+\textbf{Rank-one determinant.} $\det(I+uv^{\top})=1+v^{\top}u$. Proof: $uv^{\top}$ has rank one, with eigenvalue $v^{\top}u$ (eigenvector $u$) and $n-1$ zero eigenvalues, so $I+uv^{\top}$ has eigenvalues $1+v^{\top}u$ and $1$ ($n-1$ times); the determinant is the product. Checked numerically for random $4$-vectors: both sides $-1.20444$. With $A$ invertible: $\det(A+uv^{\top})=\det A\,(1+v^{\top}A^{-1}u)$ (matrix determinant lemma), so an update is singular exactly when $v^{\top}A^{-1}u=-1$.
+
+\textbf{Sherman--Morrison.} $(A+uv^{\top})^{-1}=A^{-1}-\dfrac{A^{-1}uv^{\top}A^{-1}}{1+v^{\top}A^{-1}u}$. Verify by multiplying by $A+uv^{\top}$: the cross terms cancel. Numerical check ($4\times4$): maximum entry error $3.6\times10^{-15}$. Use: updating a solution when one coefficient changes costs $O(n^2)$ instead of $O(n^3)$ (recursive least squares, Kalman filters, quasi-Newton updates of BFGS type).
+
+\textbf{Remember.} $\operatorname{tr}(AB)=\operatorname{tr}(BA)$; $AB$, $BA$ share non-zero eigenvalues; rank-one updates: determinant lemma and Sherman--Morrison. \emph{Common mistake:} applying $AB=BA$ to matrices (they do not commute) or using $\det(A+B)=\det A+\det B$.
+\end{qa}
+
+\begin{qa}[IQ38\#8]{Why does a ruler (or any beam) bend about $600$ times less when loaded on its edge than when loaded flat, how do the deflection formula $\delta=PL^3/(3EI)$ and the second moment of area $I=bh^3/12$ explain this, and why are tubes and I-beams used?}\label{ch38:iq-8}
+\textbf{Bending of a beam.} A cantilever (fixed at one end) of length $L$ with a point load $P$ at the free end has the tip deflection $\delta=PL^3/(3EI)$ in the Euler--Bernoulli theory (small deflections), where $E$ is Young's modulus of the material and $I$ the second moment of area of the cross-section about the bending axis, $I=\int y^2\,dA$ with $y$ the distance from the neutral axis. $EI$ is the bending stiffness. The derivation: the bending moment at distance $x$ from the fixed end is $M(x)=P(L-x)$, the beam obeys $EI\,w''=M$ (curvature proportional to moment), and integrating twice with $w(0)=w'(0)=0$ gives $w(L)=PL^3/(3EI)$.
+
+\textbf{Rectangular section.} Width $b$ and height $h$ (measured in the direction of the load): $I=bh^3/12$. The depth enters cubed because the outer fibres, far from the neutral axis, carry most of the bending stress and contribute with $y^2$.
+
+\textbf{Numbers (computed).} Steel ruler: $L=0.30$\,m, $b=25$\,mm, $h=1$\,mm, $E=200$\,GPa, tip load $1$\,N.
+\begin{itemize}\item Flat (load across the thin side, $h=1$\,mm): $I=2.08\times10^{-12}$\,m$^4$, $\delta=21.6$\,mm.
+\item On edge ($h=25$\,mm, $b=1$\,mm): $I=1.30\times10^{-9}$\,m$^4$, $\delta=0.0346$\,mm.\end{itemize}
+The ratio is $(25/1)^2=625$, because $I$ scales with $bh^3$ and the swap exchanges $b$ and $h$: ratio $=(h_{\text{edge}}/h_{\text{flat}})^2=625$. (Once the ruler is on edge it will buckle sideways before it bends, which is another failure mode.)
+
+\textbf{Tubes and I-beams.} For the same cross-sectional area (same mass per length) a solid round bar of diameter $10$\,mm and a tube of outer diameter $20$\,mm and inner diameter $17.3$\,mm have $I$ in ratio $7:1$ (computed): material away from the neutral axis is used more effectively. I-beams place the material in two flanges far from the axis and a thin web in between. The same reasoning explains bamboo, bird bones and bicycle frames. The trade-off is local buckling of thin walls and the cost of manufacturing.
+
+\textbf{Remember.} Stiffness $=EI$ with $I\propto$ (depth)$^3$ for a rectangle; deflection $\propto L^3$, so halving the length reduces deflection $8$-fold. \emph{Common mistake:} thinking that a stiffer material (higher $E$) matters more than shape: steel and aluminium differ by $3\times$ in $E$, but shape can change $I$ by hundreds.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#9]{How far can a stack of identical blocks overhang the edge of a table (the harmonic-stacking problem), why does the maximum overhang $\tfrac12\sum_{k=1}^{n}1/k$ grow without bound, and how many blocks are needed for an overhang of one, two, three block lengths?}\label{ch38:iq-9}
+\textbf{Setup.} Stack $n$ identical blocks of length $1$ one above the other, each shifted horizontally relative to the one below, with the whole stack in balance (every sub-stack above a block must have its centre of mass above that block's support).
+
+\textbf{Derivation.} Build from the top. Put the common centre of mass of the top $k$ blocks exactly over the right edge of block $k+1$ (the limiting case of balance); this fixes where block $k+1$ must end. Take that edge as $x=0$. For the best use, the right end of block $k+1$ is also at $x=0$, so its centre is at $x=-\tfrac12$. The centre of mass of the top $k+1$ blocks is then
+\[x_{k+1}=\frac{k\cdot0+1\cdot(-\tfrac12)}{k+1}=-\frac1{2(k+1)},\]
+and this point has to lie over the edge of block $k+2$: block $k+1$ overhangs block $k+2$ by $d_{k+1}=\dfrac1{2(k+1)}$. The top block overhangs the second by $d_1=\tfrac12$. Adding the shifts, the top block overhangs the table edge (the edge of the bottom support) by
+\[D_n=\sum_{k=1}^{n}\frac1{2k}=\frac12H_n,\qquad H_n=\sum_{k=1}^n\frac1k.\]
+$H_n=\ln n+\gamma+O(1/n)$ with Euler's constant $\gamma=0.5772$ (computed: $H_{1000}-\ln1000=0.57772$), so $D_n\to\infty$ like $\tfrac12\ln n$. Divergence of the harmonic series follows by grouping: $1+\tfrac12+(\tfrac13+\tfrac14)+(\tfrac15+\dots+\tfrac18)+\dots\ge1+\tfrac12+\tfrac12+\tfrac12+\dots$.
+
+\textbf{Numbers (computed).} Overhang $\ge1$ block length needs $n=4$ blocks ($D_4=1.042$). Overhang $2$: $31$ blocks; $3$: $227$ blocks; $5$: $12{,}367$ blocks. The count grows exponentially with the overhang, $n\approx e^{2D-\gamma}$: so a large overhang is mathematically possible and practically absurd. (Paterson and Zwick later showed that arrangements with several blocks per layer can achieve an overhang of order $n^{1/3}$, a much better scaling; I quote this and have not verified it.)
+
+\textbf{Remember.} Overhang of the optimal stack $=\tfrac12H_n$; divergent but extremely slowly. \emph{Common mistake:} thinking that the stack must fall because the series converges (it does not).
+\end{qa}
+
+\begin{qa}[interview; IQ38\#10]{How many random points must you throw into the unit square to estimate $\pi$ to three decimals by the Monte-Carlo method (the fraction landing inside the quarter circle), why does the error decrease only like $1/\sqrt N$, and how could one do better?}\label{ch38:iq-10}
+\textbf{Method.} Sample $N$ independent points uniformly in the unit square. A point lies in the quarter disc $x^2+y^2<1$ with probability $p=\pi/4$. With $K$ the number of hits, $\hat\pi=4K/N$.
+
+\textbf{Error.} $K$ is binomial with mean $Np$ and variance $Np(1-p)$, so $\hat\pi$ is unbiased with standard deviation
+\[\sigma=4\sqrt{\frac{p(1-p)}N}=\frac{1.642}{\sqrt N}.\]
+(Because $p(1-p)=0.1686$.) By the central limit theorem the error is Gaussian, so $\pm\sigma$ contains $68\%$ and $\pm2\sigma$ about $95\%$ of the outcomes. To make $\sigma=5\times10^{-4}$ (about three decimals) one needs $N=(1.642/5\times10^{-4})^2=1.08\times10^7$ points (computed); for a $2\sigma$ confidence, four times more. Each extra decimal digit costs a factor $100$ in samples.
+
+\textbf{Check (computed).} RMS error over $40$ repetitions: $N=10^3$: $0.059$ (theory $0.052$); $N=10^5$: $0.0061$ (theory $0.0052$); $N=10^7$: $0.00048$ (theory $0.00052$). The measured values scatter by $\sim15\%$ because only $40$ repetitions were used for each.
+
+\textbf{Why $1/\sqrt N$ is a fundamental limit for plain Monte Carlo.} Independent samples add variance. The rate is independent of dimension, which is why Monte Carlo beats grid quadrature (error $\sim N^{-s/d}$ for order $s$ in dimension $d$) above a handful of dimensions, but wasteful in one or two dimensions, where a trapezoid rule gives $\sim10^{-6}$ with $10^3$ points.
+
+\textbf{Improvements.} (i) Variance reduction: antithetic variates, stratified sampling (sample each sub-square once), control variates, importance sampling. (ii) Quasi-Monte Carlo: low-discrepancy sequences (Sobol, Halton) reach an error of about $(\log N)^d/N$. (iii) Use the integral $\pi=4\int_0^1\sqrt{1-x^2}\,dx$ with a one-dimensional estimator, whose variance is lower than the hit-or-miss method.
+
+\textbf{Remember.} $\sigma=1.64/\sqrt N$; ten times more accuracy costs a hundred times more samples. \emph{Common mistake:} assuming that $N=10^6$ gives six digits.
+\end{qa}
+

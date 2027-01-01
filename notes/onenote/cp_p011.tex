@@ -1,0 +1,161 @@
+%%CH 01
+\begin{qa}[notebook P274]{Pairs $(X_i,Y_i)$ are i.i.d.\ with joint pmf $p(x,y)$ and marginals $p(x),p(y)$. To test ``$X$ and $Y$ independent'' against ``$X$ and $Y$ dependent'' one forms the normalised log likelihood ratio $\frac1n\log\frac{p(X^n)p(Y^n)}{p(X^n,Y^n)}$, where $p(X^n)=\prod_ip(X_i)$ etc. What does it converge to as $n\to\infty$?}\label{ch01:cp-p274}
+\textbf{Idea.} The ratio compares two models for the same data: the ``product of marginals'' model (independence) and the true joint model. Averaged over many samples the log of the ratio settles to a constant, exactly as a long-time average of a turbulent signal settles to its mean.
+
+\textbf{Step 1 (factorise).} Because the pairs are i.i.d., $p(X^n)p(Y^n)/p(X^n,Y^n)=\prod_{i=1}^n\frac{p(X_i)p(Y_i)}{p(X_i,Y_i)}$, hence
+\[\frac1n\log\frac{p(X^n)p(Y^n)}{p(X^n,Y^n)}=\frac1n\sum_{i=1}^nZ_i,\qquad Z_i=\log\frac{p(X_i)p(Y_i)}{p(X_i,Y_i)} .\]
+\textbf{Step 2 (law of large numbers).} The $Z_i$ are i.i.d. with a finite mean (finite alphabets), so the sample mean converges (in probability, and almost surely) to $\E Z_1$.
+
+\textbf{Step 3 (the mean).}
+\[\E Z_1=\sum_{x,y}p(x,y)\log\frac{p(x)p(y)}{p(x,y)}=-D\big(p(x,y)\,\|\,p(x)p(y)\big)=-I(X;Y).\]
+\textbf{Result.} The limit is $-I(X;Y)$, the negative mutual information. Equivalently $\frac{p(X^n)p(Y^n)}{p(X^n,Y^n)}\doteq2^{-nI(X;Y)}$: if the data are truly dependent, the odds in favour of independence die exponentially fast with rate $I(X;Y)$ bits per sample.
+
+\textbf{Check.} For a binary pair with $p(0,0)=p(1,1)=0.4$, $p(0,1)=p(1,0)=0.1$ (uniform marginals) $I=1-h_b(0.2)=0.2781$ bit; a simulation with $n=2\times10^5$ pairs gave $-0.2782$.
+
+\textbf{What to remember.} Mutual information is the exponential rate at which a likelihood ratio separates ``dependent'' from ``independent''. Common mistake: dropping the minus sign; the ratio is independence over dependence, so it tends to $0$, i.e.\ its log is negative.
+\end{qa}
+
+\begin{qa}[notebook P276]{Let $X_1,X_2,\dots$ be i.i.d.\ with pmf $p(x)$ on $\{1,\dots,m\}$, mean $\mu=\E X$ and entropy $H=-\sum_xp(x)\log p(x)$. Define the typical set $A_n=\{x^n:|-\frac1n\log p(x^n)-H|\le\epsilon\}$ and the sample-mean set $B_n=\{x^n:|\frac1n\sum_ix_i-\mu|\le\epsilon\}$. (a) Does $\Pr\{X^n\in A_n\}\to1$? (b) Does $\Pr\{X^n\in A_n\cap B_n\}\to1$? (c) Show $|A_n\cap B_n|\le2^{n(H+\epsilon)}$ for all $n$. (d) Show $|A_n\cap B_n|\ge\frac12 2^{n(H-\epsilon)}$ for $n$ large enough.}\label{ch01:cp-p276}
+\textbf{(a) Yes.} $-\frac1n\log p(X^n)=\frac1n\sum_i\big(-\log p(X_i)\big)$ is a sample mean of i.i.d. terms with mean $H$ (finite since the alphabet is finite), so by the weak law of large numbers it lies within $\epsilon$ of $H$ with probability $\to1$. This is the asymptotic equipartition property (AEP).
+
+\textbf{(b) Yes.} The weak law applied to the $X_i$ themselves (finite alphabet, so mean and variance exist) gives $\Pr\{X^n\in B_n\}\to1$. By the union bound on complements, $\Pr\{X^n\notin A_n\cap B_n\}\le\Pr\{X^n\notin A_n\}+\Pr\{X^n\notin B_n\}\to0$. Two events each of probability tending to one still have joint probability tending to one.
+
+\textbf{(c) Upper bound on the size.} Every $x^n\in A_n$ has $p(x^n)\ge2^{-n(H+\epsilon)}$. Summing probabilities over the set,
+\[1\ge\sum_{x^n\in A_n\cap B_n}p(x^n)\ge|A_n\cap B_n|\,2^{-n(H+\epsilon)}\quad\Longrightarrow\quad|A_n\cap B_n|\le2^{n(H+\epsilon)}.\]
+(Even $|A_n|$ alone obeys this, and $A_n\cap B_n\subseteq A_n$.)
+
+\textbf{(d) Lower bound on the size.} By (b), for $n$ large $\Pr\{A_n\cap B_n\}>\frac12$. Every member has $p(x^n)\le2^{-n(H-\epsilon)}$, so
+\[\tfrac12<\Pr\{A_n\cap B_n\}=\sum_{x^n\in A_n\cap B_n}p(x^n)\le|A_n\cap B_n|\,2^{-n(H-\epsilon)}\quad\Longrightarrow\quad|A_n\cap B_n|\ge\tfrac12\,2^{n(H-\epsilon)}.\]
+\textbf{What to remember.} Intersecting the typical set with another high-probability set does not change its exponential size, $\doteq2^{nH}$: you may demand several ``typicality'' properties at once (entropy, mean, variance, \dots) and still keep essentially all the probability.
+\end{qa}
+
+\begin{qa}[notebook P277]{Let $X_1,X_2,\dots$ be i.i.d.\ discrete random variables with entropy $H(X)$ and let $C_n(t)=\{x^n:p(x^n)\ge2^{-nt}\}$ be the set of length-$n$ sequences whose probability is at least $2^{-nt}$. (a) Show $|C_n(t)|\le2^{nt}$. (b) For which values of $t$ does $\Pr\{X^n\in C_n(t)\}\to1$?}\label{ch01:cp-p277}
+\textbf{(a) Counting.} Each element of $C_n(t)$ has probability $\ge2^{-nt}$ and the total probability is at most $1$:
+\[1\ge\sum_{x^n\in C_n(t)}p(x^n)\ge|C_n(t)|\,2^{-nt}\ \Longrightarrow\ |C_n(t)|\le2^{nt}.\]
+So $C_n(t)$ is like a ``$t$-bit-per-symbol'' set; a code with $nt$ bits could index all of it.
+
+\textbf{(b) Probability.} Write $S_n=-\frac1n\log p(X^n)=\frac1n\sum_i(-\log p(X_i))$; then $X^n\in C_n(t)\iff S_n\le t$. By the AEP $S_n\to H$ in probability. Hence
+\begin{itemize}
+\item $t>H$: $\Pr\{S_n\le t\}\to1$ (the limit $H$ lies strictly inside $[0,t]$);
+\item $t<H$: $\Pr\{S_n\le t\}\to0$;
+\item $t=H$: the central limit theorem gives $\Pr\{S_n\le H\}\to\frac12$ when $\mathrm{Var}(\log p(X))>0$, and the probability is $1$ when $X$ is uniform on its support (then $S_n\equiv H$).
+\end{itemize}
+\textbf{Result.} $\Pr\{X^n\in C_n(t)\}\to1$ exactly for $t>H$ (and trivially at $t=H$ for a uniform source). This restates the source coding theorem: about $nH$ bits suffice to index a set carrying almost all the probability, and fewer than $nH$ bits do not.
+
+\textbf{Check.} For Bernoulli$(0.1)$, $H=0.469$ bit; the exact probabilities for $t=0.8H,\ H,\ 1.2H$ at $n=100,1000,10^4$ were $0.21,0.0006,10^{-25}$; $0.58,0.53,0.51$; $0.80,0.9987,1.0000$.
+
+\textbf{What to remember.} The threshold $t=H$ is sharp; the borderline case $t=H$ gives $\frac12$ (a coin flip about which side of the mean the fluctuation falls), not $1$.
+\end{qa}
+
+\begin{qa}[notebook P278]{Let $X_1,X_2,\dots$ be i.i.d.\ with pmf $p(x)$ and entropy $H(X)$, and write $p(X_1,\dots,X_n)=\prod_ip(X_i)$ for the probability of the observed sequence. Find $\lim_{n\to\infty}\big(p(X_1,\dots,X_n)\big)^{1/n}$.}\label{ch01:cp-p278}
+\textbf{Idea.} $\big(p(X^n)\big)^{1/n}$ is the \emph{geometric mean} of the per-symbol probabilities of what actually occurred. Geometric means become arithmetic means after taking a logarithm, so a law of large numbers applies.
+
+\textbf{Step 1.} $\log\big(p(X^n)\big)^{1/n}=\frac1n\sum_{i=1}^n\log p(X_i)$.
+
+\textbf{Step 2.} The $\log p(X_i)$ are i.i.d. with mean $\E\log p(X)=-H(X)$ (finite for a finite alphabet). By the (weak or strong) law of large numbers, $\frac1n\sum\log p(X_i)\to-H(X)$ in probability and almost surely.
+
+\textbf{Step 3.} Since $2^{(\cdot)}$ is continuous,
+\[\lim_{n\to\infty}\big(p(X_1,\dots,X_n)\big)^{1/n}=2^{-H(X)}\quad\text{(in probability and a.s.; use $\mathrm e^{-H}$ with natural logs).}\]
+\textbf{Check.} For $p=(\frac12,\frac14,\frac14)$, $H=1.5$ bit and $2^{-1.5}=0.3536$; a simulated $n=10^5$ sequence gave $0.3543$.
+
+\textbf{What to remember.} This is the AEP in multiplicative form: a typical sequence has probability $\approx2^{-nH}$, so each symbol ``costs'' a factor $2^{-H}$, which is smaller than the arithmetic mean $\E p(X)=\sum_xp(x)^2$ (Jensen).
+\end{qa}
+
+\begin{qa}[notebook P280]{A random variable $X$ takes the values $1,2,3$ with probabilities $\frac12,\frac14,\frac14$, and $X_1,X_2,\dots$ are i.i.d.\ copies of $X$. Find the limiting behaviour of the geometric mean $(X_1X_2\cdots X_n)^{1/n}$ as $n\to\infty$.}\label{ch01:cp-p280}
+\textbf{Idea.} A product of independent factors is a sum after taking logarithms, so the geometric mean obeys a law of large numbers just as the sample mean does. Multiplicative cascades in turbulence use the same trick: the log of a product of random factors grows linearly in the number of factors.
+
+\textbf{Step 1.} $\log(X_1\cdots X_n)^{1/n}=\frac1n\sum_{i=1}^n\log X_i$.
+
+\textbf{Step 2 (law of large numbers).} The $\log X_i$ are i.i.d. and bounded, with mean
+\[\E\log_2X=\tfrac12\log_21+\tfrac14\log_22+\tfrac14\log_23=\tfrac14+\tfrac14\log_23=0.6462\ \text{bit}.\]
+So $\frac1n\sum\log_2X_i\to0.6462$ in probability and almost surely.
+
+\textbf{Step 3 (exponentiate).}
+\[(X_1\cdots X_n)^{1/n}\to2^{\E\log_2X}=2^{\frac14(1+\log_23)}=(2\cdot3)^{1/4}=6^{1/4}\approx1.565 .\]
+\textbf{Check.} A simulation with $10^6$ samples gave $1.5657$. The arithmetic mean is $\E X=\frac12+\frac12+\frac34=1.75$; the geometric mean limit is smaller, as it must be by Jensen's inequality ($\E\log X\le\log\E X$).
+
+\textbf{What to remember.} The long-run growth rate of a product is $\exp\E\ln X$, \emph{not} $\E X$ (the mean of the product, $(\E X)^n$, is dominated by rare large values). Same distinction as typical versus mean behaviour in intermittent cascades.
+\end{qa}
+
+\begin{qa}[notebook P281]{Let $X_1,X_2,\dots$ be i.i.d.\ with pmf $p(x)$ on $\{1,\dots,m\}$, so $p(x^n)=\prod_ip(x_i)$, and let $q$ be another pmf on the same alphabet with $q(x^n)=\prod_iq(x_i)$. (a) Evaluate $\lim-\frac1n\log q(X_1,\dots,X_n)$ when the $X_i$ are drawn from $p$. (b) Evaluate the limit of the log likelihood ratio $\frac1n\log\frac{q(X_1,\dots,X_n)}{p(X_1,\dots,X_n)}$ when the $X_i$ are drawn from $p$.}\label{ch01:cp-p281}
+\textbf{Idea.} We evaluate a \emph{wrong} model $q$ on data that really come from $p$. The log probability per symbol is again a sample mean, so the law of large numbers gives the average under the true law $p$.
+
+\textbf{(a)} $-\frac1n\log q(X^n)=\frac1n\sum_i\big(-\log q(X_i)\big)$, i.i.d. terms with mean $-\sum_xp(x)\log q(x)$ (finite when $q(x)>0$ wherever $p(x)>0$). Splitting $-\log q=-\log p+\log\frac pq$,
+\[-\sum_xp(x)\log q(x)=-\sum_xp(x)\log p(x)+\sum_xp(x)\log\frac{p(x)}{q(x)}=H(p)+D(p\|q).\]
+So $-\frac1n\log q(X^n)\to H(p)+D(p\|q)$ in probability (the cross entropy): coding with the wrong model costs $D(p\|q)$ extra bits per symbol.
+
+\textbf{(b)} $\frac1n\log\frac{q(X^n)}{p(X^n)}=\frac1n\sum_i\log\frac{q(X_i)}{p(X_i)}\to\sum_xp(x)\log\frac{q(x)}{p(x)}=-D(p\|q)$. Hence $\frac{q(X^n)}{p(X^n)}\doteq2^{-nD(p\|q)}$: when $p$ is true the odds in favour of $q$ are exponentially small, with rate $D(p\|q)\ge0$ (zero only if $q=p$). If $q(x)=0$ for some $x$ with $p(x)>0$, then $D=\infty$ and the odds vanish even faster than exponentially.
+
+\textbf{Check.} For $p=(0.5,0.3,0.2)$, $q=(0.2,0.3,0.5)$: $H(p)=1.4855$, $D(p\|q)=0.3966$ bit; simulation with $10^6$ samples gave $1.8829$ (theory $1.8821$) for (a) and $-0.3984$ (theory $-0.3966$) for (b).
+
+\textbf{What to remember.} Relative entropy is the exponential rate at which the true model beats a wrong one; it equals the extra code length per symbol when the wrong model is used for compression.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook P266]{A three-sided coin $X$ shows $A$, $B$ or $C$ with unknown probabilities $p_A,p_B,p_C$. We want to generate a fair bit $Z\sim\mathrm{Bernoulli}(\frac12)$ from two independent flips $X_1,X_2$. (a) How would you do it, if possible? (b) What is the maximum expected number of fair bits obtained this way?}\label{ch20:cp-p266}
+\textbf{(a) Idea (von Neumann's trick).} Two different outcomes in the two orders are equally likely: $\Pr\{X_1=a,X_2=b\}=p_ap_b=\Pr\{X_1=b,X_2=a\}$ for \emph{any} $p$, even unknown. So use the order as the bit. Rule: if $X_1=X_2$, produce nothing (discard). Otherwise, with the six ordered pairs of different outcomes,
+\[Z=0\ \text{for }AB,BC,CA,\qquad Z=1\ \text{for }BA,CB,AC.\]
+Then $\Pr\{Z=0\mid X_1\ne X_2\}=\Pr\{Z=1\mid X_1\ne X_2\}=\frac12$ because $AB\leftrightarrow BA$, $BC\leftrightarrow CB$, $CA\leftrightarrow AC$ pair up outcomes of equal probability. The rule can be repeated on fresh pairs until a bit is produced.
+
+\textbf{(b) Expected number of bits.} A bit is produced exactly when $X_1\ne X_2$, so
+\[\E[\#\text{bits}]=\Pr\{X_1\ne X_2\}=2(p_Ap_B+p_Bp_C+p_Cp_A)=1-p_A^2-p_B^2-p_C^2 .\]
+This is the maximum possible for a rule that works for \emph{all} unknown $(p_A,p_B,p_C)$: the probability of $\{AA\}$ is $p_A^2$, a monomial that no other outcome shares, so it can never be balanced between $Z=0$ and $Z=1$ for every $p$ and must be discarded (similarly $BB$, $CC$); the other six outcomes can yield at most one bit in total, since $Z$ is a single fair bit.
+
+\textbf{Numbers.} The yield is largest for the uniform coin, $p=(\frac13,\frac13,\frac13)$: $1-\frac13=\frac23$ bit per pair. For $p=(0.5,0.3,0.2)$ it is $0.62$ (checked numerically). If $p$ were known one could extract up to $H(X_1,X_2)=2H(X)$ bits per pair in the long run, but not without knowing $p$.
+
+\textbf{What to remember.} Symmetry (``$AB$ and $BA$ are equally likely'') produces fairness without knowing the bias; the price is discarding the ties.
+\end{qa}
+
+\begin{qa}[notebook P267]{Let $X$ take values in $\{1,2,3,\dots\}$ with $\E\log X<\infty$. Show that the entropy $H(X)$ is finite.}\label{ch20:cp-p267}
+\textbf{Idea.} A distribution on the positive integers can have infinite entropy only if its tail is very heavy ($p_k\sim1/(k\log^2k)$ is the borderline example). The condition $\E\log X<\infty$ says the tail is light enough, and Gibbs' inequality turns this into a bound on $H$.
+
+\textbf{Step 1 (Gibbs' inequality).} For any pmf $q$ on the same set, $-\sum_kp_k\log p_k\le-\sum_kp_k\log q_k$ (relative entropy $D(p\|q)\ge0$). (If $H$ were not known to be finite, apply the inequality to partial sums $k\le N$: Jensen gives $\sum_{k\le N}p_k\log\frac{q_k}{p_k}\le P_N\log\frac1{P_N}\le0.54$ bit, so the partial entropies stay bounded by the right-hand side plus a constant.)
+
+\textbf{Step 2 (choose a comparison law).} Take $q_k=c/k^2$ with $c=\big(\sum_{k\ge1}k^{-2}\big)^{-1}=6/\pi^2$, a legitimate pmf.
+
+\textbf{Step 3 (evaluate).} With $L=\E\log X=\sum_kp_k\log k$,
+\[H(X)\le-\sum_kp_k\log\frac c{k^2}=-\log c+2\sum_kp_k\log k=\log\frac{\pi^2}6+2L<\infty .\]
+\textbf{Result.} $H(X)\le\log\frac{\pi^2}{6}+2\,\E\log X<\infty$ (here $\log\frac{\pi^2}6=0.719$ bit).
+
+\textbf{Check.} For $p_k\propto k^{-3}$ numerically $H=0.979$ bit, $L=0.238$ bit, and the bound is $1.194$ bit.
+
+\textbf{What to remember.} Finite log-moment implies finite entropy: the cheapest code for a heavy-tailed integer is about $2\log k$ bits for the integer $k$ (a length-doubling prefix code), whose average cost is controlled by $\E\log X$.
+\end{qa}
+
+\begin{qa}[notebook P269]{A deck of $n$ cards is in the order $1,2,\dots,n$. One card is removed at random (uniformly) and then reinserted at a uniformly random position among the $n$ possible positions. What is the entropy of the order of the resulting deck?}\label{ch20:cp-p269}
+\textbf{Idea.} Count how many (card, position) choices give each resulting order; the entropy is that of the distribution over orders. There are $n^2$ equally likely choices $(i,j)$: card $i$ removed, inserted so that it ends up at position $j$.
+
+\textbf{Step 1 (classify the outcomes).}
+\begin{itemize}
+\item $j=i$: the card goes back where it was, giving the original order. This happens for $n$ choices, so the identity has probability $n\cdot\frac1{n^2}=\frac1n$.
+\item $j=i\pm1$: the card swaps with a neighbour, an adjacent transposition. There are $n-1$ such orders; each is produced by two choices (take out $i$ and put it after $i+1$, or take out $i+1$ and put it before $i$), so each has probability $\frac2{n^2}$.
+\item $|j-i|\ge2$: the card jumps over at least two others, and each such order comes from exactly one choice. There are $n^2-n-2(n-1)=(n-1)(n-2)$ of them, each with probability $\frac1{n^2}$.
+\end{itemize}
+Probabilities add up: $\frac1n+\frac{2(n-1)}{n^2}+\frac{(n-1)(n-2)}{n^2}=1$.
+
+\textbf{Step 2 (entropy).}
+\[H=\frac1n\log n+\frac{2(n-1)}{n^2}\log\frac{n^2}2+\frac{(n-1)(n-2)}{n^2}\log n^2 .\]
+Collecting the coefficient of $\log n$: $\frac1n+\frac{4(n-1)}{n^2}+\frac{2(n-1)(n-2)}{n^2}=\frac{2n-1}n$, and the constant is $-\frac{2(n-1)}{n^2}$ (from $\log\frac12$). Therefore
+\[\boxed{H=\frac{2n-1}n\log n-\frac{2(n-1)}{n^2}\ \text{bits}}\qquad(n\ge2).\]
+\textbf{Check.} Brute-force enumeration for $n=2,\dots,6$ gave $1,\ 2.197,\ 3.125,\ 3.859,\ 4.461$ bits, equal to the formula (for $n=2$: identity and swap each with probability $\frac12$, $H=1$). Intuition: the $2\log n$ leading term is the information in the two random choices (which card, where), reduced by the coincidences.
+
+\textbf{What to remember.} The entropy of the outcome is not $\log n^2$ because different choices can give the same deck (ties); count preimages first.
+\end{qa}
+
+\begin{qa}[notebook P270]{A fair-coin sequence $X_1,X_2,\dots$ (i.i.d. Bernoulli$(\frac12)$) is stopped when the first $1$ appears, at the random time $N$, so that $X^N$ is one of the binary strings $1,01,001,\dots$. Find (a) $I(N;X^N)$, (b) $H(X^N|N)$, (c) $H(X^N)$. Then take a different stopping rule: $N=6$ with probability $\frac13$ and $N=12$ with probability $\frac23$, independent of the sequence $X_1\cdots X_{12}$. Find (d) $I(N;X^N)$, (e) $H(X^N|N)$, (f) $H(X^N)$.}\label{ch20:cp-p270}
+\textbf{Key observation.} In both parts the length of the string $X^N$ \emph{is} $N$, so $N$ is a function of $X^N$. Hence $H(N|X^N)=0$ and $I(N;X^N)=H(N)-H(N|X^N)=H(N)$, while $H(X^N)=H(N)+H(X^N|N)$ (chain rule, using that $(N,X^N)$ is determined by $X^N$).
+
+\textbf{Part 1 (first 1).} $\Pr\{N=k\}=2^{-k}$, $k\ge1$ (a geometric law).
+\begin{itemize}
+\item[(a)] $I(N;X^N)=H(N)=\sum_{k\ge1}2^{-k}\cdot k=2$ bits (since $\log\frac1{2^{-k}}=k$ and $\sum k2^{-k}=2$).
+\item[(b)] Given $N=k$ the string is forced, $X^N=0^{k-1}1$, so $H(X^N|N)=0$.
+\item[(c)] $H(X^N)=H(N)+0=2$ bits. Indeed the string $0^{k-1}1$ has probability $2^{-k}$, the same pmf as $N$.
+\end{itemize}
+\textbf{Part 2 (random length independent of the bits).} Here $H(N)=h_b(\frac13)=0.918$ bit.
+\begin{itemize}
+\item[(d)] $I(N;X^N)=H(N)=0.918$ bit: the length reveals which of the two stopping times occurred and nothing about the bits.
+\item[(e)] Given $N$, the string is $N$ fair bits: $H(X^N|N)=\frac13\cdot6+\frac23\cdot12=10$ bits.
+\item[(f)] $H(X^N)=H(N)+H(X^N|N)=10+h_b(\frac13)=10.918$ bits.
+\end{itemize}
+\textbf{What to remember.} The length of a string always carries $H(N)$ bits about the string; in the ``first 1'' case the length carries \emph{all} the information (the content is determined by it), while for an independent stopping time it carries only information about the length itself.
+\end{qa}

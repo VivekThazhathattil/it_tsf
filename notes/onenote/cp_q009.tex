@@ -1,0 +1,261 @@
+%%CH 39
+\begin{qa}[notebook Q119]{An Euler--Cauchy equation is a linear ordinary differential equation of the form $x^2y''+axy'+by=0$ for $x>0$, with constants $a$ and $b$. Why is it also called an equidimensional equation, and why is the ordinary power-series method $y=\sum c_nx^n$ not an efficient way to solve it?}\label{ch39:cp-q119}
+\textbf{Why ``equidimensional''.} In $x^2y''+axy'+by=0$ the power of $x$ in each coefficient equals the order of the derivative it multiplies. If $x$ carries a unit (a length), then $x^2y''$, $xy'$ and $y$ all carry the units of $y$, so every term has the same dimension and $a,b$ are pure numbers. Equivalently, the equation is unchanged by the dilation $x\to\lambda x$ (then $x\,\dd/\dd x$ is invariant). There is no preferred length scale, exactly as in a flow problem with no intrinsic length (a point vortex, a line source, flow in a wedge).
+
+\textbf{Consequence: power laws solve it.} Try $y=x^m$. Then $xy'=mx^m$ and $x^2y''=m(m-1)x^m$, so
+\[ x^2y''+axy'+by=\big[m(m-1)+am+b\big]x^m=0. \]
+Every term is proportional to the same power $x^m$, so $x^m$ drops out and only the algebraic indicial equation $m(m-1)+am+b=0$ remains. Its two roots give two exact solutions (the cases of repeated and complex roots give $x^m\ln x$ and $x^\alpha\cos(\beta\ln x)$, $x^\alpha\sin(\beta\ln x)$).
+
+\textbf{Why a Taylor series is a poor tool.} (i) Dividing by $x^2$ gives $y''+(a/x)y'+(b/x^2)y=0$, so $x=0$ is a singular point and a series about $x=0$ with integer powers is not guaranteed to exist. (ii) The solutions are typically $x^{m}$ with non-integer or negative $m$ or contain $\ln x$, which no power series $\sum c_nx^n$ can represent. (iii) Even where it works, inserting $\sum c_nx^n$ produces $[n(n-1)+an+b]c_n=0$ for every $n$, i.e.\ nothing is gained: one gets an infinite set of trivial conditions instead of the single exact answer. The right ansatz is the single power $x^m$ (the Frobenius form $x^r\sum c_nx^n$ with all $c_n=0$ for $n\ge1$).
+
+\textbf{What to remember.} Euler--Cauchy equations are the scale-invariant equations: they are solved by power laws just as constant-coefficient equations are solved by exponentials.
+\end{qa}
+
+\begin{qa}[notebook Q120]{For the Euler--Cauchy equation $x^2y''+axy'+by=0$ with $x>0$ and real constants $a,b$, derive the solution method by substituting $y=x^m$. Obtain the indicial equation and write the general solution for real distinct roots, a repeated root and complex roots.}\label{ch39:cp-q120}
+\textbf{Substitution.} With $y=x^m$ we have $y'=mx^{m-1}$ and $y''=m(m-1)x^{m-2}$. Inserting into the equation,
+\[ x^2\,m(m-1)x^{m-2}+ax\,mx^{m-1}+bx^m=\big[m(m-1)+am+b\big]x^m=0 . \]
+For $x>0$ the factor $x^m$ is nonzero, so
+\[ m^2+(a-1)m+b=0 \qquad\text{(indicial equation)},\qquad m_{1,2}=\frac{1-a\pm\sqrt{(a-1)^2-4b}}{2}. \]
+
+\textbf{Case 1: $(a-1)^2>4b$, real distinct roots.} $x^{m_1}$ and $x^{m_2}$ are independent (their ratio $x^{m_1-m_2}$ is not constant), so $y=C_1x^{m_1}+C_2x^{m_2}$.
+
+\textbf{Case 2: $(a-1)^2=4b$, repeated root $m=(1-a)/2$.} Only $x^m$ is found. A second solution comes from reduction of order, $y=v(x)x^m$ (shown in the worked example for $x^2y''+5xy'+4y=0$), which gives $v''+v'/x=0$, $v'=C/x$, $v=C\ln x$. Hence $y=x^m(C_1+C_2\ln x)$. A heuristic reason: $\partial_m x^m=x^m\ln x$, and differentiating the identity $L[x^m]=I(m)x^m$ with respect to $m$ at a double root of $I$ gives $L[x^m\ln x]=0$.
+
+\textbf{Case 3: $(a-1)^2<4b$, complex roots $m=\alpha\pm\ii\beta$.} Since $x^{\alpha\pm\ii\beta}=x^\alpha\ee^{\pm\ii\beta\ln x}$, taking real and imaginary parts gives $y=x^\alpha[C_1\cos(\beta\ln x)+C_2\sin(\beta\ln x)]$, with $\alpha=(1-a)/2$ and $\beta=\tfrac12\sqrt{4b-(a-1)^2}$.
+
+\textbf{Remember.} The differential equation becomes an algebraic equation for the scaling exponent $m$; logarithms appear exactly when the two exponents coincide, and oscillation happens in $\ln x$, not in $x$.
+\end{qa}
+
+\begin{qa}[notebook Q122]{Find the general solution of $x^2y''-3xy'+4y=0$ for $x>0$ by substituting $y=x^m$.}\label{ch39:cp-q122}
+Put $y=x^m$, so $y'=mx^{m-1}$ and $y''=m(m-1)x^{m-2}$. Each term then contains $x^m$:
+\[ \big[m(m-1)-3m+4\big]x^m=0 \;\Longrightarrow\; m^2-4m+4=(m-2)^2=0 . \]
+The indicial equation has the \emph{repeated} root $m=2$ (the discriminant $(a-1)^2-4b=16-16=0$). So $x^2$ is one solution, but the power substitution gives only one, and a second independent solution is needed.
+
+The second solution is $x^2\ln x$. Check: $y=x^2\ln x$ has $y'=2x\ln x+x$ and $y''=2\ln x+3$, hence
+\[ x^2(2\ln x+3)-3x(2x\ln x+x)+4x^2\ln x=(2-6+4)x^2\ln x+(3-3)x^2=0. \]
+The two solutions are independent ($\ln x$ is not constant), so
+\[ y(x)=C_1x^2+C_2x^2\ln x=x^2(C_1+C_2\ln x). \]
+\emph{Common mistake:} writing $y=C_1x^2+C_2x^2$ for a double root; that is a single function and cannot satisfy two initial conditions.
+\end{qa}
+
+\begin{qa}[notebook Q123]{Solve $x^2y''+5xy'+4y=0$ for $x>0$. Starting from the one power solution, derive by reduction of order why the repeated-root case has the form $y=(C_1+C_2\ln x)x^m$.}\label{ch39:cp-q123}
+\textbf{Indicial equation.} With $y=x^m$: $m(m-1)+5m+4=m^2+4m+4=(m+2)^2=0$, so $m=-2$ is a double root and $y_1=x^{-2}$ is one solution.
+
+\textbf{Reduction of order.} Look for a second solution $y=v(x)\,x^{-2}$. Then $y'=v'x^{-2}-2vx^{-3}$ and $y''=v''x^{-2}-4v'x^{-3}+6vx^{-4}$. Substituting,
+\[ x^2y''+5xy'+4y=v''+(-4+5)\frac{v'}{x}+(6-10+4)\frac{v}{x^2}=v''+\frac{v'}{x}=0 . \]
+The terms in $v$ cancel because $x^{-2}$ already solves the equation, so only $v'$ remains: a first-order equation for $w=v'$. Then $w'/w=-1/x$, so $w=C_2/x$, and $v=C_1+C_2\ln x$.
+
+\textbf{Result.}
+\[ y(x)=\frac{C_1+C_2\ln x}{x^{2}} . \]
+The logarithm appears because the two exponents of the indicial equation have merged; the equation is $v''+v'/x=0$, whose solutions $1$ and $\ln x$ are the only way to get a second independent function. The same computation for a general double root $m=(1-a)/2$ gives $x^m(C_1+C_2\ln x)$.
+\end{qa}
+
+\begin{qa}[notebook Q124]{Solve $x^2y''+xy'+y=0$ for $x>0$ and show in detail how the complex power solutions $x^{\pm\ii}$ are converted into real solutions in terms of $\ln x$.}\label{ch39:cp-q124}
+\textbf{Indicial equation.} With $y=x^m$: $m(m-1)+m+1=m^2+1=0$, so $m=\pm\ii$. The complex solutions are $x^{\ii}$ and $x^{-\ii}$.
+
+\textbf{Meaning of $x^{\ii}$.} For $x>0$ define $x^{\ii}=\ee^{\ii\ln x}$ (since $x=\ee^{\ln x}$). Euler's formula gives
+\[ x^{\pm\ii}=\ee^{\pm\ii\ln x}=\cos(\ln x)\pm\ii\sin(\ln x). \]
+\textbf{Real solutions.} The equation is linear with real coefficients, so the real part $\tfrac12(x^{\ii}+x^{-\ii})=\cos(\ln x)$ and the imaginary part $\tfrac1{2\ii}(x^{\ii}-x^{-\ii})=\sin(\ln x)$ are each solutions (they are linear combinations of the two complex ones). Check for $y=\cos(\ln x)$: $y'=-\sin(\ln x)/x$ and $y''=[\sin(\ln x)-\cos(\ln x)]/x^2$, so $x^2y''+xy'+y=\sin-\cos-\sin+\cos=0$. They are independent (their Wronskian is $1/x\neq0$). Hence
+\[ y(x)=C_1\cos(\ln x)+C_2\sin(\ln x). \]
+\textbf{Interpretation.} The solution is periodic in $\ln x$, not in $x$: it repeats each time $x$ is multiplied by $\ee^{2\pi}\approx535.5$. In general, roots $\alpha\pm\ii\beta$ give $x^\alpha[C_1\cos(\beta\ln x)+C_2\sin(\beta\ln x)]$ (here $\alpha=0$, $\beta=1$).
+\end{qa}
+
+\begin{qa}[notebook Q125]{Show that the substitution $t=\ln x$ (that is, $x=\ee^t$) transforms the Euler--Cauchy equation $x^2y''+axy'+by=0$ into a constant-coefficient equation. Derive the transformed equation and show that it is equivalent to the power-law ansatz $y=x^m$.}\label{ch39:cp-q125}
+Let $Y(t)=y(\ee^t)$, so $y(x)=Y(\ln x)$ and $\dd t/\dd x=1/x$.
+
+\textbf{First derivative.} By the chain rule $y'=Y_t/x$, i.e.\ $xy'=Y_t$.
+
+\textbf{Second derivative.} Differentiate $y'=x^{-1}Y_t$ with the product rule, using $\dd Y_t/\dd x=Y_{tt}/x$:
+\[ y''=-\frac{1}{x^2}Y_t+\frac1x\cdot\frac{Y_{tt}}{x}=\frac{Y_{tt}-Y_t}{x^2},\qquad\text{so}\qquad x^2y''=Y_{tt}-Y_t. \]
+\textbf{Transformed equation.} Substituting,
+\[ (Y_{tt}-Y_t)+aY_t+bY=0\;\Longrightarrow\; Y_{tt}+(a-1)Y_t+bY=0, \]
+a linear equation with constant coefficients, solved by $Y=\ee^{rt}$ with $r^2+(a-1)r+b=0$.
+
+\textbf{Equivalence with $y=x^m$.} Since $x=\ee^t$, $x^m=\ee^{mt}$: the power ansatz in $x$ is the exponential ansatz in $t$ with $r=m$, and the characteristic equation $r^2+(a-1)r+b=0$ is exactly the indicial equation $m^2+(a-1)m+b=0$. The three cases map one to one: distinct roots $\ee^{r_1t},\ee^{r_2t}\to x^{m_1},x^{m_2}$; double root $(C_1+C_2t)\ee^{rt}\to x^m(C_1+C_2\ln x)$; complex roots $\ee^{\alpha t}\cos\beta t\to x^\alpha\cos(\beta\ln x)$. This also explains the logarithm in the double-root case: it is just the factor $t$ of a double exponential root.
+\end{qa}
+
+\begin{qa}[notebook Q126]{What are the limitations of the power-law method for the Euler--Cauchy equation $x^2y''+axy'+by=f(x)$? Once the homogeneous solution is known, for which forcing terms $f(x)$ can undetermined coefficients be used, and for which can only variation of parameters be used?}\label{ch39:cp-q126}
+\textbf{Limitations of $y=x^m$.}
+(i) It needs the exact equidimensional structure $x^ky^{(k)}$ with constant coefficients; any other variable coefficient (for example $x^2y''+(1+x)y'+\dots$) destroys the cancellation of $x^m$, and one must use Frobenius series or other methods.
+(ii) It is linear: for a nonlinear term $F(y)$ one cannot get a single algebraic equation for $m$.
+(iii) $x=0$ is a singular point ($y''+\frac ax y'+\frac b{x^2}y=0$), so the solutions $x^m$, $x^m\ln x$ are generally singular, multivalued or non-smooth there, and $x^m$ with non-integer $m$ is defined for $x>0$ (use $|x|$ for $x<0$).
+(iv) It solves only the homogeneous equation; a forcing $f(x)$ needs a particular solution.
+
+\textbf{Variation of parameters.} Divide by $x^2$: $y''+\frac ax y'+\frac b{x^2}y=g$, $g=f/x^2$. With a fundamental pair $y_1,y_2$ and Wronskian $W=y_1y_2'-y_2y_1'$, $y_p=-y_1\int\frac{y_2g}{W}\dd x+y_2\int\frac{y_1g}{W}\dd x$. This works for essentially any continuous $f$ (e.g.\ $f=\ee^x$ or $1/(1+x^2)$), although the integrals may not be elementary.
+
+\textbf{Undetermined coefficients.} In $t=\ln x$ the equation is $Y_{tt}+(a-1)Y_t+bY=F(t)$, $F(t)=f(\ee^t)$, and the method works if $F$ is a finite sum of $t^n\ee^{\lambda t}$, $t^n\ee^{\alpha t}\cos\beta t$, $t^n\ee^{\alpha t}\sin\beta t$. In $x$ these are $f=x^\lambda(\ln x)^n$ and $x^\alpha(\ln x)^n\cos(\beta\ln x)$, $x^\alpha(\ln x)^n\sin(\beta\ln x)$. The trial form is the same family, multiplied by $\ln x$ when it resonates with a homogeneous solution (i.e.\ $\lambda$ is an indicial root). Forcings such as $\ee^x$, $1/(1+x^2)$ or $\sin x$ are not of this type, so only variation of parameters applies.
+\end{qa}
+
+\begin{qa}[notebook Q127]{For $x^2y''+axy'+by=0$ with $x>0$, describe how the solutions behave as $x\to0^+$ and as $x\to\infty$ depending on the roots of the indicial equation $m^2+(a-1)m+b=0$. Why does a logarithm appear in the repeated-root case, and what does it signify physically?}\label{ch39:cp-q127}
+\textbf{Behaviour.} Solutions are power laws, so only $\mathrm{Re}\,m$ matters. For a real root $m$, $x^m\to0$ as $x\to0^+$ if $m>0$ and $x^m\to\infty$ if $m<0$; as $x\to\infty$ the roles are reversed ($x^m\to\infty$ for $m>0$, $\to0$ for $m<0$). A solution is bounded at $0$ only if its root has $m\ge0$, and decays at infinity only if $m<0$. For complex roots $\alpha\pm\ii\beta$ the solution $x^\alpha[C_1\cos(\beta\ln x)+C_2\sin(\beta\ln x)]$ has envelope $x^\alpha$ with infinitely many oscillations as $x\to0$ and $x\to\infty$. They are periodic in $\ln x$: consecutive zeros are a fixed \emph{ratio} $\ee^{\pi/\beta}$ apart, a ``discrete scale invariance'' (not a fixed spacing as for $\sin x$).
+
+\textbf{Why a logarithm.} At a double root, $x^{m_1}$ and $x^{m_2}$ coincide and we lose a solution. The missing one is the limit of the difference quotient $(x^{m_1}-x^{m_2})/(m_1-m_2)\to\partial_mx^m=x^m\ln x$. In the variable $t=\ln x$ it is the usual $t\,\ee^{mt}$ of a double exponential root, and as in linear algebra a double root of a defective operator produces a generalized eigenvector. Near $x=0$, $x^m\ln x$ differs from $x^m$ by the slowly diverging factor $\ln x\to-\infty$, so it is more singular than $x^m$ by a logarithm; at infinity it grows faster by the factor $\ln x$.
+
+\textbf{Physical meaning.} A logarithm marks a marginal balance between two scalings. Examples that follow from the same equation: steady conduction in a cylinder, $r^2T''+rT'=0$ ($m=0$ double), gives $T=C_1+C_2\ln r$ because the heat flux through a circle of radius $r$ is $\propto rT'$ and must be constant; a two-dimensional line source has potential $\phi=\frac{Q}{2\pi}\ln r$. There is no pure power law that is both regular and decaying, and the logarithm is the case in between.
+\end{qa}
+
+\begin{qa}[notebook Q128]{Compare the Euler--Cauchy equation $x^2y''+axy'+by=0$ with constant-coefficient equations $y''+\alpha y'+\beta y=0$ and with general equations having a regular singular point solved by the Frobenius method. When is the Euler--Cauchy equation a special case of the Frobenius method?}\label{ch39:cp-q128}
+\textbf{Versus constant coefficients.} Constant-coefficient equations are invariant under translations $x\to x+c$ and their natural solutions are exponentials $\ee^{rx}$ with $r^2+\alpha r+\beta=0$. Euler--Cauchy equations are invariant under dilations $x\to\lambda x$ and their natural solutions are powers $x^m$ with $m^2+(a-1)m+b=0$. The change of variable $x=\ee^t$ links them: it turns the Euler--Cauchy equation into $Y_{tt}+(a-1)Y_t+bY=0$.
+
+\textbf{Frobenius.} For $y''+P(x)y'+Q(x)y=0$, the point $x=0$ is a regular singular point if $xP(x)=p(x)$ and $x^2Q(x)=q(x)$ are analytic at $0$. One tries $y=x^r\sum_{n\ge0}c_nx^n$, $c_0\ne0$. Inserting gives the indicial equation $I(r)=r(r-1)+p(0)r+q(0)=0$ and the recursion $I(r+n)c_n=-\sum_{k=1}^{n}\big[(r+n-k)p_k+q_k\big]c_{n-k}$, where $p_k,q_k$ are the Taylor coefficients of $p,q$.
+
+\textbf{Euler--Cauchy as a special case.} Here $P=a/x$, $Q=b/x^2$, so $p\equiv a$ and $q\equiv b$ are constants: $p_k=q_k=0$ for $k\ge1$. The right-hand side vanishes and the recursion becomes $I(r+n)c_n=0$. With $r$ a root of $I$, $c_0$ is free and $c_n=0$ for $n\ge1$ whenever $I(r+n)\ne0$, so the series collapses to the single term $c_0x^r$. (If the other root $r'$ equals $r+n$ it is simply another power solution; unlike the general Frobenius case, no logarithm is forced when the roots differ by an integer.) Euler--Cauchy equations are therefore exactly the regular singular equations with constant $p$ and $q$; the logarithm in the double-root case is the same $y_2=y_1\ln x+\dots$ that Frobenius theory gives, with the series part vanishing.
+
+\textbf{Summary.} Euler--Cauchy is the exactly scale-invariant (self-similar) limit of the Frobenius class, the Frobenius method is the perturbative extension in powers of $x$ about it, and constant-coefficient equations are Euler--Cauchy equations in $\ln x$.
+\end{qa}
+
+\begin{qa}[notebook Q129]{Derive the general solution of the non-homogeneous Euler--Cauchy equation $x^2y''+axy'+by=g(x)$ for $x>0$, using $t=\ln x$ and variation of parameters. Illustrate with $x^2y''-2y=x^3$.}\label{ch39:cp-q129}
+\textbf{Reduction.} With $t=\ln x$ and $Y(t)=y(\ee^t)$ (so $xy'=Y_t$, $x^2y''=Y_{tt}-Y_t$) the equation becomes the constant-coefficient problem
+\[ Y_{tt}+(a-1)Y_t+bY=G(t),\qquad G(t)=g(\ee^t). \]
+\textbf{Homogeneous part.} With indicial roots $m_1,m_2$: $y_h=C_1x^{m_1}+C_2x^{m_2}$ (distinct), $x^m(C_1+C_2\ln x)$ (double), $x^\alpha[C_1\cos(\beta\ln x)+C_2\sin(\beta\ln x)]$ (complex).
+
+\textbf{Particular solution.} Divide the original equation by $x^2$: $y''+\frac axy'+\frac b{x^2}y=g/x^2$. With $y_1,y_2$ the homogeneous solutions above and $W=y_1y_2'-y_2y_1'$,
+\[ y_p=-y_1\int\frac{y_2\,g}{x^2W}\,\dd x+y_2\int\frac{y_1\,g}{x^2W}\,\dd x, \qquad y=C_1y_1+C_2y_2+y_p . \]
+(The factor $x^{-2}$ is the new right-hand side.) Equivalently, in $t$: $Y_p=-Y_1\int\frac{Y_2G}{W_t}\dd t+Y_2\int\frac{Y_1G}{W_t}\dd t$, $W_t=Y_1Y_2'-Y_2Y_1'$, and one sets $t=\ln x$ at the end. When $G$ is a sum of $t^n\ee^{\lambda t}$ terms, undetermined coefficients is faster.
+
+\textbf{Example.} $x^2y''-2y=x^3$: $a=0,b=-2$, indicial equation $m^2-m-2=(m-2)(m+1)=0$, so $y_h=C_1x^2+C_2x^{-1}$. In $t$: $Y_{tt}-Y_t-2Y=\ee^{3t}$; try $Y_p=A\ee^{3t}$: $(9-3-2)A=1$, $A=\frac14$. Hence $y_p=x^3/4$ and
+\[ y=C_1x^2+\frac{C_2}{x}+\frac{x^3}{4}. \]
+(Direct check: $x^2\cdot\frac{6x}{4}-\frac{2x^3}{4}=x^3$.)
+\end{qa}
+
+\begin{qa}[notebook Q130]{How are higher-order Euler--Cauchy equations, such as $x^3y'''+a_2x^2y''+a_1xy'+a_0y=0$ or the fourth-order equation $x^4y^{(4)}+\dots=0$, solved? Give the general rule for distinct, repeated and complex roots, and work out one third-order and one fourth-order example.}\label{ch39:cp-q130}
+\textbf{Method.} For $x^ny^{(n)}+a_{n-1}x^{n-1}y^{(n-1)}+\dots+a_1xy'+a_0y=0$ with $x>0$, try $y=x^m$. Since $x^ky^{(k)}=m(m-1)\cdots(m-k+1)x^m$, the equation reduces to the indicial polynomial
+\[ P(m)=m(m-1)\cdots(m-n+1)+a_{n-1}m(m-1)\cdots(m-n+2)+\dots+a_1m+a_0=0 . \]
+\textbf{Roots.} A simple root $m$ gives $x^m$. A root of multiplicity $k$ gives $x^m,\,x^m\ln x,\dots,x^m(\ln x)^{k-1}$. A complex pair $\alpha\pm\ii\beta$ gives $x^\alpha\cos(\beta\ln x)$ and $x^\alpha\sin(\beta\ln x)$, multiplied by powers of $\ln x$ if repeated. This is the constant-coefficient rule in disguise, because $t=\ln x$ turns $x^ky^{(k)}$ into a polynomial in $\dd/\dd t$: $x^2y''=Y''-Y'$, $x^3y'''=Y'''-3Y''+2Y'$, and in general $x^ky^{(k)}=\frac{\dd}{\dd t}(\frac{\dd}{\dd t}-1)\cdots(\frac{\dd}{\dd t}-k+1)Y$. Hence $x^3y'''+ax^2y''+bxy'+cy=0$ becomes $Y'''+(a-3)Y''+(b-a+2)Y'+cY=0$.
+
+\textbf{Third-order example.} $x^3y'''-3x^2y''+6xy'-6y=0$. Then $m(m-1)(m-2)-3m(m-1)+6m-6=m^3-6m^2+11m-6=(m-1)(m-2)(m-3)=0$, so $y=C_1x+C_2x^2+C_3x^3$.
+
+\textbf{Fourth-order example.} $x^4y^{(4)}-2x^3y'''+x^2y''=0$. Then
+\[ m(m-1)(m-2)(m-3)-2m(m-1)(m-2)+m(m-1)=m(m-1)\,(m^2-7m+11)=0, \]
+because $(m-2)(m-3)-2(m-2)+1=m^2-7m+11$. The roots are $m=0,\,1$ and $m=\frac{7\pm\sqrt5}{2}\approx1.382,\,5.618$, so $y=C_1+C_2x+C_3x^{(7+\sqrt5)/2}+C_4x^{(7-\sqrt5)/2}$ (all roots are simple, so no logarithms; every term was verified by substitution).
+
+\textbf{Common mistake.} Forgetting the lower-order falling factorials in $P(m)$, which yields the wrong roots.
+\end{qa}
+
+\begin{qa}[notebook Q131]{Give examples of how Euler--Cauchy equations arise in mechanics, heat conduction and fluid flow. Why do radial and scale-invariant problems naturally lead to them?}\label{ch39:cp-q131}
+\textbf{Why they arise.} In polar, cylindrical or spherical coordinates the Laplacian of a radial function contains $\frac1r\frac{\dd}{\dd r}\big(r\frac{\dd}{\dd r}\big)$ or $\frac1{r^2}\frac{\dd}{\dd r}\big(r^2\frac{\dd}{\dd r}\big)$, and the other terms carry $1/r^2$. Multiplying by $r^2$ gives $r^2u''+\dots$: each derivative comes with its own power of $r$. This is because the geometry has no intrinsic length, so the equation is invariant under $r\to\lambda r$ and its solutions are power laws $r^m$ (and $\ln r$ when the exponents coincide).
+
+\textbf{Heat conduction.} Steady radial conduction in a long cylinder: $\frac1r(rT')'=0$, i.e.\ $r^2T''+rT'=0$. With $T=r^m$: $m^2=0$, a double root, so $T=C_1+C_2\ln r$ (flux through a circle $\propto rT'$ is constant). In a sphere, $r^2T''+2rT'=0$: $m(m-1)+2m=m(m+1)=0$, so $T=C_1+C_2/r$.
+
+\textbf{Mechanics.} Radial displacement in a thick-walled elastic cylinder (plane strain, no body force) obeys $r^2u''+ru'-u=0$: $m^2-1=0$, $m=\pm1$, so $u=C_1r+C_2/r$ (a uniform expansion plus the $1/r$ term that carries the effect of the inner cavity, the Lam\'e solution).
+
+\textbf{Fluid flow.} For potential flow in the plane with radial symmetry, $\phi=C_1+C_2\ln r$ is a line source or sink. For steady azimuthal flow $u_\theta(r)$ between concentric cylinders (Taylor--Couette) the viscous balance is $r^2u''+ru'-u=0$, again $m=\pm1$, hence $u_\theta=Ar+B/r$: $Ar$ is solid-body rotation (vorticity $2A$) and $B/r$ is an irrotational vortex; the constants follow from the no-slip conditions at the two cylinders.
+
+\textbf{Remember.} Scale invariance means no preferred length, so power laws; a repeated exponent signals a marginal balance and produces $\ln r$.
+\end{qa}
+
+\begin{qa}[notebook Q132]{The Wronskian of two differentiable functions $y_1(x)$ and $y_2(x)$ is $W=y_1y_2'-y_2y_1'$. If $y_1,y_2$ both solve $y''+p(x)y'+q(x)y=0$ with $p,q$ continuous on an interval $I$, prove Abel's identity $W(x)=W(x_0)\exp\!\big(-\int_{x_0}^xp(s)\,\dd s\big)$ and deduce that $W$ is either identically zero or never zero on $I$.}\label{ch39:cp-q132}
+\textbf{Definition.} $W(y_1,y_2)=\det\begin{pmatrix}y_1&y_2\\y_1'&y_2'\end{pmatrix}=y_1y_2'-y_2y_1'$.
+
+\textbf{Differentiate.} $W'=y_1'y_2'+y_1y_2''-y_2'y_1'-y_2y_1''=y_1y_2''-y_2y_1''$ (the mixed terms cancel).
+
+\textbf{Use the equation.} Each solution satisfies $y_i''=-py_i'-qy_i$. Then
+\[ W'=y_1(-py_2'-qy_2)-y_2(-py_1'-qy_1)=-p\,(y_1y_2'-y_2y_1')=-p\,W . \]
+The $q$-terms cancel, so $q$ plays no role.
+
+\textbf{Solve.} The first-order linear equation $W'+pW=0$ has integrating factor $\mu=\exp\int_{x_0}^xp$; then $(\mu W)'=0$, so $\mu W=W(x_0)$ and
+\[ W(x)=W(x_0)\exp\!\Big(-\int_{x_0}^xp(s)\,\dd s\Big). \]
+\textbf{Dichotomy.} The exponential is finite and strictly positive on $I$ (since $p$ is continuous, the integral is finite). So $W(x)=0$ exactly when $W(x_0)=0$: if $W$ vanishes at one point it vanishes everywhere, and otherwise it never vanishes. The Wronskian cannot have isolated zeros. (This is the same mechanism by which a linear first-order equation $W'=-pW$ cannot reach zero in finite time.)
+
+\textbf{Example.} $y''+y=0$: $p=0$, so $W$ is constant; for $\cos x,\sin x$ it equals $1$. For $y''+\frac1xy'+\dots$ on $x>0$, $W\propto1/x$.
+\end{qa}
+
+\begin{qa}[notebook Q134]{Let $y_1,y_2$ be two solutions of $y''+p(x)y'+q(x)y=0$ on an interval $I$ with $p,q$ continuous. Prove that $y_1,y_2$ are linearly independent if and only if $W(y_1,y_2)(x_0)\neq0$ at some point $x_0\in I$, and that then $W\neq0$ at every point.}\label{ch39:cp-q134}
+Let $W=y_1y_2'-y_2y_1'$. By Abel's identity, $W(x)=W(x_0)\exp(-\int_{x_0}^xp)$, and the exponential never vanishes, so $W(x_0)\neq0\iff W(x)\neq0$ for all $x\in I$. It therefore suffices to relate linear independence to $W(x_0)\ne0$ at one point.
+
+\textbf{Dependent $\Rightarrow W\equiv0$.} If $c_1y_1+c_2y_2=0$ on $I$ with, say, $c_2\ne0$, then $y_2=ky_1$ with $k=-c_1/c_2$, so $W=y_1(ky_1')-ky_1y_1'=0$ everywhere.
+
+\textbf{$W(x_0)=0\Rightarrow$ dependent.} If $W(x_0)=0$, the columns $(y_1(x_0),y_1'(x_0))^T$ and $(y_2(x_0),y_2'(x_0))^T$ of the determinant are linearly dependent in $\mathbb R^2$: there are constants $c_1,c_2$, not both zero, with $c_1y_1(x_0)+c_2y_2(x_0)=0$ and $c_1y_1'(x_0)+c_2y_2'(x_0)=0$. Put $z=c_1y_1+c_2y_2$. It solves the same linear equation and has $z(x_0)=z'(x_0)=0$. By uniqueness for the initial value problem (the zero function has the same data), $z\equiv0$ on $I$, so $y_1,y_2$ are dependent.
+
+\textbf{Conclusion.} Contrapositive of the two steps: independent $\iff W(x_0)\ne0$ for some $x_0$, and by Abel $\iff W(x)\ne0$ for all $x\in I$. Geometrically $W$ is the signed area of the parallelogram spanned by the phase-space vectors $(y_1,y_1')$ and $(y_2,y_2')$; the flow of the ODE rescales this area by the positive factor $\exp(-\int p)$ but never collapses it.
+\end{qa}
+
+\begin{qa}[notebook Q135]{If the Wronskian of two functions vanishes at one point, are the functions linearly dependent? Answer for arbitrary differentiable functions, giving counterexamples, and prove the implication when both functions solve the same second-order linear homogeneous ODE with continuous coefficients.}\label{ch39:cp-q135}
+\textbf{In general: no.} A Wronskian condition only says that the two vectors $(y_1,y_1')$ and $(y_2,y_2')$ are parallel at that point. Examples: $y_1=x$, $y_2=x^2$ have $W=x^2$, zero at $x=0$ but the functions are independent. Even $W\equiv0$ does not suffice for arbitrary $C^1$ functions: $y_1=x^3$, $y_2=|x|^3$ on $\mathbb R$ have $y_2'=3x|x|$ and $W=3x^4|x|-3x^2|x|^3=0$ for all $x$, yet $y_2=\pm y_1$ with the sign changing at $0$, so no single constant relates them.
+
+\textbf{For solutions of $y''+py'+qy=0$, $p,q\in C(I)$: yes.} Suppose $W(x_0)=0$. Then there are $(c_1,c_2)\ne(0,0)$ with $c_1y_1(x_0)+c_2y_2(x_0)=0$ and $c_1y_1'(x_0)+c_2y_2'(x_0)=0$ (singular $2\times2$ system). The function $z=c_1y_1+c_2y_2$ solves the same linear equation with $z(x_0)=z'(x_0)=0$. The zero function solves the same initial value problem, so by uniqueness $z\equiv0$ on all of $I$, i.e.\ $c_1y_1+c_2y_2\equiv0$: the solutions are dependent. (Equivalently by Abel's identity $W\equiv0$.)
+
+\textbf{Why the examples do not contradict this.} $x$ and $x^2$ solve $y''-\frac2xy'+\frac2{x^2}y=0$, whose coefficients are \emph{not} continuous at $x=0$, so uniqueness fails there (many solutions have $y(0)=y'(0)=0$), and $W=x^2$ may vanish at $0$. Likewise $x^3$ and $|x|^3$ cannot solve one second-order linear equation with continuous coefficients. The key is the uniqueness theorem, not the determinant.
+\end{qa}
+
+\begin{qa}[notebook Q137]{Compute the Wronskian of a fundamental pair for (a) the constant-coefficient equation $ay''+by'+cy=0$, (b) the Euler--Cauchy equation $x^2y''+\alpha xy'+\beta y=0$, and (c) the ODEs that arise in unsteady parallel flow near a wall: Stokes' second problem ($\nu U''=\ii\omega U$) and the similarity form $f''+2\eta f'=0$ of Stokes' first problem. Check each against Abel's identity.}\label{ch39:cp-q137}
+Abel's identity for $y''+py'+qy=0$: $W(x)=W(x_0)\exp(-\int_{x_0}^xp)$. Only the coefficient $p$ of $y'$ matters.
+
+\textbf{(a) Constant coefficients.} Standard form: $p=b/a$, so $W\propto\ee^{-bx/a}$. Direct check with roots $r_1\ne r_2$ ($r_1+r_2=-b/a$): $W(\ee^{r_1x},\ee^{r_2x})=(r_2-r_1)\ee^{(r_1+r_2)x}=(r_2-r_1)\ee^{-bx/a}$. For a double root $r$ ($2r=-b/a$): $W(\ee^{rx},x\ee^{rx})=\ee^{2rx}=\ee^{-bx/a}$.
+
+\textbf{(b) Euler--Cauchy.} Standard form: $p=\alpha/x$, so $W=W(x_0)\exp(-\int_{x_0}^x\alpha/s\,\dd s)=Cx^{-\alpha}$. Direct check: for distinct roots, $W(x^{m_1},x^{m_2})=(m_2-m_1)x^{m_1+m_2-1}=(m_2-m_1)x^{-\alpha}$, since $m_1+m_2=1-\alpha$. For a double root, $W(x^m,x^m\ln x)=x^{2m-1}=x^{-\alpha}$, since $2m=1-\alpha$.
+
+\textbf{(c1) Stokes' second problem} (oscillating wall, $u=\mathrm{Re}\,[U(y)\ee^{\ii\omega t}]$, kinematic viscosity $\nu$): $\nu U''=\ii\omega U$ gives $U''-\lambda^2U=0$, $\lambda^2=\ii\omega/\nu$, $\lambda=(1+\ii)/\delta_s$, $\delta_s=\sqrt{2\nu/\omega}$. With $U_{1,2}=\ee^{\pm\lambda y}$: $W=-2\lambda$, a constant, as Abel predicts since $p=0$.
+
+\textbf{(c2) Stokes' first problem} (impulsively started wall): $u=U_0f(\eta)$, $\eta=y/(2\sqrt{\nu t})$ obeys $f''+2\eta f'=0$, i.e.\ $p=2\eta$, so $W=Ce^{-\eta^2}$. A fundamental pair is $f_1=1$, $f_2=\mathrm{erf}\,\eta$, and $W=f_2'=\frac2{\sqrt\pi}\ee^{-\eta^2}$, in agreement. The decay $\ee^{-\eta^2}$ reflects that the shear is confined to $y=O(\sqrt{\nu t})$.
+\end{qa}
+
+\begin{qa}[notebook Q138]{Given two functions $y_1,y_2$ and a second-order linear homogeneous ODE $y''+p(x)y'+q(x)y=0$ with continuous coefficients, how do you use the Wronskian to decide whether they form a fundamental set of solutions? Illustrate with $y''-y=0$, $y_1=\ee^x$, $y_2=\ee^{-x}$.}\label{ch39:cp-q138}
+\textbf{Test.} $\{y_1,y_2\}$ is a fundamental set on $I$ (i.e.\ a basis of the two-dimensional solution space) if and only if (1) both functions solve the ODE, $L[y_i]=y_i''+py_i'+qy_i=0$, and (2) $W(y_1,y_2)=y_1y_2'-y_2y_1'\ne0$ at one (hence, by Abel's identity, every) point of $I$. Then the general solution is $y=C_1y_1+C_2y_2$. If $W=0$ at one point, then $W\equiv0$ and the pair is dependent (spans only a line). Step (1) cannot be skipped: $W\neq0$ for two functions that are not solutions says nothing.
+
+\textbf{Example.} Both $\ee^x$ and $\ee^{-x}$ satisfy $y''=y$. Then
+\[ W=\ee^x(-\ee^{-x})-\ee^{-x}\ee^x=-2\ne0, \]
+constant, as it must be since $p=0$. So $y=C_1\ee^x+C_2\ee^{-x}$ is the general solution on any interval.
+
+\textbf{Second example (fundamental only away from a singular point).} $y_1=x$, $y_2=x^2$ solve $y''-\frac2xy'+\frac2{x^2}y=0$ on $x>0$, with $W=x\cdot2x-x^2=x^2\ne0$ for $x>0$, a fundamental set on $(0,\infty)$; consistent with Abel since $p=-2/x$ gives $W\propto x^2$. At $x=0$ the coefficients are not continuous, $W(0)=0$, and the dichotomy theorem does not apply there.
+\end{qa}
+
+\begin{qa}[notebook Q139]{Suppose one nonzero solution $y_1(x)$ of $y''+p(x)y'+q(x)y=0$ is known. Use the Wronskian and Abel's identity to construct a second independent solution, and show that this is the method of reduction of order.}\label{ch39:cp-q139}
+\textbf{Idea.} Any second solution $y_2$ has Wronskian $W=y_1y_2'-y_2y_1'$ that, by Abel, equals $C\exp(-\int p)$. Writing $W=y_1^2\,(y_2/y_1)'$ turns this into a first-order equation for the ratio.
+
+\textbf{Derivation.} Set $y_2=v(x)y_1(x)$. Then $y_2'=v'y_1+vy_1'$ and
+\[ W=y_1(v'y_1+vy_1')-vy_1y_1'=v'y_1^2 . \]
+Abel gives $W=C\exp(-\int^xp)$, so
+\[ v'=C\,\frac{\exp\!\big(-\int^xp(s)\,\dd s\big)}{y_1^2},\qquad y_2=y_1(x)\int^x\frac{\exp\!\big(-\int^\xi p(s)\,\dd s\big)}{y_1(\xi)^2}\,\dd\xi . \]
+The integration constant only adds a multiple of $y_1$, and $C$ is an irrelevant scale. This is reduction of order: the substitution $y_2=vy_1$ removes $v$ itself from the equation, leaving a first-order equation for $v'$ (namely $y_1v''+(2y_1'+py_1)v'=0$), which is the same as $W'=-pW$. The pair is independent, since $W=\exp(-\int p)\ne0$, on any interval where $y_1\ne0$ (where $v$ is defined).
+
+\textbf{Example.} $y''-2y'+y=0$, $y_1=\ee^x$, $p=-2$: $W=\ee^{2x}$, $v'=\ee^{2x}/\ee^{2x}=1$, $v=x$, so $y_2=x\ee^x$ (checked by substitution), the double-root solution. The same recipe gives $x^m\ln x$ for the double root of an Euler--Cauchy equation: $p=a/x$, $y_1=x^m$, $2m=1-a$ gives $v'=x^{-a}/x^{2m}=1/x$.
+\end{qa}
+
+\begin{qa}[notebook Q140]{Derive the variation-of-parameters formula for $y''+p(x)y'+q(x)y=g(x)$ and explain the role of the Wronskian of the homogeneous solutions. Why must it be nonzero?}\label{ch39:cp-q140}
+Let $y_1,y_2$ solve the homogeneous equation (a fundamental pair) with Wronskian $W=y_1y_2'-y_2y_1'$. Seek $y_p=u_1y_1+u_2y_2$ with unknown functions $u_1,u_2$.
+
+\textbf{Derivation.} $y_p'=u_1'y_1+u_2'y_2+u_1y_1'+u_2y_2'$. Since there are two unknown functions but one equation, we are free to impose $u_1'y_1+u_2'y_2=0$; then $y_p'=u_1y_1'+u_2y_2'$ and $y_p''=u_1'y_1'+u_2'y_2'+u_1y_1''+u_2y_2''$. Substituting into the equation, the terms multiplying $u_1$ and $u_2$ vanish because $y_1,y_2$ solve the homogeneous equation, leaving $u_1'y_1'+u_2'y_2'=g$. So
+\[ \begin{pmatrix}y_1&y_2\\y_1'&y_2'\end{pmatrix}\begin{pmatrix}u_1'\\u_2'\end{pmatrix}=\begin{pmatrix}0\\g\end{pmatrix}. \]
+The determinant of this matrix is exactly $W$. Cramer's rule gives $u_1'=-y_2g/W$, $u_2'=y_1g/W$, hence
+\[ y_p=-y_1\int\frac{y_2g}{W}\dd x+y_2\int\frac{y_1g}{W}\dd x,\qquad y=C_1y_1+C_2y_2+y_p . \]
+\textbf{Why $W\ne0$.} $W$ is the determinant of the linear system for $(u_1',u_2')$; if $W=0$ the system is singular (the two columns are proportional, as for dependent solutions) and $u_1',u_2'$ cannot be solved for; also, two dependent solutions do not span the solution space. Abel's identity shows $W\ne0$ at one point implies $W\ne0$ on all of $I$, so the system stays invertible throughout the interval and the formula is valid everywhere there.
+
+\textbf{Example.} $y''+y=\sec x$ ($W=1$ for $\cos x,\sin x$) gives $u_1'=-\tan x$, $u_2'=1$, so $y_p=\cos x\ln\cos x+x\sin x$.
+\end{qa}
+
+\begin{qa}[notebook Q141]{How does the Wronskian generalise from a second-order linear ODE to an $n$-th order linear ODE and to a first-order linear system $\mathbf y'=A(x)\mathbf y$? State the generalised Abel (Liouville) formula and show how the second-order case follows from it.}\label{ch39:cp-q141}
+\textbf{Second order.} $y''+py'+qy=0$: $W(y_1,y_2)=\det\begin{pmatrix}y_1&y_2\\y_1'&y_2'\end{pmatrix}$, $W'=-pW$.
+
+\textbf{$n$-th order.} For $y^{(n)}+a_{n-1}(x)y^{(n-1)}+\dots+a_0(x)y=0$ with continuous coefficients the solution space has dimension $n$. For $n$ solutions the Wronskian is the $n\times n$ determinant whose $j$th column is $(y_j,y_j',\dots,y_j^{(n-1)})^T$. The solutions are a fundamental set iff $W\ne0$ at one point (equivalently everywhere), and
+\[ W'=-a_{n-1}W,\qquad W(x)=W(x_0)\exp\!\Big(-\int_{x_0}^xa_{n-1}(s)\,\dd s\Big), \]
+because differentiating the determinant row by row, the derivative of each of the first $n-1$ rows is the next row (a repeated row, determinant zero), leaving only the last row replaced by $y^{(n)}=-\sum_ka_ky^{(k)}$; subtracting multiples of the other rows leaves $-a_{n-1}$ times the original last row.
+
+\textbf{First-order systems.} For $\mathbf y'=A(x)\mathbf y$, $\mathbf y\in\mathbb R^n$, take $n$ solution vectors as the columns of the fundamental matrix $\Phi(x)$ (the ``Wronskian matrix''); $W=\det\Phi$. Jacobi's formula $(\det\Phi)'=\det\Phi\ \mathrm{tr}(\Phi'\Phi^{-1})=\det\Phi\ \mathrm{tr}A$ gives Liouville's formula
+\[ W(x)=W(x_0)\exp\!\Big(\int_{x_0}^x\mathrm{tr}\,A(s)\,\dd s\Big). \]
+\textbf{Connection.} The scalar $n$-th order equation is the system for $\mathbf u=(y,y',\dots,y^{(n-1)})^T$ with the companion matrix $A$ (ones on the superdiagonal, last row $-a_0,\dots,-a_{n-1}$), and $\mathrm{tr}A=-a_{n-1}$; so Liouville reduces to Abel, and $W$ of the scalar equation is $\det\Phi$ of the system.
+
+\textbf{Interpretation.} $W$ is the oriented volume of the parallelepiped spanned by the solution vectors in phase space, and $\mathrm{tr}A$ is the divergence of the linear flow field: the volume is stretched at the rate $\mathrm{tr}A$, just as for a fluid element in a flow with velocity gradient $A$ (compare $\dd J/\dd t=J\nabla\!\cdot\!\mathbf u$). It vanishes everywhere or nowhere.
+\end{qa}
+
+\begin{qa}[notebook Q142]{Prove that the set of solutions of $y''+p(x)y'+q(x)y=0$ on an interval $I$, with $p,q$ continuous, is a two-dimensional vector space, and show that two solutions form a basis exactly when their Wronskian is nonzero.}\label{ch39:cp-q142}
+\textbf{Vector space.} Let $S=\{y\in C^2(I):y''+py'+qy=0\}$. Since $L[y]=y''+py'+qy$ is linear, $L[\alpha y+\beta z]=\alpha L[y]+\beta L[z]=0$ for $y,z\in S$: $S$ is closed under linear combinations and contains $0$.
+
+\textbf{Dimension $=2$.} Fix $x_0\in I$ and define $T:S\to\mathbb R^2$, $T(y)=(y(x_0),y'(x_0))^T$. $T$ is linear. By the existence and uniqueness theorem for linear initial value problems with continuous coefficients, for every $(a,b)\in\mathbb R^2$ there is exactly one solution with $y(x_0)=a$, $y'(x_0)=b$. Existence means $T$ is onto; uniqueness means $T$ is one-to-one (if $T(y)=0$, then $y$ and the zero function solve the same IVP, so $y\equiv0$). Thus $T$ is an isomorphism, $S\cong\mathbb R^2$ and $\dim S=2$.
+
+\textbf{Wronskian as a basis test.} Two elements $y_1,y_2$ of a two-dimensional space form a basis iff they are independent iff their images under the isomorphism $T$ are independent in $\mathbb R^2$, i.e.\ iff
+\[ \det\begin{pmatrix}y_1(x_0)&y_2(x_0)\\y_1'(x_0)&y_2'(x_0)\end{pmatrix}=W(y_1,y_2)(x_0)\ne0 . \]
+The point $x_0$ was arbitrary, and Abel's identity ($W(x)=W(x_0)\ee^{-\int_{x_0}^xp}$) shows that $W\ne0$ at one point implies $W\neq0$ at all points of $I$, so the test does not depend on where it is applied.
+
+\textbf{Consequence.} Every solution is $C_1y_1+C_2y_2$, where $(C_1,C_2)$ is found by solving the $2\times2$ system with matrix $\begin{pmatrix}y_1&y_2\\y_1'&y_2'\end{pmatrix}(x_0)$ for the initial data (it is invertible because $W\ne0$). The Wronskian is the determinant of the map from coefficients to initial data.
+\end{qa}
+
+\begin{qa}[notebook Q143]{What happens to Abel's identity for the Wronskian of $y''+p(x)y'+q(x)y=0$ if the coefficients $p$ and $q$ are discontinuous? Does the formula $W(x)=W(x_0)\exp(-\int_{x_0}^xp)$ still hold?}\label{ch39:cp-q143}
+\textbf{Where continuity is used.} The derivation $W'=y_1y_2''-y_2y_1''=-pW$ needs $y_i''$ to exist and the IVP to be uniquely solvable. With continuous $p,q$ both hold. The coefficient $q$ drops out and only $p$ enters.
+
+\textbf{Jump (bounded) discontinuities.} If $p,q$ are bounded and piecewise continuous, the equation still has a unique solution for given $y(x_0),y'(x_0)$ in the Carath\'eodory sense: $y$ and $y'$ are continuous across a jump, $y''$ is only piecewise continuous (defined except at the jumps, and $y'$ is absolutely continuous). The identity $W'=-pW$ then holds except at the jumps, $W$ is continuous and absolutely continuous, and so Abel's identity \emph{still holds on the whole interval}, with $\int p$ an ordinary (Lebesgue) integral; a continuous function $p$ is not needed, only $p\in L^1_{\mathrm{loc}}$. Also true: $W\ne0$ everywhere or $W\equiv0$ everywhere. Example: $p=0$ for $x<0$, $p=2$ for $x>0$, $q=0$. Take $y_1=1$ and $y_2'=\exp(-\int_0^xp)$, which is $1$ for $x<0$ and $\ee^{-2x}$ for $x>0$; $W=y_2'$ is continuous and equals $\exp(-\int_0^xp)$.
+
+\textbf{When it fails.} (i) If $p$ is not locally integrable (a singular coefficient such as $p=-2/x$ at $x=0$), the exponential is zero or infinite there: for $x$ and $x^2$ solving $y''-\frac2xy'+\frac2{x^2}y=0$, $W=x^2$ vanishes at $x=0$ although the functions are independent, and uniqueness of the IVP is lost at $x=0$. Abel's formula holds separately on $x>0$ and $x<0$. (ii) If the model imposes jump conditions on $y$ or $y'$ across an interface (for example a $\delta$-function in $p$ or $q$, or a concentrated force), then $y'$ jumps, $W$ jumps by the matching rule, and one applies Abel's identity piecewise on each smooth segment, then connects segments by the jump conditions.
+
+\textbf{Conclusion.} Abel's identity holds on any interval of continuity of $p$; it extends across bounded jumps (with $W$ continuous) and fails only through non-integrable singularities or imposed jump conditions.
+\end{qa}

@@ -1,0 +1,105 @@
+%%CH 25
+\begin{qa}[notebook Q1480]{The complex potential $w(z)=\phi+\mathrm i\psi$ and conformal mapping solve many plane flow problems, for instance flow past a cylinder or a Joukowski airfoil. Why are these methods restricted to two-dimensional, incompressible, irrotational and inviscid flow, and why do viscosity and boundary layers change real airfoil flow so fundamentally?}\label{ch25:cp-q1480}
+\textbf{Where the method comes from.} Take a plane flow with velocity $\bm u=(u,v)$. Incompressibility $\partial_xu+\partial_yv=0$ lets us introduce a stream function $\psi$ with $u=\partial_y\psi$, $v=-\partial_x\psi$. Irrotationality $\partial_xv-\partial_yu=0$ lets us introduce a potential $\phi$ with $u=\partial_x\phi$, $v=\partial_y\phi$. Together they say $\phi_x=\psi_y$, $\phi_y=-\psi_x$, the Cauchy--Riemann equations, so $w(z)=\phi+\mathrm i\psi$ is an analytic function of the single complex variable $z=x+\mathrm iy$, with $\mathrm dw/\mathrm dz=u-\mathrm iv$. Conformal maps $z\to\zeta(z)$ turn one analytic flow into another and preserve the boundary conditions, so a circle can be mapped onto an airfoil.
+
+\textbf{Why each restriction is needed.}
+\begin{itemize}
+\item \emph{Two-dimensional:} analytic function theory exists for one complex variable. In three dimensions no such calculus exists (the stream function becomes a vector, and the two conditions no longer combine into one analytic function), so one must solve $\nabla^2\phi=0$ directly.
+\item \emph{Incompressible:} the existence of the scalar $\psi$ and the harmonic equation rest on $\nabla\!\cdot\!\bm u=0$. With density variations $\nabla\!\cdot(\rho\bm u)=0$ gives $\nabla^2\phi=-\bm u\!\cdot\!\nabla\rho/\rho\neq0$ (subsonic) and the equation even changes type to hyperbolic when the flow is supersonic.
+\item \emph{Irrotational:} a vorticity $\omega=v_x-u_y\neq0$ makes $\nabla^2\psi=-\omega\neq0$, so $\psi$ is no longer harmonic and $w$ is not analytic.
+\item \emph{Inviscid:} irrotationality is preserved in time only without viscosity (Kelvin's theorem); viscosity creates vorticity at walls through the no-slip condition and diffuses it into the flow. The potential solution also can only satisfy $\bm u\!\cdot\!\bm n=0$ at a wall and not $\bm u=0$.
+\end{itemize}
+
+\textbf{What viscosity changes.} At high Reynolds number the potential solution is the correct \emph{outer} flow, but a thin boundary layer carries all the wall friction. Against the adverse pressure gradient on the rear of a body the layer can separate and form a wake, which destroys the fore--aft pressure symmetry. The potential solution therefore predicts zero drag (d'Alembert's paradox, \qref{ch25:dalembert}), cannot predict stall, and fixes lift only after the Kutta condition (a viscous-origin rule, \qref{ch25:kj}) selects the circulation.
+
+\textbf{What to remember.} The method needs $\nabla^2\psi=0$ in two dimensions; each of the four assumptions is exactly what makes that equation hold.
+\end{qa}
+\begin{qa}[notebook Q1486]{Potential flow of an incompressible fluid is governed by Laplace's equation $\nabla^2\phi=0$ for the velocity potential $\phi$ (with $\bm u=\nabla\phi$). Explain the superposition principle: why can elementary flows such as a uniform stream, a source, a doublet and a vortex simply be added to make new flows, and what does not add?}\label{ch25:cp-q1486}
+\textbf{Linearity of the kinematics.} Laplace's equation is linear: if $\phi_1,\dots,\phi_n$ each satisfy $\nabla^2\phi_k=0$, then for any constants $a_k$ the sum $\phi=\sum a_k\phi_k$ gives $\nabla^2\phi=\sum a_k\nabla^2\phi_k=0$. The velocity $\bm u=\nabla\phi=\sum a_k\bm u_k$ is divergence free and irrotational, and in two dimensions the stream functions add too, $\psi=\sum a_k\psi_k$ (equivalently the complex potentials add, $w=\sum a_kw_k$). The boundary conditions are linear as well: the impermeability condition $\partial\phi/\partial n=0$ on the body and the decay or uniform stream at infinity are satisfied by the sum if the contributions combine to the right value.
+
+\textbf{Why the dynamics still works.} The Euler momentum equation contains the nonlinear term $(\bm u\!\cdot\!\nabla)\bm u$, so flows in general do not superpose. For irrotational flow, $(\bm u\!\cdot\!\nabla)\bm u=\nabla(\tfrac12|\bm u|^2)$ is a pure gradient and is absorbed into the pressure through Bernoulli's equation $p+\tfrac12\rho|\bm u|^2=\text{const}$. The kinematic problem decouples from the dynamics: first find $\bm u$ by solving the linear problem, then compute $p$ afterwards.
+
+\textbf{What does not superpose.} The pressure is quadratic in velocity, $p=p_\infty+\tfrac12\rho(U^2-|\bm u|^2)$, so the pressure of a sum is not the sum of the pressures; there are cross terms. Example: a uniform stream $U$ plus a doublet gives the flow past a cylinder of radius $a$, with surface speed $2U\sin\theta$ and $p-p_\infty=\tfrac12\rho U^2(1-4\sin^2\theta)$, which contains the cross term between stream and doublet. Adding a vortex adds a further cross term, and this term is the lift.
+
+\textbf{Limit.} Superposition fails once vorticity or viscosity enters (the equation for $\bm u$ is then nonlinear), and therefore for turbulence.
+\end{qa}
+\begin{qa}[notebook Q1489]{The point source, sink, doublet and vortex of two-dimensional potential flow all have velocity that becomes infinite at the singular point (for instance $u_r=m/(2\pi r)$ for a source of strength $m$ and $u_\theta=\Gamma/(2\pi r)$ for a vortex of circulation $\Gamma$). Describe the singularities of these four elementary flows, say why they are unphysical, and explain why they are nevertheless very useful.}\label{ch25:cp-q1489}
+\textbf{The singularities.} In polar coordinates $(r,\theta)$ about the singular point:
+\begin{center}\begin{tabular}{lll}\toprule flow & velocity & behaviour at $r\to0$\\\midrule
+source/sink, strength $m$ & $u_r=m/(2\pi r)$ & $|\bm u|\sim r^{-1}$, flux $m$ emerges from a point\\
+vortex, circulation $\Gamma$ & $u_\theta=\Gamma/(2\pi r)$ & $|\bm u|\sim r^{-1}$, all vorticity in a point\\
+doublet, moment $\mu$ & $|\bm u|=\mu/(2\pi r^2)$ & $|\bm u|\sim r^{-2}$, source plus sink merged\\\bottomrule\end{tabular}\end{center}
+All are exact solutions of $\nabla^2\phi=0$ everywhere except at the point itself.
+
+\textbf{Why unphysical.} Infinite speed would need infinite pressure drop (Bernoulli gives $p\to-\infty$) and infinite kinetic energy per unit depth: $\int\tfrac12\rho u^2\,2\pi r\,\mathrm dr\sim\int\mathrm dr/r$ diverges logarithmically at $r\to0$ for the source and vortex. Real fluid has viscosity (a real vortex has a viscous core, $r_c\sim\sqrt{\nu t}$, with solid-body rotation inside, as in the Rankine and Lamb--Oseen vortices), molecules have finite size, and a real source has a finite nozzle.
+
+\textbf{Why useful.} (i) Away from the singular point the field is an exact, smooth flow, and what matters at distance is only the strength ($m$, $\Gamma$, $\mu$), because the field is the leading term of a multipole expansion: a real finite core of radius $r_c$ perturbs the flow at $r\gg r_c$ only at relative order $(r_c/r)^2$ or smaller. (ii) By linearity, singularities can be distributed over a body surface or its interior to build a flow with a given boundary shape; a body in a uniform stream is represented by sources and doublets (thickness) and vortices (lift) as in panel methods. (iii) The strengths have clear meanings: $m$ is the volume flux, $\Gamma$ the circulation, giving direct links to forces such as $L'=\rho U\Gamma$.
+
+\textbf{What to remember.} The singularity is placed inside the body or the core, i.e.\ outside the fluid domain where the solution is used.
+\end{qa}
+\begin{qa}[notebook Q1490]{Explain why potential flow, with velocity $\bm u=\nabla\phi$ and $\nabla^2\phi=0$ found by superposing sources, doublets and vortices, cannot predict boundary layers, skin friction, flow separation, turbulence or viscous dissipation, and what it still predicts well.}\label{ch25:cp-q1490}
+\textbf{Starting point.} Potential flow assumes $\nu=0$ (inviscid) and $\bm\omega=\nabla\times\bm u=0$ (irrotational). The momentum equation becomes Euler's equation and reduces to Bernoulli's equation $p+\tfrac12\rho|\bm u|^2=\text{const}$; the only wall condition that can be imposed is $\bm u\!\cdot\!\bm n=0$ (no flow through the wall), since $\nabla^2\phi=0$ is second order and takes one condition on a boundary.
+
+\textbf{What is missing, item by item.}
+\begin{itemize}
+\item \emph{Boundary layers:} no-slip $\bm u=0$ cannot be imposed, so the solution slips along the wall with a finite tangential speed (for the cylinder $2U\sin\theta$). The layer in which velocity falls to zero is created by viscous diffusion, $\nu\partial^2u/\partial y^2$.
+\item \emph{Skin friction:} the wall shear stress $\tau_w=\mu\,\partial u/\partial y|_w$ is proportional to $\mu=0$ and the velocity gradient resolved in the layer, so it vanishes.
+\item \emph{Separation:} it occurs when the near-wall fluid, decelerating against an adverse pressure gradient, has $\partial u/\partial y|_w=0$ and reverses. Without a viscous layer there is no near-wall momentum to exhaust, and the flow stays attached.
+\item \emph{Turbulence and wakes:} they need vorticity production at walls, vortex stretching and a cascade; potential flow has $\bm\omega\equiv0$ outside singularities and the vorticity equation $\mathrm D\bm\omega/\mathrm Dt=(\bm\omega\!\cdot\!\nabla)\bm u+\nu\nabla^2\bm\omega$ is trivially satisfied.
+\item \emph{Dissipation:} the rate per volume $2\mu e_{ij}e_{ij}$ ($e_{ij}$ the strain rate) is zero when $\mu=0$, and the flow is reversible.
+\item \emph{Drag:} with none of the above the pressure on a closed body is fore--aft symmetric and the drag is zero (d'Alembert's paradox, \qref{ch25:dalembert}).
+\end{itemize}
+
+\textbf{What it does predict.} At $\mathrm{Re}\gg1$ the viscous terms are small outside thin layers, so potential flow is a good description of the outer pressure field, streamline pattern, stagnation points and (given the circulation from the Kutta condition) lift of attached flows over streamlined shapes. It supplies the pressure gradient that the boundary-layer equations need.
+
+\textbf{What to remember.} Potential flow is the outer inviscid limit of the Navier--Stokes equations, not a complete flow.
+\end{qa}
+\begin{qa}[notebook Q1497]{A circular cylinder of radius $a$ spinning about its axis with angular velocity $\Omega$ sits in a uniform stream of speed $U$ perpendicular to its axis in a viscous fluid (the Magnus effect). Why does the rotation produce a lift force per unit length, how large is it, and in which direction does it act? Give numbers for $a=0.1$ m, $U=10$ m/s, $\Omega=100$ rad/s in air of density $1.2$ kg/m$^3$.}\label{ch25:cp-q1497}
+\textbf{Mechanism.} Because of the no-slip condition the spinning surface drags the neighbouring fluid around with it and the outer flow acquires circulation $\Gamma$ (this is where viscosity is essential: in an inviscid flow starting from rest Kelvin's theorem forbids it). Outside the boundary layer the flow is the potential flow of the stream plus doublet plus a vortex, with surface speed $|u_\theta|=|{-2U\sin\theta}+\Gamma/(2\pi a)|$ (counter-clockwise positive $\Gamma$, $\theta$ measured counter-clockwise from the downstream axis; the sign convention only decides which side is faster). On the side where the surface moves with the stream the speed is raised, on the other side lowered. Bernoulli's relation $p=p_\infty+\tfrac12\rho(U^2-u_\theta^2)$ gives a lower pressure on the fast side, hence a net force perpendicular to the stream. Integrating the pressure gives the Kutta--Joukowski result $L'=\rho U|\Gamma|$ (\qref{ch25:kj}).
+
+\textbf{Direction.} Lift points from the side that moves against the stream towards the side that moves with it. For a stream towards $+x$ and counter-clockwise rotation, the top surface moves in $-x$ (against the stream, slow, high pressure) and the bottom moves in $+x$ (fast, low pressure), so the force is \emph{downward}; clockwise spin lifts upward.
+
+\textbf{Size.} If the fluid adjacent to the surface co-rotated rigidly the circulation would be $\Gamma=2\pi a\,(\Omega a)=2\pi a^2\Omega$ (the viscous solution $u_\theta=\Omega a^2/r$ of a cylinder spinning in still fluid). This is an upper estimate for a stream, because the real value is lower. Then $\Gamma=2\pi(0.1)^2(100)=6.28$ m$^2$/s and
+$$L'=\rho U\Gamma=1.2\times10\times6.28\approx75\ \text{N/m},\qquad C_L=\frac{L'}{\tfrac12\rho U^2\,2a}=\frac{\Gamma}{Ua}=2\pi\frac{\Omega a}{U}\approx6.3,$$
+with spin ratio $\Omega a/U=1$. Potential flow gives the two stagnation points merging on the surface at $\Gamma=4\pi aU$, i.e.\ $\Omega a/U=2$; beyond this the stagnation point leaves the cylinder (\qref{ch25:jq-2}).
+
+\textbf{Real flow.} The boundary layer separates later on the side moving with the stream and earlier on the other, which makes the wake asymmetric and adds to the lift; measured lift coefficients of spinning cylinders at high spin ratio are of order a few units, so the potential estimate is an upper bound, not an exact value. Drag does not vanish: wake and pressure drag remain.
+\end{qa}
+\begin{qa}[notebook Q1498]{Compare the flow of a uniform stream of speed $U$ past a circular cylinder of radius $a$ in three cases: non-rotating potential flow, rotating (circulation $\Gamma$) potential flow, and the real viscous flow at a large Reynolds number $\mathrm{Re}=Ua/\nu$. For each, state the surface velocity, the pressure distribution, the lift and the drag, and say what viscosity and boundary layers change.}\label{ch25:cp-q1498}
+\textbf{Case 1, non-rotating potential flow.} With $\theta$ measured from the downstream axis, $u_\theta(a,\theta)=-2U\sin\theta$, hence $C_p=(p-p_\infty)/(\tfrac12\rho U^2)=1-4\sin^2\theta$, symmetric about both axes. The force from integrating $-p\bm n$ over the surface vanishes in both directions: $L'=D'=0$. The streamlines close smoothly behind the cylinder (a rear stagnation point with full pressure recovery, $C_p=1$) and there is no wake.
+
+\textbf{Case 2, potential flow with circulation.} The surface speed becomes $u_\theta=-2U\sin\theta+\Gamma/(2\pi a)$, so $C_p=1-(2\sin\theta-\Gamma/(2\pi aU))^2$ is symmetric left--right but not top--bottom. Integration gives $L'=\rho U\Gamma$ (\qref{ch25:kj}), but the drag is still $D'=0$ because the pressure remains fore--aft symmetric. The value of $\Gamma$ is not determined by the potential theory.
+
+\textbf{Case 3, real flow.} The no-slip condition produces a boundary layer. On the rear half the potential pressure rises ($\mathrm dp/\mathrm dx>0$), the near-wall fluid, already slowed by friction, cannot reach the rear stagnation point and separates. For a laminar layer ($\mathrm{Re}\sim10^5$) the separation is near $\theta\approx80^\circ$ from the front stagnation point. The wake has a nearly constant low base pressure (suction) instead of the recovery to $C_p=+1$, so the front overpressure is not balanced by the rear and a pressure drag of order $C_D\sim1$ appears; skin friction is a few per cent of it. At moderate Reynolds number ($\mathrm{Re}\gtrsim50$) the wake is unsteady, with alternating vortex shedding (the K\'arm\'an street) and a fluctuating lift of zero mean for the non-rotating cylinder. If the cylinder spins, separation is delayed on the side moving with the stream and advanced on the other.
+
+\textbf{Summary.} Potential flow gives the right front-half pressure and the stagnation point; it misses the wake, the drag, the unsteadiness and the value of the circulation, all of which depend on viscous layers.
+\end{qa}
+\begin{qa}[notebook Q1503]{d'Alembert's paradox says that a body in a steady uniform stream of an incompressible, inviscid, irrotational fluid has zero drag. Explain exactly where each of the four assumptions (inviscid, incompressible, irrotational, steady) enters, and which of them is most responsible for the failure to match real drag.}\label{ch25:cp-q1503}
+\textbf{Where each assumption enters.}
+\begin{itemize}
+\item \emph{Incompressible} ($\nabla\!\cdot\bm u=0$) and \emph{irrotational} ($\nabla\times\bm u=0$): together they give $\bm u=\nabla\phi$ with $\nabla^2\phi=0$, a uniquely solvable problem once $\partial\phi/\partial n=0$ is set on the body and the stream at infinity. The solution (for example $\phi=U(r+a^2/r)\cos\theta$ for a cylinder) is fully determined and has a velocity decaying as $1/r^2$ at large $r$.
+\item \emph{Inviscid} ($\mu=0$): the only surface force is pressure, $\bm F=-\oint p\bm n\,\mathrm dS$, and the wall condition is slip. Bernoulli's equation $p=p_\infty+\tfrac12\rho(U^2-|\bm u|^2)$ then gives $p$ from $\bm u$.
+\item \emph{Steady} ($\partial_t=0$): Bernoulli's constant is the same on all streamlines and in time; there is no shed vorticity, so no unsteady wake.
+\end{itemize}
+The drag $D=-\oint p\,n_x\,\mathrm dS$ then vanishes. For a cylinder it is an integral of the fore--aft symmetric $p(\theta)$; for a general 3D body the same result follows from the momentum balance on a large control volume, because $\bm u\sim r^{-3}$ (doublet-like) in three dimensions and the net momentum flux through a far sphere is zero.
+
+\textbf{Which assumption is the culprit.} The failure is due mainly to \emph{inviscidity near the wall}. Even when $\mathrm{Re}=\rho UL/\mu\gg1$, the viscous term cannot be dropped inside a layer of thickness $\delta\sim L/\sqrt{\mathrm{Re}}$ because no-slip must be satisfied there. This layer sheds vorticity and separates, destroying both the irrotationality (the wake is full of vorticity) and the steadiness (shedding) assumptions as consequences. Incompressibility is accurate for Mach number $\ll1$ (density changes are of order $M^2$), and steadiness is often a good approximation below the shedding threshold ($\mathrm{Re}\approx47$ for the cylinder), but inviscidity cannot be rescued by taking $\mathrm{Re}$ large: the limit $\mu\to0$ is singular, not equal to $\mu=0$.
+
+\textbf{What to remember.} The paradox is a statement about the ideal fluid, which is why it is not contradicted by real drag but explained by it (\qref{ch25:dalembert}).
+\end{qa}
+\begin{qa}[notebook Q1504]{Why does potential flow theory predict the pressure distribution, stagnation points and sometimes the lift of a body well but give zero drag? Explain the split of the total drag into skin-friction (viscous) drag and pressure (form) drag, and when each dominates, with numbers.}\label{ch25:cp-q1504}
+\textbf{Why some things are right.} At $\mathrm{Re}=UL/\nu\gg1$ the viscous term $\nu\nabla^2\bm u$ is small compared with the inertial term $(\bm u\!\cdot\!\nabla)\bm u$ outside a thin boundary layer of thickness $\delta\sim L/\sqrt{\mathrm{Re}}$ and wake. There the flow is governed by Euler's equation and, if irrotational, by potential theory. For a streamlined shape at small incidence the layer is thin and attached, so the surface pressure is close to the potential one, and (with the Kutta condition) the circulation and the lift $L'=\rho U\Gamma$.
+
+\textbf{The drag split.} The force on the body is the integral of the stress $-p\bm n+\bm\tau\!\cdot\!\bm n$ over its surface, so the streamwise drag is $D=D_p+D_f$ with
+$$D_p=-\oint p\,n_x\,\mathrm dS,\qquad D_f=\oint\tau_w\,t_x\,\mathrm dS,\quad\tau_w=\mu\left.\frac{\partial u_t}{\partial n}\right|_w ,$$
+($\bm t$ the tangent along the surface). Potential flow gives $\tau_w=0$ (no viscosity, no boundary layer) and a symmetric $p$, hence $D_p=0$ also: both parts vanish.
+
+\textbf{Where each dominates.} Drag is the irreversible loss of momentum (and a source of dissipation) in the viscous regions, and the two contributions depend on the shape:
+\begin{itemize}
+\item \emph{Streamlined body, flat plate parallel to the flow:} the thin attached layer leaves the pressure nearly symmetric, so the drag is almost purely friction. For a laminar plate of length $L$, the Blasius result $C_f=1.328/\sqrt{\mathrm{Re}_L}$ (one side) gives $0.0042$ at $\mathrm{Re}_L=10^5$ and $0.0013$ at $10^6$, so friction is all of the drag.
+\item \emph{Bluff body, cylinder across the flow:} the boundary layer separates at about $80^\circ$ and the wake has a low base pressure instead of recovering to the front stagnation value. As a crude model, take the potential $C_p=1-4\sin^2\theta$ up to the separation point $80^\circ$ and a constant base pressure $C_{p}=-1.1$ behind; integrating gives $C_D\approx0.8$, i.e.\ of order one, in line with the measured values near $1$. Friction is a few per cent, so almost all of the drag is pressure drag.
+\end{itemize}
+Streamlining (thin shapes, tapered tails) delays or avoids separation and trades large pressure drag for small friction drag.
+
+\textbf{What to remember.} Potential flow gets $p$ right on the attached front but not behind a separation, and it has no stress; drag is the signature of viscosity either through $\tau_w$ or through the separation it causes.
+\end{qa}

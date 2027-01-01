@@ -1,0 +1,619 @@
+%%CH 01
+\begin{qa}[interview; JQ01\#1]{The Lempel--Ziv (LZ78) algorithm splits a symbol sequence into phrases, each phrase being the longest phrase seen before plus one new symbol. Parse the sequence ABBABBABBBAABABAA, explain how the compressed length is counted, why the method is called universal (it approaches the entropy rate of any stationary ergodic source without knowing the source law), and why in practice it converges slowly.}\label{ch01:jq-1}
+\textbf{Intuition.} A pattern that has occurred before can be replaced by a short pointer to it. LZ78 builds its dictionary on the fly, so decoder and encoder grow the same dictionary and nothing but pointers has to be transmitted. It is like learning the vocabulary of a flow's recurrent structures while watching it.
+
+\textbf{Parsing.} Read from the left and cut a new phrase as soon as the current string is not in the dictionary. For ABBABBABBBAABABAA the phrases are
+\[A,\ B,\ BA,\ BB,\ AB,\ BBA,\ ABA,\ BAA,\]
+so $c=8$ phrases. Each phrase is sent as a pair (index of its longest earlier prefix, new symbol): $(0,A),(0,B),(2,A),(2,B),(1,B),(4,A),(5,A),(3,A)$, where index $0$ is the empty phrase. The $i$-th phrase needs $\lceil\log_2 i\rceil$ bits for the pointer (there are $i$ possible earlier phrases including the empty one) plus $\log_2|\mathcal A|$ bits for the symbol, so the total is about $c\,(\log_2 c+\log_2|\mathcal A|)$ bits.
+
+\textbf{Why it is universal.} Ziv and Lempel proved that for a stationary ergodic source with entropy rate $\bar H$ the number $c(n)$ of phrases in a sequence of length $n$ satisfies $c(n)\log_2c(n)/n\to\bar H$ with probability one. The idea is a counting bound: $c$ distinct phrases of average length $\ell$ must come from $\approx2^{\ell \bar H}$ typical strings, so $\ell\approx\log_2 c/\bar H$ and $n\approx c\log_2c/\bar H$. Nothing in the algorithm refers to the source law.
+
+\textbf{Numbers (computed).} A symmetric binary Markov chain that flips with probability $0.1$ has $\bar H=h_b(0.1)=0.469$ bit per symbol. Counting $c(\lceil\log_2(c+1)\rceil+1)$ bits per sequence gives $0.880,\,0.791,\,0.698,\,0.649$ bit per symbol for $n=10^3,10^4,10^5,10^6$; $c\log_2c/n$ itself is $0.746,0.682,0.612,0.581$; the library compressor zlib (LZ77 plus Huffman coding) reaches $0.856,0.650,0.587,0.575$. At $n=10^6$ all are still $0.1$ bit (20\%) above the entropy.
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\textwidth]{ch01_jq_lz}\caption{Bits per symbol against sequence length for one realisation of the symmetric binary Markov chain with flip probability $0.1$. Black: LZ78 code length (phrase count times pointer bits). Blue dashed: zlib at level 9. Red dash-dotted: the entropy rate $0.469$. Read it as a slow, roughly logarithmic approach to the red line.}\label{ch01:fig-jq-lz}\end{figure}
+\textbf{Why slow.} The error of LZ78 is of order $\log\log n/\log n$ per symbol, against $\frac{\log n}{n}$ for a parametric adaptive coder that knows the model class. Universality is paid for by slow learning: the dictionary must see many long phrases before its frequencies mimic the source. An adaptive order-1 arithmetic coder pays a learning cost of about $\frac12\cdot2\log_2n\approx10$ bits in total at $n=10^3$ (two context parameters; from the regret formula, not simulated), i.e.\ about $0.01$ bit per symbol above the entropy.
+
+\textbf{What to remember.} LZ78 compresses to $\approx c\log c$ bits and is asymptotically optimal for every stationary ergodic source, but the convergence is logarithmically slow; use it (or its relatives LZ77, DEFLATE) when the source is unknown, and a model-based coder when the model is known. Common mistake: believing that universal means near-optimal at practical file sizes.
+\end{qa}
+
+\begin{qa}[interview; JQ01\#2]{Describe how arithmetic coding maps an entire sequence to one binary fraction. Encode the ten-symbol sequence 0010000100 from an i.i.d.\ binary source with $\Pr(1)=0.1$ step by step, state why the length is within two bits of $-\log_2P(x^n)$, and explain why it beats symbol-by-symbol Huffman coding for a very skewed source such as $\Pr(1)=0.01$.}\label{ch01:jq-2}
+\textbf{Idea.} Start with the interval $[0,1)$. For every symbol, split the current interval into sub-intervals whose widths are proportional to the symbol probabilities and keep the sub-interval of the symbol that occurred. After $n$ symbols the interval has width $P(x^n)=\prod_iP(x_i)$. Any binary fraction inside the final interval identifies the sequence, and a fraction with $\lceil\log_2\frac1{P(x^n)}\rceil+1$ bits always fits.
+
+\textbf{Worked example.} Give symbol $0$ the lower $90\%$ and symbol $1$ the upper $10\%$ of the current interval. Encoding $0,0,1,0,0,0,0,1,0,0$ (exact rational arithmetic) leaves the interval $[0.776830,\,0.781134)$ of width $0.9^8\cdot0.1^2=0.004305$. Its information content is $-\log_2 0.004305=7.86$ bits, so the guaranteed length is $\lceil7.86\rceil+1=9$ bits; the shortest dyadic fraction inside is $0.11000111_2=199/256=0.777344$, only $8$ bits. The decoder, knowing $0.9/0.1$, sees $0.7773<0.9$ and outputs $0$, rescales to $[0,0.9)\to[0,1)$ by dividing by $0.9$, compares with $0.9$ again, and so on until $10$ symbols are produced (the length $n$ is transmitted or an end-of-file symbol is used).
+
+\textbf{Why $\le\log_2\frac1P+2$.} An interval of width $w$ contains a dyadic interval of length at least $2^{-\lceil\log_2(1/w)\rceil-1}$, whose left end point has at most $\lceil\log_2(1/w)\rceil+1$ binary digits. Hence the expected length per sequence is below $H(X^n)+2$, i.e.\ below $H+2/n$ bits per symbol; the loss does not grow with $n$.
+
+\textbf{Versus Huffman.} A symbol-by-symbol Huffman code spends at least $1$ bit per symbol. For $\Pr(1)=0.01$ the entropy is $0.0808$ bit per symbol, so for $n=1000$ Huffman needs $1000$ bits while the expected ideal length is $80.8$ bits. In a simulated sequence with $6$ ones, $-\log_2P=54.3$ bits and the arithmetic code used $51$ bits ($\le56$). Huffman on blocks gets close only for large blocks and an exponentially large table; arithmetic coding needs no table and also works when the probabilities change from symbol to symbol, for instance with an adaptive model $P(x_t\mid x^{t-1})$: the interval for $x_t$ is simply split according to the current model. Practical coders use integer ranges of $32$ bits with renormalisation (shifting out settled leading bits, with carry handling), which costs a negligible amount over the ideal length; I did not measure this loss here.
+
+\textbf{What to remember.} Arithmetic coding separates modelling (any predictor of the next symbol) from coding (spend $-\log_2 P$ bits); the overhead is $<2$ bits per whole message. Common mistake: thinking one needs a code table per symbol, or that arithmetic coding can compress below the model's entropy: it cannot, it only removes the integer-length constraint.
+\end{qa}
+
+\begin{qa}[interview; JQ01\#3]{How can one design a prefix-free binary code for all positive integers $n=1,2,3,\dots$ without an upper bound? Construct the Elias gamma and delta codes, give their lengths for $n=1000$ and $n=10^6$, and explain why a code with length about $\log_2 n$ is impossible while $\log_2n+2\log_2\log_2 n$ is possible.}\label{ch01:jq-3}
+\textbf{Idea.} Send the binary expansion of $n$, but first announce its length so that the decoder knows where it ends. \emph{Elias gamma:} write $\lfloor\log_2n\rfloor$ zeros, then $n$ in binary (which starts with $1$). \emph{Elias delta:} write the length $\lfloor\log_2 n\rfloor+1$ with the gamma code, then $n$ without its leading $1$.
+
+\textbf{Codes.}
+\begin{center}\begin{tabular}{rll}\toprule $n$&gamma&delta\\\midrule $1$&\texttt{1}&\texttt{1}\\$2$&\texttt{010}&\texttt{0100}\\$3$&\texttt{011}&\texttt{0101}\\$4$&\texttt{00100}&\texttt{01100}\\$5$&\texttt{00101}&\texttt{01101}\\$8$&\texttt{0001000}&\texttt{00100000}\\\bottomrule\end{tabular}\end{center}
+Gamma has length $2\lfloor\log_2n\rfloor+1$; delta has length $\lfloor\log_2n\rfloor+2\lfloor\log_2(\lfloor\log_2n\rfloor+1)\rfloor+1$. For $n=1000$: $19$ and $16$ bits; for $n=10^6$: $39$ and $28$ bits (computed). I verified by exhaustive comparison that no codeword is a prefix of another for all $n\le4095$.
+
+\textbf{Why $\log_2n$ alone cannot work.} Kraft's inequality demands $\sum_n2^{-\ell(n)}\le1$. With $\ell(n)=\log_2n$ the sum is the harmonic series $\sum1/n=\infty$. The same condition shows what is possible: $\ell(n)=\log_2n+2\log_2\log_2n$ gives $\sum1/(n\log^2n)<\infty$, which is how delta works; gamma uses $2\log_2 n$, i.e.\ $\sum1/n^2$, which converges (the gamma Kraft sum over $n<10^6$ is $0.9999990$, so the code is essentially complete). The code implicitly assumes a probability law $2^{-\ell(n)}$: $\propto n^{-2}$ for gamma and $\approx n^{-1}\log^{-2}n$ for delta, so integers are never ``uniformly likely''; there is no uniform distribution on $\{1,2,\dots\}$.
+
+\textbf{Use.} Gaps in an inverted index, run lengths, token positions: the numbers are small most of the time but unbounded. If the gaps are geometric with mean $m$, a Golomb code with parameter $\approx0.69m$ is optimal (see the run-length question); if the law is unknown or heavy-tailed, Elias codes are within a constant or a $\log\log$ term of optimal for any decreasing law.
+
+\textbf{What to remember.} Prefix codes on an infinite alphabet exist only if $\sum2^{-\ell(n)}\le1$; unary costs $n$ bits, gamma $2\log_2 n$, delta $\log_2 n+O(\log\log n)$. Common mistake: counting only the payload bits and forgetting the self-delimiting length prefix.
+\end{qa}
+
+\begin{qa}[JQ01\#4]{A Huffman code is described by the codeword lengths alone, because the actual codewords can be assigned in a canonical way. For symbols with probabilities $0.25,0.2,0.15,0.15,0.1,0.1,0.05$ find the Huffman lengths, assign canonical codewords, explain how a decoder uses only the sorted lengths, and say what limits codeword length in formats such as DEFLATE.}\label{ch01:jq-4}
+\textbf{Idea.} Any set of lengths $\ell_i$ with $\sum2^{-\ell_i}\le1$ is realised by some prefix code (Kraft). A convention that always picks the same code makes it unnecessary to store the code tree: only the lengths are transmitted, which saves header space.
+
+\textbf{Example.} Huffman's algorithm (one of several tie-breaks) gives lengths $(2,2,3,3,4,3,4)$ for the seven symbols in the order listed, with mean length $2.70$ bits against the entropy $2.666$ bits; $\sum2^{-\ell_i}=1$ exactly. \emph{Canonical assignment:} sort the symbols by (length, index), give the first symbol the all-zero word of its length, and obtain each next word by adding $1$ in binary and shifting left whenever the length increases:
+\begin{center}\begin{tabular}{ccc}\toprule symbol&length&codeword\\\midrule 1&2&00\\2&2&01\\3&3&100\\4&3&101\\6&3&110\\5&4&1110\\7&4&1111\\\bottomrule\end{tabular}\end{center}
+(symbols are numbered $1,\dots,7$ in the order of the probabilities above).
+
+\textbf{Decoding with a table of lengths.} The decoder stores, for every length $L$, the numerical value of the first codeword of that length (here $00,100,1110$) and the list of symbols of that length. It reads bits one at a time, keeping the integer value $v$ of the bits read so far; as soon as $v-\text{first}(L)$ is a valid index below the count of length-$L$ words, the symbol is found. No tree needs to be built, and codewords of equal length are consecutive integers, so decoding is a few comparisons per bit (or one table lookup of the next $15$ bits).
+
+\textbf{Length limit.} Huffman depths can be as large as $N-1$ for $N$ symbols: for Fibonacci-like probabilities I computed maximal depth $9,19,29$ for $N=10,20,30$. Decoder tables need a bound, so DEFLATE (used in gzip and PNG) limits codeword lengths to $15$ bits, using heuristics or the package--merge algorithm to find the best code under the constraint; the cost over unconstrained Huffman is tiny because deep codewords carry tiny probabilities.
+
+\textbf{What to remember.} Canonical Huffman code = lengths only; first-codeword-per-length decoding; length-limited variants cost little. Common mistake: believing that the decoder needs the original tree or that the ``canonical'' code has a different length distribution (it has exactly the same lengths, so exactly the same average length).
+\end{qa}
+
+\begin{qa}[interview; JQ01\#5]{What is the entropy of English text, and how can one estimate it? For a sample of about $1.9\times10^5$ letters and spaces, show how the conditional entropies of order $0,1,2,3$ and the output of real compressors compare with $\log_2 27$, and explain why plug-in estimates of high-order conditional entropy are biased.}\label{ch01:jq-5}
+\textbf{Idea.} A text over $27$ symbols (26 letters and the space) could use $\log_2 27=4.755$ bits per character if all characters were equally likely and independent. Letter frequencies alone lower this, and every additional character of context lowers it further, because language is redundant. The entropy rate is the limit of the conditional entropies $H(X_n\mid X_{n-k},\dots,X_{n-1})$ for $k\to\infty$. Shannon's guessing experiments put it at the order of $1$ bit per character for literary English (bounds of roughly $0.6$ to $1.3$ bits); these are experimental estimates, not exact values.
+
+\textbf{My measurement.} I took the first chapter of this book (LaTeX source, with commands and mathematics removed, lower-cased, only letters and spaces kept): $189\,028$ characters of technical English. Plug-in conditional entropies (empirical frequencies of $k$ previous characters) are
+\begin{center}\begin{tabular}{lcccc}\toprule order $k$&$0$&$1$&$2$&$3$\\\midrule $\hat H_k$ (bit/char)&$4.111$&$3.301$&$2.443$&$1.715$\\number of contexts&$1$&$27$&$460$&$3144$\\\bottomrule\end{tabular}\end{center}
+Compressors on the same sample: zlib $2.40$, lzma $2.09$, bzip2 $1.87$ bit per character. Because the sample repeats technical words a lot, the numbers are lower than for novels and are not general English values.
+
+\textbf{Why the plug-in estimate is biased.} With $3144$ contexts and $1.9\times10^5$ characters there are only about $60$ observations per context but $27$ possible next letters, so many conditional probabilities are estimated as $0$ or too peaked, and $\hat H_k$ is biased downward by roughly $\frac{(\text{contexts})(27-1)}{2N\ln2}$ bits (a Miller--Madow-type correction; about $0.3$ bit at $k=3$, large). A held-out test shows the effect: training an order-$k$ model on the first half and measuring cross-entropy on the second half gives $4.113,3.326,2.569,2.056,2.050$ bits for $k=0,\dots,4$, against training values $4.11,3.29,2.42,1.73,1.43$; the gap opens for $k\ge2$ and the test curve flattens at $k=3$, a sign that the data no longer support longer contexts.
+
+\textbf{How to read it.} Every real compressor is a code, so its output length is an \emph{upper} bound on the entropy rate (for the given text); no compressor gives a lower bound. Lower bounds need human prediction experiments or very large models trained on separate data. A fluid analogue: estimating an energy spectrum from a short record underestimates the structure at the finest scales for the same reason: not enough statistics per bin.
+
+\textbf{What to remember.} $\log_2 27=4.75$, letter frequencies about $4.1$, bigrams about $3.3$, trigrams about $2.4$ for this text, and of order $1$ bit with full context; estimates must be validated on held-out data. Common mistake: quoting the plug-in value of a high-order conditional entropy from a short sample as if it were the entropy rate.
+\end{qa}
+
+\begin{qa}[JQ01\#6]{What are the Burrows--Wheeler transform (BWT) and move-to-front (MTF) coding, why does their combination (as in bzip2) compress text although the BWT only permutes the characters, and what do they do to the string BANANA?}\label{ch01:jq-6}
+\textbf{Idea.} Compressors work well when similar symbols are neighbours. The BWT reorders the text so that characters that occur in the same \emph{context} become neighbours, without losing any information; MTF then turns runs of equal characters into runs of zeros, and a simple order-$0$ coder finishes the job.
+
+\textbf{BWT of banana.} Append an end marker \$ that sorts before all letters, form all cyclic rotations of \texttt{banana\$}, sort them, and read the last column. The sorted rotations are \texttt{\$banana, a\$banan, ana\$ban, anana\$b, banana\$, na\$bana, nana\$ba}; the last column is \texttt{annb\$aa}. Why this helps: rotations are sorted by what follows each character, so characters that are followed by the same text end up next to each other (the last column holds the character that \emph{precedes} each sorted rotation). Inversion is possible because sorting the last column gives the first column, and the pairing of equal letters (the LF mapping) reconstructs the text; the marker identifies the original rotation.
+
+\textbf{MTF.} Keep a list of the alphabet; output the position of each symbol in the list and then move that symbol to the front. With the initial list $(\$,a,b,n)$ the string \texttt{annb\$aa} becomes $1,3,0,3,3,3,0$ (computed). Runs of the same letter give zeros, recently used letters give small numbers.
+
+\textbf{Numbers on real text.} On the first $6000$ characters of the text of the previous question, the order-$0$ entropy is $4.111$ bits before the BWT, $4.113$ after it (a permutation does not change symbol frequencies), and $3.049$ bits after MTF, where $47\%$ of the outputs are zeros. An order-$0$ coder after MTF thus beats an order-$0$ coder on the raw text, approaching what an order-$2$ model gets from the raw text (plug-in $2.14$ at this sample size, biased downward). On the whole sample the bzip2 compressor reaches $1.87$ bit per character.
+
+\textbf{Cost.} The BWT is computed with a suffix array in $O(n)$ to $O(n\log n)$ time; bzip2 works on blocks of up to $900$ kB. The pipeline is BWT, MTF, run-length coding of zeros, Huffman coding.
+
+\textbf{What to remember.} BWT is a reversible, information-preserving permutation that clusters by context; MTF converts clusters into small integers; entropy coding then exploits skew. Common mistake: expecting the BWT itself to shorten the string, or forgetting the end marker (without it the rotation index must be sent).
+\end{qa}
+
+\begin{qa}[interview; JQ01\#7]{What is asymmetric numeral systems (ANS) coding, in its range variant rANS? Show the encode and decode formulas, work through an example with symbol frequencies $5,2,1$ out of $8$, and explain how its compression compares with arithmetic and Huffman coding.}\label{ch01:jq-7}
+\textbf{Idea.} Hold the whole compressed message in a single integer state $x$. Encoding a symbol $s$ with quantised probability $f_s/M$ ($\sum f_s=M$, cumulative start $c_s=\sum_{r<s}f_r$) enlarges $x$ by about the factor $M/f_s$, i.e.\ by $\log_2(M/f_s)$ bits, which is exactly the information content. The formulas are
+\[C(s,x)=\Big\lfloor\frac{x}{f_s}\Big\rfloor M+c_s+(x\bmod f_s),\qquad D(x):\ r=x\bmod M,\ s=\text{the symbol with }c_s\le r<c_s+f_s,\ x'=f_s\Big\lfloor\frac xM\Big\rfloor+r-c_s.\]
+Decoding inverts encoding step by step, so the last symbol encoded is the first one decoded (a stack): the encoder runs backwards over the message.
+
+\textbf{Example.} $M=8$, $f=(5,2,1)$, $c=(0,5,7)$ for symbols $0,1,2$; message $0,1,0,2,0,0$. Encode in reverse order starting from $x=1$: symbols $0,0,2,0,1,0$ give the states $1,1,15,24,101,161$. The final state $161$ is the code (about $7.3$ bits; the ideal information of the message is $4\log_2\frac85+\log_2 4+\log_2 8=7.71$ bits; small states are coded coarsely, which is why practical coders start from a large initial state). Decoder: $161\bmod8=1\to$ symbol $0$, $x=5\cdot20+1-0=101$; $101\bmod8=5\to$ symbol $1$, $x=2\cdot12+5-5=24$; $24\bmod8=0\to0$, $x=15$; $15\bmod8=7\to2$, $x=1\cdot1+0=1$; then $0,0$. Output $0,1,0,2,0,0$, the original (checked by program).
+
+\textbf{Efficiency.} For a source $(0.7,0.2,0.1)$ quantised to $M=4096$ ($f=2867,819,410$) and a message of $10^5$ symbols the final state has $115\,706$ bits, i.e.\ $1.15706$ bit per symbol against the entropy $1.15678$ (excess $0.0003$ bit); the excess is the divergence between $P$ and the quantised $f/M$ plus a constant. A streaming implementation keeps $x$ in a window $[L,256L)$ and outputs a byte whenever it is about to overflow; its compression is practically the same.
+
+\textbf{Comparison.} Huffman is limited to integer lengths (at least $1$ bit per symbol); arithmetic coding reaches the entropy but needs two state values and a division per symbol; ANS reaches the same rate with one state and cheap table lookups (the table variant tANS needs no multiplication), which is why it appears in modern compressors (for example zstd and JPEG XL).
+
+\textbf{What to remember.} ANS $=$ arithmetic-coding efficiency at Huffman-like speed; the state grows by $\log_2(M/f_s)$ bits per symbol; decoding is last-in first-out. Common mistake: forgetting that the encoder must process the message in reverse (or the decoder will output it reversed).
+\end{qa}
+
+\begin{qa}[interview; JQ01\#8]{Language models are scored by perplexity, the exponential of the cross-entropy per token. Explain why perplexity is the same thing as average code length, what perplexity $17$ or $4$ means, and show on a character-level $n$-gram model of English why the training perplexity is misleading and why one cannot compare perplexities that use different tokenisations.}\label{ch01:jq-8}
+\textbf{Idea.} A probabilistic model $q$ of the next symbol can be turned into a code that spends $-\log_2q(x_t\mid x^{t-1})$ bits on symbol $x_t$ (arithmetic coding). The average of this over a text is the \emph{cross-entropy} in bits per token, $\mathrm{CE}=-\frac1n\sum_t\log_2q(x_t\mid x^{t-1})$, and $\text{perplexity}=2^{\mathrm{CE}}$. A perplexity of $17$ means the model is as uncertain as a uniform choice among $17$ equally likely symbols at each step (a branching factor). Since $\mathrm{CE}=H+D(P\|q)$ (entropy of the source plus divergence of the model, per symbol), perplexity cannot be below $2^H$ and every point of excess is a modelling error.
+
+\textbf{Numbers.} Character model over the $27$ symbols (letters and space), trained with add-$0.1$ smoothing on the first half of the sample of the entropy-of-English question and tested on the second half. Uniform: perplexity $27$. Order $0,1,2,3,4$: test cross-entropy $4.113,3.326,2.569,2.056,2.050$ bits, test perplexity $17.3,\ 10.0,\ 5.9,\ 4.2,\ 4.1$, while the \emph{training} cross-entropy falls to $1.43$ bits (perplexity $2.7$) at order $4$. The training value keeps decreasing because the model memorises the data; the test value stops improving at order $3$ to $4$.
+
+\textbf{Pitfalls.} (i) \emph{Unseen contexts}: without smoothing $q=0$ for an observed symbol and the perplexity is infinite; smoothing or back-off is needed. (ii) \emph{Tokenisation}: if a model uses words, the cross-entropy is per word; per character it is divided by the mean number of characters per word (for example $11.5$ bits per word with $6.5$ characters per word is $1.8$ bit per character). Perplexities of models with different tokens are not comparable; convert to bits per character or bits per byte. (iii) \emph{Lower bound}: perplexity below $2^H$ on fresh data is impossible, so a test perplexity much lower than expected points to leakage of test data into training.
+
+\textbf{Fluid analogy.} Perplexity is like the effective number of degrees of freedom the flow retains at the resolution of the measurement: a model that predicts the next sample well leaves a small effective branching.
+
+\textbf{What to remember.} $\text{perplexity}=2^{\text{bits per token}}=$ effective branching factor; compare on held-out data and on a common token unit. Common mistake: reporting training perplexity, or comparing a word-level to a character-level perplexity.
+\end{qa}
+
+\begin{qa}[interview; JQ01\#9]{The minimum description length (MDL) principle says: choose the model that gives the shortest total description of model plus data. Explain this on the problem of choosing the order $k$ of a binary Markov chain from a record of $N$ samples, show that the penalty $\frac12(\text{number of parameters})\log_2N$ arises, and connect it with BIC.}\label{ch01:jq-9}
+\textbf{Idea.} A more flexible model always fits the data better (shorter $-\log_2$ likelihood), but it costs bits to describe its parameters. A good model compresses the data \emph{and} is cheap to state; an overfitted one describes noise.
+
+\textbf{Mathematics.} For an order-$k$ binary chain each of the $2^k$ contexts has one free parameter $\theta_c=\Pr(1\mid c)$. Two-part code: first the parameters, then the data given them. Describing a real parameter to the precision with which the data can resolve it (the standard deviation of the estimate is $\sim1/\sqrt N$) takes $\frac12\log_2N$ bits each, so
+\[L_k=\underbrace{-\log_2\hat P_k(x^N)}_{\text{data given the model}}+\underbrace{\tfrac12\,2^k\log_2N}_{\text{model}}.\]
+The Bayesian (Jeffreys/KT) mixture code length is $-\log_2\hat P_k+\frac12\,2^k\log_2N+O(1)$, i.e.\ the same to leading order (see the regret question in the testing chapter). BIC is $-2\ln\hat L+p\ln N$, which equals $2\ln2\times\big[-\log_2\hat L+\tfrac p2\log_2N\big]$: BIC and two-part MDL select the same model.
+
+\textbf{Numbers (computed).} A symmetric binary Markov chain with flip probability $0.1$ (true order $1$), record length $N=2000$:
+\begin{center}\begin{tabular}{rrrrr}\toprule order $k$&$-\log_2\hat P_k$&penalty&total $L_k$&\\\midrule $0$&$1998.1$&$5.5$&$2003.6$&\\$1$&$905.5$&$11.0$&$916.5$&minimum\\$2$&$904.7$&$21.9$&$926.7$&\\$3$&$890.5$&$43.9$&$934.4$&\\$4$&$885.9$&$87.7$&$973.6$&\\$5$&$877.0$&$175.4$&$1052.4$&\\\bottomrule\end{tabular}\end{center}
+Without the penalty one would pick the largest order ($877.0<905.5$ bits) although higher orders only fit noise; with it the true order $1$ wins. The same winner appears at $N=200$ (totals $202.1,116.0,120.8,\dots$) and at $N=20000$.
+
+\textbf{Caveats.} The simple $\frac p2\log_2N$ term is an asymptotic approximation; for small $N$ the exact normalised-maximum-likelihood code length is better. MDL is not Bayesian dogma: it is a statement about code lengths and holds for any data, with the unspoken assumption that models are compared on the same alphabet and that the model class contains something reasonable.
+
+\textbf{What to remember.} Total length $=$ fit $+$ $\frac p2\log_2N$; shortest total wins; it equals BIC up to a constant factor. Common mistake: choosing by the best fit alone or by the likelihood at the maximum without a complexity term.
+\end{qa}
+
+\begin{qa}[JQ01\#10]{Among all distributions on the positive integers $\{1,2,3,\dots\}$ with a given mean $m$, which one has maximal entropy, what is its entropy, and why does this give the bound $H\le\log_2(\mathrm{e}\,m)$ and tell us how many bits per gap are needed for a sorted list of identifiers?}\label{ch01:jq-10}
+\textbf{Idea.} Maximum entropy with a mean constraint gives an exponential-family law; on the integers that is the geometric distribution (the discrete analogue of the exponential law, which is the maximum-entropy density on $[0,\infty)$ with fixed mean).
+
+\textbf{Derivation.} Maximise $-\sum p_n\log p_n$ subject to $\sum p_n=1$ and $\sum np_n=m$ with Lagrange multipliers: $\log p_n=-\lambda_0-\lambda_1n$, so $p_n=(1-q)q^{n-1}$, geometric with success probability $\theta=1-q=1/m$. Its entropy is
+\[H_{\rm geo}(m)=\frac{h_b(1/m)}{1/m}=m\,h_b(1/m)\ \text{bits}=\log_2m+(m-1)\log_2\frac m{m-1}.\]
+Since $(m-1)\log_2\frac{m}{m-1}\le\log_2\mathrm e$ (use $\ln(1+x)\le x$ with $x=\frac1{m-1}$), every distribution on the positive integers with mean $m$ has $H\le H_{\rm geo}\le\log_2(\mathrm e\,m)$. Numbers: $m=2$: $H_{\rm geo}=2.000$ against $\log_2(2\mathrm e)=2.443$; $m=10$: $4.690$ against $4.765$; $m=100$: $8.079$ against $8.087$ (computed). The bound is tight for large $m$.
+
+\textbf{Application.} A sorted set of $N$ identifiers drawn from $M$ possible values has gaps of mean $m=M/N$. Gaps are (approximately) geometric when the identifiers are uniform random, which has the maximal entropy for a given mean, so an ideal gap code never needs more than $\approx\log_2(\mathrm e\,M/N)=\log_2\frac MN+1.44$ bits per identifier, the same constant as for storing particle positions; a Golomb code with parameter $\approx0.69\,m$ achieves it.
+
+\textbf{Link to integer codes.} An Elias gamma code spends $2\log_2n$ bits; its implied law $n^{-2}$ has a heavy tail, so it is a bad match to light-tailed gaps; Golomb matches the geometric law exactly, Elias is the robust choice when the law is unknown.
+
+\textbf{What to remember.} Fixed mean on $\{1,2,\dots\}$: geometric law, $H=m\,h_b(1/m)\le\log_2(\mathrm e\,m)$; in words, entropy grows like the logarithm of the mean scale. Common mistake: applying the bound to distributions on the real line (there the constraint is on the variance and the maximiser is Gaussian) or forgetting that the bound is only an upper bound on $H$.
+\end{qa}
+
+\begin{qa}[interview; JQ01\#11]{Given a coin of unknown bias $p$, how can you produce perfectly fair random bits? Explain von Neumann's trick, compute its yield, and explain how Peres's recursive extension approaches the entropy $h_b(p)$ bits per input toss.}\label{ch01:jq-11}
+\textbf{Idea.} The pairs $01$ and $10$ have the same probability $p(1-p)$, whatever $p$ is. So read the tosses in pairs, discard $00$ and $11$, and output the first toss of each unequal pair ($01\to0$, $10\to1$). The output bits are exactly fair and independent provided the input tosses are independent with a constant $p$; the value of $p$ need not be known.
+
+\textbf{Yield.} A pair is useful with probability $2p(1-p)$ and uses two tosses, so the output rate is $p(1-p)$ bits per toss. For $p=\frac12$ this is only $\frac14$ (against the ideal $1$); for $p=0.1$ it is $0.09$ against the entropy $h_b(0.1)=0.469$; for $p=0.01$ it is $0.0099$ against $0.0808$. Simulation with $2\times10^6$ tosses gave $0.2501,0.2095,0.0900,0.0099$ for $p=0.5,0.3,0.1,0.01$ (theory $0.25,0.21,0.09,0.0099$), output bias $0.499$ to $0.502$ (consistent with $\frac12$ for these sample sizes).
+
+\textbf{Why wasteful.} Equal pairs still carry information: $00$ versus $11$ (the value of the pair) and the information that the pair was equal. Peres's extension recycles both: for the pairs, let $U_i=a_i\oplus b_i$ (the XOR) and let $V$ be the sequence of values $a_i$ of the equal pairs; output the von Neumann bits plus recursively the Peres bits of $U$ and of $V$. Simulation: output rates $0.9859,0.8685,0.4626,0.0791$ bits per toss for $p=0.5,0.3,0.1,0.01$, against the entropies $1,0.881,0.469,0.0808$, with output mean $0.500$ and serial correlation $0.0007$ for $p=0.1$. The recursion approaches the information-theoretic maximum $h_b(p)$, which is also an upper bound for any extractor (the number of fair bits cannot exceed the entropy of the input).
+
+\textbf{Limits.} Needs independent tosses; for correlated input (a Markov chain) the method fails and one uses a hash function (randomness extractor) with a seed, whose justification is min-entropy and the leftover hash lemma. Physical random-number generators combine these ideas.
+
+\textbf{What to remember.} Unequal pairs are equally likely, so unbiased bits can be extracted without knowing $p$; yield $p(1-p)$, Peres reaches $h_b(p)$. Common mistake: using the XOR of two tosses as the output (it is not unbiased unless $p=\frac12$) or forgetting independence.
+\end{qa}
+
+\begin{qa}[interview; JQ01\#12]{How can you generate a uniformly random integer from $\{1,\dots,n\}$ using only fair coin tosses, for $n$ not a power of $2$? Compare simple rejection sampling with the optimal Knuth--Yao scheme for $n=3,5,6,7,10$, and state how the expected number of tosses relates to $\log_2n$.}\label{ch01:jq-12}
+\textbf{Idea.} Information theory gives a lower bound: producing a random variable with entropy $\log_2n$ bits requires at least $\log_2n$ fair tosses on average. Rejection sampling wastes some tosses; Knuth and Yao showed that the optimal expected number is $<\log_2n+2$ and gave a construction.
+
+\textbf{Rejection.} Toss $k=\lceil\log_2n\rceil$ coins to make a number in $\{0,\dots,2^k-1\}$; accept if it is $<n$, otherwise start again. The success probability per round is $n/2^k$, so the expected number of tosses is $k\,2^k/n$. For $n=3$: $2\cdot4/3=2.667$, for $n=6$: $3\cdot8/6=4$, for $n=5$: $4.8$, for $n=10$: $6.4$, for $n=7$: $3.43$.
+
+\textbf{Knuth--Yao.} Write each target probability $p_i=1/n$ in binary, $p_i=\sum_kb_k2^{-k}$. The optimal generating tree has a leaf with label $i$ at depth $k$ whenever the $k$-th binary digit of $p_i$ is $1$. Each leaf at depth $k$ is reached after $k$ tosses and the expected number of tosses is
+\[\sum_i\nu(p_i),\qquad\nu(x)=\sum_{k\ge1}k\,b_k(x)\,2^{-k}.\]
+Computed: $n=3$: $2.667$ ($=8/3$; $\frac13=0.010101\ldots_2$ gives $\nu=8/9$ per outcome); $n=5$: $3.600$; $n=6$: $3.667$; $n=7$: $3.429$; $n=10$: $4.600$; $n=2$: $1$. The lower bound $\log_2n=1.585,2.322,2.585,2.807,3.322$ and the upper bound $\log_2n+2$ both hold. For $n=3$ and $n=7$ rejection is already optimal; for $n=5,6,10$ the optimal tree saves $25\%$, $8\%$, $28\%$ because it re-uses the leftover randomness of rejected tosses. For example for $n=6$ after a rejected triple $\{110,111\}$ one has already learnt one fair bit that should not be thrown away.
+
+\textbf{Practical form.} Draw $k$ bits; if the value is $\ge n$, keep the remainder $v-n$ (uniform on $\{0,\dots,2^k-n-1\}$) and draw only the missing bits. Modern unbiased integer samplers (for example Lemire's multiply-and-reject method) also avoid the bias of the modulo operation, although they do not recycle leftover bits.
+
+\textbf{What to remember.} $\log_2n\le E[\text{tosses}]<\log_2n+2$; rejection is simple, Knuth--Yao optimal. Common mistake: using $\text{random}\bmod n$, which is biased unless $n$ divides $2^k$.
+\end{qa}
+
+\begin{qa}[JQ01\#13]{A noiseless channel can send two symbols, one taking one unit of time and the other two units (think of a short and a long pulse). How many bits per unit time can it carry at most, how is this capacity determined for general symbol durations, and what does it imply for the cost of encoding a source?}\label{ch01:jq-13}
+\textbf{Idea.} With unequal durations the right measure is bits per unit \emph{time}, not per symbol. Count the number $N(T)$ of distinct sequences that fit into a time $T$; the capacity is $C=\lim\frac1T\log_2N(T)$.
+
+\textbf{Derivation.} A sequence of total duration $T$ ends with a symbol of duration $t_i$, so $N(T)=\sum_iN(T-t_i)$. Try $N(T)\propto\lambda^T$: then $1=\sum_i\lambda^{-t_i}$. Writing $\lambda=2^C$ gives Shannon's equation
+\[\sum_i2^{-Ct_i}=1,\]
+whose unique positive root is the capacity $C$ in bit per unit time. Durations $(1,2)$: $x+x^2=1$ with $x=2^{-C}$, $x=1/\varphi$ ($\varphi$ the golden ratio), $C=\log_2\varphi=0.6942$ bit per unit time (the sequence counts are Fibonacci numbers). Durations $(1,3)$: $C=0.5515$; durations $(2,4)$: $C=0.3471$, exactly half of the $(1,2)$ value, as expected when all times double (computed by root finding). The optimal symbol statistics use symbol $i$ with probability $2^{-Ct_i}$.
+
+\textbf{Consequence for source coding.} To send a source of entropy $H$ bits per source symbol with mean transmission time $\bar T$ per source symbol one needs $H\le C\bar T$, i.e.\ $\bar T\ge H/C$. For a source with probabilities $(\frac12,\frac14,\frac18,\frac18)$ and $H=1.75$ bits the bound is $\bar T\ge1.75/0.6942=2.52$ time units. An exhaustive search over prefix codes with the two channel symbols found the best code \texttt{0}, \texttt{10}, \texttt{110}, \texttt{111} with costs $1,3,5,6$ (the symbol \texttt{1} lasts two units) and mean time $2.625$, above the bound by $0.10$; in general the optimum lies below $H/C+t_{\max}$. This is the situation of Morse's telegraph code, where dots and dashes last differently and common letters were given short codes.
+
+\textbf{Related.} Constrained codes for magnetic recording (no two adjacent ones) are the same problem with state-dependent counts; the capacity is the logarithm of the largest eigenvalue of the transition matrix.
+
+\textbf{What to remember.} Capacity of a noiseless channel with durations $t_i$: root of $\sum2^{-Ct_i}=1$; bound $\bar T\ge H/C$. Common mistake: using $\log_2(\text{number of symbols})$ per symbol and ignoring that long symbols use more time.
+\end{qa}
+
+%%CH 02
+\begin{qa}[interview; JQ02\#1]{State Han's inequality and Shearer's lemma for the joint entropy of random variables $X_1,\dots,X_n$, prove the simplest case of Han's inequality, and use Shearer's lemma to prove the Loomis--Whitney inequality $|A|^2\le|A_{xy}||A_{yz}||A_{xz}|$ for a finite set $A$ of points in $\mathbb Z^3$ with its three coordinate projections, and the bound $\frac{\sqrt2}3m^{3/2}$ on the number of triangles in a graph with $m$ edges.}\label{ch02:jq-1}
+\textbf{Idea.} Subsets of variables carry less joint information per variable than the whole: knowing the parts cannot give more than the whole, but the parts overlap, so they carry \emph{more} than a fair share. Shearer's lemma turns this into a counting tool: entropy of a uniform random element is the logarithm of the number of elements, and marginal entropies are logarithms of projection sizes.
+
+\textbf{Han's inequality.} For $S\subseteq\{1,\dots,n\}$ write $X_S=(X_i)_{i\in S}$. The average entropy per variable over all $k$-subsets, $h_k=\binom nk^{-1}\sum_{|S|=k}H(X_S)/k$, is non-increasing: $h_1\ge h_2\ge\dots\ge h_n=H(X^n)/n$. Case $k=n-1$: by the chain rule and since conditioning reduces entropy, $H(X_{-i})=\sum_{j\ne i}H(X_j\mid X_{<j,\ne i})\ge\sum_{j\ne i}H(X_j\mid X_{<j})$. Summing over $i$ gives $\sum_iH(X_{-i})\ge(n-1)\sum_jH(X_j\mid X_{<j})=(n-1)H(X^n)$, i.e.\ $H(X^n)\le\frac1{n-1}\sum_iH(X_{-i})$. Numerical check for a random joint law of four bits: $h_1,\dots,h_4=0.989,\,0.971,\,0.952,\,0.916$ bits (computed).
+
+\textbf{Shearer's lemma.} If a family $\mathcal F$ of subsets of $\{1,\dots,n\}$ covers every index at least $t$ times, then $t\,H(X^n)\le\sum_{S\in\mathcal F}H(X_S)$. (Same proof: chain rule within each $S$, drop conditioning, and count each variable $\ge t$ times.)
+
+\textbf{Loomis--Whitney.} Let $(X,Y,Z)$ be uniform on $A\subset\mathbb Z^3$, so $H(X,Y,Z)=\log|A|$. The three pair-projections $\{x,y\},\{y,z\},\{x,z\}$ cover each coordinate twice, and $H(X,Y)\le\log|A_{xy}|$ etc. Shearer gives $2\log|A|\le\log|A_{xy}|+\log|A_{yz}|+\log|A_{xz}|$, i.e.\ $|A|^2\le|A_{xy}||A_{yz}||A_{xz}|$: the volume of a body is bounded by the product of the areas of its three shadows (square root). Equality for a box; check: a $4\times4\times4$ box has $|A|^2=4096=16^3$; for $55$ random points in a $6\times6\times6$ grid I found $3025\le26970$.
+
+\textbf{Triangles.} Pick a uniformly random ordered triple $(V_1,V_2,V_3)$ that forms a triangle; their number is $T=6t$ for $t$ triangles. Each pair $(V_i,V_j)$ is an ordered edge ($\le2m$ possibilities), and the three pairs cover each vertex twice, so $2\log T\le3\log(2m)$, $T\le(2m)^{3/2}$ and $t\le\frac{(2m)^{3/2}}6=\frac{\sqrt2}3m^{3/2}$. Checks: complete graph $K_{10}$: $120\le142.3$; $K_{30}$: $4060\le4276.9$ (nearly tight for dense cliques); random graph with $30$ nodes and $150$ edges: $172\le866$.
+
+\textbf{What to remember.} Han: entropy per variable of $k$-subsets decreases with $k$; Shearer: a $t$-fold cover gives $tH(X^n)\le\sum_SH(X_S)$; with uniform laws this proves inequalities between sizes of sets and their projections. Common mistake: trying to use Shearer when some index is covered by fewer than $t$ sets.
+\end{qa}
+
+\begin{qa}[interview; JQ02\#2]{A bimodal target law $P$ is approximated by a Gaussian $Q$. Compare the fit that minimises the forward divergence $D(P\|Q)$ with the one that minimises the reverse divergence $D(Q\|P)$, for $P=\frac12\mathcal N(-3,1)+\frac12\mathcal N(3,1)$. Which is called mode-covering and which mode-seeking, and where does each appear in machine learning?}\label{ch02:jq-2}
+\textbf{Idea.} $D(P\|Q)=\mathbb E_P[\log P/Q]$ is huge if $Q$ is tiny somewhere $P$ has mass: $Q$ must cover all of the support of $P$ (it may be too wide). $D(Q\|P)=\mathbb E_Q[\log Q/P]$ is huge if $Q$ puts mass where $P$ is tiny: $Q$ must stay inside the support of $P$ (it may ignore parts).
+
+\textbf{Forward divergence.} For $Q$ in an exponential family (Gaussians) minimising $D(P\|Q)=\text{const}-\mathbb E_P\log Q$ means matching the expected sufficient statistics: $\mu_Q=\mathbb E_P[X]$ and $\sigma_Q^2=\mathrm{Var}_P(X)$ (maximum likelihood with infinite data). Here $\mu_Q=0$ and $\sigma_Q^2=1+3^2=10$. The optimum found numerically is $\mu=0.00,\sigma^2=10.0$ with $D(P\|Q)=0.462$ nat: a broad Gaussian that sits in the empty valley between the modes.
+
+\textbf{Reverse divergence.} The numerical minimum is a narrow Gaussian on one mode, $\mu=\pm2.98,\ \sigma=1.02$, with $D(Q\|P)=0.689$ nat, almost $\ln2=0.693$ (the cost of ignoring half of the mass). There are two equivalent minima; a gradient method finds the one nearest to its start. Cross-checks: the broad fit has reverse divergence $0.94$ nat, the narrow fit has forward divergence $7.86$ nat, so each fit is terrible by the other's measure.
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\textwidth]{ch02_jq_fwdrev}\caption{The two-mode target $P$ (black solid), the Gaussian minimising $D(P\|Q)$ (red dashed, mean $0$, variance $10$, mode covering) and the Gaussian minimising $D(Q\|P)$ (blue dash-dotted, mean $3$, standard deviation $1.02$, mode seeking). Read the figure by asking which fit would be penalised if it were wrong somewhere the target has mass.}\label{ch02:fig-jq-fwdrev}\end{figure}
+\textbf{Where it appears.} Maximum-likelihood training of a model equals minimising the forward divergence: it prefers blurry, overdispersed models. Variational inference (and the evidence lower bound, next question) minimises the reverse divergence $D(q\|p(z\mid x))$: mean-field Gaussians underestimate posterior variance and lock onto one mode. Expectation propagation minimises a forward-type divergence. Adversarial and $f$-divergence training objectives interpolate between the two.
+
+\textbf{Practical remark.} Reverse divergence is attractive because it can be optimised without knowing the normalisation of $P$ (only $\log P$ up to a constant appears).
+
+\textbf{What to remember.} Forward: moment matching, covers all modes, overestimates spread. Reverse: seeks one mode, underestimates spread. Common mistake: believing the two optimal Gaussians are close, or that mean-field posterior variances are conservative.
+\end{qa}
+
+\begin{qa}[interview; JQ02\#3]{Derive the evidence lower bound (ELBO) used in variational inference and variational autoencoders: show that $\log p(x)=\mathrm{ELBO}(q)+D(q\|p(\cdot\mid x))$ for any distribution $q$ on the latent variable $z$, check it on a three-state latent example, and say when the bound is tight.}\label{ch02:jq-3}
+\textbf{Idea.} The marginal likelihood $p(x)=\sum_zp(x,z)$ is often intractable. Replace the exact posterior $p(z\mid x)$ by a tractable approximation $q(z)$ and measure how much is lost by a relative entropy; the loss is exactly the gap between $\log p(x)$ and a quantity one can compute.
+
+\textbf{Derivation.} For any $q$ with $q(z)>0$ whenever $p(x,z)>0$,
+\[\log p(x)=\sum_zq(z)\log p(x)=\sum_zq(z)\log\frac{p(x,z)}{p(z\mid x)}=\underbrace{\sum_zq(z)\log\frac{p(x,z)}{q(z)}}_{\mathrm{ELBO}(q)}+\underbrace{\sum_zq(z)\log\frac{q(z)}{p(z\mid x)}}_{D(q\|p(\cdot\mid x))\ge0}.\]
+So $\mathrm{ELBO}\le\log p(x)$ with equality iff $q=p(\cdot\mid x)$. Equivalent forms: $\mathrm{ELBO}=\mathbb E_q\log p(x\mid z)-D(q\|p(z))$ (reconstruction minus a prior-matching term; in a VAE the first term is the decoder log-likelihood and the second is the KL regulariser). Via Jensen: $\log\sum_zq\frac{p(x,z)}q\ge\sum_zq\log\frac{p(x,z)}q$.
+
+\textbf{Numbers.} Latent $z\in\{0,1,2\}$ with prior $(0.5,0.3,0.2)$ and $p(x=1\mid z)=(0.9,0.4,0.1)$. Observed $x=1$: $p(x=1)=0.45+0.12+0.02=0.59$, $\ln p(x)=-0.5276$; posterior $(0.763,0.203,0.034)$. Take $q=(0.6,0.3,0.1)$: $\mathrm{ELBO}=-0.6084$, $D(q\|p(\cdot\mid x))=0.0808$ nat, sum $-0.5276$ (checked to machine precision). With $q$ equal to the posterior the ELBO equals $-0.5276$.
+
+\textbf{Consequences.} Maximising the ELBO over $q$ is the same as minimising the reverse divergence to the posterior (previous question), so it is mode seeking and yields a lower bound that cannot be used to bound the error in the wrong direction. Importance-weighted bounds tighten it by averaging several samples inside the logarithm. The gap is exactly the information the approximation lacks about the posterior.
+
+\textbf{What to remember.} $\log p(x)=\mathrm{ELBO}+D(q\|\text{posterior})$; the ELBO is tight iff $q$ is the true posterior. Common mistake: calling the ELBO an approximation of $\log p(x)$ without noting that it is always a lower bound, with a gap that is a KL divergence and not a symmetric error.
+\end{qa}
+
+\begin{qa}[interview; JQ02\#4]{Explain why training a classifier with softmax outputs and the cross-entropy loss gives the gradient $p-y$ with respect to the logits, why the log-sum-exp trick is needed, and why the softmax is the maximum-entropy distribution for a given expected score.}\label{ch02:jq-4}
+\textbf{Setup.} For logits $z_1,\dots,z_K$ the softmax is $p_k=\mathrm e^{z_k}/\sum_j\mathrm e^{z_j}$ and for a one-hot label $y$ the cross-entropy loss is $L=-\sum_ky_k\ln p_k=-z_c+\ln\sum_j\mathrm e^{z_j}$, where $c$ is the true class. It equals the code length (in nats) of the label under the model $p$.
+
+\textbf{Gradient.} $\partial L/\partial z_k=-\delta_{kc}+\mathrm e^{z_k}/\sum_j\mathrm e^{z_j}=p_k-y_k$. For $z=(2,1,0.1)$ and true class $2$: $p=(0.659,0.242,0.0986)$, $L=1.417$ and the gradient is $(0.659,-0.758,0.0986)$; a finite-difference check agrees to $10^{-7}$. The gradient is bounded by $1$ in magnitude and never vanishes while the prediction is wrong, unlike the squared error on saturated outputs. Adding a constant to all logits changes nothing (softmax is shift-invariant), which is why the softmax has $K-1$ free parameters.
+
+\textbf{Log-sum-exp.} For $z=(1000,1001,1002)$ the exponentials overflow in double precision ($\mathrm e^{1000}=\infty$) and the naive $\ln\sum\mathrm e^{z_j}$ gives $\infty$. Subtract $m=\max_jz_j$: $\ln\sum_j\mathrm e^{z_j}=m+\ln\sum_j\mathrm e^{z_j-m}=1002.4076$. Never compute the softmax and then the logarithm separately; use the fused loss.
+
+\textbf{Maximum entropy.} Among all distributions on $K$ states with a fixed expected score $\mathbb E[E_k]=\bar E$, the entropy is maximised by $p_k\propto\mathrm e^{-\beta E_k}$ (Lagrange multipliers $\Rightarrow\ln p_k=-\lambda-\beta E_k$), the Boltzmann--Gibbs law, which is the softmax with logits $-\beta E_k$. Example $E=(0,1,2)$ with mean $0.8$: $\beta=0.3046$, $p=(0.438,0.323,0.238)$, $H=1.5414$ bit; $2\times10^5$ random distributions with the same mean (within $10^{-3}$) never exceeded $1.5414$ bit. The temperature $T=1/\beta$ interpolates: $T\to0$ gives the arg-max, $T\to\infty$ the uniform law. The bridge to physics: the equilibrium distribution of a system at fixed mean energy is the softmax of minus energy over $k_BT$.
+
+\textbf{What to remember.} Softmax $+$ cross-entropy: gradient $p-y$; use log-sum-exp; softmax is the maximum-entropy law for a given mean score. Common mistake: applying a sigmoid or softmax and then taking $\log$ in two steps (numerical underflow) or thinking logits are unique (they are only defined up to a common shift).
+\end{qa}
+
+\begin{qa}[JQ02\#5]{Prove that the total variation distance $\mathrm{TV}(P,Q)=\max_A|P(A)-Q(A)|$ equals $\frac12\sum_x|P(x)-Q(x)|$ and equals the smallest probability $\Pr(X\ne Y)$ over all couplings (joint laws with marginals $P$ and $Q$). Construct an optimal coupling for $P=(0.5,0.3,0.2)$ and $Q=(0.2,0.3,0.5)$ and explain why couplings are used to bound mixing times.}\label{ch02:jq-5}
+\textbf{Idea.} TV is the largest difference in the probability of any event, i.e.\ how well the best yes/no test can tell $P$ from $Q$. A coupling is a way to draw both variables on the same probability space; if the two can be made equal with probability $1-\delta$, then they cannot differ in law by more than $\delta$.
+
+\textbf{Proofs.} (i) The maximising event is $A^*=\{x:P(x)>Q(x)\}$, so $\max_A(P(A)-Q(A))=\sum_x(P-Q)_+=\frac12\sum|P-Q|$ since $\sum(P-Q)=0$. (ii) For any coupling and any event $A$: $P(A)-Q(A)=\Pr(X\in A)-\Pr(Y\in A)\le\Pr(X\in A,Y\notin A)\le\Pr(X\ne Y)$, hence $\Pr(X\ne Y)\ge\mathrm{TV}$. (iii) Equality: put $\Pr(X=Y=x)=\min(P(x),Q(x))$, total mass $1-\mathrm{TV}$, and distribute the remaining mass $\mathrm{TV}$ as the product of the normalised $(P-Q)_+$ and $(Q-P)_+$, which have disjoint supports. This is the \emph{maximal coupling}.
+
+\textbf{Example.} $\mathrm{TV}=\frac12(0.3+0+0.3)=0.3$. The maximal coupling has diagonal entries $(0.2,0.3,0.2)$ (the minima) and $0.3$ of mass on the single pair $(X=1,Y=3)$; a linear program minimising $\Pr(X\ne Y)$ returns exactly this plan with value $0.3$ (computed). The best test decides ``$P$'' on $A^*=\{1\}$: it is right with probabilities $0.5$ under $P$ versus $0.2$ under $Q$.
+
+\textbf{Uses.} (a) Sum of the two error probabilities of the best test between $P$ and $Q$ is $1-\mathrm{TV}$ (a single observation; for $n$ samples use the product laws). (b) Mixing of Markov chains: start two copies from different states, let them move so that they eventually meet (coalesce) and then stay together; the distance to stationarity after $t$ steps is at most $\Pr(\text{not yet coalesced})$. This is how mixing times are bounded for card shuffling, random walks on graphs and Gibbs samplers. (c) Link to other divergences: $\mathrm{TV}\le\sqrt{D(P\|Q)/2}$ (Pinsker).
+
+\textbf{What to remember.} $\mathrm{TV}=\frac12\|P-Q\|_1=\min_{\text{couplings}}\Pr(X\ne Y)=1-\sum\min(P,Q)$. Common mistake: forgetting the factor $\frac12$ in the $\ell_1$ form, or thinking independent coupling is optimal (it is the worst).
+\end{qa}
+
+\begin{qa}[interview; JQ02\#6]{How many i.i.d.\ samples $n$ are needed to learn an unknown probability law on $k$ symbols to total-variation accuracy $\varepsilon$, or to relative-entropy accuracy $\delta$? Show why the empirical (maximum-likelihood) estimate can have infinite divergence, why add-$\beta$ smoothing fixes it, and derive that the expected divergence is about $(k-1)/(2n)$ nat.}\label{ch02:jq-6}
+\textbf{Idea.} Estimating a $k$-symbol law means estimating $k-1$ numbers. Each is determined to relative accuracy $\sim1/\sqrt{n\,p_i}$, so the total variation error scales like $\sqrt{k/n}$ and the divergence (a squared error) like $k/n$.
+
+\textbf{TV.} For the uniform law on $k=100$ symbols with $n=10^4$ samples the average TV between the empirical and the true law was $0.0397$ in simulation, against $\sqrt{k/(2\pi n)}=0.0399$ from the Gaussian approximation. In general $n\approx k/\varepsilon^2$ samples are needed for TV error $\varepsilon$ (and this is also necessary in the worst case).
+
+\textbf{Divergence.} Let $\hat P$ be the empirical law. By a second-order expansion, $2nD(\hat P\|P)\approx\chi^2_{k-1}$ (a chi-square variable with $k-1$ degrees of freedom, as in the likelihood-ratio test of the hypothesis-testing chapter), so $\mathbb E\,D(\hat P\|P)\approx\frac{k-1}{2n}$ nat; the direction $D(P\|\hat P)$ is similar but \emph{infinite} whenever some symbol of positive probability has not been observed. The chance of missing a symbol of probability $0.1$ in $n=20$ draws is $1-0.9^{20}=0.878$, so the maximum-likelihood estimate is dangerous for rare symbols. The add-$\beta$ estimator $\hat P_\beta(a)=\frac{N_a+\beta}{n+k\beta}$ ($\beta=\frac12$ is Krichevsky--Trofimov, $\beta=1$ Laplace) never assigns zero.
+
+\textbf{Simulation.} $P=(0.4,0.3,0.2,0.1)$, risk $\mathbb E\,D(P\|\hat P_\beta)$: for $n=50$: $0.0300$ ($\beta=\frac12$), $0.0272$ ($\beta=1$), theory $\frac{k-1}{2n}=0.0300$; for $n=500$: $0.00307$ and $0.00296$, theory $0.00300$. All estimators agree to leading order, and the smoothing parameter only matters when $n$ is comparable to $k$ or some probabilities are $\lesssim1/n$.
+
+\textbf{When $n<k$.} For a large alphabet and few samples (words, species) the number of unseen symbols is the real problem; add-constant estimators are poor, and one uses Good--Turing-type estimates; entropy and divergence estimation then needs of order $k/\log k$ samples rather than $k$, a result of Valiant and Valiant for entropy. I mention this as a pointer; it is not derived here.
+
+\textbf{What to remember.} TV accuracy $\varepsilon$ needs $\sim k/\varepsilon^2$ samples; the divergence of a smoothed estimate is about $(k-1)/(2n)$ nat; never use the raw empirical law as the second argument of a divergence. Common mistake: believing more categories only add a constant factor: the sample size grows linearly with $k$.
+\end{qa}
+
+\begin{qa}[JQ02\#7]{A two-state Markov source (a probe that is either ``laminar'' or ``turbulent'') moves from state $0$ to $1$ with probability $a=0.1$ and from state $1$ to $0$ with probability $b=0.3$. How fast does the law of $X_n$ forget the starting state, in total variation and in relative entropy, and how many steps are needed to be within $0.01$ of stationarity?}\label{ch02:jq-7}
+\textbf{Idea.} Any distribution $\nu_n$ of the state at time $n$ converges to the stationary law $\pi$; the deviation $\nu_n-\pi$ is a sum of eigenmodes of the transition matrix that decay like $\lambda_i^n$, so the slowest non-trivial eigenvalue sets the rate. For a two-state chain there is exactly one such mode.
+
+\textbf{Mathematics.} $P=\begin{pmatrix}1-a&a\\b&1-b\end{pmatrix}$ has eigenvalues $1$ and $\lambda=1-a-b=0.6$. The stationary law is $\pi=(b,a)/(a+b)=(0.75,0.25)$. Starting in state $0$, $\nu_0=(1,0)$, one has exactly $\nu_n-\pi=\lambda^n(\nu_0-\pi)=0.6^n(0.25,-0.25)$, hence
+\[\mathrm{TV}(\nu_n,\pi)=0.25\cdot0.6^n:\quad0.25,\,0.15,\,0.09,\,0.054,\,0.0324,\,0.0194,\,0.01166,\,0.0070\ (n=0,\dots,7)\]
+(matches a matrix-power computation to $10^{-15}$). So $\mathrm{TV}<0.01$ first at $n=7$, i.e.\ $n\ge\ln(0.25/0.01)/\ln(1/0.6)=6.3$.
+
+\textbf{Relative entropy.} $D(\nu_n\|\pi)$ is a squared distance for small deviations, so it decays at the \emph{square} of the rate: computed values $0.1045,0.0343,0.0118,0.00416,0.00148$ bit for $n=1,\dots,5$, with successive ratios $0.33,0.34,0.35,0.36$ (rounded) tending to $\lambda^2=0.36$.
+
+\textbf{General chains.} For an irreversible or larger chain the same argument gives $\mathrm{TV}\le C\,|\lambda_2|^n$ with $\lambda_2$ the eigenvalue of second-largest modulus, and for reversible chains $t_{\rm mix}(\varepsilon)\le\frac1{1-|\lambda_2|}\ln\frac1{\varepsilon\pi_{\min}}$; periodic chains have $|\lambda_2|=1$ and never forget. A fluid analogy: the autocorrelation time of a probe signal equals $-1/\ln\lambda$ steps, here $1.96$.
+
+\textbf{Information view.} Because the initial condition is forgotten exponentially, $H(X^n)-n\bar H$ converges to a constant: the initial state costs only $O(1)$ bits in a long compressed record, which is why the AEP holds for Markov sources.
+
+\textbf{What to remember.} Two states: $\mathrm{TV}_n=\lambda^n\mathrm{TV}_0$, $\lambda=1-a-b$; relative entropy decays like $\lambda^{2n}$; burn-in for sampling is $\sim\ln(1/\varepsilon)/\ln(1/|\lambda_2|)$. Common mistake: using the stationary mean after a burn-in shorter than a few multiples of the correlation time.
+\end{qa}
+
+\begin{qa}[interview; JQ02\#8]{Why can the Wasserstein (earth-mover) distance be a better training objective than the Kullback--Leibler divergence when two distributions have disjoint or nearly disjoint supports? Give examples of $\mathrm{KL}$, total variation, Jensen--Shannon and $W_1$ for shifted Gaussians, for two point masses, and for two shifted uniform laws.}\label{ch02:jq-8}
+\textbf{Idea.} KL, TV and JS compare the probabilities point by point; if the two laws live on different sets they just say ``completely different'' and do not tell how far apart. The Wasserstein-1 distance $W_1(P,Q)=\inf_{\text{couplings}}\mathbb E|X-Y|$ is the minimal transport work (the mean distance mass must travel), so it grows smoothly with the separation. Think of moving a pile of sand: the work depends on distance, not on whether the piles overlap.
+
+\textbf{Examples} (shift by $m$, in one dimension).
+\begin{center}\begin{tabular}{lcccc}\toprule pair&KL&TV&JS&$W_1$\\\midrule $\mathcal N(0,\sigma^2)$ vs $\mathcal N(m,\sigma^2)$&$\frac{m^2}{2\sigma^2}$&$2\Phi(\frac{|m|}{2\sigma})-1$&$<\ln2$&$|m|$\\point masses $\delta_0$, $\delta_m$, $m\ne0$&$\infty$&$1$&$\ln2$ (const.)&$|m|$\\uniform$[0,1]$ vs uniform$[\theta,1+\theta]$, $0<\theta\le1$&$\infty$&$\theta$&$<\ln 2$&$\theta$\\\bottomrule\end{tabular}\end{center}
+For $m=2$, $\sigma=1$: KL $=2$ nat and $W_1=2$. For the point masses the JS divergence equals $\ln2=0.693$ nat for \emph{every} $m\ne0$, so its gradient with respect to $m$ is zero: a generator that moves a distribution towards a target with disjoint support receives no learning signal (the argument behind Wasserstein GANs). In one dimension $W_1=\int|F_P(x)-F_Q(x)|\,\mathrm dx$ with the cumulative distribution functions.
+
+\textbf{Dual form.} Kantorovich--Rubinstein: $W_1(P,Q)=\sup_{\|f\|_{\rm Lip}\le1}\big(\mathbb E_Pf-\mathbb E_Qf\big)$, a maximum over $1$-Lipschitz test functions, which is how critics are trained.
+
+\textbf{Relations.} $\mathrm{TV}\le\sqrt{D/2}$ (Pinsker) has no analogue linking $W_1$ to KL in general, but for a Gaussian reference Talagrand's transport inequality gives $W_1(P,\mathcal N(0,\sigma^2))\le\sqrt{2\sigma^2D(P\|\mathcal N(0,\sigma^2))}$: for shifted Gaussians equality holds for every shift (both sides are $|m|$; $2$ for $m=2,\sigma=1$). $W_1$ depends on the metric of the sample space; KL does not (it is invariant under relabelling of states). That is a strength when geometry matters (images, fields) and a weakness when it does not (categorical data).
+
+\textbf{What to remember.} KL, TV, JS saturate or diverge for disjoint supports, $W_1$ measures distance moved. Common mistake: thinking one divergence is ``better'': they answer different questions (testing error, code length, transport cost).
+\end{qa}
+
+\begin{qa}[JQ02\#9]{Define the R\'enyi divergence $D_\alpha(P\|Q)$ of order $\alpha$, show that it tends to the relative entropy as $\alpha\to1$, is non-decreasing in $\alpha$, equals $-2\ln$ of the Bhattacharyya coefficient at $\alpha=\frac12$, and tends to $\ln\max_x P(x)/Q(x)$ as $\alpha\to\infty$. Compute it for $P=(0.7,0.3)$ and $Q=(0.4,0.6)$, and state its closed form for Gaussians with a shifted mean.}\label{ch02:jq-9}
+\textbf{Idea.} KL averages the log likelihood ratio $\ln(P/Q)$ under $P$. R\'enyi's family averages an exponential tilt of it: orders $\alpha>1$ put more weight on outcomes where $P/Q$ is large (worst cases), orders $\alpha<1$ on typical ones.
+
+\textbf{Definition.} For $\alpha>0$, $\alpha\ne1$: $D_\alpha(P\|Q)=\frac1{\alpha-1}\ln\sum_xP(x)^\alpha Q(x)^{1-\alpha}=\frac1{\alpha-1}\ln\mathbb E_Q\big[(P/Q)^\alpha\big]$. As $\alpha\to1$, with $\sum P^\alpha Q^{1-\alpha}=1+(\alpha-1)D+O((\alpha-1)^2)$ the logarithm over $(\alpha-1)$ tends to $D(P\|Q)$ (l'H\^opital: $\frac{\mathrm d}{\mathrm d\alpha}\sum P^\alpha Q^{1-\alpha}|_{\alpha=1}=\sum P\ln\frac PQ$). Monotonicity follows because $\alpha\mapsto\ln\mathbb E_Q[(P/Q)^\alpha]$ is convex with value $0$ at $\alpha=1$ (a log-moment-generating function), so its secant slope $\frac1{\alpha-1}(\cdot)$ is non-decreasing in $\alpha$. Limits: $D_{1/2}=-2\ln\sum\sqrt{PQ}$ (twice the Bhattacharyya distance, which gives the exponent of the Bhattacharyya bound on the testing error), $D_\infty=\ln\max_xP(x)/Q(x)$.
+
+\textbf{Numbers (nat).} $P=(0.7,0.3)$, $Q=(0.4,0.6)$:
+\begin{center}\begin{tabular}{lcccccccc}\toprule $\alpha$&$0.1$&$0.5$&$0.9$&$1$&$2$&$5$&$50$&$\infty$\\\midrule $D_\alpha$&$0.019$&$0.095$&$0.167$&$0.184$&$0.318$&$0.471$&$0.552$&$0.560$\\\bottomrule\end{tabular}\end{center}
+$\ln(0.7/0.4)=0.5596$ is the $\alpha\to\infty$ limit; the Bhattacharyya distance is $0.0477$ and $D_{1/2}=0.0954=2\times0.0477$ (checked). Also $D_\alpha(P\|Q)=\frac\alpha{1-\alpha}D_{1-\alpha}(Q\|P)$, relating the two directions, and the data-processing inequality holds for every $\alpha\ge0$.
+
+\textbf{Gaussians.} $D_\alpha\big(\mathcal N(0,\sigma^2)\|\mathcal N(\Delta,\sigma^2)\big)=\frac{\alpha\Delta^2}{2\sigma^2}$; numerical integration for $\sigma=1.5,\Delta=1$ gave $0.4444$ ($\alpha=2$) and $1.1111$ ($\alpha=5$), exactly $\alpha/(2\cdot2.25)$. In differential privacy, a mechanism adding Gaussian noise of standard deviation $\sigma$ to a query of sensitivity $\Delta$ is $(\alpha,\alpha\Delta^2/2\sigma^2)$-R\'enyi private, and the guarantees add up over compositions, which makes R\'enyi accounting tighter than naive composition.
+
+\textbf{What to remember.} $D_\alpha$ is non-decreasing in $\alpha$, reduces to KL at $1$, to the Bhattacharyya exponent at $\frac12$, to the worst-case log ratio at $\infty$. Common mistake: forgetting that for $\alpha>1$ it is infinite when $Q$ has zeros where $P$ does not, and that $D_\alpha$ is not symmetric.
+\end{qa}
+
+\begin{qa}[interview; JQ02\#10]{Two clusterings (partitions) $A$ and $B$ of the same $n$ items are compared by the variation of information $\mathrm{VI}(A,B)=H(A|B)+H(B|A)$ and by the normalised mutual information $\mathrm{NMI}=I(A;B)/\sqrt{H(A)H(B)}$. Prove that VI is a metric, compute both for small examples, and explain why NMI is biased in favour of clusterings with many clusters.}\label{ch02:jq-10}
+\textbf{Idea.} Treat the cluster label of a random item as a random variable: $A$ and $B$ are the labels under the two partitions, the joint law is the contingency table divided by $n$. Mutual information measures how much one labelling tells about the other; the conditional entropies measure what is left unexplained.
+
+\textbf{VI is a metric.} $\mathrm{VI}=2H(A,B)-H(A)-H(B)\ge0$, zero iff each label determines the other (identical partitions up to renaming), symmetric. Triangle inequality: $H(A|C)\le H(A,B|C)=H(B|C)+H(A|B,C)\le H(B|C)+H(A|B)$ and likewise $H(C|A)\le H(C|B)+H(B|A)$; adding gives $\mathrm{VI}(A,C)\le\mathrm{VI}(A,B)+\mathrm{VI}(B,C)$. A brute-force test on $3000$ random triples of partitions of $12$ items found no violation. VI is bounded by $\log_2n$.
+
+\textbf{Examples ($n=12$).} (i) $A$ has two clusters of $6$ items and $B$ agrees with $A$ except that two items, one from each cluster, are exchanged: $H(A)=H(B)=1$ bit, $I=0.350$, $\mathrm{VI}=1.300$ bits. (ii) $A$ = $12$ singletons, $B$ = one cluster: $I=0$, $\mathrm{VI}=H(A)=\log_212=3.585$ bits (the maximum). (iii) $A$ = two clusters of $6$, $B$ = four clusters of $3$ refining $A$: $H(A)=1$, $H(B)=2$, $I=1$, $\mathrm{VI}=1$ bit, $\mathrm{NMI}=1/\sqrt2=0.707$ although $B$ is a perfect refinement.
+
+\textbf{Bias of MI and NMI.} Even independent labellings have positive empirical MI because of finite counts: roughly $(k_A-1)(k_B-1)/(2n\ln2)$ bits for few clusters. Simulation with $n=100$ items and two \emph{independent random} labellings with $k$ clusters each: mean MI $0.007,0.127,1.95,3.88$ bits and mean NMI $0.007,0.055,0.467,0.739$ for $k=2,5,20,50$. With $50$ random clusters on $100$ items the NMI is already $0.74$ for pure noise. Hence use adjusted measures (adjusted mutual information, adjusted Rand index) which subtract the chance expectation, or VI which is a distance and whose scale is interpretable in bits.
+
+\textbf{Use.} Comparing the communities found by two algorithms (see the network chapters), comparing a clustering to a ground-truth regime classification, or comparing two coherent-structure labellings of a flow.
+
+\textbf{What to remember.} $\mathrm{VI}=H(A|B)+H(B|A)$ is a metric in bits; NMI is not a metric and rises with the number of clusters even for random labellings. Common mistake: ranking clusterings by NMI when their numbers of clusters differ.
+\end{qa}
+
+%%CH 03
+\begin{qa}[interview; JQ03\#1]{A study runs $100$ hypothesis tests, each at significance level $0.05$, and reports the ones with $p<0.05$. Why is this misleading, what do the Bonferroni correction and the Benjamini--Hochberg procedure do, and how do they differ in the number of discoveries, in the false-discovery proportion and in power?}\label{ch03:jq-1}
+\textbf{Idea.} A $p$-value is uniformly distributed on $[0,1]$ when the null hypothesis is true, so about $5\%$ of true nulls produce $p<0.05$ by luck. Test many hypotheses and some ``discoveries'' are guaranteed to be false. Fluid analogue: scanning a long velocity record for ``significant'' spikes at $2\sigma$ always finds some.
+
+\textbf{Numbers.} If all $100$ nulls are true, the chance of at least one $p<0.05$ is $1-0.95^{100}=0.994$. Two remedies. \emph{Bonferroni:} test each at $0.05/m$ (here $0.0005$); this keeps the probability of \emph{any} false rejection (the family-wise error rate) below $0.05$ but is conservative. \emph{Benjamini--Hochberg (BH):} sort the $p$-values $p_{(1)}\le\dots\le p_{(m)}$, find the largest $k$ with $p_{(k)}\le kq/m$ and reject the $k$ smallest; this keeps the expected false-discovery proportion (FDP, the fraction of rejections that are false) below $q\,m_0/m\le q$ for independent tests (and for positively dependent ones).
+
+\textbf{Simulation.} $m=1000$ tests, $100$ with a true effect (statistic $\mathcal N(3,1)$) and $900$ nulls $\mathcal N(0,1)$, averaged over $300$ repetitions:
+\begin{center}\begin{tabular}{lccc}\toprule method&rejections&mean FDP&power\\\midrule uncorrected, $0.05$&$129.5$&$0.341$&$0.851$\\Bonferroni&$14.6$&$0.003$&$0.146$\\BH, $q=0.05$&$52.0$&$0.044$&$0.497$\\\bottomrule\end{tabular}\end{center}
+Without correction one third of the ``discoveries'' are false. Bonferroni almost never makes a false claim but finds only $15\%$ of the real effects. BH finds half of them with $4.4\%$ false discoveries, near the nominal $q$ (slightly below it, because $q\,m_0/m=0.045$).
+
+\textbf{When to use which.} Few tests and a costly false positive (a safety claim): Bonferroni or Holm. Exploratory screening of thousands of features (genes, grid points, sensors): BH. Information-theoretic link: the number of hypotheses acts like extra bits of selection; picking the best of $m$ candidates gives an apparent effect $\approx\sqrt{2\ln m}$ standard deviations even under the null.
+
+\textbf{What to remember.} Under the null $p\sim U(0,1)$; correct for multiplicity: Bonferroni controls the chance of any error, BH controls the fraction of false discoveries. Common mistake: reporting only the significant results out of many tries (p-hacking) and treating $p<0.05$ as a $95\%$ chance that the effect is real.
+\end{qa}
+
+\begin{qa}[interview; JQ03\#2]{An experimenter checks the $z$-test after every batch of data and stops as soon as $|z|>1.96$. Why does this inflate the false-positive rate far above $5\%$, by how much for $K$ looks, and how do Pocock, O'Brien--Fleming or alpha-spending boundaries repair it?}\label{ch03:jq-2}
+\textbf{Idea.} The partial sums $S_n=X_1+\dots+X_n$ of null data form a random walk. A single look at a fixed time $n$ exceeds $1.96\sqrt n$ with probability $0.05$, but a random walk that is allowed to be checked many times will cross a boundary of that height far more often (the law of the iterated logarithm: it crosses any $c\sqrt n$ eventually, with probability $1$). Stopping when the evidence looks good is optional stopping.
+
+\textbf{Simulation.} Null data $\mathcal N(0,1)$, a batch of $100$ observations per look, $|z|>1.96$ at any of $K$ looks ($40000$ repetitions per row):
+\begin{center}\begin{tabular}{lcccccc}\toprule looks $K$&$1$&$2$&$5$&$10$&$20$&$50$\\\midrule false-positive rate&$0.049$&$0.085$&$0.141$&$0.192$&$0.246$&$0.318$\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[htbp]\centering\includegraphics[width=0.75\textwidth]{ch03_jq_peeking}\caption{Probability of at least one false-positive crossing against the number of looks (black dots, Monte Carlo with $4\times10^4$ repetitions, batch size $100$) compared with the nominal $0.05$ (red dashed). Look at how quickly the rate rises over the first few looks.}\label{ch03:fig-jq-peeking}\end{figure}
+Checking daily during an A/B test with $20$ looks gives a false-positive rate of about a quarter.
+
+\textbf{Repairs.} Plan $K$ looks in advance and use a stricter boundary at each one. \emph{Pocock:} the same threshold at every look; for $K=5$ it is $2.413$ (simulated false-positive rate $0.0499$ for $2\times10^5$ runs). \emph{O'Brien--Fleming:} thresholds $c/\sqrt{k/K}$ that are very strict early and close to $1.96$ at the end; with $c=2.04$ and $K=5$ the thresholds are $4.56,3.23,2.63,2.28,2.04$ and the simulated rate is $0.0502$. \emph{Alpha spending:} a function $\alpha(t)$ gives the cumulative error allowed up to information fraction $t$, so the look times need not be fixed. Alternatively use a procedure designed for continuous monitoring: Wald's sequential probability ratio test (see the sequential-testing questions) or always-valid $p$-values built from the likelihood-ratio martingale and Ville's inequality $\Pr(\sup_nL_n\ge1/\alpha)\le\alpha$.
+
+\textbf{Cost.} Boundaries that are stricter early lose a little power at the final look but allow stopping early for large effects.
+
+\textbf{What to remember.} Repeated significance testing at the nominal level inflates the error (about $14\%$ for five looks); use group-sequential boundaries, alpha spending or SPRT-type tests. Common mistake: ``it was significant after day 3, so we stopped''.
+\end{qa}
+
+\begin{qa}[interview; JQ03\#3]{How many users per arm are needed in an A/B test to detect an increase of the conversion rate from $5.0\%$ to $5.5\%$ with significance level $0.05$ (two-sided) and power $80\%$? Derive the formula, check it by simulation, and say how the sample size changes if the effect to be detected is halved.}\label{ch03:jq-3}
+\textbf{Idea.} Under $H_0$ the difference of two sample proportions has mean $0$ and standard error $\mathrm{SE}_0=\sqrt{2\bar p\bar q/n}$; under the alternative the mean is $\delta=p_2-p_1$ and the standard error is $\mathrm{SE}_1=\sqrt{(p_1q_1+p_2q_2)/n}$ ($q=1-p$). We reject if the difference exceeds $z_{1-\alpha/2}\mathrm{SE}_0$ and want this to happen with probability $1-\beta$ under the alternative, i.e.\ $\delta-z_{1-\beta}\mathrm{SE}_1\ge z_{1-\alpha/2}\mathrm{SE}_0$.
+
+\textbf{Formula.}
+\[n=\frac{\big(z_{1-\alpha/2}\sqrt{2\bar p\bar q}+z_{1-\beta}\sqrt{p_1q_1+p_2q_2}\big)^2}{\delta^2}.\]
+With $z_{0.975}=1.960$, $z_{0.80}=0.842$, $\bar p=0.0525$, $\delta=0.005$ one gets $n=31\,233$ per arm. The simplified formula $n\approx2\bar p\bar q(z_{1-\alpha/2}+z_{1-\beta})^2/\delta^2=31\,240$ agrees to $0.1\%$ because $p_1q_1+p_2q_2\approx2\bar p\bar q$ here. A simulation with $n=31\,234$ per arm and $2\times10^4$ repetitions found a rejection rate of $0.799$, as designed.
+
+\textbf{Halving the effect.} The sample size is proportional to $1/\delta^2$: detecting $5.0\%$ against $5.25\%$ needs $122\,100$ per arm ($3.9$ times as many). A relative lift of $10\%$ on a $5\%$ base thus costs $\approx62\,000$ users in total; at a traffic of $5000$ users per day it takes about $12$ to $13$ days, which is why small effects are costly to detect.
+
+\textbf{Information view.} The test discriminates $\mathrm{Bern}(p_1)$ from $\mathrm{Bern}(p_2)$; the number of samples for a given error is $\propto1/D(p_2\|p_1)$ with $D\approx\frac{\delta^2}{2p(1-p)}$, the same $1/\delta^2$ law (the Chernoff--Stein exponent of the testing chapter). The statement \emph{power $80\%$ at the planned $n$} refers to a specified alternative; it says nothing about smaller true effects.
+
+\textbf{Common traps.} Do not choose $n$ after seeing the data, and do not peek (previous question); run for whole weekly cycles when behaviour varies by weekday; multiple metrics need a multiplicity correction.
+
+\textbf{What to remember.} $n\propto(z_\alpha+z_\beta)^2\,\mathrm{variance}/\delta^2$; halve the effect, quadruple the sample. Common mistake: using only $z_\alpha$ and forgetting the power term, or planning with the observed effect from a small pilot.
+\end{qa}
+
+\begin{qa}[interview; JQ03\#4]{In the Jeffreys--Lindley paradox a result with $p=0.05$ can favour the null hypothesis. Explain this with a Gaussian mean test of $H_0:\theta=0$ against $H_1:\theta\sim\mathcal N(0,\tau^2)$, compute the Bayes factor for $z=1.96$ at several sample sizes, and say what it teaches about $p$-values.}\label{ch03:jq-4}
+\textbf{Setting.} Data $\bar x\sim\mathcal N(\theta,\sigma^2/n)$. $H_0$ says $\theta=0$; $H_1$ spreads $\theta$ over a prior of scale $\tau$. The sample mean is the sufficient statistic and $z=\bar x\sqrt n/\sigma$. A $p$-value only uses the probability of data \emph{as extreme} under $H_0$; the Bayes factor compares the density of the observed data under both hypotheses.
+
+\textbf{Bayes factor.} Marginally $\bar x\sim\mathcal N(0,\sigma^2/n)$ under $H_0$ and $\mathcal N(0,\tau^2+\sigma^2/n)$ under $H_1$. With $r=n\tau^2/\sigma^2$,
+\[\mathrm{BF}_{01}=\frac{\mathcal N(\bar x;0,\sigma^2/n)}{\mathcal N(\bar x;0,\tau^2+\sigma^2/n)}=\sqrt{1+r}\;\exp\Big(-\frac{z^2}{2}\frac{r}{1+r}\Big).\]
+For $r\to\infty$, $\mathrm{BF}_{01}\approx\sqrt r\,\mathrm e^{-z^2/2}\to\infty$ at fixed $z$: the evidence for $H_0$ grows like $\sqrt n$.
+
+\textbf{Numbers} ($\sigma=\tau=1$, $z=1.96$, so $p=0.05$ throughout, prior probability $\frac12$ for each hypothesis):
+\begin{center}\begin{tabular}{rcccc}\toprule $n$&$10$&$100$&$10^4$&$10^6$\\\midrule observed $\bar x$&$0.620$&$0.196$&$0.0196$&$0.00196$\\$\mathrm{BF}_{01}$&$0.58$&$1.50$&$14.7$&$146.5$\\$\Pr(H_0\mid\text{data})$&$0.37$&$0.60$&$0.936$&$0.993$\\\bottomrule\end{tabular}\end{center}
+So with $n=10^4$ observations a ``just significant'' result makes $H_0$ about $15$ times \emph{more} likely than $H_1$.
+
+\textbf{Why.} Under $H_1$ the diffuse prior predicts effects of size $\tau$, which are enormously larger than $0.02$; an observation near zero, which $p<0.05$ calls ``unlikely under $H_0$'', is far more unlikely under the diffuse $H_1$. The disagreement appears when $H_1$ is vague and the sample is large. A tiny effect can be statistically significant yet practically negligible.
+
+\textbf{Lessons.} (i) A $p$-value is not the probability that $H_0$ is true; for a given $p$ the evidence depends on the sample size and the alternative. (ii) Report effect sizes and intervals, not only significance. (iii) The significance threshold should shrink with $n$ (a rule of thumb is $z\gtrsim\sqrt{\ln n}$). It also relates to BIC: $-2\ln\mathrm{BF}\approx z^2-\ln n$ for one extra parameter, so BIC prefers $H_0$ when $z^2<\ln n$.
+
+\textbf{What to remember.} Same $p=0.05$, very different posterior odds; the Bayes factor includes an Occam penalty $\sqrt r$. Common mistake: concluding that ``$p<0.05$ means $H_1$ is probably true''.
+\end{qa}
+
+\begin{qa}[JQ03\#5]{Simpson's paradox: a treatment is better in every subgroup yet worse overall. Show how this happens with a table, explain it through confounding, say what the mutual information does and does not reveal, and when one should and should not condition on the subgroup variable.}\label{ch03:jq-5}
+\textbf{Illustrative counts.} Patients are split into group $1$ (easy cases) and group $2$ (hard cases); entries are successes over patients.
+\begin{center}\begin{tabular}{lcccc}\toprule&group 1&group 2&overall\\\midrule treatment A&$81/87=93.1\%$&$192/263=73.0\%$&$273/350=78.0\%$\\treatment B&$234/270=86.7\%$&$55/80=68.8\%$&$289/350=82.6\%$\\\bottomrule\end{tabular}\end{center}
+A has the higher success rate inside \emph{each} group but B wins overall.
+
+\textbf{Mechanism.} The group $G$ affects both the treatment assignment $T$ and the outcome $O$: A was given to $75\%$ of its patients in the hard group $2$ (263 of 350), B to only $23\%$ (80 of 350). The overall rate of each treatment is a weighted average of the group rates with \emph{different weights}; A's weight is concentrated on the low-success group, so its average drops below B's even though every group-wise rate is higher. Fluid analogy: comparing the mean drag of two designs tested at different Reynolds numbers.
+
+\textbf{Information view (computed).} $I(T;O)=0.0024$ bit, $I(T;O\mid G)=0.0036$ bit, $I(G;T)=0.207$ bit, $I(G;O)=0.031$ bit. Mutual information is unsigned: both the marginal and the conditional association are positive, but their \emph{direction} is opposite. The large $I(G;T)$ flags confounding (assignment depends on group). Conclusion: reading off $I>0$ cannot tell which treatment is better; one has to compare conditional success rates.
+
+\textbf{Which table is right?} It depends on the causal structure, not on statistics. If $G$ is a confounder (it influences who gets which treatment and the outcome, as here with the severity of the case), the stratified comparison is the right one: A is better. If instead $G$ is a mediator (the treatment changes $G$, for example blood pressure, and then the outcome) conditioning on it removes part of the effect one wants; the overall table answers the question. If $G$ is a collider (influenced by both $T$ and $O$) conditioning creates a spurious association (explaining away, see the conditional-mutual-information question). Randomised assignment removes the confounding by making $T$ independent of $G$.
+
+\textbf{What to remember.} Marginal and conditional associations can have opposite signs; check how groups are weighted; decide about conditioning from the causal graph. Common mistake: ``always control for everything''.
+\end{qa}
+
+\begin{qa}[interview; JQ03\#6]{State and prove the Cram\'er--Rao bound for an unbiased estimator of a parameter $\theta$ from $n$ i.i.d.\ samples, compute it for Bernoulli and Poisson data, and explain when it is attained and why a biased estimator can have a smaller mean-squared error.}\label{ch03:jq-6}
+\textbf{Statement.} Let $X_1,\dots,X_n$ be i.i.d.\ with density $f(x;\theta)$, score $s(x;\theta)=\partial_\theta\ln f$, Fisher information $I(\theta)=\mathbb E[s^2]=\mathrm{Var}(s)$ (the curvature of the relative entropy, $D(P_\theta\|P_{\theta+\delta})\approx\frac12I\delta^2$). Any unbiased estimator $\hat\theta$ satisfies $\mathrm{Var}(\hat\theta)\ge\frac1{nI(\theta)}$.
+
+\textbf{Proof.} Let $S=\sum_is(X_i;\theta)$, so $\mathbb E S=0$ and $\mathrm{Var}(S)=nI$. Unbiasedness, $\mathbb E\hat\theta=\theta$, differentiated under the integral gives $\int\hat\theta\,\partial_\theta f^{\otimes n}=\mathbb E[\hat\theta S]=1$, hence $\mathrm{Cov}(\hat\theta,S)=1$. By Cauchy--Schwarz $1=\mathrm{Cov}(\hat\theta,S)^2\le\mathrm{Var}(\hat\theta)\mathrm{Var}(S)=\mathrm{Var}(\hat\theta)\,nI$. Equality holds iff $\hat\theta-\theta$ is proportional to $S$.
+
+\textbf{Examples (simulated).} Bernoulli$(\theta)$: $I=1/(\theta(1-\theta))$; sample mean with $n=50$, $\theta=0.3$: variance $0.004198$ against the bound $0.0042$. Poisson$(\lambda)$: $I=1/\lambda$; sample mean with $n=50$, $\lambda=2$: variance $0.04020$ against $0.04$. In both cases the sample mean attains the bound exactly (exponential families: the score is proportional to $\bar x-\mu$).
+
+\textbf{Not always attainable; biased estimators.} For the variance $\sigma^2$ of a Gaussian with $n=10$, true $\sigma^2=1$: the unbiased $s^2$ (divisor $n-1$) has variance $0.223$, above the bound $2\sigma^4/n=0.2$, and mean-squared error $0.223$; the maximum-likelihood divisor $n$ has MSE $0.191$, and divisor $n+1$ has MSE $0.174$. Biased estimators can trade a little bias for a larger variance reduction; the bound as stated applies only to unbiased estimators (a bias-adjusted version is $\mathrm{Var}\ge(1+b'(\theta))^2/(nI)$). Asymptotically the maximum-likelihood estimator is unbiased and attains the bound; for small samples or boundary parameters it may not.
+
+\textbf{Information link.} $nI(\theta)$ is the information about $\theta$ in the sample; the bound says the best resolution is $\delta\sim1/\sqrt{nI}$, the same shift at which $D\approx1/n$ and the sample can no longer tell $\theta$ from $\theta+\delta$ (see the earlier divergence and testing questions).
+
+\textbf{What to remember.} $\mathrm{Var}\ge1/(nI)$ for unbiased estimators, equality for the sample mean of exponential families, MLE asymptotically efficient. Common mistake: applying it to biased estimators or forgetting that it needs regularity (support not depending on $\theta$).
+\end{qa}
+
+\begin{qa}[interview; JQ03\#7]{A sensor's signal is $\mathcal N(0,1)$ until an unknown time and $\mathcal N(1,1)$ afterwards. Describe the CUSUM change detector, relate its average run length to false alarms and its detection delay to the divergence $D(P_1\|P_0)$, and report numbers from a simulation.}\label{ch03:jq-7}
+\textbf{Idea.} A single test decides between two fixed hypotheses. A change-point problem asks to raise an alarm as fast as possible after an unknown change, while false alarms are rare. The cumulative sum (CUSUM) statistic keeps a running total of the log-likelihood ratio, but resets at zero so that old evidence for ``no change'' does not accumulate.
+
+\textbf{Algorithm.} $S_0=0$, $S_t=\max\big(0,S_{t-1}+\ln\frac{p_1(x_t)}{p_0(x_t)}\big)$, alarm when $S_t>h$. For the Gaussian mean shift $0\to1$ the log-likelihood ratio is $x-\frac12$. This is a repeated sequential probability ratio test: the lower barrier at $0$ restarts the test whenever the evidence favours $H_0$.
+
+\textbf{Trade-off.} Let ARL$_0$ be the mean time to a false alarm (no change) and the delay be the mean time to alarm after a change at time $0$. Larger $h$ lengthens both. Asymptotically (Lorden) $\ln\mathrm{ARL}_0\approx h$ and the delay $\approx h/D(P_1\|P_0)=\ln\mathrm{ARL}_0/D$, with $D=0.5$ nat here; CUSUM minimises the worst-case delay for a given ARL$_0$ (Moustakides). Simulation ($2000$ runs each):
+\begin{center}\begin{tabular}{rcccc}\toprule threshold $h$&$3$&$4$&$5$&$6$\\\midrule $\mathrm{ARL}_0$&$114.5$&$320.9$&$956.7$&$2650.5$\\delay&$6.58$&$8.44$&$10.27$&$12.35$\\$\ln\mathrm{ARL}_0$&$4.74$&$5.77$&$6.86$&$7.88$\\\bottomrule\end{tabular}\end{center}
+Each unit of $h$ multiplies the false-alarm time by about $2.8$ to $3.0$ (the factor $\mathrm e=2.72$ is the asymptotic prediction) and adds $\approx1.9$ samples of delay; over $h=3\to6$ the delay grows by $5.77$ while $\ln\mathrm{ARL}_0$ grows by $3.14$, a ratio $1.84$, close to $1/D=2$.
+
+\textbf{Compared with a Shewhart chart.} Declaring a change when a single sample exceeds a threshold needs a very large threshold for rare false alarms and then detects a shift of $1\sigma$ very slowly; CUSUM integrates the evidence of many samples.
+
+\textbf{What to remember.} CUSUM $=$ reflected random walk of log-likelihood ratios; $\ln\mathrm{ARL}_0\approx h$ and delay $\approx\ln\mathrm{ARL}_0/D(P_1\|P_0)$. Common mistake: using a fixed-sample test repeatedly as a detector (compare the peeking question) or forgetting the reset at zero (the plain cumulative sum has terrible delay after a long stationary period).
+\end{qa}
+
+\begin{qa}[interview; JQ03\#8]{We estimate the entropy of a distribution on $K$ symbols from $N$ samples with the plug-in estimator. How large are its bias and variance, and why does the naive percentile bootstrap confidence interval for the entropy often miss the true value? Which corrections work?}\label{ch03:jq-8}
+\textbf{Idea.} The plug-in estimate $\hat H=H(\hat P)$ is biased downward because the empirical law is rougher than the true one (Jensen's inequality for the concave entropy), by about $\frac{K-1}{2N}\log_2\mathrm e$ bits (Miller--Madow). The bootstrap resamples from $\hat P$; it reproduces the \emph{spread} of $\hat H$ but is centred on $\hat H$, which itself carries the bias, and the resampled estimates have an \emph{additional} downward bias relative to $\hat H$.
+
+\textbf{Experiment.} A random law on $K=8$ symbols (true entropy $H=2.388$ bits, smallest probability $\approx0.02$), $N=50$ samples, $400$ repetitions, $300$ bootstrap resamples each. The plug-in estimator has mean bias $-0.112$ bit (Miller--Madow predicts $-\frac{7}{100\ln2}=-0.101$) and standard deviation $0.162$ bit. Coverage of the nominal $95\%$ interval:
+\begin{center}\begin{tabular}{lc}\toprule method&coverage of the true $H$\\\midrule percentile bootstrap&$0.70$\\basic (reverse-percentile) bootstrap $2\hat H-q_{97.5},\,2\hat H-q_{2.5}$&$0.90$\\percentile interval shifted by the Miller--Madow term&$0.82$\\\bottomrule\end{tabular}\end{center}
+The percentile interval is centred about $0.1$ bit too low (the bias is $0.7$ standard deviations), so it covers only $70\%$. The basic bootstrap subtracts the estimated bias and is much closer; bias-corrected accelerated (BCa) intervals refine this further.
+
+\textbf{Other tools.} Jackknife bias correction; Bayesian estimates with a Dirichlet prior (the posterior mean of $H$ is available in closed form and gives credible intervals); for $N\lesssim K$ the plug-in is unusable (see the plug-in question in the source-coding chapter) and specialised estimators (Chao--Shen, NSB, Valiant--Valiant) are needed.
+
+\textbf{Fluid analogue.} Estimating a dissipation rate from a finite record: the estimator is biased by the finite resolution, and confidence intervals centred on the raw estimate are too optimistic.
+
+\textbf{What to remember.} Plug-in entropy is biased low by $\approx(K-1)/(2N)$ nat; the naive percentile bootstrap inherits this bias and under-covers; use bias-corrected or Bayesian intervals. Common mistake: assuming the bootstrap automatically corrects bias.
+\end{qa}
+
+\begin{qa}[interview; JQ03\#9]{State the Rao--Blackwell theorem, explain why conditioning an estimator on a sufficient statistic cannot increase its mean-squared error (and how this is a data-processing statement), and illustrate with the estimation of $\mathrm e^{-\lambda}$, the probability of no event, from $n=10$ Poisson counts.}\label{ch03:jq-9}
+\textbf{Idea.} If $T(X)$ is sufficient for $\theta$, it keeps all information about $\theta$; any other part of the data is noise relative to $\theta$. Averaging an estimator over this noise (conditioning on $T$) keeps its mean and can only lower its variance.
+
+\textbf{Theorem.} Let $\hat\theta(X)$ be any estimator with finite variance and $T$ sufficient. Then $\tilde\theta=\mathbb E[\hat\theta\mid T]$ is an estimator (it does not depend on $\theta$, by sufficiency) with $\mathbb E\tilde\theta=\mathbb E\hat\theta$ and $\mathrm{MSE}(\tilde\theta)\le\mathrm{MSE}(\hat\theta)$. Proof: Jensen's inequality for the convex square, $(\mathbb E[\hat\theta-\theta\mid T])^2\le\mathbb E[(\hat\theta-\theta)^2\mid T]$; take expectations. If $T$ is also complete, an unbiased function of $T$ is unique: the uniformly minimum-variance unbiased estimator (Lehmann--Scheff\'e).
+
+\textbf{Example.} $X_1,\dots,X_n\sim\mathrm{Poisson}(\lambda)$, target $g=\mathrm e^{-\lambda}=\Pr(X=0)$. A crude unbiased estimator is $\mathbb 1\{X_1=0\}$. The sufficient statistic is $T=\sum X_i\sim\mathrm{Poisson}(n\lambda)$ and given $T=t$ the counts are multinomial, so $\Pr(X_1=0\mid T=t)=(1-\frac1n)^t$. Hence the Rao--Blackwellised estimator $\tilde g=(1-\frac1n)^{T}$. Simulation with $\lambda=1.5$, $n=10$ ($4\times10^5$ repetitions; truth $0.2231$):
+\begin{center}\begin{tabular}{lccc}\toprule estimator&mean&variance&\\\midrule $\mathbb 1\{X_1=0\}$&$0.2229$&$0.1732$&unbiased\\$(1-\frac1n)^T$&$0.2229$&$0.00802$&unbiased, UMVUE\\$\mathrm e^{-\bar X}$ (MLE)&$0.2397$&$0.00833$&biased $+0.017$\\\bottomrule\end{tabular}\end{center}
+Conditioning reduces the variance by a factor $21.6$ without bias. The MLE is biased upward (convexity of $\mathrm e^{-x}$) and its mean-squared error $0.0086$ is slightly above that of $\tilde g$ ($0.0080$).
+
+\textbf{Information link.} Sufficiency means $I(\theta;T)=I(\theta;X)$ (equality in the data-processing inequality), so replacing $X$ by $T$ loses no information about $\theta$; Rao--Blackwell then says that no estimator needs more than $T$.
+
+\textbf{What to remember.} Condition on a sufficient statistic to cut variance for free; $\mathbb E[\hat\theta|T]$ is unbiased if $\hat\theta$ is; UMVUE if $T$ is complete. Common mistake: conditioning on a statistic that is not sufficient (the result then depends on $\theta$ and is not an estimator).
+\end{qa}
+
+\begin{qa}[interview; JQ03\#10]{What does a $95\%$ confidence interval mean, and how does it differ from a $95\%$ credible interval? Compare the Wald, Wilson and Clopper--Pearson intervals for a binomial proportion by their actual coverage, and compute them for $2$ successes in $30$ trials.}\label{ch03:jq-10}
+\textbf{Meaning.} A confidence interval is a random interval computed from the data; $95\%$ is the probability, over repeated samples, that the interval contains the fixed unknown parameter. It is \emph{not} the probability that this particular interval contains it. A credible interval is a statement about a posterior: given the data and the prior, the parameter lies in it with probability $0.95$. Numbers may coincide but the meanings do not.
+
+\textbf{Three intervals for $k$ successes in $n$ trials, $\hat p=k/n$.} Wald: $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$ (normal approximation; fails for small $n\hat p$). Wilson: the $p$ values for which the score test accepts, centre $\frac{\hat p+z^2/2n}{1+z^2/n}$. Clopper--Pearson: inverts the exact binomial tests, so coverage is at least $95\%$ (conservative). A Bayesian interval: Beta$(k+\frac12,n-k+\frac12)$ posterior quantiles (Jeffreys prior).
+
+\textbf{Coverage by simulation} ($2\times10^5$ repetitions; true $p$ in the second column):
+\begin{center}\begin{tabular}{rrccc}\toprule $n$&$p$&Wald&Wilson&Clopper--Pearson\\\midrule $30$&$0.05$&$0.782$&$0.940$&$0.985$\\$30$&$0.5$&$0.957$&$0.957$&$0.957$\\$100$&$0.02$&$0.866$&$0.949$&$0.984$\\$1000$&$0.02$&$0.950$&$0.946$&$0.959$\\\bottomrule\end{tabular}\end{center}
+The nominal level is $0.95$. Wald collapses at small $n p$ (only $78\%$ for $n=30,p=0.05$); Wilson stays close; Clopper--Pearson is always safe but over-covers.
+
+\textbf{Example: $k=2,\ n=30$.} $\hat p=0.0667$. Wald: $(-0.023,\,0.156)$, extending below $0$. Wilson: $(0.0185,\,0.2132)$. Clopper--Pearson: $(0.0082,\,0.2207)$. Jeffreys credible interval: $(0.0141,\,0.1971)$.
+
+\textbf{Information link.} The Wilson interval is the set of $p$ not rejected by the score test; the likelihood-ratio interval is the set with $2nD(\hat p\|p)<z^2$, which has the right shape automatically (asymmetric, inside $[0,1]$): a divergence ball around the estimate.
+
+\textbf{What to remember.} Confidence $=$ long-run coverage of the procedure, credibility $=$ posterior probability; for proportions use Wilson, likelihood-ratio or exact intervals, not Wald. Common mistake: saying ``there is a $95\%$ probability that $p$ lies in $(0.0185,0.2132)$'' for a frequentist interval.
+\end{qa}
+
+%%CH 04
+\begin{qa}[interview; JQ04\#1]{Explain low-density parity-check (LDPC) codes on the binary erasure channel: the peeling decoder, density evolution for the regular $(3,6)$ ensemble, and why its decoding threshold $\epsilon^*=0.4294$ lies below the capacity limit $0.5$ of a rate-$\frac12$ code. How is the threshold computed?}\label{ch04:jq-1}
+\textbf{Idea.} An LDPC code is defined by a sparse parity-check matrix; each parity check demands that the XOR of the bits it covers is zero. On the erasure channel each bit is erased independently with probability $\epsilon$, and a check that has exactly \emph{one} erased bit among its neighbours determines that bit (it must equal the XOR of the others). Decoding is therefore \emph{peeling}: find such a check, fix the bit, which may turn other checks into single-erasure checks, and repeat until stuck or done. It is like solving a triangular system by repeated substitution.
+
+\textbf{Ensemble.} A $(d_v,d_c)=(3,6)$ regular code: every bit is in $3$ checks, every check covers $6$ bits; the rate is $1-d_v/d_c=\frac12$, so the Shannon limit on the BEC is $\epsilon=0.5$.
+
+\textbf{Density evolution.} Let $x_\ell$ be the probability that a bit-to-check message is still an erasure after $\ell$ rounds. A check sends an erasure to a bit unless all its other $d_c-1$ inputs are known, probability $1-(1-x_\ell)^{d_c-1}$ of an erasure; a bit sends an erasure only if the channel erased it and all its other $d_v-1$ incoming messages are erasures. Hence
+\[x_{\ell+1}=\epsilon\,\big[1-(1-x_\ell)^{d_c-1}\big]^{d_v-1}=\epsilon\,\big[1-(1-x_\ell)^5\big]^2,\qquad x_0=\epsilon.\]
+Decoding succeeds (asymptotically in the block length) iff $x_\ell\to0$, i.e.\ iff $f_\epsilon(x)=\epsilon[1-(1-x)^5]^2<x$ for all $x\in(0,\epsilon]$. The threshold $\epsilon^*$ is the largest $\epsilon$ for which this holds, found by bisection on $\epsilon$ with the recursion run to convergence: $\epsilon^*=0.42944$.
+
+\textbf{Numbers.} $\epsilon=0.40$: the iterates fall below $10^{-6}$ after $18$ iterations; $\epsilon=0.42$: after $31$; $\epsilon=0.43$ (just above $\epsilon^*$): the recursion stalls at $x=0.275$; $\epsilon=0.44$: at $x=0.327$. A direct simulation of the peeling decoder on a random $(3,6)$ code with $n=30000$ bits gave a residual erased fraction $0$ at $\epsilon=0.38,0.40,0.42$ and $0.279$ at $0.44$ (density evolution predicts $\epsilon[1-(1-x)^5]^3=0.281$), $0.346$ at $0.46$; at $0.43$, within $0.001$ of the threshold, finite-length effects still give $0.167$ instead of the asymptotic $0.22$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch04_jq_ldpc}\caption{Density evolution for the $(3,6)$ LDPC ensemble on the erasure channel. Left: message erasure probability against iteration for $\epsilon=0.40$ (black), $0.42$ (red dashed), $0.43$ (blue dash-dotted) and $0.44$ (cyan dotted); curves below the threshold $0.4294$ fall to zero, curves above it stall. Right: the update function $f_\epsilon(x)$ against the line $f=x$ (green dotted); a tunnel between the curve and the diagonal means decoding succeeds.}\label{ch04:fig-jq-ldpc}\end{figure}
+\textbf{Why below capacity.} Regular ensembles have a finite gap to capacity ($0.5-0.4294=0.07$). Irregular degree distributions, optimised via the same recursion, approach capacity arbitrarily closely on the BEC (Luby, Mitzenmacher, Shokrollahi and Spielman). The stalling set of the peeling decoder is a subgraph in which no check has exactly one erasure (a \emph{stopping set}), and error floors come from small stopping sets.
+
+\textbf{What to remember.} Peeling $+$ density evolution $x_{\ell+1}=\epsilon\,\lambda(1-\rho(1-x_\ell))$; threshold $0.4294$ for $(3,6)$ versus $0.5$ for capacity. Common mistake: saying the threshold is the capacity (it is for optimised irregular codes only in the limit) or confusing the message erasure probability with the final bit erasure probability.
+\end{qa}
+
+\begin{qa}[interview; JQ04\#2]{What is channel polarisation, how are polar codes constructed for the binary erasure channel, and why is a finite-length polar code far from capacity? Use the recursion $z\mapsto(2z-z^2,\ z^2)$ for the erasure probability of the two synthesised channels.}\label{ch04:jq-2}
+\textbf{Idea.} Combine two copies of a channel with the transform $(u_1,u_2)\mapsto(u_1\oplus u_2,u_2)$. Decoding $u_1$ first (seeing both outputs but not $u_2$) gives a worse channel, decoding $u_2$ afterwards (knowing $u_1$) gives a better one; the total capacity is unchanged. Repeating this $n$ times gives $N=2^n$ synthesised channels, whose capacities move towards $0$ or $1$ (Ar{\i}kan's polarisation theorem). A polar code sends data on the nearly perfect channels and fixes the nearly useless ones to known values (frozen bits).
+
+\textbf{BEC recursion.} For a BEC with erasure probability $z$, the ``worse'' channel (needs both inputs unerased) is a BEC with $z^-=2z-z^2$ and the ``better'' channel (one of two copies suffices) a BEC with $z^+=z^2$. The sum of capacities is conserved: $(1-z^-)+(1-z^+)=2(1-z)$.
+
+\textbf{Example $N=8$, $\epsilon=0.5$.} The erasure probabilities of the eight synthesised channels (in tree order) are $0.9961,0.8789,0.8086,0.3164,0.6836,0.1914,0.1211,0.0039$, and the capacities add up to exactly $4=8(1-\epsilon)$ (computed). Freezing the four worst channels gives a rate-$\frac12$ code.
+
+\textbf{Polarisation is slow.} Fraction of channels with $z<10^{-3}$ ($1-z>0.999$): $N=256$: $0.266$; $1024$: $0.336$; $16384$: $0.421$; fraction with $10^{-3}<z<1-10^{-3}$ (not yet polarised): $0.469$, $0.328$, $0.158$, and still $0.11$ at $N=65536$, decaying like a small negative power of $N$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch04_jq_polar}\caption{Polarisation of the binary erasure channel with $\epsilon=0.5$. Left: capacities $1-z$ of the synthesised channels, sorted, for $N=2^3,2^6,2^{10},2^{14}$ (black solid, red dashed, blue dash-dotted, cyan dotted): the sorted curve approaches a step function at $0.5$. Right: fraction of channels that are still unpolarised ($10^{-3}<z<1-10^{-3}$) against $N$.}\label{ch04:fig-jq-polar}\end{figure}
+The sum of $z$ over the information set bounds the block error probability for successive-cancellation decoding on the BEC. For $N=1024$: rate $0.30$ gives $7.8\times10^{-4}$, rate $0.40$ gives $0.69$ (useless bound), rate $0.50$ (equal to capacity) gives $22$; for $N=16384$ and rate $0.40$ the bound is $0.0054$. So polar codes reach capacity only asymptotically, with a gap closing slowly with $N$, and short polar codes need list decoding with a CRC (successive-cancellation list decoding) to be competitive; this is how they are used for control channels in 5G.
+
+\textbf{Properties.} Encoding and successive-cancellation decoding cost $O(N\log N)$; the error probability decays like $2^{-N^{\beta}}$ for any $\beta<\frac12$; the construction is explicit and provably capacity-achieving for any binary-input symmetric channel.
+
+\textbf{What to remember.} Polarisation: $z^-=2z-z^2$, $z^+=z^2$, capacity conserved, channels become good or bad; finite-length performance depends on the slowly shrinking unpolarised fraction. Common mistake: expecting the near-capacity rate to work at small blocklength.
+\end{qa}
+
+\begin{qa}[interview; JQ04\#3]{What is a Reed--Solomon code, why is it called maximum-distance-separable (MDS), and how are such codes used for erasure coding in storage? Work an example over $\mathbb F_7$ with $n=6$, $k=3$, and compare the loss probability of three-fold replication with a $(14,10)$ erasure code.}\label{ch04:jq-3}
+\textbf{Idea.} A polynomial of degree less than $k$ is determined by any $k$ of its values (interpolation). Take the $k$ message symbols as the coefficients of such a polynomial and send its values at $n$ distinct points: any $k$ received values reconstruct the message. Symbols are elements of a finite field $\mathbb F_q$ with $q\ge n$.
+
+\textbf{Example.} $\mathbb F_7$, message coefficients $(2,3,1)$, i.e.\ $f(x)=2+3x+x^2$, evaluation points $x=1,\dots,6$: the codeword is $(6,5,6,2,0,0)$. Erase the symbols at positions $1,3,6$. The remaining values are $f(2)=5$, $f(4)=2$, $f(5)=0$; solving the $3\times3$ Vandermonde system $a_0+a_1x+a_2x^2=f(x)$ modulo $7$ at these three points returns $(2,3,1)$ (checked). Over all $7^3=343$ codewords the minimum Hamming distance is $4=n-k+1$ (computed by enumeration).
+
+\textbf{MDS.} Two distinct polynomials of degree $<k$ agree in at most $k-1$ points, so any two codewords differ in at least $n-k+1$ positions: $d_{\min}=n-k+1$, the largest possible (Singleton bound), hence maximum distance separable. Consequences: any $n-k$ erasures are recoverable; the code corrects $e$ errors and $s$ erasures if $2e+s\le n-k$. Here: $3$ erasures, or $1$ error plus $1$ erasure. A single parity bit (RAID-5) is the MDS code with $n-k=1$.
+
+\textbf{Practice.} Symbols are bytes in $\mathbb F_{256}$ ($n\le255$). The code RS$(255,223)$ has $n-k=32$ and corrects $16$ symbol errors; shortened RS codes with interleaving protect compact discs and QR codes. For storage a block is split into $k$ data pieces and $n-k$ parity pieces on different disks or nodes. Disks fail independently with probability $f=0.01$ within a repair window: three-fold replication ($3\times$ storage) loses data with probability $f^3=10^{-6}$; a $(14,10)$ code ($1.4\times$ storage) loses data if $\ge5$ of $14$ fail, probability $1.86\times10^{-7}$ (computed). So erasure coding gives \emph{lower} loss probability with less than half the storage. The price: repairing one failed piece requires reading $k$ pieces (network traffic), which motivates locally repairable codes; and encoding costs finite-field arithmetic.
+
+\textbf{What to remember.} Reed--Solomon $=$ evaluate a polynomial; any $k$ of $n$ symbols suffice; $d=n-k+1$ (MDS). Common mistake: confusing correcting erasures (known positions, need $n-k$ redundancy) with correcting errors (unknown positions, need $2$ per error).
+\end{qa}
+
+\begin{qa}[JQ04\#4]{Explain convolutional codes and Viterbi decoding using the rate-$\frac12$ code with generators $(7,5)_8$ (that is $1+D+D^2$ and $1+D^2$): encode the message $1011$ with a two-bit zero tail, decode it after two channel errors, find the free distance, and say why three adjacent errors may fail.}\label{ch04:jq-4}
+\textbf{Idea.} A convolutional code encodes a stream with a small shift register: each input bit produces two output bits that depend on the present bit and the two previous ones (constraint length $3$, $4$ states). Decoding the most likely input sequence is a shortest-path problem on the trellis of states, solved by dynamic programming (Viterbi).
+
+\textbf{Encoding.} With register contents $(s_1,s_2)$ and input $b$, the outputs are $b\oplus s_1\oplus s_2$ and $b\oplus s_2$, then the register shifts. The input $1,0,1,1,0,0,0$ (message $1011$ plus a zero tail returning the encoder to the zero state) gives the output pairs $11,10,00,01,01,11,00$ (computed).
+
+\textbf{Viterbi.} For each of the $4$ states keep the path with the smallest Hamming distance to the received bits; at each step each state has two incoming branches and keeps the better one (``add, compare, select''). Cost: $n\,2^{K-1}$ operations for $n$ input bits. Flip the received bits $3$ and $10$ (two errors, far apart): the decoder returns exactly $1011000$ with path metric $2$. Flip three adjacent bits $3,4,5$: it returns $1111000$ with metric $2$, a wrong path that is closer to the received word than the true one.
+
+\textbf{Free distance.} The minimum weight of a path that leaves the zero state and returns is $d_{\rm free}=5$ (found by a shortest-path search on the state graph: input $1,0,0,\dots$ gives output weight $2+1+2=5$ ). Hence any $\lfloor(5-1)/2\rfloor=2$ errors in a decoding window are corrected, three can fail, as seen.
+
+\textbf{Performance (simulation).} On a binary symmetric channel with flip probability $p=0.02$ the decoded bit error rate was $8.7\times10^{-4}$ (about $26$ errors in $3\times10^4$ bits) and for $p=0.05$ it was $6.1\times10^{-3}$, against $0.02$ and $0.05$ uncoded; the price is a rate of $\frac12$, doubling the bandwidth. Soft decisions (using received amplitudes in the path metric) gain roughly a further $2$ dB (see the soft-versus-hard question). Longer constraint lengths such as $K=7$ (generators $133,171$ in octal) give much stronger codes at $64$ states.
+
+\textbf{Limitations.} Viterbi finds the most likely \emph{sequence}, not the most likely individual bit; the BCJR algorithm gives bitwise posteriors and is the building block of turbo decoding.
+
+\textbf{What to remember.} Trellis $=$ states over time, Viterbi $=$ dynamic programming, correcting power set by $d_{\rm free}$, complexity $\propto2^{K-1}$. Common mistake: forgetting the tail bits (the final state is then unknown and the last bits are less protected).
+\end{qa}
+
+\begin{qa}[interview; JQ04\#5]{How does a cyclic redundancy check (CRC) detect errors, what does the choice of generator polynomial guarantee, and how does the probability of an undetected error compare for a code used for detection only and for correction? Test CRC-8 exhaustively on a $32$-bit word and compute the undetected-error probability of the $(7,4)$ Hamming code.}\label{ch04:jq-5}
+\textbf{Idea.} Treat the message as a binary polynomial $m(x)$, append $r$ check bits so that the codeword $c(x)=m(x)x^r+\mathrm{rem}\big(m(x)x^r,g(x)\big)$ is divisible by a fixed generator $g(x)$ of degree $r$. A received word $c(x)+e(x)$ passes the check iff $g(x)$ divides the error pattern $e(x)$. So an error is undetected only if the error polynomial is itself a codeword.
+
+\textbf{Guarantees.} (i) If $g(x)$ has a non-zero constant term, every burst of length $\le r$ is detected (a non-zero polynomial of degree $<r$ cannot be divisible by $g$). (ii) If $(x+1)$ divides $g$, every error of odd weight is detected (an odd-weight polynomial is $1$ at $x=1$). (iii) Double errors at distance $d$ are caught if $g(x)$ does not divide $x^d+1$, which is guaranteed up to the period (order) of $g$.
+
+\textbf{Test.} CRC-8 with $g=x^8+x^2+x+1$ (hex $107$) on $24$ message bits plus $8$ check bits $=32$ bits. Exhaustive enumeration over all error patterns of weight $1,2,3$ ($32$, $496$, $4960$ patterns): none undetected. Weight $4$: $284$ of $35\,960$ undetected ($0.79\%\approx2^{-7}$, twice the naive $2^{-8}$: because $x+1$ divides $g$, odd-weight patterns are never missed and the check is effectively a $7$-bit check for even-weight patterns). All bursts up to length $8$: $0$ undetected. Bursts of length $9$: $24$ of $3072$ undetected ($0.78\%=2^{-7}$). General rule: for long random errors the undetected probability is about $2^{-r}$.
+
+\textbf{Detection versus correction.} Hamming $(7,4)$ has weight enumerator $1+7y^3+7y^4+y^7$. Used for \emph{detection only}, an error is missed iff the error pattern is a non-zero codeword: $P_{\rm ud}=\sum_{w}A_wp^w(1-p)^{7-w}$. Used for \emph{single-error correction}, any pattern with $\ge2$ errors fails (the code is perfect, so the decoder always outputs some wrong codeword). On a binary symmetric channel:
+\begin{center}\begin{tabular}{rccc}\toprule $p$&any error&undetected (detection)&decoding error (correction)\\\midrule $0.1$&$0.522$&$5.1\times10^{-3}$&$0.150$\\$0.01$&$0.0679$&$6.8\times10^{-6}$&$2.0\times10^{-3}$\\$0.001$&$0.00698$&$7.0\times10^{-9}$&$2.1\times10^{-5}$\\\bottomrule\end{tabular}\end{center}
+At $p=0.01$ detection leaves a residual error of $7\times10^{-6}$ but forces retransmission in $6.8\%$ of the blocks; correction without retransmission fails in $0.2\%$.
+
+\textbf{Design rule.} Detection (plus retransmission) gives a much smaller residual error than correction with the same code, at the cost of delay; networks use CRC with ARQ, while links without a return path use forward error correction. CRC is not cryptographic: it detects accidental, not malicious, changes.
+
+\textbf{What to remember.} CRC detects every burst up to the check-bit length and all odd-weight errors if $x+1$ divides $g$; undetected probability $\approx2^{-r}$. Common mistake: believing a CRC corrects errors, or that its guarantee holds for bursts longer than $r$.
+\end{qa}
+
+\begin{qa}[interview; JQ04\#6]{Why do communication systems interleave coded bits on channels with burst errors? Show for the $(7,4)$ Hamming code and a depth-$8$ block interleaver which burst lengths are corrected, what interleaving costs, and why a code designed for random errors needs it.}\label{ch04:jq-6}
+\textbf{Idea.} Many channels do not corrupt bits independently: fading, scratches on a disc, or interference make errors arrive in bursts. A code that corrects $t$ errors per codeword is overwhelmed if a burst puts many errors into one codeword, although the average error rate is low. An interleaver permutes the transmitted bits so that consecutive channel bits belong to different codewords: a burst is then spread out into a few errors in each of many codewords.
+
+\textbf{Construction.} The Hamming $(7,4)$ code corrects one error per $7$-bit codeword. Write $D=8$ codewords as the rows of an $8\times7$ array and transmit it column by column. Position $t$ of the transmitted stream belongs to codeword $t\bmod8$. A burst of $B$ consecutive channel errors then touches each codeword at most $\lceil B/8\rceil$ times. So any burst of length $\le8$ gives at most one error in each codeword, all of which are corrected.
+
+\textbf{Check (Monte Carlo, random burst position in a $56$-bit block).} Without interleaving, a burst of length $4$ (or $8$) is corrected in $0\%$ of the trials, since it always puts $\ge2$ errors in some $7$-bit word. With depth-$8$ interleaving, bursts of length $4$ and $8$ are corrected in $100\%$ of the trials; bursts of length $9$ and $12$ fail in $100\%$ (some codeword gets $2$ errors). The burst length that can be tolerated equals $D\times t$ for a $t$-error-correcting code.
+
+\textbf{Costs.} Memory and delay of order $D\cdot n$ bits ($56$ here; in mobile telephony and storage typically hundreds to thousands); useless if the burst is longer than $Dt$; it does nothing for the average error rate. Cross-interleaved Reed--Solomon coding on compact discs corrects bursts of the order of thousands of bits (scratches) in this way.
+
+\textbf{Information-theoretic remark.} A burst channel has \emph{higher} capacity than a memoryless channel with the same average error probability, because the noise process has a lower entropy rate (for additive noise $C=1-\bar H(\text{noise})$, and $\bar H\le H(Z_1)$). Interleaving a memoryless-designed code makes the channel look memoryless and discards this advantage; codes matched to the memory (or soft-information receivers that estimate the channel state) can do better.
+
+\textbf{What to remember.} Interleaving turns bursts into scattered errors at the cost of delay; depth $D$ tolerates bursts up to $D$ for a single-error-correcting code. Common mistake: assuming the interleaver reduces the number of errors (it only redistributes them).
+\end{qa}
+
+\begin{qa}[interview; JQ04\#7]{How much is lost by making hard decisions before decoding? For binary antipodal signalling over the additive white Gaussian noise channel compare, at code rates $\frac14,\frac12,\frac34$, the minimum $E_b/N_0$ for reliable communication with soft (unquantised) outputs and with hard (one-bit) outputs, and with the unconstrained Gaussian input.}\label{ch04:jq-7}
+\textbf{Idea.} The receiver of a binary phase-shift keying (BPSK) signal $\pm A$ in Gaussian noise of variance $\sigma^2$ can pass on the real number $y$ (soft decision: it carries the likelihood ratio, i.e.\ \emph{how sure} one is) or only $\mathrm{sign}(y)$ (hard decision: a binary symmetric channel with flip probability $Q(\sqrt{\mathrm{SNR}})$, $\mathrm{SNR}=A^2/\sigma^2=2E_s/N_0$). Quantising throws away reliability information, and capacity cannot increase under the data-processing inequality.
+
+\textbf{Computation.} The soft-decision capacity (binary-input AWGN) is $C_{\rm soft}(\mathrm{SNR})=1-\int\varphi(y-\sqrt{\mathrm{SNR}})\log_2(1+\mathrm{e}^{-2\sqrt{\mathrm{SNR}}y})\,\mathrm dy$ and the hard-decision capacity is $C_{\rm hard}=1-h_b\big(Q(\sqrt{\mathrm{SNR}})\big)$. For code rate $R$ solve $C(\mathrm{SNR})=R$ and convert with $E_b/N_0=\mathrm{SNR}/(2R)$. Results (dB, by numerical root finding):
+\begin{center}\begin{tabular}{rcccc}\toprule rate $R$&Gaussian input&BPSK soft&BPSK hard&hard $-$ soft\\\midrule $0.10$&$-1.287$&$-1.286$&$0.594$&$1.88$\\$0.25$&$-0.817$&$-0.794$&$0.973$&$1.77$\\$0.50$&$0.000$&$0.187$&$1.773$&$1.59$\\$0.75$&$0.860$&$1.626$&$3.007$&$1.38$\\\bottomrule\end{tabular}\end{center}
+The binary constraint on the input costs almost nothing at low rate ($0.02$ dB at $R=\frac14$) and $0.19$ dB at $R=\frac12$; hard decisions cost about $1.4$ to $1.9$ dB, more at low rates (the asymptotic loss at $R\to0$ is $\approx2$ dB).
+
+\textbf{Interpretation.} $1.6$ dB is a factor $1.44$ in transmit power, an enormous gain in a link budget (it is of the order of the difference between early and modern coding). Practical soft decoders (Viterbi with soft metrics, belief propagation with log-likelihood ratios) recover it; a three-bit quantiser typically already captures most of the soft gain (within a few tenths of a dB). The reason: after a hard decision the symbol $y=0.1$ and $y=3$ are treated alike although the first is almost an equal toss-up.
+
+\textbf{What to remember.} Soft-decision decoding gains $\approx1.5$ to $2$ dB over hard decisions; BPSK input costs only $0.19$ dB at rate $\frac12$ compared with Gaussian signalling. Common mistake: quoting capacity of the hard-decision BSC as the capacity of the AWGN channel.
+\end{qa}
+
+\begin{qa}[interview; JQ04\#8]{What is a fountain (rateless) code and how does the Luby transform (LT) code work? Describe the encoding with a degree distribution, the peeling decoder, why the ideal soliton distribution is fragile, and report the overhead measured in a simulation with $k=200$ and $k=1000$ source symbols.}\label{ch04:jq-8}
+\textbf{Idea.} In broadcast or download scenarios the sender cannot know which packets each receiver loses. A fountain code produces an unlimited stream of encoded packets; every receiver collects any $k(1+\varepsilon)$ of them and decodes, regardless of which ones. No rate is chosen in advance. On the erasure channel it is capacity-approaching without feedback.
+
+\textbf{LT encoding.} For each encoded symbol draw a degree $d$ from a distribution $\mu$, choose $d$ source symbols uniformly at random and send their XOR together with the list of chosen indices (or a seed that reproduces it).
+
+\textbf{Decoding (peeling).} An encoded symbol of degree $1$ reveals a source symbol; XOR it out of all other encoded symbols containing it, which may create new degree-$1$ symbols. This is the same peeling as in LDPC decoding on the erasure channel. The set of degree-$1$ symbols is the \emph{ripple}: decoding stalls when the ripple is empty.
+
+\textbf{Soliton distributions.} The ideal soliton $\rho(1)=\frac1k$, $\rho(d)=\frac1{d(d-1)}$ makes the expected ripple size exactly $1$ at every step, which is optimal on average but fragile: random fluctuations empty it. The robust soliton adds a term $\tau(d)$ that keeps the expected ripple at $R=c\ln(k/\delta)\sqrt k$ and has a spike at degree $k/R$.
+
+\textbf{Simulation.} Number of encoded symbols needed before peeling completes, averaged over $25$ runs ($k=200$) and $8$ runs ($k=1000$), with $c=0.1$, $\delta=0.5$ (not tuned):
+\begin{center}\begin{tabular}{lccc}\toprule distribution&$k$&mean symbols needed&overhead\\\midrule ideal soliton&$200$&$310.7$&$55\%$\\robust soliton&$200$&$251.7$&$26\%$\\ideal soliton&$1000$&$1907$&$91\%$\\robust soliton&$1000$&$1171$&$17\%$\\\bottomrule\end{tabular}\end{center}
+The ideal soliton is much worse in practice than its mean-ripple argument suggests, the robust soliton needs $17\%$ to $26\%$ extra, and the overhead of robust LT codes falls slowly with $k$ (a few runs only, so the values are rough).
+
+\textbf{Raptor codes.} A precode (an LDPC-type erasure code) first expands the $k$ source symbols slightly; the LT stage with a lighter degree distribution then only needs to recover most of the intermediate symbols, giving overhead of a few percent and linear-time decoding; RaptorQ is a standardised variant used for streaming and file delivery.
+
+\textbf{What to remember.} Rateless codes: any $\approx k$ packets suffice; peeling decoder; robust soliton for stability; overhead $\varepsilon$ falls with $k$. Common mistake: assuming exactly $k$ packets suffice (a dense random linear code needs only $k+O(1)$ symbols but costs cubic decoding time; sparse LT codes decode fast but need a few to tens of per cent more).
+\end{qa}
+
+\begin{qa}[interview; JQ04\#9]{A link flips each bit independently with probability $p=10^{-3}$ and frames carry a $32$-bit header and CRC, with the receiver asking for retransmission of any frame in which an error is detected. How should the frame length $n$ be chosen to maximise throughput, what is the optimal value, and how far is it from the capacity $1-h_b(p)$ of the binary symmetric channel?}\label{ch04:jq-9}
+\textbf{Idea.} Short frames waste a larger fraction on the header; long frames are more likely to contain at least one error and must be sent again. The throughput (useful bits per transmitted bit, for an ideal stop-and-wait protocol in which acknowledgements are free and any detected error causes a repeat) is
+\[\eta(n)=\underbrace{(1-p)^n}_{\text{frame accepted}}\ \underbrace{\frac{n-h}{n}}_{\text{payload fraction}},\qquad h=32\ \text{bits}.\]
+The number of transmissions per frame is geometric with mean $(1-p)^{-n}$, so the average payload per transmitted bit is $\eta$.
+
+\textbf{Optimum.} Use $-\ln(1-p)\approx p$ and maximise $-pn+\ln(1-h/n)$: the derivative gives $p=\frac h{n(n-h)}$, i.e.\ $n^2-hn-h/p=0$ and $n^*=\frac12\big(h+\sqrt{h^2+4h/p}\big)=195.6$ bits, close to $\sqrt{h/p}=179$ (the geometric compromise between header cost and error cost). Throughput there: $\eta(n^*)=0.688$. Values: $n=100$: $0.615$; $500$: $0.568$; $1000$: $0.356$; $5000$: $0.0067$; $12000$: $6\times10^{-6}$.
+
+\textbf{Versus capacity.} The BSC capacity at $p=10^{-3}$ is $1-h_b(p)=0.9886$. Pure ARQ with detection reaches only $0.69$, because every error wastes a whole frame. For other error rates: $p=10^{-2}$: $n^*=75$, $\eta=0.27$ against $0.919$; $p=10^{-4}$: $n^*=582$, $\eta=0.892$ against $0.9985$. The relative loss grows with $p$.
+
+\textbf{Remedies.} Add forward error correction inside the frame (hybrid ARQ: correct what the code can, request retransmission or additional parity only when decoding fails); use selective repeat and sliding windows so that waiting for acknowledgements does not idle the link; adapt $n$ to the measured $p$. On the \emph{erasure} channel with ideal feedback, ARQ does achieve the capacity $1-\epsilon$ (see the erasure-channel question); the BSC loses because the receiver does not know which bits are wrong.
+
+\textbf{What to remember.} Optimal frame size $n^*\approx\sqrt{h/p}$; throughput $\eta=(1-p)^n(1-h/n)$; pure ARQ is far below capacity on a noisy binary symmetric channel, hybrid ARQ with coding is used in practice. Common mistake: choosing the largest allowed frame to minimise header overhead.
+\end{qa}
+
+\begin{qa}[interview; JQ04\#10]{How does error-correcting memory (ECC DRAM) detect two-bit errors and correct single-bit errors? Explain the extended Hamming (SECDED) construction, derive why $72$ bits are needed for a $64$-bit word, and verify the $(8,4)$ extended Hamming code.}\label{ch04:jq-10}
+\textbf{Idea.} A Hamming code with $r$ check bits has syndromes in $\{0,1\}^r$: $2^r$ values. A single-error-correcting code must assign a different non-zero syndrome to each of the $n=m+r$ possible single-bit errors (and syndrome $0$ to ``no error''), so $2^r\ge m+r+1$. Adding one more overall parity bit raises the minimum distance from $3$ to $4$: single errors are still corrected, and double errors are \emph{detected} (but not corrected): SECDED.
+
+\textbf{Counting.} Minimum $r$ for $m$ data bits: $m=4$: $3$ (the $(7,4)$ code, $8$ bits with the overall parity); $8$: $4$ ($13$); $16$: $5$ ($22$); $32$: $6$ ($39$); $64$: $7$ (since $2^6=64<71$ but $2^7=128\ge72$), hence $64+7+1=72$ bits: the $(72,64)$ code of ECC memory modules, an overhead of $12.5\%$; $128$: $8$ ($137$). The overhead falls with word size.
+
+\textbf{Decoding logic.} Compute the Hamming syndrome $s$ (the $r$ parity checks) and the overall parity $P$ of the whole received word. $P$ odd and $s\ne0$: one error, correct the bit indicated by $s$ ($P$ odd and $s=0$: the overall-parity bit itself). $P$ even and $s\ne0$: an even number of errors, at least two: flag an uncorrectable error. $P$ even and $s=0$: no error (or an undetectable pattern of $\ge4$ errors that is a codeword). Three errors can be miscorrected (they look like one).
+
+\textbf{Verification for $(8,4)$.} I built the generator and parity-check matrices of the extended $(8,4)$ code (a code with $16$ codewords), checked $GH^{\mathsf T}=0$ and the minimum weight $4$, then enumerated all error patterns of weight $\le2$: all $8$ single errors have an odd overall parity and distinct non-zero syndromes ($8$ distinct values among the $16$ syndromes), all $28$ double errors have even overall parity and non-zero syndrome, so they are flagged and never confused with single errors.
+
+\textbf{Probabilities.} If each bit flips independently with probability $p=10^{-9}$ per refresh interval, a $72$-bit word has a correctable single error with probability $72p=7.2\times10^{-8}$ and a detected double error with probability $\binom{72}2p^2=2.6\times10^{-15}$. Real memory errors cluster (a failing chip affects many bits), so systems add chip-level schemes on top, which are Reed--Solomon-like symbol codes in spirit.
+
+\textbf{What to remember.} SEC needs $2^r\ge m+r+1$; the extra overall parity bit gives $d=4$: single-error correction plus double-error detection; $72=64+7+1$. Common mistake: believing SECDED corrects two errors (it only signals them).
+\end{qa}
+

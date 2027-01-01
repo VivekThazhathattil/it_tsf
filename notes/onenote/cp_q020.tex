@@ -1,0 +1,255 @@
+%%CH 40
+\begin{qa}[notebook Q324]{How does the heat equation $u_t=\alpha\nabla^2u$ ($u$ temperature, $\alpha>0$ diffusivity) in two and three space dimensions differ from the one-dimensional equation $u_t=\alpha u_{xx}$? Give the general series solution on a rectangle $0<x<L_x$, $0<y<L_y$ with $u=0$ on the boundary and $u(x,y,0)=f(x,y)$, and explain how self-similarity and the diffusion length $\sqrt{\alpha t}$ extend to $n$ dimensions.}\label{ch40:cp-q324}
+\textbf{What changes.} In $n$ Cartesian dimensions $\nabla^2=\sum_{i=1}^n\partial^2/\partial x_i^2$, so $u_t=\alpha(u_{xx}+u_{yy})$ in 2D and $u_t=\alpha(u_{xx}+u_{yy}+u_{zz})$ in 3D. The physics is the same as in 1D: gradients are smoothed and short-wavelength modes decay exponentially. What is new is that diffusion acts along several directions at once, so eigenfunctions are products, geometry matters, and the same heat is spread over an area or volume.
+
+\textbf{Rectangle, separation of variables.} Put $u=X(x)Y(y)T(t)$. Dividing $XYT'=\alpha(X''YT+XY''T)$ by $\alpha XYT$ gives $T'/(\alpha T)=X''/X+Y''/Y$. Each term depends on its own variable only, so each is constant: $X''=-\lambda_xX$, $Y''=-\lambda_yY$, $T'=-\alpha(\lambda_x+\lambda_y)T$. The conditions $X(0)=X(L_x)=0$ and $Y(0)=Y(L_y)=0$ give $X_m=\sin(m\pi x/L_x)$, $\lambda_x=(m\pi/L_x)^2$ and $Y_n=\sin(n\pi y/L_y)$, $\lambda_y=(n\pi/L_y)^2$. By linearity
+\[ u=\sum_{m,n\ge1}A_{mn}\sin\frac{m\pi x}{L_x}\sin\frac{n\pi y}{L_y}\,\ee^{-\alpha\pi^2(m^2/L_x^2+n^2/L_y^2)t},\qquad A_{mn}=\frac{4}{L_xL_y}\int_0^{L_x}\!\!\int_0^{L_y}f\sin\frac{m\pi x}{L_x}\sin\frac{n\pi y}{L_y}\,\dd x\,\dd y, \]
+where the coefficients come from orthogonality of the sines. In a box the decay rate is $\alpha\pi^2(m^2/L_x^2+n^2/L_y^2+p^2/L_z^2)$ with a third sine factor. Example: for the unit square and $\alpha=1$ the slowest mode $(1,1)$ decays at rate $2\pi^2\approx19.7$ and modes $(1,2),(2,1)$ at $5\pi^2\approx49.3$, so after a short time the field looks like the single mode $(1,1)$.
+
+\textbf{Self-similarity.} The equation is invariant under $x\to\lambda x$, $t\to\lambda^2t$, so $\eta=|\mathbf x|/\sqrt{4\alpha t}$ is the natural variable. With conserved total heat, $\int u\,\dd^n x=$ const, the solution from a point release is
+\[ G(\mathbf x,t)=\frac{1}{(4\pi\alpha t)^{n/2}}\exp\!\Big(-\frac{|\mathbf x|^2}{4\alpha t}\Big)=\prod_{i=1}^nG_{1D}(x_i,t), \]
+the product of 1D Gaussians. It spreads radially over a region of size $\ell_d\sim\sqrt{\alpha t}$, because balancing $u/t\sim\alpha u/\ell_d^2$ gives $\ell_d\sim\sqrt{\alpha t}$ in every dimension. The occupied volume grows as $(\alpha t)^{n/2}$ ($\sqrt{\alpha t}$, $\alpha t$, $(\alpha t)^{3/2}$ in 1D, 2D, 3D), so the peak value falls as $t^{-n/2}$.
+
+\textbf{What to remember.} The diffusion length does not depend on dimension; the dimension changes only how fast the amplitude decays, through the volume over which the fixed amount of heat is shared.
+\end{qa}
+
+\begin{qa}[notebook Q325]{The one-dimensional wave equation $u_{tt}=c^2u_{xx}$ on $-\infty<x<\infty$ ($c$ the wave speed) has the general solution $u=F(x-ct)+G(x+ct)$. Use the initial displacement $u(x,0)=\varphi(x)$ and initial velocity $u_t(x,0)=\psi(x)$ to derive d'Alembert's formula.}\label{ch40:cp-q325}
+\textbf{General solution.} With $\xi=x-ct$ and $\eta=x+ct$ the equation becomes $u_{\xi\eta}=0$, so $u=F(x-ct)+G(x+ct)$: $F$ is a profile moving right at speed $c$ and $G$ one moving left.
+
+\textbf{Imposing the data.} At $t=0$ the displacement gives $F(x)+G(x)=\varphi(x)$. Differentiating $u$ in time, $u_t=-cF'(x-ct)+cG'(x+ct)$, so the velocity condition gives $-cF'(x)+cG'(x)=\psi(x)$. Differentiate the first condition, $F'+G'=\varphi'$, and solve the two linear equations for the derivatives:
+\[ F'=\tfrac12\varphi'-\frac{\psi}{2c},\qquad G'=\tfrac12\varphi'+\frac{\psi}{2c}. \]
+Integrate $G'$ from $x-ct$ to $x+ct$ and use $F(s)=\varphi(s)-G(s)$ evaluated at $s=x-ct$:
+\[ u=F(x-ct)+G(x+ct)=\varphi(x-ct)+\big[G(x+ct)-G(x-ct)\big]=\varphi(x-ct)+\tfrac12[\varphi(x+ct)-\varphi(x-ct)]+\frac1{2c}\int_{x-ct}^{x+ct}\psi(s)\,\dd s. \]
+Hence
+\[ u(x,t)=\tfrac12\big[\varphi(x-ct)+\varphi(x+ct)\big]+\frac1{2c}\int_{x-ct}^{x+ct}\psi(s)\,\dd s. \]
+
+\textbf{Reading it.} The initial displacement splits into two half-amplitude pulses running left and right, while the initial velocity contributes the integral, an accumulated effect of $\psi$ over the interval $[x-ct,x+ct]$. The solution at $(x,t)$ depends only on the initial data in that interval, which expresses finite propagation speed $c$.
+\end{qa}
+
+\begin{qa}[notebook Q326]{Use d'Alembert's formula to solve the wave equation $u_{tt}=4u_{xx}$ on the whole line with $u(x,0)=\sin(\pi x)$ and $u_t(x,0)=0$, simplify the result with a trigonometric identity, and evaluate $u(1,\tfrac12)$.}\label{ch40:cp-q326}
+Here $c^2=4$, so $c=2$. D'Alembert's formula is $u=\tfrac12[\varphi(x-ct)+\varphi(x+ct)]+\frac1{2c}\int_{x-ct}^{x+ct}\psi\,\dd s$. With $\psi=0$ the integral vanishes, and with $\varphi=\sin\pi x$,
+\[ u(x,t)=\tfrac12\big[\sin\pi(x-2t)+\sin\pi(x+2t)\big]. \]
+Apply $\sin A+\sin B=2\sin\frac{A+B}{2}\cos\frac{A-B}{2}$ with $A=\pi(x-2t)$ and $B=\pi(x+2t)$. Then $\frac{A+B}2=\pi x$ and $\frac{A-B}2=-2\pi t$, and since cosine is even,
+\[ u(x,t)=\sin(\pi x)\cos(2\pi t). \]
+This is a standing wave: the two counter-propagating half-amplitude waves recombine into a fixed spatial pattern whose amplitude oscillates with angular frequency $2\pi=c\pi$.
+
+\textbf{Evaluation.} $u(1,\tfrac12)=\sin(\pi)\cos(\pi)=0\cdot(-1)=0$. Directly from the two-wave form, $\tfrac12[\sin0+\sin2\pi]=0$ as well. The point $x=1$ is a node of $\sin\pi x$, so $u(1,t)=0$ for all $t$; the result is zero not by accident of the time chosen. (A direct substitution into $u_{tt}-4u_{xx}$ confirms that the result solves the equation: both terms equal $-4\pi^2\sin\pi x\cos2\pi t$.)
+\end{qa}
+
+\begin{qa}[notebook Q327]{Derive by separation of variables the standing-wave solutions of the wave equation $u_{tt}=c^2u_{xx}$ on $0<x<L$ with fixed ends $u(0,t)=u(L,t)=0$, and identify the natural frequencies, the mode shapes and the physical meaning of each mode.}\label{ch40:cp-q327}
+\textbf{Separation.} Put $u=X(x)T(t)$. Then $XT''=c^2X''T$, so $T''/(c^2T)=X''/X=-\lambda$ is a constant, giving $X''+\lambda X=0$ and $T''+c^2\lambda T=0$.
+
+\textbf{Spatial eigenproblem.} The conditions $X(0)=X(L)=0$ allow a nonzero solution only for $\lambda_n=(n\pi/L)^2$, $n=1,2,\dots$ (for $\lambda\le0$ the only solution is $X\equiv0$), with eigenfunctions $X_n=\sin(n\pi x/L)$.
+
+\textbf{Temporal equation.} It becomes $T_n''+\omega_n^2T_n=0$ with $\omega_n=c\sqrt{\lambda_n}=n\pi c/L$, so $T_n=A_n\cos\omega_nt+B_n\sin\omega_nt$. By linearity the general solution is
+\[ u(x,t)=\sum_{n=1}^\infty\Big(A_n\cos\frac{n\pi ct}{L}+B_n\sin\frac{n\pi ct}{L}\Big)\sin\frac{n\pi x}{L}, \]
+where $A_n,B_n$ are fixed by sine-series coefficients of $u(x,0)$ and $u_t(x,0)/\omega_n$.
+
+\textbf{Frequencies and shapes.} Natural angular frequencies $\omega_n=n\pi c/L$, ordinary frequencies $f_n=nc/(2L)$, mode shapes $\varphi_n=\sin(n\pi x/L)$ with wavelength $2L/n$. Example: a string with $L=1$ m and $c=100$ m/s has $f_n=50n$ Hz, a harmonic series of the fundamental 50 Hz.
+
+\textbf{Meaning.} The shape $\varphi_n$ never translates; the nodes (zeros) stay fixed at $x=0,L$ and at $n-1$ interior points $x=kL/n$, while the amplitude at every other point oscillates at $\omega_n$. Higher modes have more nodes, shorter wavelength and higher frequency. In each mode energy sloshes between kinetic and strain energy without travelling, unlike a travelling wave. Compare the vibrating pipe or acoustic cavity in fluid mechanics, where the same eigenvalues give the resonant frequencies.
+\end{qa}
+
+\begin{qa}[notebook Q328]{For the one-dimensional wave equation $u_{tt}=c^2u_{xx}$ with initial data at $t=0$, define the domain of dependence of a point $(x_0,t_0)$ and the domain of influence of a point $(x_1,0)$. How does the characteristic triangle show which initial data affect $u(x_0,t_0)$, and what is the CFL (Courant--Friedrichs--Lewy) condition for a numerical scheme in this context?}\label{ch40:cp-q328}
+\textbf{Characteristics.} The characteristic curves are $dx/dt=\pm c$, i.e.\ the lines $x-ct=$ const and $x+ct=$ const. They carry information.
+
+\textbf{Domain of dependence.} Trace the two characteristics through $(x_0,t_0)$ backwards in time. They meet the initial line $t=0$ at $x_0-ct_0$ and $x_0+ct_0$. D'Alembert's formula, $u(x_0,t_0)=\tfrac12[\varphi(x_0-ct_0)+\varphi(x_0+ct_0)]+\frac1{2c}\int_{x_0-ct_0}^{x_0+ct_0}\psi\,\dd s$, uses data only in $[x_0-ct_0,\,x_0+ct_0]$. This interval is the base of the backward characteristic triangle with sides $x=x_0\pm c(t_0-t)$, and it is the domain of dependence. Any disturbance outside it cannot affect $u(x_0,t_0)$.
+
+\textbf{Domain of influence.} Conversely a disturbance at $(x_1,0)$ can reach exactly the points with $|x-x_1|\le ct$, $t\ge0$, the forward characteristic cone. It travels at speed at most $c$, so the wave equation has finite signal speed and sharp fronts, in contrast to the heat equation, where an initial disturbance is felt everywhere immediately.
+
+\textbf{CFL condition.} Let an explicit scheme (for example leapfrog) on a grid with spacing $\Delta x$ and time step $\Delta t$ use the three points $j-1,j,j+1$ of the previous level. After $N=t_0/\Delta t$ steps the numerical value at $(x_0,t_0)$ depends on grid points within $N\Delta x=t_0\Delta x/\Delta t$ of $x_0$. For convergence this numerical domain of dependence must contain the physical one: $t_0\Delta x/\Delta t\ge ct_0$, i.e.
+\[ \nu=\frac{c\,\Delta t}{\Delta x}\le1 . \]
+If $\nu>1$, information the true solution needs lies outside the stencil, and no refinement can recover it; the scheme is unstable. Example: for sound ($c=340$ m/s) on a grid with $\Delta x=1$ cm, $\Delta t\le0.01/340\approx2.9\times10^{-5}$ s. The CFL condition is necessary, not sufficient: stability also needs the scheme itself to be suitable.
+\end{qa}
+
+\begin{qa}[notebook Q329]{Prove that the energy $E(t)=\tfrac12\int_0^L\big(u_t^2+c^2u_x^2\big)\dd x$ is conserved for solutions of the wave equation $u_{tt}=c^2u_{xx}$ on $0<x<L$ with homogeneous Dirichlet conditions $u(0,t)=u(L,t)=0$. What does each term represent physically?}\label{ch40:cp-q329}
+\textbf{Differentiate in time.} Differentiating under the integral,
+\[ \frac{\dd E}{\dd t}=\int_0^L\big(u_tu_{tt}+c^2u_xu_{xt}\big)\dd x . \]
+Use the equation, $u_{tt}=c^2u_{xx}$, in the first term:
+\[ \frac{\dd E}{\dd t}=c^2\int_0^L\big(u_tu_{xx}+u_xu_{xt}\big)\dd x=c^2\int_0^L\partial_x\big(u_tu_x\big)\dd x=c^2\big[u_tu_x\big]_0^L . \]
+The middle step recognises the integrand as the exact derivative $\partial_x(u_tu_x)=u_{xt}u_x+u_tu_{xx}$ (equivalently, integrate $u_tu_{xx}$ by parts, which cancels the second term).
+
+\textbf{Boundary term.} The ends are fixed, $u(0,t)=0$ for all $t$, so differentiating in time $u_t(0,t)=0$, and likewise $u_t(L,t)=0$. So $[u_tu_x]_0^L=0$, and $\dd E/\dd t=0$, i.e.\ $E(t)=E(0)$ for all times for which the solution is smooth enough.
+
+\textbf{Meaning.} For a string of unit mass density and tension $c^2$, $\tfrac12\int u_t^2\,\dd x$ is the kinetic energy of the moving medium and $\tfrac12\int c^2u_x^2\,\dd x$ is the elastic (strain) energy stored in the stretching. Conservation says they exchange reversibly and no energy flows through the fixed ends (the flux is $-c^2u_tu_x$, zero there). Example: for $c=2$, $L=1$ and $u=\sin(\pi x)\cos(2\pi t)$, $E=\tfrac12[4\pi^2\sin^2(2\pi t)\tfrac12+4\pi^2\cos^2(2\pi t)\tfrac12]=\pi^2$ at every $t$ (checked numerically).
+\end{qa}
+
+\begin{qa}[notebook Q330]{Solve the wave equation $u_{tt}=c^2u_{xx}$ on $0<x<L$ with fixed ends $u(0,t)=u(L,t)=0$, initial displacement $u(x,0)=f(x)$ and zero initial velocity. Show that the separation-of-variables series and d'Alembert's formula give the same answer when the initial displacement is extended to the whole line as an odd, $2L$-periodic function.}\label{ch40:cp-q330}
+\textbf{Series solution.} Standing-wave modes $\sin(n\pi x/L)\,\cos(n\pi ct/L)$ (the sine terms are absent since $u_t(x,0)=0$) give
+\[ u(x,t)=\sum_{n\ge1}A_n\sin\frac{n\pi x}{L}\cos\frac{n\pi ct}{L},\qquad A_n=\frac2L\int_0^Lf(\xi)\sin\frac{n\pi\xi}{L}\,\dd\xi . \]
+
+\textbf{Odd extension.} Define $F(x)=f(x)$ for $0<x<L$, $F(x)=-f(-x)$ for $-L<x<0$ and $F(x+2L)=F(x)$. The sine series of $f$ is also the Fourier series of $F$: $F(x)=\sum_nA_n\sin(n\pi x/L)$ (each term is odd and $2L$-periodic, matching $F$).
+
+\textbf{D'Alembert on the line.} With initial displacement $F$ and zero velocity, $u=\tfrac12[F(x-ct)+F(x+ct)]$. Insert the series:
+\[ u=\frac12\sum_nA_n\Big[\sin\frac{n\pi(x-ct)}{L}+\sin\frac{n\pi(x+ct)}{L}\Big]=\sum_nA_n\sin\frac{n\pi x}{L}\cos\frac{n\pi ct}{L}, \]
+using $\sin(a-b)+\sin(a+b)=2\sin a\cos b$ with $a=n\pi x/L$ and $b=n\pi ct/L$. This is exactly the separated series.
+
+\textbf{Why it works.} Oddness gives $F(0)=0$ and, by periodicity, $F(L)=F(-L)=-F(L)=0$, so $u(0,t)=\tfrac12[F(-ct)+F(ct)]=0$ and likewise at $x=L$: the boundary conditions hold automatically. Physically, a pulse hitting a fixed end comes back with the opposite sign (the odd image). The finite-interval problem is therefore equivalent to free propagation on the whole line of the odd $2L$-periodic extension of $f$.
+\end{qa}
+
+\begin{qa}[notebook Q331]{What is the physical difference between a travelling wave and a standing wave for the wave equation $u_{tt}=c^2u_{xx}$? When does the superposition of two travelling waves produce a standing wave? Show it algebraically.}\label{ch40:cp-q331}
+\textbf{Travelling wave.} $u=F(x-ct)$ or $G(x+ct)$: the profile translates without changing shape. A point of constant phase obeys $x-ct=$ const, so $dx/dt=c$ (rightwards; $-c$ for $G$). Such waves carry phase and energy through space.
+
+\textbf{Standing wave.} $u=X(x)T(t)$: the spatial pattern is fixed and only its amplitude oscillates in time. The nodes, the zeros of $X$, stay at rest, $u=0$ there for all $t$. Energy is stored in the pattern and oscillates locally between kinetic and elastic form.
+
+\textbf{Superposition.} Take two harmonic waves of the same amplitude $A$, wavenumber $k$ and frequency $\omega=ck$ (the dispersion relation of the wave equation) travelling in opposite directions:
+\[ u=A\sin(kx-\omega t)+A\sin(kx+\omega t). \]
+Using $\sin(a-b)+\sin(a+b)=2\sin a\cos b$ with $a=kx$, $b=\omega t$,
+\[ u=2A\sin(kx)\cos(\omega t). \]
+This has the separated form $X(x)T(t)$, so it is a standing wave with fixed nodes at $x=n\pi/k$ ($n\in\mathbb Z$) and amplitude $2A$ at the antinodes $kx=(n+\tfrac12)\pi$.
+
+\textbf{When.} Exactly when the two travelling waves have equal amplitude, equal wavenumber and frequency and opposite propagation directions (for example an incident wave and its perfect reflection). If the amplitudes differ, $A_1\ne A_2$, the result is a standing wave of amplitude $2\min(A_1,A_2)$ plus a travelling wave of amplitude $|A_1-A_2|$, a partially standing wave. Reflection from a fixed end produces a standing wave with a node at the wall.
+\end{qa}
+
+\begin{qa}[notebook Q332]{Solve the forced wave equation $u_{tt}-c^2u_{xx}=g(x,t)$ on $0<x<L$ with $u(0,t)=u(L,t)=0$ by eigenfunction expansion and Duhamel's principle. What determines whether resonance occurs?}\label{ch40:cp-q332}
+\textbf{Expansion.} Use the Dirichlet eigenfunctions $\varphi_n=\sin(n\pi x/L)$, $\omega_n=n\pi c/L$, and write $u=\sum_nq_n(t)\varphi_n(x)$, $g=\sum_ng_n(t)\varphi_n(x)$ with $g_n(t)=\frac2L\int_0^Lg(\xi,t)\sin\frac{n\pi\xi}L\,\dd\xi$. Because $\varphi_n''=-(n\pi/L)^2\varphi_n$, each mode obeys a forced oscillator,
+\[ q_n''+\omega_n^2q_n=g_n(t). \]
+
+\textbf{Duhamel.} For $q_n(0)=q_n'(0)=0$ the solution is a superposition of impulse responses: the force $g_n(\tau)\,\dd\tau$ applied at time $\tau$ gives $g_n(\tau)\,\dd\tau\,\sin\omega_n(t-\tau)/\omega_n$ later, so
+\[ q_n(t)=\frac1{\omega_n}\int_0^t\sin\omega_n(t-\tau)\,g_n(\tau)\,\dd\tau . \]
+With initial data $u(x,0)=f$, $u_t(x,0)=h$ and sine coefficients $f_n,h_n$,
+\[ u=\sum_n\Big[f_n\cos\omega_nt+\frac{h_n}{\omega_n}\sin\omega_nt+\frac1{\omega_n}\int_0^t\sin\omega_n(t-\tau)\,g_n(\tau)\,\dd\tau\Big]\sin\frac{n\pi x}L . \]
+(In PDE form, $u=\int_0^tv(x,t;\tau)\,\dd\tau$, where $v$ solves the homogeneous wave equation for $t>\tau$ with $v=0$, $v_t=g(\cdot,\tau)$ at $t=\tau$.)
+
+\textbf{Resonance.} Take $g=P_n\varphi_n(x)\cos\Omega t$, so $q_n''+\omega_n^2q_n=P_n\cos\Omega t$. If $\Omega\ne\omega_n$, the response $q_n=\frac{P_n}{\omega_n^2-\Omega^2}(\cos\Omega t-\cos\omega_nt)$ stays bounded. If $\Omega=\omega_n$, the limit is $q_n=\frac{P_n}{2\omega_n}\,t\sin\omega_nt$, growing linearly (both forms checked numerically against the ODE). Resonance therefore needs two things at once: the forcing frequency matches a natural frequency, $\Omega=\omega_n$, and the force has a nonzero projection on that mode, $g_n\not\equiv0$. A force orthogonal to $\varphi_n$ cannot excite mode $n$ even at the matching frequency. In a fluid, the same condition governs forced acoustic resonance in ducts.
+\end{qa}
+
+\begin{qa}[notebook Q333]{Compare the wave equation $u_{tt}=c^2\Delta u$ and the heat equation $u_t=\alpha\Delta u$ ($c$ wave speed, $\alpha$ diffusivity) in terms of well-posedness and the initial and boundary data needed, time reversibility, energy behaviour and propagation speed.}\label{ch40:cp-q333}
+\textbf{Type and data.} The wave equation is hyperbolic and second order in time, so it needs two initial conditions, $u(x,0)=f$ and $u_t(x,0)=g$, plus boundary conditions (Dirichlet, Neumann, mixed). The heat equation is parabolic and first order in time: one initial condition $u(x,0)=f$ plus boundary data. Prescribing $u_t$ as well for the heat equation would overdetermine it.
+
+\textbf{Reversibility.} If $u(x,t)$ solves the wave equation then so does $u(x,-t)$. The heat equation is irreversible: for modes of $-\Delta$ with eigenvalue $\lambda_n$, $q_n=a_n\ee^{-\alpha\lambda_nt}$, so forward in time high-wavenumber modes are damped, while backwards they grow like $\ee^{+\alpha\lambda_nt}$. The backward heat problem is severely ill-posed: for $L=1$, $\alpha=1$, mode $n=10$ has $\lambda=(10\pi)^2\approx987$ and is amplified by $\ee^{9.87}\approx2\times10^4$ over a time $0.01$, so tiny noise in the data swamps the answer.
+
+\textbf{Energy.} Wave: $E_w=\tfrac12\int(u_t^2+c^2|\nabla u|^2)\,\dd x$ is conserved under conservative boundary conditions (kinetic and strain energy exchange). Heat: with $u=0$ on the boundary, $E_h=\tfrac12\int u^2\,\dd x$ obeys $\dot E_h=\int uu_t=\alpha\int u\Delta u=-\alpha\int|\nabla u|^2\le0$, so it decays monotonically: the heat equation smooths and dissipates. Spectrally, wave modes oscillate, $q_n=A_n\cos\omega_nt+B_n\sin\omega_nt$, without decay; heat modes decay at the rate $\alpha\lambda_n$, small scales fastest.
+
+\textbf{Propagation.} In 1D, $u=\tfrac12[f(x-ct)+f(x+ct)]+\frac1{2c}\int_{x-ct}^{x+ct}g$ depends only on data in $[x-ct,x+ct]$: finite speed $c$, sharp fronts, causal domain of dependence. For the heat equation $u=\int G(x-y,t)f(y)\,\dd y$ with a Gaussian kernel that is positive everywhere for any $t>0$: infinite propagation speed (the effect far away is exponentially tiny, and the idealisation ignores finite microscopic speeds).
+
+\textbf{Summary.} Wave: hyperbolic, causal, reversible, energy-conserving, two initial data. Heat: parabolic, smoothing, irreversible, dissipative, instantaneous coupling, one initial datum.
+\end{qa}
+
+\begin{qa}[notebook Q334]{A student solves the wave equation $u_{tt}=c^2u_{xx}$ on $0<x<L$ with $u(0,t)=u(L,t)=0$, $u(x,0)=\varphi(x)$ and $u_t(x,0)=0$ by writing $u=\tfrac12[\varphi(x-ct)+\varphi(x+ct)]$ directly with the given $\varphi$, which is defined only on $(0,L)$. What goes wrong, and what is the correct procedure near the boundaries?}\label{ch40:cp-q334}
+\textbf{What goes wrong.} The formula is the d'Alembert solution on the whole line. On $(0,L)$ the arguments $x\pm ct$ leave the interval after a short time, where $\varphi$ is undefined (or, if it is set to $0$ there, wrong). Even for small $t$ it does not satisfy the boundary condition. Example: $L=1$, $\varphi=x(1-x)$ on $(0,1)$ and $0$ outside. Then $u(0,t)=\tfrac12[\varphi(-ct)+\varphi(ct)]=\tfrac12\varphi(ct)=\tfrac12ct(1-ct)\ne0$ for $0<ct<1$. The formula lets the two half-pulses run through the walls instead of reflecting.
+
+\textbf{Correct procedure.} Replace $\varphi$ by its odd, $2L$-periodic extension $\Phi$:
+\[ \Phi(x)=\varphi(x)\ (0<x<L),\qquad \Phi(x)=-\varphi(-x)\ (-L<x<0),\qquad \Phi(x+2L)=\Phi(x), \]
+and use $u=\tfrac12[\Phi(x-ct)+\Phi(x+ct)]$. Then $u(0,t)=\tfrac12[\Phi(-ct)+\Phi(ct)]=0$ because $\Phi$ is odd, and $u(L,t)=\tfrac12[\Phi(L-ct)+\Phi(L+ct)]=0$ because $\Phi$ is also odd about $x=L$ ($\Phi(L+s)=\Phi(s-L)=-\Phi(L-s)$ by periodicity and oddness). With nonzero initial velocity one also extends $\psi$ oddly.
+
+\textbf{Physical meaning.} Near a fixed end the outgoing travelling wave reflects with its sign reversed: a right-moving bump reaching $x=L$ returns as a left-moving inverted bump (the image from the odd extension), and similarly at $x=0$. The finite-interval problem is solved by free propagation of the reflected, periodic extension, not of the original $\varphi$.
+\end{qa}
+
+\begin{qa}[notebook Q335]{Define a harmonic function $u$ in a domain $\Omega\subset\mathbb R^n$. Prove that a harmonic function satisfies the mean value property (its value at a point equals its average over any sphere or ball centred there that lies inside $\Omega$), and conversely that a $C^2$ function satisfying the mean value property for all balls is harmonic.}\label{ch40:cp-q335}
+\textbf{Definition.} $u\in C^2(\Omega)$ is harmonic if $\Delta u=\sum_i\partial^2u/\partial x_i^2=0$ in $\Omega$.
+
+\textbf{Harmonic $\Rightarrow$ mean value property.} Let $\overline{B_r(x_0)}\subset\Omega$ and define the spherical average $\phi(r)=\frac1{|\partial B_r|}\int_{\partial B_r(x_0)}u\,\dd S=\frac1{|S^{n-1}|}\int_{S^{n-1}}u(x_0+r\omega)\,\dd S_\omega$. Differentiating under the integral,
+\[ \phi'(r)=\frac1{|S^{n-1}|}\int_{S^{n-1}}\nabla u(x_0+r\omega)\cdot\omega\,\dd S_\omega=\frac1{|\partial B_r|}\int_{\partial B_r(x_0)}\frac{\partial u}{\partial n}\,\dd S=\frac1{|\partial B_r|}\int_{B_r(x_0)}\Delta u\,\dd x=0 \]
+by the divergence theorem. So $\phi$ is constant in $r$; as $r\to0$, continuity gives $\phi(r)\to u(x_0)$. Thus $u(x_0)=\frac1{|\partial B_r|}\int_{\partial B_r}u\,\dd S$. Integrating this over radii (weight $|\partial B_\rho|\propto\rho^{n-1}$) gives the ball form $u(x_0)=\frac1{|B_r|}\int_{B_r(x_0)}u\,\dd x$.
+
+\textbf{Converse.} Let $u\in C^2$ satisfy the ball mean value property for all balls in $\Omega$. Taylor-expand about $x_0$: $u(x_0+y)=u(x_0)+\nabla u\cdot y+\tfrac12y^TD^2u\,y+o(|y|^2)$. Average over $B_r(0)$. By symmetry $\frac1{|B_r|}\int y_i\,\dd y=0$ and $\frac1{|B_r|}\int y_iy_j\,\dd y=\frac{r^2}{n+2}\delta_{ij}$ (I checked this constant by Monte-Carlo for $n=2,3,4$). Hence
+\[ \frac1{|B_r|}\int_{B_r(x_0)}u\,\dd x=u(x_0)+\frac{r^2}{2(n+2)}\Delta u(x_0)+o(r^2). \]
+The mean value property says the left side equals $u(x_0)$, so $\frac{r^2}{2(n+2)}\Delta u(x_0)=o(r^2)$; dividing by $r^2$ and letting $r\to0$ gives $\Delta u(x_0)=0$, for every $x_0$.
+
+\textbf{Meaning.} A value that equals the unbiased average of its surroundings cannot be a local source or sink: the field is in local equilibrium (compare a steady temperature field with no heating).
+\end{qa}
+
+\begin{qa}[notebook Q336]{State and prove the strong maximum principle for a harmonic function $u$ on a bounded connected open set $\Omega\subset\mathbb R^n$ with $u\in C^2(\Omega)\cap C(\overline\Omega)$. How does it differ from the weak maximum principle, and why is it important for elliptic equations?}\label{ch40:cp-q336}
+\textbf{Statement (strong).} If a harmonic $u$ attains its maximum (or minimum) over $\Omega$ at an interior point, then $u$ is constant on $\Omega$. Equivalently, a non-constant harmonic function has no interior extremum.
+
+\textbf{Proof.} Let $M=\max_{\overline\Omega}u$ and suppose $u(x_0)=M$ for some $x_0\in\Omega$. Define $E=\{x\in\Omega:u(x)=M\}$, which is nonempty and relatively closed in $\Omega$ since $u$ is continuous. Take $x\in E$ and a ball $B_r(x)\subset\Omega$. By the mean value property, $M=u(x)=\frac1{|B_r|}\int_{B_r(x)}u\,\dd y$, so $0=\frac1{|B_r|}\int_{B_r(x)}(M-u)\,\dd y$. The integrand is continuous and nonnegative, so it vanishes: $u\equiv M$ on $B_r(x)$, i.e.\ $B_r(x)\subset E$. Thus $E$ is open. A nonempty set both open and closed in the connected set $\Omega$ is all of $\Omega$, so $u\equiv M$. Applying this to $-u$ gives the statement for minima.
+
+\textbf{Weak principle.} For bounded $\Omega$, $\max_{\overline\Omega}u=\max_{\partial\Omega}u$ and $\min_{\overline\Omega}u=\min_{\partial\Omega}u$: the extrema are attained on the boundary (possibly also inside). It follows from the strong version (if $u$ is nonconstant the maximum is not interior; if constant it is on the boundary too), but it is weaker, because it says nothing about what an interior extremum forces; it also has an easier proof that carries over to more general elliptic equations.
+
+\textbf{Why it matters.} It means there are no interior bumps without sources, so the boundary values control the whole solution. Consequences: uniqueness (if $\Delta u=\Delta v=0$ and $u=v$ on $\partial\Omega$ then $w=u-v$ is harmonic with $w=0$ on the boundary, so $0\le w\le0$), continuous dependence on boundary data ($\max|u-v|\le\max_{\partial\Omega}|u-v|$) and comparison between solutions.
+\end{qa}
+
+\begin{qa}[notebook Q337]{Prove the mean value property of a harmonic function $u$ in $\mathbb R^n$ ($n\ge3$) over a sphere $\partial B_R(x_0)$ using Green's second identity and the fundamental solution of Laplace's equation. Interpret the property for electrostatics and steady heat conduction.}\label{ch40:cp-q337}
+\textbf{Setup.} Let $\Phi(x)=\dfrac{|x-x_0|^{2-n}}{(n-2)\omega_n}$ be the fundamental solution, $-\Delta\Phi=\delta_{x_0}$, with $\omega_n=|\partial B_1|$ the area of the unit sphere. Then $\Phi'(r)=-r^{1-n}/\omega_n$. For $0<\varepsilon<R$ take the annulus $A=B_R\setminus B_\varepsilon$ around $x_0$, where $\Delta u=\Delta\Phi=0$. Green's second identity $\int_A(u\Delta\Phi-\Phi\Delta u)\,\dd x=\oint_{\partial A}\big(u\,\partial_n\Phi-\Phi\,\partial_nu\big)\,\dd S$ gives zero on the left.
+
+\textbf{Boundary terms.} On $\partial A$ the outward normal is $+e_r$ on the sphere of radius $R$ and $-e_r$ on the sphere of radius $\varepsilon$. On a sphere of radius $\rho$, $\Phi$ is constant, so $\oint\Phi\,\partial_nu\,\dd S=\Phi(\rho)\int_{B_\rho}\Delta u=0$ by the divergence theorem. The remaining terms give
+\[ 0=-\frac{R^{1-n}}{\omega_n}\int_{\partial B_R}u\,\dd S+\frac{\varepsilon^{1-n}}{\omega_n}\int_{\partial B_\varepsilon}u\,\dd S . \]
+Since $\omega_nR^{n-1}=|\partial B_R|$, this says the spherical average of $u$ is the same on $R$ and on $\varepsilon$; as $\varepsilon\to0$ the small-sphere average tends to $u(x_0)$ by continuity. Hence
+\[ u(x_0)=\frac1{|\partial B_R|}\int_{\partial B_R(x_0)}u\,\dd S, \]
+and integrating over radii gives the ball average. For $n=2$ use $\Phi=-\frac1{2\pi}\log|x-x_0|$; the same computation holds because only $\Phi'(r)=-1/(2\pi r)$ and the constancy of $\Phi$ on circles are used.
+
+\textbf{Physical meaning.} In a charge-free region the electrostatic potential obeys $-\Delta\phi=\rho/\varepsilon_0=0$: the potential at a point is the average over any surrounding sphere, so a strict interior maximum or minimum would require a charge. In steady heat conduction with constant conductivity and no heat source, $\Delta T=0$: the temperature at an interior point is the average of its surroundings, so a hot or cold spot cannot exist without internal generation or absorption. The boundary data alone control the interior field.
+\end{qa}
+
+\begin{qa}[notebook Q338]{Let $u$ be harmonic in a connected open set $\Omega\subset\mathbb R^n$. Show how the mean value property implies the maximum principle, and conversely how the maximum principle (applied together with the Poisson integral on a ball) implies the mean value property.}\label{ch40:cp-q338}
+\textbf{Mean value $\Rightarrow$ maximum principle.} Suppose $u$ has an interior maximum $u(x_0)=M$. For a small ball, $M=u(x_0)=\frac1{|B_r|}\int_{B_r(x_0)}u$ while $u\le M$; so $\int_{B_r}(M-u)=0$ with a continuous nonnegative integrand, hence $u\equiv M$ on the ball. The set $\{u=M\}$ is therefore nonempty, closed (continuity) and open (this argument), so by connectedness it is $\Omega$ and $u\equiv M$: the strong maximum principle. If $\Omega$ is bounded and $u\in C(\overline\Omega)$, the weak form follows, because a non-constant $u$ cannot attain its maximum inside, so $\max_{\overline\Omega}u=\max_{\partial\Omega}u$, and similarly for the minimum.
+
+\textbf{Maximum principle $\Rightarrow$ mean value.} Fix a ball $B_R(x_0)$ with closure in $\Omega$. Let $v$ be the Poisson integral of the boundary values $u|_{\partial B_R}$, $v(x)=\int_{\partial B_R}P_R(x,y)u(y)\,\dd S_y$ with $P_R(x,y)=\frac{R^2-|x-x_0|^2}{\omega_nR\,|x-y|^n}$ (the Poisson kernel); $v$ is harmonic in the ball, continuous up to the boundary and equals $u$ on $\partial B_R$. Then $w=u-v$ is harmonic with $w=0$ on $\partial B_R$. The weak maximum principle applied to $w$ and $-w$ gives $w\le0$ and $-w\le0$, so $w\equiv0$ and $u=v$ in the ball. At the centre $P_R(x_0,y)=R^{2}/(\omega_nR\cdot R^n)=1/|\partial B_R|$ is constant, hence
+\[ u(x_0)=v(x_0)=\frac1{|\partial B_R|}\int_{\partial B_R(x_0)}u\,\dd S . \]
+Integrating over radii gives the ball form.
+
+\textbf{Summary.} Harmonicity $\Rightarrow$ mean value property $\Rightarrow$ maximum principle, and the maximum principle (through uniqueness plus the explicit Poisson solution) gives back the mean value property. Both express elliptic equilibrium: no interior extremum without a source. The same pairing works in an inequality: $\Delta u\ge0$ (subharmonic) is equivalent to $u(x_0)\le$ ball average, and still obeys the maximum principle.
+\end{qa}
+
+\begin{qa}[notebook Q339]{State Liouville's theorem for harmonic functions on $\mathbb R^n$ and prove it using the mean value property. What are its consequences for bounded harmonic functions?}\label{ch40:cp-q339}
+\textbf{Statement.} If $u:\mathbb R^n\to\mathbb R$ is harmonic and bounded above or bounded below, then $u$ is constant.
+
+\textbf{Proof for bounded $|u|\le C$ (gradient estimate).} Each derivative $\partial_iu$ is harmonic, so by the mean value property over $B_R(x_0)$ and the divergence theorem,
+\[ \partial_iu(x_0)=\frac1{|B_R|}\int_{B_R(x_0)}\partial_iu\,\dd x=\frac1{|B_R|}\int_{\partial B_R(x_0)}u\,\nu_i\,\dd S,\qquad |\nabla u(x_0)|\le\frac{|\partial B_R|}{|B_R|}\sup|u|\le\frac{nC}{R}, \]
+since $|\partial B_R|/|B_R|=n/R$ (here $|\nu_i|\le1$; taking the component along the direction of $\nabla u$ bounds the full gradient). Letting $R\to\infty$ gives $\nabla u(x_0)=0$ at an arbitrary point, so $u$ is constant.
+
+\textbf{Proof when only bounded above.} Let $M=\sup u$ and $v=M-u\ge0$, harmonic. Take two points $x_1,x_2$ and $d=|x_1-x_2|$. For $R>0$, $B_R(x_1)\subset B_{R+d}(x_2)$, and $v\ge0$ so enlarging the domain does not decrease the integral:
+\[ v(x_1)=\frac1{|B_R|}\int_{B_R(x_1)}v\le\frac1{|B_R|}\int_{B_{R+d}(x_2)}v=\Big(\frac{R+d}{R}\Big)^nv(x_2)\xrightarrow[R\to\infty]{}v(x_2). \]
+Swapping the roles gives $v(x_1)=v(x_2)$. So $v$, hence $u$, is constant. The bounded-below case applies this to $-u$.
+
+\textbf{Consequences.} There is no nonconstant bounded harmonic function on all of $\mathbb R^n$ (in $\mathbb R^2$ even one-sided boundedness suffices); nontrivial entire harmonic functions such as $x$ or $x^2-y^2$ must grow. Hence bounded solutions of $\Delta u=0$ in the whole space are unique up to a constant, and physically a bounded, source-free potential or temperature in infinite space is uniform (zero electric field, no heat flux). If two bounded harmonic functions agree at one point, or at infinity in the sense of a limit, their difference is a bounded harmonic function with a zero, hence zero.
+\end{qa}
+
+\begin{qa}[notebook Q340]{State Harnack's inequality for positive harmonic functions, prove it in a ball from the Poisson integral, and deduce Harnack's convergence theorem for sequences of positive harmonic functions. What is the role of Harnack-type inequalities in regularity theory?}\label{ch40:cp-q340}
+\textbf{Statement.} If $u>0$ is harmonic in a ball $B_R(0)\subset\mathbb R^n$ and $|x|=r<R$, then
+\[ \frac{R^{n-2}(R-r)}{(R+r)^{n-1}}\,u(0)\le u(x)\le\frac{R^{n-2}(R+r)}{(R-r)^{n-1}}\,u(0). \]
+Consequently $\sup_{B_r}u\le C\inf_{B_r}u$ with $C$ depending only on $n$ and $r/R$, and by a covering argument for every compact $K\Subset\Omega$ there is $C(K,\Omega)$ with $\sup_Ku\le C\inf_Ku$ for all positive harmonic $u$ on a connected $\Omega$. Positivity and harmonicity forbid large oscillations on compact sets.
+
+\textbf{Proof.} The Poisson formula is $u(x)=\int_{\partial B_R}P(x,y)u(y)\,\dd S_y$, $P=\frac{R^2-|x|^2}{\omega_nR\,|x-y|^n}$, with $\omega_n=|\partial B_1|$. For $|x|=r$ and $|y|=R$ one has $R-r\le|x-y|\le R+r$ and $R^2-|x|^2=(R-r)(R+r)$. Hence
+\[ \frac{R-r}{\omega_nR(R+r)^{n-1}}\le P(x,y)\le\frac{R+r}{\omega_nR(R-r)^{n-1}} . \]
+Since $u>0$, multiply by $u(y)$ and integrate; use $u(0)=\frac1{\omega_nR^{n-1}}\int_{\partial B_R}u\,\dd S$ to obtain the bounds above. (The cruder bounds $\big(\frac{R-r}{R+r}\big)^n u(0)\le u(x)\le\big(\frac{R+r}{R-r}\big)^nu(0)$ also hold. I checked the sharp ones numerically for $u=1/|x-a|$ in $n=3$.)
+
+\textbf{Convergence theorem.} Let $u_k>0$ be harmonic in $\Omega$ with $\sup_ku_k(x_0)<\infty$ at one point. Harnack gives $\sup_Ku_k\le C_K u_k(x_0)$ on every compact $K$, so the sequence is locally uniformly bounded. Interior derivative estimates for harmonic functions (the gradient estimate $|\nabla u|\le(n/\rho)\sup|u|$ over a ball of radius $\rho$) make it equicontinuous on compact sets. By Arzel\`a--Ascoli a subsequence converges locally uniformly to a continuous $u$, which is harmonic since the mean value property passes to the limit. (If instead $u_k(x_0)\to\infty$, then $u_k\to\infty$ locally uniformly, since the lower bound $\inf_Ku_k\ge u_k(x_0)/C_K$.)
+
+\textbf{Role in regularity.} Harnack-type inequalities give interior control without any formula: oscillation decay, hence H\"older continuity, then higher regularity. Generalised versions (Moser's Harnack inequality) are the key tool of De Giorgi--Nash--Moser theory, showing weak solutions of uniformly elliptic equations with merely bounded measurable coefficients are locally H\"older continuous.
+\end{qa}
+
+\begin{qa}[notebook Q341]{For the Poisson equation $\Delta u=f$ in a domain $\Omega\subset\mathbb R^n$ with source $f$, explain why the general solution is a particular solution plus a harmonic function, and discuss how to find a particular solution and impose boundary conditions using the fundamental solution, Green's functions and separation of variables.}\label{ch40:cp-q341}
+\textbf{Structure.} The equation is linear. If $\Delta u_p=f$ and $\Delta h=0$ then $u=u_p+h$ solves it, and if $u_1,u_2$ both solve it then $\Delta(u_1-u_2)=0$, so any two solutions differ by a harmonic function. The solution set is thus a particular solution plus the kernel of $\Delta$; $u_p$ responds to the sources, $h$ adjusts to the boundary conditions.
+
+\textbf{Fundamental solution.} Let $-\Delta\Phi=\delta$: $\Phi=\frac{|x|^{2-n}}{(n-2)\omega_n}$ ($n\ge3$), $\Phi=-\frac1{2\pi}\log|x|$ ($n=2$). The convolution $u_p(x)=-\int_{\mathbb R^n}\Phi(x-y)f(y)\,\dd y$ is a particular solution, since $\Delta u_p=\int\delta(x-y)f(y)\,\dd y=f$ (the minus sign because $\Delta\Phi=-\delta$). The kernel is the field at $x$ of a unit point source at $y$ (Coulomb potential in electrostatics, point-source temperature in steady conduction). In free space $u=u_p+h$ with $h$ harmonic and fixed by conditions at infinity.
+
+\textbf{Green's function.} In a bounded $\Omega$ let $-\Delta_xG(x,y)=\delta(x-y)$ with $G=0$ for $x\in\partial\Omega$. Green's second identity applied to $u$ and $G$, with $\Delta u=f$ and $u=g$ on $\partial\Omega$, gives
+\[ u(x)=-\int_\Omega G(x,y)f(y)\,\dd y-\oint_{\partial\Omega}g(y)\frac{\partial G}{\partial n_y}(x,y)\,\dd S_y . \]
+(The source answer has $+\int Gf$, which has the wrong sign for $\Delta u=f$; for $-\Delta u=f$ the sign is $+$. I checked the sign on $u''=1$, $u(0)=u(1)=0$ numerically: $u=-\int Gf$.) The first term is the response to the distributed sources; the boundary integral is the harmonic part $h$ that enforces the data. $G$ encodes geometry and boundary conditions.
+
+\textbf{Separation of variables.} For rectangles, discs, cylinders, spheres, first find $u_p$ (for instance by expanding $f$ in eigenfunctions of one variable, which reduces the equation to ODEs for the modal amplitudes), then solve $\Delta h=0$ with modified boundary data $g-u_p$ by $h=X(x)Y(y)$: $X''/X=-Y''/Y=-\lambda$ leads to Sturm--Liouville problems and a series $h=\sum a_nX_nY_n$.
+
+\textbf{Summary.} Fundamental solution: local source response; Green's function: source response plus geometry plus boundary conditions; separation: spectral decomposition. All reflect the non-local nature of elliptic problems.
+\end{qa}
+
+\begin{qa}[notebook Q343]{Discuss the analytical techniques for solving Laplace's equation $\Delta u=0$ with Dirichlet data in a rectangle, a disc and an exterior domain (separation of variables, behaviour at infinity), and how Green's functions and the Poisson kernel represent the solution.}\label{ch40:cp-q343}
+\textbf{Rectangle.} For $\Omega=(0,a)\times(0,b)$ with $u=0$ on three sides and $u(x,b)=f(x)$, put $u=X(x)Y(y)$: $X''/X=-Y''/Y=-\lambda$. The conditions $X(0)=X(a)=0$ give $X_n=\sin(n\pi x/a)$, $\lambda_n=(n\pi/a)^2$, and $Y''=\lambda_nY$ with $Y(0)=0$ gives $Y_n=\sinh(n\pi y/a)$. So
+\[ u=\sum_{n\ge1}A_n\sinh\frac{n\pi y}{a}\sin\frac{n\pi x}{a},\qquad A_n=\frac{2}{a\sinh(n\pi b/a)}\int_0^af(x)\sin\frac{n\pi x}{a}\,\dd x . \]
+Mode $n$ decays away from the driven side like $\ee^{-n\pi(b-y)/a}$ so rough data are smoothed in the interior.
+
+\textbf{Disc.} In polar coordinates $u_{rr}+u_r/r+u_{\theta\theta}/r^2=0$; with $u=R(r)\Theta(\theta)$: $\Theta''+m^2\Theta=0$, $r^2R''+rR'-m^2R=0$, so $R=r^{\pm m}$. Regularity at $r=0$ discards $r^{-m}$ (and $\log r$), leaving
+\[ u=a_0+\sum_{m\ge1}r^m(a_m\cos m\theta+b_m\sin m\theta),\]
+with $a_m,b_m$ the Fourier coefficients of $u(R,\theta)=f(\theta)$ divided by $R^m$. Summing the series gives the Poisson integral
+\[ u(r,\theta)=\frac1{2\pi}\int_0^{2\pi}P(r,\theta-\varphi)f(\varphi)\,\dd\varphi,\qquad P=\frac{R^2-r^2}{R^2-2Rr\cos\alpha+r^2}, \]
+a weighted average of boundary data, weight concentrated near the nearest boundary point. (Checked numerically for $f=\cos\varphi+\tfrac12\sin2\varphi$: the formula returns $r\cos\theta+\tfrac12r^2\sin2\theta$.)
+
+\textbf{Exterior domains.} For $|x|>R$ one needs a condition at infinity, otherwise the solution is not unique, typically $u\to0$ (or bounded). In 3D, $u=\sum_{\ell,m}(A_{\ell m}r^\ell+B_{\ell m}r^{-\ell-1})Y_{\ell m}(\theta,\varphi)$ with spherical harmonics $Y_{\ell m}$; decay removes the growing terms $r^\ell$. In 2D, $u=a_0+b_0\log r+\sum_{m\ge1}(a_mr^m+c_mr^{-m})\cos m\theta+(b_mr^m+d_mr^{-m})\sin m\theta$; boundedness removes $r^m$ and $\log r$. The exterior Poisson kernel has $r^2-R^2$ in place of $R^2-r^2$. This models far fields of potential flow or electrostatics.
+
+\textbf{Green's function.} With $-\Delta_xG=\delta(x-y)$, $G=0$ on $\partial\Omega$, Green's second identity gives for $\Delta u=0$, $u=f$ on the boundary
+\[ u(x)=-\oint_{\partial\Omega}f(y)\,\frac{\partial G}{\partial n_y}(x,y)\,\dd S_y, \]
+and $-\partial G/\partial n_y\ge0$ is the Poisson kernel (for the disc it equals $P/(2\pi R)$). So separation gives spectral decomposition, the Poisson kernel gives harmonic averaging for symmetric domains, and Green's function generalises it to any geometry.
+\end{qa}
+
+\begin{qa}[notebook Q344]{Explain how the mean value property, the maximum principle and the regularity of harmonic functions are connected. Why is a harmonic function infinitely differentiable and even real analytic?}\label{ch40:cp-q344}
+\textbf{Mean value $\Rightarrow$ maximum principle.} If $u$ is harmonic then for every ball $u(x_0)$ is the average of $u$ over it. A strict interior maximum is impossible: $u\le u(x_0)$ near $x_0$ while the average equals $u(x_0)$, forcing $u\equiv u(x_0)$ on the ball, hence (with connectedness) the strong maximum principle. Conversely, the maximum principle gives uniqueness for the Dirichlet problem on a ball, so $u$ equals its Poisson integral there, whose value at the centre is the average of the boundary values: the mean value property again.
+
+\textbf{Smoothness.} In a ball $B_R(0)\Subset\Omega$, $u(x)=\int_{\partial B_R}P(x,y)u(y)\,\dd S_y$ with Poisson kernel $P=\frac{R^2-|x|^2}{\omega_nR|x-y|^n}$. For $|x|<R$ the kernel is $C^\infty$ in $x$, so one may differentiate under the integral: $D^\alpha u(x)=\int D_x^\alpha P(x,y)u(y)\,\dd S_y$ exists for all orders. Hence $u\in C^\infty(\Omega)$. Equivalently, an average against a smooth kernel cannot keep roughness.
+
+\textbf{Analyticity.} Since $\partial_iu$ is harmonic, the mean value property over a ball gives $|\partial_iu(x_0)|\le\frac n\rho\sup_{B_\rho(x_0)}|u|$. Iterating this $k=|\alpha|$ times on nested balls with radii $r/k$ yields
+\[ |D^\alpha u(x_0)|\le\Big(\frac{nk}{r}\Big)^k\sup_{B_r(x_0)}|u|\le\Big(\frac{ne}{r}\Big)^kk!\,M,\qquad M=\sup_{B_r(x_0)}|u|, \]
+using $k^k\le\ee^kk!$. Derivatives grow at most factorially (not faster), exactly the Cauchy-type estimate that makes the Taylor series $\sum_\alpha D^\alpha u(x_0)(x-x_0)^\alpha/\alpha!$ converge, and with the same estimate on the remainder it converges to $u$ in a ball whose radius is a fixed fraction of $r$. Thus $u$ is real analytic. (A smooth non-analytic function such as $\ee^{-1/x^2}$ can never be harmonic in this sense.)
+
+\textbf{Consequence.} Elliptic equations average in all directions: roughness is smoothed instantaneously, in contrast to hyperbolic equations where discontinuities travel along characteristics. Harmonic fields (electrostatic potential, steady temperature without heating) are equilibria: the mean value property says local balance, the maximum principle excludes interior extrema, and analyticity says no localised irregular structure can survive.
+\end{qa}

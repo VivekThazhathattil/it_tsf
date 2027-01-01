@@ -1,0 +1,268 @@
+%%CH 01
+\begin{qa}[notebook P239]{A bent coin lands heads with an unknown probability $p$. From $n$ independent flips $X_1,\dots,X_n$ (with $\Pr(X_i=1)=p$) one wants to produce a string of fair coin flips $Z_1,\dots,Z_K$ by a map $f(X_1,\dots,X_n)=(Z_1,\dots,Z_K)$, where the length $K$ may depend on the flips, and where all $2^k$ output strings of any given length $k$ must have equal probability (possibly zero). Justify the chain $nH(p)=H(X^n)\ge H(Z^K,K)=H(K)+H(Z^K\mid K)=H(K)+\E K\ge\E K$ (logarithms base $2$, $H(p)$ the binary entropy), conclude that on average at most $nH(p)$ fair bits can be extracted, and give a good map $f$ for $n=4$.}\label{ch01:cp-p239}
+\emph{Idea.} Randomness is a conserved currency: a deterministic recipe cannot create entropy, so the fair bits obtained cannot exceed the entropy $nH(p)$ put in (like a turbine that cannot deliver more work than the energy fed to it).
+
+\textbf{The chain.} (a) The flips are independent and identically distributed, so $H(X^n)=nH(p)$. (b) The pair $(Z^K,K)$ is a deterministic function of $X^n$, and applying a function never increases entropy, so $H(X^n)\ge H(Z^K,K)$. (c) Chain rule: $H(Z^K,K)=H(K)+H(Z^K\mid K)$. (d) Given $K=k$ the string $Z^k$ is uniform on $2^k$ strings by the fairness requirement, so $H(Z^K\mid K=k)=k$ and $H(Z^K\mid K)=\E K$. (e) $H(K)\ge0$. Hence $\E K\le nH(p)$.
+
+\textbf{A good map for $n=4$.} Sequences with the same number $w$ of ones have the same probability $p^wq^{4-w}$ ($q=1-p$), so inside such a class they are equally likely and can be labelled by bits. Weight $0$ or $4$ (one sequence each): output nothing. Weight $1$ or $3$ (four sequences): output the two-bit label $00,01,10,11$. Weight $2$ (six sequences): give four of them the labels $00,01,10,11$ and the remaining two the one-bit labels $0$ and $1$. Every two-bit string then has probability $pq^3+p^2q^2+p^3q$ and each of $0,1$ has probability $p^2q^2$, so the output is fair for every $p$. The expected output length is $\E K=8pq^3+8p^3q+10p^2q^2$; checked numerically, it is $1.625$ bits at $p=\frac12$ (the bound is $4H(\frac12)=4$) and $1.415$ bits at $p=0.3$ (bound $3.525$), and the output frequencies at $p=0.3$ come out exactly equal ($0.1659$ for each two-bit string, $0.0441$ for each single bit). Longer blocks (Elias, Peres) approach $nH(p)$.
+
+\emph{Remember.} The bound $\E K\le nH(p)$ holds even when $p$ is unknown, because the map $f$ must work for every $p$; the price of ignorance is only that the extraction cannot be perfectly efficient at a finite $n$.
+\end{qa}
+
+%%CH 02
+\begin{qa}[notebook P256]{Let $X_0,X_1,X_2,\dots$ be a Markov chain (not necessarily stationary). Prove that the conditional entropy $H(X_0\mid X_n)$ of the initial state given the state at time $n$ is nondecreasing in $n$.}\label{ch02:cp-p256}
+\emph{Meaning.} The further we are from the start, the harder it is to say where the chain began: the present state is a worse and worse witness of the initial condition (like trying to infer the initial position of a dye blob from its position after a long time of diffusion).
+
+\textbf{Proof.} For every $n$ the chain $X_0\to X_n\to X_{n+1}$ is Markov (the future $X_{n+1}$ depends on the past only through $X_n$). The data-processing inequality says that processing $X_n$ into $X_{n+1}$ cannot increase information about $X_0$: $I(X_0;X_{n+1})\le I(X_0;X_n)$. Now write $I(X_0;X_m)=H(X_0)-H(X_0\mid X_m)$ and note that $H(X_0)$ does not depend on $m$. The inequality becomes $H(X_0)-H(X_0\mid X_{n+1})\le H(X_0)-H(X_0\mid X_n)$, that is
+\[H(X_0\mid X_{n+1})\ge H(X_0\mid X_n).\]
+So $H(X_0\mid X_n)$ is nondecreasing, bounded above by $H(X_0)$.
+
+\emph{Remember.} Do not confuse it with $H(X_n\mid X_0)$, which need not be monotone for a nonstationary chain; for a stationary chain it is nondecreasing for a different reason (conditioning on the more remote past).
+\end{qa}
+
+%%CH 04
+\begin{qa}[notebook P254]{The pair $(X,Y)$ has joint probabilities, with $X\in\{1,2,3\}$ the row and $Y\in\{a,b,c\}$ the column: row $1$ is $(\frac16,\frac1{12},\frac1{12})$, row $2$ is $(\frac1{12},\frac16,\frac1{12})$, row $3$ is $(\frac1{12},\frac1{12},\frac16)$. An estimator $\hat X(Y)$ guesses $X$ from $Y$ and errs with probability $P_e=\Pr(\hat X(Y)\ne X)$. (a) Find the estimator with the smallest $P_e$ and that $P_e$. (b) Evaluate Fano's inequality $H(X\mid Y)\le h(P_e)+P_e\log_2(3-1)$ for this problem and compare it with the exact answer.}\label{ch04:cp-p254}
+\textbf{(a)} Each column sums to $\frac16+\frac1{12}+\frac1{12}=\frac13$, so $Y$ is uniform and $\Pr(X=x\mid Y=y)=3p(x,y)$: given $Y=a$ the posterior of $X$ is $(\frac12,\frac14,\frac14)$, given $b$ it is $(\frac14,\frac12,\frac14)$, given $c$ it is $(\frac14,\frac14,\frac12)$. The error probability is smallest when one always guesses the most probable value (the MAP rule): $\hat X(a)=1$, $\hat X(b)=2$, $\hat X(c)=3$. It is correct with probability $3\cdot\frac16=\frac12$, so $P_e=\frac12$.
+
+\textbf{(b)} Exactly, $H(X\mid Y)=\sum_y\Pr(y)H(X\mid Y=y)=H(\frac12,\frac14,\frac14)=1.5$ bits. Fano's right-hand side is $h(\frac12)+\frac12\log_2 2=1+\frac12=1.5$ bits. The two agree: Fano's inequality is tight here, because given each $y$ the wrong values are equally likely (the posterior outside the guess is uniform over the $m-1=2$ other values), which is exactly the equality condition of Fano's inequality.
+
+\emph{Remember.} Fano is an equality when, conditionally on the observation, the errors are spread uniformly over the wrong symbols.
+\end{qa}
+
+\begin{qa}[notebook P255]{A discrete variable $X$ takes $m$ values with probabilities $p_1\ge p_2\ge\dots\ge p_m$. With no observation, the best guess is $\hat X=1$ and the error probability is $P_e=1-p_1$. Maximise the entropy $H(p)$ subject to $1-p_1=P_e$ and so obtain a bound on $P_e$ in terms of $H(X)$ (this is Fano's inequality without conditioning).}\label{ch04:cp-p255}
+\emph{Idea.} Given only that the most likely value has probability $1-P_e$, the entropy is largest when the remaining probability $P_e$ is spread as evenly as possible over the other $m-1$ values.
+
+\textbf{Step 1: grouping.} Split $X$ into the event $\{X=1\}$ and its complement: $H(p)=h(P_e)+P_e\,H\!\big(\tfrac{p_2}{P_e},\dots,\tfrac{p_m}{P_e}\big)$, where $h(P_e)=-P_e\log P_e-(1-P_e)\log(1-P_e)$ tells whether the guess is right, and the second term is the uncertainty among the other values weighted by their probability $P_e$.
+
+\textbf{Step 2: maximise.} An entropy over $m-1$ values is at most $\log(m-1)$, with equality for the uniform law. Therefore
+\[H(X)\le h(P_e)+P_e\log(m-1),\]
+with equality for $p=(1-P_e,\frac{P_e}{m-1},\dots,\frac{P_e}{m-1})$, which is a legitimate ordered distribution when $\frac{P_e}{m-1}\le1-P_e$, i.e.\ $P_e\le\frac{m-1}{m}$.
+
+\textbf{Reading it as a bound on $P_e$.} The right-hand side increases with $P_e$ on $[0,\frac{m-1}{m}]$, so a large entropy forces a large error probability: for example $m=8$ and $H(X)=2$ bits require $h(P_e)+P_e\log_2 7\ge2$, which holds only for $P_e\ge0.373$ (root found numerically; at $P_e=0.3$ the right-hand side is only $1.72$ bits). With an observation $Y$ the same argument, applied for each $y$ and averaged, gives the usual form $H(X\mid Y)\le h(P_e)+P_e\log(m-1)$.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook P230]{An urn contains $r$ red, $w$ white and $b$ black balls ($n=r+w+b$ in all). Which has the larger entropy, the colour sequence $(X_1,\dots,X_k)$ of $k\ge2$ balls drawn with replacement or the one drawn without replacement? Set it up and prove it (logarithms base $2$).}\label{ch20:cp-p230}
+\emph{Idea.} Sampling without replacement uses up the urn, so later draws are partly predictable from earlier ones: the sequence is more constrained and has less entropy (like successive velocity samples that are correlated rather than independent).
+
+\textbf{With replacement.} The draws are independent and identically distributed with the colour law $q=(\frac rn,\frac wn,\frac bn)$, so $H_{\rm with}=kH(q)$.
+
+\textbf{Without replacement.} The draws are no longer independent, but by symmetry (exchangeability) each single draw $X_i$ still has the same marginal law $q$: the ball in position $i$ is uniformly distributed among all $n$ balls. Hence $H(X_i)=H(q)$ for every $i$. By the chain rule and the fact that conditioning does not raise entropy,
+\[H_{\rm without}=H(X_1,\dots,X_k)=\sum_{i=1}^kH(X_i\mid X_1,\dots,X_{i-1})\le\sum_{i=1}^kH(X_i)=kH(q)=H_{\rm with}.\]
+Equality needs $X_1,\dots,X_k$ independent, which fails whenever at least two colours are present (for example $\Pr(X_2=\text{red}\mid X_1=\text{red})=\frac{r-1}{n-1}<\frac rn=\Pr(X_2=\text{red})$ if $r<n$). So drawing with replacement has strictly larger entropy.
+
+\textbf{Check.} Urn $(2,1,1)$, $k=2$: with replacement $H=2H(\frac12,\frac14,\frac14)=3$ bits; without replacement (enumerating all ordered pairs) $2.752$ bits. Urn $(3,2,1)$, $k=3$: $4.377$ versus $4.101$ bits.
+
+\emph{Remember.} The marginals coincide; only the dependence differs, and dependence always lowers the joint entropy.
+\end{qa}
+
+\begin{qa}[notebook P232]{A random variable $X$ equals $X_1$ with probability $\alpha$ and $X_2$ with probability $1-\alpha$, where $X_1$ has pmf $p_1$ on the alphabet $\{1,\dots,m\}$ and $X_2$ has pmf $p_2$ on the disjoint alphabet $\{m+1,\dots,n\}$. (a) Express $H(X)$ in terms of $H(X_1)$, $H(X_2)$ and $\alpha$. (b) Maximise over $\alpha$ to show that $2^{H(X)}\le2^{H(X_1)}+2^{H(X_2)}$, and interpret $2^{H}$ as an effective alphabet size.}\label{ch20:cp-p232}
+\textbf{(a)} Because the alphabets are disjoint, the value of $X$ reveals which source $\theta\in\{1,2\}$ was used, so $\theta$ is a function of $X$ and $H(X)=H(X,\theta)=H(\theta)+H(X\mid\theta)$ by the chain rule. Here $H(\theta)=h(\alpha)=-\alpha\log\alpha-(1-\alpha)\log(1-\alpha)$ and $H(X\mid\theta)=\alpha H(X_1)+(1-\alpha)H(X_2)$. Hence
+\[H(X)=h(\alpha)+\alpha H(X_1)+(1-\alpha)H(X_2).\]
+
+\textbf{(b)} Differentiate in $\alpha$: $\log\frac{1-\alpha}{\alpha}+H(X_1)-H(X_2)=0$, i.e.\ $\frac{\alpha}{1-\alpha}=2^{H(X_1)-H(X_2)}$, so $\alpha^*=\frac{2^{H(X_1)}}{2^{H(X_1)}+2^{H(X_2)}}$ (the function is concave, so this is the maximum). Substituting, $\log\frac1{\alpha^*}=\log(2^{H_1}+2^{H_2})-H_1$ and $\log\frac1{1-\alpha^*}=\log(2^{H_1}+2^{H_2})-H_2$, so $\alpha^*\log\frac1{\alpha^*}+(1-\alpha^*)\log\frac1{1-\alpha^*}+\alpha^*H_1+(1-\alpha^*)H_2=\log(2^{H_1}+2^{H_2})$. Therefore for every $\alpha$
+\[2^{H(X)}\le2^{H(X_1)}+2^{H(X_2)}.\]
+
+\textbf{Interpretation.} $2^{H}$ is the size of a uniform alphabet with the same uncertainty (the effective number of equally likely outcomes). Merging two disjoint sources can give at most the sum of their effective sizes, reached when the mixing probabilities are proportional to those sizes. Example: two fair coins ($H_1=H_2=1$, effective size $2$ each) give $\alpha^*=\frac12$, a uniform law on four symbols, $2^H=4=2+2$.
+\end{qa}
+
+\begin{qa}[notebook P235]{Show that $\ln x\ge1-\frac1x$ for every $x>0$.}\label{ch20:cp-p235}
+\emph{Idea.} The curve $\ln x$ lies above the hyperbola $1-1/x$ and touches it at $x=1$ (same value $0$ and same slope $1$ there); this is the tangent inequality $\ln t\le t-1$ in disguise and is used in the nonnegativity of relative entropy.
+
+\textbf{Proof by calculus.} Let $f(x)=\ln x-1+\frac1x$ for $x>0$. Then $f'(x)=\frac1x-\frac1{x^2}=\frac{x-1}{x^2}$, which is negative for $0<x<1$ and positive for $x>1$, so $f$ has its global minimum at $x=1$, where $f(1)=0-1+1=0$. Hence $f(x)\ge0$, i.e.\ $\ln x\ge1-\frac1x$, with equality only at $x=1$.
+
+\textbf{Proof from $\ln t\le t-1$.} Put $t=\frac1x$: $\ln\frac1x\le\frac1x-1$, i.e.\ $-\ln x\le\frac1x-1$, i.e.\ $\ln x\ge1-\frac1x$.
+
+\emph{Remember.} The two bounds $1-\frac1x\le\ln x\le x-1$ squeeze the logarithm around $x=1$.
+\end{qa}
+
+\begin{qa}[notebook P240]{In the World Series two teams $A$ and $B$ play until one of them has won four games (at most seven games). Let $X$ be the full outcome, a string of game winners such as $AAAA$, $BABABAB$ or $BBBAAAA$, and let $Y$ be the number of games played, $4\le Y\le7$. If the teams are equally matched and the games independent, compute $H(X)$, $H(Y)$, $H(Y\mid X)$ and $H(X\mid Y)$ in bits.}\label{ch20:cp-p240}
+\textbf{Distribution of $X$.} A series of $n$ games in which $A$ wins has the last game won by $A$ and exactly three $A$-wins among the first $n-1$ games, so there are $\binom{n-1}3$ such strings, i.e.\ $1,4,10,20$ for $n=4,5,6,7$, and the same number for $B$. Each string of length $n$ has probability $2^{-n}$.
+
+\textbf{$H(X)$.} $H(X)=\sum_x p(x)\log\frac1{p(x)}=2\sum_{n=4}^{7}\binom{n-1}3\,2^{-n}\,n=2\big(\tfrac4{16}+\tfrac{20}{32}+\tfrac{60}{64}+\tfrac{140}{128}\big)=5.8125$ bits.
+
+\textbf{$H(Y)$.} $\Pr(Y=n)=2\binom{n-1}3 2^{-n}$ gives $(\frac18,\frac14,\frac5{16},\frac5{16})$ for $n=4,\dots,7$, so $H(Y)=\frac18\cdot3+\frac14\cdot2+\frac5{16}\log\frac{16}5\cdot2=1.924$ bits.
+
+\textbf{Conditionals.} The string $X$ contains its own length, so $Y$ is a function of $X$ and $H(Y\mid X)=0$. Then $H(X,Y)=H(X)$ and $H(X\mid Y)=H(X)-H(Y)=5.8125-1.9238=3.889$ bits.
+
+\emph{Remember.} When one variable is a function of the other, the conditional entropy of the function given the variable is zero and the chain rule gives $H(X\mid Y)=H(X)-H(Y)$.
+\end{qa}
+
+\begin{qa}[notebook P243]{Let $p(x)$ be a probability mass function of a discrete random variable $X$. Prove that for every $d\ge0$ one has $\Pr\{p(X)\le d\}\,\log\frac1d\le H(X)$.}\label{ch20:cp-p243}
+\emph{Idea.} This is Markov's inequality for the surprisal $\log\frac1{p(X)}$ (the information carried by the outcome): a large entropy is needed if many outcomes are individually rare, because rare outcomes carry at least $\log\frac1d$ bits each.
+
+\textbf{Proof.} $H(X)=\E\log\frac1{p(X)}=\sum_xp(x)\log\frac1{p(x)}$, and every term is nonnegative, so dropping the terms with $p(x)>d$ can only decrease the sum:
+\[H(X)\ge\sum_{x:\,p(x)\le d}p(x)\log\frac1{p(x)}.\]
+For these $x$ we have $p(x)\le d$, hence $\log\frac1{p(x)}\ge\log\frac1d$, and therefore
+\[H(X)\ge\log\frac1d\sum_{x:\,p(x)\le d}p(x)=\log\frac1d\,\Pr\{p(X)\le d\}.\]
+(For $d\ge1$ the left side is $\le0$ and the claim is trivial.)
+
+\emph{Remember.} It is the same step as $\Pr\{Z\ge t\}\le\E Z/t$ for $Z=\log\frac1{p(X)}\ge0$ and $t=\log\frac1d$.
+\end{qa}
+
+\begin{qa}[notebook P244]{The basic results of information theory were found in order of need and then generalised. Order the following from the most fundamental (strongest) to those that follow from it: (a) the chain rule for the mutual information $I(X_1,\dots,X_n;Y)$, the chain rule for the relative entropy $D(p(x_1,\dots,x_n)\|q(x_1,\dots,x_n))$ and the chain rule for the entropy $H(X_1,\dots,X_n)$; (b) the inequality $D(f\|g)\ge0$, Jensen's inequality and $I(X;Y)\ge0$.}\label{ch20:cp-p244}
+\emph{Idea.} Each notion is defined through the preceding one, so each result is a special case of the earlier more general one.
+
+\textbf{(a) Chain rules.} The most basic is the chain rule for the entropy, $H(X_1,\dots,X_n)=\sum_iH(X_i\mid X_{i-1},\dots,X_1)$, which follows from the factorisation $p(x_1,\dots,x_n)=\prod_ip(x_i\mid x^{i-1})$ by taking $-\E\log$. Next comes the chain rule for the mutual information, which follows by subtracting entropies: $I(X_1,\dots,X_n;Y)=H(X^n)-H(X^n\mid Y)=\sum_iI(X_i;Y\mid X^{i-1})$. Last is the chain rule for the relative entropy, $D(p(x,y)\|q(x,y))=D(p(x)\|q(x))+D(p(y|x)\|q(y|x))$, which contains the two former ones as the special case in which $q$ is uniform or a product of marginals ($I(X;Y)=D(p(x,y)\|p(x)p(y))$, $H(X)=\log|\mathcal X|-D(p\|u)$).
+
+\textbf{(b) Inequalities.} Jensen's inequality (for the convex function $-\log$) is the root: it gives $D(f\|g)=\E_f\big[-\log\frac gf\big]\ge-\log\E_f\frac gf\ge0$, and $D(f\|g)\ge0$ applied to $f=p(x,y)$, $g=p(x)p(y)$ gives $I(X;Y)\ge0$.
+
+\textbf{Order:} Jensen $\Rightarrow D(f\|g)\ge0\Rightarrow I(X;Y)\ge0$; and chain rule of $H\Rightarrow$ chain rule of $I\Rightarrow$ chain rule of $D$ (the latter as the most general statement, from which the former follow as special cases).
+
+\emph{Remember.} Almost all inequalities of the subject, including ``conditioning reduces entropy'', are consequences of $D\ge0$.
+\end{qa}
+
+\begin{qa}[notebook P245]{Binary variables $X_1,\dots,X_n$ ($n\ge3$) have the joint law in which every sequence with an even number of ones has probability $2^{-(n-1)}$ and every sequence with an odd number of ones has probability $0$. Find the mutual informations $I(X_1;X_2)$, $I(X_2;X_3\mid X_1)$, $\dots$, $I(X_{n-1};X_n\mid X_1,\dots,X_{n-2})$ in bits.}\label{ch20:cp-p245}
+\emph{Idea.} The first $n-1$ bits are free fair bits, and the last one is their parity: it is fully determined by them, but not by any smaller set.
+
+\textbf{Structure.} Any $n-1$ of the bits are independent fair bits (the number of even-weight sequences extending a given $(n-1)$-string is exactly one), so $H(X_1,\dots,X_{n-1})=n-1$ and $X_n=X_1\oplus\dots\oplus X_{n-1}$.
+
+\textbf{The informations.} For $k\le n-1$ write $I(X_{k-1};X_k\mid X^{k-2})=H(X_k\mid X^{k-2})-H(X_k\mid X^{k-1})$. Since $X_k$ together with $X^{k-1}$ is a set of at most $n-1$ bits, it is uniform and independent of them: both terms equal $1$ and the information is $0$. This covers $I(X_1;X_2)$ and every term up to $I(X_{n-2};X_{n-1}\mid X^{n-3})$ (all $=0$). The last term is different: $H(X_n\mid X^{n-2})=1$ (the parity depends on the unseen bit $X_{n-1}$), but $H(X_n\mid X^{n-1})=0$, so $I(X_{n-1};X_n\mid X^{n-2})=1$ bit.
+
+\textbf{Check.} For $n=4$ there are $8$ even-weight strings, each of probability $\frac18=2^{-(n-1)}$, so $H(X_1,\dots,X_4)=3$ bits, and the chain rule gives $3=H(X_1)+H(X_2\mid X_1)+H(X_3\mid X_1,X_2)+H(X_4\mid X_1,X_2,X_3)=1+1+1+0$, in agreement with the informations above.
+
+\emph{Remember.} All the dependence is global (parity of all $n$ bits) and shows up only when the last bit is added; no smaller subset reveals it.
+\end{qa}
+
+\begin{qa}[notebook P246]{Let $H(p)=-p\log_2p-(1-p)\log_2(1-p)$ be the binary entropy. (a) Evaluate $H(\frac14)$ using only $\log_23\approx1.584$ (hint: use an experiment with four equally likely outcomes, one of which is special). (b) Compute the average of $H(p)$ when $p$ is uniformly distributed on $[0,1]$. (c) Compute the average entropy $\E H(p_1,p_2,p_3)$ of a probability vector uniformly distributed on the simplex, and generalise to $n$ outcomes.}\label{ch20:cp-p246}
+\textbf{(a)} Choose one of four equally likely outcomes ($2$ bits). Tell first whether it is the special one (probability $\frac14$): that costs $H(\frac14)$. If it is the special one nothing more is needed; otherwise (probability $\frac34$) one of three equally likely outcomes remains, costing $\log_23$. By the chain rule $2=H(\frac14)+\frac34\log_23$, so $H(\frac14)=2-\frac34(1.584)=0.811$ bits.
+
+\textbf{(b)} In nats, $\int_0^1-p\ln p\,\dd p=\frac14$ and the same for $-(1-p)\ln(1-p)$, so $\E H=\frac12$ nat $=\frac1{2\ln2}=0.7213$ bit (compare the maximum $1$ bit).
+
+\textbf{(c)} For the uniform (Dirichlet$(1,\dots,1)$) law on the simplex of $n$ outcomes each $p_i$ has density $(n-1)(1-p)^{n-2}$ and moments $\E p^a=\frac{\Gamma(n)\Gamma(1+a)}{\Gamma(n+a)}$. Differentiating in $a$ at $a=1$ gives $\E[p\ln p]=\frac1n\big(\psi(2)-\psi(n+1)\big)=-\frac{H_n-1}n$, where $\psi$ is the digamma function and $H_n=1+\frac12+\dots+\frac1n$ the harmonic number. Summing the $n$ equal terms,
+\[\E H(p_1,\dots,p_n)=\frac{H_n-1}{\ln2}\ \text{bits}.\]
+For $n=2$ this is $\frac{1/2}{\ln 2}=0.7213$ (agreeing with (b)); for $n=3$, $\frac{5/6}{\ln2}=1.2022$ bits (confirmed by Monte Carlo, $1.2025$), compared with the maximum $\log_23=1.585$; for $n=4$ it is $1.563$ bits versus $2$. The average grows like $\log_2n-\frac{1-\gamma}{\ln2}\approx\log_2n-0.61$ for large $n$ ($H_n\approx\ln n+\gamma$, $\gamma=0.577$ Euler's constant), so a uniformly random distribution is typically about $0.61$ bit below the maximum $\log_2n$.
+
+\emph{Remember.} The typical random distribution is nearly, but not exactly, as uncertain as the uniform one: the gap tends to $(1-\gamma)/\ln 2\approx0.61$ bit.
+\end{qa}
+
+\begin{qa}[notebook P247]{The ``mutual information of three random variables'' is defined by $I(X;Y;Z)=I(X;Y)-I(X;Y\mid Z)$. It is symmetric in $X,Y,Z$ but need not be nonnegative. Give $X,Y,Z$ with $I(X;Y;Z)<0$, and prove (a) $I(X;Y;Z)=H(X,Y,Z)-H(X)-H(Y)-H(Z)+I(X;Y)+I(Y;Z)+I(Z;X)$ and (b) $I(X;Y;Z)=H(X,Y,Z)-H(X,Y)-H(Y,Z)-H(Z,X)+H(X)+H(Y)+H(Z)$.}\label{ch20:cp-p247}
+\textbf{Negative example.} Let $X,Y$ be independent fair bits and $Z=X\oplus Y$. Then $I(X;Y)=0$ but, given $Z$, knowing $Y$ fixes $X$, so $I(X;Y\mid Z)=1$ bit and $I(X;Y;Z)=0-1=-1$ bit (``explaining away'': two causes become dependent once their effect is observed).
+
+\textbf{Proof of (b).} Expand each mutual information with entropies: $I(X;Y)=H(X)+H(Y)-H(X,Y)$ and
+\[I(X;Y\mid Z)=H(X\mid Z)+H(Y\mid Z)-H(X,Y\mid Z)=H(X,Z)+H(Y,Z)-H(Z)-H(X,Y,Z),\]
+using $H(A\mid Z)=H(A,Z)-H(Z)$. Subtracting,
+\[I(X;Y;Z)=H(X)+H(Y)+H(Z)-H(X,Y)-H(X,Z)-H(Y,Z)+H(X,Y,Z),\]
+which is (b); the expression is manifestly symmetric.
+
+\textbf{Proof of (a).} Replace the three pair entropies in (b) using $H(A,B)=H(A)+H(B)-I(A;B)$. Then $-H(X,Y)-H(Y,Z)-H(Z,X)=-2(H(X)+H(Y)+H(Z))+I(X;Y)+I(Y;Z)+I(Z;X)$, and (b) becomes $H(X,Y,Z)-H(X)-H(Y)-H(Z)+I(X;Y)+I(Y;Z)+I(Z;X)$, which is (a).
+
+\emph{Remember.} In the Venn diagram the central region can be negative, so it is not a probability-like measure: pairwise independent variables can still be strongly dependent as a triple.
+\end{qa}
+
+\begin{qa}[notebook P249]{Let $p=(p_1,\dots,p_m)$ be a probability vector and let $q=(p_1,\dots,p_{m-2},p_{m-1}+p_m)$ be the vector on $m-1$ outcomes obtained by merging the last two. Show the grouping rule $H(p)=H(q)+(p_{m-1}+p_m)\,H\!\Big(\frac{p_{m-1}}{p_{m-1}+p_m},\frac{p_m}{p_{m-1}+p_m}\Big)$.}\label{ch20:cp-p249}
+\emph{Idea.} Decide the outcome in two stages: first which group (the merged pair counts as one group), then, if the pair was chosen, which member of it. The total uncertainty is the sum of the two stages.
+
+\textbf{Computation.} Write $s=p_{m-1}+p_m$. Directly,
+\[H(p)=-\sum_{i\le m-2}p_i\log p_i-p_{m-1}\log p_{m-1}-p_m\log p_m.\]
+Write $p_{m-1}=s\cdot\frac{p_{m-1}}s$ so $-p_{m-1}\log p_{m-1}=-p_{m-1}\log s-p_{m-1}\log\frac{p_{m-1}}s$, and likewise for $p_m$. Adding, $-p_{m-1}\log p_{m-1}-p_m\log p_m=-s\log s+s\Big[-\frac{p_{m-1}}s\log\frac{p_{m-1}}s-\frac{p_m}s\log\frac{p_m}s\Big]$. The terms $-\sum_{i\le m-2}p_i\log p_i-s\log s$ are exactly $H(q)$, and the bracket is the entropy of the conditional split. So $H(p)=H(q)+s\,H\big(\frac{p_{m-1}}s,\frac{p_m}s\big)$.
+
+\emph{Remember.} The second stage is weighted by the probability $s$ that it occurs; merging outcomes always loses $s\,H(\cdot)\ge0$ of entropy.
+\end{qa}
+
+\begin{qa}[notebook P250]{Show that the entropy of $(p_1,\dots,p_i,\dots,p_j,\dots,p_m)$ is at most the entropy of the distribution obtained by replacing $p_i$ and $p_j$ by their average $\frac{p_i+p_j}2$, and show more generally that any transfer of probability that makes the distribution more uniform increases the entropy.}\label{ch20:cp-p250}
+\emph{Idea.} Entropy is a concave function of the probability vector and does not care about the ordering of outcomes; averaging a vector with a permuted copy of itself can therefore only raise it.
+
+\textbf{Averaging two entries.} Let $\sigma p$ be $p$ with the entries $i$ and $j$ interchanged; $H(\sigma p)=H(p)$. The new vector is $p'=\frac12p+\frac12\sigma p$ (its $i$th and $j$th entries are both $\frac{p_i+p_j}2$). By concavity, $H(p')\ge\frac12H(p)+\frac12H(\sigma p)=H(p)$.
+
+\textbf{General transfer.} Moving probability from a larger entry $p_i$ to a smaller $p_j$ without crossing them, $p_i\to p_i-t$, $p_j\to p_j+t$ with $0\le t\le\frac{p_i-p_j}2$, gives $p'=\lambda p+(1-\lambda)\sigma p$ with $\lambda=1-\frac t{p_i-p_j}\in[\frac12,1]$, so again $H(p')\ge\lambda H(p)+(1-\lambda)H(\sigma p)=H(p)$. Directly, $\frac{\dd H}{\dd t}=\log\frac{p_i-t}{p_j+t}\ge0$ while $p_i-t\ge p_j+t$. Any distribution that is more uniform in the sense of majorisation is reached from $p$ by a finite chain of such transfers, so each step, and hence the whole chain, increases the entropy; the uniform vector, which is majorised by every other, has the largest entropy $\log m$.
+
+\emph{Remember.} A more mixed state is a more uncertain state: entropy is Schur-concave (compare diffusion smoothing a concentration profile).
+\end{qa}
+
+\begin{qa}[notebook P251]{For jointly distributed discrete variables $X,Y,Z$ prove the following inequalities and give the conditions for equality: (a) $H(X,Y\mid Z)\ge H(X\mid Z)$; (b) $I(X,Y;Z)\ge I(X;Z)$; (c) $H(X,Y,Z)-H(X,Y)\le H(X,Z)-H(X)$; (d) $I(X;Z\mid Y)\ge I(Z;Y\mid X)-I(Z;Y)+I(X;Z)$.}\label{ch20:cp-p251}
+\textbf{(a)} Chain rule: $H(X,Y\mid Z)=H(X\mid Z)+H(Y\mid X,Z)\ge H(X\mid Z)$ since an entropy is nonnegative. Equality iff $H(Y\mid X,Z)=0$, i.e.\ $Y$ is a function of $(X,Z)$.
+
+\textbf{(b)} Chain rule for the mutual information: $I(X,Y;Z)=I(X;Z)+I(Y;Z\mid X)\ge I(X;Z)$. Equality iff $I(Y;Z\mid X)=0$, i.e.\ $Y$ and $Z$ are conditionally independent given $X$ ($Y\to X\to Z$ is Markov).
+
+\textbf{(c)} The left side is $H(Z\mid X,Y)$ and the right side is $H(Z\mid X)$; conditioning reduces entropy, so $H(Z\mid X,Y)\le H(Z\mid X)$. Equality iff $I(Y;Z\mid X)=0$, the same condition as in (b).
+
+\textbf{(d)} Here the inequality is in fact always an equality. The three-variable information $I(X;Y;Z)=I(X;Z)-I(X;Z\mid Y)$ is symmetric in its arguments, so it also equals $I(Z;Y)-I(Z;Y\mid X)$. Equating the two expressions, $I(X;Z\mid Y)=I(X;Z)-I(Z;Y)+I(Z;Y\mid X)$, which is the right-hand side of (d). A numerical check on a random joint pmf on $3\times3\times3$ values gives $0.18913$ bit on both sides.
+
+\emph{Remember.} Items (a) to (c) are all ``conditioning cannot increase entropy''; (d) looks like an inequality but is the symmetry identity of co-information.
+\end{qa}
+
+\begin{qa}[notebook P252]{Among all probability mass functions $p(n)$ on the nonnegative integers $n=0,1,2,\dots$ with prescribed mean $\sum_nn\,p(n)=A>0$, find the one with maximum entropy and evaluate that maximum entropy.}\label{ch20:cp-p252}
+\emph{Idea.} The principle of maximum entropy: with only the mean known, take the least committal law, which is exponential in the constrained quantity (the discrete analogue of the exponential velocity-magnitude tail).
+
+\textbf{Derivation.} Compare an arbitrary $p$ with the geometric pmf $g(n)=(1-\theta)\theta^n$, $\theta=\frac A{1+A}$, whose mean is $\frac\theta{1-\theta}=A$. Since $\log\frac1{g(n)}=\log\frac1{1-\theta}+n\log\frac1\theta$ is linear in $n$, every $p$ with mean $A$ satisfies $\E_p\log\frac1{g(X)}=\log\frac1{1-\theta}+A\log\frac1\theta=H(g)$. Then $0\le D(p\|g)=\E_p\log\frac{p}{g}=-H(p)+\E_p\log\frac1g=H(g)-H(p)$, with equality iff $p=g$. The maximiser is therefore
+\[p^*(n)=\frac1{1+A}\Big(\frac A{1+A}\Big)^n,\qquad H_{\max}=(A+1)\log(A+1)-A\log A.\]
+(The same follows from Lagrange multipliers: $\log\frac1{p(n)}=\alpha+\beta n$.)
+
+\textbf{Check.} For $A=2$: $H_{\max}=3\log_23-2\log_22=2.755$ bits, matching a direct numerical summation, and $\sum np^*(n)=2.000$; for $A=\frac12$, $1.377$ bits. For large $A$, $H_{\max}\approx\log_2(\ee A)$.
+
+\emph{Remember.} Mean fixed on $\{0,1,\dots\}$ gives the geometric law, the discrete exponential.
+\end{qa}
+
+\begin{qa}[notebook P253]{For discrete variables $X$, $Y$ and a function $g$, under what condition does $H(X\mid g(Y))=H(X\mid Y)$ hold?}\label{ch20:cp-p253}
+\emph{Idea.} Replacing the observation $Y$ by the coarser summary $g(Y)$ loses nothing about $X$ exactly when the summary is sufficient for $X$.
+
+\textbf{Derivation.} Since $g(Y)$ is a function of $Y$, $H(X\mid Y)=H(X\mid Y,g(Y))$. Therefore $H(X\mid g(Y))-H(X\mid Y)=H(X\mid g(Y))-H(X\mid g(Y),Y)=I(X;Y\mid g(Y))\ge0$. Equality holds iff $I(X;Y\mid g(Y))=0$, that is iff $X$ and $Y$ are conditionally independent given $g(Y)$:
+\[p(x\mid y)=p(x\mid g(y))\ \text{whenever }p(y)>0,\]
+equivalently $X\to g(Y)\to Y$ is a Markov chain, i.e.\ $g(Y)$ is a sufficient statistic of $Y$ for $X$.
+
+\textbf{Examples.} (i) $g$ one-to-one: always. (ii) $Y=(X+N_1,N_2)$ with $N_2$ independent of $X$ and $g(Y)=X+N_1$: the discarded $N_2$ is pure noise, so equality holds. (iii) $Y=X+N$ and $g(Y)=$ the parity of $Y$ with $X$ uniform on $\{0,1,2,3\}$: the parity discards information and the inequality is strict.
+
+\emph{Remember.} Coarsening an observation always costs $I(X;Y\mid g(Y))\ge0$ bits; it costs zero exactly for sufficient statistics.
+\end{qa}
+
+\begin{qa}[notebook P257]{A variable takes the values $a,b,c$. Under distribution $p$ the probabilities are $(\frac12,\frac14,\frac14)$ and under $q$ they are $(\frac13,\frac13,\frac13)$. Compute $H(p)$, $H(q)$, $D(p\|q)$ and $D(q\|p)$ in bits and verify that $D(p\|q)\ne D(q\|p)$.}\label{ch20:cp-p257}
+\textbf{Entropies.} $H(p)=\frac12\cdot1+2\cdot\frac14\cdot2=1.5$ bits and $H(q)=\log_23=1.585$ bits.
+
+\textbf{$D(p\|q)$.} $D(p\|q)=\sum_xp(x)\log\frac{p(x)}{q(x)}=-H(p)+\sum_xp(x)\log\frac1{q(x)}=-1.5+\log_23=0.0850$ bit, since $q$ is uniform so $\log\frac1{q}=\log_23$ for every outcome.
+
+\textbf{$D(q\|p)$.} $D(q\|p)=-H(q)+\sum_xq(x)\log\frac1{p(x)}=-\log_23+\frac13(1+2+2)=-1.585+1.667=0.0817$ bit.
+
+\textbf{Comparison.} $0.0850\ne0.0817$: relative entropy is not symmetric (and does not satisfy the triangle inequality), so it is a divergence and not a distance. The asymmetry is small here because $p$ and $q$ are close; it grows when one of the distributions has a very small probability where the other does not.
+\end{qa}
+
+\begin{qa}[notebook P258]{Give an example of two different probability distributions $p\ne q$ on a binary alphabet such that $D(p\|q)=D(q\|p)$, even though relative entropy is not symmetric in general.}\label{ch20:cp-p258}
+\emph{Idea.} By symmetry, if $q$ is the mirror image of $p$ (heads and tails exchanged), the roles of the two distributions are interchangeable.
+
+\textbf{Example.} Take $p=(a,1-a)$ and $q=(1-a,a)$ with $a\ne\frac12$. Then
+\[D(p\|q)=a\log\frac a{1-a}+(1-a)\log\frac{1-a}a=(2a-1)\log\frac a{1-a},\]
+and exchanging $p$ and $q$ means replacing $a$ by $1-a$, which gives $(1-2a)\log\frac{1-a}a=(2a-1)\log\frac a{1-a}$, the same value. So $D(p\|q)=D(q\|p)$ and both are $\ge0$.
+
+\textbf{Numbers.} For $a=\frac14$: $p=(\frac14,\frac34)$, $q=(\frac34,\frac14)$ and $D(p\|q)=D(q\|p)=\frac12\log_23=0.7925$ bit (confirmed by direct evaluation). Any permutation-related pair works; asymmetry appears when $q$ is not a rearrangement of $p$.
+\end{qa}
+
+\begin{qa}[notebook P259]{Three discrete variables $X,Y,Z$ have joint pmf $p(x,y,z)$. Expand the relative entropy $D\big(p(x,y,z)\,\big\|\,p(x)p(y)p(z)\big)=\E\log\frac{p(x,y,z)}{p(x)p(y)p(z)}$ between the joint law and the product of its marginals in terms of entropies, and say when it is zero.}\label{ch20:cp-p259}
+\textbf{Expansion.} Split the logarithm of the ratio into the numerator and the three denominators: $\log\frac{p(x,y,z)}{p(x)p(y)p(z)}=\log p(x,y,z)-\log p(x)-\log p(y)-\log p(z)$. Taking the expectation under $p(x,y,z)$, and using that the expectation of $-\log p(x)$ is $H(X)$ (the marginal enters through the joint law), gives
+\[D\big(p(x,y,z)\|p(x)p(y)p(z)\big)=H(X)+H(Y)+H(Z)-H(X,Y,Z).\]
+It is called the total correlation, and by the chain rule it also equals $I(X;Y)+I(X,Y;Z)$, so it is at least $I(X;Y)$.
+
+\textbf{When zero.} Being a relative entropy, it is $\ge0$ and equals $0$ iff $p(x,y,z)=p(x)p(y)p(z)$ for all $(x,y,z)$, i.e.\ iff $X,Y,Z$ are mutually independent (pairwise independence is not enough).
+
+\emph{Remember.} The sum of the marginal entropies minus the joint entropy measures the total redundancy among the variables.
+\end{qa}
+
+\begin{qa}[notebook P261]{Three binary variables $X,Y,Z$ are each fair ($\mathrm{Bernoulli}(\frac12)$) and pairwise independent, $I(X;Y)=I(X;Z)=I(Y;Z)=0$. (a) What is the minimum possible value of $H(X,Y,Z)$? (b) Give an example attaining it.}\label{ch20:cp-p261}
+\textbf{(a)} $X$ and $Y$ are independent fair bits, so $H(X,Y)=2$ bits. By the chain rule $H(X,Y,Z)=H(X,Y)+H(Z\mid X,Y)\ge H(X,Y)=2$ since $H(Z\mid X,Y)\ge0$. So $H(X,Y,Z)\ge2$ bits (the maximum possible would be $3$, for full independence).
+
+\textbf{(b)} The bound is reached when $Z$ is a function of $(X,Y)$ that is still independent of each of them separately: $Z=X\oplus Y$. For fair independent $X,Y$ the bit $Z$ is fair, and $(X,Z)$ is uniform on four values (since $Y=X\oplus Z$ is determined by it and uniform), and likewise $(Y,Z)$, so all three pairs are independent. The joint law is uniform on the four strings $000,011,101,110$, with $H=2$ bits, while the three variables are not mutually independent.
+
+\emph{Remember.} Pairwise independence does not imply mutual independence; the parity triple is the standard counterexample.
+\end{qa}
+
+\begin{qa}[notebook P262]{Let $X$ and $Y$ be independent integer variables, $X$ uniform on $\{1,\dots,8\}$ and $\Pr(Y=k)=2^{-k}$ for $k=1,2,3,\dots$. Compute (a) $H(X)$, (b) $H(Y)$, (c) $H(X+Y,X-Y)$, in bits.}\label{ch20:cp-p262}
+\textbf{(a)} A uniform variable on $8$ values has $H(X)=\log_28=3$ bits.
+
+\textbf{(b)} $H(Y)=\sum_{k\ge1}2^{-k}\log_22^{k}=\sum_{k\ge1}k\,2^{-k}=2$ bits, using $\sum_{k\ge1}kx^k=\frac x{(1-x)^2}$ at $x=\frac12$ (this is the entropy of the number of fair-coin tosses to the first head).
+
+\textbf{(c)} The map $(X,Y)\mapsto(X+Y,X-Y)$ is a bijection on pairs of integers: from $S=X+Y$ and $D=X-Y$ one recovers $X=\frac{S+D}2$ and $Y=\frac{S-D}2$. A one-to-one relabelling does not change entropy, so $H(X+Y,X-Y)=H(X,Y)=H(X)+H(Y)=3+2=5$ bits (independence gives the additivity).
+
+\emph{Remember.} Entropy depends only on the probabilities, not on the labels, so invertible transformations of a pair leave it unchanged.
+\end{qa}
+
+%%CH 21
+\begin{qa}[notebook P242]{Let $X_1,\dots,X_n$ be (possibly dependent) binary variables and let $R=(R_1,R_2,\dots)$ be the list of lengths of the successive runs of equal symbols in $X^n$; for example $X=0001100100$ gives $R=(3,2,2,1,2)$. Compare $H(X_1,\dots,X_n)$, $H(R)$ and $H(X_n,R)$, show every equality and inequality, and bound the differences.}\label{ch21:cp-p242}
+\emph{Idea.} Run-length coding re-describes the sequence by where the symbol changes; it should lose almost nothing, except that the run lengths do not tell which symbol the first run consists of.
+
+\textbf{Equality.} Given the last symbol $X_n$ and the run lengths $R$ (which add up to $n$), the sequence can be rebuilt backwards: the last run consists of $X_n$, the previous one of the opposite symbol, and so on. Conversely $(X_n,R)$ is computed from $X^n$. So $X^n\leftrightarrow(X_n,R)$ is a bijection and $H(X_1,\dots,X_n)=H(X_n,R)$.
+
+\textbf{Inequalities.} $R$ is a function of $X^n$ (equivalently of $(X_n,R)$), so $H(R)\le H(X_n,R)$. Also $H(X_n,R)=H(R)+H(X_n\mid R)\le H(R)+H(X_n)\le H(R)+1$ since $X_n$ is binary. Altogether
+\[H(R)\le H(X_1,\dots,X_n)=H(X_n,R)\le H(R)+1,\]
+that is $0\le H(X^n)-H(R)=H(X_n\mid R)\le1$ bit.
+
+\emph{Remember.} Run-length coding is information-lossless up to one bit (the identity of the first or last symbol), which is negligible against $n$.
+\end{qa}

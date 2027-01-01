@@ -1,0 +1,230 @@
+%%CH 15
+\begin{qa}[notebook Q2044]{What are Navier--Stokes characteristic boundary conditions (NSCBC) for a compressible-flow simulation: how does the direction in which information travels across an artificial inlet or outlet decide which quantities may be prescribed, how many waves enter the domain at supersonic and subsonic inlets and outlets, and how is a non-reflecting outlet with a target pressure built?}\label{ch15:cp-q2044}
+\textbf{Principle.} Take the model equation $q_t+a\,q_x=0$ with $a>0$: its solution $q_0(x-at)$ moves to the right. At the left boundary information enters, so $q$ must be prescribed there; at the right boundary information leaves, and prescribing $q$ as well would over-determine the problem and reflect an artificial wave back. The compressible equations obey the same rule, but five kinds of waves cross a boundary.
+
+\textbf{Waves of the Euler part.} Let $\bm n$ be the outward unit normal, $u_n=\bm u\cdot\bm n$ and $c$ the sound speed. Writing the inviscid equations in the normal direction as $\partial_t\bm Q+\bm A_n\partial_n\bm Q=$ (tangential terms), the normal flux Jacobian diagonalises as $\bm A_n=\bm R\bm\Lambda\bm R^{-1}$ with
+\[\bm\Lambda=\mathrm{diag}(u_n-c,\;u_n,\;u_n,\;u_n,\;u_n+c).\]
+The two acoustic waves travel at $u_n\pm c$; the entropy wave and the two tangential-velocity (vorticity) waves are carried at $u_n$. The characteristic variables $\bm W=\bm R^{-1}\bm Q$ decouple into waves moving at these speeds. Check: for air with $u=30$ m/s, $c=341.6$ m/s, $v=5$, $w=-2$ m/s, the numerically computed eigenvalues of the Jacobian are $-311.6$, $30$ (three times) and $371.6$ m/s.
+
+\textbf{Counting.} A wave with speed $\lambda<0$ enters the domain (the normal points outward); one with $\lambda>0$ leaves. Data are imposed only for incoming waves; outgoing waves are taken from the interior solution. This gives (checked numerically for $u_n/c=-1.5,-0.4,0.4,1.5$):
+\begin{center}\begin{tabular}{lll}\toprule
+boundary&incoming waves&consequence\\\midrule
+supersonic inlet&5&prescribe all variables\\
+subsonic inlet&4&prescribe four conditions (for example velocity components and temperature); one acoustic wave leaves\\
+subsonic outlet&1&prescribe one condition, typically a pressure\\
+supersonic outlet&0&extrapolate everything from the interior\\\bottomrule\end{tabular}\end{center}
+At a subsonic outlet the flow sweeps out almost everything, but the acoustic wave of speed $u_n-c<0$ runs upstream into the domain, so one condition is needed.
+
+\textbf{Non-reflecting outlet.} Write the wave amplitudes (Poinsot and Lele) as $\mathcal L_\pm\propto(u_n\pm c)(\partial_np\pm\rho c\,\partial_nu_n)$. At a subsonic outlet the outgoing amplitude is computed from interior derivatives. Setting the incoming amplitude to zero is perfectly non-reflecting but lets the mean pressure drift; it is therefore relaxed, $\mathcal L_{\rm in}=K(p-p_{\rm target})$, with $K$ of the order of the sound speed over the domain length (a constant times $(1-M^2)c/L$). This pulls the mean pressure to the target while passing outgoing fluctuations with little reflection.
+
+\textbf{Viscous terms.} The decomposition treats only the hyperbolic (inviscid) part; viscosity and heat conduction add diffusive terms that need their own conditions. At a no-slip wall: $\bm u=\bm u_{\rm wall}$ and either $T=T_{\rm wall}$ (isothermal) or $\partial_nT=0$ (adiabatic); the characteristic treatment matters at inlets, outlets and far-field boundaries.
+
+\textbf{Incompressible flow.} With $\nabla\cdot\bm u=0$ there are no finite-speed acoustic waves; one uses velocity, traction, pressure or convective ($q_t+U_cq_x=0$) outlet conditions instead.
+
+\textbf{What to remember.} Prescribe what enters, let the rest leave. \textbf{Common mistake:} fixing the pressure rigidly at a subsonic outlet, which reflects every acoustic wave back into the domain.
+\end{qa}
+
+%%CH 26
+\begin{qa}[notebook Q2043]{Derive the equations of motion for an incompressible axisymmetric swirling flow, with velocity components $(u_r,u_\theta,u_z)$ in cylindrical coordinates $(r,\theta,z)$, constant density $\rho$ and kinematic viscosity $\nu$, and explain the physical meaning of each term, in particular the centripetal term, the angular-momentum term and the connection to vortex breakdown.}\label{ch26:cp-q2043}
+\textbf{Starting point.} For constant $\rho,\nu$: $\nabla\cdot\bm u=0$ and $\partial_t\bm u+\bm u\cdot\nabla\bm u=-\rho^{-1}\nabla p+\nu\nabla^2\bm u$. Take $\bm u=u_r\bm e_r+u_\theta\bm e_\theta+u_z\bm e_z$ and axisymmetry, $\partial/\partial\theta=0$. This does not mean $u_\theta=0$: the flow may rotate strongly yet look the same after any rotation about the axis.
+
+\textbf{Continuity.} $\dfrac1r\dfrac{\partial(ru_r)}{\partial r}+\dfrac{\partial u_z}{\partial z}=0$: mass leaving an annulus radially or axially must be balanced. If the axial speed changes downstream, radial motion is needed; this coupling accompanies the central recirculation of strong swirl.
+
+\textbf{Geometric acceleration terms.} The unit vectors turn as a particle moves around the axis: $\mathrm D\bm e_r/\mathrm Dt=(u_\theta/r)\bm e_\theta$ and $\mathrm D\bm e_\theta/\mathrm Dt=-(u_\theta/r)\bm e_r$. Differentiating $\bm u$ along a particle path, with $\mathrm D/\mathrm Dt=\partial_t+u_r\partial_r+u_z\partial_z$,
+\[\frac{\mathrm D\bm u}{\mathrm Dt}=\Big(\frac{\mathrm Du_r}{\mathrm Dt}-\frac{u_\theta^2}r\Big)\bm e_r+\Big(\frac{\mathrm Du_\theta}{\mathrm Dt}+\frac{u_ru_\theta}r\Big)\bm e_\theta+\frac{\mathrm Du_z}{\mathrm Dt}\bm e_z .\]
+Treating the components as Cartesian would miss $-u_\theta^2/r$ and $u_ru_\theta/r$.
+
+\textbf{Momentum equations.}
+\[\frac{\mathrm Du_r}{\mathrm Dt}-\frac{u_\theta^2}r=-\frac1\rho\frac{\partial p}{\partial r}+\nu\Big(\nabla^2u_r-\frac{u_r}{r^2}\Big),\qquad \frac{\mathrm Du_\theta}{\mathrm Dt}+\frac{u_ru_\theta}r=\nu\Big(\nabla^2u_\theta-\frac{u_\theta}{r^2}\Big),\]
+\[\frac{\mathrm Du_z}{\mathrm Dt}=-\frac1\rho\frac{\partial p}{\partial z}+\nu\nabla^2u_z,\qquad\nabla^2=\frac{\partial^2}{\partial r^2}+\frac1r\frac\partial{\partial r}+\frac{\partial^2}{\partial z^2}.\]
+There is no azimuthal pressure gradient, because nothing depends on $\theta$.
+
+\textbf{Meaning.} (i) Radial: $-u_\theta^2/r$ is the centripetal acceleration needed to bend the path around the axis; if radial and viscous terms are small, $\partial p/\partial r\approx\rho u_\theta^2/r$, so pressure is lowest on the axis. For a solid-body core $u_\theta=\Omega r$ this gives $p(r)-p(0)=\rho\Omega^2r^2/2$; with $\Omega=1000$ rad/s, $r=5$ mm and $\rho=1.2$ kg/m$^3$ the drop is $15$ Pa. (ii) Azimuthal: with the specific angular momentum $\Gamma=ru_\theta$, multiplying by $r$ gives $\mathrm D\Gamma/\mathrm Dt=$ viscous terms; for $\nu\to0$ it is $\mathrm D\Gamma/\mathrm Dt=0$, so a parcel moving inward spins up (like a skater pulling in the arms) and viscosity diffuses angular momentum between neighbouring layers. Check: with $u_r=u_z=0$ the Lamb--Oseen vortex $u_\theta=\frac\Gamma{2\pi r}(1-\ee^{-r^2/4\nu t})$ satisfies $\partial_tu_\theta=\nu(\partial_r^2u_\theta+\frac1r\partial_ru_\theta-\frac{u_\theta}{r^2})$ exactly (symbolic residual $0$). (iii) Axial: the pressure gradient drives or resists the axial flow; the swirl-induced radial pressure field varies with $z$, and a pressure rise $\partial p/\partial z>0$ on the axis decelerates the core fluid, which, if strong enough, reverses it: vortex breakdown and the central recirculation bubble.
+
+\textbf{What to remember.} Swirl adds the centripetal term to the radial equation and conservation of $ru_\theta$ to the azimuthal one; breakdown comes from the axial pressure rise. \textbf{Common mistake:} dropping $-u_\theta^2/r$ and $u_ru_\theta/r$.
+\end{qa}
+
+%%CH 27
+\begin{qa}[notebook Q2029]{What is the physical meaning of each term of the Orr--Sommerfeld equation $\big[(D^2-\alpha^2)^2-\ii\alpha\Re\,\big((U-c)(D^2-\alpha^2)-U''\big)\big]\hat v=0$ for a parallel flow $U(y)$ ($D=\mathrm d/\mathrm dy$, $\alpha$ real streamwise wavenumber, $c=\omega/\alpha$ complex wave speed, $\Re$ Reynolds number), and why is it regarded as the fundamental equation of linear hydrodynamic stability theory?}\label{ch27:cp-q2029}
+\textbf{What it is.} A disturbance stream function $\hat v(y)\,\ee^{\ii\alpha(x-ct)}$ of a viscous parallel flow obeys this fourth-order eigenvalue problem with $\hat v=D\hat v=0$ at walls (decay far from a wall). For given $\alpha$ and $\Re$ the eigenvalue is $c=c_r+\ii c_i$: $c_r$ is the phase speed and $\ee^{\alpha c_it}$ the temporal growth, so $c_i>0$ means instability.
+
+\textbf{Term by term.} The disturbance vorticity is $\propto(D^2-\alpha^2)\hat v$. Then (a) $(U-c)(D^2-\alpha^2)\hat v$ is advection of disturbance vorticity by the base flow, relative to the wave; (b) $-U''\hat v$ is the tilting of the base vorticity gradient $\mathrm d\Omega/\mathrm dy=-U''$ by the wall-normal disturbance velocity, the source of Rayleigh-type (inflectional) instability; (c) $(D^2-\alpha^2)^2\hat v/(\ii\alpha\Re)$ is viscous diffusion of the disturbance vorticity, which damps small scales and raises the order to four (hence the no-slip conditions). As $\Re\to\infty$ it reduces to Rayleigh's second-order equation.
+
+\textbf{Energy view.} Growth occurs when Reynolds-stress work against the mean shear, $-\int\overline{u'v'}\,U'\,\mathrm dy$, exceeds viscous dissipation; viscosity can also be destabilising, by shifting the phase between $u'$ and $v'$ so that $\overline{u'v'}<0$ (the Tollmien--Schlichting mechanism).
+
+\textbf{Check.} Plane Poiseuille flow $U=1-y^2$, $\Re=10^4$, $\alpha=1$: a Chebyshev collocation solution (100 points) gives the most unstable eigenvalue $c=0.23753+0.00374\ii$: since $c_i>0$ the flow is unstable at this $\Re$ and $\alpha$, with growth rate $\alpha c_i=3.7\times10^{-3}$ in units $U_{cl}/h$ and a wave travelling at $0.24$ of the centreline speed.
+
+\textbf{Why fundamental.} It (i) predicts the onset of instability (neutral curve $c_i=0$ and critical $\Re$), (ii) gives growth rates and wave speeds, (iii) gives the unstable eigenfunctions, (iv) contains the viscous instability absent from inviscid theory, and (v) is the basis of Tollmien--Schlichting theory and the $\ee^N$ method for transition prediction. Its limits are discussed in the question on parallel-flow and linear assumptions.
+
+\textbf{What to remember.} Advection, base-flow curvature, viscous diffusion: three terms, one eigenvalue $c$, sign of $c_i$ decides. \textbf{Common mistake:} reading $\Re\to\infty$ as always more unstable; viscosity may be stabilising or destabilising.
+\end{qa}
+
+\begin{qa}[notebook Q2031]{Explain temporal and spatial stability analysis of a parallel flow with normal modes $\ee^{\ii(\alpha x-\omega t)}$, how the complex frequency $\omega$ or complex wavenumber $\alpha$ is interpreted in each case, how the two are related, and how they differ from the notions of convective and absolute instability in transition to turbulence.}\label{ch27:cp-q2031}
+\textbf{Temporal analysis.} Take $\alpha$ real and $\omega=\omega_r+\ii\omega_i$: the mode is $\ee^{\ii(\alpha x-\omega_rt)}\ee^{\omega_it}$ and grows in time everywhere if $\omega_i>0$. It describes a wave that is observed on a fixed spatial domain, such as a periodic box, and is easiest to compute.
+
+\textbf{Spatial analysis.} Take $\omega$ real (a forced signal of fixed frequency, such as a vibrating ribbon) and $\alpha=\alpha_r+\ii\alpha_i$: the mode is $\ee^{\ii(\alpha_rx-\omega t)}\ee^{-\alpha_ix}$ and is amplified downstream if $\alpha_i<0$. It fits boundary-layer experiments, where a fixed frequency is amplified as it travels downstream.
+
+\textbf{Relation (Gaster).} Near neutrality, with group velocity $c_g=\partial\omega_r/\partial\alpha_r$, $-\alpha_i\approx\omega_i/c_g$: the spatial rate is the temporal rate divided by the speed with which the packet moves. Check with the model $\omega=Uk+\ii(\mu-Dk^2)$ (from $q_t+Uq_x=\mu q+Dq_{xx}$), $U=1$, $D=0.1$, $\mu=0.5$: for real $\omega=1$ the spatial root is $k=1.086-0.398\ii$, so the amplification rate is $0.398$; Gaster's formula gives $(\mu-D\omega^2/U^2)/U=0.40$.
+
+\textbf{Convective and absolute.} These describe the response to a localised impulse, not a single normal mode. If the disturbance grows but is swept away so that at any fixed point $|q(x,t)|\to0$ as $t\to\infty$, the instability is \emph{convective}; if it grows at a fixed point, it is \emph{absolute}. Mathematically, absolute growth rate $\omega_{0,i}=\mathrm{Im}\,\omega(k_0)$ at the saddle point $\mathrm d\omega/\mathrm dk=0$ that satisfies the Briggs--Bers pinch condition. In the model above $\omega_{0,i}=\mu-U^2/4D=-2<0$: convective (absolute only for $\mu>2.5$). Note that $\omega_i>0$ at real $k$ only says the flow is unstable, not whether it is convectively or absolutely.
+
+\textbf{In transition.} A Blasius boundary layer is convectively unstable: Tollmien--Schlichting waves grow downstream, it is a noise amplifier, and spatial analysis with the amplification $N=\int-\alpha_i\,\mathrm dx$ applies. Absolute instability, found in wakes and separated flows, gives self-sustained global oscillation (a flow oscillator) that needs no forcing.
+
+\textbf{What to remember.} Temporal: real $\alpha$, complex $\omega$. Spatial: real $\omega$, complex $\alpha$. Absolute versus convective: what a fixed observer sees after an impulse. \textbf{Common mistake:} identifying $\omega_i>0$ with absolute instability.
+\end{qa}
+
+\begin{qa}[notebook Q2034]{How do free-stream turbulence, surface roughness, acoustic disturbances and wall imperfections (steps, gaps, vibration, waviness) trigger bypass transition in a boundary layer on a flat wall, and why does the transition Reynolds number depend so strongly on the disturbance environment?}\label{ch27:cp-q2034}
+\textbf{Common idea.} In bypass transition external disturbances of finite amplitude enter the boundary layer and directly excite non-modal (transiently growing) structures instead of waiting for the slow exponential growth of Tollmien--Schlichting waves. In the linearised model $\partial_t\bm q'=\mathcal L\bm q'+\bm f$, the operator $\mathcal L$ is non-normal, so even a weak forcing $\bm f$ can produce a large response.
+
+\textbf{Free-stream turbulence.} Low-frequency vortical disturbances of the free stream penetrate the layer as streamwise vortices. Through the lift-up mechanism a wall-normal velocity $v'$ moves fluid across the mean shear $U'=\mathrm dU/\mathrm dy$ and builds a streamwise perturbation $u'\approx-v'U't$ that grows linearly in time. Example: $v'=0.002U_\infty$, $U'\sim U_\infty/\delta$ and a convective speed $0.5U_\infty$ over a distance $20\delta$ give $t=40\delta/U_\infty$, so $|u'|\approx0.002\times40=0.08U_\infty$: a vortex velocity of $0.2\%$ makes a streak of $8\%$. When streaks reach amplitudes of order $0.1U_\infty$ they become unstable to sinuous or varicose secondary modes and break down; saturation stops the linear growth.
+
+\textbf{Roughness.} Roughness elements shed wakes and horseshoe vortices, add streamwise vorticity and modify the near-wall shear; the resulting streaks are formed without a TS wave. Large elements can trigger transition directly behind them.
+
+\textbf{Acoustic disturbances.} Sound has a wavelength much longer than boundary-layer scales and is not itself an instability wave; it is converted to hydrodynamic disturbances by receptivity at the leading edge, at roughness or at regions of rapid change of curvature.
+
+\textbf{Wall imperfections.} Gaps, steps, vibration and waviness are localised forcing $\bm f$ at fixed positions; they can excite optimal transient-growth structures even when all Orr--Sommerfeld modes are stable.
+
+\textbf{Consequence.} Because the response is linear in the forcing amplitude but saturates nonlinearly, the transition location moves forward as $Tu$, roughness height or noise rises; there is no single critical Reynolds number as in modal theory.
+
+\textbf{What to remember.} External disturbance, receptivity, transient growth of streaks, secondary instability. \textbf{Common mistake:} expecting the TS critical Reynolds number (about $9\times10^4$ based on $x$ for Blasius) to predict transition in a disturbed environment.
+\end{qa}
+
+\begin{qa}[notebook Q2035]{Describe the stages of natural (Tollmien--Schlichting) transition of a flat-plate boundary layer in a low-disturbance environment: linear growth of two-dimensional TS waves, secondary instability, formation of $\Lambda$-vortices, turbulent spots and fully developed turbulence, and what each stage looks like physically.}\label{ch27:cp-q2035}
+\textbf{1. Receptivity and linear TS growth.} Weak external disturbances (sound, vibration, roughness) are converted into small TS waves $\hat q(y)\,\ee^{\ii(\alpha x-\omega t)}$. They begin to grow at the lower branch of the neutral curve, $\Re_{\delta^*}\approx520$, which for Blasius ($\delta^*=1.7208\sqrt{\nu x/U_\infty}$) corresponds to $\Re_x=(520/1.7208)^2\approx9.1\times10^4$. The amplification is spatial, $-\alpha_i>0$, and the waves are nearly two-dimensional; amplitudes grow by a factor $\ee^N$, with $N\sim$ 8 to 10 typical at transition.
+
+\textbf{2. Secondary instability.} When the amplitude reaches roughly $1\%$ of $U_\infty$ (of order $10^{-2}$) the periodic TS wave is a new base flow; it supports three-dimensional disturbances that grow much faster (fundamental, subharmonic types), producing spanwise modulation of the wave.
+
+\textbf{3. $\Lambda$-vortices.} The modulated wave rolls up into staggered or aligned $\Lambda$-shaped vortices: two streamwise legs joined by an arched head. They induce strong ejections ($u'<0,v'>0$) and sweeps ($u'>0,v'<0$), so $\overline{u'v'}<0$ and the shear stress and momentum transport rise sharply, forming high-shear layers.
+
+\textbf{4. Breakdown and turbulent spots.} High-shear layers above the legs become unstable to high-frequency disturbances, the vortices break down in a local ``burst'' of small scales, and a turbulent spot is born. The spot has a broadband spectrum and grows in all directions as it is convected, laterally entraining laminar fluid.
+
+\textbf{5. Merger.} Spots grow, multiply and merge downstream into a turbulent boundary layer, with a logarithmic mean profile and a sustained energy cascade.
+
+\textbf{Physical summary.} Energy moves from an organised two-dimensional wave to three-dimensional vortices to broadband chaos: the mean shear continuously feeds growth, and nonlinearity spreads energy to more scales. This is the quiet-environment route; with strong free-stream turbulence stages 1 and 2 are bypassed (see the bypass question).
+
+\textbf{What to remember.} TS wave, secondary instability, $\Lambda$-vortices, spots, turbulence. \textbf{Common mistake:} assuming linear theory predicts the location of breakdown: it ends at stage 1.
+\end{qa}
+
+\begin{qa}[notebook Q2037]{What are the assumptions and limitations of the Orr--Sommerfeld framework and of classical transition theory (parallel base flow, infinitesimal disturbances, normal modes), and why are nonlinearity, transient growth, coherent structures and receptivity important in real transitional flows?}\label{ch27:cp-q2037}
+\textbf{Assumptions of Orr--Sommerfeld theory.} (i) Parallel base flow $U(y)$, (ii) infinitesimal amplitude, so the equations can be linearised, (iii) normal-mode form $\hat v(y)\,\ee^{\ii(\alpha x-\omega t)}$ and the long-time eigenvalue behaviour, (iv) idealised boundary conditions and a smooth, noise-free base state.
+
+\textbf{Non-parallel flow.} A boundary layer grows, so the parallel assumption is approximate. At the lower branch ($\Re_{\delta^*}=520$, $\Re_x\approx9.1\times10^4$) the thickness grows as $\mathrm d\delta^*/\mathrm dx=1.7208/(2\sqrt{\Re_x})\approx2.8\times10^{-3}$, and a TS wavelength is about $2\pi/0.3\approx21\delta^*$ (for $\alpha\delta^*=0.3$), over which $\delta^*$ changes by $6\%$. The parallel result is useful but not exact; it shifts the critical Reynolds number by a modest amount.
+
+\textbf{Nonlinear effects.} When $|\bm q'|/U$ reaches $10^{-2}$ to $10^{-1}$, products such as $\bm u'\cdot\nabla\bm u'$ matter: in Fourier space they couple $\bm k_1+\bm k_2=\bm k_3$ and move energy between scales. They drive secondary instability, vortex stretching, breakdown and the cascade, none of which linear theory contains.
+
+\textbf{Transient growth.} The linearised operator is non-normal: all eigenmodes may decay while a superposition of non-orthogonal modes grows algebraically before decaying (lift-up, Orr mechanism, with energy gain scaling like $\Re^2$ in shear flows). The eigenvalue criterion therefore misses finite-time growth; pipe flow is linearly stable at all $\Re$ yet becomes turbulent.
+
+\textbf{Coherent structures.} Streaks, streamwise vortices, hairpins and packets organise real transition, are localised in space and nonlinearly interacting, and are not single eigenmodes.
+
+\textbf{Receptivity.} The solution of the forced problem $\partial_t\bm q=\mathcal L\bm q+\bm f$ is
+\[\bm q(t)=\ee^{\mathcal Lt}\bm q_0+\int_0^t\ee^{\mathcal L(t-\tau)}\bm f(\tau)\,\mathrm d\tau,\]
+so transition depends on the forcing (leading edge, roughness, sound, curvature) and on its projection onto responsive structures, not only on eigenvalues. The initial amplitude of an instability wave is set by receptivity, which classical theory does not provide.
+
+\textbf{Conclusion.} Linear modal theory gives the onset of exponential instability in a quiet environment; practical prediction combines modal analysis ($\ee^N$ method), non-modal analysis, receptivity models and nonlinear simulations.
+
+\textbf{What to remember.} Eigenvalues tell the fate of the modes, not of the disturbances that real environments provide. \textbf{Common mistake:} treating a stable Orr--Sommerfeld spectrum as proof that the flow stays laminar.
+\end{qa}
+
+\begin{qa}[notebook Q2039]{In linear global stability analysis of an open flow with a global mode $\hat{\bm q}(\bm x)\,\ee^{\lambda t}$ and the corresponding adjoint mode $\hat{\bm q}^\dagger(\bm x)$, what is the difference between the wavemaker region and the receptivity region, and how are they computed from the direct and adjoint modes?}\label{ch27:cp-q2039}
+\textbf{Wavemaker.} It is where a small change in the local dynamics, a localised feedback perturbation, shifts the global eigenvalue $\lambda=\sigma+\ii\omega$ most, so it sustains the oscillation. It is measured by the product of the magnitudes of the direct and adjoint modes, $W(\bm x)\propto\|\hat{\bm q}^\dagger(\bm x)\|\,\|\hat{\bm q}(\bm x)\|$ (structural sensitivity). The direct mode alone cannot locate it: a region may oscillate strongly just because it receives amplified waves from upstream.
+
+\textbf{Receptivity.} It is where an external forcing (free-stream turbulence, sound, roughness, actuator, inlet perturbation) most efficiently excites the global mode. The projection of a localised forcing at $\bm x$ onto the mode is measured by the adjoint mode, so $R(\bm x)\propto\|\hat{\bm q}^\dagger(\bm x)\|$.
+
+\textbf{Summary.}
+\begin{center}\begin{tabular}{lll}\toprule
+&wavemaker&receptivity region\\\midrule
+question&where is the internal feedback?&where should forcing act?\\
+effect&changes the eigenvalue $\lambda$&produces a large response\\
+measure&direct $\times$ adjoint&adjoint\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Worked model.} The linear Ginzburg--Landau model $\partial_tA=-\nu\partial_xA+\gamma\partial_x^2A+\mu(x)A$ with $\nu=2$, $\gamma=1$, $\mu(x)=1.6-0.02x^2$ on $-60\le x\le60$ (central differences, $600$ points) has local absolute growth rate $\mu-\nu^2/4\gamma>0$ for $|x|<5.5$ and a leading global eigenvalue $\lambda=0.450$ (real and positive: an unstable, non-oscillating global mode). The direct mode peaks downstream at $x=+7.1$, the adjoint mode upstream at $x=-7.1$, and their product peaks at $x=-0.1$, in the centre of the absolutely unstable pocket. So the oscillation is visible downstream, the system is most receptive upstream, and the wavemaker sits between.
+
+\textbf{Bluff-body example.} In a cylinder wake the wavemaker is in the near wake just behind the body; receptivity is highest near the body or upstream of the wavemaker. The two regions may overlap but need not coincide.
+
+\textbf{What to remember.} Receptivity $\propto$ adjoint; wavemaker $\propto$ direct $\times$ adjoint. \textbf{Common mistake:} identifying the wavemaker with the region of largest oscillation amplitude.
+\end{qa}
+
+\begin{qa}[notebook Q2040]{What does a self-excited oscillation mean intuitively: how does it differ from a forced oscillation, what feedback loop sustains it, what decides its frequency and amplitude, and what is a fluid-mechanical example?}\label{ch27:cp-q2040}
+\textbf{Idea.} A self-excited oscillation is sustained by the internal dynamics of the system, with a steady energy source. No external force pushes at the oscillation frequency. Think of a violin string under a steadily drawn bow, or a flag in a steady wind.
+
+\textbf{Feedback loop.} A tiny disturbance extracts a little energy from the steady source (in a flow, the mean flow); the grown disturbance changes the surrounding flow in a way that reinforces the disturbance:
+\[\text{small disturbance}\to\text{energy from mean flow}\to\text{amplified disturbance}\to\text{feedback}\to\text{disturbance}.\]
+Example: above a Reynolds number $\Re\approx47$ the steady wake behind a circular cylinder is unstable; unavoidable noise grows and the wake settles into alternating vortices (vortex shedding) at a frequency chosen by the flow, with no shaking actuator.
+
+\textbf{Mathematics.} In linear stability a mode behaves as $A=A_0\ee^{\lambda t}=A_0\ee^{\sigma t}\ee^{\ii\omega t}$: $\sigma$ is the growth rate and $\omega$ the frequency. For $\sigma>0$ small perturbations grow exponentially. Linear theory cannot give the final amplitude; nonlinearity saturates growth, leaving a finite-amplitude periodic state, a limit cycle. Normal form (Landau): $\dot A=(\sigma+\ii\omega)A-|A|^2A$, which gives $|A|\to\sqrt\sigma$ and frequency near $\omega$. Check: $\sigma=0.1$, $\omega=1$ integrated numerically from $|A|=10^{-4}$ settles at $|A|=0.3162=\sqrt{0.1}$.
+
+\textbf{Forced versus self-excited.} Forced: external periodic input $\to$ response at the forcing frequency (an actuator oscillating at a prescribed frequency). Self-excited: steady energy source $+$ unstable internal dynamics $\to$ oscillation at a natural frequency; the frequency and amplitude are selected by the system (and can synchronise with weak external forcing, lock-in).
+
+\textbf{What to remember.} Self-excited means the oscillation emerges from an instability with steady input. \textbf{Common mistake:} assuming the energy comes from the oscillation itself: it comes from the steady mean flow.
+\end{qa}
+
+%%CH 28
+\begin{qa}[notebook Q2042]{What are precessing vortex core (PVC) oscillations in a strongly swirling jet or swirl-combustor flow: what does the structure look like, how is it linked to vortex breakdown, how is it described as an $m=1$ global mode, and why does it matter for combustors?}\label{ch28:cp-q2042}
+\textbf{Picture.} In a strongly swirling flow, such as a swirling jet or the outflow of a swirl burner, the time-averaged flow is nearly axisymmetric. An instantaneous snapshot, however, shows the vortex core displaced from the axis and wound into an off-axis helix. In time this helical structure rotates around the mean axis at a nearly constant frequency, like a tilted spinning top that precesses: this rotating motion is the PVC. It is not the rotation of fluid particles around the axis (which the mean swirl already contains); the whole organised structure moves around the axis.
+
+\textbf{Link with breakdown.} Strong swirl causes an adverse axial pressure gradient on the axis (see the question on vortex breakdown): if the core momentum is insufficient, the axial flow decelerates and reverses, forming a central recirculation bubble. The shear layers around the bubble are globally unstable and support a coherent rotating mode.
+
+\textbf{Mathematics.} Disturbances of an axisymmetric base flow are $\bm q'=\hat{\bm q}(r,z)\,\ee^{\ii(m\theta-\omega t)}$, with $m$ the azimuthal wavenumber. The PVC is typically the single-helical mode $m=1$. Its real part is $\bm q'\propto\cos(\theta-\omega t)$: the phase is constant on $\theta=\omega t+\mathrm{const}$, so the pattern rotates with angular speed $\omega$ and frequency $f=\omega/2\pi$. Check: probes at $\theta=0$ and $\theta=\pi$ see $\cos\omega t$ and $-\cos\omega t$ (opposite phase), and the pattern returns after $T=2\pi/\omega$; for $m=2$ two probes at opposite angles would see the same signal.
+
+\textbf{Stability interpretation.} The PVC is a self-excited global mode, with a wavemaker located near the onset of breakdown or at the upstream part of the recirculation bubble, where small changes alter its growth rate or frequency.
+
+\textbf{Importance.} It generates periodic velocity and pressure fluctuations, which affect (1) fuel--air mixing, (2) flame shape and stabilisation, (3) heat-release oscillations, (4) thermoacoustic coupling and (5) vibration and noise.
+
+\textbf{What to remember.} PVC $=$ $m=1$ helical global mode of a swirling flow with breakdown. \textbf{Common mistake:} confusing the precession of the vortex core with the swirl of individual particles.
+\end{qa}
+
+%%CH 30
+\begin{qa}[notebook Q2023]{How are the main coherent structures of wall-bounded turbulence (near-wall streamwise vortices and streaks, hairpin vortices, vortex packets, large-scale motions of length of order $1$ to $3\delta$ and very-large-scale motions of length of order $10\delta$, with $\delta$ the boundary-layer thickness) related to one another across scales?}\label{ch30:cp-q2023}
+\textbf{The members.} (1) Near-wall quasi-streamwise vortices, of the size of viscous units, sit in the buffer layer; they induce low- and high-speed streaks with spanwise spacing $\lambda_z^+\approx100$. (2) Hairpin vortices are three-dimensional, with streamwise legs and a spanwise head; they form by shear-layer instability and vortex stretching and carry low-speed fluid away from the wall (ejections). (3) Vortex packets are streamwise-aligned groups of hairpins that induce a long, coherent low-speed zone beneath them, extending over distances of order $\delta$. (4) Large-scale motions (LSMs) are energetic elongated regions of the logarithmic layer with $\lambda_x\sim1$ to $3\delta$. (5) Very-large-scale motions (VLSMs, superstructures) have $\lambda_x\sim10\delta$ and longer, and become more important in the energy as the Reynolds number rises.
+
+\textbf{Hierarchy.} Smaller structures are the building blocks of larger ones: near-wall vortices create streaks and local bursts; hairpins form and align into packets; packets align and merge to form LSMs, and LSMs concatenate into VLSMs in the outer region. For a friction Reynolds number $Re_\tau=\delta u_\tau/\nu=1000$ the streak spacing is $100\nu/u_\tau=0.1\delta$ while $10\delta=10^4$ wall units: the longest structures are a hundred times longer than the near-wall ones.
+
+\textbf{Coupling across scales.} (a) Nonlinear triadic interactions, from $\bm u\cdot\nabla\bm u$, transfer energy between wavenumbers, with momentum transported to larger scales by merging and to small scales by the cascade. (b) Amplitude modulation: the large scales modulate the intensity of the near-wall small-scale fluctuations, and a footprint of the large scales is felt at the wall. Wall turbulence therefore shows multiscale coherence rather than isolated eddies.
+
+\textbf{What to remember.} Streaks and vortices $\to$ hairpins $\to$ packets $\to$ LSMs $\to$ VLSMs, linked by nonlinear transfer and by modulation. \textbf{Common mistake:} treating the five names as unrelated objects: they are different scales, or different statistical views, of one hierarchy of organised motion.
+\end{qa}
+
+\begin{qa}[notebook Q2026]{How do the coherent structures of wall turbulence change with Reynolds number, wall roughness, pressure gradient and compressibility, and what do channels, pipes and boundary layers have in common and where do they differ?}\label{ch30:cp-q2026}
+\textbf{Reynolds number.} The near-wall streak spacing in viscous units stays nearly constant, $\lambda_z^+\approx100$, while the outer-layer structures grow relative to it: scale separation $\delta^+=Re_\tau$ increases, and large-scale motions and VLSMs carry more energy and modulate the near-wall turbulence more strongly. Example: with $\nu=1.5\times10^{-5}$ m$^2$/s and $u_\tau=0.5$ m/s the streak spacing is $100\nu/u_\tau=3$ mm at every Reynolds number, whereas $\delta$ grows.
+
+\textbf{Roughness.} Roughness breaks up the viscous sublayer and the near-wall streaks, generates extra vorticity, and increases momentum transfer. The log law is shifted down by the roughness function $\Delta U^+$, $U^+=\kappa^{-1}\ln y^++B-\Delta U^+$. In the fully rough regime $\Delta U^+=\kappa^{-1}\ln k_s^+-3.5$ (using $\kappa=0.41$, $B=5.0$ and the fully rough intercept $8.5$); for $k_s^+=100$ this is $7.7$.
+
+\textbf{Pressure gradient.} Adverse gradients amplify outer-layer structures and intermittency, push the energy peak away from the wall and, if strong, cause separation with large vortices; favourable gradients suppress turbulence production and can relaminarise.
+
+\textbf{Compressibility.} The structures stay qualitatively similar, but they interact with density fluctuations; the Reynolds shear stress becomes $-\overline{\rho}\,\widetilde{u''v''}$, and dilatational effects and wall-temperature effects enter; the scaling is usually collapsed by a density-weighted transformation (van Driest).
+
+\textbf{Canonical flows.} Channels, pipes and boundary layers all show streaks, quasi-streamwise vortices, packets and large-scale motions. The differences come from confinement: the channel is symmetric about the centreline, the pipe has curvature and azimuthal coherence, and the boundary layer has an intermittent free edge and entrainment, with weaker large-scale organisation in the wake region.
+
+\textbf{What to remember.} Inner structure is robust in wall units; the outer structure depends on geometry, pressure gradient and Reynolds number. \textbf{Common mistake:} expecting the streak spacing in wall units to change with Reynolds number.
+\end{qa}
+
+\begin{qa}[notebook Q2027]{What are the main controversies and open questions about coherent structures in wall turbulence, and in particular are hairpin vortices a universal feature of turbulence or a flow-dependent interpretation of turbulent organisation?}\label{ch30:cp-q2027}
+\textbf{Are structures real objects?} The main dispute is whether coherent structures are objectively identifiable dynamical entities or interpretation-dependent patterns extracted from statistics.
+
+\textbf{Hairpins.} Hairpin vortices were proposed as universal building blocks of wall turbulence because they appear naturally in transitional flows and in many visualisations. High-Reynolds-number DNS and experiments suggest instead that the organisation may be dominated by elongated streaky motions and broadband vortical regions, with hairpins only as one of several kinds of vortex and often deformed or incomplete. Transitional and moderate-$Re$ flows clearly show hairpin organisation; at high $Re$ the flow may be dominated by multiscale packets and large-scale streaky motion without isolated canonical hairpins. So hairpins are best seen as common but not universal.
+
+\textbf{Identification ambiguity.} Different criteria ($Q>0$, $\lambda_2<0$, swirling strength) extract different structures from the same field, and the thresholds are arbitrary. As a check: for a simple shear $\bm u=(sy,0)$ one finds $Q=0$ although vorticity is non-zero, while solid-body rotation of rate $1$ gives $Q=1$.
+
+\textbf{Structure-based versus statistical descriptions.} One view stresses exact coherent states, invariant solutions of Navier--Stokes such as periodic orbits $\bm u(\bm x,t)=\bm u(\bm x,t+T)$ that organise the dynamics; another argues that at high $Re$ turbulence has no persistent topological coherence and is best described by statistics (spectra, resolvent or attached-eddy models).
+
+\textbf{Open questions.} The dynamical origin of VLSMs; the interaction of inner and outer scales; the role of invariant solutions in realistic turbulence; universality in compressible and rough-wall flows; whether coherent structures are causes or emergent consequences of statistical constraints.
+
+\textbf{What to remember.} Coherent structures are indispensable for interpretation, but their universality and causal status are unresolved. \textbf{Common mistake:} treating an iso-surface of $Q$ as an objective boundary of a physical object.
+\end{qa}
+
+%%CH 32
+\begin{qa}[notebook Q2024]{What experimental and numerical evidence supports the existence of coherent structures in wall turbulence, and which techniques are commonly used to detect them (flow visualisation, hot-wire correlations, particle image velocimetry, proper orthogonal decomposition, DNS and vortex criteria)?}\label{ch32:cp-q2024}
+\textbf{Flow visualisation.} Smoke, dye, hydrogen bubbles and particles revealed streaks and vortical motions, a near-wall streak spacing of about $100$ wall units, and intermittent bursts (lift-up and ejection of low-speed fluid).
+
+\textbf{Probes and statistics.} Hot-wire anemometry gives conditional averages (for example on quadrant events) and two-point correlations
+\[R_{uu}(\Delta x,\Delta z)=\frac{\overline{u'(x,z)\,u'(x+\Delta x,z+\Delta z)}}{u_{\rm rms}^2},\]
+whose long streamwise extent shows elongated coherence and whose spanwise minimum gives the streak spacing.
+
+\textbf{Planar and volumetric velocity fields.} Particle image velocimetry (PIV) and tomographic PIV give instantaneous fields in planes or volumes; proper orthogonal decomposition and conditional sampling extract the dominant patterns from them.
+
+\textbf{DNS.} Direct numerical simulation solves $\partial_tu_i+u_j\partial_ju_i=-\rho^{-1}\partial_ip+\nu\partial_j\partial_ju_i$ with full space--time access to velocity and vorticity. Structures are identified with vortex criteria such as the $Q$-criterion, $Q=\tfrac12(\|\bm\Omega\|^2-\|\bm S\|^2)$ with $\bm S$ and $\bm\Omega$ the strain-rate and rotation tensors: $Q>0$ where rotation dominates strain (check: $Q=0$ for simple shear, $Q=\Omega^2$ for solid-body rotation of rate $\Omega$).
+
+\textbf{What has been found.} Streaks, quasi-streamwise vortices, hairpin packets and large-scale motions, plus their temporal evolution and interaction, seen independently by many methods; this convergence is why coherent structures are regarded as dynamically persistent features and not artefacts of visualisation, although the threshold dependence of identification is a caveat.
+
+\textbf{What to remember.} Visualisation shows them, correlations quantify them, PIV and POD extract them, DNS explains them. \textbf{Common mistake:} trusting one iso-surface threshold as proof of a structure.
+\end{qa}

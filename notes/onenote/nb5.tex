@@ -1,0 +1,632 @@
+%%CH 20
+\begin{qa}[20241027\#1]{A stochastic process $X_t$ (for example one velocity component recorded at a fixed point of a turbulent flow) is called ergodic when time averages along one long record equal ensemble averages over many independent realisations. Does ergodicity require the process to be stationary, i.e.\ to have statistics that do not change when the time origin is shifted?}\label{ch20:note-20241027-1}
+\textbf{Intuition.} A wind-tunnel experimenter can run the tunnel for one hour (one long record) or restart it a thousand times (an ensemble). Ergodicity says the two give the same mean. If the flow slowly warms up, the mean drifts and an hour-long average is a blend of different conditions that no ensemble member at a single time represents; there is nothing stable for the time average to converge to.
+
+\textbf{Mathematics.} In the standard (Birkhoff) formulation one starts from a shift map $T$ that moves the time origin by one step and requires the probability law to be invariant under $T$ (stationarity). The process is ergodic when the only shift-invariant events have probability $0$ or $1$; then
+\[
+\frac1n\sum_{i=0}^{n-1}f(X_i)\ \longrightarrow\ \E f(X_0)\quad\text{almost surely.}
+\]
+Without invariance the ``ensemble mean'' $\E X_t$ depends on $t$ and the limit statement has no fixed target, so in this formal sense \emph{yes}: stationarity is part of the definition. Two refinements follow. (i) Stationarity is necessary but far from sufficient. Take $X_t=A+\xi_t$ with $A=\pm1$ chosen once with equal probability and $\xi_t$ independent unit-variance noise: this is stationary, $\E X_t=0$, but every long record averages to $+1$ or $-1$, never $0$. (ii) In practice one uses weaker ``ergodic in the mean'' properties for non-stationary signals, e.g.\ for a signal $X_t=m+\text{decaying transient}+\text{stationary noise}$ the time average still converges to $m$; but one then speaks of convergence to a constant, not of equality of time and ensemble averages at each $t$.
+
+\textbf{Worked example.} For the stationary two-state example above, ensemble mean $0$, time averages $\pm1$ with probability $\frac12$ each: the variance of the time average does not decay with record length (it stays $1$), whereas for a stationary ergodic signal with integral time scale $T_I$ it decays as $2\sigma^2T_I/T$.
+
+\textbf{What to remember.} Stationarity is the price of admission, not the whole ticket: you also need the invariant events to be trivial (``mixing'', decorrelation). A common mistake is to think ``statistically steady turbulence $\Rightarrow$ ergodic'': a flow with two stable states and no switching (e.g.\ bistable wake) is stationary within each realisation but not ergodic.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#2]{How can one test, in theory and in practice, whether a stationary random signal such as a probe velocity record $u(t)$ with mean $\mu$ and variance $\sigma^2$ is ergodic (in the mean), and what does failure look like?}\label{ch20:note-20241027-2}
+\textbf{Intuition.} Ergodic means the record ``forgets'' its past fast enough that, over a long window $T$, it contains many independent looks at the statistics. Nothing else is needed.
+
+\textbf{Theory.} Let $R(\tau)=\E[(u(t)-\mu)(u(t+\tau)-\mu)]$ be the autocovariance. The variance of the time average $\bar u_T=\frac1T\int_0^Tu\,\dd t$ is
+\[
+\Var(\bar u_T)=\frac1T\int_{-T}^{T}\Bigl(1-\frac{|\tau|}{T}\Bigr)R(\tau)\,\dd\tau .
+\]
+(Step: expand the square of the integral into a double integral over $t,t'$ and use stationarity, so that only $\tau=t'-t$ matters; the factor $(1-|\tau|/T)$ counts how many pairs have separation $\tau$.) The process is mean-ergodic iff this tends to zero (Slutsky's theorem), which is guaranteed if $R(\tau)\to0$ (mixing). If $\int_0^\infty|R|\,\dd\tau<\infty$ one gets $\Var(\bar u_T)\simeq 2\sigma^2T_I/T$ with $T_I=\int_0^\infty R/\sigma^2\,\dd\tau$.
+
+\textbf{Practice.} (1) Plot $R(\tau)$ or the spectrum: a non-zero limit of $R(\tau)$ (a spike at frequency $0$) signals a hidden random constant and non-ergodicity. (2) Split one long record into blocks and compare block means: their scatter should shrink like $T^{-1/2}$. (3) If possible compare with a second independent run. (4) Check stationarity first (block means and variances must not trend).
+
+\textbf{Worked example.} For an AR(1)-like record with sample spacing $1$, $R(k)=\sigma^2\phi^k$, $\phi=0.9$: $\Var(\bar u_N)\approx\frac{\sigma^2}{N}\frac{1+\phi}{1-\phi}=19\frac{\sigma^2}{N}$, so $N=10^4$ samples are worth only $N/19\approx526$ independent samples. For the constant-plus-noise record of the previous question $R(\tau)\to1$ and the variance of $\bar u_T$ stays $1$.
+
+\textbf{Common mistake.} Counting samples instead of independent samples: a probe sampled at $20$ kHz for $60$ s has $1.2\times10^6$ points but, with $T_I=5$ ms, only about $60/(2\cdot0.005)=6000$ independent samples.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#3]{In probability theory a filtration is a family of $\sigma$-algebras $\mathcal F_0\subseteq\mathcal F_1\subseteq\cdots$ on a sample space $\Omega$. What is a filtration, concretely, and how does it formalise ``the information available up to time $n$''?}\label{ch20:note-20241027-3}
+\textbf{Intuition.} A $\sigma$-algebra is the collection of yes/no questions about the random outcome $\omega$ that can be answered. A filtration is a growing list of such collections: as time passes you can answer more questions, never fewer (nothing is forgotten). Fluid analogy: the set of things you can say about a flow after watching a probe for time $t$.
+
+\textbf{Definition.} A $\sigma$-algebra $\mathcal F$ is a set of subsets (``events'') of $\Omega$ that contains $\Omega$, is closed under complements and countable unions. A filtration is a sequence with $\mathcal F_n\subseteq\mathcal F_{n+1}$. Every discrete-time process $X_0,X_1,\dots$ generates one, $\mathcal F_n=\sigma(X_0,\dots,X_n)$: the smallest $\sigma$-algebra in which all of $X_0,\dots,X_n$ can be read off. Your statement that it is ``the flow of information up to a time point'' and that one defines a $\sigma$-algebra for each $n$ is right, with the extra requirement of nesting.
+
+\textbf{Worked example.} Toss a coin three times, $\Omega=\{H,T\}^3$ ($8$ outcomes), $X_k$ = result of toss $k$. $\mathcal F_0=\{\emptyset,\Omega\}$ (2 events: no information), $\mathcal F_1$ is generated by the two events ``first toss $H$'', ``first toss $T$'' ($4$ events), $\mathcal F_2$ by the $4$ atoms $\{HH*\},\{HT*\},\{TH*\},\{TT*\}$ ($2^4=16$ events), $\mathcal F_3$ is the power set of $\Omega$ ($2^8=256$ events). Atoms double each step: $1,2,4,8$.
+
+\textbf{What to remember.} A filtration is bookkeeping for \emph{who knows what when}. The nesting $\mathcal F_n\subseteq\mathcal F_{n+1}$ encodes perfect memory.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#4]{A filtration $(\mathcal F_t)_{t\ge0}$ is an increasing family of $\sigma$-algebras, $\mathcal F_s\subseteq\mathcal F_t$ for $s<t$. What is the point of the extra condition called right-continuity, $\mathcal F_t=\bigcap_{s>t}\mathcal F_s$, and how does it differ from the plain nesting condition $\mathcal F_t\subseteq\mathcal F_{t+1}$ (or $\mathcal F_n\subset\mathcal F_{n+1}$ in discrete time)?}\label{ch20:note-20241027-4}
+\textbf{Two different conditions.} The nesting $\mathcal F_s\subseteq\mathcal F_t$ ($s<t$) just says information is never lost. Right-continuity is a separate, continuous-time regularity condition: knowing everything up to time $t$ is the same as knowing everything up to ``an infinitesimal instant after $t$'', $\mathcal F_{t+}:=\bigcap_{s>t}\mathcal F_s=\mathcal F_t$. In discrete time it is empty (there is no instant between $n$ and $n+1$).
+
+\textbf{Why it matters.} Consider the first time $\tau$ a Brownian path $W$ \emph{exceeds} the level $1$ (strictly). The event $\{\tau\le t\}$ can be decided from $\mathcal F_{t+}$ but not always from $\mathcal F_t$ itself: at time $t$ the path may just touch $1$ and only the next instant tells whether it goes above. With a right-continuous filtration the hitting times of open sets are stopping times, so optional stopping and the strong Markov property apply; without it they can fail. In practice one enlarges the natural filtration by null sets and takes $\bigcap_{s>t}$ (``the usual conditions''). For Brownian motion the natural filtration is already right-continuous after the null-set completion (Blumenthal's $0$--$1$ law).
+
+\textbf{Example.} Let a random time $\sigma>0$ be unknown, and $X_t=0$ for $t\le\sigma$, $X_t=t-\sigma$ afterwards. At time $t$ you only see whether $\sigma<t$. The event ``$X$ leaves $0$ immediately after $t$'' ($\sigma=t$) belongs to $\mathcal F_{s}$ for every $s>t$ but not to $\mathcal F_t$: information arrives infinitesimally late, so the natural filtration is not right-continuous and $\mathcal F_{t+}$ is strictly larger than $\mathcal F_t$.
+
+\textbf{Remember.} Nesting = no forgetting; right-continuity = no information arrives ``infinitesimally late''. Needed for stopping-time technology in continuous time.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#5]{What is a martingale, i.e.\ a stochastic process $M_0,M_1,\dots$ adapted to a filtration $(\mathcal F_n)$ with $\E|M_n|<\infty$ and $\E[M_{n+1}\mid\mathcal F_n]=M_n$? Give the intuition (a fair game), a derivation of its basic property and a worked example.}\label{ch20:note-20241027-5}
+\textbf{Intuition.} A martingale is a fair game: given everything known today, the best forecast of tomorrow's value is today's value. Your summary (``zero drift, tomorrow like today, $\E[X_n\mid X_0,\dots,X_m]=X_m$ for $m<n$'') is correct; the condition $\E|X|<\infty$ ensures the conditional expectations exist. Note ``zero drift'' refers to the \emph{conditional} mean increment, not to the process being constant: a martingale fluctuates wildly.
+
+\textbf{Mathematics.} (i) Tower property: $\E[M_n\mid\mathcal F_m]=\E[\E[M_n\mid\mathcal F_{n-1}]\mid\mathcal F_m]=\E[M_{n-1}\mid\mathcal F_m]=\dots=M_m$ for $m<n$ (conditioning on a larger information set and then on a smaller one equals conditioning on the smaller). (ii) Taking expectations, $\E M_n=\E M_0$: the mean is conserved. (iii) Increments are uncorrelated with the past, $\E[(M_{n+1}-M_n)g(M_0,..,M_n)]=0$.
+
+\textbf{Examples.} Simple random walk $S_n=\xi_1+\dots+\xi_n$ with $\xi_i=\pm1$ equally likely: $\E[S_{n+1}\mid\mathcal F_n]=S_n+\E\xi_{n+1}=S_n$. Also $S_n^2-n$ is a martingale ($\E[S_{n+1}^2\mid\mathcal F_n]=S_n^2+1$), and so is $\ee^{\theta S_n}/\cosh^n\theta$. Gambler's ruin: starting at $0$, stop at $+10$ or $-5$. By optional stopping $\E S_\tau=0=10p-5(1-p)$ gives $p=1/3$; simulation of $2\times10^4$ games gave $0.331$, and $\E\tau=ab=50$ (simulated $49.9$).
+
+\textbf{Fluid analogue.} The conditional expectation of a tracer concentration given the information available is a martingale in the information index (Doob martingale), the basis of ``best estimate'' updating.
+
+\textbf{Common mistake.} A martingale is not ``constant'', and a process with constant mean is not necessarily a martingale (two successive values may be perfectly predictable from the past yet have constant mean).
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#6]{Why is it easy to handle martingales in discrete time (index $n=0,1,2,\dots$) but technically hard in continuous time (index $t\ge0$), even though a filtration is just an increasing family of $\sigma$-algebras in both cases?}\label{ch20:note-20241027-6}
+\textbf{Intuition.} Having a time index that is a continuum means uncountably many random variables and uncountably many ``almost sure'' statements, while a probability can only control countably many events at a time. Also the paths of the most important continuous martingale, Brownian motion $W$, are too rough for ordinary calculus.
+
+\textbf{Reasons.} (1) \emph{Measurability of suprema.} $\sup_{t\le T}M_t$ over uncountably many $t$ need not be a random variable unless the paths are continuous or right-continuous (then one takes rational times); so one must assume or prove a regular version (c\`adl\`ag). (2) \emph{Null sets.} Each $t$ has its own exceptional null set; their union over uncountable $t$ may have positive probability. (3) \emph{Integrals.} In discrete time the martingale transform $\sum H_k(M_{k+1}-M_k)$ is a finite sum. In continuous time $\int H\,\dd W$ cannot be defined path by path since $W$ has infinite total variation; it requires the It\^o construction with its quadratic variation. (4) \emph{Optional stopping/information subtleties} such as right-continuity of the filtration (previous questions).
+
+\textbf{Numerical illustration of (3).} Simulate one Brownian path with $n=10^4$ steps on $[0,1]$ (it ended at $W_1=1.87$, so $W_1^2=3.50$). The left-endpoint sum $\sum W_{t_i}\Delta W_i$ was $1.257$, the right-endpoint sum $\sum W_{t_{i+1}}\Delta W_i$ was $2.245$. They differ by $0.988\approx\sum(\Delta W_i)^2\to T=1$, which does not vanish as the step shrinks (for a smooth path it would). The left sum agrees with the It\^o value $(W_1^2-1)/2=1.251$ (error $0.006$). So the answer depends on the endpoint rule, one must fix it (It\^o: left, which preserves the martingale property), and the chain rule acquires the extra term $\frac12\dd\langle W\rangle_t$.
+
+\textbf{Remember.} The filtration is not the problem; the continuum of times and non-differentiable paths are.
+\end{qa}
+%%CH 20
+\begin{qa}[20241027\#7]{Why do we need a filtration in the first place, and what are typical uses of it, for instance in prediction, betting, stopping and stochastic integrals?}\label{ch20:note-20241027-7}
+\textbf{Intuition.} Randomness alone is not enough: we must say \emph{what an observer knows when}. Without that there is no difference between a legitimate forecast and cheating with future data.
+
+\textbf{Uses.} (1) \emph{Conditional expectation and prediction}: the best mean-square forecast of $X_{n+1}$ given the past is $\E[X_{n+1}\mid\mathcal F_n]$; it only makes sense once $\mathcal F_n$ is specified (also Kalman/Bayesian filtering, where $\mathcal F_n$ is the history of noisy measurements). (2) \emph{Adapted strategies}: a bet $H_n$ placed before toss $n$ must be $\mathcal F_{n-1}$-measurable. (3) \emph{Stopping times}: ``stop when the signal first exceeds a threshold'' is only a legal rule if the decision at $n$ uses $\mathcal F_n$. (4) \emph{Stochastic integrals}: $\int H\,\dd W$ requires $H$ adapted. (5) \emph{Markov property}: ``the future depends on the past only through the present'' is a statement $\E[g(X_{n+1})\mid\mathcal F_n]=\E[g(X_{n+1})\mid X_n]$. (6) Turbulence: conditional averages given the history of a probe signal, or given the large-scale state.
+
+\textbf{Worked example (what goes wrong without adaptedness).} A fair coin is tossed repeatedly and you win $+1$ or lose $1$ per toss. Strategy A: bet $1$ on heads before each toss; expected gain $0$ per toss. Strategy B (illegal): bet on whatever the \emph{next} toss shows; gain exactly $+1$ per toss with certainty. B is not $\mathcal F_{n-1}$-measurable: it uses information not yet in the filtration. The martingale theorem ``no adapted strategy turns a fair game into a favourable one'' is false without adaptedness.
+
+\textbf{Remember.} The filtration is the rule book of ``allowed to know''.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#8]{In a filtration $\mathcal F_0\subseteq\mathcal F_1\subseteq\cdots$ describing a growing process, where does the extra information in $\mathcal F_{n+1}$ compared with $\mathcal F_n$ come from? Is there an information-generating agent, so that information is not conserved? And would $\mathcal F_n=\mathcal F_{n+1}$ hold for a system in which information is conserved, such as a deterministic one?}\label{ch20:note-20241027-8}
+\textbf{Key point.} A filtration measures the information \emph{revealed to the observer}, not information created by the system. The sample point $\omega\in\Omega$ (the entire future) is fixed from the start; the observer learns more and more about it. No agent generates information; the observer discovers it. The ``source'' is the randomness that was in $\omega$ all along (or, for a physicist, uncertainty about initial data).
+
+\textbf{Deterministic system.} If $X_{n+1}=f(X_n)$ with $X_0$ known, then $X_1,X_2,\dots$ are functions of $X_0$ and $\mathcal F_n=\sigma(X_0)$ for all $n$: indeed $\mathcal F_n=\mathcal F_{n+1}$, the answer to the last question is yes (with $X_0$ known the filtration is trivial). If instead $X_0$ is random but all later values follow from it, the whole filtration equals $\sigma(X_0)$: information is conserved and nothing new appears. 
+
+\textbf{Chaos links the two.} If the observer can only measure with finite resolution, then each further observation does reveal new bits: for a chaotic system with largest Lyapunov exponent $\lambda_1$ the information gained per unit time is about $\lambda_1/\ln2$ bits (Pesin/Kolmogorov--Sinai). For the Lorenz system with the standard parameters $(10,28,8/3)$ a computation gave $\lambda_1=0.903$ per time unit, i.e.\ $1.30$ bits per time unit of newly revealed information about the initial condition. The system conserves information (Liouville-type reversibility), but resolution loss makes it appear created.
+
+\textbf{Remember.} Growth of $\mathcal F_n$ = growth of the observer's knowledge. A filtration with $\mathcal F_n=\mathcal F_{n+1}$ means ``the next observation tells you nothing new''.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#10]{In a filtration, $\mathcal F_n$ is the $\sigma$-algebra of all events decidable from the process up to time $n$. If the system evolves so that it can no longer be in states it visited earlier, why should those earlier events still belong to $\mathcal F_n$?}\label{ch20:note-20241027-10}
+\textbf{Reason.} $\mathcal F_n$ does not list the states the system \emph{can} occupy now; it lists the questions about the \emph{whole history up to} $n$ that can be answered. ``Was $X_2=H$?'' is still decidable at $n=5$ even if $X_5$ can never again be $H$: the fact happened and the observer remembers it. Your reasoning (``$\mathcal F_n$ contains all information up to $n$, not just at $n$'') is right.
+
+\textbf{What would be a different object.} The $\sigma$-algebra $\sigma(X_n)$ of the \emph{current} state alone is smaller; for a Markov chain it carries all information relevant to the \emph{future}, but not about the past. If one removed the past from $\mathcal F_n$, the family would no longer be nested and the observer could not compute, for example, $\max_{k\le n}X_k$, or decide whether a threshold has already been crossed.
+
+\textbf{Example.} Absorbed random walk: from state $0$ the walker moves $\pm1$ and is stopped (absorbed) at $\pm3$. At time $5$ a walker sitting at $+3$ can never be at $0$ again, but the event ``$X_0=0$'' and ``the path passed through $+1$'' stay in $\mathcal F_5$; $\mathcal F_5$ is generated by at most $2^5=32$ atoms (one per path; fewer in fact because absorbed paths coincide), so it is far finer than $\sigma(X_5)$, which has only the $7$ states $-3,\dots,3$ as atoms.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#11]{What does it mean for a random variable $Y$ to be $\mathcal F_t$-measurable, and why does this capture ``$Y$ is determined by the information available at time $t$''?}\label{ch20:note-20241027-11}
+\textbf{Definition.} $Y:\Omega\to\R$ is $\mathcal F_t$-measurable if for every real $a$ the event $\{Y\le a\}$ belongs to $\mathcal F_t$. In words: every question about the value of $Y$ can be answered by an observer holding $\mathcal F_t$; equivalently $Y$ is a function of what was observed up to $t$ (for $\mathcal F_t=\sigma(X_s,s\le t)$ this is the Doob--Dynkin lemma: $Y=g(X_{s_1},X_{s_2},\dots)$).
+
+\textbf{Finite example.} $\Omega=\{HH,HT,TH,TT\}$, equal probabilities, $\mathcal F_1$ generated by $\{HH,HT\}$ and $\{TH,TT\}$. $X_1$ (first toss) is $\mathcal F_1$-measurable. $X_2$ (second toss) is not: $\{X_2=H\}=\{HH,TH\}\notin\mathcal F_1$. The number of heads $N=X_1+X_2$ is not either. The best $\mathcal F_1$-measurable approximation of $X_2$ is the conditional expectation $\E[X_2\mid\mathcal F_1]=\tfrac12$ (constant on each atom).
+
+\textbf{Remember.} Measurable $=$ ``a function of the information''; a process is adapted if $X_t$ is $\mathcal F_t$-measurable for each $t$.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#12]{What is the natural filtration of a stochastic process $X$, what other kinds of filtration exist (for instance filtrations carrying more or less information than the one generated by $X$), and what makes the natural one natural?}\label{ch20:note-20241027-12}
+(This also answers the question on page 20241027 item 17, ``what makes a filtration a natural filtration'', which is the same question.)
+
+\textbf{Natural filtration.} $\mathcal F^X_t=\sigma(X_s:s\le t)$, the smallest filtration for which $X$ is adapted. It is natural because it contains exactly what watching $X$ reveals, nothing added. Any filtration to which $X$ is adapted contains it: $\mathcal F^X_t\subseteq\mathcal F_t$.
+
+\textbf{Other filtrations.} (a) \emph{Larger}: $\mathcal F_t=\sigma(X_s,Y_s:s\le t)$ with an additional observed process (e.g.\ also the pressure signal), or the \emph{initially enlarged} filtration that knows a random variable $\xi$ from the start. (b) \emph{Smaller (partial observation)}: the filtration generated by a function or noisy version $Z_t=h(X_t)+\text{noise}$ of $X$; filtering theory (Kalman, Zakai) computes $\E[X_t\mid\mathcal F^Z_t]$. (c) \emph{Augmented, right-continuous}: add null sets and $\bigcap_{s>t}$ (usual conditions). (d) Deterministic times: the trivial filtration $\mathcal F_t=\{\emptyset,\Omega\}$ (no information).
+
+\textbf{Example.} Simple random walk $S_n$. Natural filtration: $\sigma(S_1,\dots,S_n)$ has $2^n$ atoms (the paths). $|S_n|$ alone generates a smaller filtration: it cannot distinguish the path from its mirror image, so $\sigma(|S_1|,\dots,|S_n|)$ has $2^n$ paths collapsed to $2^{n-1}$ atoms ($n$ steps, with the sign of the first step unknown, for $n\ge1$). Then $S_n$ is a martingale for the natural filtration, and $\E[S_n\mid\mathcal F^{|S|}]=0$ for the smaller one.
+
+\textbf{Remember.} Martingale-ness depends on the filtration: a martingale in a small filtration need not be one in a larger one.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#13]{A discrete random process is a sequence of random variables $X_0,X_1,X_2,\dots$ on one probability space. Does $X_n$ have its own $\sigma$-algebra $\mathcal F_n$ and $X_{n+1}$ its own $\mathcal F_{n+1}$, with the filtration formed by them?}\label{ch20:note-20241027-13}
+\textbf{Clarification.} There is one probability space $(\Omega,\mathcal F,\Pr)$ and each variable $X_n$ is a function on $\Omega$. Two different objects are easily confused. (i) $\sigma(X_n)$: the $\sigma$-algebra generated by the single variable $X_n$ (events $\{X_n\in B\}$); for a coin it has only $4$ events. (ii) $\mathcal F_n=\sigma(X_0,\dots,X_n)$: the $\sigma$-algebra generated by all variables up to $n$, with $\mathcal F_n\subseteq\mathcal F_{n+1}\subseteq\mathcal F$. The filtration is the family $(\mathcal F_n)$ of type (ii), not the family $\sigma(X_n)$ (which is generally not nested). $X_n$ is $\mathcal F_n$-measurable (adapted), but also $\mathcal F_{n+1}$-measurable.
+
+\textbf{Example.} Three coin tosses: $\sigma(X_2)$ has $4$ events, $\mathcal F_2=\sigma(X_1,X_2)$ has $16$, $\mathcal F_3$ has $256$. Moreover $\sigma(X_1)\not\subseteq\sigma(X_2)$ (they are independent), so the type (i) family is not a filtration.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#14]{A probability measure $\Pr$ is a function defined on the events of a $\sigma$-algebra. Does the definition of the measure depend on which $\sigma$-algebra it is defined on, e.g.\ on $\mathcal F_n$ versus $\mathcal F_{n+1}$?}\label{ch20:note-20241027-14}
+\textbf{Answer.} Yes, in the sense that a measure is a pair (domain, rule): $\Pr:\mathcal F\to[0,1]$. Restricting to a sub-$\sigma$-algebra $\mathcal G\subseteq\mathcal F$ gives a new measure $\Pr|_{\mathcal G}$ that agrees with $\Pr$ on the events of $\mathcal G$ but knows nothing about other events. Conversely, a measure defined on a small $\sigma$-algebra may have many extensions to a bigger one (the specification on $\mathcal F_n$ does not fix the law of the future), but if it is given on a $\pi$-system (a family closed under intersections) generating the larger algebra it has at most one extension.
+
+\textbf{Example.} Lebesgue measure on $[0,1)$ restricted to $\mathcal F_n$, the $\sigma$-algebra generated by dyadic intervals $[k2^{-n},(k+1)2^{-n})$: $\Pr$ of each atom is $2^{-n}$, $2^n$ atoms, $2^{2^n}$ events; at $n=3$ there are $8$ atoms of probability $0.125$. The ``same'' measure on $\mathcal F_4$ has $16$ atoms of probability $0.0625$. Why not take all subsets of $[0,1)$? By Vitali's construction there is no translation-invariant measure on all subsets; that is the reason $\sigma$-algebras are needed at all. In a filtration one has a single $\Pr$ on $\mathcal F_\infty$ and the $\mathcal F_n$-parts are its restrictions, which is why conditional expectations are consistent.
+\end{qa}
+
+%%CH 23
+\begin{qa}[20241027\#15]{What is a stochastic flow, i.e.\ a random family of maps $\varphi_{s,t}(\omega,\cdot)$ taking a point $x$ of a state space (for example the position of a fluid particle) at time $s$ to its position at time $t$, and what is it that ``flows''? (This also covers the question ``what is flowing in a stochastic flow'', item 16 of the same page.)}\label{ch23:note-20241027-15}
+\textbf{Intuition.} A deterministic flow is the map that carries every fluid particle from where it is at time $s$ to where it is at time $t$ along the velocity field. A stochastic flow does the same when the velocity field itself is random (turbulence modelled by noise, Kraichnan's random velocity field, or Brownian forcing of particles): for each random outcome $\omega$ you get a whole map of the state space, and what ``flows'' is the points of the state space (all initial positions simultaneously), not the noise.
+
+\textbf{Definition.} A family $\varphi_{s,t}(\omega,x)$ with (i) the flow (cocycle) property $\varphi_{t,u}\circ\varphi_{s,t}=\varphi_{s,u}$, $\varphi_{t,t}=\mathrm{id}$ and (ii) the increments independent for disjoint time intervals. It is generated, for instance, by a stochastic differential equation $\dd x=b(x)\dd t+\sigma(x)\circ\dd W_t$: for a fixed noise path every initial point is carried along, and under smoothness conditions the maps are diffeomorphisms. Thus one SDE gives not one particle but a random map, and one can ask how nearby points separate (Lyapunov exponent of the flow).
+
+\textbf{Worked example.} Linear flow $\dd x=\mu x\,\dd t+b\,x\,\dd W$ (It\^o). Solution $x_t=x_0\exp[(\mu-\tfrac12b^2)t+bW_t]$. With $\mu=0.1$, $b=0.5$: mean $\E x_t=x_0\ee^{0.1t}$ grows, but the typical (median) path is $x_0\ee^{-0.025t}$ and decays, since the exponent $\mu-b^2/2=0.1-0.125=-0.025$. At $t=50$ a simulation of $10^5$ paths gave median $0.292$ (theory $\ee^{-1.25}=0.287$), mean $144$ (theory $\ee^{5}=148$) and $64\%$ of paths below the initial value. The Lyapunov exponent of the flow $\lim\frac1t\ln|\partial x_t/\partial x_0|=\mu-b^2/2$ is negative although the mean grows: averages and typical behaviour differ.
+
+\textbf{Remember.} Stochastic flow $=$ random diffeomorphism of the whole state space; it is the right object for Lagrangian turbulence and tracer-dispersion problems.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#18]{Where does the word ``stochastic'' come from, what does it mean, and how does a stochastic description differ from a random or deterministic-chaotic one?}\label{ch20:note-20241027-18}
+\textbf{Meaning.} ``Stochastic'' (from the Greek verb for aiming at a target or guessing) means a quantity or process that evolves with randomness that can be described by probability distributions and analysed statistically, although individual outcomes are not predictable. Your definition (having a random probability distribution or pattern that may be analysed statistically but not predicted precisely) is right; strictly it is the \emph{process} that is random, while the distribution is fixed.
+
+\textbf{Related terms.} ``Random variable'': a single uncertain number. ``Stochastic process'': a family of them indexed by time. ``Deterministic chaos'': no randomness in the equations, yet sensitive dependence on initial data makes long-time prediction impossible so that a statistical description is needed. Turbulence is the standard case: the Navier--Stokes equations are deterministic, but one uses stochastic descriptions (ensemble averages, probability density functions, random forcing in models). 
+
+\textbf{Example.} The logistic map $x\mapsto4x(1-x)$ is deterministic, yet its long-run histogram is the stochastic arcsine law with density $1/(\pi\sqrt{x(1-x)})$.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#19]{What is special about martingales, and why are they so important in probability, statistics and stochastic analysis?}\label{ch20:note-20241027-19}
+\textbf{Reasons.} (1) \emph{Fair game and conservation law}: $\E M_n=\E M_0$. (2) \emph{Optional stopping}: under conditions (bounded stopping time, or uniform integrability) $\E M_\tau=\E M_0$, which turns hard hitting-probability problems into one-line calculations. (3) \emph{Convergence}: a martingale bounded in $L^1$ converges almost surely (Doob). (4) \emph{Maximal inequalities}: $\Pr(\max_{k\le n}|M_k|\ge\lambda)\le\E M_n^2/\lambda^2$ (Doob--Kolmogorov). (5) \emph{Decomposition}: any (integrable adapted) process equals martingale plus predictable drift (Doob), the structure behind It\^o calculus; stochastic integrals against Brownian motion are martingales. (6) \emph{Statistics/information}: the likelihood ratio $L_n=\prod_k Q(X_k)/P(X_k)$ is a $P$-martingale (used in sequential testing); the posterior probability of a hypothesis is a martingale.
+
+\textbf{Worked example.} Simple random walk, $n=100$ steps, threshold $\lambda=20$. Doob's bound gives $\Pr(\max_k|S_k|\ge20)\le n/\lambda^2=0.25$; the exact probability for the one-sided maximum is close to $2\Pr(S_{100}\ge20)\approx0.051$ by the reflection principle. The bound is not sharp but uses nothing beyond the martingale property. Gambler's ruin: $\Pr(\text{hit }+10\text{ before }-5)=5/15=1/3$ and $\E\tau=5\times10=50$, confirmed by simulation ($0.331$ and $49.9$).
+
+\textbf{Remember.} Martingales are the fair games of probability; most limit theorems and ``it must average out'' arguments are martingale arguments in disguise.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#20]{Give an example of a random variable sequence that is not uniformly integrable, i.e.\ for which $\sup_n\E[|X_n|\,\mathbf 1_{|X_n|>K}]$ does not tend to $0$ as $K\to\infty$, and explain why uniform integrability matters (e.g.\ for exchanging limits and expectations in martingale convergence).}\label{ch20:note-20241027-20}
+\textbf{Intuition.} Uniform integrability (UI) says the mean is not carried by rare, ever-larger spikes. A burst in a turbulence signal that becomes rarer and stronger so that its contribution to the mean stays fixed is the typical non-UI behaviour.
+
+\textbf{Example 1.} On $[0,1]$ with Lebesgue measure let $X_n=n$ on an interval of length $1/n$ and $0$ elsewhere. Then $X_n\to0$ almost surely, but $\E X_n=1$ for all $n$, so $\E\lim X_n=0\neq1=\lim\E X_n$. For $K<n$, $\E[X_n\mathbf1_{X_n>K}]=1$: the tail contribution never goes to zero.
+
+\textbf{Example 2 (a martingale).} Let $M_n=\prod_{k\le n}2\eta_k$ with $\eta_k$ independent fair $0/1$ variables. Then $M_n=2^n$ with probability $2^{-n}$, otherwise $0$; $\E[M_{n+1}\mid\mathcal F_n]=M_n$ (a martingale), $\E M_n=1$, but $M_n\to0$ almost surely. For $n=20$: $\Pr(M_{20}>0)=2^{-20}\approx10^{-6}$ yet mean $1$. The limit has $\E M_\infty=0\neq1$: $M$ is not UI, and the optional-stopping/convergence theorem ``$M_n\to M_\infty$ in $L^1$'' fails. Theorem: a martingale converges in $L^1$ iff it is UI.
+
+\textbf{Common mistake.} Almost-sure convergence does not imply convergence of means; bounded in $L^1$ is not enough, one needs UI (e.g.\ bounded in $L^p$, $p>1$).
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#21]{What is a stopping time $\tau$ with respect to a filtration $(\mathcal F_n)$, and what is an example of a random time that is a stopping time and one that is not?}\label{ch20:note-20241027-21}
+\textbf{Definition.} A random time $\tau$ with values in $\{0,1,2,\dots\}\cup\{\infty\}$ is a stopping time if $\{\tau\le n\}\in\mathcal F_n$ for every $n$: whether you have stopped by time $n$ is decidable from information up to $n$ (equivalently $\{\tau=n\}\in\mathcal F_n$).
+
+\textbf{Examples.} The first time a probe signal exceeds a threshold, $\tau=\inf\{n:X_n>c\}$, is a stopping time. The \emph{last} time before $N$ that the signal is above $c$ is not: to know that $n$ was the last such time you must see the future. So is ``the time at which the maximum over $[0,N]$ is attained''.
+
+\textbf{Why it matters (numbers).} Gambler's ruin with the simple random walk, $\tau$ the first exit from $(-5,10)$: optional stopping gives $\E S_\tau=0$, hence $\Pr(S_\tau=10)=1/3$, and from the martingale $S_n^2-n$: $\E\tau=\E S_\tau^2=100/3+25\cdot2/3=50$ ($=ab$). Simulation: $0.331$ and $49.9$. A non-stopping rule gives nonsense: stopping at the last visit to $10$ before time $N$ would give $\E S=10\ne0$.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#22]{What is a random time, how does it differ from a stopping time, and what is a concrete example of a random time that is not a stopping time?}\label{ch20:note-20241027-22}
+\textbf{Answer.} A random time is just a random variable $\tau:\Omega\to[0,\infty]$ taking values in the time index set; it need not respect the information flow. A stopping time additionally satisfies $\{\tau\le t\}\in\mathcal F_t$ (non-anticipation). Every stopping time is a random time, not conversely.
+
+\textbf{Example.} For Brownian motion on $[0,1]$ the time $\theta$ at which the path attains its maximum is a random time; it is not a stopping time since to know that the maximum has already occurred at $t$ one must know the path after $t$. Its law is the arcsine law $\Pr(\theta\le s)=\frac2\pi\arcsin\sqrt s$: $\Pr(\theta\le0.1)=0.205$, $\Pr(\theta\le0.5)=0.5$. The maximum is most likely near the ends of the interval. The first hitting time of level $1$, by contrast, is a stopping time ($\Pr(\tau\le1)=2\Pr(W_1\ge1)=0.317$ by the reflection principle).
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241027\#23]{How is the concept of a filtration tied to information theory, i.e.\ to entropy, conditional entropy and mutual information?}\label{ch20:note-20241027-23}
+\textbf{Link.} A filtration is the mathematical record of conditioning information; conditioning on a larger $\sigma$-algebra can only reduce entropy: for $\mathcal G\subseteq\mathcal H$, $H(X\mid\mathcal H)\le H(X\mid\mathcal G)$ (``conditioning reduces entropy''). Along a filtration $H(X_{n+1}\mid\mathcal F_n)$ is non-increasing for a stationary process and tends to the entropy rate $\bar H$; the chain rule $H(X_1,\dots,X_n)=\sum_kH(X_k\mid\mathcal F_{k-1})$ is just the telescoping of what each new step adds. The mutual information $I(X_{n+1};\mathcal F_n)$ is the predictability of the next symbol from the past. Also, the posterior $\Pr(A\mid\mathcal F_n)$ is a martingale (L\'evy), and the log-likelihood ratio is a (sub)martingale whose drift is the relative entropy $D(P\|Q)$ per observation.
+
+\textbf{Worked example.} A two-state intermittency indicator (non-turbulent $\to$ turbulent with probability $0.05$, turbulent $\to$ non-turbulent with probability $0.15$, stationary law $(0.75,0.25)$): knowing nothing, $H(X_1)=0.811$ bit; conditioning on the history $\mathcal F_{n-1}$ (it is enough to know $X_{n-1}$, the Markov property) $H(X_n\mid\mathcal F_{n-1})=0.75\,h_b(0.05)+0.25\,h_b(0.15)=0.367$ bit, so the past carries $0.811-0.367=0.444$ bit about the present.
+
+\textbf{Remember.} Entropy rate $=$ innovation entropy per step of the filtration: how much new information each time step reveals.
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241027\#24]{How does 7-point Gauss quadrature (Gauss--Legendre) work for $I=\int_{-1}^1f(x)\,\dd x$, how is a general interval $[a,b]$ handled, and why is it so accurate compared with equally spaced rules?}\label{ch32:note-20241027-24}
+\textbf{Idea.} Approximate $I\approx\sum_{i=1}^nw_if(x_i)$ and choose \emph{both} nodes $x_i$ and weights $w_i$ ($2n$ unknowns) to integrate exactly all polynomials up to degree $2n-1$. The nodes are the roots of the Legendre polynomial $P_n$; the weights follow from exactness. (Your note ``open method unlike Newton's'': it is ``open'' in that the end points are not nodes, and it has nothing to do with Newton's root-finding method; Newton--Cotes rules use equally spaced nodes and are exact only to degree $n-1$ or $n$.)
+
+\textbf{Derivation sketch.} Any polynomial $p$ of degree $\le2n-1$ can be divided by $P_n$: $p=qP_n+r$ with $q,r$ of degree $\le n-1$. Since $P_n$ is orthogonal to all polynomials of lower degree, $\int qP_n=0$, so $\int p=\int r$. If the nodes are the zeros of $P_n$, then $p(x_i)=r(x_i)$, and $n$ weights can be chosen so that the rule integrates every degree-$\le n-1$ polynomial $r$ exactly (interpolation). Hence exactness to degree $2n-1$.
+
+\textbf{Seven points.} Nodes $0,\pm0.405845,\pm0.741531,\pm0.949108$, weights $0.417959,\ 0.381830,\ 0.279705,\ 0.129485$ (sum $2$); exact up to degree $13$. For $\int_{-1}^1\ee^x\dd x=2.3504023872876$ the 7-point rule gives the same to $2.7\times10^{-15}$ (figure: error drops about one decade per extra point, against algebraic decay for the trapezoid rule).
+
+\textbf{General interval.} $x=\frac{b-a}2\xi+\frac{b+a}2$: $\int_a^bf\,\dd x=\frac{b-a}2\int_{-1}^1f(x(\xi))\dd\xi\approx\frac{b-a}2\sum w_if(x(\xi_i))$. Example: $\int_0^2\sin x\,\dd x=1-\cos2=1.41614684$; the 7-point rule gives $1.41614684$ (agreement to $10^{-15}$).
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\textwidth]{ch32_note_quadcolloc}\caption{Left: error of $\int_{-1}^1\ee^x\dd x$ versus number of function evaluations for Gauss--Legendre (black, falls super-exponentially to round-off) and the trapezoid rule on equally spaced points (red, error $\propto h^2$). Right: error in the derivative of $u=\exp(\sin x)$ by Fourier collocation (black) and second-order central differences (red) versus the number of grid points; see the later question on Fourier collocation.}\label{ch32:fig-note-quadcolloc}\end{figure}
+
+\textbf{Remember.} Gauss rules work for smooth integrands; for integrands with end-point singularities or kinks use a variable change or composite rules. Typical use: finite-element integrals, Hermite variant $\int\ee^{-x^2}f$ for expectations over a Gaussian input (polynomial chaos).
+\end{qa}
+%%CH 23
+\begin{qa}[20241025\#1]{For a flow (or dynamical system) $\dot{\bm x}=\bm F(\bm x)$ with flow map $\Phi_T$ and Jacobian $\bm J=\partial\Phi_T/\partial\bm x_0$, what are finite-time Lyapunov exponents (FTLE), how are they computed, and how do they differ from the infinite-time Lyapunov exponent?}\label{ch23:note-20241025-1}
+\textbf{Intuition.} The Lyapunov exponent is the long-time average exponential separation rate of two nearby fluid particles. In a real flow one only has a finite record and the stretching rate depends strongly on where one starts: near a stagnation region particles separate slowly, near a hyperbolic point quickly. The FTLE is the same quantity measured over a finite window $T$ and is a function of the starting point $\bm x_0$.
+
+\textbf{Definition.} $\Lambda_T(\bm x_0)=\frac1T\ln\sigma_{\max}\bigl(\bm J\bigr)=\frac1{2T}\ln\lambda_{\max}\bigl(\bm J^{\!\top}\bm J\bigr)$ where $\sigma_{\max}$ is the largest singular value of the flow-map gradient (step: an initial infinitesimal circle becomes an ellipse whose longest semi-axis is $\sigma_{\max}\epsilon$, i.e.\ the maximum stretching of an initial perturbation). In practice $\bm J$ is obtained either by integrating the variational equation $\dot{\bm J}=(\partial\bm F/\partial\bm x)\bm J$ along the trajectory or by finite differences of a grid of advected particles. The limit $T\to\infty$ (for almost every starting point of a chaotic attractor) is the ordinary Lyapunov exponent $\lambda_1$.
+
+\textbf{Worked example (Lorenz-63, $\sigma=10,r=28,b=8/3$).} A long Benettin run gave $\lambda_1=0.903$ per time unit. FTLE of $1000$ points on the attractor:
+\begin{center}\begin{tabular}{rcccc}\toprule $T$ & 0.5 & 1 & 2 & 4\\ mean $\Lambda_T$ & 2.78 & 1.91 & 1.39 & 1.13\\ std & 1.99 & 1.05 & 0.57 & 0.29\\ \bottomrule\end{tabular}\end{center}
+Two features: (i) the mean is above $\lambda_1$ for short windows (the largest singular value of a finite-time gradient includes transient, non-asymptotic shear growth) and converges slowly; (ii) the spread is huge, and at $T=0.5$ even $0.5\%$ of points are contracting. The std shrinks roughly like $1/T$ here and later crosses over to $T^{-1/2}$ (central-limit regime). 
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\textwidth]{ch23_note_ftle}\caption{Left: probability density of the finite-time Lyapunov exponent $\Lambda_T$ over $1000$ points of the Lorenz attractor for $T=1$ (red solid), $2$ (blue dashed), $4$ (black dash-dot); the dotted green line is the long-time exponent $\lambda_1=0.903$. The distribution narrows and moves towards it as $T$ grows. Right: standard deviation of $\Lambda_T$ against $T$ (black) with a $T^{-1/2}$ line (red dashed) for comparison.}\label{ch23:fig-note-ftle}\end{figure}
+
+\textbf{Uses in fluids.} Ridges of the FTLE field $\Lambda_T(\bm x_0)$ computed for forward/backward $T$ mark Lagrangian coherent structures, the transport barriers of the flow. \textbf{Common mistake:} treating a single FTLE value as ``the'' Lyapunov exponent of the flow; it varies with $\bm x_0$ and $T$.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241029\#1]{Compare a large eddy (size $\ell_L$) and a small eddy (size $\ell_s\ll\ell_L$) in a turbulent flow. At the same separation $r$ between two points, for which eddy is the velocity correlation coefficient larger?}\label{ch13:note-20241029-1}
+\textbf{Intuition.} Two points inside the same swirl of a big eddy move almost together; two points that are far apart compared with a small eddy's size belong to unrelated swirls. The correlation coefficient $\rho(r)=\avg{u(x)u(x+r)}/\avg{u^2}$ falls from $1$ at $r=0$ on a distance comparable to the eddy size.
+
+\textbf{Model.} For a component of the field dominated by eddies of size $\ell$, take $\rho(r)=\exp[-(r/\ell)^2]$ (a Gaussian model; the exact shape is not essential, only that it decays over $\ell$; near $r=0$ every smooth field has $\rho\simeq1-r^2/\lambda^2$, so $\ell$ plays the role of the Taylor microscale for the small-scale part).
+
+\textbf{Numbers.} $r=0.05$ with $\ell_s=0.02$ and $\ell_L=0.5$ (arbitrary length units): $\rho_s=\ee^{-6.25}=0.0019$, $\rho_L=\ee^{-0.01}=0.990$. So the \emph{large} eddy is much more correlated at the same separation. In the inertial range the same appears via $\avg{(\delta u)^2}\approx2(\varepsilon r)^{2/3}$: large scales hold most of the variance, with $\rho(r)=1-\tfrac12\avg{(\delta u)^2}/\avg{u^2}$ decaying slowly in $r$, while the small-scale part of the signal has decorrelated already at $r\gtrsim\ell_s$.
+
+\textbf{Remember.} Correlation is measured relative to size: compare $r/\ell$, not $r$.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241029\#2]{What is the difference between a postulate and a hypothesis, using Kolmogorov's and Taylor's ``postulates'' about turbulence as examples?}\label{ch13:note-20241029-2}
+\textbf{Meaning.} A \emph{postulate} (or axiom) is a statement taken as a starting point without proof; the theory is built on it and the question of its truth is deferred to the consequences. A \emph{hypothesis} is a tentative proposed explanation or claim that is meant to be tested; it can be confirmed or refuted by evidence. Your definitions (postulate: assumed true for the sake of argument; hypothesis: proposed answer to be examined) agree with this, with the refinement that a postulate may later be tested too, and then it behaves like a hypothesis.
+
+\textbf{In turbulence.} Kolmogorov's 1941 \emph{hypotheses} (local isotropy of the small scales at high Reynolds number; universality depending only on $\nu$ and $\varepsilon$; inertial-range depending only on $\varepsilon$) are called hypotheses because they are tested by experiments. Taylor's statement that the dissipation rate $\varepsilon\sim u^3/L$ does not depend on viscosity at high Reynolds number is sometimes called a postulate when it is used as an input to a theory, but it is an empirical hypothesis too: DNS and experiments confirm it (the dissipation coefficient $\varepsilon L/u'^3$ levels off at order one for large Reynolds number).
+
+\textbf{Remember.} The label says how a statement is used, not how true it is: a postulate is used as input; a hypothesis is exposed to test.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241029\#3]{Taylor's postulate says that at high Reynolds number the mean dissipation rate $\varepsilon$ per unit mass is independent of the kinematic viscosity $\nu$, even though $\varepsilon=2\nu\overline{S_{ij}S_{ij}}$ contains $\nu$ explicitly ($S_{ij}$ is the rate-of-strain tensor). What is the justification?}\label{ch13:note-20241029-3}
+\textbf{Intuition.} Think of a river with a drain: the flow rate is set by the inflow (the large-scale supply), not by the width of the drain; a narrower drain just makes the water pile up higher until the same flow passes. In turbulence the large eddies supply energy at a rate set by their own inertia, $\varepsilon\sim u^3/L$, and the small scales adjust their strain rate so that $2\nu\overline{S_{ij}S_{ij}}$ equals that supply.
+
+\textbf{Argument.} (1) Large eddies have velocity $u$, size $L$, turnover time $L/u$ and kinetic energy $\sim u^2$; they lose energy to the next smaller scales in about one turnover time: transfer rate $\sim u^2/(L/u)=u^3/L$, independent of $\nu$ because their viscous term $\nu u/L^2$ is smaller than the inertial term $u^2/L$ by $1/\Re_L$. (2) The cascade passes this rate down unchanged (inviscid conservative transfers), so what finally arrives at the dissipative scales is $\varepsilon\sim u^3/L$. (3) Dissipation is $\nu\overline{S^2}$, so it must be that $S\sim(\varepsilon/\nu)^{1/2}$: the velocity gradients self-adjust, as the smallest eddies adjust their size to $\eta=(\nu^3/\varepsilon)^{1/4}$ and their time $\tau_\eta=(\nu/\varepsilon)^{1/2}$. 
+
+\textbf{Numbers.} $\varepsilon=1\ \mathrm{m^2s^{-3}}$ fixed: $\nu=10^{-5}$ gives strain scale $(\varepsilon/\nu)^{1/2}=316\ \mathrm s^{-1}$, $\eta=178\ \mu$m; $\nu=10^{-6}$ gives $1000\ \mathrm s^{-1}$ and $\eta=32\ \mu$m. Ten times smaller viscosity: gradients $3.2$ times larger, the product $\nu S^2$ unchanged.
+
+\textbf{Evidence.} Measured and DNS values of $\varepsilon L/u'^3$ level off for $\Re_\lambda\gtrsim$ of order $100$; the drag of rough pipes becomes independent of $\Re$. \textbf{Mistake:} reading $\varepsilon=2\nu\overline{S_{ij}S_{ij}}$ as ``$\varepsilon\propto\nu$''; the identity holds but $\overline{S_{ij}S_{ij}}\propto1/\nu$.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241029\#4]{At low Reynolds number does the mean dissipation rate $\varepsilon$ depend on viscosity $\nu$, and why does the dimensionless dissipation $\varepsilon L/u'^3$ depend on the Reynolds number $\Re_L=u'L/\nu$?}\label{ch13:note-20241029-4}
+\textbf{Intuition.} At low $\Re$ there is no cascade: eddies are dissipated where they are made, and the energy loss is governed by viscous diffusion across the whole flow, which depends on $\nu$. Only when the separation of scales is large does the inertial cascade decouple the dissipation from $\nu$.
+
+\textbf{Derivation (one example).} Take a smooth flow $u=U\sin kx$ with $L=1/k$. Then $u'=U/\sqrt2$, $\varepsilon=\nu\overline{(\partial_xu)^2}=\nu U^2k^2/2$, so
+\[
+\frac{\varepsilon L}{u'^3}=\frac{\nu U^2k/2}{U^3/2^{3/2}}=\frac{\sqrt2\,\nu k}{U}=\frac1{\Re_L},\qquad\Re_L=\frac{u'L}\nu .
+\]
+The dissipation is $\propto\nu$ and the dimensionless coefficient decays like $1/\Re_L$: at $\Re_L=10$ it is $0.1$, at $\Re_L=1000$ it would be $0.001$. A turbulent flow at $\Re_L=1000$ instead has a coefficient of order one, because the nonlinearity creates small scales with gradients $\sim(\varepsilon/\nu)^{1/2}$ that restore the dissipation (Taylor's postulate). In between, empirically $\varepsilon L/u'^3\approx C_\infty+O(1/\Re_\lambda)$: the approach to the plateau.
+
+\textbf{Remember.} Low $\Re$: $\varepsilon\propto\nu$ (laminar, viscous-limited). High $\Re$: $\varepsilon\approx$ const$\times u^3/L$. The crossover happens when a cascade range exists.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241029\#5]{Why are the small-scale motions of a high-Reynolds-number turbulent flow statistically isotropic even when the large scales are anisotropic (for example because of mean shear)?}\label{ch13:note-20241029-5}
+\textbf{Intuition.} Stir paint in a coffee cup with a spoon moving left--right: the large swirls remember the stirring direction. But after the energy has passed through many stages of breaking into smaller eddies, each stage with randomly oriented stretching and folding, the memory of direction is lost, as a photocopy of a photocopy of a photocopy loses the original orientation.
+
+\textbf{Argument (Kolmogorov, local isotropy).} The time scale of eddies of size $\ell$ is $\tau(\ell)\sim\ell^{2/3}\varepsilon^{-1/3}$, much shorter than the time scale $S^{-1}$ of the mean shear when $\ell\ll L$: small eddies adjust many times while the mean shear changes them only slightly. The large-scale anisotropy enters small scales only through the energy flux, which is a scalar. Quantitatively the anisotropic influence of shear on scale $\ell$ is of relative order $S\tau(\ell)$, which decreases as $(\ell/L)^{2/3}$. Corrsin's criterion: shear is negligible for scales $\ell<L_S=(\varepsilon/S^3)^{1/2}$ (the shear length scale).
+
+\textbf{Numbers.} A jet shear layer with $S=100\ \mathrm s^{-1}$, $\varepsilon=10\ \mathrm{m^2s^{-3}}$, $\nu=1.5\times10^{-5}\ \mathrm{m^2s^{-1}}$: $L_S=(10/10^6)^{1/2}=3.2$ mm, $\eta=0.136$ mm, $L_S/\eta\approx23$. So only scales between $\eta$ and about $L_S$ (a factor $\sim20$ in size) are isotropic: at this Reynolds number the isotropic range is short. At scale $\ell=L/100$ the ratio of timescales is $(1/100)^{2/3}=0.046$.
+
+\textbf{Mistake.} Local isotropy is statistical and approximate. A non-zero skewness of $\partial u/\partial x$ (of order $-0.5$ in experiments) is \emph{not} a sign of anisotropy: it is allowed by isotropy and reflects vortex stretching. Real tests use isotropic relations, e.g.\ $\overline{(\partial v/\partial x)^2}=2\,\overline{(\partial u/\partial x)^2}$; measured ratios deviate from $2$ by amounts that decrease with Reynolds number.
+\end{qa}
+
+%%CH 11
+\begin{qa}[20241029\#6]{In a fully developed turbulent flow in a straight circular pipe of radius $R$ (axisymmetric mean flow along $z$), what is the dominant orientation of the angular momentum (vorticity) of the largest turbulent eddies, and what is its mean value by symmetry?}\label{ch11:note-20241029-6}
+\textbf{Intuition.} The mean velocity $U(r)$ falls from the centre to the wall, so the mean flow is a stack of sliding shells: its vorticity points around the circumference. The largest eddies are made from this shear (they are bent, stretched and tilted fragments of it), so they inherit a preferred sense of rotation about the azimuthal direction; instantaneously they are tilted and scattered.
+
+\textbf{Mathematics.} In cylindrical coordinates the mean vorticity is $\Omega_\theta=-\mathrm dU/\mathrm dr>0$. Averaging the vorticity of eddies over the ensemble keeps this azimuthal part and the symmetry $\theta\to-\theta$ (reflection) forces the mean of the radial and axial components to vanish. The net swirl (angular momentum about the pipe axis) is zero: mean $W=0$ and the fluctuating azimuthal velocity has zero mean. The largest eddies in the near-wall region are elongated streamwise streaks and hairpin vortices whose heads (spanwise-azimuthal vorticity) are inherited from the mean shear and whose legs are streamwise: individual eddies have a streamwise component of either sign.
+
+\textbf{Numbers.} Using the logarithmic law $\mathrm dU/\mathrm dy=u_\tau/(\kappa y)$ with $\kappa=0.41$ (von K\'arm\'an constant, textbook value $\approx0.4$), $u_\tau=0.05$ m/s, $R=0.05$ m, $y=0.025$ m: $\Omega_\theta=0.05/(0.41\times0.025)=4.9\ \mathrm s^{-1}$. An eddy of size $\ell=0.025$ m with velocity $\sim u_\tau$ has vorticity $\sim u_\tau/\ell=2\ \mathrm s^{-1}$: the same order, so the mean shear is strong enough to orient the large eddies.
+
+\textbf{Remember.} Mean vorticity: azimuthal. Mean angular momentum about the axis: zero. The orientation of an individual large eddy is only partially aligned with the mean vorticity.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241030\#1]{What does isotropic turbulence mean precisely: invariance of the statistics under rotations and reflections of the axes? Does it imply equal normal stresses, why would directionality (a preferred direction) of a flow destroy isotropy, and if one rotates the axes do the flow properties stay the same? (Merges 20241030 item 3 and 20241101 item 3.)}\label{ch13:note-20241030-1}
+\textbf{Meaning.} Turbulence is statistically isotropic if the probability laws of all fluctuating quantities are unchanged by any rotation (and, for mirror-symmetric isotropy, reflection) of the coordinate axes. It is a statement about \emph{statistics}, not about each instantaneous field. Consequences: the Reynolds stress is spherical, $\overline{u_iu_j}=\frac23k\delta_{ij}$ so $\overline{u^2}=\overline{v^2}=\overline{w^2}$ and all shear stresses vanish; any mean vector (e.g.\ mean velocity fluctuation, a scalar flux, a mean scalar gradient) must vanish, since the only vector unchanged by all rotations is $\bm0$. A flow with a preferred direction (mean shear, gravity, a mean pressure gradient, rotation) has statistics that change when the axes are rotated, hence is anisotropic. Your answer (invariance under rotation/reflection, equal intensities, no fluxes) is correct.
+
+\textbf{Worked example.} Fluctuation intensities $u'=0.5,\ v'=w'=0.4$ m/s: $\overline{u_iu_j}=\mathrm{diag}(0.25,0.16,0.16)$, $k=0.285$, anisotropy $b_{11}=\overline{u^2}/2k-\frac13=0.105$, $b_{22}=b_{33}=-0.053$. Rotate the axes by $30^\circ$ about $z$: $\overline{u'^2}=0.25\cos^230^\circ+0.16\sin^230^\circ=0.2275$ and a shear stress $\overline{u'v'}=(0.25-0.16)\cos30^\circ\sin30^\circ=0.039$ appears: the numbers change with axes, so the flow is not isotropic. For $\mathrm{diag}(a,a,a)$ every rotation returns the same matrix.
+
+\textbf{Remember.} Rotating the axes changes the \emph{components}; isotropy means the statistics are the same in every rotated frame, which holds only for the spherical tensor.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241030\#2]{If turbulence is globally isotropic (statistics invariant under rotations about any point), must it also be globally homogeneous (statistics invariant under translations), and locally homogeneous and locally isotropic? And conversely?}\label{ch13:note-20241030-2}
+\textbf{Proof of the first claim.} Isotropy about a point $A$ includes the half-turn about any axis through $A$. Take two parallel axes, one through $A$ and one through $B$: a half-turn about the first maps $x\mapsto2A_\perp-x_\perp$ (in the plane perpendicular to the axis, along the axis it is unchanged), the second does the same about $B$; their composition is the translation $x\mapsto x+2(B-A)_\perp$. Since $A,B$ and the axis direction are arbitrary, translations by every vector are symmetries of the statistics: homogeneity. So ``isotropic about every point'' implies homogeneous.
+
+\textbf{Caveat.} Isotropy about a \emph{single} point does not imply homogeneity (a spherical blob of turbulence is isotropic about its centre only). 
+
+\textbf{Local versions.} Global homogeneity and isotropy trivially imply the local ones (at small separations $r\ll L$). The converse fails: Kolmogorov's local isotropy holds at scales $\ell\ll L$ in a sheared, inhomogeneous flow while the large scales are neither homogeneous nor isotropic. A homogeneous sheared flow with constant mean shear $S$ is homogeneous but anisotropic ($\overline{uv}\ne0$).
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241030\#4]{In the picture of the energy cascade, each eddy of size $\ell$ breaks into eddies of size $\ell/2$. Why should the broken-down eddies fill the space (the total volume covered stays the same), and what changes if they do not?}\label{ch29:note-20241030-4}
+\textbf{Answer.} Space-filling is an assumption of the simplest (Richardson--Kolmogorov 1941) cartoon, not a law. If each parent of volume $\ell^3$ splits into $8$ children of size $\ell/2$ (volume $\ell^3/8$ each), the children cover the parent's volume, every point of space is occupied by eddies of every size and the energy flux $\varepsilon$ is the same everywhere: that gives $\delta u(\ell)\sim(\varepsilon\ell)^{1/3}$ exactly.
+
+\textbf{If they do not fill space.} Suppose only $N=6$ of the $8$ children are active. After $n$ generations the fraction of volume that is active is $(6/8)^n$: $0.0563$ for $n=10$. The fractal dimension of the active set is $D=\log_26=2.585<3$. Because the same flux $\varepsilon$ must pass through fewer eddies, each active eddy carries more than average: intermittency. In the $\beta$-model, $\zeta_p=p/3+(3-D)(1-p/3)$; for an illustrative $D=2.8$ one gets $\zeta_2=0.733$ instead of $2/3$ (and $\zeta_3=1$ always, as it must by the exact four-fifths law). Intermittency corrections are small for the second-order moment but grow with $p$.
+
+\textbf{Remember.} Space-filling is the K41 idealisation; real dissipation is concentrated in a fraction of space, which is what intermittency means.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241030\#6]{A Markov chain $X_0,X_1,\dots$ has the natural filtration $\mathcal F_n=\sigma(X_0,\dots,X_n)$. What can be said about this filtration? Are its elements $\mathcal F_n$ all identical, and what does the Markov property say about it?}\label{ch20:note-20241030-6}
+\textbf{Answer.} The filtration of a Markov process is as large as for any process: $\mathcal F_n\subsetneq\mathcal F_{n+1}$ strictly, in general (the atoms are the paths $x_0,\dots,x_n$, whose number grows). The sets are not identical. What the Markov property says is a statement about \emph{conditional laws with respect to this filtration}: $\Pr(X_{n+1}=y\mid\mathcal F_n)=\Pr(X_{n+1}=y\mid X_n)$, i.e.\ the conditional law of the future given $\mathcal F_n$ is $\sigma(X_n)$-measurable; the extra information in $\mathcal F_n\setminus\sigma(X_n)$ (the past before $n$) is irrelevant for prediction.
+
+\textbf{Example.} Two-state chain with $P=\begin{pmatrix}0.95&0.05\\0.15&0.85\end{pmatrix}$. Whatever the history, if $X_n=0$ then $\Pr(X_{n+1}=1\mid\mathcal F_n)=0.05$; two-step law $P^2=\begin{pmatrix}0.91&0.09\\0.27&0.73\end{pmatrix}$ so $\Pr(X_{n+2}=1\mid\mathcal F_n)=0.09$ if $X_n=0$ and $0.73$ if $X_n=1$. $\mathcal F_n$ has $2^{n+1}$ atoms but the conditional law takes only two values. Note: a function of a Markov chain need not be Markov; a Markov process in a smaller filtration may fail the property in a larger one.
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241030\#7]{How do triadic interactions in Fourier space relate to the physical-space picture of eddy breakdown in the energy cascade?}\label{ch29:note-20241030-7}
+\textbf{Intuition.} The advective term $\bm u\cdot\nabla\bm u$ multiplies two velocity fields, and in Fourier space the product of waves with wavevectors $\bm p$ and $\bm q$ is a wave with $\bm k=\bm p+\bm q$: three wavevectors $\bm k+\bm p+\bm q=0$ form a triad. Physically, two eddies deform each other and create a third, of a different size: that is ``breakdown'' (vortex stretching/folding) seen mode by mode.
+
+\textbf{Numbers.} Take $\bm p=(4,0,0)$ and $\bm q=(0,4,0)$: the generated mode has $|\bm k|=4\sqrt2=5.66$, i.e.\ a factor $\sqrt2$ in wavenumber. The energy transfer in the cascade proceeds by many such local steps (comparable wavenumbers): for $\Re_L=10^4$, $k_\eta L\approx\Re_L^{3/4}=1000$ and $\log1000/\log\sqrt2=19.9\approx20$ steps are needed. Each step at wavenumber $k$ takes a time $\sim\tau(k)\propto k^{-2/3}$; for steps of factor $2$ in scale the times form a geometric series with ratio $2^{-2/3}=0.63$ so the total is $1/(1-0.63)=2.7$ large-eddy turnover times: the cascade is fast and ends at the smallest scales in finite time.
+
+\textbf{Remember.} A triad conserves energy ($\sum$ over the three modes of the nonlinear transfer vanishes) but distributes it; non-local triads (very different wavenumbers) exist but local ones dominate the flux.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241030\#8]{If the smallest eddies of turbulence become smaller as the Reynolds number increases, is a low-Reynolds-number simulation not preferable when accuracy is the primary concern?}\label{ch13:note-20241030-8}
+\textbf{Answer.} Accuracy has two meanings. (a) \emph{Numerical} accuracy for the equations as posed: a DNS that resolves the Kolmogorov scale is accurate at any $\Re$; at higher $\Re$ it only costs more. (b) \emph{Physical} relevance: a low-$\Re$ flow is a different flow (no inertial range, different intermittency, different dissipation coefficient), so its accuracy as a model of a high-$\Re$ flow is poor. One simulates the Reynolds number one needs, with sufficient resolution, not the one that is cheapest.
+
+\textbf{Cost numbers.} Assume a periodic box of side $2\pi$ with $L=1$, pseudo-spectral dealiased with $k_{\max}=N/3$, requirement $k_{\max}\eta\ge1.5$ and $\eta/L=\Re_L^{-3/4}$: $N\ge4.5\,\Re_L^{3/4}$. $\Re_L=10^3$: $N\ge800$; $10^4$: $4500$; $10^5$: $25\,000$. Memory grows as $N^3\propto\Re^{9/4}$ and cost as $\Re^3$. An \emph{under}-resolved high-$\Re$ run (few points per $\eta$) is the one that is inaccurate: energy piles up at the highest wavenumbers.
+
+\textbf{Remember.} Low-$\Re$ simulations are cheaper, not more accurate for high-$\Re$ physics.
+\end{qa}
+
+%%CH 10
+\begin{qa}[20241030\#9]{In a round turbulent jet of exit diameter $D$ the shear layer at the nozzle edge has a strong velocity gradient, so shear production of turbulence should act at once. Why does the jet not become turbulent immediately at $x/D\approx0$ instead of waiting until $x/D\approx10$--$15$, and is external forcing applied downstream?}\label{ch10:note-20241030-9}
+\textbf{Answer.} The premise needs a correction: turbulence production starts at the nozzle lip, and the shear layer becomes turbulent within roughly the first diameter. What happens at $x/D\approx10$--$15$ is something else: the centre of the jet is reached by the growing shear layers (end of the potential core at roughly $x/D\sim5$--$6$) and the whole cross-section approaches a self-similar fully developed turbulent state; hot-wire/PIV experiments are made there because the statistics are self-similar, not because turbulence starts there.
+
+\textbf{Why not exactly at $x=0$.} Production is $-\overline{u'v'}\,\partial U/\partial y$, and needs fluctuations: in a clean nozzle the exit boundary layer is laminar and thin, with $u'v'\approx0$. The shear layer is Kelvin--Helmholtz unstable, and small disturbances (nozzle noise, free-stream turbulence) grow exponentially with distance. For a $\tanh$ layer the amplification rate of the fastest wave is of order $0.1/\theta$ per unit streamwise distance, where $\theta$ is the momentum thickness (assumption, order of magnitude); growth by a factor $10^4$ ($\ee^{9.2}$) takes about $10^2\theta$, i.e.\ for $\theta/D\sim0.005$ about $0.5D$. Then roll-up, pairing and breakdown to small-scale turbulence follow within about $1D$. No external forcing is needed (though forcing can be added to control the process).
+
+\textbf{Remember.} Shear gradient is necessary, not sufficient; instability growth takes distance. Self-similarity needs further distance.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241030\#10]{What do stationary and independent increments mean for a Wiener process $W_t$, and why are these properties needed?}\label{ch20:note-20241030-10}
+\textbf{Definition.} $W_0=0$, continuous paths, and for $s<t$ the increment $W_t-W_s$ (i) is independent of everything up to time $s$ (independent increments, equivalently independent of $\mathcal F_s$), (ii) has a law depending only on $t-s$ (stationary increments), namely $N(0,t-s)$.
+
+\textbf{Why needed.} Independence gives the Markov and martingale property and the covariance $\E[W_sW_t]=\min(s,t)$: e.g.\ $\mathrm{Corr}(W_1,W_2)=1/\sqrt2=0.707$. Stationarity gives time-homogeneous noise (no preferred time), so variance grows linearly: $\Var(W_t)=t$. Without independence the process is something else: fractional Brownian motion with Hurst exponent $H=0.7$ has stationary but positively correlated increments; consecutive unit increments have correlation $2^{2H-1}-1=0.32$ and the variance grows as $t^{1.4}$, so it is not a martingale or Markov process. Without stationarity (time-dependent diffusion $\sigma(t)$) one gets a time-changed Brownian motion.
+
+\textbf{Remember.} These two properties plus continuity pin down the process uniquely (Brownian motion with drift).
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241030\#11]{Why must the increments of a Wiener process be normally distributed, and could they instead follow, say, an exponential distribution?}\label{ch20:note-20241030-11}
+\textbf{Answer.} If increments are stationary and independent, $W_t=\sum_{i=1}^n(W_{it/n}-W_{(i-1)t/n})$ is a sum of $n$ i.i.d. pieces for every $n$ (the law is infinitely divisible). Adding \emph{continuity of paths} excludes jumps: the probability of a large increment over a tiny step must vanish faster than the step, $\Pr(|\Delta W|>\epsilon)=o(\Delta t)$ for each $\epsilon>0$ (Lindeberg condition). Then, by the central limit theorem applied to these small pieces, the sum is Gaussian. So Gaussianity is a \emph{consequence} of independence, stationarity and path continuity (finite variance).
+
+\textbf{Exponential increments.} The exponential law is infinitely divisible (Gamma process), but the resulting process is a pure-jump increasing process: over time step $\mathrm dt$ jumps of fixed size occur with probability $\propto\mathrm dt$, violating continuity. Numbers: for a Gaussian with step $\mathrm dt=10^{-4}$, $\Pr(|\Delta W|>0.1)=\Pr(|Z|>10)=1.5\times10^{-23}$; for a process with jumps arriving at rate $1$, the same probability is about $10^{-4}$, $10^{19}$ times larger. A turbulence analogue: Gaussian increments at large scales, heavy-tailed at small scales (intermittency), where one needs a different, non-Brownian model.
+
+\textbf{Remember.} Gaussian $=$ the unique fully continuous Lévy process.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241030\#12]{Why are the paths of a Wiener process continuous everywhere but nowhere differentiable?}\label{ch20:note-20241030-12}
+\textbf{Continuity.} $\E|W_{t+h}-W_t|^{2m}=C_mh^m$, so by Kolmogorov's continuity criterion paths are H\"older continuous of every order $\gamma<\frac{m-1}{2m}\to\frac12$: roughly $|\Delta W|\sim h^{1/2}\to0$.
+
+\textbf{Non-differentiability.} The difference quotient $(W_{t+h}-W_t)/h\sim N(0,1/h)$ has variance $1/h\to\infty$: it does not converge. For $h=10^{-4}$ its standard deviation is $100$ and $\Pr(|\text{quotient}|<1)=\Pr(|Z|<0.01)=0.008$. The quadratic variation confirms roughness: $\sum(\Delta W)^2\to T$; simulated with $n=10^4$ steps on $[0,1]$: $0.988$ ($1\pm\sqrt{2/n}=1\pm0.014$). A differentiable path would give $\sum(\Delta W)^2\approx T\,\max|\Delta W|\to0$.
+
+\textbf{Fluid analogy.} Inertial-range velocity increments $\delta u(r)\sim r^{1/3}$ are H\"older-$1/3$: rough, but at the finite-viscosity cutoff $\eta$ the field is smooth. Brownian motion corresponds to H\"older $1/2$ with no cutoff, an idealisation of a velocity of a molecule or a particle in the Smoluchowski limit.
+\end{qa}
+
+%%CH 20
+\begin{qa}[20241030\#13]{Why is Brownian motion called the continuous analogue of a simple random walk, when the random walk has steps of exactly $\pm1$ and the Wiener process has Gaussian increments of any size? (This question and the next on Donsker's theorem, items 13--15 of the page, are answered together.)}\label{ch20:note-20241030-13}
+\textbf{Intuition.} Look at a random walk from far away. Steps of size $1$ become invisible, only the accumulated drift of thousands of steps is seen, and by the central limit theorem that sum is Gaussian. The Gaussian increment of Brownian motion is not a ``step''; it is the total over a macroscopic time window containing very many microscopic steps.
+
+\textbf{Donsker's theorem (invariance principle).} Let $S_k=\xi_1+\dots+\xi_k$ with i.i.d. $\xi_i$, mean $0$, variance $1$. Define the rescaled piecewise-linear path $W^{(n)}_t=S_{\lfloor nt\rfloor}/\sqrt n$. Then $W^{(n)}\Rightarrow W$ in distribution as processes on $C[0,1]$: not only fixed-time laws but functionals of the whole path (maximum, first passage time, ...) converge. Why $\sqrt n$: $\Var(S_{nt})=nt$, so dividing by $\sqrt n$ gives variance $t$. Steps become $\pm1/\sqrt n$ (for $n=10^4$: $\pm0.01$) at time spacing $1/n$.
+
+\textbf{Numerical check.} $\Pr(\max_{t\le1}W_t\ge1)=2\Pr(W_1\ge1)=0.3173$ (reflection principle). Walk simulations with $2\times10^4$ paths: $n=10$: $0.223$; $n=100$: $0.324$; $n=1000$: $0.314$. The convergence is visible in the figure; the discretisation error is $O(1/\sqrt n)$ (a walk can miss the level between lattice points).
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\textwidth]{ch20_note_donsker}\caption{Left: the scaled random walk $S_{\lfloor nt\rfloor}/\sqrt n$ for $n=10$ (red), $100$ (blue) and $10000$ (black); the last looks like a continuous Brownian path. Right: probability that the maximum on $[0,1]$ exceeds $a$: Brownian motion $2P(W_1\ge a)$ (solid) and simulated scaled walks with $n=10,100,1000$ (symbols), which approach the curve as $n$ grows.}\label{ch20:fig-note-donsker}\end{figure}
+
+\textbf{Remember.} Donsker$=$functional CLT: the random walk's scaling limit is Brownian motion regardless of the step distribution (universality), which is why Brownian motion models diffusion of many different systems.
+\end{qa}
+
+%%CH 11
+\begin{qa}[20241101\#1]{Near a solid wall, is there a hypothetical situation in which the large-scale eddies of the turbulence are isotropic?}\label{ch11:note-20241101-1}
+\textbf{Answer.} Not in any realistic situation; at best approximately and far from the wall. The wall imposes impermeability: the wall-normal velocity must vanish at $y=0$, so normal fluctuations are blocked (they are ``splatted'' into tangential motion) within a distance of order the eddy size $\ell$. Mean shear $\mathrm dU/\mathrm dy$ adds a preferred direction. Eddies of size $\ell\ll y$ are not influenced and may be locally isotropic; the largest eddies, of size comparable to the distance to the wall, are blocked.
+
+\textbf{Idealised case (rapid-distortion/blocking picture).} Take isotropic turbulence of intensity $u_\infty$ (each component $u_\infty^2$, total $3u_\infty^2$) approaching a wall suddenly inserted, with no mean shear. If the normal component vanishes at the wall and the total energy is conserved, the tangential components share it: $\overline{u_t^2}=1.5u_\infty^2$ each, $\overline{u_n^2}=0$ (inviscid blocking theory of Hunt \& Graham): strongly anisotropic. So the large scales become isotropic only when the distance from the wall is much larger than their size, or if the boundary does not block the flow.
+
+\textbf{Remember.} A wall is itself a preferred direction (its normal), so wall-bounded turbulence at scales comparable to $y$ cannot be isotropic.
+\end{qa}
+
+%%CH 11
+\begin{qa}[20241101\#2]{Can the turbulence near a perforated boundary (a plate with many holes through which the fluid can pass) be isotropic?}\label{ch11:note-20241101-2}
+\textbf{Answer.} More nearly isotropic than at a solid wall, but generally not exactly. The blocking is caused by the impermeability condition; with perforations the normal fluctuation is only partly blocked. Illustrative energy-conserving model: let $\beta\in[0,1]$ be the blocked fraction of the normal component (solid wall $\beta=1$, no plate $\beta=0$): $\overline{u_n^2}=(1-\beta)u_\infty^2$, each tangential component $(1+\beta/2)u_\infty^2$. For an open area ratio $0.5$ take $\beta\approx0.5$: $0.5$ and $1.25$, ratio $2.5$ versus $\infty$ at a wall. Added effects: the holes produce jets and wakes of their own (the perforated plate is a turbulence generator, as in grid turbulence), whose turbulence is anisotropic with $u'/v'$ typically a little above $1$ and relaxes towards isotropy downstream. Thus: $\beta\to0$ recovers isotropy, but a real perforated wall in a mean flow also has mean shear.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241101\#4]{What is meant by the ``leakless pipe'' analogy for the energy cascade in turbulence?}\label{ch13:note-20241101-4}
+(I interpret the phrase as the standard analogy of the cascade as a pipe through which energy flows without leaking; the question text does not define it.)
+
+\textbf{Analogy.} Energy enters at the large scales (a tap), is passed down from scale to scale (the pipe) and leaves as heat at the small scales (the outlet). In the inertial range the pipe has no leaks: viscous dissipation is negligible there, so the flux through every cross-section (wavenumber $k$) is the same, $\Pi(k)=\varepsilon$. A pipe of constant discharge $Q$ with wider and narrower sections: the speed changes but the flow rate does not.
+
+\textbf{How leakless?} With the Kolmogorov spectrum $E=C\varepsilon^{2/3}k^{-5/3}$ ($C\approx1.5$, textbook), the fraction of the dissipation occurring below wavenumber $k$ is $\int_0^k2\nu k'^2E\,\mathrm dk'/\varepsilon=\tfrac32C(k\eta)^{4/3}$. At $k\eta=0.01$: $0.5\%$; $0.03$: $2\%$; $0.1$: $10\%$; $0.3$: $45\%$. So the leaks are small until $k\eta\sim0.1$, the beginning of the dissipation range.
+
+\textbf{Limits.} The analogy fails for backscatter (local flux can be negative), intermittency (flux fluctuates in space) and for non-stationary flows (the pipe stores energy while filling).
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241101\#5]{Why is the Reynolds number at the Kolmogorov scale equal to $1$?}\label{ch13:note-20241101-5}
+\textbf{Answer.} By definition. The Kolmogorov scales are the unique length, velocity and time built from $\nu$ and $\varepsilon$: $\eta=(\nu^3/\varepsilon)^{1/4}$, $u_\eta=(\nu\varepsilon)^{1/4}$, $\tau_\eta=(\nu/\varepsilon)^{1/2}$. Then $\Re_\eta=u_\eta\eta/\nu=(\nu\varepsilon)^{1/4}(\nu^3/\varepsilon)^{1/4}/\nu=1$ exactly. The physical content is the claim that this is the scale at which viscosity and inertia balance, which is borne out as the dissipation spectrum peaks at wavenumbers about $k\eta\approx0.2$ (order one fraction of $1/\eta$) rather than at exactly $1$.
+
+\textbf{Scale-dependent Reynolds number.} With $u(\ell)=(\varepsilon\ell)^{1/3}$ in the inertial range, $\Re(\ell)=u(\ell)\ell/\nu=(\ell/\eta)^{4/3}$ (using $\varepsilon=\nu^3/\eta^4$). At $\ell=\eta$: $1$; $10\eta$: $21.5$; $100\eta$: $464$; $1000\eta$: $10^4$. Inertia wins above $\eta$ and viscosity below, the crossover being gradual ``of order $1$''.
+\end{qa}
+
+%%CH 11
+\begin{qa}[20241101\#6]{Can turbulence alone heat water to its boiling point, and what is the ballpark range of temperature rises that a moving fluid experiences from turbulent dissipation? (This merges items 6 and 7 of the page.)}\label{ch11:note-20241101-6}
+\textbf{Physics.} Dissipated kinetic energy becomes internal energy: heating rate per unit mass $\mathrm dT/\mathrm dt=\varepsilon/c_p$ (adiabatic). Water needs $c_p\Delta T=4186\times80=3.35\times10^5$ J/kg to go from $20^\circ$C to $100^\circ$C.
+
+\textbf{Numbers.} (1) A strong laboratory stirring of $1$ kg of water with a $500$ W mixer ($\varepsilon=500$ W/kg): $3.35\times10^5/500=670$ s $\approx11$ min (neglecting losses, as in Joule's paddle-wheel experiment; boiling itself needs further latent heat). (2) Typical engineering turbulence $\varepsilon\sim1$ W/kg: $3.9$ days. (3) Atmospheric turbulence $\varepsilon\sim10^{-2}\ \mathrm{m^2s^{-3}}$: $10^{-2}/1005=10^{-5}$ K/s $=0.036$ K/h. (4) A $100$ m waterfall: $gh/c_p=981/4186=0.23$ K if all energy dissipates. (5) Water at $10$ m/s brought to rest: $u^2/(2c_p)=0.012$ K; air at $100$ m/s: $5$ K (stagnation temperature rise, compressibility irrelevant at this order).
+
+\textbf{Answer.} Yes in principle, if you feed enough power for long enough and prevent heat loss, but ordinary turbulent flows produce only millikelvin to fraction-of-kelvin changes; supersonic and hypersonic flows are the exception (tens to thousands of kelvin).
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241101\#8]{What is the causal relation between the rate $\Pi$ at which energy is transferred between scales and the dissipation rate $\varepsilon$: does the transfer rate depend on the dissipation or the dissipation on the transfer rate?}\label{ch13:note-20241101-8}
+\textbf{Answer.} The dissipation follows the transfer. The large scales fix the energy flux $\Pi\sim u^3/L$ independently of $\nu$ (their dynamics is inertial). The small scales then adjust their size and gradients so that viscous dissipation equals the flux that arrives: $\varepsilon=\Pi$ in a statistically steady state. Viscosity decides \emph{where} (at $\eta=(\nu^3/\varepsilon)^{1/4}$) but not \emph{how much}.
+
+\textbf{Time dependence.} In unsteady situations they are not equal at each instant. If the forcing is suddenly doubled, $\Pi$ at the large scales doubles immediately, but the dissipation responds only after the extra energy has been handed down through all scales: with a scale ratio $2$ per step and turnover times $\propto\ell^{2/3}$ the delay is of the order of $\sum_n2^{-2n/3}\tau_L=2.7\,\tau_L$. Energy balance in the band $k>\kappa$: $\mathrm d/\mathrm dt\int_\kappa^\infty E\,\mathrm dk=\Pi(\kappa)-D(>\kappa)$.
+
+\textbf{Remember.} Cause: large-scale inertia. Effect: dissipation. In decaying turbulence $\varepsilon$ also follows from the large-scale state with a lag of a few eddy turnovers.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241101\#9]{Are eddies vortical structures, or just velocity fluctuations, or both? How should triadic interactions be interpreted in terms of eddies, and why is the word eddy used instead of vortex?}\label{ch13:note-20241101-9}
+\textbf{Answer.} ``Eddy'' is a statistical/scale notion: a localised pattern of velocity fluctuation of size $\ell$ (for example a band-pass component of the field in wavenumber space, or a wavelet/Fourier packet). A ``vortex'' is a coherent region of concentrated rotation (vorticity tube, positive $Q$). An eddy of size $\ell$ may contain vortices and strain regions and need not have closed streamlines. Hence both words are needed: eddies carry energy at scale $\ell$; vortices are structures that can exist across scales (Kolmogorov-scale vortex tubes of diameter about ten $\eta$, large hairpins).
+
+\textbf{Example.} The fluctuation $\bm u=(\sin y,0,0)$ has vorticity $\omega_z=-\cos y$ everywhere, strain $S_{xy}=\tfrac12\cos y$, so $|\Omega|^2=|S|^2$ and $Q=\tfrac12(|\Omega|^2-|S|^2)=0$: a pure shear, an ``eddy'' of wavelength $2\pi$ but not a vortex by the $Q$ criterion. In contrast, solid-body rotation $(-y,x,0)$ has $Q=\Omega^2/2>0$: a vortex.
+
+\textbf{Triads.} A triad of Fourier modes (three eddies of different sizes whose wavevectors sum to zero) exchanges energy; physically it describes how two eddies strain and stretch each other and create a third, i.e.\ vortex stretching at the level of statistics.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241103\#2]{If a turbulent field is isotropic with respect to a statistical property that is a vector (for example a mean velocity or a mean scalar flux), must the mean of that property vanish?}\label{ch13:note-20241103-2}
+\textbf{Answer.} Yes, if isotropy includes all rotations: a mean vector $\bm m$ is unchanged by every rotation $R$, $R\bm m=\bm m$ for all $R$, which is only possible for $\bm m=0$ (a rotation about an axis not parallel to $\bm m$ changes it). Likewise an isotropic second-order tensor must be $\propto\delta_{ij}$ and an isotropic third-order tensor $\propto\epsilon_{ijk}$ (non-zero only without mirror symmetry).
+
+\textbf{Subtleties.} (i) Pseudo-vectors (vorticity, angular momentum) are unchanged under reflections; the mean vorticity of a mirror-symmetric isotropic field still vanishes by rotation invariance. (ii) Mean helicity $\overline{\bm u\cdot\bm\omega}$ is a pseudo-scalar: allowed to be non-zero in isotropic turbulence lacking mirror symmetry (rotating, chiral flows), zero with it. (iii) This is why isotropic turbulence has no mean scalar flux or turbulent shear stress.
+
+\textbf{Numerical check.} The mean of $10^5$ random unit vectors uniform on the sphere came out $(0.0023,0.0022,-0.0007)$, consistent with zero at the sampling level $1/\sqrt{3N}=0.0018$ per component.
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241103\#3]{What does the energy spectrum $E(k)$ of a perfectly uniform laminar flow $\bm u=\bm U$ (constant in space) look like?}\label{ch29:note-20241103-3}
+\textbf{Answer.} All the energy is at zero wavenumber: $E(k)=\tfrac12|\bm U|^2\,\delta(k)$. A constant has a single Fourier component ($k=0$, the mean). In a periodic box the spectrum has one non-zero bin, $k=0$; there is nothing at $k>0$. For $U=2$ m/s the total is $\tfrac12U^2=2$ J/kg, entirely in the mean. If one subtracts the mean (fluctuation spectrum) the spectrum is identically zero. In a measurement the spectrum would not be empty: a probe with noise of standard deviation $\sigma=0.01$ m/s sampled at $f_s=10$ kHz has a flat noise floor $2\sigma^2/f_s=2\times10^{-8}\ \mathrm{m^2s^{-1}}$ (one-sided), which is what one sees instead of the ideal empty spectrum.
+
+\textbf{Remember.} A smooth laminar flow has an exponentially decaying spectrum at high $k$; a turbulent one has a power-law range. A uniform flow is the extreme: a spike at $k=0$.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241103\#4]{Can the Reynolds number of a turbulent flow be increased while keeping the size of the smallest scales (the Kolmogorov length $\eta$) fixed, so that scale separation still occurs, and how?}\label{ch13:note-20241103-4}
+\textbf{Answer.} Yes, by making the large scale larger. With $\eta=(\nu^3/\varepsilon)^{1/4}$ fixed at fixed $\nu$, $\varepsilon$ is fixed. The large eddies satisfy $\varepsilon\sim u^3/L$, so $u\sim(\varepsilon L)^{1/3}$ and $\Re_L=uL/\nu\propto L^{4/3}$, i.e.\ $L/\eta=\Re_L^{3/4}$ grows as $L$ grows. Example: $\Re_L=10^4\to10^5$ requires $L\to5.6L$ at fixed $\eta$ ($10^{3/4}=5.62$) while $u$ grows by $5.6^{1/3}=1.78$.
+
+\textbf{What does not work.} Changing only $\nu$ at fixed $L,\varepsilon$ changes $\eta\propto\nu^{3/4}$. Keeping both $L$ and $\eta$ fixed fixes $\Re_L$ (since $L/\eta=\Re_L^{3/4}$): the scale ratio \emph{is} the Reynolds number. For a simulation this means a bigger box with the same grid spacing: $N\propto L/\eta$ grows.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241103\#5]{If the Reynolds number is the ratio of inertial to viscous forces, shouldn't the Reynolds number based on the integral length scale be infinite because viscosity barely acts on the large eddies? What does a Reynolds number based on a length scale mean physically?}\label{ch13:note-20241103-5}
+\textbf{Answer.} ``Barely acts'' is exactly what a large finite number means: $\Re_L=u'L/\nu$ is the ratio of the inertial term $u'^2/L$ to the viscous term $\nu u'/L^2$ at scale $L$, e.g.\ $\Re_L=10^4$ means viscous forces are $10^{-4}$ of inertial ones, small but not zero (it would be infinite only for $\nu=0$). Your reading is right: the Reynolds number at scale $\ell$ is the ratio of inertial to viscous effects \emph{at that scale}.
+
+\textbf{Equivalent reading.} $\Re(\ell)=\dfrac{\ell/u(\ell)\ \text{vs}\ \ell^2/\nu}{}$: ratio of the viscous diffusion time $\ell^2/\nu$ to the eddy turnover time $\ell/u(\ell)$. In the inertial range $\Re(\ell)=(\ell/\eta)^{4/3}$: for $L=0.1$ m and $\eta=10^{-4}$ m, $\Re_L=1000^{4/3}=10^4$; at $\ell=10\eta$: $21.5$; at $\eta$: $1$. It tells which process (nonlinear transfer or viscous smoothing) is faster at that scale.
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241103\#6]{Beyond the dimensional-analysis argument, why does the turbulence energy spectrum in the inertial range follow $E(k)\propto k^{-5/3}$? What happens physically, and if viscosity is negligible at intermediate scales why is the energy not the same in all wavenumbers (a flat spectrum)? (Merges items 6 and 22 of the page.)}\label{ch29:note-20241103-6}
+\textbf{Physical mechanism.} Energy passes from eddy to eddy with no loss in the inertial range, so the \emph{flux} (energy per unit time) is the same at each scale, $\Pi=\varepsilon$. The spectrum does not show equal energy per wavenumber but equal flux. An eddy of wavenumber $k$ contains energy $u_k^2\sim kE(k)$ and hands it on in a turnover time $\tau_k\sim1/(ku_k)$. Constant flux means $u_k^2/\tau_k=ku_k^3=\varepsilon$, hence $u_k\sim(\varepsilon/k)^{1/3}$ and $kE\sim u_k^2$: $E\sim\varepsilon^{2/3}k^{-5/3}$.
+
+\textbf{Why not flat.} A flat $E(k)=E_0$ would give $u_k^2=kE_0$ and flux $ku_k^3=E_0^{3/2}k^{5/2}$, increasing with $k$: more energy would pass through smaller scales than enters at the large ones, impossible without a source. Equal flux requires small eddies to hold less energy but turn over faster. River analogy: discharge $Q=Av$ constant; where the channel is narrow the water is fast.
+
+\textbf{Numbers.} Relative to $k=1$ (units of $\varepsilon$ and $k=1$): $k=1,10,100$: $u_k=1,\ 0.464,\ 0.215$; $\tau_k=1,\ 0.215,\ 0.0464$; flux $u_k^2/\tau_k=1,1,1$. The energy per octave drops by $10^{-2/3}$ per decade while the turnover rate rises as $10^{2/3}$.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241103\#7]{What happens at the molecular level when kinetic energy of turbulence is dissipated into heat, and how can this happen when at low Reynolds number the Kolmogorov scale is still large compared with molecular scales?}\label{ch13:note-20241103-7}
+\textbf{Molecular picture.} The fluid is a continuum at the scales of interest; dissipation is the work done by viscous stress $\tau_{ij}=2\mu S_{ij}$ on the strain, $\Phi=2\mu S_{ij}S_{ij}$ per unit volume. Microscopically viscosity is molecular momentum exchange: molecules crossing between layers of different mean velocity carry momentum, collisions redistribute it, and the organised kinetic energy of the layers becomes random thermal motion (internal energy). The Kolmogorov scale marks the size at which the continuum velocity gradients are strong enough for this exchange to remove energy as fast as it arrives; the process itself is molecular, but the rate is set by the continuum gradient $S$.
+
+\textbf{Numbers.} Air at room temperature, $\nu=1.5\times10^{-5}\ \mathrm{m^2/s}$, mean molecular speed $\bar c\approx466$ m/s, kinetic theory $\nu\approx\tfrac12\bar c\lambda_{mfp}$ gives $\lambda_{mfp}\approx6\times10^{-8}$ m. For modest turbulence ($\varepsilon=0.1\ \mathrm{m^2s^{-3}}$): $\eta=(\nu^3/\varepsilon)^{1/4}=0.43$ mm, so $\lambda_{mfp}/\eta\approx10^{-4}$: a huge number of molecular collisions per Kolmogorov eddy, justifying the continuum. A large $\eta$ at low $\Re$ makes the continuum assumption \emph{better}, not worse.
+
+\textbf{Remember.} At low $\Re$ dissipation occurs at all scales (no cascade, no separation); at high $\Re$ it is concentrated near $k\eta\sim0.2$.
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241103\#8]{Can an energy pile-up (accumulation of energy at some scale) really occur through a mismatch between the energy-cascade rate and the dissipation rate? If yes, give physical examples; if not, what prevents it?}\label{ch29:note-20241103-8}
+\textbf{Answer.} Yes. Four examples. (1) \emph{Transients}: if input exceeds dissipation, $\mathrm dK/\mathrm dt=P-\varepsilon>0$ and energy accumulates until the cascade has transported it down; with $P=2\varepsilon$, $K$ doubles in $K_0/\varepsilon\approx1.5\,\tau_L$ (taking $K_0\approx1.5u^2$, $\varepsilon\approx u^3/L$). (2) \emph{Bottleneck}: in real 3D turbulence the spectrum has a small bump at $k\eta\approx0.1$--$0.3$ above the $-5/3$ law, because viscosity damps non-local transfer before the local cascade can pass all energy on. (3) \emph{Two dimensions}: energy cascades to large scales (inverse cascade); without large-scale friction it accumulates in the gravest mode (condensate). (4) \emph{Under-resolved simulations}: a truncated inviscid or weakly viscous computation piles energy at the highest retained wavenumbers (truncated Euler tends to equipartition) as in an under-resolved Burgers run.
+
+\textbf{What prevents it in steady 3D turbulence.} The balance $\Pi(k)=\varepsilon$: the nonlinear term is conservative and the viscous term grows as $k^2$ so that dissipation always catches up at high enough $k$.
+\end{qa}
+
+%%CH 24
+\begin{qa}[20241103\#9]{Does ``global existence of a solution'' of a PDE mean that the solution exists at every point of the spatial domain and at all times?}\label{ch24:note-20241103-9}
+\textbf{Answer.} ``Global'' refers to \emph{time}: a global solution exists for all $t\in[0,\infty)$; a local solution only on $[0,T^*)$ with $T^*<\infty$ possible. The solution is a function $u(\bm x,t)$ on the whole spatial domain by definition. The real issue is \emph{regularity}: the solution may cease to exist as a smooth function at a finite time (blow-up), even though the equation makes sense.
+
+\textbf{Example.} Inviscid Burgers $u_t+uu_x=0$ with $u_0=-\sin x$: smooth up to $t^*=1/\max(-u_0')=1$, after which characteristics cross and a shock forms; the classical solution is only local. The ODE $\dot y=y^2$, $y(0)=1$, has the solution $y=1/(1-t)$, which exists on $[0,1)$. The viscous Burgers equation has global smooth solutions for all $t$. For 3D Navier--Stokes, global smooth existence is the open question (see the related question on the existence and regularity of Navier--Stokes solutions in this chapter).
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241103\#10]{What is the stochastic Burgers equation, why is it used as a model of turbulence, and what exact energy balance does it satisfy?}\label{ch29:note-20241103-10}
+\textbf{Definition.} $\partial_tu+u\partial_xu=\nu\partial_x^2u+\dot f(x,t)$ with $\dot f$ a random forcing, white in time, smooth in space: $\mathrm du+(u u_x-\nu u_{xx})\mathrm dt=\sigma\cos x\ \mathrm dW_t$ on a $2\pi$-periodic domain. It keeps the advective nonlinearity of Navier--Stokes without pressure, generating shocks (thin dissipative layers) and an energy cascade, and is linked to the Kardar--Parisi--Zhang surface-growth equation by $u=-\partial_xh$.
+
+\textbf{Exact balance.} By It\^o's formula $\mathrm d(\tfrac12u^2)=u\,\mathrm du+\tfrac12(\mathrm du)^2$. Average over $x$: the nonlinear term gives $\int u^2u_x\mathrm dx=0$ (conservative), the noise term $u\sigma\cos x\,\mathrm dW$ has zero mean, and the It\^o correction is $\tfrac12\sigma^2\overline{\cos^2x}=\sigma^2/4$. In a statistically steady state $\nu\overline{u_x^2}=\sigma^2/4=:\varepsilon$ \emph{independent of $\nu$}: for $\sigma=1$, $\varepsilon=0.25$ whatever the viscosity: the dissipative anomaly (a model of Taylor's postulate) holds exactly.
+
+\textbf{Remember.} Steady stochastic forcing fixes the dissipation; $\nu$ only fixes the shock thickness ($\sim\nu/\Delta u$).
+\end{qa}
+
+%%CH 24
+\begin{qa}[20241103\#11]{What does regularity of a partial differential equation mean and why do we need it?}\label{ch24:note-20241103-11}
+\textbf{Meaning.} Regularity is the smoothness of the solution: how many derivatives it has and in what function space (continuous, $C^k$, Sobolev $H^s$, analytic). It is needed because (i) the equation, e.g.\ $\partial_tu=\nu\Delta u-\bm u\cdot\nabla u$, contains derivatives, so a classical solution must have them; (ii) the quality of numerical approximation depends on it; (iii) uniqueness and continuous dependence on data (well-posedness) are proved in such spaces; (iv) physical energy balances like $\varepsilon=2\nu\overline{S_{ij}S_{ij}}$ need $\bm\nabla\bm u$ to exist.
+
+\textbf{Contrast.} The heat equation smooths: analytic for $t>0$. The wave equation preserves the roughness of data. Burgers develops a shock (loses regularity) in finite time. Navier--Stokes: regular in 2D; in 3D unknown.
+
+\textbf{Numbers (Fourier decay $\leftrightarrow$ smoothness).} For $\exp(\sin x)$ (analytic) the spectral derivative error with $N=12,16,24$ points is $3.8\times10^{-5},\ 1.8\times10^{-7},\ 9.6\times10^{-13}$; for a field with $|\hat u_k|\sim k^{-2}$ (a kink, like $|\sin x|$) the error would only decrease like $1/N$. The faster the coefficients decay, the more regular the field.
+\end{qa}
+
+%%CH 24
+\begin{qa}[20241103\#12]{Why is the Millennium Prize problem for Navier--Stokes about the existence and smoothness of solutions rather than about finding a solution, and would proving existence and uniqueness give the actual solution?}\label{ch24:note-20241103-12}
+\textbf{Answer.} The problem asks: for smooth finite-energy initial data in 3D, does a smooth solution exist for all time, or can it blow up? (It does not mention turbulence explicitly, and ``existence and uniqueness of turbulence'' is not the statement.) An existence theorem is not constructive: it does not provide a formula. Even for Lorenz-63 solutions exist and are unique for all times, but have no closed form and are chaotic, with $\lambda_1=0.903$, so predictions fail after a few Lyapunov times.
+
+\textbf{Why it matters.} If smooth global solutions exist, then the equations are a well-posed model of fluid motion, computations converge to them, and the energy dissipation $\nu\overline{|\nabla u|^2}$ is finite and meaningful. If blow-up exists, the continuum model would break down at some scale. Statistical theories of turbulence (cascade, spectra) are logically separate; a proof would not give the $-5/3$ law.
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241103\#13]{Are Wiener--Hermite functionals the same as Hermite polynomials?}\label{ch32:note-20241103-13}
+\textbf{Answer.} They are the infinite-dimensional version. For one standard Gaussian variable $\xi$ the (probabilists') Hermite polynomials $He_n(\xi)$ ($1,\ \xi,\ \xi^2-1,\ \xi^3-3\xi,\dots$) are orthogonal: $\E[He_mHe_n]=n!\delta_{mn}$ (e.g.\ $\E(\xi^2-1)^2=3-2+1=2$). For Gaussian white noise $\dot W(t)$ one has infinitely many independent Gaussian variables $\xi_i=\int\phi_i\,\mathrm dW$; the Wiener--Hermite (Wiener chaos) functionals are products $\prod_iHe_{n_i}(\xi_i)$ with $\sum n_i=n$ (multiple Wiener integrals of order $n$). Hermite polynomials are the building bricks; the functionals are their multivariate products (Cameron--Martin).
+
+\textbf{Example.} $Y=\ee^{\sigma\xi}=\sum c_nHe_n(\xi)$, $c_n=\sigma^n\ee^{\sigma^2/2}/n!$. For $\sigma=0.5$: $c=1.1331,\ 0.5666,\ 0.1416,\ 0.0236,\ 0.0030$. Mean $=c_0=1.1331$; variance $=\sum_{n\ge1}n!c_n^2=0.3210+0.0401+0.0033+0.0002\approx0.3647=\ee^{\sigma^2}(\ee^{\sigma^2}-1)$ (exact).
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241103\#14]{What does Fourier collocation mean for solving a PDE on a periodic domain, and how accurate is it compared with finite differences?}\label{ch32:note-20241103-14}
+\textbf{Idea.} Represent $u(x)$ by its values at $N$ equally spaced points $x_j=2\pi j/N$, interpret them as a trigonometric polynomial (via the discrete Fourier transform), differentiate that polynomial exactly ($\widehat{u_x}=\mathrm ik\hat u$), and demand that the PDE holds \emph{at the collocation points}. The derivative operator is a dense circulant matrix; with the FFT it costs $O(N\log N)$. The nonlinear terms are evaluated in physical space (pseudo-spectral method), requiring dealiasing.
+
+\textbf{Accuracy.} For $u=\exp(\sin x)$ the maximum error in $u_x$ was $4.3\times10^{-3}$ at $N=8$, $1.8\times10^{-7}$ at $N=16$ and $3\times10^{-15}$ at $N=32$, while the second-order central difference gave $0.34,\ 0.094,\ 0.026$ (errors $\propto N^{-2}$). See the figure with the quadrature question for the full curves (\cref{ch32:fig-note-quadcolloc}). Spectral accuracy (error decreasing faster than any power of $N$) holds for smooth periodic functions; for a function with a kink the error is only algebraic.
+
+\textbf{Remember.} Collocation: unknowns are point values, equations are enforced at points; Galerkin: unknowns are Fourier coefficients, equations projected. For periodic domains the two coincide up to aliasing.
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241103\#15]{What do the $n$th derivatives of a Gaussian function look like?}\label{ch32:note-20241103-15}
+\textbf{Formula.} $\dfrac{\mathrm d^n}{\mathrm dx^n}\ee^{-x^2/2}=(-1)^nHe_n(x)\,\ee^{-x^2/2}$: a Hermite polynomial times the Gaussian, so the $n$th derivative has $n$ zero crossings (the zeros of $He_n$) and $n+1$ lobes of alternating sign. $n=1$: odd, extrema at $x=\pm1$; $n=2$: the ``Mexican hat'' with zeros at $\pm1$; $n=3$: zeros at $0,\pm1.732$; $n=4$: zeros at $\pm0.742,\pm2.334$.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch32_note_gaussderiv}\caption{The first five derivatives of the Gaussian $\ee^{-x^2/2}$, each scaled to unit maximum: $n=0$ (black solid), $1$ (blue dashed), $2$ (red dash-dot), $3$ (cyan dotted), $4$ (magenta). The number of zero crossings equals $n$.}\label{ch32:fig-note-gaussderiv}\end{figure}
+
+\textbf{Uses.} In Fourier space multiplication by $(\mathrm ik)^n\ee^{-k^2/2}$, i.e.\ the derivative of a Gaussian filter is a smooth derivative operator: filtered gradients in LES with a Gaussian filter, derivative-of-Gaussian wavelets for edge/vortex detection, and Hermite functions as spectral basis.
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241103\#16]{How are Monte-Carlo simulations used for a stochastic advection equation, and in CFD in general, and how many samples are needed?}\label{ch32:note-20241103-16}
+\textbf{Method.} Draw $M$ independent realisations of the uncertain input $\omega_i$ (velocity, inlet profile, parameters), solve the \emph{deterministic} problem for each, and average the output: $\bar Y=\frac1M\sum Y(\omega_i)$. The error is statistical, $\sigma_Y/\sqrt M$, independent of the number of uncertain parameters, but slow.
+
+\textbf{Example.} $c_t+ac_x=0$, $c_0=\exp(-x^2/2s_0^2)$, $s_0=0.3$, speed $a\sim N(1,0.2^2)$. Exact mean at $x=1,t=1$: $\E c=\dfrac{s_0}{\sqrt{s_0^2+t^2\sigma_a^2}}\exp\!\bigl[-\tfrac{(x-\mu t)^2}{2(s_0^2+t^2\sigma_a^2)}\bigr]=0.8321$; output standard deviation $0.188$. Observed rms error of the MC mean over $300$ repeats: $M=10$: $0.061$; $100$: $0.018$; $1000$: $0.0062$; $10^4$: $0.0019$, i.e.\ $0.188/\sqrt M$. For a $1\%$ relative error (0.0083) one needs $M=(0.188/0.0083)^2\approx510$ runs; a CFD run taking $10$ core-hours then costs $5000$ core-hours.
+
+\textbf{Improvements.} Quasi-Monte Carlo, multilevel MC (many cheap coarse runs plus few fine ones), or polynomial chaos when the number of uncertain variables is small. For white-in-time stochastic advection one simulates particle paths by SDE with random increments, again averaging over samples.
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241103\#17]{What are circulant matrices, why does the Fourier basis diagonalise them, and how do they appear in numerical fluid mechanics?}\label{ch32:note-20241103-17}
+\textbf{Definition.} An $N\times N$ matrix with each row the previous one shifted cyclically by one place: $C_{jk}=c_{(k-j)\bmod N}$. It represents a translation-invariant (convolution) operator on a periodic grid.
+
+\textbf{Diagonalisation.} Let $\bm v_m=(1,\omega^m,\omega^{2m},\dots)$, $\omega=\ee^{2\pi\mathrm i/N}$. Then $(C\bm v_m)_j=\sum_kc_{k-j}\omega^{mk}=\omega^{mj}\sum_lc_l\omega^{ml}$, so $C\bm v_m=\lambda_m\bm v_m$ with $\lambda_m=\sum_lc_l\omega^{ml}$: the eigenvalues are the DFT of the first row, the eigenvectors are Fourier modes; hence $\det C=\prod_m\lambda_m$ and $C\bm x$ costs $O(N\log N)$ by FFT.
+
+\textbf{Examples ($N=4$).} $c=(2,-1,0,-1)$ (periodic second difference): $\lambda_m=2-2\cos(\pi m/2)=0,2,4,2$, $\det=0$ (the constant mode is in the null space), confirmed numerically. $c=(4,1,0,1)$: $\lambda=6,4,2,4$, $\det=192$ (numerical determinant $192.0$).
+
+\textbf{In fluids.} Periodic finite-difference derivative and Laplacian matrices and the Fourier collocation differentiation matrix are circulant; this is why periodic turbulence codes work with Fourier modes.
+\end{qa}
+
+%%CH 32
+\begin{qa}[20241103\#18]{What is the sensitivity (moment-based, first-order second-moment) method for propagating input uncertainty through a CFD model, and why is it less reliable for uncertainty quantification than sampling or polynomial chaos? (Merges items 18 and 19 of the page.)}\label{ch32:note-20241103-18}
+\textbf{Method.} Linearise the output $Y=g(\bm\theta)$ about the mean inputs $\bar{\bm\theta}$: $\E Y\approx g(\bar{\bm\theta})$, $\Var Y\approx\sum_i(\partial g/\partial\theta_i)^2\sigma_i^2$ (inputs independent). Derivatives come from adjoint or finite-difference runs: cost $\sim$ one run per parameter, not hundreds of samples.
+
+\textbf{Why unreliable.} It uses only the first two moments of the input and the local slope, so it fails when the response is nonlinear over the input spread, when inputs have large variance or heavy tails, or near bifurcations/regime changes (turbulence model constants, transition), and it depends on the modelling choice of nominal point.
+
+\textbf{Numbers.} $Y=\ee^{\sigma\xi}$, $\xi\sim N(0,1)$. $\sigma=0.5$: the method predicts mean $1$, variance $0.25$; exact $1.1331$ and $0.3647$ (variance $31\%$ low). $\sigma=1$: predicts $1$ and $1$; exact $1.649$ and $4.671$ (variance underestimated by $79\%$).
+
+\textbf{Remember.} Fine for small input spreads and nearly linear responses; otherwise use Monte Carlo or polynomial chaos.
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241103\#21]{Does the turbulent energy cascade become statistically steady, and can it be unsteady? What would an unsteady cascade look like?}\label{ch29:note-20241103-21}
+\textbf{Answer.} Forced turbulence reaches a statistically steady state in which averages (flux $\Pi(k)$, spectrum) no longer change, but the instantaneous flux fluctuates strongly in time and space with correlation time of an eddy turnover, including local backscatter ($\Pi<0$). So it is always ``unsteady'' instantaneously. Truly non-stationary cascades occur in: (i) decay after the forcing is switched off, $\varepsilon(t)$ falling as a power law; (ii) start-up: the cascade front proceeds from the forcing scale to the dissipation scale in a time $\sum_n\tau_n\approx2.7\tau_L$ (scale ratio $2$ per step, $\tau_n\propto\ell_n^{2/3}$), after which the spectrum is filled; (iii) time-periodic forcing, where flux at small $k$ lags behind the forcing by about that time; (iv) shear start-up or sudden strain.
+
+\textbf{Look.} The spectrum $E(k,t)$ at a start-up grows first at low $k$ and develops its $-5/3$ range from small to large $k$ as a front travelling down the spectrum; at the finest scales the response is delayed by the sum of the intermediate turnover times.
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241103\#23]{If the cascade rate and the dissipation rate are the same in homogeneous isotropic turbulence, why is that consistent when the energy that reaches the smallest scales is not the energy that first leaves the large scales?}\label{ch13:note-20241103-23}
+\textbf{Answer.} Equality holds for \emph{rates} in a steady state, not for individual parcels of energy. Consider the control volume $k>\kappa$ in wavenumber space: $\mathrm d/\mathrm dt\int_\kappa^\infty E\,\mathrm dk=\Pi(\kappa)-D(>\kappa)$ with $D(>\kappa)=\int_\kappa^\infty2\nu k^2E\,\mathrm dk$. Steady: $\Pi(\kappa)=D(>\kappa)$. For $\kappa$ in the inertial range nearly all dissipation lies above: $D(>\kappa)\approx\varepsilon(1-\tfrac32C(\kappa\eta)^{4/3})$, e.g.\ $\kappa\eta=0.01$: $99.5\%$ of $\varepsilon$. Like a conveyor belt: items taken from the belt at the top need not be the items leaving at the bottom, but in steady operation the rate in equals the rate out. For the Lin equation with forcing see \qref{ch29:more2-lin}.
+
+\textbf{Non-steady case.} If the input changes, they differ transiently (previous question): lag of order $2.7\tau_L$.
+\end{qa}
+
+%%CH 29
+\begin{qa}[20241103\#24]{If energy is injected only at the Kolmogorov scale, will the flow become turbulent?}\label{ch29:note-20241103-24}
+\textbf{Answer.} No: at the Kolmogorov scale the Reynolds number is $1$, so viscosity dominates and the nonlinear transfer cannot sustain a cascade. Quantitatively, inject power $\varepsilon$ at wavenumber $k_f$. Balancing with viscous dissipation $\varepsilon\approx\nu k_f^2u_f^2$ gives $u_f^2=\varepsilon/(\nu k_f^2)$ and a forcing-scale Reynolds number $\Re_f=u_f/(\nu k_f)=(k_f\eta_\varepsilon)^{-2}$ with $\eta_\varepsilon=(\nu^3/\varepsilon)^{1/4}$. For $k_f\eta_\varepsilon=1$: $\Re_f=1$; for $k_f\eta_\varepsilon=0.1$: $\Re_f=100$. Turbulence needs $\Re_f\gg1$, i.e.\ forcing at scales much larger than $\eta_\varepsilon$ (scale separation). In 3D there is no inverse cascade to carry energy upward, so forcing at small scales just heats the fluid (a small-scale laminar or weakly nonlinear flow).
+\end{qa}
+
+%%CH 13
+\begin{qa}[20241103\#25]{The Kolmogorov length $\eta=(\nu^3/\varepsilon)^{1/4}$ depends on the viscosity $\nu$, yet Taylor's postulate says dissipation is independent of viscosity. Is that a contradiction?}\label{ch13:note-20241103-25}
+\textbf{Answer.} No. The postulate concerns the \emph{rate} $\varepsilon$, which is fixed by the large scales; the \emph{size} $\eta$ at which it is dissipated is set by $\nu$ given $\varepsilon$. Water-tap analogy: the discharge is set by the supply; the narrower the drain the faster the water must flow through it, but the discharge is unchanged.
+
+\textbf{Numbers.} $\varepsilon=1\ \mathrm{m^2s^{-3}}$: $\nu=10^{-6}$: $\eta=32\ \mu$m; $\nu=10^{-5}$: $\eta=178\ \mu$m. $\eta\propto\nu^{3/4}$ changes by $5.6$ for a factor $10$ in $\nu$, $\varepsilon$ does not change. So reducing $\nu$ shrinks the smallest scales and raises the gradients ($\sim(\varepsilon/\nu)^{1/2}$) in exactly the proportion that keeps $\nu\overline{S^2}$ constant.
+\end{qa}

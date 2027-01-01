@@ -1,0 +1,256 @@
+%%CH 02
+\begin{qa}[notebook P487]{Find the maximum-entropy-rate real stochastic process $\{X_i\}$ (entropy rate meaning $\lim_n h(X_1,\dots,X_n)/n$) under (a) the constraint $\E X_i^2=1$ for all $i$ alone, and (b) the constraints $\E X_i^2=1$ and $\E X_iX_{i+1}=\frac12$ for all $i$; then (c) give the power spectrum $S(\lambda)=\sum_kR_k\ee^{-\ii k\lambda}$ of the optimal process in each case, where $R_k=\E X_iX_{i+k}$.}\label{ch02:cp-p487}
+\textbf{Idea.} Second moments fix an ``energy budget''; with only an energy budget, the most disordered (maximum-entropy) law is Gaussian. Each extra correlation constraint makes the process a little more predictable, so the entropy rate drops, and the optimum is the \emph{least} predictable Gaussian process with those correlations (Burg's theorem: for constraints $R_0,\dots,R_p$ it is the Gauss--Markov process of order $p$). Logarithms are base $2$.
+
+\textbf{(a)} By the chain rule and ``conditioning reduces entropy'', $h(X_1,\dots,X_n)=\sum_ih(X_i|X^{i-1})\le\sum_ih(X_i)\le\sum_i\tfrac12\log(2\pi\ee\,\E X_i^2)=\frac n2\log(2\pi\ee)$, because the Gaussian has the largest differential entropy for a given second moment. Equality needs independence and Gaussian marginals: $X_i$ i.i.d.\ $\mathcal N(0,1)$, entropy rate $\frac12\log(2\pi\ee)=2.047$ bits.
+
+\textbf{(b)} Again $h(X_i|X^{i-1})\le h(X_i|X_{i-1})$, and for any constant $a$, $h(X_i|X_{i-1})=h(X_i-aX_{i-1}|X_{i-1})\le h(X_i-aX_{i-1})\le\frac12\log\big(2\pi\ee\,\E(X_i-aX_{i-1})^2\big)$. With $R_0=1$, $R_1=\frac12$ the best choice is $a=R_1/R_0=\frac12$, giving $\E(X_i-\frac12X_{i-1})^2=R_0-R_1^2/R_0=\frac34$. Hence the rate is at most $\frac12\log(2\pi\ee\cdot\frac34)$. Equality holds for the Gaussian first-order autoregression
+\[X_i=\tfrac12X_{i-1}+Z_i,\qquad Z_i\ \text{i.i.d.}\ \mathcal N(0,\tfrac34),\]
+whose stationary variance is $\frac{3/4}{1-1/4}=1$ and whose lag-one correlation is $\frac12$, as required. Its entropy rate is $\frac12\log_2(2\pi\ee\cdot0.75)=2.047-0.208=1.840$ bits: the correlation costs $0.208$ bits per sample (the process is partly predictable from its past).
+
+\textbf{(c)} Spectra: (a) $S(\lambda)=1$ (white). (b) $R_k=(\frac12)^{|k|}$, so $S(\lambda)=\dfrac{3/4}{|1-\frac12\ee^{-\ii\lambda}|^2}=\dfrac{0.75}{1.25-\cos\lambda}$, $|\lambda|\le\pi$. Checks (done numerically): $\frac1{2\pi}\int S=1$, $\frac1{2\pi}\int S\cos\lambda=0.5$. The Kolmogorov--Szego formula $\frac12\log(2\pi\ee)+\frac1{4\pi}\int_{-\pi}^{\pi}\log S\,\dd\lambda$ gives $1.840$ bits for (b) and $2.047$ for (a). Equivalently, maximising $\int\log S$ under the moment constraints gives $1/S(\lambda)=c_0+c_1\cos\lambda$, an AR(1) spectrum.
+
+\textbf{What to remember.} Max-entropy under correlation constraints up to lag $p$ is the Gaussian AR($p$) process; the entropy rate is $\frac12\log(2\pi\ee\,\sigma_p^2)$ with $\sigma_p^2$ the one-step prediction error.
+\end{qa}
+
+\begin{qa}[notebook P493]{A stationary binary process $\{X_i\}_{i=-\infty}^\infty$, $X_i\in\{0,1\}$, is required to satisfy $\Pr\{X_i=X_{i+1}\}=\frac13$ for all $i$. (a) Which such process has the largest entropy rate? (b) What is that entropy rate?}\label{ch02:cp-p493}
+\textbf{Idea.} The only thing fixed is how often consecutive symbols agree, i.e.\ the distribution of the ``flip'' indicator $Z_i=X_i\oplus X_{i+1}$ ($\oplus$ = addition modulo $2$), which has $\Pr\{Z_i=1\}=\frac23$. The most random process makes these flips as unpredictable as possible: independent of everything else.
+
+\textbf{Upper bound.} By the chain rule and conditioning, $H(X_1,\dots,X_n)=H(X_1)+\sum_{i\ge2}H(X_i|X^{i-1})\le H(X_1)+\sum_{i\ge2}H(X_i|X_{i-1})$. Given $X_{i-1}$ the symbol $X_i$ and the flip $Z_{i-1}$ determine each other, so $H(X_i|X_{i-1})=H(Z_{i-1}|X_{i-1})\le H(Z_{i-1})=H_b(\frac13)$ where $H_b(p)=-p\log p-(1-p)\log(1-p)$. Thus $H(X^n)\le1+(n-1)H_b(\frac13)$ and the entropy rate is at most $H_b(\frac13)$.
+
+\textbf{Achieving it.} Equality needs (i) $X_i$ depends on the past only through $X_{i-1}$ (Markov) and (ii) $Z_{i-1}$ independent of $X_{i-1}$. Take $X_1$ uniform and $X_{i+1}=X_i\oplus Z_i$ with $Z_i$ i.i.d.\ Bernoulli$(\frac23)$ independent of $X_1$: a stationary two-state Markov chain with transition matrix $\begin{pmatrix}1/3&2/3\\2/3&1/3\end{pmatrix}$ (stay with probability $\frac13$, switch with probability $\frac23$) and uniform stationary law.
+
+\textbf{(b)} Entropy rate $H_b(\frac13)=\log_23-\frac23=0.918$ bits per symbol (compared with $1$ bit for fair i.i.d.\ coin flips: demanding that the symbol repeats only a third of the time costs $0.082$ bits).
+
+\textbf{What to remember.} A constraint on the pairwise statistics of a binary process makes the maximum-entropy process a Markov chain; here the symmetric chain whose flip bits are i.i.d.
+\end{qa}
+
+\begin{qa}[notebook P495]{Let $\{X_i\}$ be a stationary Markov chain on the three states $\{1,2,3\}$ whose states two steps apart are independent, $I(X_n;X_{n+2})=0$ for all $n$. (a) What is the maximum-entropy-rate process satisfying this constraint? (b) What is the maximum entropy rate if instead $I(X_n;X_{n+2})=\alpha$ for all $n$, for a given $\alpha$ with $0\le\alpha\le\log3$?}\label{ch02:cp-p495}
+\textbf{(a)} For a Markov chain the entropy rate is $H(X_2|X_1)\le H(X_2)\le\log3$ with equality iff $X_2$ is uniform and independent of $X_1$. The i.i.d.\ uniform process attains $\log_23=1.585$ bits and trivially has $I(X_n;X_{n+2})=0$. So the constraint is not active: the maximum-entropy process is i.i.d.\ uniform on $\{1,2,3\}$ (equivalently every row of the transition matrix equals $(\frac13,\frac13,\frac13)$).
+
+\textbf{(b) Upper bound.} Since $X_1\to X_2\to X_3$ is a Markov chain, the data-processing inequality gives $I(X_1;X_3)\le I(X_1;X_2)$. In a stationary chain $I(X_1;X_2)=H(X_2)-H(X_2|X_1)$, hence
+\[\bar H=H(X_2|X_1)\le H(X_2)-I(X_1;X_2)\le\log3-\alpha.\]
+This is attained at both ends: $\alpha=0$ (the i.i.d.\ uniform chain, rate $\log3$) and $\alpha=\log3$ (deterministic chain swapping states $1\leftrightarrow2$ and fixing $3$: $X_{n+2}=X_n$, rate $0$).
+
+\textbf{In between the bound is not attained.} Equality in the data-processing step needs $I(X_1;X_2|X_3)=0$ as well, i.e.\ $X_2$ must be as informative about $X_1$ as $X_3$ is; applying the chain twice usually blurs the dependence, and the numerical optimisation below confirms that the bound is not met for intermediate $\alpha$. I do not know a closed form for the true maximum; I computed it numerically (constrained optimisation over the $3\times3$ transition matrix, $30$ random starts per value, units bits):
+\begin{center}\begin{tabular}{lrrrr}\toprule $\alpha$ &$0.25$&$0.5$&$1.0$&$1.3$\\\midrule maximum rate&$1.143$&$0.943$&$0.497$&$0.179$\\ bound $\log3-\alpha$&$1.335$&$1.085$&$0.585$&$0.285$\\\bottomrule\end{tabular}\end{center}
+so for $0<\alpha<\log3$ the answer is strictly below $\log3-\alpha$ but follows it closely, and the optimum is not an i.i.d.\ process.
+
+\textbf{What to remember.} For a Markov chain, dependence two steps apart is at most the dependence one step apart; $\log|\mathcal X|-I(X_n;X_{n+2})$ bounds the entropy rate, and the constraint $I=0$ is simply satisfied by the unconstrained optimum, i.i.d.\ uniform.
+\end{qa}
+
+\begin{qa}[notebook P497]{Find the maximum-entropy-rate stationary binary stochastic process $\{X_i\}$, $X_i\in\{0,1\}$, in which the block $00$ never occurs, and compute its entropy rate.}\label{ch02:cp-p497}
+\textbf{Idea.} Among all processes confined to a set of allowed sequences the most random one is the one that treats all allowed long sequences as (asymptotically) equally likely, so its entropy rate is the growth rate of the number of allowed sequences. This is the same idea as the maximum-entropy principle: the uniform law on the allowed set.
+
+\textbf{Counting.} Let $N_n$ be the number of length-$n$ binary strings with no $00$. A valid string ends in $1$ (preceded by any valid string of length $n-1$) or in $01$ (preceded by a valid string of length $n-2$), so $N_n=N_{n-1}+N_{n-2}$ with $N_1=2$, $N_2=3$: Fibonacci numbers, $N_n\sim\varphi^{\,n}$ with the golden ratio $\varphi=\frac{1+\sqrt5}2=1.618$. The entropy rate is at most $\lim\frac1n\log N_n=\log_2\varphi=0.694$ bits.
+
+\textbf{The process.} A Markov chain on $\{0,1\}$: after a $0$ the next symbol is $1$ (probability $1$); after a $1$ the next symbol is $0$ with probability $p$ and $1$ with probability $1-p$. Its stationary law is $\mu_0=\frac p{1+p}$, $\mu_1=\frac1{1+p}$ and its entropy rate is $\mu_1H_b(p)=\dfrac{H_b(p)}{1+p}$. Setting the derivative to zero gives $(1+p)\log\frac{1-p}p=H_b(p)$, solved by $p=\frac{3-\sqrt5}2=\varphi^{-2}=0.382$ (then $\frac{1-p}p=\varphi$, and both sides equal $(1+p)\log\varphi$). The maximum is
+\[\bar H=\log_2\varphi=0.6942\ \text{bits per symbol},\]
+which I confirmed by a numerical maximisation of $H_b(p)/(1+p)$. So the best process emits a $1$ followed by a $0$ with probability $0.382$.
+
+\textbf{What to remember.} Forbidding $00$ lowers the rate from $1$ bit to $\log_2\varphi=0.694$ bits; the maximising chain is the one whose rate equals the growth rate of the number of allowed strings (``capacity of the constraint'').
+\end{qa}
+
+\begin{qa}[notebook P501]{A binary process $\{X_i\}$ with $X_i\in\{-1,+1\}$ is stationary with $R_0=\E X_i^2=1$ and $R_1=\E X_iX_{i+1}=\frac12$. (a) Find the maximum-entropy process with these constraints. (b) What is its entropy rate? (c) Is there a Bernoulli (i.i.d.) process satisfying the constraints?}\label{ch02:cp-p501}
+\textbf{Reduction.} $X_i^2=1$ automatically, so $R_0=1$ is no constraint. For $\pm1$ variables $X_iX_{i+1}=+1$ if the symbols agree and $-1$ otherwise, so $R_1=2\Pr\{X_i=X_{i+1}\}-1$; $R_1=\frac12$ means $\Pr\{X_i=X_{i+1}\}=\frac34$.
+
+\textbf{(a)} Write $X_{i+1}=X_iZ_i$ with the sign flip $Z_i\in\{\pm1\}$, $\Pr\{Z_i=-1\}=\frac14$. Then $H(X^n)=H(X_1)+\sum H(X_i|X^{i-1})\le1+\sum H(X_i|X_{i-1})=1+\sum H(Z_{i-1}|X_{i-1})\le1+(n-1)H_b(\frac14)$, with equality iff the chain is Markov and the flips are i.i.d.\ and independent of the state. So the maximum-entropy process is the stationary symmetric Markov chain: $X_1=\pm1$ equally likely, the symbol is repeated with probability $\frac34$ and flipped with probability $\frac14$, independently at each step.
+
+\textbf{(b)} Entropy rate $H_b(\frac14)=0.811$ bits per symbol.
+
+\textbf{(c)} Yes. An i.i.d.\ process with $\Pr\{X=+1\}=q$ has $\E X=2q-1=m$ and $R_1=m^2$; $R_1=\frac12$ requires $m=\pm\frac1{\sqrt2}$, i.e.\ $q=\frac{1+1/\sqrt2}2=0.854$ (or $0.146$). Check: $q^2+(1-q)^2=0.729+0.021=0.75$. Its entropy rate is $H_b(0.854)=0.601$ bits, below the maximum $0.811$, as it must be. The difference is that the Bernoulli process obtains its agreement probability from a biased marginal, while the maximum-entropy chain keeps the marginals fair (zero mean) and uses correlation instead.
+
+\textbf{What to remember.} The constraint is only on the second-order statistics $R_1$, so processes with a nonzero mean can satisfy it too, but they have lower entropy rate than the zero-mean Markov chain.
+\end{qa}
+
+\begin{qa}[notebook P505]{Find the maximum-entropy-rate real stochastic process $\{X_i\}$ with $\E X_i^2=1$ and $\E X_iX_{i+2}=\alpha$ for all $i$ ($|\alpha|<1$; the lag-one correlation $\E X_iX_{i+1}$ is not constrained). (a) What is the process? (b) What is the maximum entropy rate? (c) What is $\E X_iX_{i+1}$ for this process? (Be careful: the constrained lags are $0$ and $2$, not $0$ and $1$.)}\label{ch02:cp-p505}
+\textbf{Idea.} Burg's theorem (max-entropy under constraints on $R_0,\dots,R_p$ is the Gauss--Markov process of order $p$) only applies when \emph{all} lags up to $p$ are fixed. Here $R_1=r$ is free, so first take the best Gaussian process for each value of $r$ and then also maximise over $r$. Logarithms are base $2$.
+
+\textbf{Step 1: fix $r$.} For the constraints $R_0=1$, $R_1=r$, $R_2=\alpha$ the maximum entropy rate is $\frac12\log(2\pi\ee\,\sigma^2(r))$, where $\sigma^2(r)$ is the one-step prediction error of the Gaussian AR(2) process with those correlations,
+\[\sigma^2(r)=\frac{\det K_3}{\det K_2}=\frac{1-\alpha^2-2(1-\alpha)r^2}{1-r^2},\quad K_3=\begin{pmatrix}1&r&\alpha\\ r&1&r\\ \alpha&r&1\end{pmatrix},\ K_2=\begin{pmatrix}1&r\\ r&1\end{pmatrix}.\]
+
+\textbf{Step 2: choose $r$.} With $s=r^2$ one finds $\dfrac{\dd\sigma^2}{\dd s}=-\dfrac{(1-\alpha)^2}{(1-s)^2}<0$ (checked with a computer algebra system), so $\sigma^2$ is largest at $r=0$, where $\sigma^2=1-\alpha^2$. (The naive guess that the free lag is also correlated, as an AR(1) would suggest, lowers the rate.)
+
+\textbf{(a)} The optimum has $R_1=0$ and is the Gaussian process $X_i=\alpha X_{i-2}+Z_i$, $Z_i$ i.i.d.\ $\mathcal N(0,1-\alpha^2)$: the even-indexed and odd-indexed samples form two \emph{independent} AR(1) processes with coefficient $\alpha$ (stationary variance $\frac{1-\alpha^2}{1-\alpha^2}=1$). Its spectrum $S(\lambda)=\dfrac{1-\alpha^2}{|1-\alpha\ee^{-2\ii\lambda}|^2}$ has period $\pi$; numerically for $\alpha=\frac12$ it integrates to $R_0=1$, $R_2=0.5$, $R_1=0$.
+
+\textbf{(b)} Maximum entropy rate $\frac12\log_2\big(2\pi\ee(1-\alpha^2)\big)$ bits; for $\alpha=\frac12$ this is $1.840$ bits (white noise with the same power has $2.047$).
+
+\textbf{(c)} $\E X_iX_{i+1}=0$ (neighbours belong to the two independent subsequences).
+
+\textbf{What to remember.} Unconstrained lags are not forced to be zero in general; here they come out zero because correlating neighbours would reduce $\det K_3/\det K_2$.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook P485]{Among all probability densities $f$ on $x\ge0$ with prescribed $\E X=\alpha_1$ and $\E\ln X=\alpha_2$, find the one maximising the differential entropy $-\int f\ln f\,\dd x$. Which parametric family is it, and how are its parameters fixed?}\label{ch06:cp-p485}
+\textbf{Lagrange multipliers.} Maximise $-\int f\ln f+\lambda_0\int f+\lambda_1\int xf+\lambda_2\int(\ln x)f$. Setting the functional derivative to zero, $-\ln f-1+\lambda_0+\lambda_1x+\lambda_2\ln x=0$, so
+\[f(x)=\ee^{\lambda_0-1}\,x^{\lambda_2}\,\ee^{\lambda_1x}.\]
+Normalisability on $[0,\infty)$ needs $\lambda_1<0$ and $\lambda_2>-1$. Writing $k=\lambda_2+1>0$ and $\theta=-1/\lambda_1>0$ this is the \textbf{gamma family}
+\[f(x)=\frac{x^{k-1}\ee^{-x/\theta}}{\Gamma(k)\,\theta^k}.\]
+(Gibbs' inequality shows this stationary point is the global maximum, as in the usual max-entropy theorem.)
+
+\textbf{Fixing the parameters.} For the gamma law $\E X=k\theta$ and $\E\ln X=\psi(k)+\ln\theta$, where $\psi=\Gamma'/\Gamma$ is the digamma function. So $k\theta=\alpha_1$, and eliminating $\theta=\alpha_1/k$,
+\[\psi(k)-\ln k=\alpha_2-\ln\alpha_1.\]
+The left side increases from $-\infty$ (as $k\to0$) to $0$ (as $k\to\infty$), so there is exactly one solution $k$ whenever $\alpha_2<\ln\alpha_1$, which is the condition Jensen's inequality ($\E\ln X\le\ln\E X$) imposes on any feasible pair.
+
+\textbf{Numerical example.} For $\alpha_1=2$, $\alpha_2=0.5$ ($<\ln2=0.693$) the equation gives $k=2.744$, $\theta=0.729$; a numerical check reproduces $\E X=2.000$, $\E\ln X=0.500$, and the entropy is $h=\ln\Gamma(k)+k+\ln\theta+(1-k)\psi(k)=1.474$ nats.
+
+\textbf{What to remember.} A known mean gives the exponential law, a known geometric mean in addition gives the gamma law; the shape $k$ measures how far $\E\ln X$ lies below $\ln\E X$ (the exponential is $k=1$).
+\end{qa}
+
+\begin{qa}[notebook P489]{Random variables $X_1,\dots,X_n$ have prescribed joint densities for each pair of neighbours, $f_{X_1X_2},f_{X_2X_3},\dots,f_{X_{n-1}X_n}$ (consistent: neighbouring pairs share their common single-variable marginal). Show that among all joint densities with these pairwise marginals the one of maximum differential entropy is the first-order (possibly time-varying) Markov process, and write the maximising density $f^*(x_1,\dots,x_n)$.}\label{ch06:cp-p489}
+\textbf{The candidate.} The Markov density built from the given pairs is
+\[f^*(x_1,\dots,x_n)=f_{X_1X_2}(x_1,x_2)\prod_{i=3}^{n}f_{X_i|X_{i-1}}(x_i|x_{i-1})=\frac{\prod_{i=2}^{n}f_{X_{i-1}X_i}(x_{i-1},x_i)}{\prod_{i=2}^{n-1}f_{X_i}(x_i)}.\]
+Integrating $x_n$, then $x_{n-1}$, and so on shows that $f^*$ has exactly the prescribed pair marginals.
+
+\textbf{Proof by relative entropy.} Let $f$ be any density with the same pair marginals. Since $\ln f^*(x)=\sum_i\ln f_{X_{i-1}X_i}(x_{i-1},x_i)-\sum_i\ln f_{X_i}(x_i)$ is a sum of functions of at most two neighbouring variables, its expectation depends only on the pair marginals, so $-\int f\ln f^*=-\int f^*\ln f^*=h(f^*)$. Then
+\[h(f)=-\int f\ln f=-\int f\ln\frac f{f^*}-\int f\ln f^*=h(f^*)-D(f\|f^*)\le h(f^*),\]
+with equality iff $f=f^*$ (relative entropy is nonnegative).
+
+\textbf{Same result by the chain rule.} $h(X^n)=h(X_1)+\sum_ih(X_i|X^{i-1})\le h(X_1)+\sum_ih(X_i|X_{i-1})$, and the right side involves only pair marginals; equality iff $I(X_i;X_1,\dots,X_{i-2}|X_{i-1})=0$ for all $i$, which is the Markov property. The maximum value is $h(X_1)+\sum_{i\ge2}\big[h(X_{i-1},X_i)-h(X_{i-1})\big]$.
+
+\textbf{What to remember.} Fixing only neighbour marginals leaves everything else maximally random, which means conditionally independent given the neighbour: a Markov chain.
+\end{qa}
+
+\begin{qa}[notebook P490]{Let $f_0(x)$ be a given probability density and, for a function $r(x)$, let $g_\alpha$ be the density maximising the differential entropy $h$ over all densities $f$ with $\int f(x)r(x)\,\dd x=\alpha$. Take $r(x)=\ln f_0(x)$. Show that $g_{\alpha_0}=f_0$ for a suitable $\alpha_0$, so that every density is a maximum-entropy density for some constraint.}\label{ch06:cp-p490}
+\textbf{General solution.} With multipliers for $\int f=1$ and $\int fr=\alpha$, the maximiser has the form $g_\alpha(x)=\ee^{\lambda_0+\lambda_1r(x)}$. For $r=\ln f_0$ this is $g_\alpha(x)=\ee^{\lambda_0}f_0(x)^{\lambda_1}$, a ``tilted'' power of $f_0$, with $\lambda_0,\lambda_1$ fixed by normalisation and by the constraint $\int g\ln f_0=\alpha$. The choice $\lambda_1=1$, $\lambda_0=0$ reproduces $f_0$ itself, which is normalised automatically and has constraint value
+\[\alpha_0=\int f_0\ln f_0\,\dd x=-h(f_0).\]
+
+\textbf{Direct verification (no calculus).} Let $f$ be any density with $\int f\ln f_0=\alpha_0$. Then
+\[h(f)=-\int f\ln f=-\int f\ln\frac f{f_0}-\int f\ln f_0=-D(f\|f_0)-\alpha_0\le-\alpha_0=h(f_0),\]
+since $D(f\|f_0)\ge0$ with equality iff $f=f_0$. So $f_0$ is the unique maximiser of the entropy under the single constraint $\int f\ln f_0=-h(f_0)$, i.e.\ $g_{\alpha_0}=f_0$.
+
+\textbf{What to remember.} The maximum-entropy principle is not restrictive: the constraint ``mean of $\ln f_0$ equals its value under $f_0$'' makes any $f_0$ the answer. Familiar examples: $f_0$ Gaussian gives the variance constraint (as $\ln f_0$ is quadratic), $f_0$ exponential gives the mean constraint.
+\end{qa}
+
+\begin{qa}[notebook P491]{Random variables $X_1,\dots,X_n$ have $\E X_iX_{i+k}=R_k$ for $k=0,1,\dots,p$ (and all $i$ for which both indices lie in $1..n$), with $n>p$. A linear predictor of the last variable from its past is $\hat X_n=\sum_{i=1}^{n-1}b_iX_{n-i}$. Find $\max_f\min_b\E(X_n-\hat X_n)^2$, where the minimum is over the coefficients $b$ and the maximum over all joint densities $f$ of $X_1,\dots,X_n$ satisfying the correlation constraints.}\label{ch06:cp-p491}
+\textbf{Answer.} With $K_m$ the $m\times m$ Toeplitz matrix $(R_{|i-j|})$ built from $R_0,\dots,R_{m-1}$,
+\[\max_f\min_b\E(X_n-\hat X_n)^2=\sigma_p^2=R_0-\bm r^\top K_p^{-1}\bm r=\frac{\det K_{p+1}}{\det K_p},\quad\bm r=(R_1,\dots,R_p)^\top.\]
+
+\textbf{Upper bound (valid for every $f$).} The linear prediction error depends on $f$ only through second moments. Using only the last $p$ samples ($b_i=0$ for $i>p$) is allowed, and the best such predictor has error $\sigma_p^2$ computed from the Yule--Walker (normal) equations $K_p\bm a=\bm r$ with only $R_0..R_p$. The unrestricted minimum over $b$ cannot be larger, so $\min_b\le\sigma_p^2$ for every admissible $f$.
+
+\textbf{Attained.} Take the Gaussian autoregression $X_i=\sum_{j=1}^pa_jX_{i-j}+Z_i$ with $\bm a=K_p^{-1}\bm r$ and $Z_i$ i.i.d.\ $\mathcal N(0,\sigma_p^2)$ (stationary, with the Yule--Walker extension of $R_0..R_p$ to higher lags; it reproduces the given $R_0..R_p$). Since $Z_n$ is independent of the whole past, for any $b$: $\E(X_n-\hat X_n)^2=\sigma_p^2+\E\big(\sum_i(a_i-b_i)X_{n-i}\big)^2\ge\sigma_p^2$, with equality at $b=(a,0,\dots)$. So the maximum over $f$ equals $\sigma_p^2$ (and this process is also the maximum-entropy one, linking to the entropy bound on prediction error).
+
+\textbf{Numerical check.} $R=(1,0.5,0.2)$, $p=2$: $a=(0.533,-0.067)$, $\sigma_2^2=\det K_3/\det K_2=0.7467$; the AR(2) extension ($R_3=0.0733$, $R_4=0.0258$, $R_5=0.0089$) gives optimal error $0.7467$ for $n=4$ and $n=5$, while random other valid extensions of the covariance gave errors up to $0.737<0.7467$.
+
+\textbf{What to remember.} Data beyond what you know about (correlations beyond lag $p$) can only help a predictor; the worst case is the process for which they help not at all, namely the AR($p$) with the given correlations.
+\end{qa}
+
+\begin{qa}[notebook P492]{Find the maximum-entropy density $f(x)$ on $0\le x\le a$ (the answer may be given in parametric form) under constraints on the characteristic function $\Psi(u)=\int_0^a\ee^{\ii ux}f(x)\,\dd x$ at a given point $u_0$: (a) $\int_0^af(x)\cos(u_0x)\,\dd x=\alpha$; (b) $\int_0^af(x)\sin(u_0x)\,\dd x=\beta$; (c) a given complex value $\Psi(u_0)$; (d) what problem arises if $a=\infty$?}\label{ch06:cp-p492}
+\textbf{Method.} Maximise $-\int f\ln f$ with multipliers for normalisation and for each real constraint; stationarity gives the exponential of a linear combination of the constraint functions: $f=\exp\big(\lambda_0+\sum_j\lambda_jg_j(x)\big)$.
+
+\textbf{(a)} $f(x)=\exp\big(\lambda_0+\lambda_1\cos u_0x\big)$ on $[0,a]$, with $\lambda_0$ from $\int f=1$ and $\lambda_1$ from the cosine constraint.
+
+\textbf{(b)} $f(x)=\exp\big(\lambda_0+\lambda_2\sin u_0x\big)$ on $[0,a]$, with $\lambda_2$ from the sine constraint.
+
+\textbf{(c)} A complex value $\Psi(u_0)=\alpha+\ii\beta$ is two real constraints, so
+\[f(x)=\exp\big(\lambda_0+\lambda_1\cos u_0x+\lambda_2\sin u_0x\big)=\exp\big(\lambda_0+A\cos(u_0x-\phi)\big),\]
+with $A=\sqrt{\lambda_1^2+\lambda_2^2}$, $\phi=\arg(\lambda_1+\ii\lambda_2)$, three parameters fixed by $\int f=1$, $\int f\cos u_0x=\alpha$, $\int f\sin u_0x=\beta$. A feasible pair needs $|\Psi(u_0)|<1$ (and $(\alpha,\beta)$ inside the set of values attained by densities on $[0,a]$); $\lambda_1=\lambda_2=0$ (uniform density) corresponds to the value $\frac1a\int_0^a\ee^{\ii u_0x}\dd x$.
+
+\textbf{Example.} Take $a=2\pi$, $u_0=1$, constraint (a) with $\alpha=0.5$: $f(x)=\ee^{\lambda_1\cos x}/(2\pi I_0(\lambda_1))$ and $\E\cos X=I_1(\lambda_1)/I_0(\lambda_1)$ ($I_\nu$ modified Bessel functions), so $\lambda_1=1.159$ (numerical root); the density peaks at $x=0,2\pi$ (von Mises form).
+
+\textbf{(d)} For $a=\infty$ the integral $\int_0^\infty\exp(\lambda_0+\lambda_1\cos u_0x+\dots)\dd x$ diverges for every $\lambda_0$, because the exponent is periodic (bounded) and the integrand does not decay. So no normalisable density of the exponential form exists; indeed the entropy is then unbounded above under these constraints: one can move a little probability mass to a very long, almost uniform tail without changing the oscillatory moments appreciably, and the entropy grows without bound. The maximum entropy problem has no solution (supremum $+\infty$) unless an additional constraint (e.g.\ on $\E X$) is added.
+
+\textbf{What to remember.} Constraining oscillatory moments on a finite interval gives von Mises-like densities; entropy maximisation needs a compact support or a confining (decaying) constraint.
+\end{qa}
+
+\begin{qa}[notebook P494]{Let $Y=X_1+X_2$ where the real random variables satisfy $\E X_1^2=P_1$ and $\E X_2^2=P_2$. Find the maximum differential entropy of $Y$ and the density attaining it (a) if $X_1$ and $X_2$ are independent, (b) if they are allowed to be dependent; and (c) prove the answer of part (a).}\label{ch06:cp-p494}
+\textbf{(a) and (c): independent.} Independence makes variances add: $\Var Y=\Var X_1+\Var X_2=(P_1-\mu_1^2)+(P_2-\mu_2^2)\le P_1+P_2$ ($\mu_i=\E X_i$). The Gaussian maximises entropy for a given variance, so
+\[h(Y)\le\tfrac12\log\big(2\pi\ee\Var Y\big)\le\tfrac12\log\big(2\pi\ee(P_1+P_2)\big).\]
+Equality needs zero means and $Y$ Gaussian, attained by $X_1\sim\mathcal N(0,P_1)$, $X_2\sim\mathcal N(0,P_2)$ independent: $Y\sim\mathcal N(0,P_1+P_2)$. (Powers of independent Gaussian signals add.)
+
+\textbf{(b) dependent.} Now $\E Y^2=P_1+P_2+2\E X_1X_2$ and, by the Cauchy--Schwarz inequality, $\E X_1X_2\le\sqrt{P_1P_2}$, so $\E Y^2\le(\sqrt{P_1}+\sqrt{P_2})^2$. Then $h(Y)\le\frac12\log\big(2\pi\ee\,\E Y^2\big)\le\frac12\log\big(2\pi\ee(\sqrt{P_1}+\sqrt{P_2})^2\big)$, with equality when $X_2=\sqrt{P_2/P_1}\,X_1$ and $X_1\sim\mathcal N(0,P_1)$: perfectly correlated Gaussians, so $Y=(1+\sqrt{P_2/P_1})X_1\sim\mathcal N\big(0,(\sqrt{P_1}+\sqrt{P_2})^2\big)$. (The pair has no joint density, but $Y$ does.)
+
+\textbf{Numbers.} $P_1=1$, $P_2=4$: independent, $h=\frac12\log_2(2\pi\ee\cdot5)=3.208$ bits; dependent, $h=\frac12\log_2(2\pi\ee\cdot9)=3.632$ bits: perfect alignment adds $\log_2(3/\sqrt5)=0.424$ bits. (In both cases the power constraints are met: $\E X_1^2=1$, $\E X_2^2=4$.)
+
+\textbf{What to remember.} Incoherent (independent) powers add, $P_1+P_2$; coherent amplitudes add, $(\sqrt{P_1}+\sqrt{P_2})^2$, which is the largest possible output power.
+\end{qa}
+
+\begin{qa}[notebook P496]{Let $\{X_n\}$ be an arbitrary real-valued stochastic process and $\hat X_{n+1}=\E\{X_{n+1}|X^n\}$ the conditional mean (the minimum-mean-squared-error predictor of $X_{n+1}$ from the past $X^n=(X_1,\dots,X_n)$). (a) Find a lower bound on the mean squared prediction error $\E\big\{(X_{n+1}-\hat X_{n+1})^2\big\}$ in terms of the conditional differential entropy $h(X_{n+1}|X^n)$. (b) Is equality achieved when $\{X_n\}$ is a Gaussian process?}\label{ch06:cp-p496}
+\textbf{(a)} Fix a past value $x^n$. Given it, the error $\E\{(X_{n+1}-\hat X_{n+1})^2|x^n\}$ is the conditional variance $\sigma^2(x^n)$ of $X_{n+1}$, and the Gaussian has the largest entropy for a given variance: $h(X_{n+1}|x^n)\le\frac12\ln\big(2\pi\ee\,\sigma^2(x^n)\big)$, i.e.\ $\sigma^2(x^n)\ge\frac1{2\pi\ee}\ee^{2h(X_{n+1}|x^n)}$. Average over the past; since $t\mapsto\ee^{2t}$ is convex, Jensen's inequality gives $\E\,\ee^{2h(X_{n+1}|X^n=x^n)}\ge\ee^{2h(X_{n+1}|X^n)}$. Therefore
+\[\E\big\{(X_{n+1}-\hat X_{n+1})^2\big\}\ \ge\ \frac1{2\pi\ee}\,\ee^{2h(X_{n+1}|X^n)}\qquad(\text{nats; in bits }2^{2h}/(2\pi\ee)).\]
+
+\textbf{(b)} Yes. For a jointly Gaussian process the conditional law of $X_{n+1}$ given the past is Gaussian (so the first inequality is an equality) with a conditional variance that does not depend on the observed past (so $h(X_{n+1}|x^n)$ is constant and Jensen is an equality). Hence the bound is tight: the prediction error equals $\ee^{2h}/(2\pi\ee)$.
+
+\textbf{Example.} If $h(X_{n+1}|X^n)=1$ bit, no predictor, however clever, can have mean squared error below $2^{2}/(2\pi\ee)=0.234$; for a Gaussian process with conditional variance $0.234$ this is exactly achieved.
+
+\textbf{What to remember.} Low conditional entropy is necessary for low prediction error; for non-Gaussian processes the bound is not tight because the entropy only sees the ``Gaussian-equivalent'' variance.
+\end{qa}
+
+\begin{qa}[notebook P498]{(a) What is the parametric-form maximum-entropy density $f(x)$ on the real line satisfying the two conditions $\E X^8=a$ and $\E X^{16}=b$? (b) What is the maximum-entropy density satisfying the single condition $\E(X^8+X^{16})=a+b$? (c) Which of the two maximal entropies is larger?}\label{ch06:cp-p498}
+\textbf{(a)} Maximising $-\int f\ln f$ with multipliers gives an exponential of the constraint functions:
+\[f(x)=\exp\big(\lambda_0+\lambda_1x^8+\lambda_2x^{16}\big),\]
+with $\lambda_0,\lambda_1,\lambda_2$ fixed by $\int f=1$, $\E X^8=a$, $\E X^{16}=b$. Normalisability on the whole line requires $\lambda_2<0$ (or $\lambda_2=0$ and $\lambda_1<0$); $\lambda_1$ can have either sign (a positive $\lambda_1$ makes the density bimodal). Feasible data satisfy $b>a^2$ (Jensen/Cauchy--Schwarz: $\E X^{16}\ge(\E X^8)^2$, strict unless $X^8$ is constant).
+
+\textbf{(b)} One constraint with the function $g(x)=x^8+x^{16}$ gives
+\[f(x)=\exp\big(\lambda_0+\lambda(x^8+x^{16})\big),\qquad\lambda<0,\]
+with $\lambda_0$ from normalisation and $\lambda$ from $\E(X^8+X^{16})=a+b$. This is the special case $\lambda_1=\lambda_2$ of (a).
+
+\textbf{(c)} Every density satisfying the two conditions of (a) also satisfies the single condition of (b), so the feasible set of (a) is contained in that of (b); the maximum over a larger set cannot be smaller. Hence $h_{\max}^{(b)}\ge h_{\max}^{(a)}$, with equality iff the maximiser in (b) already has $\E X^8=a$ and $\E X^{16}=b$, equivalently iff the multipliers in (a) come out equal, $\lambda_1=\lambda_2$. Generically the inequality is strict.
+
+\textbf{What to remember.} Fewer constraints (a weaker, combined one) give a larger maximum entropy; with each constraint function comes one multiplier in the exponent.
+\end{qa}
+
+\begin{qa}[notebook P499]{Find the parametric form of the density $f$ with maximum differential entropy subject to the Laplace-transform condition $\int f(x)\ee^{-x}\,\dd x=\alpha$ (and $\int f=1$), and state what constraints on the parameter are needed for the solution to exist.}\label{ch06:cp-p499}
+\textbf{Form.} With multipliers for $\int f=1$ and $\int f\ee^{-x}=\alpha$, stationarity of $-\int f\ln f$ gives
+\[f(x)=\exp\big(\lambda_0+\lambda_1\ee^{-x}\big),\]
+where $\lambda_0$ follows from normalisation and $\lambda_1$ from the constraint.
+
+\textbf{Which supports allow a solution.} The function $\ee^{-x}$ tends to $0$ as $x\to\infty$, so $f\to\ee^{\lambda_0}>0$: a constant tail is never integrable. Hence for support $[0,\infty)$ or the whole line there is \emph{no} normalisable density of this form for any $(\lambda_0,\lambda_1)$ (on the whole line also $\lambda_1<0$ would be needed for $x\to-\infty$), and the problem has no maximiser: mass can be spread over longer and longer tails, which does not change $\int f\ee^{-x}$ appreciably but increases the entropy without limit (supremum $+\infty$). A solution exists when the support is bounded, say $[0,a]$; then $\lambda_1$ may be any real number, positive for $\alpha$ above the uniform-density value and negative below it, and the attainable values are $\ee^{-a}<\alpha<1$.
+
+\textbf{Example (support $[0,3]$, $\alpha=0.4$).} The uniform density gives $\alpha=(1-\ee^{-3})/3=0.317<0.4$, so the multiplier must be positive: numerically $\lambda_1=1.113$, which makes $f$ larger near $x=0$ where $\ee^{-x}$ is large; its entropy is $1.050$ nats, less than the uniform $\ln3=1.099$, as it must be.
+
+\textbf{What to remember.} Always check normalisability: the exponential-family form is only a candidate, and with a decaying constraint function and unbounded support it fails (the entropy sup is infinite, not attained).
+\end{qa}
+
+\begin{qa}[notebook P506]{(a) Find the minimum possible value of $\E X$ over all probability densities $f$ satisfying (i) $f(x)=0$ for $x\le0$, (ii) $\int f=1$, and (iii) differential entropy $h(f)=h$ (a prescribed value, in nats). (b) Solve the same problem if (i) is replaced by (i') $f(x)=0$ for $x\le a$.}\label{ch06:cp-p506}
+\textbf{(a)} Reverse the usual question. Among densities on $[0,\infty)$ with a given mean $\mu$ the exponential density $\frac1\mu\ee^{-x/\mu}$ has the largest entropy, $1+\ln\mu$ (proved by Gibbs' inequality, $D(f\|\text{exponential})\ge0$). Therefore any $f$ with support in $[0,\infty)$ and mean $\mu$ obeys
+\[h(f)\le1+\ln\mu\ \Longrightarrow\ \mu=\E X\ge\ee^{h-1}.\]
+Equality holds for the exponential density with mean $\ee^{h-1}$, whose entropy is exactly $h$ ($h$ may be any real number, since differential entropy can be negative). So
+\[\min\E X=\ee^{h-1}\quad(\text{i.e.\ }2^{h}/\ee\text{ if }h\text{ is in bits}).\]
+
+\textbf{(b)} Shift: $X'=X-a\ge0$ has the same entropy, $h(X')=h(X)=h$, so $\E X'\ge\ee^{h-1}$ and
+\[\min\E X=a+\ee^{h-1},\]
+attained by the shifted exponential $f(x)=\ee^{-(x-a)/\mu}/\mu$, $x\ge a$, $\mu=\ee^{h-1}$.
+
+\textbf{What to remember.} Entropy sets the minimum width: a density of entropy $h$ cannot be squeezed into a mean smaller than $\ee^{h-1}$ above its left edge.
+\end{qa}
+
+%%CH 20
+\begin{qa}[notebook P486]{Let $Q$ be a given probability mass function on $\{1,2,\dots\}$. Among all pmfs $P$ satisfying the linear constraints $\sum_xP(x)g_i(x)=\alpha_i$, $i=1,\dots,m$, we want the one minimising the relative entropy $D(P\|Q)$. (a) Use Lagrange multipliers to guess its parametric form. (b) Verify that this $P^*$ does minimise $D(P\|Q)$.}\label{ch20:cp-p486}
+\textbf{(a) Guess.} Minimise $J(P)=\sum_xP(x)\ln\frac{P(x)}{Q(x)}+\sum_{i=1}^m\mu_i\sum_xP(x)g_i(x)+\mu_0\sum_xP(x)$ (multipliers $\mu_i$ for the constraints, $\mu_0$ for $\sum P=1$). Differentiating with respect to $P(x)$: $\ln\frac{P(x)}{Q(x)}+1+\sum_i\mu_ig_i(x)+\mu_0=0$, so, absorbing constants and signs into $\lambda_i=-\mu_i$,
+\[P^*(x)=Q(x)\,\exp\Big(\sum_{i=1}^m\lambda_ig_i(x)+\lambda_0\Big),\]
+where $\lambda_0$ makes $P^*$ normalised and the $\lambda_i$ are chosen so that $P^*$ meets the $m$ constraints (if such $\lambda_i$ exist). For uniform $Q$ on a finite set this is the maximum-entropy theorem (exponential family).
+
+\textbf{(b) Verification.} Let $P$ be any pmf satisfying the constraints. Then
+\[D(P\|Q)=\sum_xP\ln\frac P{P^*}+\sum_xP\ln\frac{P^*}Q=D(P\|P^*)+\sum_i\lambda_i\alpha_i+\lambda_0,\]
+because $\sum_xP(x)\big[\sum_i\lambda_ig_i(x)+\lambda_0\big]=\sum_i\lambda_i\alpha_i+\lambda_0$ depends only on the constraint values, which $P$ shares with $P^*$. Applying the same identity to $P=P^*$ (where $D(P^*\|P^*)=0$) gives $D(P^*\|Q)=\sum_i\lambda_i\alpha_i+\lambda_0$. Hence
+\[D(P\|Q)=D(P\|P^*)+D(P^*\|Q)\ \ge\ D(P^*\|Q),\]
+with equality iff $P=P^*$ (nonnegativity of relative entropy): $P^*$ is the unique minimiser. This is a ``Pythagorean theorem'' for relative entropy (I-projection onto a linear family).
+
+\textbf{What to remember.} Minimum relative entropy to a reference $Q$ under linear constraints is $Q$ tilted by an exponential; maximum entropy is the special case $Q$ uniform.
+\end{qa}
+
+\begin{qa}[notebook P488]{Find the maximum-entropy joint probability mass function $p(x,y)$ on $\{1,2,3\}\times\{1,2,3\}$ whose marginals are $p(x)=(\frac12,\frac14,\frac14)$ for $X$ (row sums) and $p(y)=(\frac23,\frac16,\frac16)$ for $Y$ (column sums).}\label{ch20:cp-p488}
+\textbf{Guess and verify.} For any joint pmf, $H(X,Y)=H(X)+H(Y|X)\le H(X)+H(Y)$ since conditioning reduces entropy, with equality iff $X$ and $Y$ are independent. The marginals are fixed, so $H(X)+H(Y)$ is a constant upper bound and it is attained by the product $p(x,y)=p(x)p(y)$, which has the right marginals. In general: the maximum-entropy joint law with given marginals is the product of the marginals.
+
+\textbf{The table.}
+\begin{center}\begin{tabular}{c|ccc|c}$X\backslash Y$&1&2&3&\\\hline1&$\frac13$&$\frac1{12}$&$\frac1{12}$&$\frac12$\\2&$\frac16$&$\frac1{24}$&$\frac1{24}$&$\frac14$\\3&$\frac16$&$\frac1{24}$&$\frac1{24}$&$\frac14$\\\hline&$\frac23$&$\frac16$&$\frac16$&\end{tabular}\end{center}
+(for example $p_{11}=\frac12\cdot\frac23=\frac13$, $p_{22}=\frac14\cdot\frac16=\frac1{24}$).
+
+\textbf{Entropy.} $H(X)=1.5$ bits, $H(Y)=\frac23\log_2\frac32+\frac13\log_26=1.2516$ bits, so $H(X,Y)=2.7516$ bits (checked numerically from the table).
+
+\textbf{What to remember.} Given only marginals, the least informative joint law has no dependence at all; any correlation structure that you add lowers the joint entropy.
+\end{qa}
+
+%%CH 23
+\begin{qa}[notebook P502]{A particle of mass $m$ at height $Z\ge0$ in gravity $g$ has velocity $\bm V=(V_x,V_y,V_z)$. Maximise the joint differential entropy $h(Z,V_x,V_y,V_z)$ subject to the mean-energy constraint $\E\big(\frac12m|\bm V|^2+mgZ\big)=E_0$. Show that the optimal law has $\E\frac12m|\bm V|^2=\frac35E_0$ and $\E\,mgZ=\frac25E_0$, so that $\frac25$ of the energy is stored in the potential field regardless of $g$.}\label{ch23:cp-p502}
+\textbf{Maximum-entropy density.} One constraint with energy function $\mathcal E=\frac12m|\bm v|^2+mgz$ gives the Boltzmann law
+\[f(z,\bm v)\propto\exp(-\beta\mathcal E)=\exp\Big(-\tfrac{\beta m}2|\bm v|^2\Big)\exp(-\beta mg\,z),\quad z\ge0,\]
+with $\beta>0$ fixed by the energy ($\beta=1/k_BT$ in physical terms). The density factorises: the velocity components are independent Gaussians of variance $1/(\beta m)$, and $Z$ is exponential with rate $\beta mg$.
+
+\textbf{Energies.} Each velocity component has $\E\frac12mV_i^2=\frac1{2\beta}$, so the kinetic energy is $\frac3{2\beta}$ (three quadratic degrees of freedom, $\frac12k_BT$ each). The exponential law has $\E Z=\frac1{\beta mg}$, so $\E mgZ=\frac1\beta$ (a linear potential gives $k_BT$). Total $E_0=\frac5{2\beta}$, i.e.\ $\beta=\frac5{2E_0}$, and
+\[\E\tfrac12m|\bm V|^2=\tfrac35E_0,\qquad\E\,mgZ=\tfrac25E_0.\]
+The ratio does not depend on $g$ (or $m$): gravity only sets the length scale of the atmosphere, the mean height $\E Z=k_BT/(mg)$.
+
+\textbf{What to remember.} Equipartition: quadratic energy terms get $\frac12k_BT$ each, the linear gravitational term gets $k_BT$; the maximum-entropy density is the isothermal (barometric) atmosphere.
+\end{qa}

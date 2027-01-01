@@ -1,0 +1,884 @@
+%%CH 20
+\begin{qa}[20241012\#1]{Let $A_1,A_2,\dots$ be events on a probability space with $\sum_{n}\Pr(A_n)<\infty$ (the hypothesis of the first Borel--Cantelli lemma). Does the sequence of events then converge, what is the value of $\Pr(\limsup_nA_n)$, and what is the set $\limsup_nA_n$ itself?}\label{ch20:note-20241012-1}
+\textbf{Intuition.} Think of a hot-wire probe cut into consecutive time windows, and let $A_n$ be the event ``window $n$ contains a burst above a high threshold''. If the burst probabilities are so small that their sum is finite, then in any one long record you expect only a finite number of bursts: after some (random) window the record is quiet for ever. The lemma makes this precise.
+
+\textbf{Definitions.} For a sequence of sets, $\limsup_nA_n=\bigcap_{m\ge1}\bigcup_{n\ge m}A_n$ is the set of outcomes $\omega$ that lie in $A_n$ for \emph{infinitely many} $n$ (``$A_n$ infinitely often'', i.o.); $\liminf_nA_n=\bigcup_{m}\bigcap_{n\ge m}A_n$ is the set of outcomes that lie in all $A_n$ from some $n$ on. Always $\liminf\subseteq\limsup$. The sequence of sets converges at $\omega$ exactly when the indicator $\1_{A_n}(\omega)$ converges, i.e.\ when $\omega$ is in both sets or in neither.
+
+\textbf{Proof of the lemma (no independence needed).} The sets $B_m=\bigcup_{n\ge m}A_n$ decrease with $m$ and contain $\limsup A_n$. By monotonicity of $\Pr$ and the union bound,
+\begin{equation}\Pr(\limsup_nA_n)\le\Pr(B_m)\le\sum_{n\ge m}\Pr(A_n)\xrightarrow[m\to\infty]{}0,\end{equation}
+because the tail of a convergent series tends to zero. The left side does not depend on $m$, so it is $0$.
+
+\textbf{Answers.} (i) $\Pr(\limsup_nA_n)=0$: almost every outcome lies in only finitely many $A_n$. (ii) Since $\liminf\subseteq\limsup$ also $\Pr(\liminf A_n)=0$, so for almost every $\omega$ the indicator $\1_{A_n}(\omega)$ is $0$ for all large $n$; the sequence of events converges, almost surely, to the empty set. (iii) The set $\limsup_nA_n$ itself need not be empty: on $\Omega=[0,1]$ with Lebesgue measure take $A_n=[0,1/n^2]$; then $\sum\Pr(A_n)=\pi^2/6<\infty$ but $\limsup A_n=\{0\}$, a non-empty null set. (iv) The condition is sufficient, not necessary: $A_n=[0,1/n]$ has $\sum\Pr(A_n)=\infty$ yet $\limsup A_n=\{0\}$ is still null (the events are strongly dependent; the second lemma needs independence).
+
+\textbf{Worked example (computed).} Let $X_1,X_2,\dots$ be independent standard Gaussians and $A_n=\{|X_n|>c\sqrt{\ln n}\}$. Then $\Pr(A_n)\approx n^{-c^2/2}/(c\sqrt{\pi\ln n/2})$, summable iff $c^2/2>1$, i.e.\ $c>\sqrt2$. A simulation of $10^6$ variables gave: $c=2$: $\sum\Pr=0.20$, no exceedance at all; $c=1.5$: $\sum\Pr=1.56$, one exceedance (at $n=25$); $c=1.2$: $\sum\Pr=33.6$ (still growing), $31$ exceedances, the last at $n=882\,360$. \Cref{ch20:fig-note-bc} shows five runs for $\Pr(A_n)=1/n^2$ (a: counts freeze after a few events, $\sum=\pi^2/6=1.64$) and $\Pr(A_n)=1/n$ (b: the count keeps growing like $\ln n\approx14$ at $n=10^6$).
+\begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{ch20_note_nb3_bc}
+\caption{Number of events $A_k$, $k\le n$, that have occurred in five independent runs, on a logarithmic $n$ axis. (a) $\Pr(A_n)=1/n^2$ (summable): each curve stops rising after a few events, as the first lemma predicts. (b) $\Pr(A_n)=1/n$ (not summable, independent events): the curves keep rising without end, as the second lemma predicts.}\label{ch20:fig-note-bc}\end{figure}
+
+\textbf{What to remember.} Summable probabilities $\Rightarrow$ ``only finitely many'' with probability one, with no independence assumption. \textbf{Common mistake:} reading $\Pr(\limsup A_n)=0$ as $\limsup A_n=\emptyset$; it only says the set is a null set.
+\end{qa}
+
+\begin{qa}[20241012\#3]{A probability measure $\Pr$ on a $\sigma$-algebra $\mathcal F$ is a map with $\Pr(\Omega)=1$, $\Pr(A)\ge0$ and countable additivity ($\Pr(\bigcup_iA_i)=\sum_i\Pr(A_i)$ for pairwise disjoint events). How does one prove monotonicity, that is, that $A\subseteq B$ implies $\Pr(A)\le\Pr(B)$, and what other basic rules follow from the same argument?}\label{ch20:note-20241012-3}
+\textbf{Intuition.} Probability is mass: if the region $A$ lies inside the region $B$ of a fluid of total mass one, $B$ cannot hold less mass than $A$ because mass is never negative.
+
+\textbf{Step 1: $\Pr(\emptyset)=0$.} Apply countable additivity to the disjoint sequence $\emptyset,\emptyset,\dots$: $\Pr(\emptyset)=\sum_{i\ge1}\Pr(\emptyset)$. A non-negative number equal to an infinite sum of copies of itself must be $0$. \textbf{Step 2: finite additivity.} For disjoint $A,C$ take the sequence $A,C,\emptyset,\emptyset,\dots$; then $\Pr(A\cup C)=\Pr(A)+\Pr(C)$. \textbf{Step 3: monotonicity.} If $A\subseteq B$, write $B=A\cup(B\setminus A)$, a disjoint union of two events (both are in $\mathcal F$ because a $\sigma$-algebra is closed under differences). Then
+\begin{equation}\Pr(B)=\Pr(A)+\Pr(B\setminus A)\ge\Pr(A),\end{equation}
+because $\Pr(B\setminus A)\ge0$. Equality holds iff $\Pr(B\setminus A)=0$; strict inequality needs $B\setminus A$ to carry positive probability.
+
+\textbf{Consequences.} Taking $B=\Omega$ gives $\Pr(A)\le1$; the complement rule $\Pr(A^c)=1-\Pr(A)$ follows from $\Omega=A\cup A^c$; the inclusion--exclusion rule $\Pr(A\cup B)=\Pr(A)+\Pr(B)-\Pr(A\cap B)$ from writing $A\cup B=A\cup(B\setminus A)$; and the union bound $\Pr(\bigcup_iA_i)\le\sum_i\Pr(A_i)$ from disjointifying $A_i'=A_i\setminus\bigcup_{j<i}A_j$ and monotonicity.
+
+\textbf{Worked example.} Let $Z$ be a standard Gaussian. Then $\{|Z|>2\}\subset\{|Z|>1\}$ and indeed $\Pr(|Z|>2)=0.0455\le\Pr(|Z|>1)=0.3173$; the difference $0.2718=\Pr(1<|Z|\le2)$ is exactly the probability of the set difference.
+
+\textbf{What to remember.} Monotonicity is one line once $\Pr(\emptyset)=0$ and finite additivity are in hand. \textbf{Common mistake:} writing strict ``$<$'' for $A\subsetneq B$; a proper subset can have the same probability (for example removing one point from $[0,1]$).
+\end{qa}
+
+\begin{qa}[20241012\#4]{If $A\subseteq B$ then $\Pr(A)\le\Pr(B)$. Conversely, if one is told only that $\Pr(A)<\Pr(B)$ for two events $A,B$ in a probability space, what can be concluded about the events, and in what sense (information-theoretic) has information been thrown away when passing from the events themselves to their probabilities?}\label{ch20:note-20241012-4}
+\textbf{Answer in one sentence.} Nothing can be concluded about how $A$ and $B$ are placed relative to each other: the map $A\mapsto\Pr(A)$ is a massive many-to-one summary of the events, and monotonicity runs only in the forward direction (inclusion $\Rightarrow$ inequality), not backward.
+
+\textbf{Counterexamples.} For a fair die let $A=\{1\}$ and $B=\{2,3\}$: $\Pr(A)=\frac16<\Pr(B)=\frac13$ but $A$ and $B$ are disjoint, neither contains the other. Even the forward direction is only ``$\le$'': for $B=[0,1]$ and $A=[0,1]\setminus\{\frac12\}$ with Lebesgue measure the inclusion is proper yet $\Pr(A)=\Pr(B)=1$.
+
+\textbf{Information counted in bits.} The fair die has $2^6=64$ events. Pick one uniformly: its identity costs $\log_2 64=6$ bits. Its probability takes only the $7$ values $0,\frac16,\dots,1$ (the number $k$ of faces it contains), with probabilities $\binom6k/64$, so the probability reveals only $H(k)=2.33$ bits (at most $\log_27=2.81$). Hence $6-2.33=3.67$ bits are lost. Concretely, being told $\Pr(A)=\frac12$ leaves $\binom63=20$ candidate sets, $\log_220=4.32$ bits of ignorance.
+
+\textbf{Fluid analogy.} The mean velocity in a box is a monotone functional of the velocity field (a larger field has a larger mean) but the mean alone cannot tell you which field produced it; likewise a one-point average discards the whole spatial structure.
+
+\textbf{What to remember.} $A\subseteq B\Rightarrow\Pr(A)\le\Pr(B)$ is one-way. A probability is a coarse-graining of an event; to recover set relations one needs the sets, not their measures. \textbf{Common mistake:} inferring containment, or even overlap, from the order of two probabilities.
+\end{qa}
+
+\begin{qa}[20241012\#5]{Two events $A$ and $B$ are independent if $\Pr(A\cap B)=\Pr(A)\Pr(B)$. If $A$ and $B$ are independent, are $A^c$ and $B$ independent, and are $A^c$ and $B^c$ independent? Prove or disprove.}\label{ch20:note-20241012-5}
+\textbf{Intuition.} Independence means that learning whether $A$ happened does not change your odds for $B$. Learning that $A$ did \emph{not} happen is the same amount of knowledge as learning that it did, so it cannot change the odds either.
+
+\textbf{Proof.} Split $B$ into the part inside $A$ and the part outside: $B=(A\cap B)\cup(A^c\cap B)$, a disjoint union. Hence
+\begin{equation}\Pr(A^c\cap B)=\Pr(B)-\Pr(A\cap B)=\Pr(B)-\Pr(A)\Pr(B)=\bigl(1-\Pr(A)\bigr)\Pr(B)=\Pr(A^c)\Pr(B).\end{equation}
+So $A^c$ and $B$ are independent. Applying the same statement to the independent pair $(B,A^c)$ gives that $B^c$ and $A^c$ are independent. In words: the whole $\sigma$-algebra $\{\emptyset,A,A^c,\Omega\}$ is independent of $\{\emptyset,B,B^c,\Omega\}$.
+
+\textbf{Worked example.} Throw two fair dice, $A=\{\text{first die is even}\}$, $B=\{\text{sum}=7\}$. $\Pr(A)=\frac12$, $\Pr(B)=\frac16$, $\Pr(A\cap B)=\frac{3}{36}=\frac1{12}=\Pr(A)\Pr(B)$. Then $\Pr(A^c\cap B)=\frac3{36}=\frac12\cdot\frac16$ and $\Pr(A^c\cap B^c)=1-\Pr(A\cup B)=1-(\frac12+\frac16-\frac1{12})=\frac5{12}=\frac12\cdot\frac56=\Pr(A^c)\Pr(B^c)$.
+
+\textbf{What to remember.} Independence is a property of the pair of $\sigma$-algebras, so it passes to complements. \textbf{Common mistake:} for three events pairwise independence does \emph{not} imply that $\Pr(A\cap B\cap C)=\Pr(A)\Pr(B)\Pr(C)$; mutual independence needs the product rule for every sub-family.
+\end{qa}
+
+\begin{qa}[interview; 20241012\#6]{Two events $A$ and $B$ are called disjoint if $A\cap B=\emptyset$ and independent if $\Pr(A\cap B)=\Pr(A)\Pr(B)$. Can independent events have outcomes in common, what is the difference between the two notions, and can two events be both disjoint and independent?}\label{ch20:note-20241012-6}
+\textbf{Crisp answer (30 seconds).} Disjointness is about sets (no shared outcome), independence is about probabilities (knowing one does not change the odds of the other). If both events have positive probability, independent events must overlap, because $\Pr(A\cap B)=\Pr(A)\Pr(B)>0$; disjoint events are in fact maximally dependent, since $A$ occurring forces $B$ not to occur. They are both only when one of the events has probability $0$.
+
+\textbf{Derivation.} Disjoint: $\Pr(A\cap B)=0$, so $\Pr(B|A)=0$ whereas independence would require $\Pr(B|A)=\Pr(B)$. Hence disjoint and independent together force $\Pr(A)\Pr(B)=0$.
+
+\textbf{Worked examples.} Draw one card from a 52-card deck. $A=$ hearts ($\frac14$), $B=$ king ($\frac1{13}$): $A\cap B=\{\text{king of hearts}\}$ has probability $\frac1{52}=\frac14\cdot\frac1{13}$, so $A,B$ are independent and \emph{share} an outcome. $A=$ hearts and $C=$ spades are disjoint: $\Pr(A\cap C)=0\ne\frac14\cdot\frac14$, so they are dependent. In bits, the mutual information between the indicators $\1_A,\1_C$ is $I=0.123$ bit, while for the independent pair $(A,B)$ it is exactly $0$.
+
+\textbf{Fluid analogy.} Two regions of a flow that never overlap (disjoint) are like two tanks: filling one tells you the dye is not in the other. Two independent events are like the dye concentration at one point and a dice roll in another laboratory: they may well be produced by the same outcome space but do not inform each other.
+
+\textbf{Follow-up the interviewer will ask:} ``Can three events be pairwise independent but not independent?'' Yes: let $X,Y$ be fair independent bits and take $A=\{X=1\}$, $B=\{Y=1\}$, $C=\{X=Y\}$; any two are independent (each pair has $\frac14=\frac12\cdot\frac12$) but $\Pr(A\cap B\cap C)=\frac14\ne\frac18$.
+\end{qa}
+
+\begin{qa}[20241012\#8]{For a sequence of real random variables $X_1,X_2,\dots$ on a probability space the quantities $\limsup_nX_n(\omega)$ and $\liminf_nX_n(\omega)$ exist for every outcome $\omega$ (possibly $\pm\infty$). Does their existence say anything about convergence of the sequence, and how are almost-sure convergence and the Borel--Cantelli lemmas phrased through them?}\label{ch20:note-20241012-8}
+\textbf{Answer.} Existence says nothing: $\limsup$ and $\liminf$ \emph{always} exist (as the infimum and supremum of the tail sets $\{X_n,X_{n+1},\dots\}$ in the extended reals). Convergence is the statement that they coincide: $X_n(\omega)\to x$ iff $\limsup_nX_n(\omega)=\liminf_nX_n(\omega)=x$. The sequence $X_n=(-1)^n$ has $\limsup=1\ne\liminf=-1$, and $X_n=n$ has both equal to $+\infty$ (convergent in the extended sense only).
+
+\textbf{Almost-sure convergence.} $X_n\to X$ almost surely iff $\Pr\bigl(\limsup_n|X_n-X|=0\bigr)=1$. Equivalently (write $|X_n-X|>\varepsilon$ ``infinitely often'' as $\limsup_n\{|X_n-X|>\varepsilon\}$): for every $\varepsilon>0$, $\Pr(|X_n-X|>\varepsilon\ \text{i.o.})=0$. This is exactly the form to which the first Borel--Cantelli lemma applies: if $\sum_n\Pr(|X_n-X|>\varepsilon)<\infty$ for every $\varepsilon$ (``complete convergence''), then $X_n\to X$ almost surely.
+
+\textbf{Worked example.} Independent $X_n\in\{0,1\}$ with $\Pr(X_n=1)=p_n$. If $p_n=1/n^2$ then $\sum p_n<\infty$, so $X_n=0$ eventually: $\limsup X_n=\liminf X_n=0$ almost surely. If $p_n=1/n$ then $X_n\to0$ \emph{in probability} ($p_n\to0$) but $\sum p_n=\infty$, so by the second lemma $X_n=1$ infinitely often: $\limsup X_n=1$, $\liminf X_n=0$ almost surely and there is no almost-sure limit (compare the counts in \cref{ch20:fig-note-bc}).
+
+\textbf{What to remember.} $\limsup=\liminf$ is convergence; existence of the two is automatic. Convergence in probability, which constrains only $\Pr(|X_n-X|>\varepsilon)$ for each $n$, is weaker than almost-sure convergence, which constrains the whole tail.
+\end{qa}
+
+\begin{qa}[20241012\#9]{The Borel--Cantelli lemmas are written in the lecture notes as statements about $\limsup_nA_n$ and online as statements about ``$A_n$ occurs infinitely often''. Are these the same, what exactly is the set $\limsup_nA_n$ (is it one particular outcome or event that occurs infinitely often, or all of them?), what distinguishes it from other outcomes that occur infinitely often, and does the lemma hold for every outcome in the sample space?}\label{ch20:note-20241012-9}
+\textbf{They are the same statement.} Define $\{A_n\ \text{i.o.}\}:=\{\omega:\omega\in A_n\ \text{for infinitely many }n\}=\bigcap_m\bigcup_{n\ge m}A_n=\limsup_nA_n$. Nothing more is hidden in the notation.
+
+\textbf{What the set is.} $\limsup A_n$ is not one outcome and not one of the events $A_n$; it is the \emph{set of all outcomes $\omega$ that belong to infinitely many of the $A_n$}. Every such $\omega$ is in the set; there is no ``chosen'' one, and nothing makes the limsup different from the individual outcomes that recur infinitely often: it is simply the collection of all of them. By contrast the \emph{liminf} is the smaller set of outcomes that are in all but finitely many $A_n$.
+
+\textbf{The lemma is about the measure of that set, not about each element.} Lemma 1: if $\sum\Pr(A_n)<\infty$ then the set $\limsup A_n$ has probability $0$ (almost every outcome is outside it, but individual exceptional outcomes may belong to it). Lemma 2: if the $A_n$ are independent and $\sum\Pr(A_n)=\infty$, the set has probability $1$ (almost every outcome is in it, but individual outcomes may be outside).
+
+\textbf{Worked example (dice).} Roll a fair die forever; $A_n=\{\text{roll }n\text{ is a six}\}$, $\Pr(A_n)=\frac16$, independent, $\sum=\infty$. Outcomes: $\omega=(6,6,6,\dots)$ is in both $\limsup$ and $\liminf$; $\omega=(6,1,6,1,\dots)$ is in $\limsup$ but not $\liminf$; $\omega=(1,1,1,\dots)$ is in neither. Lemma 2 gives $\Pr(\limsup)=1$, and $\Pr(\liminf)=\lim_m\Pr(\text{all rolls}\ge m\text{ are sixes})=\lim(\frac16)^k=0$. So the all-ones sequence is a legitimate outcome outside the limsup although the limsup has probability one.
+
+\textbf{What to remember.} The limsup is an event (a set of outcomes), and the lemmas assign it probability $0$ or $1$; they say ``almost every'', never ``every''. \textbf{Common mistake:} reading ``holds for the limsup'' as ``holds for every element of the event space''.
+\end{qa}
+
+\begin{qa}[20241012\#13]{The strong law of large numbers states that for independent identically distributed $X_i$ with mean $\mu$ the running average $\bar X_n=\frac1n\sum_{i\le n}X_i$ converges to $\mu$ with probability $1$. In the elementary proof through the first Borel--Cantelli lemma one assumes a finite fourth moment $\E X^4<\infty$. Where exactly is that assumption used, and would a finite sixth (or higher) moment give a stronger law?}\label{ch20:note-20241012-13}
+\textbf{Idea of the proof.} We need $\sum_n\Pr(|\bar X_n-\mu|>\varepsilon)<\infty$ for every $\varepsilon>0$; the first Borel--Cantelli lemma then says that $|\bar X_n-\mu|>\varepsilon$ happens only finitely often, which is almost-sure convergence. Chebyshev gives $\Pr(|\bar X_n-\mu|>\varepsilon)\le\sigma^2/(n\varepsilon^2)$, but $\sum1/n=\infty$: the second moment is \emph{not enough} for this route. Use Markov's inequality on the fourth power instead.
+
+\textbf{The fourth-moment calculation.} Let $Y_i=X_i-\mu$ (zero mean, variance $\sigma^2$, fourth moment $m_4$) and $S_n=\sum_{i\le n}Y_i$. Expanding $\E S_n^4=\sum_{i,j,k,l}\E[Y_iY_jY_kY_l]$, every term in which some index appears exactly once vanishes (zero mean and independence). What survives is $n$ terms $\E Y_i^4=m_4$ and $3n(n-1)$ terms of the form $\E Y_i^2\E Y_j^2=\sigma^4$ (three ways to pair four slots): $\E S_n^4=nm_4+3n(n-1)\sigma^4\le3n^2m_4$ (using $\sigma^4\le m_4$). Markov's inequality gives
+\begin{equation}\Pr(|\bar X_n-\mu|>\varepsilon)\le\frac{\E S_n^4}{n^4\varepsilon^4}\le\frac{3m_4}{\varepsilon^4}\frac1{n^2},\qquad\sum_n\frac1{n^2}<\infty,\end{equation}
+so Borel--Cantelli applies. The finite fourth moment is what turns the tail probability from $1/n$ (non-summable) to $1/n^2$ (summable).
+
+\textbf{Higher moments.} With a finite $2k$-th moment the same argument gives $\Pr\le C_k/(n^k\varepsilon^{2k})$ ($k=3$: $1/n^3$). The conclusion (almost-sure convergence) is the same; what improves is the \emph{rate} of the tail probabilities, i.e.\ better finite-$n$ error bounds. So no ``stronger law'' of the same type arises. In fact the moment assumption is not needed at all: Kolmogorov's theorem states that $\E|X|<\infty$ suffices for i.i.d.\ variables (proved by truncation rather than by this route).
+
+\textbf{Numbers (fair coin, $n=100$, $\varepsilon=0.1$).} $\sigma^2=\frac14$, $m_4=\frac1{16}$. Chebyshev: $0.25$. Exact fourth-moment bound: $\E S^4=100/16+3\cdot9900/16=1862.5$, so $\Pr\le1862.5/(10^8\cdot10^{-4})=0.186$. True probability: $\Pr(|\bar X-\frac12|>0.1)=0.0352$. The bounds are loose but all are valid, and only the fourth-moment bound has a summable $n$-dependence.
+
+\textbf{What to remember.} The fourth moment is a technical convenience that makes the tail series summable; it is not necessary for the strong law. \textbf{Common mistake:} believing a finite variance gives almost-sure convergence by Chebyshev and Borel--Cantelli directly: the bound $1/n$ is not summable.
+\end{qa}
+
+\begin{qa}[20241012\#15]{Show that if a random variable $X$ has a finite variance (a finite second moment), then it has a finite mean, and explain why the converse is false.}\label{ch20:note-20241012-15}
+\textbf{Proof.} For every real $x$, $0\le(|x|-1)^2$ gives $|x|\le\frac12(1+x^2)$. Taking expectations, $\E|X|\le\frac12(1+\E X^2)<\infty$. (Equally, the Cauchy--Schwarz inequality gives $\E|X|\le(\E X^2)^{1/2}$.) So $\mu=\E X$ exists. Then $\Var X=\E X^2-\mu^2$ is finite, and the usual definition $\E(X-\mu)^2$ makes sense; the variance is only defined after the mean exists, so ``finite variance'' implicitly includes it.
+
+\textbf{Why this works: nesting of $L^p$.} On a probability space (total mass $1$) $L^2\subset L^1$: bounded total mass lets a function that is square-integrable also be integrable. On an infinite measure space this fails ($f(x)=1/x$ on $(1,\infty)$ is in $L^2$ but not $L^1$).
+
+\textbf{Converse fails.} Take a Pareto variable with $\Pr(X>x)=x^{-\alpha}$, $x\ge1$, $\alpha=1.5$. Then $\E X=\alpha/(\alpha-1)=3$ but $\E X^2=\int_1^\infty x^2\alpha x^{-\alpha-1}\dd x=\infty$. In $10^6$ simulated samples the sample mean was $3.003$ (close to $3$), while the sample variance was $1192$ and keeps jumping with the sample size. The Cauchy distribution has neither moment.
+
+\textbf{What to remember.} Existence of moments is nested: $\E X^p<\infty\Rightarrow\E X^q<\infty$ for all $q<p$ (probability space). A finite variance guarantees the mean, not vice versa.
+\end{qa}
+
+\begin{qa}[20241013\#1]{Under what conditions can a real function $f$ be expanded in a Taylor series about a point $a$, and what is the difference between a Taylor polynomial with a remainder and a convergent Taylor series that equals $f$?}\label{ch20:note-20241013-1}
+\textbf{Taylor's theorem (finite order).} If $f$ has $n+1$ continuous derivatives on an interval containing $a$ and $x$, then
+\begin{equation}f(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k+R_n(x),\qquad R_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1}\end{equation}
+for some $\xi$ between $a$ and $x$ (Lagrange form). This needs only finite smoothness and is an exact statement about an error term; it is what justifies truncated expansions such as $u(x+r)-u(x)\approx r\,u'(x)$ for small $r$.
+
+\textbf{Taylor series (infinite order).} The series $\sum_kf^{(k)}(a)(x-a)^k/k!$ requires $f\in C^\infty$ at $a$, and it equals $f(x)$ iff $R_n(x)\to0$ as $n\to\infty$. This is stronger: $f$ must be \emph{analytic}. Two ways it fails. (1) $f(x)=\ee^{-1/x^2}$, $f(0)=0$, is infinitely differentiable at $0$ with all derivatives $0$, so its series is identically zero, yet $f(0.5)=\ee^{-4}=0.0183$. (2) The series may converge only on a disc: for $f(x)=1/(1+x^2)$ the radius of convergence is $1$, set by the complex poles at $x=\pm\ii$ even though $f$ is perfectly smooth on the whole real line. Numerically, the partial sums $\sum_{k\le m}(-x^2)^k$ at $x=0.5$ for $m=2,5,10,20$ are $0.8125,\,0.7998,\,0.80000019,\,0.8000000000$ (limit $0.8$), while at $x=1.5$ they are $3.81,\,-39.6,\,2302,\,7.7\times10^{6}$ (divergent, true value $0.3077$).
+
+\textbf{Fluid-mechanics remark.} The inertial-range velocity field is only H\"older continuous (increments scale as $r^{1/3}$ in Kolmogorov's picture), so a Taylor expansion of the velocity in the separation $r$ is meaningful only below the Kolmogorov scale, where the field is smooth: this is why velocity gradients and the Taylor microscale make sense but ``$u'(x)$'' in the inertial range does not.
+
+\textbf{What to remember.} Taylor polynomial: smoothness plus a remainder bound. Taylor series equal to $f$: analyticity, and a radius of convergence set by the nearest complex singularity. \textbf{Common mistake:} assuming ``$C^\infty$ implies the series converges to the function''.
+\end{qa}
+
+\begin{qa}[20241013\#2]{What is a convex function, and how does one prove that $\phi(y)=y^s$ is convex on $y>0$ when $s>1$ (for example $s=3$ or $s=3/2$)? If $y(x)$ is a positive function of another variable $x$, is $y(x)^s$ also convex in $x$?}\label{ch20:note-20241013-2}
+\textbf{Definition.} $\phi$ is convex on an interval if for all $a,b$ in it and every $\lambda\in[0,1]$
+\begin{equation}\phi(\lambda a+(1-\lambda)b)\le\lambda\phi(a)+(1-\lambda)\phi(b),\end{equation}
+that is, the chord between two points of the graph lies on or above the graph (\cref{ch20:fig-note-convex}). Equivalent tests: for a differentiable $\phi$ the graph lies above every tangent line, $\phi(b)\ge\phi(a)+\phi'(a)(b-a)$; for a twice differentiable $\phi$, $\phi''\ge0$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.6\textwidth]{ch20_note_nb3_convex}
+\caption{The function $\phi(y)=y^3$ (black) and the chord (red dashed) joining its values at $y=0.4$ and $y=1.8$. The chord lies above the curve everywhere between the two points, which is what convexity means.}\label{ch20:fig-note-convex}\end{figure}
+
+\textbf{Proof for $y^s$.} $\phi'(y)=sy^{s-1}$ and $\phi''(y)=s(s-1)y^{s-2}$. For $y>0$ and $s>1$ this is positive, so $\phi$ is (strictly) convex. A proof without second derivatives: Bernoulli's inequality $(1+h)^s\ge1+sh$ for $h\ge-1$, $s\ge1$, applied with $1+h=b/a$, gives $b^s\ge a^s+sa^{s-1}(b-a)$, i.e.\ the tangent-line condition. Note that $s>1$ matters: for $0<s<1$ the second derivative is negative ($y^s$ is concave, like $\sqrt y$).
+
+\textbf{Numerical check.} $\phi=y^3$, $a=0.4$, $b=1.8$, $\lambda=\frac12$: $\phi(1.1)=1.331\le\frac12(0.064+5.832)=2.948$. Consequence (Jensen): $\E[Y^2]\ge(\E Y)^2$, i.e.\ a variance is non-negative.
+
+\textbf{Composition with a function $y(x)$.} Convexity of $\phi$ in the variable $y$ does \emph{not} make $y(x)^s$ convex in $x$. If $y$ is itself convex and positive, then $y^s$ is convex (a non-decreasing convex function of a convex function). Otherwise it can fail: $y(x)=2+\sin x$ gives $(y^2)''=2(y'^2+yy'')=2(\cos^2x-(2+\sin x)\sin x)$, which at $x=\pi/2$ equals $-6<0$.
+
+\textbf{What to remember.} Convex = chord above graph = $\phi''\ge0$; $y^s$ is convex for $s\ge1$. \textbf{Common mistake:} applying convexity in $y$ to a composite function of $x$.
+\end{qa}
+
+\begin{qa}[20241013\#3]{In the standard proof of Young's inequality $st\le\frac{s^p}{p}+\frac{t^q}{q}$ (for $s,t>0$, $p>1$, conjugate exponent $q$ with $\frac1p+\frac1q=1$) one writes $st=\exp\bigl(\frac1p\ln s^p+\frac1q\ln t^q\bigr)$ and then states that this is at most $\frac1p\exp(\ln s^p)+\frac1q\exp(\ln t^q)$. Why is that step true?}\label{ch20:note-20241013-3}
+\textbf{Reason: convexity of the exponential.} The exponential function is convex ($\exp''=\exp>0$). The numbers $\frac1p$ and $\frac1q$ are non-negative and add to $1$, so they are legitimate weights $\lambda$ and $1-\lambda$. Convexity then says $\exp(\lambda a+(1-\lambda)b)\le\lambda\ee^a+(1-\lambda)\ee^b$, which with $a=\ln s^p$, $b=\ln t^q$, $\lambda=\frac1p$ is exactly the claimed step. The left side equals $\exp(\ln s+\ln t)=st$, the right side equals $\frac{s^p}{p}+\frac{t^q}{q}$.
+
+\textbf{Equality.} Equality holds iff $a=b$, i.e.\ $s^p=t^q$ (because $\exp$ is strictly convex).
+
+\textbf{Numerical check.} $p=3$, $q=\frac32$, $s=2$, $t=\frac12$: $st=1$; $\frac{s^p}{p}=\frac83=2.667$; $\frac{t^q}{q}=\frac{0.3536}{1.5}=0.2357$; the sum is $2.902\ge1$. For $s=1$, $t=1$: $1\le\frac13+\frac23=1$ (equal, since $s^p=t^q$).
+
+\textbf{From Young to H\"older.} For functions with $\|f\|_p=\|g\|_q=1$ apply the inequality pointwise with $s=|f|$, $t=|g|$ and integrate: $\int|fg|\le\frac1p+\frac1q=1$. Rescaling gives $\int|fg|\le\|f\|_p\|g\|_q$ (the case $p=q=2$ is Cauchy--Schwarz).
+
+\textbf{What to remember.} The step is a two-point Jensen inequality for $\exp$ with weights $\frac1p,\frac1q$. \textbf{Common mistake:} forgetting that the weights must sum to $1$; that is what the conjugate-exponent relation guarantees.
+\end{qa}
+
+\begin{qa}[20241013\#4]{H\"older's inequality $\E|XY|\le(\E|X|^p)^{1/p}(\E|Y|^q)^{1/q}$ with $\frac1p+\frac1q=1$ is usually stated for two random variables (or functions) on one common space. If $X$ and $Y$ are defined on different sample spaces, or take values in different ranges (different domains), does H\"older's inequality still apply?}\label{ch20:note-20241013-4}
+\textbf{Answer.} The inequality needs a single measure (probability) space on which the product $XY$ is a function, so that $\E|XY|$ means something. Different \emph{value ranges} cause no problem at all ($X$ may live in $[0,1]$ and $Y$ in $\R$). Different \emph{sample spaces} require you first to specify a joint distribution (a coupling): a joint law of $(X,Y)$ with the given marginals. For \emph{every} coupling the inequality holds, because its right side depends only on the marginals.
+
+\textbf{Two couplings, one bound.} Let $X\sim\mathrm{Exp}(1)$ and $Y\sim U(0,1)$, with $p=q=2$: $\E X^2=2$, $\E Y^2=\frac13$, so the bound is $\sqrt2\sqrt{1/3}=0.8165$. If $X,Y$ are independent, $\E[XY]=1\cdot\frac12=0.5$. If they are coupled monotonically, $Y=1-\ee^{-X}$, then $\E[XY]=\E X-\E[X\ee^{-X}]=1-\frac14=0.75$ (the largest value over all couplings, by the rearrangement inequality). Both are below $0.8165$; the bound would be attained only if $|X|^p\propto|Y|^q$, impossible here because the shapes differ.
+
+\textbf{For functions of two different variables} $f(x)$, $g(y)$ on spaces with measures $\mu,\nu$, the natural measure on pairs is the product measure and Fubini gives $\int\!\!\int|f(x)g(y)|\,\dd\mu\,\dd\nu=\|f\|_1\|g\|_1$, so Hölder is not the relevant tool there; it applies to $\int|f(x)g(x)|\,\dd\mu(x)$ with both functions evaluated at the same point.
+
+\textbf{What to remember.} H\"older compares two functions on the same space; for random variables on different spaces choose a coupling, and the bound is uniform over all of them.
+\end{qa}
+
+\begin{qa}[20241013\#6]{What does $L^1$ mean: how are the spaces $L^1$ and $L^p$ of functions or random variables defined, why are functions that agree almost everywhere identified, and is a function in $L^1$ also in $L^2$?}\label{ch20:note-20241013-6}
+\textbf{Definition.} For a measure space $(\Omega,\mu)$ and $1\le p<\infty$, $L^p$ is the set of measurable functions with $\|f\|_p=(\int|f|^p\,\dd\mu)^{1/p}<\infty$. $L^1$ is the integrable functions, norm $\|f\|_1=\int|f|\,\dd\mu$; for a random variable it is the set of $X$ with $\E|X|<\infty$ (the mean exists); $L^2$ is finite energy (finite variance). Two functions that differ only on a null set give identical integrals, so $\|f-g\|_p=0$ does not imply $f=g$ pointwise; one therefore identifies functions that agree almost everywhere, which turns $\|\cdot\|_p$ into a genuine norm and $L^p$ into a complete (Banach) space.
+
+\textbf{Meaning.} $\|f-g\|_1$ is the total area between two graphs; $L^1$ convergence is convergence in mean. For two probability densities, $\|f-g\|_1=2\,\mathrm{TV}(f,g)$, twice their total-variation distance: for $N(0,1)$ and $N(1,1)$ it is $2(2\Phi(\frac12)-1)=0.766$.
+
+\textbf{$L^1$ versus $L^2$.} On a space of finite measure (such as a probability space) $L^2\subset L^1$. The reverse fails: $f(x)=x^{-1/2}$ on $(0,1)$ has $\int f=2$ but $\int f^2=\int\dd x/x=\infty$. On infinite measure neither contains the other: $f=1/x$ on $(1,\infty)$ is in $L^2$ ($\int f^2=1$) but not in $L^1$.
+
+\textbf{Examples with numbers.} The standard Gaussian density has $\|f\|_1=1$ and $\|f\|_2=(2\sqrt\pi)^{-1/2}=0.531$. The Cauchy \emph{density} is in $L^1$ (it integrates to $1$) but the Cauchy \emph{random variable} is not in $L^1$ ($\E|X|=\infty$): ``the density is in $L^1$'' and ``the variable is in $L^1$'' are different questions.
+
+\textbf{What to remember.} $L^p$: finite $p$-th moment; $L^1$: the mean exists; $L^2$: finite energy. Almost-everywhere equality is the identification that makes the norm a norm.
+\end{qa}
+
+\begin{qa}[20241017\#1]{In calculus one writes an infinitesimal increment $\delta x$ and lets $\delta x\to0$. Why is an infinitesimal $\delta x$ not simply a point, and how close must two points be to form a line segment of the smallest possible length: is there such a minimum length?}\label{ch20:note-20241017-1}
+\textbf{Answer.} In ordinary (standard) analysis there is no infinitesimal number and no smallest segment. $\delta x$ is an ordinary positive number that we make as small as we please; ``$\delta x\to0$'' is a limit process, not a number equal to $0$. A point is a set with length $0$; a segment $[a,a+\delta x]$ with $\delta x>0$ has length $\delta x>0$. If a smallest positive length $\ell$ existed, the half-segment of length $\ell/2$ would be shorter, a contradiction: the real line is dense, with no gap between neighbours.
+
+\textbf{Why a segment of positive length is not ``many points of length zero''.} Length (Lebesgue measure) is countably additive: a countable union of points has length $0$. A segment has uncountably many points, and additivity over uncountable unions is not defined (and is false for lengths). So no contradiction arises: points have length $0$, segments positive length.
+
+\textbf{Non-standard analysis.} One can extend the reals to include true infinitesimals (Robinson), but they are not points either: they are non-zero numbers smaller than every standard positive number, and the framework reproduces the same theorems.
+
+\textbf{Fluid-mechanics analogue (continuum hypothesis).} In a fluid ``a point'' means a \emph{fluid particle}: a volume large enough to contain many molecules but small compared with the flow. For air at $T=293$ K, $p=1$ atm, molecular diameter $d\approx0.37$ nm the mean free path is $\lambda=k_BT/(\sqrt2\pi d^2p)=66$ nm and the number density is $n=p/(k_BT)=2.5\times10^{25}\,\mathrm{m^{-3}}$. A cube of side $1\,\mu\mathrm m$ holds $2.5\times10^7$ molecules, so the density fluctuates by $1/\sqrt N=2\times10^{-4}$: it behaves as a ``point'' of a smooth continuum. A cube of $10$ nm holds only $25$ molecules, fluctuating by $20\%$: here the notion of a point of the continuum breaks down. So in physics there \emph{is} a lower limit of $\delta x$ (about the mean free path), but not in mathematics; the idealised $\delta x\to0$ is an approximation valid while $\delta x\gg\lambda$.
+
+\textbf{What to remember.} $\delta x$ is small but positive; points have zero length; the real line has no minimal segment. \textbf{Common mistake:} identifying ``infinitesimal'' with ``a point''.
+\end{qa}
+
+\begin{qa}[interview; 20241017\#3]{Give an example of two events (or random variables) $X$ and $Y$ that are dependent but become conditionally independent once a third variable $Z$ is known, and an example of two independent events that become conditionally dependent once $Z$ is known.}\label{ch20:note-20241017-3}
+\textbf{Crisp answer (30 seconds).} Dependent but conditionally independent: a hidden common cause. Two flips of the same coin, whose bias you do not know, are dependent (the first flip tells you about the bias and hence about the second), but given the bias they are independent. Independent but conditionally dependent: two independent causes of one effect (``explaining away''). If $X,Y$ are independent fair bits and $Z=X\oplus Y$, then $X$ and $Y$ are independent but knowing $Z$ ties them together.
+
+\textbf{Example 1 (common cause).} A coin is chosen at random: with probability $\frac12$ it shows heads with probability $0.9$, otherwise with probability $0.1$ ($Z$ labels the coin). $X,Y$ are two independent flips of the chosen coin. Given $Z$: $\Pr(X=1,Y=1|Z)=0.81$ or $0.01=\Pr(X|Z)\Pr(Y|Z)$, so they are conditionally independent. Unconditionally $\Pr(X=1)=0.5$ and $\Pr(X=1,Y=1)=\frac12(0.81+0.01)=0.41\ne0.25$: dependent. Their mutual information is $I(X;Y)=0.320$ bit while $I(X;Y|Z)=0$. Fluid analogue: velocity readings at two points of a jet are correlated through the jet's (unknown) current Reynolds number or ambient disturbance level; given that common cause they may be independent.
+
+\textbf{Example 2 (collider).} $X,Y$ independent fair bits, $Z=X\oplus Y$. $I(X;Y)=0$. Given $Z=0$ we know $X=Y$; given $Z=1$, $X\ne Y$. So $I(X;Y|Z)=1$ bit: independent causes become perfectly dependent once their joint effect is observed. Real-life version: two independent faults each cause an alarm; if the alarm sounds and fault~1 is ruled out, fault~2 becomes certain.
+
+\textbf{Why both happen.} $I(X;Y|Z)$ can be larger or smaller than $I(X;Y)$; only the \emph{Markov chain} case $X\to Z\to Y$ forces $I(X;Y|Z)=0$ and $I(X;Y)\le I(X;Z)$.
+
+\textbf{Follow-up the interviewer will ask:} ``Does conditioning always reduce dependence?'' No: Example 2 shows conditioning can create dependence; only the entropy $H(X|Z)\le H(X)$ is guaranteed to decrease on average.
+\end{qa}
+
+\begin{qa}[20241017\#6]{In the law of total probability for a partition $B_1,B_2,\dots$ of the sample space $\Omega$ into countably many disjoint events one writes $\Pr(A)=\sum_{n\ge1}\Pr(A\cap B_n)$. Why is this written instead of what follows directly from the axioms for countably many disjoint events, $\Pr(\bigcup_iA_i)=\sum_i\Pr(A_i)$?}\label{ch20:note-20241017-6}
+\textbf{Answer.} It \emph{is} the same axiom, applied to the right sets. The axiom needs a countable family of disjoint sets whose union is the event whose probability we want. The $B_n$ are disjoint, but their union is all of $\Omega$, not $A$; so $\sum\Pr(B_n)=1$, not $\Pr(A)$. We therefore use the pieces $A_n:=A\cap B_n$: they are disjoint (since the $B_n$ are) and their union is $A\cap\bigcup_nB_n=A\cap\Omega=A$. The axiom then gives $\Pr(A)=\sum_n\Pr(A\cap B_n)$ at once. The partition is a device for \emph{cutting $A$ into disjoint pieces}.
+
+\textbf{Why it is useful.} The pieces are computed with the product rule $\Pr(A\cap B_n)=\Pr(A|B_n)\Pr(B_n)$, which breaks a hard probability into conditional ones that are easy.
+
+\textbf{Worked example.} Toss a fair coin until the first head and let $B_n=\{\text{first head at toss }n\}$, $\Pr(B_n)=2^{-n}$ (a countable partition). Let $A=\{\text{the number of tosses is even}\}$. Then $A\cap B_n=B_n$ for even $n$ and $\emptyset$ for odd $n$, so $\Pr(A)=\sum_{n\ \mathrm{even}}2^{-n}=\frac14+\frac1{16}+\dots=\frac{1/4}{1-1/4}=\frac13$. (The infinite sum, not a finite one, is needed; \emph{countable} additivity is essential.)
+
+\textbf{What to remember.} Total probability = countable additivity applied to $A_n=A\cap B_n$. \textbf{Common mistake:} confusing $\sum\Pr(B_n)=1$ with $\sum\Pr(A\cap B_n)=\Pr(A)$.
+\end{qa}
+
+\begin{qa}[20241017\#7]{Let $\mathcal F$ be a finite $\sigma$-algebra on a sample space with probability $\Pr$. Can anything about the size of $\mathcal F$ be learned from the sum $\sum_{A\in\mathcal F}\Pr(A)$ over all events in $\mathcal F$, and what happens for an infinite $\sigma$-algebra?}\label{ch20:note-20241017-7}
+\textbf{Result.} For a finite $\sigma$-algebra with $|\mathcal F|$ events, $\sum_{A\in\mathcal F}\Pr(A)=\tfrac12|\mathcal F|$, so the sum determines the number of events, $|\mathcal F|=2\sum_A\Pr(A)$, whatever the probabilities are.
+
+\textbf{Derivation.} A finite $\sigma$-algebra is generated by a partition of $\Omega$ into $m$ disjoint non-empty \emph{atoms} $E_1,\dots,E_m$; its events are all unions of atoms, $|\mathcal F|=2^m$. An atom $E_j$ belongs to exactly half of the unions, $2^{m-1}$ of them (choose freely which of the other $m-1$ atoms to include). Hence
+\begin{equation}\sum_{A\in\mathcal F}\Pr(A)=\sum_{j=1}^m\Pr(E_j)\cdot\#\{A\ni E_j\}=2^{m-1}\sum_j\Pr(E_j)=2^{m-1}=\frac{|\mathcal F|}2 .\end{equation}
+The probabilities only enter through $\sum_j\Pr(E_j)=1$, which is why they drop out: the sum carries information on the \emph{size} (number of atoms $m=1+\log_2\sum_A\Pr(A)$) and none on how the mass is distributed among atoms.
+
+\textbf{Worked examples.} Fair die, $\mathcal F=2^\Omega$: $64$ events and $\sum=32$ (e.g.\ $\binom6k$ sets of size $k$ with probability $k/6$: $\sum_k\binom6k\frac k6=32$). The $\sigma$-algebra generated by $\{\text{even},\text{odd}\}$ has the four events $\emptyset,\text{even},\text{odd},\Omega$ with probabilities $0,\frac12,\frac12,1$: $\sum=2=\frac42$. A loaded die changes the individual terms but not the totals.
+
+\textbf{Infinite case.} An infinite $\sigma$-algebra is necessarily uncountable, so the sum has uncountably many terms; interpreted as the supremum of all finite partial sums it is $+\infty$ as soon as infinitely many events have probability above some fixed $c>0$ (true for Lebesgue measure on the Borel sets of $[0,1]$), so the sum gives no information on the size. Entropy-like quantities, $-\sum_j\Pr(E_j)\log\Pr(E_j)$, are the right way to summarise how the probability is distributed over the atoms.
+
+\textbf{What to remember.} $\sum_{A\in\mathcal F}\Pr(A)=|\mathcal F|/2$ for every finite $\mathcal F$: a counting identity, independent of $\Pr$.
+\end{qa}
+
+\begin{qa}[20241017\#9]{What is a Vitali set, and why does its existence prevent one from using the full power set of $[0,1)$ as the $\sigma$-algebra on which a translation-invariant, countably additive length (Lebesgue measure) is defined?}\label{ch20:note-20241017-9}
+\textbf{Intuition.} We want ``length'' to be defined for every subset of the interval, to add up over countable unions, and not to change when a set is slid along the line (a fluid analogy: the mass of a parcel does not change when it is translated in a uniform fluid). Vitali showed that these three wishes cannot all hold.
+
+\textbf{Construction.} On $[0,1)$ call $x\sim y$ if $x-y$ is rational; this splits $[0,1)$ into disjoint equivalence classes (each class is the countable set $x+\mathbb Q$ modulo $1$). Using the axiom of choice pick \emph{one} representative from every class: this set $V$ is a Vitali set. For rational $q\in[0,1)$ let $V_q=\{(v+q)\bmod1:v\in V\}$ be $V$ shifted by $q$ (wrapping around). The sets $V_q$ are pairwise disjoint (a point in two of them would give two representatives of one class) and their union is all of $[0,1)$ (every point is rationally related to its class representative). So $[0,1)=\bigsqcup_{q\in\mathbb Q\cap[0,1)}V_q$, a \emph{countable} disjoint union.
+
+\textbf{The contradiction.} Suppose $\lambda(V)$ is defined. Translation invariance gives $\lambda(V_q)=\lambda(V)$ for all $q$; countable additivity gives
+\begin{equation}1=\lambda([0,1))=\sum_{q}\lambda(V_q)=\sum_q\lambda(V)=\begin{cases}0&\lambda(V)=0\\\infty&\lambda(V)>0\end{cases},\end{equation}
+neither of which equals $1$. Hence $V$ cannot be assigned a length: the power set of $[0,1)$ is too big to be a $\sigma$-algebra for Lebesgue measure. This is why probability theory uses the smaller Borel $\sigma$-algebra (generated by intervals), on which all the wanted properties hold; $V$ is not a Borel set.
+
+\textbf{What to remember.} Vitali sets are non-measurable; they exist only through the axiom of choice and cannot be described explicitly. \textbf{Practical consequence:} every set one meets in applications (intervals, level sets of continuous fields, unions of such) is Borel, so the issue never arises in practice, yet it is the reason a $\sigma$-algebra appears at all in the definition of probability.
+\end{qa}
+
+
+%%CH 22
+\begin{qa}[20241012\#16]{The Pearson correlation coefficient $\rho(X,Y)$ of two random variables detects only linear relationships. Is there an equivalent measure that responds to any kind of relationship between $X$ and $Y$ (nonlinear, non-monotone) and vanishes only when they are independent?}\label{ch22:note-20241012-16}
+\textbf{Answer.} Yes; there are three standard candidates, all of which reduce to $|\rho|$ (or a function of it) for jointly Gaussian variables but go beyond it otherwise.
+
+\textbf{(1) Mutual information} $I(X;Y)=\E\log\frac{p(X,Y)}{p(X)p(Y)}=D(p_{XY}\|p_Xp_Y)\ge0$, with $I=0$ iff $X,Y$ are independent. It is invariant under invertible changes of variable of $X$ and of $Y$ separately, and for a Gaussian pair equals $-\frac12\ln(1-\rho^2)$ nats. \textbf{(2) Maximal (Hirschfeld--Gebelein--R\'enyi) correlation} $\rho_{\max}=\sup_{f,g}\rho\bigl(f(X),g(Y)\bigr)$ over all (square-integrable) transformations $f,g$: it is $1$ whenever $Y=h(X)$ for any function $h$ (choose $f=h$, $g=\mathrm{id}$) and $0$ iff independent. \textbf{(3) Distance correlation} $\mathrm{dCor}(X,Y)\in[0,1]$ (Sz\'ekely--Rizzo--Bakirov), computed from the double-centred matrices of pairwise distances $|x_i-x_j|$, $|y_i-y_j|$; it also vanishes iff independent and needs no density estimate.
+
+\textbf{Worked numbers.} $X\sim\mathcal N(0,1)$ and $Y=X^2$ (a perfect, but non-monotone, relation), $n=2000$ samples: Pearson $\rho=0.028$ (theory $0$ because $\E X^3=0$), distance correlation $0.54$, histogram mutual information (30 bins per axis) $1.42$ bits against $0.002$ bit for an independent control. For $Y=\sin3X$: Pearson $0.065$, distance correlation $0.36$. The estimated mutual information of a deterministic relation between continuous variables is in truth infinite; the $1.42$ bits is a number set by the bin width (at most $\log_230=4.9$ bits here), so it shows dependence but not a physical magnitude.
+
+\textbf{Practical caution.} Mutual information needs a density or binning estimate (bias and variance grow when bins are many, see the mutual-information estimation questions); distance correlation is simpler but quadratic in $n$ in memory. In turbulence, the correlation of $u'$ and $v'$ ($\rho_{uv}$ is of order $-0.4$ in a boundary layer) tells you the linear coupling that produces the Reynolds stress, whereas mutual information or $\rho_{\max}$ also catches the nonlinear coupling of bursts.
+
+\textbf{What to remember.} $\rho=0$ does not mean independence; $I(X;Y)=0$, $\rho_{\max}=0$ or $\mathrm{dCor}=0$ does.
+\end{qa}
+
+\begin{qa}[interview; 20241017\#10]{What is Student's $t$ distribution with $\nu$ degrees of freedom: how does it arise from the mean of $n$ Gaussian samples whose variance is unknown, what is its density, and how do its tails compare with those of the Gaussian?}\label{ch22:note-20241017-10}
+\textbf{Crisp answer (30 seconds).} If you estimate the mean of a Gaussian and also have to estimate its standard deviation from the same $n$ samples, the standardised error $T=(\bar x-\mu)/(s/\sqrt n)$ is not Gaussian but Student-$t$ with $\nu=n-1$ degrees of freedom: a symmetric bell curve with heavier tails, because the denominator $s$ fluctuates (sometimes small, which inflates $T$). For large $\nu$ it becomes the Gaussian; for $\nu=1$ it is the Cauchy distribution, with no mean.
+
+\textbf{Derivation.} For samples $x_1,\dots,x_n\sim\mathcal N(\mu,\sigma^2)$, $Z=\sqrt n(\bar x-\mu)/\sigma$ is $\mathcal N(0,1)$ and, independently of $Z$ (a special property of Gaussian samples), $V=(n-1)s^2/\sigma^2$ has a chi-square law with $\nu=n-1$ degrees of freedom. The unknown $\sigma$ cancels in
+\begin{equation}T=\frac{\bar x-\mu}{s/\sqrt n}=\frac{Z}{\sqrt{V/\nu}},\qquad f_\nu(t)=\frac{\Gamma(\frac{\nu+1}2)}{\sqrt{\nu\pi}\,\Gamma(\frac\nu2)}\Bigl(1+\frac{t^2}{\nu}\Bigr)^{-(\nu+1)/2}.\end{equation}
+The density follows by integrating the joint density of $(Z,V)$ over $V$ at fixed $t$ (a Gamma integral). Equivalent picture: $T\mid V$ is Gaussian with variance $\nu/V$, so $T$ is a \emph{scale mixture} of Gaussians with a random variance, the same mechanism that produces heavy-tailed PDFs in intermittent turbulence.
+
+\textbf{Properties.} Symmetric about $0$; mean $0$ for $\nu>1$; variance $\nu/(\nu-2)$ for $\nu>2$ (infinite for $\nu\le2$); only moments of order $p<\nu$ exist; the tail decays as $|t|^{-(\nu+1)}$ (power law), versus $\ee^{-t^2/2}$ for the Gaussian (\cref{ch22:fig-note-tails}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch22_note_nb3_tails}
+\caption{Left: probability densities on a logarithmic axis for the unit-variance Gaussian (black), the $t_3$ (red dashed) and $t_{10}$ (blue dash-dot), both rescaled to unit variance. The heavier tails of the $t$ densities are invisible near the centre and dominate beyond about $3$ standard deviations. Right: survival functions $S(x)=\Pr(X>x)$ on log--log axes; the Gaussian and exponential fall off ever faster, whereas power laws ($t_3$ and the Pareto-type law, $S\propto x^{-\nu}$ or $x^{-\alpha}$) become straight lines.}\label{ch22:fig-note-tails}\end{figure}
+
+\textbf{Numbers.} The $97.5\%$ quantile is $12.71,\,4.30,\,3.18,\,2.57,\,2.23,\,2.04$ for $\nu=1,2,3,5,10,30$ (Gaussian $1.96$). For the sample mean of $n=5$ ($\nu=4$) it is $2.78$, i.e.\ the interval is $42\%$ wider than the Gaussian one. $\Pr(|T|>4)$ is $0.156,\,0.057,\,0.028,\,0.0103,\,0.0025,\,0.00038$ for the same $\nu$, against $6.3\times10^{-5}$ for a Gaussian.
+
+\textbf{Follow-up the interviewer will ask:} ``When do I use $z$ and when $t$?'' Use $t$ whenever $\sigma$ is estimated from the data, unless $n$ is so large ($\nu\gtrsim30$) that the quantiles differ by less than $4\%$ ($2.04$ vs $1.96$).
+\end{qa}
+
+\begin{qa}[20241017\#11]{The Student-$t$ statistic $T=(\bar x-\mu_0)/(s/\sqrt n)$ replaces the unknown standard deviation $\sigma$ of the true distribution by the sample value $s$, but seems to treat the true mean $\mu_0$ as known. Why is it the standard deviation that is estimated away, and why do we ``know'' the mean when in practice it is also unknown?}\label{ch22:note-20241017-11}
+\textbf{Answer.} The mean is not assumed known; it is either a \emph{hypothesised} value or the \emph{target} of the inference, whereas $\sigma$ is a \emph{nuisance parameter} that we do not care about but that sets the size of the sampling error of $\bar x$.
+
+\textbf{Role 1: test of a hypothesis.} We ask: is the true mean equal to a reference value $\mu_0$ (a calibration flow speed of $10$ m/s, zero for a ``no effect'' test)? $\mu_0$ is a number we choose; the data decide whether it is plausible. Under that hypothesis $T$ has an exactly known law, $t_{n-1}$.
+
+\textbf{Role 2: confidence interval.} Treat $\mu$ as unknown but fixed. $T(\mu)=(\bar x-\mu)/(s/\sqrt n)$ is a function of the data \emph{and} of $\mu$, and its distribution is $t_{n-1}$ whatever $\mu$ and $\sigma$ are (a \emph{pivot}). Solving $|T|\le t_{n-1,0.975}$ for $\mu$ gives the interval $\bar x\pm t_{n-1,0.975}\,s/\sqrt n$. The mean is estimated by $\bar x$; nothing assumes it known.
+
+\textbf{Why $\sigma$ is replaced.} The distribution of $\bar x-\mu$ is $\mathcal N(0,\sigma^2/n)$: its width depends on $\sigma$, unknown. We estimate it by $s=\sqrt{\sum(x_i-\bar x)^2/(n-1)}$; the factor $n-1$ (not $n$) appears because the deviations are measured from $\bar x$ rather than from $\mu$, which costs one degree of freedom. If $\mu$ \emph{were} known one would use $\frac1n\sum(x_i-\mu)^2$ with $n$ degrees of freedom.
+
+\textbf{Numbers.} For $n=5$, using the Gaussian quantile $1.96$ with the estimated $s$ gives actual coverage $87.8\%$ (simulation, $2\times10^5$ trials: $87.9\%$), whereas the $t_4$ quantile $2.776$ gives $95.1\%$ in the same simulation. Ignoring that $\sigma$ is estimated thus turns a ``$95\%$'' interval into one that fails in $12\%$ of cases.
+
+\textbf{What to remember.} $\mu_0$ in $T$ is a hypothesised or target value, $\sigma$ is the nuisance parameter; replacing it by $s$ is what changes the Gaussian into the $t$ law.
+\end{qa}
+
+\begin{qa}[20241017\#12]{A pair $(X,Y)$ has a bivariate Student-$t$ density with $\nu$ degrees of freedom, unit scale and correlation parameter $\rho$. How does one obtain the mutual information $I(X;Y)$ analytically, and how does it differ from the Gaussian value $-\frac12\ln(1-\rho^2)$ nats?}\label{ch22:note-20241017-12}
+\textbf{Plan.} Use $I(X;Y)=h(X)+h(Y)-h(X,Y)$ with differential entropies $h$ (natural logarithms). Each marginal is a univariate $t_\nu$ and the pair is a two-dimensional $t_\nu$ with scale matrix $\Sigma=\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$.
+
+\textbf{Entropy of a $d$-dimensional $t_\nu$.} The density is $f(\bm x)=c_{\nu,d}|\Sigma|^{-1/2}(1+q/\nu)^{-(\nu+d)/2}$ with $q=\bm x^\top\Sigma^{-1}\bm x$ and $c_{\nu,d}=\Gamma(\frac{\nu+d}2)/[\Gamma(\frac\nu2)(\nu\pi)^{d/2}]$. Hence $h=-\E\ln f=-\ln c_{\nu,d}+\frac12\ln|\Sigma|+\frac{\nu+d}2\E\ln(1+q/\nu)$. Writing $\bm X=\bm Z/\sqrt{V/\nu}$ with $\bm Z$ Gaussian and $V\sim\chi^2_\nu$, one gets $q=W\nu/V$ with $W\sim\chi^2_d$ independent of $V$, so $1+q/\nu=(V+W)/V=1/B$ with $B=V/(V+W)\sim\mathrm{Beta}(\frac\nu2,\frac d2)$, and $\E\ln B=\psi(\frac\nu2)-\psi(\frac{\nu+d}2)$ ($\psi$ is the digamma function). Therefore
+\begin{equation}h_d=\frac12\ln|\Sigma|+\frac d2\ln(\nu\pi)+\ln\frac{\Gamma(\frac\nu2)}{\Gamma(\frac{\nu+d}2)}+\frac{\nu+d}2\Bigl[\psi\bigl(\tfrac{\nu+d}2\bigr)-\psi\bigl(\tfrac\nu2\bigr)\Bigr].\end{equation}
+Using $h_1$ twice ($|\Sigma|=1$) and $h_2$ ($|\Sigma|=1-\rho^2$), and $\psi(\frac\nu2+1)-\psi(\frac\nu2)=\frac2\nu$, the $\ln\pi$ and $\ln\nu$ terms cancel:
+\begin{equation}I(X;Y)=-\frac12\ln(1-\rho^2)+\ln\frac{\Gamma(\frac\nu2)\Gamma(\frac\nu2+1)}{\Gamma(\frac{\nu+1}2)^2}+(\nu+1)\Bigl[\psi\bigl(\tfrac{\nu+1}2\bigr)-\psi\bigl(\tfrac\nu2\bigr)\Bigr]-\frac{\nu+2}{\nu}.\end{equation}
+The first term is the Gaussian value; the rest is a positive function $I_0(\nu)$ of $\nu$ alone (it tends to $0$ as $\nu\to\infty$).
+
+\textbf{Meaning.} Even at $\rho=0$ the components are \emph{dependent}, $I=I_0(\nu)>0$: they share the same random scale $\sqrt{V/\nu}$, so a large $|X|$ makes a large $|Y|$ more likely (volatility clustering). A zero correlation parameter does not give independence for a $t$ pair, unlike the Gaussian.
+
+\textbf{Numerical check (nats; formula versus Monte Carlo with $2\times10^6$ samples, which evaluates $\E\ln\frac{f_{XY}}{f_Xf_Y}$).} $\nu=3,\rho=0$: $0.0424$ versus $0.0425$. $\nu=3,\rho=0.5$: $0.1863$ vs $0.1858$ (Gaussian $0.1438$). $\nu=10,\rho=0.5$: $0.1485$ vs $0.1485$. $\nu=1,\rho=0.5$: $0.3680$ vs $0.3682$. $\nu=30,\rho=0.5$: $0.1444$ vs $0.1447$. $\nu=3,\rho=0.9$: $0.8728$ vs $0.8737$ (Gaussian $0.8304$). \Cref{ch22:fig-note-mit} shows the curves.
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch22_note_nb3_mit}
+\caption{Mutual information (nats) of a bivariate Student-$t$ pair versus the correlation parameter $\rho$, for $\nu=1$ (black), $3$ (red dashed), $10$ (blue dash-dot), $50$ (cyan dotted) and the Gaussian value (magenta dotted). At $\rho=0$ the heavy-tailed cases still carry information; for large $\nu$ the curves collapse onto the Gaussian one.}\label{ch22:fig-note-mit}\end{figure}
+
+\textbf{What to remember.} $I_t=I_{\text{Gauss}}(\rho)+I_0(\nu)$; the excess is information shared through the common random scale. \textbf{Common mistake:} using $-\frac12\ln(1-\rho^2)$ for heavy-tailed data.
+\end{qa}
+
+\begin{qa}[interview; 20241017\#13]{What is a confidence interval, how is a $95\%$ confidence interval for a mean obtained from $n$ independent samples with unknown variance, why do we need such an interval at all, and what does the ``$95\%$'' refer to?}\label{ch22:note-20241017-13}
+\textbf{Crisp answer (30 seconds).} A confidence interval is a range computed from the data by a recipe that, over many repetitions of the experiment, contains the true parameter in $95\%$ of the repetitions. It is needed because a single number such as a sample mean is itself random; the interval says how much it can be trusted. The $95\%$ describes the procedure, not the probability that this particular interval contains the true value (which is either in it or not).
+
+\textbf{Construction for a mean.} With $n$ independent Gaussian samples, the pivot $T=(\bar x-\mu)/(s/\sqrt n)$ has the $t_{n-1}$ law (see the Student-$t$ question). With $t^*=t_{n-1,0.975}$ the event $|T|\le t^*$ has probability $0.95$ and rearranges to $\bar x-t^*s/\sqrt n\le\mu\le\bar x+t^*s/\sqrt n$. The endpoints are random (functions of the data); $\mu$ is fixed. For non-Gaussian data and large $n$ the central limit theorem justifies the same interval approximately; otherwise use the bootstrap.
+
+\textbf{Why needed.} (i) To compare: two means with non-overlapping intervals differ meaningfully, overlapping ones may not. (ii) To plan: the half-width is $t^*s/\sqrt n$, so to reach a half-width $h$ one needs $n\approx(1.96\sigma/h)^2$. (iii) To avoid false precision: for a mean velocity with $\sigma=0.5$ m/s and a target $h=0.01$ m/s one needs $9604$ \emph{independent} samples.
+
+\textbf{Coverage in numbers.} The interval $\bar x\pm1.96s/\sqrt n$ (forgetting that $s$ is estimated) has true coverage $87.8\%$ for $n=5$, $91.8\%$ for $n=10$, $94.0\%$ for $n=30$ (\cref{ch22:fig-note-ci}); a simulation with $2\times10^5$ trials gave $87.9\%$ against $95.1\%$ for the $t$ version.
+\begin{figure}[htbp]\centering\includegraphics[width=0.65\textwidth]{ch22_note_nb3_ci}
+\caption{Actual coverage (percent of repetitions in which the interval contains the true mean) versus the number of samples $n$ for the interval that uses the Gaussian quantile $1.96$ with the estimated standard deviation (black) and for the interval that uses the correct $t_{n-1}$ quantile (red dashed, exactly $95\%$). The Gaussian version undercovers badly for small $n$.}\label{ch22:fig-note-ci}\end{figure}
+
+\textbf{Fluid-mechanics example (correlated data).} A hot wire samples at $100$ Hz for $60$ s ($N=6000$) with rms $\sigma=0.5$ m/s and integral time scale $T_I=0.01$ s. Successive samples are correlated; the number of independent samples is about $T/(2T_I)=3000$, so the $95\%$ half-width is $1.96\cdot0.5/\sqrt{3000}=0.018$ m/s, not the naive $1.96\cdot0.5/\sqrt{6000}=0.013$ m/s: the naive interval is $29\%$ too narrow.
+
+\textbf{Follow-up the interviewer will ask:} ``Does $95\%$ mean there is a $95\%$ chance that $\mu$ lies in this interval?'' Not in the frequentist reading: $\mu$ is fixed, the interval random. The statement ``probability $0.95$ that $\mu$ lies here'' belongs to a Bayesian credible interval, which coincides numerically with the $t$ interval only under a particular non-informative prior.
+\end{qa}
+
+\begin{qa}[20241017\#15]{Where does the tail of a probability distribution begin? Is there a sharp point, how is the tail defined in practice, and at what distance from the centre does the tail of a Student-$t$ distribution with $3$ degrees of freedom start to exceed a Gaussian tail of the same variance?}\label{ch22:note-20241017-15}
+\textbf{Answer.} There is no sharp point; ``the tail'' is a convention, and one chooses the definition that fits the question.
+
+\textbf{Definitions in use.} (1) \emph{By probability:} the upper (and lower) $5\%$ or $1\%$ of the distribution, for a Gaussian beyond $1.64\sigma$ or $2.33\sigma$. (2) \emph{By asymptotic form:} the tail is the region where $S(x)=\Pr(X>x)$ already follows its limiting law, e.g.\ $S(x)\approx Cx^{-\alpha}$ (power law) or $\ee^{-cx}$ (exponential); one finds it empirically as the range where a log--log (or semi-log) plot of the survival function is straight, or where the Hill estimate of $\alpha$ stabilises when the threshold is varied. (3) \emph{By theorem:} for any sufficiently high threshold $u$ the excesses $X-u$ are approximately generalised-Pareto distributed (Pickands--Balkema--de Haan), which defines the tail as ``beyond a threshold where this fit is stable''. (4) \emph{By comparison:} where one density overtakes another.
+
+\textbf{Gaussian versus $t_3$ in numbers.} Rescale the $t_3$ to unit variance (multiply the variable by $\sqrt{1/3}$). The two densities cross at $x=0.63\sigma$ and at $x=2.78\sigma$: beyond $2.78\sigma$ the $t_3$ density is the larger. For the two-sided probabilities: $\Pr(|X|>3\sigma)=0.0027$ for the Gaussian and $0.0138$ for the $t_3$ ($5\times$ more); $\Pr(|X|>5\sigma)=5.7\times10^{-7}$ versus $3.2\times10^{-3}$, a factor of about $5600$. The $97.5\%$ quantile is $1.96\sigma$ for the Gaussian but only $1.84\sigma$ for the unit-variance $t_3$: the heavy tail steals probability from the shoulders as well as from the far field.
+
+\textbf{Fluid example.} For the PDF of a velocity-gradient component in isotropic turbulence the Gaussian core ends and the stretched exponential tails start at a few standard deviations, which is why the flatness (a fourth-moment quantity) is so sensitive to a small number of rare, strong events.
+
+\textbf{What to remember.} The tail starts where the behaviour that you care about (a probability level, a power-law slope, a density ratio) is reached; state your definition. See \cref{ch22:fig-note-tails} (in the Student-$t$ question) for the picture.
+\end{qa}
+
+\begin{qa}[20241017\#16]{The Student-$t$ distribution with one degree of freedom (the Cauchy distribution, density $f(x)=\frac1{\pi(1+x^2)}$) is said to have no standard deviation. How would one compute its standard deviation, what goes wrong, and what should one report instead?}\label{ch22:note-20241017-16}
+\textbf{The integral diverges.} The variance would be $\int_{-\infty}^\infty\frac{x^2}{\pi(1+x^2)}\dd x$, whose integrand tends to $1/\pi$, not to $0$, at large $|x|$: the integral grows linearly with the range. Truncated at $|x|<L$ it equals $\frac2\pi(L-\arctan L)$, which is $5.43$ for $L=10$, $62.7$ for $L=100$ and $636$ for $L=1000$: the ``standard deviation'' grows like $\sqrt L$ without bound. The mean is also undefined: $\int|x|f\,\dd x$ diverges logarithmically; the symmetric principal value $0$ is not a mean in the sense of the Lebesgue integral.
+
+\textbf{The sample version never settles.} For $10^6$ Cauchy samples the sample standard deviation of the first $n$ samples was $41,\,24,\,128,\,187,\,3038$ for $n=10^2,\dots,10^6$ (\cref{ch22:fig-note-runstd}): it is dominated by the single largest sample, and jumps whenever a new extreme arrives. The $t_5$ settles near $\sqrt{5/3}=1.29$, the $t_2$ (infinite variance, but mean finite) drifts upward slowly.
+\begin{figure}[htbp]\centering\includegraphics[width=0.65\textwidth]{ch22_note_nb3_runstd}
+\caption{Sample standard deviation of the first $n$ samples versus $n$ (log--log) for the Gaussian (black, $\to1$), $t_5$ (red dashed, $\to1.29$), $t_2$ (blue dash-dot, infinite variance, slow upward drift) and Cauchy (cyan dotted, no limit at all). Finite variance means the curve eventually levels off.}\label{ch22:fig-note-runstd}\end{figure}
+
+\textbf{Averaging does not help.} The mean of $n$ independent standard Cauchy variables is again standard Cauchy: the inter-quartile range of the mean of $n=1$ and of $n=1000$ samples was $1.97$ and $2.00$ (theory $2$ for both). The law of large numbers and the central limit theorem both fail since they need a finite mean and a finite variance.
+
+\textbf{What to report.} Use robust scale and location: the median, the inter-quartile range (half of it, the scale $\gamma=1$ of the Cauchy law), or the median absolute deviation. These always exist.
+
+\textbf{What to remember.} For $t_\nu$ the variance exists only for $\nu>2$ (value $\nu/(\nu-2)$); at $\nu=1$ even the mean does not. A non-converging sample standard deviation is the warning sign.
+\end{qa}
+
+\begin{qa}[20241017\#19]{What is a quantile--quantile (Q--Q) plot of a sample against a reference distribution such as the Gaussian, how is it constructed, and how does it reveal heavy tails or skewness?}\label{ch22:note-20241017-19}
+\textbf{Construction.} Sort the $n$ observations, $x_{(1)}\le\dots\le x_{(n)}$ (these are the sample quantiles). To each $i$ assign the reference quantile $q_i=\Phi^{-1}\bigl(\frac{i-1/2}{n}\bigr)$ of the standard Gaussian. Plot the points $(q_i,x_{(i)})$. If the sample is Gaussian with mean $\mu$ and standard deviation $\sigma$, then $x_{(i)}\approx\mu+\sigma q_i$: the points lie on a straight line whose intercept is $\mu$ and slope $\sigma$. (Standardising the data first puts the reference line on $y=x$.)
+
+\textbf{Reading it (\cref{ch22:fig-note-qq}).} Heavy tails: the extreme points lie below the line at the left end and above at the right end (an S-shape, flat in the middle). Light tails (e.g.\ uniform): the reverse. Right-skew: the plot is convex (a bow, the upper end rises faster). Outliers: isolated points far from the line. Different scale only: a straight line of a different slope.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch22_note_nb3_qq}
+\caption{Gaussian Q--Q plots of $1000$ standardised samples (black dots; red dashed line $y=x$). Left: a Gaussian sample follows the line apart from the usual scatter of the extremes. Right: a Student-$t_3$ sample is steeper than the line in the tails: the largest values are far above, and the smallest far below, what a Gaussian would give.}\label{ch22:fig-note-qq}\end{figure}
+
+\textbf{Why tails show up.} The tail points are the order statistics that probe the extreme quantiles: for $n=1000$ a Gaussian sample is expected to range over about $\pm3.29$ (the $1/2000$ quantile), while the $t_3$ sample of the figure ranged from $-11.2$ to $+7.4$ standard deviations, and its sample flatness was $23.7$ (the true flatness is infinite for $\nu\le4$).
+
+\textbf{Caveats.} The extreme points are intrinsically noisy; judge departures against simulated bands (many Q--Q plots of true Gaussian samples of the same $n$). A Q--Q plot compares shape, not parameters, since location and scale only rotate and shift the line.
+
+\textbf{What to remember.} Straight line = same shape; curvature at the ends = tail weight; asymmetry = skew. It is the quickest visual test of Gaussianity of a velocity or increment record.
+\end{qa}
+
+\begin{qa}[20241017\#20]{What is the survival function $S(x)=\Pr(X>x)$ of a probability distribution, how is it related to the cumulative distribution function, the density and the hazard rate, and why is it plotted on logarithmic axes when one studies tails?}\label{ch22:note-20241017-20}
+\textbf{Definition and relations.} With the distribution function $F(x)=\Pr(X\le x)$, $S(x)=1-F(x)$ (also called the complementary CDF or exceedance probability). The density is $f=-S'$. The \emph{hazard rate} $h(x)=f(x)/S(x)=-\dd\ln S/\dd x$ is the chance per unit length of ending just after $x$, given that you have reached $x$. For a non-negative variable the mean is $\E X=\int_0^\infty S(x)\dd x$ (area under the survival curve), and more generally $\E X^p=\int_0^\infty px^{p-1}S(x)\dd x$.
+
+\textbf{Why logs.} On semi-log axes an exponential law $S=\ee^{-\lambda x}$ is a straight line of slope $-\lambda$ (constant hazard $\lambda$); on log--log axes a power law $S=(x/x_m)^{-\alpha}$ is a straight line of slope $-\alpha$; the Gaussian bends downward without limit (hazard $\approx x$). The values in the tail are tiny and span many decades, so only a logarithmic axis shows them (\cref{ch22:fig-note-tails}). Being a cumulative quantity $S$ is also much smoother than a histogram density in the tail.
+
+\textbf{Numbers at $x=3$.} Gaussian: $S=1.35\times10^{-3}$; exponential with rate $1$: $S=0.0498$; power law $S=x^{-1.5}$: $S=0.192$. At $x=6$ the Gaussian has $9.9\times10^{-10}$ while the exponential has $2.5\times10^{-3}$ and the power law $0.068$.
+
+\textbf{Fluid mechanics.} The exceedance probability of velocity increments or of dissipation, $\Pr(\varepsilon>x\langle\varepsilon\rangle)$, is the standard way to display intermittency, and the hazard-rate shape distinguishes stretched-exponential from log-normal from power-law tails.
+
+\textbf{What to remember.} $S=1-F$; straight on semi-log = exponential, straight on log--log = power law; the integral of $S$ gives the mean.
+\end{qa}
+
+\begin{qa}[20241017\#21]{A statistics forum states: ``a characteristic of light-tailed distributions is that all positive moments exist, while for heavy-tailed distributions they exist only up to a certain order.'' Why is that true?}\label{ch22:note-20241017-21}
+\textbf{Key identity (derivation).} For $p>0$ write $|X|^p=\int_0^{|X|}px^{p-1}\dd x=\int_0^\infty px^{p-1}\1\{|X|>x\}\dd x$ and take expectations; exchanging expectation and integral (all terms are non-negative, so Tonelli's theorem allows it) gives the \emph{layer-cake formula}
+\begin{equation}\E|X|^p=\int_0^\infty p\,x^{p-1}\,\Pr(|X|>x)\,\dd x .\end{equation}
+The $p$-th moment is the area under the tail function $S$ weighted by the growing factor $px^{p-1}$. It is finite iff $S$ decays fast enough to beat that weight.
+
+\textbf{Light tails.} If $S(x)\le C\ee^{-cx}$ (exponential, Gaussian and every faster law), then $\int^\infty x^{p-1}\ee^{-cx}\dd x<\infty$ for \emph{every} $p$: an exponential beats every power. Example: for the standard Gaussian $\E|Z|^p=2^{p/2}\Gamma(\frac{p+1}2)/\sqrt\pi$, with values $0.798,\,1,\,3,\,15,\,105$ for $p=1,2,4,6,8$.
+
+\textbf{Heavy (power-law) tails.} If $S(x)\sim Cx^{-\alpha}$ the integrand behaves like $x^{p-1-\alpha}$, integrable at infinity iff $p<\alpha$. So moments of order $p<\alpha$ exist and those of order $p\ge\alpha$ do not; for the Student-$t_\nu$ the tail index is $\alpha=\nu$, for a Pareto law it is its exponent.
+
+\textbf{Numbers (Pareto samples, $10^6$ draws).} For $\alpha=1.5$ the second moment does not exist and the single largest sample made up $76\%$ of the sum of squares; for $\alpha=3$ the second moment exists (the variance is $0.75$ for scale $1$; estimated $0.72$) and the largest sample contributed only $0.28\%$ of the sum of squares; for $\alpha=5$ it contributed $0.011\%$. The fourth moment, however, needs $p=4<\alpha$, so it still fails for $\alpha=3$ although the variance exists.
+
+\textbf{What to remember.} Exponential decay beats every power $x^{p-1}$; power-law decay with exponent $\alpha$ beats only powers below $\alpha$. The threshold $\alpha$ is the highest order of moment you can trust.
+\end{qa}
+
+\begin{qa}[20241017\#22]{Who introduced the moments of a probability distribution, and why are they useful in science: how could anyone have known in advance that quantities such as $\E X^k$ would be of any use?}\label{ch22:note-20241017-22}
+\textbf{Origin in mechanics.} The word ``moment'' comes from the mechanics of levers: the moment of a force about a point is force times lever arm. For a distribution of mass $m_i$ at positions $x_i$ the first moment $\sum m_ix_i$ divided by the total mass is the \emph{centre of mass}, and the second moment about the centre, $\sum m_i(x_i-\bar x)^2$, is the \emph{moment of inertia}. A probability density is just a mass distribution of total mass one, so the mean is its centre of mass and the variance its moment of inertia about it. A three-point example: masses $1,2,1$ kg at $x=0,1,3$ m have centre $1.25$ m and inertia $4.75$ kg m$^2$ about it; the probability law $(\frac14,\frac12,\frac14)$ on the same points has $\E X=1.25$ and $\Var X=4.75/4=1.1875$.
+
+\textbf{Historical use in probability and statistics.} In the nineteenth century Chebyshev (and later Markov) used moments to bound probabilities and to study the ``problem of moments'' (when do the moments determine the distribution?); Karl Pearson in the 1890s made the \emph{method of moments} a working tool for fitting distributions to data. Mean and variance appear much earlier in the analysis of errors of measurement.
+
+\textbf{Why they are useful.} (1) \emph{Compact summaries}: mean (location), variance (spread), skewness and flatness (asymmetry and tail weight) of a turbulent velocity signal, each a single number with a physical meaning. (2) \emph{Generating function}: the characteristic function $\varphi(t)=\E\ee^{\ii tX}=\sum_k(\ii t)^k\E X^k/k!$ has the moments as Taylor coefficients, and sums of independent variables correspond to products of $\varphi$, which is the machinery behind the central limit theorem. (3) \emph{Closure problem}: Reynolds-averaging the Navier--Stokes equations gives an equation for the first moment containing the second moments (the Reynolds stresses); the equation for the second moments contains third moments, and so on, an infinite hierarchy: the turbulence-closure problem is literally the problem of moments. (4) \emph{Estimation by averaging} (laws of large numbers).
+
+\textbf{Warnings.} Moments need not exist (Cauchy), and even when all exist they need not identify the distribution (the lognormal law shares all its moments with other densities, as shown by Heyde in 1963). High-order moments (flatness, hyperflatness) are dominated by rare events and need huge samples.
+
+\textbf{What to remember.} Moments come from mechanics: mean = centre of mass, variance = moment of inertia. They are useful because they are linear functionals that sums and averages respect and because the Reynolds-averaged equations are written in them.
+\end{qa}
+
+\begin{qa}[20241017\#23]{What is the Pareto distribution with scale $x_m>0$ and tail index $\alpha>0$, why does it have a heavy tail, which of its moments exist, and how can this be seen in a sample?}\label{ch22:note-20241017-23}
+\textbf{Definition.} A Pareto variable takes values $x\ge x_m$ with survival function $\Pr(X>x)=(x_m/x)^{\alpha}$ and density $f(x)=\alpha x_m^\alpha x^{-\alpha-1}$. Sampling is simple: if $U$ is uniform on $(0,1]$ then $X=x_mU^{-1/\alpha}$ is Pareto.
+
+\textbf{Why heavy.} Its tail is a power law, which decays far more slowly than any exponential: $S(x)/\ee^{-cx}\to\infty$ for every $c>0$. A hallmark is \emph{scale-freeness}: $S(kx)/S(x)=k^{-\alpha}$ for all $x$, so doubling the threshold always lowers the exceedance probability by the same factor $2^{-\alpha}$, whereas for an exponential or Gaussian the factor itself shrinks with $x$. On log--log axes $S$ is a straight line of slope $-\alpha$ (\cref{ch22:fig-note-tails}). The ``$80/20$ rule'' corresponds to $\alpha=\ln5/\ln4=1.161$.
+
+\textbf{Moments.} By the layer-cake formula $\E X^p=\alpha x_m^p/(\alpha-p)$ for $p<\alpha$ and $=\infty$ for $p\ge\alpha$. So the mean $\alpha x_m/(\alpha-1)$ needs $\alpha>1$ and the variance $\alpha x_m^2/[(\alpha-1)^2(\alpha-2)]$ needs $\alpha>2$.
+
+\textbf{Check by simulation ($10^6$ samples, $x_m=1$).} $\alpha=1.5$: sample mean $3.003$ (theory $3$), sample variance $1192$ and erratic (theory infinite). $\alpha=3$: mean $1.4996$ (theory $1.5$), variance $0.720$ (theory $0.75$). $\alpha=5$: mean $1.2499$ (theory $1.25$), variance $0.1034$ (theory $0.1042$). In practice one estimates $\alpha$ from the slope of the log--log survival plot or with the Hill estimator applied to the upper order statistics.
+
+\textbf{What to remember.} Pareto = straight line on log--log survival axes; only moments of order $p<\alpha$ exist; for $\alpha\le2$ the variance is infinite and the central limit theorem in its usual form fails.
+\end{qa}
+
+\begin{qa}[20241017\#24]{If a distribution is estimated from $n$ samples, is there a limit on the order of moment one can obtain (can one have an $(n+1)$-th moment at all), and does a finite sample show that the $p$-th moment of the underlying distribution exists?}\label{ch22:note-20241017-24}
+\textbf{Sample moments always exist.} The data define the \emph{empirical distribution}, mass $\frac1n$ at each observation. Its $p$-th moment $\hat m_p=\frac1n\sum x_i^p$ is a finite number for every $p$, including $p=n+1$ or $p=100$. So computing it is never impossible.
+
+\textbf{That does not mean the population moment exists.} For a heavy-tailed population with tail index $\alpha\le p$ the true $\E X^p$ is infinite, and $\hat m_p$ does not converge as $n$ grows: it is dominated by the largest sample (size $\approx x_{\max}^p/n$), which keeps rising. A finite sample can never prove that a moment exists; it can only show the warning sign of non-convergence (see the running standard deviation of a Cauchy sample).
+
+\textbf{Reliability decreases fast with order.} The variance of $\hat m_p$ is $(m_{2p}-m_p^2)/n$, which needs the $2p$-th moment to exist. For a Gaussian the relative standard error of $\hat m_4$ is $\sqrt{(105-9)/n}/3=3.27/\sqrt n$, so $n\approx10^4$ samples are needed for $3\%$, and for $\hat m_8$ it is $\sqrt{(2\,027\,025-105^2)/n}/105=13.5/\sqrt n$, i.e.\ $n\approx10^6$ for $1.4\%$. This is why flatness is measured to a few percent but hyperflatness (sixth and eighth moments) of turbulence requires enormous records.
+
+\textbf{What $n$ points do fix.} A distribution concentrated on $n$ atoms has $2n-1$ free parameters (positions and weights, with weights summing to one), and its moments $m_1,\dots,m_{2n-1}$ determine it completely; the higher moments are then redundant. So the information in an $n$-point sample is exhausted at order $2n-1$, which is the meaningful limit.
+
+\textbf{What to remember.} You can always compute $\hat m_p$; whether it estimates something depends on the tail index of the population and on $n$.
+\end{qa}
+
+
+%%CH 2
+\begin{qa}[20241017\#8]{A Markov chain $X_0,X_1,\dots$ on a finite state space satisfies $\Pr(X_{n+1}=j|X_n=i,X_{n-1},\dots,X_0)=P_{ij}$, which looks like an arrow of time (the future depends on the present). Is a Markov chain a directional object, can there be an undirected (time-reversible) Markov chain apart from the trivial constant or periodic cases, and what property would such a chain have?}\label{ch02:note-20241017-8}
+\textbf{The Markov property itself is not directional.} It says that past and future are conditionally independent given the present: $\Pr(\text{future},\text{past}|X_n)=\Pr(\text{future}|X_n)\Pr(\text{past}|X_n)$, a statement symmetric in time. Hence the time-reversed sequence $X_n,X_{n-1},\dots,X_0$ is again a Markov chain. If the chain is stationary with distribution $\pi$ (so $\pi P=\pi$), the reversed chain has transition probabilities (Bayes' rule)
+\begin{equation}P^*_{ji}=\Pr(X_n=i|X_{n+1}=j)=\frac{\pi_iP_{ij}}{\pi_j}.\end{equation}
+The arrow of time is a property of the particular $P$, not of the Markov structure.
+
+\textbf{Reversible chains.} The chain is \emph{reversible} (undirected) iff $P^*=P$, i.e.\ iff the \emph{detailed-balance} condition $\pi_iP_{ij}=\pi_jP_{ji}$ holds for every pair of states: in equilibrium the probability flux $i\to j$ equals the flux $j\to i$ on each link separately, not just in total. Then every finite-dimensional law of $(X_0,\dots,X_n)$ equals that of $(X_n,\dots,X_0)$: a film of the process run backward is statistically indistinguishable from the forward film. The entropy production rate is zero.
+
+\textbf{Non-trivial examples.} (i) \emph{Every stationary two-state chain} ($0\to1$ with probability $a$, $1\to0$ with probability $b$, $\pi=(b,a)/(a+b)$): the fluxes $\pi_0a=\pi_1b=ab/(a+b)$ are equal, so it is reversible. (ii) \emph{Birth--death chains} (moves only to neighbours on a line), \emph{random walks on graphs} ($\pi_i\propto$ degree) and \emph{Metropolis samplers}. (iii) Any symmetric matrix $P=P^\top$, e.g.\ $\begin{pmatrix}.5&.3&.2\\.3&.4&.3\\.2&.3&.5\end{pmatrix}$ with uniform $\pi=(\frac13,\frac13,\frac13)$.
+
+\textbf{A directional chain.} Three states on a ring that step forward with probability $0.6$, backward with $0.1$ and stay with $0.3$. The stationary law is uniform, but $\pi_iP_{i,i+1}=0.2$ whereas $\pi_{i+1}P_{i+1,i}=0.033$: a persistent circulation, not reversible. The reversed chain steps \emph{backward} with probability $0.6$. The entropy production per step is $\sum_{i,j}\pi_iP_{ij}\ln\frac{\pi_iP_{ij}}{\pi_jP_{ji}}=(0.6-0.1)\ln6=0.896$ nat. Positive entropy production is the signature of broken detailed balance.
+
+\textbf{Fluid analogy.} Thermal equilibrium fluctuations (Brownian motion in a quiescent fluid) are reversible; a turbulent flow maintained by forcing is not: energy is continually carried from large to small scales, and the time-reversed film (energy flowing from small to large eddies) is statistically distinguishable. The skewness of the velocity derivative, $\langle(\partial u/\partial x)^3\rangle<0$, is a one-number measure of that irreversibility.
+
+\textbf{What to remember.} Reversible $\Leftrightarrow$ detailed balance $\pi_iP_{ij}=\pi_jP_{ji}$ $\Leftrightarrow$ no net probability currents. Chains with a net circulation, and every driven (non-equilibrium) system, are directional.
+\end{qa}
+
+\begin{qa}[20241017\#17]{What is the Chapman--Kolmogorov equation for a Markov chain (and for a continuous Markov process), how does it follow from the Markov property, and what is it used for?}\label{ch02:note-20241017-17}
+\textbf{Statement.} Let $P^{(n)}_{ij}=\Pr(X_{m+n}=j|X_m=i)$ be the $n$-step transition probability of a time-homogeneous chain. Then for all $m,n\ge0$
+\begin{equation}P^{(m+n)}_{ij}=\sum_kP^{(m)}_{ik}P^{(n)}_{kj},\qquad\text{i.e.}\quad P^{(m+n)}=P^{(m)}P^{(n)},\ P^{(n)}=P^n .\end{equation}
+\textbf{Derivation.} The walk from $i$ to $j$ in $m+n$ steps must be at some state $k$ after $m$ steps: sum over these disjoint possibilities (total probability, countable additivity): $\Pr(X_{m+n}=j|X_0=i)=\sum_k\Pr(X_{m}=k|X_0=i)\Pr(X_{m+n}=j|X_m=k,X_0=i)$. The Markov property lets us drop $X_0=i$ in the last factor, which is exactly $P^{(n)}_{kj}$. For a continuous process the sum becomes an integral over the intermediate state $y$: $p(x,t+s|x_0)=\int p(x,s|y)\,p(y,t|x_0)\,\dd y$.
+
+\textbf{Uses.} (1) \emph{Computing multi-step probabilities} by matrix powers. (2) \emph{Long-time behaviour:} $P^n\to$ rows equal to the stationary law $\pi$. (3) \emph{Generators and evolution equations:} letting the intermediate time $s\to0$ in the continuous equation yields the master equation or the Fokker--Planck equation (forward and backward Kolmogorov equations). (4) \emph{A test of the Markov property:} if conditional probabilities estimated from data at two time (or scale) lags do not satisfy the equation, the process is not Markov at that lag; for example the Chapman--Kolmogorov equation has been used to test whether velocity increments across scales in turbulence form a Markov process in the scale variable, which makes the cascade a diffusion process with a Fokker--Planck equation.
+
+\textbf{Worked example (a turbulent/non-turbulent switch).} A probe is turbulent (state $1$) or not (state $0$) in each sampling interval, with $P=\begin{pmatrix}0.95&0.05\\0.2&0.8\end{pmatrix}$. Then $P^2=\begin{pmatrix}0.9125&0.0875\\0.35&0.65\end{pmatrix}$, and $P^3=P\,P^2=P^2P=\begin{pmatrix}0.8844&0.1156\\0.4625&0.5375\end{pmatrix}$, the same by either grouping (for instance $P^3_{00}=0.95\cdot0.9125+0.05\cdot0.35=0.8844$): this is the equation at work. The eigenvalues are $1$ and $0.75$, the stationary law is $\pi=(0.8,0.2)$, and the rows of $P^{50}$ equal $(0.8000,0.2000)$ to six digits ($0.75^{50}=6\times10^{-7}$). About $\ln0.01/\ln0.75=16$ steps are needed to forget the initial state to within $1\%$ of the gap.
+
+\textbf{Diffusion version.} For a molecule diffusing with coefficient $D$ the transition density is a Gaussian of variance $2Dt$. Convolving the kernels for times $t$ and $s$ gives a Gaussian of variance $2D(t+s)$: the variances add, which is the Chapman--Kolmogorov equation for Brownian motion.
+
+\textbf{What to remember.} $P^{(m+n)}=P^{(m)}P^{(n)}$: ``go through some intermediate state''. It holds because of the Markov property, so a violation of it is evidence of memory.
+\end{qa}
+
+
+%%CH 23
+\begin{qa}[20241014\#1]{Is there a precise mathematical definition of the Sierpinski triangle, and how is its fractal dimension obtained?}\label{ch23:note-20241014-1}
+\textbf{Definition 1 (iterated function system, IFS).} Let $v_1,v_2,v_3$ be the vertices of a triangle and define three contractions of the plane, $f_i(\bm x)=\frac12(\bm x+v_i)$ (shrink by $\frac12$ towards vertex $i$). By Hutchinson's theorem there is a unique non-empty compact set $K$ with $K=f_1(K)\cup f_2(K)\cup f_3(K)$; this $K$ is the Sierpinski triangle. It is the \emph{attractor} of the IFS: start from any point and repeatedly apply a randomly chosen $f_i$; the iterates converge onto $K$ (the ``chaos game'', \cref{ch23:fig-note-sierp}, left).
+
+\textbf{Definition 2 (removal).} Start with a filled triangle $T_0$; at stage $n$ remove the open middle (inverted) triangle from each remaining triangle. $T_n$ consists of $3^n$ triangles of side $2^{-n}$ and $K=\bigcap_nT_n$.
+
+\textbf{Definition 3 (arithmetic).} In the right-angle version on the unit square, $(x,y)$ belongs to the set iff the binary digits of $x$ and $y$ never have a $1$ in the same position (bitwise $x\ \mathrm{AND}\ y=0$). The same rule underlies Pascal's triangle modulo $2$: $\binom nk$ is odd iff $k$ and $n-k$ share no binary $1$ (checked here for all $n<200$).
+
+\textbf{Dimension.} $K$ is made of $3$ copies of itself scaled by $\frac12$. For a self-similar set with $N$ copies at ratio $r$ the similarity dimension $s$ solves $N r^s=1$, so $s=\ln3/\ln2=1.585$; for this set (open-set condition satisfied) it equals the Hausdorff and the box-counting dimension. Consequences: the area is $(\frac34)^n\to0$ (zero area; $10\%$ remains at $n=8$), the total boundary length $3(\frac32)^n\to\infty$: ``more than a line, less than a plane''.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch23_note_nb3_sierp}
+\caption{Left: $6\times10^4$ points of the chaos game with the three contractions $f_i$. Right: number of grid boxes of side $\varepsilon$ that contain a point (black, log--log) with the line of slope $\ln3/\ln2=1.585$ (red dashed) and, for comparison, slope $2$ that a set filling the plane would show (blue dash-dot). The counts $12,36,114,354,1076,3202,9568$ for $\varepsilon=2^{-2},\dots,2^{-8}$ give the local slope $\ln(9568/3202)/\ln2=1.58$ at the finest scales.}\label{ch23:fig-note-sierp}\end{figure}
+
+\textbf{What to remember.} The Sierpinski triangle is the attractor of three half-scale maps; its dimension $\ln3/\ln2$ follows from the self-similarity equation $3\cdot(\frac12)^s=1$.
+\end{qa}
+
+\begin{qa}[20241014\#6]{Trajectories on a bounded strange attractor of a three-dimensional flow never intersect each other. Does this imply that a trajectory must eventually fill the bounded region completely or close into a loop?}\label{ch23:note-20241014-6}
+\textbf{Answer.} Neither. Non-intersection says only that the orbit is a \emph{curve without self-crossings}; it does not say the curve fills space or returns to its start.
+
+\textbf{Why no crossing.} For $\dot{\bm s}=\bm F(\bm s)$ with smooth $\bm F$ the solution through each state is unique, so two orbits (or one orbit with itself) cannot meet at a point of phase space: the arrow $\bm F$ there would have two continuations. Periodic orbits \emph{are} closed loops, and a trajectory that closed would be periodic. The strange attractor is aperiodic: it comes arbitrarily close to its earlier positions but never exactly returns.
+
+\textbf{Why not space-filling.} In two dimensions the Poincar\'e--Bendixson theorem shows that bounded non-crossing orbits of an autonomous flow settle onto fixed points or loops; chaos requires a third dimension for the orbit to pass over and under itself. But a bounded non-crossing curve in 3D can have infinite length and still occupy zero volume. The Lorenz flow $\dot x=\sigma(y-x)$, $\dot y=x(\rho-z)-y$, $\dot z=xy-\beta z$ ($\sigma=10$, $\rho=28$, $\beta=8/3$) has divergence $\nabla\cdot\bm F=-(\sigma+1+\beta)=-13.67$, so a small volume of initial states shrinks as $\ee^{-13.67t}$, by a factor $1.2\times10^{-6}$ per unit time: the attractor has \emph{zero volume}. Its three Lyapunov exponents (computed by integrating the tangent equations and re-orthonormalising over $1000$ time units) are $\lambda\approx(0.93,\,0,\,-14.58)$, summing to the divergence $-13.67$. The Kaplan--Yorke dimension $D_{KY}=2+\lambda_1/|\lambda_3|=2.06$: slightly more than a surface, far less than the $3$ of a filled region (\cref{ch23:fig-note-lorenz}, left).
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch23_note_nb3_lorenz}
+\caption{Left: projection of the Lorenz attractor on the $(x,z)$ plane for $\sigma=10$, $\rho=28$, $\beta=8/3$ (time $30<t<60$); there are gaps between the sheets and the orbit never closes. Right: Euclidean distance between two trajectories started $10^{-8}$ apart (black, semi-logarithmic) with the exponential $10^{-8}\mathrm{e}^{\lambda_1t}$, $\lambda_1=0.93$ (red dashed); the separation saturates at the size of the attractor, about $20$ units, after $t\approx20$.}\label{ch23:fig-note-lorenz}\end{figure}
+
+\textbf{What the orbit does fill.} It is \emph{dense in the attractor}: it passes arbitrarily near every point of the fractal set (that is what makes it a single attractor), but the attractor is a zero-volume set of dimension $2.06$.
+
+\textbf{What to remember.} No crossing $\ne$ closed loop (aperiodic) $\ne$ space filling (zero volume, because the flow is dissipative). \textbf{Common mistake:} confusing ``dense in a fractal set'' with ``fills the box''.
+\end{qa}
+
+\begin{qa}[20241014\#7]{Two identical particles are placed at the same spatial location in a system with a strange attractor but with different velocities. Do they follow different trajectories?}\label{ch23:note-20241014-7}
+\textbf{It depends on what the ``state'' of the system is.} A trajectory is determined by the \emph{full state}, i.e.\ by a point in phase space.
+
+\textbf{(a) First-order flows} $\dot{\bm s}=\bm F(\bm s)$, such as the Lorenz equations. The state is $\bm s=(x,y,z)$ and the ``velocity'' $\dot{\bm s}=\bm F(\bm s)$ is a function of the state. Two particles at the same $\bm s$ necessarily have the same velocity and, by uniqueness of solutions, the same trajectory for ever. If their velocities differ, then they were not at the same phase-space point. The same holds for a fluid tracer in a given velocity field: its velocity is the local fluid velocity, so two tracers at the same point at the same time stay together.
+
+\textbf{(b) Second-order (Newtonian) systems.} For a particle with inertia the state is (position, velocity), so two particles at the same position with different velocities are \emph{different phase-space points} and follow different trajectories. If the motion is chaotic, the difference grows exponentially, at the rate of the largest Lyapunov exponent $\lambda_1$, until it saturates at the size of the attractor. Examples: heavy inertial particles in a turbulent flow, a driven pendulum, the Chirikov standard map $p'=p+K\sin x$, $x'=x+p'$ (mod $2\pi$) with $K=2$.
+
+\textbf{Numbers.} Standard map, $K=2$, the same $x=1.0$ and $p=2.0$ versus $p=2.0+10^{-8}$: after $0,10,20,40$ iterations the separation in $x$ is $0,\,3.8\times10^{-6},\,8.0\times10^{-3},\,5.07$ (i.e.\ order of the box). The growth is about $\ee^{0.6}$ per iteration. For Lorenz with two states $10^{-8}$ apart the predicted time to reach unit separation is $\ln(10^8)/\lambda_1=19.9$ with $\lambda_1=0.93$, and the simulated separation exceeded $1$ at $t=19.9$ (\cref{ch23:fig-note-lorenz}, right).
+
+\textbf{What to remember.} ``Same position'' means ``same state'' only when the state is the position. If the velocity is an independent state variable, a velocity difference is an initial-condition difference and chaos amplifies it exponentially.
+\end{qa}
+
+\begin{qa}[20241014\#8]{How does a strange attractor form a fractal set: what mechanism of stretching and folding in phase space produces its layered, self-similar structure, and how is its dimension computed in the simplest example?}\label{ch23:note-20241014-8}
+\textbf{Mechanism.} A chaotic system must \emph{stretch} nearby states apart (positive Lyapunov exponent), but the attractor is bounded, so the stretched sheet must be \emph{folded} back and overlaid on itself; and a dissipative flow \emph{contracts} phase-space volume, so the layers get thinner. Repeating stretch--fold--squeeze forms layers within layers: a cross-section of the attractor is a Cantor-like set. This is the same as kneading dough or stirring a fluid: the interface is stretched and folded, creating ever finer striations.
+
+\textbf{Simplest example, the dissipative baker's map} on the unit square with $0<a<\frac12$: $(x,y)\mapsto(2x,\,ay)$ for $x<\frac12$ and $(2x-1,\,ay+\frac12)$ for $x\ge\frac12$. It stretches by $2$ in $x$ (cut and restack) and contracts by $a$ in $y$. After $n$ iterations the attractor is covered by $2^n$ horizontal strips of thickness $a^n$ separated by gaps. In the limit it is the product of an interval ($x$ direction) and a Cantor set in $y$ made of $2$ pieces of ratio $a$, which has dimension $\ln2/\ln(1/a)$. Therefore
+\begin{equation}D=1+\frac{\ln2}{\ln(1/a)},\qquad a=\tfrac13:\quad D=1+\frac{0.693}{1.099}=1.631 .\end{equation}
+The Lyapunov exponents are $\lambda_1=\ln2$ (stretching) and $\lambda_2=\ln a<0$ (contraction); the Kaplan--Yorke formula $D=1+\lambda_1/|\lambda_2|$ gives the same value. A box count at scale $\varepsilon=a^n$ needs $2^n\varepsilon^{-1}=\varepsilon^{-1-\ln2/\ln(1/a)}$ boxes, confirming it.
+
+\textbf{Lorenz and fluids.} The Lorenz attractor is the same picture: trajectories spiral outward on one wing (stretching), pass the saddle at the origin and are folded back onto the other wing, while the volume contracts $1.2\times10^{-6}$-fold per time unit; a numerically computed dimension is $2.06$ (see the answer on non-crossing trajectories). In stirred fluids the same stretching and folding of material lines explains how a drop of dye becomes a fractal filament.
+
+\textbf{What to remember.} Fractality is the footprint of stretching and folding under contraction; its dimension is fixed by the ratio of the expansion rate to the contraction rate.
+\end{qa}
+
+\begin{qa}[20241016\#1]{Must a fractal have a non-integer dimension, and why is its fractal (Hausdorff) dimension larger than the ordinary topological dimension, rather than larger than the physical dimension of the space it sits in?}\label{ch23:note-20241016-1}
+\textbf{Three different dimensions.} The \emph{topological dimension} $d_T$ counts the number of independent directions needed to move locally (a point $0$, a curve $1$, a surface $2$). The \emph{embedding (physical) dimension} $d_E$ is that of the space in which the set lives ($2$ for the plane, $3$ for space). The \emph{fractal (Hausdorff or box-counting) dimension} $D$ measures how the number of covering boxes grows, $N(\varepsilon)\sim\varepsilon^{-D}$.
+
+\textbf{Correction to the premise.} The relation is $d_T\le D\le d_E$: the fractal dimension is never larger than the physical dimension of the space (a subset of the plane cannot have dimension above $2$), and it is at least the topological dimension. Mandelbrot's definition says a set is a \emph{fractal} if $D>d_T$, i.e.\ if its detailed structure is richer than that of a smooth object of the same topological type.
+
+\textbf{Integer fractal dimension is possible.} Non-integer $D$ is the usual case but not required. A Brownian path in the plane has $d_T=1$ and $D=2$; the Peano curve has $D=2$; the boundary of the Mandelbrot set has $D=2$. These are fractals with an integer dimension. Conversely a non-fractal like a straight line has $D=d_T=1$.
+
+\textbf{Table (all computed from the self-similarity equation $Nr^D=1$).}
+\begin{center}\begin{tabular}{lccc}\toprule
+set&$d_T$&$D$&$d_E$\\\midrule
+Cantor set (2 copies, ratio $\frac13$)&$0$&$\ln2/\ln3=0.631$&$1$\\
+Koch curve (4 copies, ratio $\frac13$)&$1$&$\ln4/\ln3=1.262$&$2$\\
+Sierpinski triangle (3, $\frac12$)&$1$&$\ln3/\ln2=1.585$&$2$\\
+Sierpinski carpet (8, $\frac13$)&$1$&$\ln8/\ln3=1.893$&$2$\\
+Brownian path&$1$&$2$&$2$ (or more)\\
+Lorenz attractor&$1$&$2.06$&$3$\\\bottomrule\end{tabular}\end{center}
+A fractional Brownian graph with Hurst exponent $H$ has $D=2-H$: for a simulated $H=0.3$ record ($n=2048$ points) the increment-variance scaling gave $\hat H=0.27$, $D=1.73$ (theory $1.70$).
+
+\textbf{What to remember.} $d_T\le D\le d_E$. Fractal means $D>d_T$; non-integer is typical, not obligatory.
+\end{qa}
+
+\begin{qa}[20241016\#3]{Why does a higher fractal dimension correspond to a set that is more space filling, are fractals in general space filling, and are there fractals that do not fill space?}\label{ch23:note-20241016-3}
+\textbf{Counting boxes.} Cover a set in $d_E$ dimensions with boxes of side $\varepsilon$. A set of dimension $D$ needs $N(\varepsilon)\approx\varepsilon^{-D}$ boxes, while the space has $\varepsilon^{-d_E}$ boxes. The fraction of boxes that the set touches is
+\begin{equation}\frac{N(\varepsilon)}{\varepsilon^{-d_E}}\approx\varepsilon^{\,d_E-D}.\end{equation}
+The closer $D$ is to $d_E$, the more slowly this fraction falls as $\varepsilon\to0$: a set with $D=1.9$ in a plane still touches a large proportion of the boxes at moderate resolution, a set with $D=1.1$ only a thin skeleton. That is the sense in which larger $D$ means ``more space filling''.
+
+\textbf{But most fractals do not fill space.} If $D<d_E$ the fraction tends to $0$: the set has zero area (or volume) and is not space filling in the measure sense. Only if $D=d_E$ can a set fill a region: the Peano and Hilbert curves are space-filling curves with $D=2$ (they pass through every point of the square). The Sierpinski triangle ($D=1.585$), Cantor dust and the Koch curve all have zero area. Numbers: the area of the triangle at stage $n$ is $(\frac34)^n$: $0.100$ at $n=8$; for the Sierpinski carpet $(\frac89)^n$: $0.31$ at $n=10$ and $10^{-5}$ only at $n=98$. The box counts of the triangle in \cref{ch23:fig-note-sierp} touch $9568$ of the $65536$ boxes ($14.6\%$) at $\varepsilon=2^{-8}$.
+
+\textbf{Examples that do not fill space.} Cantor set (zero length, dimension $0.63$), Sierpinski triangle, Koch snowflake boundary (infinite length, zero area), Lorenz attractor (zero volume). \textbf{Examples that do.} Peano--Hilbert curves ($D=2=d_E$). Between the two: sets of positive area with a fractal boundary (the Koch snowflake region has positive area although its boundary has $D=1.26$).
+
+\textbf{What to remember.} $D$ measures how much of the space a set touches across scales; only $D=d_E$ allows filling; ``fractal'' does not mean ``space filling''.
+\end{qa}
+
+\begin{qa}[20241016\#4]{What is a multifractal system (a measure whose local scaling exponent varies from point to point), what does it mean for it to have a spectrum of dimensions, and what is a simple toy example that can be computed completely?}\label{ch23:note-20241016-4}
+\textbf{Idea.} A \emph{monofractal} is described by one number $D$. A \emph{multifractal} is a measure (mass, energy dissipation, probability) whose concentration is itself fractal: the mass $\mu(B_\varepsilon(x))$ in a ball of radius $\varepsilon$ scales as $\varepsilon^{\alpha(x)}$ with a local exponent $\alpha$ that depends on the point. The set of points with exponent $\alpha$ has its own dimension $f(\alpha)$. The function $f(\alpha)$ (the singularity spectrum) is the full description; a monofractal has a single $\alpha$.
+
+\textbf{Moments.} For a partition into cells of size $\varepsilon$ with masses $\mu_i$, define $\sum_i\mu_i^q\sim\varepsilon^{\tau(q)}$. The generalised dimensions are $D_q=\tau(q)/(q-1)$ ($D_0$ the box dimension of the support, $D_1$ the information dimension, $D_2$ the correlation dimension). $f$ and $\tau$ are Legendre transforms: $f(\alpha)=\min_q[q\alpha-\tau(q)]$, $\alpha=\dd\tau/\dd q$. For a monofractal $\tau(q)=(q-1)D$ is a straight line in $q$; for a multifractal $\tau$ is a curved (concave) function.
+
+\textbf{Toy example (binomial cascade).} Start with unit mass on $[0,1]$; split each interval in two halves and give the left half a fraction $p$ of the mass and the right half $1-p$; repeat. At level $n$ the cell of size $2^{-n}$ reached by $k$ left moves has mass $p^k(1-p)^{n-k}$. Then $\sum\mu_i^q=(p^q+(1-p)^q)^n$ and so
+\begin{equation}\tau(q)=-\log_2\bigl(p^q+(1-p)^q\bigr).\end{equation}
+For $p=0.7$: $D_0=1$, $D_1=-p\log_2p-(1-p)\log_2(1-p)=0.881$, $D_2=-\log_2(0.7^2+0.3^2)=0.786$; the extreme local exponents are $\alpha_{\min}=-\log_2 0.7=0.515$ (the most concentrated cells) and $\alpha_{\max}=-\log_20.3=1.737$ (the most diluted). A numerical check of the moment scaling: $\log_2\sum\mu_i^2=-6.287,-7.859,-9.431,-11.002$ for levels $8,10,12,14$, i.e.\ slope $-0.7859$ per level exactly as $-D_2$. For $p=\frac12$ every cell has mass $2^{-n}$ and $\tau(q)=q-1$: a monofractal. \Cref{ch23:fig-note-multifrac} shows $\tau(q)$ and $f(\alpha)$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch23_note_nb3_multifrac}
+\caption{Left: the scaling function $\tau(q)=-\log_2(0.7^q+0.3^q)$ of the binomial cascade (black) compared with the monofractal line $\tau=q-1$ (red dashed); the departure from the straight line is the signature of multifractality. Right: the singularity spectrum $f(\alpha)$ obtained by Legendre transform; it is an arch on $\alpha\in[0.515,1.737]$ with maximum $1$ and would collapse to a point for a monofractal.}\label{ch23:fig-note-multifrac}\end{figure}
+
+\textbf{Where it appears.} The turbulent energy dissipation, a measure on space--time, is modelled by random multiplicative cascades of this type (this is the origin of intermittency corrections to Kolmogorov's $p/3$ law for structure functions).
+
+\textbf{What to remember.} Monofractal: one dimension, $\tau$ linear in $q$. Multifractal: a spectrum $f(\alpha)$, $\tau$ strictly concave. The binomial cascade makes this concrete.
+\end{qa}
+
+\begin{qa}[20241016\#5]{Is the Lorenz attractor space filling, and in what sense does a Lorenz trajectory fill its attractor?}\label{ch23:note-20241016-5}
+\textbf{No: it has zero volume.} The Lorenz equations at $\sigma=10$, $\rho=28$, $\beta=\frac83$ have the constant divergence $-(\sigma+1+\beta)=-13.67$, so any region of phase space shrinks in volume as $\ee^{-13.67\,t}$. After one time unit only $1.2\times10^{-6}$ of the volume survives; the attractor, being the limit set, occupies zero volume. Its Kaplan--Yorke (fractal) dimension is $2+\lambda_1/|\lambda_3|=2+0.93/14.58=2.06$, using the Lyapunov exponents $(0.93,0,-14.58)$ that we computed, so it is a slightly thickened surface. In a figure (\cref{ch23:fig-note-lorenz}, left) the gaps between the sheets are visible.
+
+\textbf{In what sense does it fill?} A typical trajectory is \emph{dense in the attractor}: it comes arbitrarily close to every point of the attractor, given enough time. Space filling means $D=d_E=3$; the Lorenz set has $D=2.06<3$. The attractor is thus ``thin'' in the three-dimensional space but ``rich'' along its surface.
+
+\textbf{What to remember.} Chaotic does not mean space filling; dissipation makes the attractor fractal with zero volume.
+\end{qa}
+
+\begin{qa}[20241016\#10]{What are Lagrangian and Hamiltonian systems in classical mechanics (as distinct from the Lagrangian description of a fluid), how are they related, and what makes a system Hamiltonian?}\label{ch23:note-20241016-10}
+\textbf{Warning about words.} In fluid mechanics, ``Lagrangian'' means following fluid parcels (as opposed to ``Eulerian'', fixed points). In analytical mechanics, a \emph{Lagrangian system} is described by a function $L(q,\dot q,t)$ of generalised coordinates $q$ and velocities $\dot q$, usually $L=T-V$ (kinetic minus potential energy); the \emph{Hamiltonian} description uses coordinates $q$ and momenta $p$. These are different concepts that unfortunately share a name.
+
+\textbf{Lagrangian system.} The motion is the one that makes the action $\int L\,\dd t$ stationary, which gives the Euler--Lagrange equations $\frac{\dd}{\dd t}\frac{\partial L}{\partial\dot q}=\frac{\partial L}{\partial q}$.
+
+\textbf{Hamiltonian system.} Define the momentum $p=\partial L/\partial\dot q$ and the Hamiltonian $H(q,p)=p\dot q-L$ (the Legendre transform). The equations of motion become
+\begin{equation}\dot q=\frac{\partial H}{\partial p},\qquad\dot p=-\frac{\partial H}{\partial q}.\end{equation}
+They live in an even-dimensional phase space $(q,p)$, conserve $H$ when $H$ does not depend on time explicitly ($\dot H=H_q\dot q+H_p\dot p=0$) and conserve phase-space volume (Liouville's theorem, see below); time reversal is a symmetry.
+
+\textbf{Example.} Mass $m$ on a spring $k$: $L=\frac12m\dot q^2-\frac12kq^2$, $p=m\dot q$, $H=\frac{p^2}{2m}+\frac12kq^2$; $\dot q=p/m$, $\dot p=-kq$. With $m=0.1$ kg, $k=10$ N/m: $\omega=\sqrt{k/m}=10$ rad/s, period $0.628$ s; with energy $E=0.5$ J the amplitude is $\sqrt{2E/k}=0.316$ m.
+
+\textbf{What makes a system Hamiltonian.} It must be possible to write the equations in the above form: no friction or dissipation, no net driving that changes the energy, and a symplectic phase space. Frictional oscillators $\dot p=-kq-\gamma p$ are not Hamiltonian.
+
+\textbf{Fluid connections.} Point vortices in a two-dimensional ideal flow form a genuine Hamiltonian system (the coordinates $x_i,y_i$ of a vortex play the roles of $q$ and $p$ up to factors of circulation $\Gamma_i$); the Euler equations are Hamiltonian in a non-canonical (Lie--Poisson) form; viscous Navier--Stokes flow is not.
+
+\textbf{What to remember.} Lagrangian: $L(q,\dot q)$, least action. Hamiltonian: $H(q,p)$ with $\dot q=H_p$, $\dot p=-H_q$, conserving energy and phase volume.
+\end{qa}
+
+\begin{qa}[interview; 20241016\#13]{What does Liouville's theorem say about the flow of a Hamiltonian system in phase space, how does it follow from the continuity equation, and what happens to phase-space volume in a dissipative chaotic system such as the Lorenz equations?}\label{ch23:note-20241016-13}
+\textbf{Crisp answer (30 seconds).} For a Hamiltonian system the phase-space flow is incompressible: the divergence of the phase-space velocity vanishes. So the density of an ensemble of initial conditions is constant along trajectories and any blob of initial states keeps its volume, though it may be stretched and folded into a thin filament. In a dissipative system such as Lorenz the divergence is negative, so volumes shrink exponentially onto an attractor of zero volume.
+
+\textbf{Derivation.} Let $\bm v=(\dot q,\dot p)$ be the velocity in the $2n$-dimensional phase space and $\rho(q,p,t)$ the density of an ensemble of states. Conservation of probability is a continuity equation, exactly as for a fluid: $\partial_t\rho+\nabla\cdot(\rho\bm v)=0$. Expanding, $\partial_t\rho+\bm v\cdot\nabla\rho=-\rho\,\nabla\cdot\bm v$, i.e.\ $\frac{\mathrm D\rho}{\mathrm Dt}=-\rho\nabla\cdot\bm v$ (material derivative along the flow). For Hamilton's equations
+\begin{equation}\nabla\cdot\bm v=\sum_i\Bigl(\frac{\partial\dot q_i}{\partial q_i}+\frac{\partial\dot p_i}{\partial p_i}\Bigr)=\sum_i\Bigl(\frac{\partial^2H}{\partial q_i\partial p_i}-\frac{\partial^2H}{\partial p_i\partial q_i}\Bigr)=0,\end{equation}
+since mixed partial derivatives commute. Hence $\mathrm D\rho/\mathrm Dt=0$: phase space behaves like an \emph{incompressible fluid}. The volume of a blob of states is constant: $\dd V/\dd t=\int\nabla\cdot\bm v\,\dd V=0$.
+
+\textbf{Pictures (\cref{ch23:fig-note-osc}).} Left: a harmonic oscillator's orbits are nested ellipses of area $2\pi E/\omega$. Right: a circular blob of initial conditions of radius $0.4$ about $(\theta,\dot\theta)=(1,0)$ for a pendulum $\ddot\theta=-\sin\theta$ is carried along the flow, sheared into a curved crescent (because the period depends on amplitude) but its area, computed from the boundary polygon, stays $0.5026$ at $t=0,1.5,3,4.5$ (the exact initial area is $\pi\,0.4^2=0.5027$).
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch23_note_nb3_osc}
+\caption{Left: phase portrait of a harmonic oscillator ($m=0.1$ kg, $k=10$ N/m) for energies $0.1$ (black), $0.3$ (red dashed) and $0.5$ J (blue dash-dot): ellipses with semi-axes $\sqrt{2E/k}$ and $\sqrt{2mE}$. Right: a disc of initial conditions for a pendulum at $t=0$ (black), $1.5$ (red dashed), $3$ (blue dash-dot) and $4.5$ (cyan dotted): the shape changes strongly but the enclosed area (legend) is constant.}\label{ch23:fig-note-osc}\end{figure}
+
+\textbf{Dissipative case.} For Lorenz, $\nabla\cdot\bm F=-(\sigma+1+\beta)=-13.67$, so $V(t)=V_0\ee^{-13.67t}$: a factor $1.2\times10^{-6}$ per unit time. The divergence equals the sum of the Lyapunov exponents ($0.93+0-14.58\approx-13.65$ numerically). This contraction, combined with stretching ($\lambda_1>0$), forms the strange attractor. In a Hamiltonian chaotic system volume is preserved even though $\lambda_1>0$; the exponents come in pairs $\pm\lambda$ and there is no attractor.
+
+\textbf{Follow-up the interviewer will ask:} ``If volume is conserved, how can a Hamiltonian system mix or approach equilibrium?'' By filamentation: the volume stays the same but the blob becomes an ever finer tangle, so that on any finite resolution (coarse-graining) the density looks uniform. The same happens when dye is stirred in an incompressible fluid.
+\end{qa}
+
+\begin{qa}[20241016\#19]{What is the Hausdorff dimension of a set, how is it defined using covers, and why is the Hausdorff dimension of a single point equal to $0$?}\label{ch23:note-20241016-19}
+\textbf{Definition.} Cover a set $F$ by countably many sets $U_i$ of diameter at most $\delta$ and form $\sum_i(\mathrm{diam}\,U_i)^s$ for a trial exponent $s\ge0$. Take the infimum over all such covers, $\mathcal H^s_\delta(F)$, and let $\delta\to0$: $\mathcal H^s(F)=\lim_{\delta\to0}\mathcal H^s_\delta(F)$ (the $s$-dimensional Hausdorff measure; $s=1$ gives length, $s=2$ area for nice sets). As a function of $s$, $\mathcal H^s(F)$ is $+\infty$ for small $s$, then jumps to $0$ for large $s$; the critical value is the \emph{Hausdorff dimension},
+\begin{equation}\dim_HF=\inf\{s:\mathcal H^s(F)=0\}=\sup\{s:\mathcal H^s(F)=\infty\}.\end{equation}
+Intuition: if you measure a line with an area-ruler ($s=2$) you get $0$; with a length-ruler you get a finite number; with a ``volume'' that is too small ($s<1$) you get infinity.
+
+\textbf{A point has dimension $0$.} Cover a single point by one set of diameter $\delta$: the sum is $\delta^s\to0$ for every $s>0$, so $\mathcal H^s(\{\text{point}\})=0$ for all $s>0$. For $s=0$ each non-empty set contributes $(\mathrm{diam})^0=1$, so $\mathcal H^0$ is the counting measure and equals $1$. The jump from $1$ to $0$ occurs at $s=0$: $\dim_H=0$. By the same argument any finite or countable set has dimension $0$.
+
+\textbf{Two more examples.} A segment $[0,1]$: $\mathcal H^1=1$ (length), $\mathcal H^s=\infty$ for $s<1$, $0$ for $s>1$, so $\dim_H=1$. The Sierpinski triangle is covered by $3^n$ triangles of diameter $2^{-n}$, giving $\sum=3^n2^{-ns}=(3/2^s)^n$, which tends to $0$ for $s>\ln3/\ln2$: hence $\dim_H\le1.585$ (the matching lower bound uses a mass-distribution argument).
+
+\textbf{Relation to box counting.} $\dim_H\le\underline{\dim}_B$ (box dimension). They agree for nice self-similar sets but not in general: the rationals in $[0,1]$ have Hausdorff dimension $0$ (countable) but box dimension $1$ (their closure is $[0,1]$). That is why the Hausdorff dimension is the mathematically robust one and box counting the practical one.
+
+\textbf{What to remember.} $\dim_H$ is the exponent $s$ at which the cover sum $\sum(\mathrm{diam})^s$ switches from infinite to zero. A point needs no cover sum beyond one set of size $\delta$, which vanishes for $s>0$: dimension $0$.
+\end{qa}
+
+\begin{qa}[20241016\#20]{If a system looks complex at arbitrarily small scales but has no regularity or periodicity whatsoever, can it be called a fractal?}\label{ch23:note-20241016-20}
+\textbf{Answer.} Complexity at all scales is part of the picture, but ``fractal'' is a more specific property: \emph{scale-invariant structure with a dimension larger than the topological dimension}. Regularity or periodicity is not required; many fractals are random.
+
+\textbf{Random fractals.} A Brownian path, a fractional Brownian motion, a percolation cluster or a coastline has no periodicity and no exact self-similarity, but is \emph{statistically} self-similar: magnifying by a factor $\lambda$ and rescaling the other direction by $\lambda^H$ reproduces the statistics. For fractional Brownian motion the increments obey $\langle|B(t+\ell)-B(t)|^2\rangle\propto\ell^{2H}$ and the graph has dimension $D=2-H$. We generated a record with $H=0.3$ ($n=2048$ points); the fitted increment-variance exponent gave $\hat H=0.27$ and $\hat D=1.73$ (theory $1.70$).
+
+\textbf{Complex does not imply fractal.} White noise looks ``complex at all scales'' yet has no scaling structure; a smooth curve is simple at small scales (it looks straight). The test is a \emph{power law over a range of scales}: $N(\varepsilon)\sim\varepsilon^{-D}$, or $\langle|\delta u|^2\rangle\sim\ell^{2H}$, visible as a straight line on a log--log plot, with $D>d_T$. A structure that is complex but whose box counts do not follow a power law (for example a single typical scale of roughness) is not a fractal.
+
+\textbf{Real fractals have cutoffs.} Physical objects show scaling only between an inner and outer cutoff: in turbulence the scaling range lies between the Kolmogorov scale $\eta$ and the integral scale $L$, typically a decade or three; below $\eta$ the velocity field is smooth.
+
+\textbf{What to remember.} Fractal $=$ scale invariance with $D>d_T$ (exact or statistical). Irregularity without a power law is just irregularity.
+\end{qa}
+
+\begin{qa}[20241016\#17]{A transfer-entropy estimator for two discretised signals $x_t$ and $y_t$ is written with Python loops over $N=10^6$ samples and is slow. How can the computation be made much faster, and what must one watch out for?}\label{ch23:note-20241016-17}
+\textbf{What is computed.} For symbols $x_t,y_t$ with an alphabet of $L$ values, the transfer entropy from $y$ to $x$ with one-step histories is $T_{Y\to X}=H(X_{t+1}|X_t)-H(X_{t+1}|X_t,Y_t)=\sum p(x_{t+1},x_t,y_t)\log_2\frac{p(x_{t+1}|x_t,y_t)}{p(x_{t+1}|x_t)}$, i.e.\ it needs only the counts of the triples $(x_{t+1},x_t,y_t)$ and their marginals. The slow part is the \emph{counting}, not the arithmetic.
+
+\textbf{Fix 1 (discrete data): vectorise the histogram.} Encode each triple as one integer $(x_{t+1}L+x_t)L+y_t$, call \texttt{numpy.bincount} once to get all $L^3$ counts in $O(N)$ time, reshape to an $L\times L\times L$ array, and form the marginals by summing over axes. No Python-level loop over samples remains. \textbf{Measured:} for a test pair with $L=4$, $N=10^6$ ($x_{t+1}$ copies $y_t$ with probability $0.6$ and is uniform otherwise), a dictionary-counting loop took $0.457$ s and the vectorised version $0.0073$ s ($63$ times faster), with identical result $0.6410$ bit. The exact value for this model is $H(X_{t+1}|X_t)-H(X_{t+1}|X_t,Y_t)=2-1.357=0.643$ bit, so both are within $0.003$ bit.
+
+\textbf{Fix 2 (continuous data): neighbour searches.} The Kraskov--St\"ogbauer--Grassberger (KSG) estimator needs, for each point, the distance to its $k$-th neighbour in the joint space and the counts of points within that distance in the sub-spaces. A brute-force search costs $O(N^2)$; a k-d tree (\texttt{scipy.spatial.cKDTree}, maximum norm, range queries that return only counts, multi-threaded with \texttt{workers=-1}) costs $O(N\log N)$.
+
+\textbf{Fix 3 (the real bottleneck is often the significance test).} A surrogate test repeats the estimate $S$ times (typically $100$--$1000$ shuffled copies of $y$). A routine that costs $0.007$ s per call makes $S=1000$ cost $7$ s; one that costs $0.5$ s makes it $8$ min. Vectorise the inner routine first, and generate all surrogates at once.
+
+\textbf{Fix 4: reduce work, not only time.} Use short embeddings, coarser alphabets (but keep the number of cells $L^{k+l+1}\ll N$: the finite-sample bias is about $(K-1)/(2N\ln2)$ bit per entropy for $K$ occupied cells, $4.5\times10^{-5}$ bit for $K=64$ cells and $N=10^6$, but $0.7$ bit for $K=10^6$), subsample at the decorrelation time, and compile hot loops (numba) or move to a GPU only after profiling.
+
+\textbf{What to remember.} Replace sample-by-sample loops by one \texttt{bincount} (discrete) or one tree query (continuous); speed must not tempt you into more cells than the data can support, because the estimator then reports bias instead of information flow.
+\end{qa}
+
+\begin{qa}[20241017\#25]{Is there a Markov property for coupled systems, for example when the future of a variable $X$ depends on the present of $X$ and on the present of another variable $Y$? Is $X$ alone then Markov, and how does one detect the dependence on $Y$?}\label{ch23:note-20241017-25}
+\textbf{Answer.} Yes: for the \emph{pair} one defines the Markov property in the usual way, $\Pr(X_{t+1},Y_{t+1}|X_t,Y_t,\text{past})=\Pr(X_{t+1},Y_{t+1}|X_t,Y_t)$: the joint state $(X,Y)$ is a Markov chain. The component $X$ \emph{alone} is generally not Markov: if $X_{t+1}$ depends on $Y_t$ and $Y_t$ carries memory of the past of $X$ (through earlier coupling), then conditioning only on $X_t$ leaves a dependence on $X_{t-1},X_{t-2},\dots$. This is the standard fact that eliminating variables from a Markov system creates memory (Mori--Zwanzig): the retained variable obeys an equation with a memory kernel and a ``noise''. Similarly an AR(2) series $X_{t+1}=aX_t+bX_{t-1}+\xi_t$ is not Markov in $X_t$ but is Markov in the augmented state $(X_t,X_{t-1})$.
+
+\textbf{Detecting the dependence: transfer entropy.} $T_{Y\to X}=I(X_{t+1};Y_t|X_t)=H(X_{t+1}|X_t)-H(X_{t+1}|X_t,Y_t)\ge0$ is zero iff, given $X_t$, the present of $Y$ gives no extra information on $X_{t+1}$ (for histories of length $1$). A positive value means that $X$ alone is not a closed Markov description.
+
+\textbf{Worked example.} Let $Y_t$ be independent and uniform on $\{0,1,2,3\}$ and let $X_{t+1}=Y_t$ with probability $0.6$ and a fresh uniform value otherwise. Seen alone, $X_t$ is an independent uniform sequence: $X_{t+1}$ is independent of $X_t$ and of all of $X$'s past, $H(X_{t+1}|X_t)=2$ bits, a trivial Markov chain, with no hint of structure. Yet $X_{t+1}$ equals $Y_t$ with probability $0.6+0.4/4=0.7$ and each other value with probability $0.1$, so $H(X_{t+1}|X_t,Y_t)=-0.7\log_20.7-3\cdot0.1\log_20.1=1.357$ bits. Thus $T_{Y\to X}=2-1.357=0.643$ bit (a simulation with $10^6$ samples gave $0.641$). In the other direction $Y$ is not influenced by $X$: $T_{X\to Y}=0$.
+
+\textbf{Fluid analogue.} The wall-normal velocity at a point is driven by upstream (or other-component) velocities. A one-point, one-component description is not Markov; adding the driving variable (or using longer histories) restores a Markov description. In turbulence closure (LES, RANS) the neglected scales are the variable $Y$; their effect is the subgrid stress, and its memory is why simple closures fail on some flows.
+
+\textbf{What to remember.} The joint state is Markov; a subsystem generally is not. Transfer entropy measures how much the neglected variable would improve the one-step prediction.
+\end{qa}
+
+\begin{qa}[20241017\#31]{In an ergodic process, what can be said about moments other than the mean: can the variance, higher moments and the whole probability density be obtained from one long time record, and how fast do these time averages converge?}\label{ch23:note-20241017-31}
+\textbf{Answer.} For an ergodic stationary process \emph{every} statistic that can be written as an expectation of a function of the process, $\E f(X_t,X_{t+1},\dots)$ with $\E|f|<\infty$, equals a time average over one realisation: by Birkhoff's theorem $\frac1N\sum_{t=1}^Nf(X_t,\dots)\to\E f$ with probability one. Choosing $f=(x-\mu)^2$ gives the variance, $f=x^p$ the $p$-th moment (needs $\E|X|^p<\infty$), $f=\1_{[a,b)}(x)$ the probability that $X$ falls in a bin (the PDF as a histogram), $f=x_tx_{t+\tau}$ the autocorrelation, and so on. In fluid terms: one long probe record gives the whole PDF, spectrum and structure functions of a statistically stationary turbulent flow, if it is ergodic.
+
+\textbf{Rate of convergence.} Ergodicity guarantees convergence, not speed. For a process with integrable correlations the error of a time average of $f(X_t)$ has standard deviation $\sigma_f/\sqrt{N_{\rm eff}}$ with $N_{\rm eff}=N/(1+2\sum_{k\ge1}\rho_f(k))$, where $\rho_f$ is the autocorrelation of $f(X_t)$. Different moments decorrelate at different rates. Test with a Gaussian AR(1) process $x_{t+1}=0.9x_t+\xi_t$ (correlation $\rho(k)=0.9^k$), $N=2000$, $2000$ independent runs: the standard deviation of the estimated mean, in units of $\sigma_x$, was $0.100$ (prediction $1/\sqrt{N_{\rm eff}}$ with $N_{\rm eff}=N\frac{1-\phi}{1+\phi}=105$: $0.097$); the relative standard deviation of the variance estimate was $0.098$ (prediction $\sqrt{2/N_{\rm eff}}$ with $N_{\rm eff}=N\frac{1-\phi^2}{1+\phi^2}=210$, since $x^2$ has correlation $\phi^{2k}$: $0.098$); and of the fourth moment $0.207$. Higher moments need more data, as they are dominated by rare large values.
+
+\textbf{When it fails.} (i) Not ergodic: for the mixture ``pick a coin with bias $0.1$ or $0.9$ and flip it for ever'' the time average converges to the picked bias, not to $0.5$. (ii) Heavy tails: a $p$-th moment is not defined for $p\ge\alpha$ and its time average does not converge (Cauchy: not even the mean). (iii) Non-stationary or intermittent records shorter than the longest correlation time.
+
+\textbf{What to remember.} Ergodicity extends from the mean to every integrable statistic; the speed of convergence is set by the decorrelation of the \emph{statistic}, and degrades for high moments.
+\end{qa}
+
+\begin{qa}[20241017\#34]{Why is the phase-space portrait (position $x$ against momentum $p$) of a harmonic oscillator of mass $m$ and spring constant $k$ an ellipse, what are its semi-axes, and what is the area it encloses?}\label{ch23:note-20241017-34}
+\textbf{Reason: energy conservation.} The energy $E=\frac{p^2}{2m}+\frac12kx^2$ is constant along every trajectory (no friction). Dividing by $E$ gives
+\begin{equation}\frac{x^2}{a^2}+\frac{p^2}{b^2}=1,\qquad a=\sqrt{\frac{2E}{k}},\quad b=\sqrt{2mE},\end{equation}
+the equation of an ellipse with semi-axes $a$ (the amplitude in position) and $b$ (the peak momentum). It is traversed clockwise with angular frequency $\omega=\sqrt{k/m}$: $x=a\cos\omega t$, $p=-b\sin\omega t$, which satisfies $\dot x=p/m$ because $a\omega=\sqrt{2E/m}=b/m$.
+
+\textbf{Area.} $\pi ab=\pi\sqrt{2E/k}\sqrt{2mE}=2\pi E\sqrt{m/k}=2\pi E/\omega$. Equivalently $\oint p\,\dd x=2\pi E/\omega=2\pi J$ with the \emph{action} $J=E/\omega$: the area enclosed is $2\pi$ times the action variable, which is an adiabatic invariant (slowly changing $k$ changes $E$ and $\omega$ but not $E/\omega$).
+
+\textbf{Numbers.} $m=0.1$ kg, $k=10$ N/m: $\omega=10$ rad/s. For $E=0.1,0.3,0.5$ J the semi-axes in $x$ are $0.141,0.245,0.316$ m and in $p$ are $0.141,0.245,0.316$ kg m/s (coincidentally equal because $\sqrt{2/k}=\sqrt{2m}$ here); the areas are $0.0628,0.188,0.314$ J s, equal to $2\pi E/\omega$. \Cref{ch23:fig-note-osc} (left) shows the nested ellipses. In the variables $(x\sqrt k,\,p/\sqrt m)$ they become circles of radius $\sqrt{2E}$.
+
+\textbf{With friction.} Adding damping makes the orbit a spiral that shrinks into the origin and the enclosed area decays: the system is no longer Hamiltonian and phase volume is not conserved.
+
+\textbf{What to remember.} Ellipse = a level set of the energy; area $=2\pi E/\omega$; closed orbits mean periodic motion.
+\end{qa}
+
+
+%%CH 27
+\begin{qa}[20241014\#3]{What is a Hopf bifurcation of a dynamical system (for instance a laminar flow whose control parameter, such as the Reynolds number, is increased), and how does it differ from an ordinary bifurcation in which a steady state loses stability through a real eigenvalue?}\label{ch27:note-20241014-3}
+\textbf{Setting.} A system $\dot{\bm q}=\bm F(\bm q;\mu)$ has a steady state $\bm q_0(\mu)$. Linearising, perturbations evolve as $\ee^{\lambda t}$ with $\lambda$ an eigenvalue of the Jacobian $\bm J(\mu)=\partial\bm F/\partial\bm q$. The steady state is stable if all $\mathrm{Re}\,\lambda<0$. A \emph{bifurcation} occurs at the value $\mu_c$ at which an eigenvalue reaches the imaginary axis.
+
+\textbf{Ordinary (steady) bifurcation.} A \emph{real} eigenvalue passes through $\lambda=0$. The perturbation does not oscillate; what appears are new \emph{steady} states (saddle-node, transcritical or pitchfork branches). Example: the pitchfork $\dot a=\mu a-a^3$ has the new states $a=\pm\sqrt\mu$; Rayleigh--B\'enard convection rolls and Taylor vortices appear this way. The new state is a fixed point of the flow.
+
+\textbf{Hopf bifurcation.} A \emph{complex-conjugate pair} $\lambda=\sigma(\mu)\pm\ii\omega$ crosses the imaginary axis at $\mu_c$ with $\omega_0\ne0$. For $\mu>\mu_c$ the steady state is an unstable spiral and a \emph{periodic orbit} (limit cycle) of frequency close to $\omega_0$ appears around it, with amplitude growing as $\sqrt{\mu-\mu_c}$ in the supercritical case. The fluid example is the circular-cylinder wake: the steady wake becomes unstable at a Reynolds number of about $47$ and gives way to periodic vortex shedding.
+
+\textbf{Normal form and why a Hopf needs two dimensions.} Near onset the dynamics reduce to $\dot z=(\mu+\ii\omega_0)z-|z|^2z$ for a complex amplitude $z=r\ee^{\ii\theta}$. Then $\dot r=\mu r-r^3$ (the pitchfork equation for the amplitude) and $\dot\theta=\omega_0$ (rotation). So a Hopf bifurcation is a pitchfork in amplitude plus a rotation: it needs at least a two-dimensional phase space. For $\mu>0$ the radius tends to $r=\sqrt\mu$. Check: $\mu=0.04$, $r(0)=0.01$: from the exact solution $r^2(t)=\mu r_0^2\ee^{2\mu t}/[\mu+r_0^2(\ee^{2\mu t}-1)]$ one gets $r(100)=0.1999\approx\sqrt{0.04}=0.2$.
+
+\textbf{Conditions (Hopf's theorem).} (i) a pair $\pm\ii\omega_0$ at $\mu_c$ with no other eigenvalue on the imaginary axis; (ii) transversality, $\mathrm d\,\mathrm{Re}\lambda/\mathrm d\mu\ne0$; (iii) non-degeneracy: the cubic coefficient of the normal form (first Lyapunov coefficient) is non-zero. It decides whether the cycle is born for $\mu>\mu_c$ (supercritical) or $\mu<\mu_c$ (subcritical); see the next question.
+
+\textbf{Summary table.}
+\begin{center}\begin{tabular}{lll}\toprule
+&ordinary (steady)&Hopf\\\midrule
+eigenvalue at onset&real, $\lambda=0$&complex pair, $\lambda=\pm\ii\omega_0$\\
+new state&new fixed points&limit cycle, frequency $\approx\omega_0$\\
+amplitude (supercritical)&$\propto\sqrt{\mu-\mu_c}$ (pitchfork)&$\propto\sqrt{\mu-\mu_c}$\\
+minimum dimension&$1$&$2$\\
+flow example&convection rolls, Taylor vortices&cylinder wake shedding\\\bottomrule\end{tabular}\end{center}
+
+\textbf{What to remember.} Real eigenvalue crossing $\Rightarrow$ new steady state; complex pair crossing $\Rightarrow$ oscillation. \textbf{Common mistake:} identifying a Hopf bifurcation with ``any onset of time dependence'': only a pair crossing with non-zero frequency is Hopf.
+\end{qa}
+
+\begin{qa}[20241014\#2]{What is a subcritical Hopf bifurcation, what are the Lyapunov coefficients that decide whether a Hopf bifurcation is supercritical or subcritical, and how can the sign be seen in a simple example?}\label{ch27:note-20241014-2}
+\textbf{Normal form.} After the linear part has been put in rotating form, the amplitude $r$ of the oscillation near a Hopf point obeys, to cubic order,
+\begin{equation}\dot r=\mu r+\ell_1r^3,\qquad\dot\theta=\omega_0 .\end{equation}
+The coefficient $\ell_1$ (up to a positive factor) is the \emph{first Lyapunov coefficient}. It is called a Lyapunov coefficient because it governs the stability of the origin \emph{at} criticality ($\mu=0$): for $\ell_1<0$ the origin is weakly stable (decay $r\sim1/\sqrt{2|\ell_1|t}$, algebraic instead of exponential), for $\ell_1>0$ weakly unstable. If $\ell_1=0$ one needs $\ell_2$, etc.
+
+\textbf{Supercritical, $\ell_1<0$.} For $\mu>0$ the origin is unstable and a stable cycle $r=\sqrt{\mu/|\ell_1|}$ exists: the oscillation grows continuously from zero amplitude. \textbf{Subcritical, $\ell_1>0$.} For $\mu<0$ the origin is stable but surrounded by an \emph{unstable} cycle of radius $\sqrt{-\mu/\ell_1}$, which shrinks onto the origin as $\mu\to0^-$ and makes the origin unstable at $\mu=0$; for $\mu>0$ nothing near the origin remains stable, so the state jumps to a distant attractor (a large-amplitude cycle stabilised by higher-order terms such as $-r^5$). The bifurcation is thus a \emph{finite-amplitude} instability with hysteresis: for $-\frac14<\mu<0$ in the model $\dot r=\mu r+r^3-r^5$ both the small-amplitude state and a large cycle are stable (\cref{ch27:fig-note-hopf}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch27_note_nb3_hopf}
+\caption{Oscillation amplitude $r$ versus control parameter $\mu$. Supercritical case $\dot r=\mu r-r^3-\ldots$: stable branch $r=\sqrt{(-1+\sqrt{1+4\mu})/2}$ (black solid) growing from zero. Subcritical case $\dot r=\mu r+r^3-r^5$: stable large cycle (red dashed) and unstable cycle (blue dash-dot) which meet at the fold $\mu=-\frac14$. Triangles are slow sweeps of $\mu$ up (red, jumps up near $\mu\approx0$ after the unavoidable delay of a slowly growing disturbance) and down (blue, the large cycle persists until the fold at $\mu=-\frac14$).}\label{ch27:fig-note-hopf}\end{figure}
+
+\textbf{Numbers.} For $\dot r=\mu r+r^3-r^5$ at $\mu=-0.1$: the unstable cycle has $r=\sqrt{(1-\sqrt{1+4\mu})/2}=0.336$ and the large stable cycle $r=0.942$; at the fold $\mu=-0.25$ both merge at $r=\sqrt{0.5}=0.707$; the hysteresis loop is $0.25$ wide in $\mu$.
+
+\textbf{Computing the sign for a weakly nonlinear oscillator (averaging).} For $\ddot x+x=\varepsilon\,\dot x\,(\mu+a\,x^2)$ put $x=r\cos\psi$, $\dot x=-r\sin\psi$; averaging the force over one period gives $\dot r=\frac{\varepsilon r}2\bigl(\mu+\frac a4r^2\bigr)$, so $\ell_1\propto a$: $a<0$ supercritical, $a>0$ subcritical. Check with the van der Pol oscillator $\ddot x-\varepsilon(1-x^2)\dot x+x=0$ ($\mu=1$, $a=-1$): $\dot r=\frac{\varepsilon r}2(1-\frac{r^2}4)$ predicts the limit cycle amplitude $2$; integrating the equation for $\varepsilon=0.1$ and $0.05$ gave $2.0001$ and $2.0000$.
+
+\textbf{In flows.} The cylinder wake is supercritical (shedding amplitude grows as $\sqrt{Re-Re_c}$). Subcritical Hopf behaviour, with a sudden jump to large oscillations and hysteresis, is what makes some self-excited oscillators (for example combustion and aeroelastic instabilities) dangerous: below the linear threshold a large enough disturbance can still trigger them. In the Lorenz model the convective steady states lose stability in a subcritical Hopf bifurcation at $r_H=\sigma(\sigma+\beta+3)/(\sigma-\beta-1)=24.74$.
+
+\textbf{What to remember.} Sign of $\ell_1$: negative = soft (supercritical) onset; positive = hard (subcritical) onset with hysteresis. \textbf{Common mistake:} deciding from the linear eigenvalues alone; they only locate $\mu_c$.
+\end{qa}
+
+\begin{qa}[20241016\#9]{The Orr--Sommerfeld equation can predict that a parallel shear flow is linearly stable at very large Reynolds number (even though the Reynolds number is huge and large energy growth is observed). How can a flow be stable at large Reynolds number in that sense, and what does the modal analysis miss?}\label{ch27:note-20241016-9}
+\textbf{Statement of the puzzle.} Large $\Re$ means the viscous damping is weak, so one expects instability; and the experiments on plane Couette and pipe flow show turbulence at $\Re$ of order $10^3$. Yet the Orr--Sommerfeld (OS) eigenvalues of these flows all decay.
+
+\textbf{Facts.} Linear stability analyses the growth $\ee^{-\ii\alpha ct}$ of normal modes with complex phase speed $c=c_r+\ii c_i$; the flow is unstable iff some mode has $c_i>0$. Plane Couette flow has $c_i<0$ for every $\alpha$ and every $\Re$ (shown rigorously by Romanov in 1973); Hagen--Poiseuille pipe flow has no unstable mode in numerical computations up to $\Re=10^7$ (Meseguer and Trefethen, 2003); plane Poiseuille flow is linearly stable below $\Re_c=5772$. So ``large $\Re$'' does not imply instability.
+
+\textbf{What modal analysis misses: non-normality.} The linearised operator is \emph{non-normal}: its eigenfunctions are not orthogonal. Then the long-time fate ($t\to\infty$) is governed by the eigenvalues, but the \emph{short-time} amplification can be enormous even if all eigenvalues decay. The mechanism is the lift-up effect: streamwise vortices (wall-normal velocity $v$) transport streamwise momentum across the shear, producing streaks of streamwise velocity $u$, and $v$ itself decays only viscously.
+
+\textbf{Minimal model (computed).} Let $x_1$ be the amplitude of the vortices and $x_2$ that of the streaks: $\dot x_1=-x_1$, $\dot x_2=-2x_2+R\,x_1$, with $R\propto\Re$ the coupling by the shear. The matrix has eigenvalues $-1,-2$ for every $R$: stable. But $x_2(t)=Rx_1(0)(\ee^{-t}-\ee^{-2t})$ peaks at $t=\ln2$ with value $Rx_1(0)/4$, an energy amplification $R^2/16$: $6.6$ for $R=10$, $625$ for $R=100$ and $6.2\times10^4$ for $R=1000$ (matrix norm computed numerically, \cref{ch27:fig-note-liftup}). The real OS--Squire problem shows the same scaling $\propto\Re^2$ for streamwise-independent disturbances.
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch27_note_nb3_liftup}
+\caption{Energy amplification $\|\ee^{At}\|^2$ of the two-variable lift-up model with $A=\begin{pmatrix}-1&0\\R&-2\end{pmatrix}$ for $R=10$ (black), $100$ (red dashed) and $1000$ (blue dash-dot), on a logarithmic axis. All curves finally decay like the slowest eigenmode (cyan dotted, $\mathrm{e}^{-2t}$ shown for comparison of the decay rate) but first grow by factors up to $R^2/16$.}\label{ch27:fig-note-liftup}\end{figure}
+
+\textbf{Consequence.} A disturbance amplified by $10^4$ may reach finite amplitude, where nonlinear effects (secondary instability of the streaks, regeneration) take over and sustain turbulence even though the laminar flow is linearly stable: a bypass route. The ``growth rate'' of linear theory (the eigenvalue) is the wrong measure of what happens on the time scales of an experiment.
+
+\textbf{What to remember.} Linear stability (eigenvalues) answers the $t\to\infty$ question for infinitesimal perturbations; it says nothing on transient growth or on finite-amplitude disturbances.
+\end{qa}
+
+\begin{qa}[20241016\#15]{How can a flow be unstable but not chaotic: what happens after a linear instability saturates, and when does chaos set in?}\label{ch27:note-20241016-15}
+\textbf{Two different notions.} \emph{Instability} is a property of a particular state (the base flow): small perturbations of it grow exponentially. \emph{Chaos} is a property of the long-time attractor: nearby trajectories on it separate exponentially (largest Lyapunov exponent $\lambda_1>0$). A flow may leave an unstable base state and settle on an attractor that is perfectly regular.
+
+\textbf{Saturation to regular states.} The growth is stopped by nonlinearity, typically at the amplitude where the cubic term balances the linear growth ($r=\sqrt{\mu/|\ell_1|}$ in the Hopf normal form). The result is a \emph{fixed point} (steady convection rolls, Taylor vortices), a \emph{limit cycle} (periodic vortex shedding behind a cylinder for Reynolds numbers from about $47$ up to the onset of three-dimensional instabilities near $190$ (Williamson, 1996), where the wake remains periodic) or a \emph{torus}. On a limit cycle $\lambda_1=0$: neighbouring orbits do not separate exponentially. The mixing layer saturates into regular Kelvin--Helmholtz rolls before pairing and three-dimensionality arise.
+
+\textbf{When chaos appears.} It requires (i) a phase space of at least three dimensions, (ii) a further instability of the saturated state (secondary bifurcations, e.g.\ period doubling, quasi-periodicity, intermittency), and (iii) stretching and folding. The Lorenz equations ($\sigma=10$, $\beta=\frac83$, $r=\mathrm{Ra}/\mathrm{Ra}_c$) show the sequence: the conduction state is unstable for $r>1$, but the convection rolls it creates are \emph{steady and stable} for $1<r<r_H=24.74$ (instability without chaos); only beyond this are all steady states unstable and the motion chaotic (at $r=28$, $\lambda_1\approx0.93$).
+
+\textbf{Numbers.} $r_H=\sigma(\sigma+\beta+3)/(\sigma-\beta-1)=10\cdot15.67/6.33=24.74$: the conduction state becomes unstable already at $r=1$, but chaotic motion is only found when $r$ is $24.7$ times larger than at the first instability.
+
+\textbf{What to remember.} Unstable describes the starting point; chaotic describes the endpoint. An unstable flow ends on whichever attractor nonlinearity provides, and for the first instabilities that attractor is usually simple.
+\end{qa}
+
+\begin{qa}[20241016\#16]{What makes Tollmien--Schlichting waves different from other instability waves of shear flows such as Kelvin--Helmholtz waves in a mixing layer, and where do they occur?}\label{ch27:note-20241016-16}
+\textbf{What a TS wave is.} A Tollmien--Schlichting (TS) wave is a small, two-dimensional, travelling wave $v'\propto\ee^{\ii\alpha(x-ct)}$ that grows slowly in a \emph{laminar boundary layer or channel flow with no inflection point} in its velocity profile (flat-plate Blasius layer, plane Poiseuille flow). It is the first linear instability on the route to natural transition in a quiet environment.
+
+\textbf{Why it needs viscosity.} By Rayleigh's inflection-point theorem an inviscid parallel flow without an inflection point is stable. The viscous Orr--Sommerfeld equation shows that viscosity, which one expects to damp disturbances, can destabilise them: viscous effects near the wall and in the critical layer (where the wave speed equals the mean velocity) shift the phase between $u'$ and $v'$ so that the Reynolds stress $-\overline{u'v'}$ extracts energy from the mean shear. It is therefore a \emph{viscous} instability that exists only above a critical Reynolds number: $\Re_{\delta^*}\approx520$ for the Blasius layer and $\Re=5772$ (based on the centreline velocity and half-height) for plane Poiseuille flow, and its growth rates are very small compared with inviscid ones.
+
+\textbf{Contrast with Kelvin--Helmholtz.} A mixing layer, a jet or a wake has an inflection point; its instability is \emph{inviscid} (Rayleigh), exists at any Reynolds number, grows at a rate proportional to the shear (fast: it rolls up within a few shear thicknesses), and viscosity only damps it.
+\begin{center}\begin{tabular}{lll}\toprule
+&TS wave&Kelvin--Helmholtz wave\\\midrule
+base flow&boundary layer, channel (no inflection)&mixing layer, jet, wake (inflection)\\
+mechanism&viscous, critical-layer phase shift&inviscid vorticity-wave interaction\\
+threshold&exists only for $\Re>\Re_c$&any $\Re$\\
+growth&slow (many wavelengths)&fast (a few wavelengths)\\
+effect of viscosity&drives it&damps it\\
+pressure gradient&favourable stabilises, adverse destabilises&--\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Role in transition.} In a low-disturbance environment TS waves grow, saturate and break down through three-dimensional secondary instabilities; in a noisy environment (free-stream turbulence, roughness) the boundary layer undergoes bypass transition via streaks and never needs the TS waves. An adverse pressure gradient adds an inflection point and makes the layer unstable at far smaller $\Re$ (inviscid, KH-like), which is why separation bubbles transition rapidly.
+
+\textbf{What to remember.} TS waves are viscous, slow, and exist only above $\Re_c$ in flows without inflection; KH waves are inviscid, fast and exist at all $\Re$ in inflectional flows.
+\end{qa}
+
+\begin{qa}[20241016\#18]{Does a flow need a linear instability to become turbulent, and is there any flow that becomes turbulent although its laminar state is linearly stable?}\label{ch27:note-20241016-18}
+\textbf{Answer.} Linear instability of the laminar state is \emph{one} route to turbulence, not a requirement. Flows whose laminar state is linearly stable at every Reynolds number can still become turbulent if the disturbance is large enough: the transition is then \emph{subcritical} (finite-amplitude).
+
+\textbf{Examples.} (1) \emph{Hagen--Poiseuille pipe flow}: the laminar parabolic profile has no unstable linear mode (checked numerically up to $\Re=10^7$), yet turbulence appears in experiments at diameter-based Reynolds numbers of order $10^3$ ($\approx2000$ with ordinary disturbances) when a perturbation of sufficient size is applied, and the threshold amplitude falls as $\Re$ increases. (2) \emph{Plane Couette flow}: linearly stable for all $\Re$ (Romanov), turbulent at Reynolds numbers of order a few hundred. (3) \emph{Boundary layers in a turbulent free stream} (bypass transition): streaks are formed by lift-up and break down, with no TS wave involved. (4) \emph{Turbulence driven by forcing}: stirring a tank, flow through a grid, or the atmosphere forced by heating: the forcing continuously injects fluctuations; the question of an instability of a laminar state may not even arise.
+
+\textbf{Mechanism for the finite-amplitude route.} Transient (non-modal) amplification, $\propto\Re^2$ in energy for streaks, takes a small disturbance to large amplitude; nonlinear self-sustaining processes (streaks $\to$ streak instability $\to$ streamwise vortices $\to$ streaks) regenerate it. In the toy lift-up model with gain $R/4$ in amplitude, a disturbance of size $\epsilon$ reaches order one when $\epsilon R/4\sim1$: the threshold amplitude scales as $4/R$; for $R=1000$ about $0.004$ of the characteristic velocity (a model estimate, not a measurement).
+
+\textbf{Is some instability still involved?} In a broad sense yes: turbulence is a state that is unstable to small perturbations (positive Lyapunov exponent). But it is the instability of the \emph{turbulent} state that sustains it, not an instability of the laminar flow.
+
+\textbf{What to remember.} Linear instability is sufficient, not necessary: subcritical transition, bypass transition and forced turbulence all occur without it.
+\end{qa}
+
+
+%%CH 29
+\begin{qa}[20241016\#11]{Why is turbulence (a solution of the forced, viscous Navier--Stokes equations) not a Hamiltonian system, and what part of the Hamiltonian structure survives in the inviscid (Euler) limit?}\label{ch29:note-20241016-11}
+\textbf{What Hamiltonian means (recap).} A Hamiltonian system $\dot q=\partial H/\partial p$, $\dot p=-\partial H/\partial q$ conserves the energy $H$, preserves phase-space volume (Liouville's theorem: the phase-space velocity has zero divergence) and is time-reversible; it has no attractors. A Lagrangian system is one derived from a least-action principle $\delta\int L\,\dd t=0$; for ordinary mechanics it is equivalent to a Hamiltonian one. (This is mechanics; the ``Lagrangian'' description of a fluid, following parcels, is available for any flow including turbulence.)
+
+\textbf{Three things break the structure in turbulence.}
+(1) \emph{Dissipation.} For $\partial_t\bm u+\bm u\cdot\nabla\bm u=-\nabla p+\nu\nabla^2\bm u+\bm f$ the kinetic energy $E=\frac12\int|\bm u|^2$ obeys $\dot E=-\nu\int|\nabla\bm u|^2+\int\bm f\cdot\bm u$: it is not conserved, and the mean dissipation $\varepsilon$ is exactly what the cascade is about.
+(2) \emph{Phase-space contraction.} Expand the velocity in Fourier modes and truncate to $N$ complex modes $\hat{\bm u}_{\bm k}$. The nonlinear term merely redistributes energy among modes and has zero divergence in this phase space (T.\,D.\ Lee, 1952), but the viscous term damps every real component of mode $k$ at rate $\nu k^2$, so the divergence of the vector field is $-2\nu\sum_kk^2<0$. Example: a one-dimensional truncation with modes $k=1,\dots,64$ has $\sum k^2=89\,440$, so for $\nu=0.01$ phase-space volume shrinks as $\ee^{-1789\,t}$: the dynamics lives on an attractor of dimension far smaller than $2N$.
+(3) \emph{Irreversibility.} Under $t\to-t$ the viscous term changes sign, so the equations are not time-reversible; statistically, energy goes from large to small scales and not back (a movie of turbulence run backwards is distinguishable).
+
+\textbf{Time scale of the loss.} A mode of wavelength $1$ cm ($k=628$ m$^{-1}$) in air ($\nu=1.5\times10^{-5}$ m$^2$/s) has its energy damped at rate $2\nu k^2=11.8$ s$^{-1}$: in about $0.085$ s it loses $e^{-1}$ of its energy unless it is fed from larger scales.
+
+\textbf{What survives for $\nu\to0$.} The Euler equations are Hamiltonian in a non-canonical (Lie--Poisson) form (Arnold, 1966), with additional conserved Casimir invariants (helicity in 3D, enstrophy in 2D). A Galerkin-truncated Euler system conserves energy and phase volume, so Liouville's theorem holds and its statistical equilibrium is energy equipartition among modes (Kraichnan's absolute equilibrium) with energy piling up at the highest wavenumbers: this is \emph{thermalisation}, not the cascade. Real turbulence differs because the energy flux ends in dissipation at small scales, and the dissipation $\varepsilon$ stays finite as $\nu\to0$ (the ``dissipative anomaly''), which no Hamiltonian system can produce.
+
+\textbf{What to remember.} Turbulence is a forced-dissipative system: energy input $\approx$ dissipation, contracting phase space, strange attractor. Hamiltonian chaos (ergodic, volume-preserving) is its inviscid cousin, not the same thing.
+\end{qa}
+
+\begin{qa}[20241016\#12]{What does it mean that turbulence is non-Gaussian: which statistics of a turbulent flow (velocity, velocity increments, velocity gradients) differ from those of a Gaussian field, how is the deviation quantified, and what produces it?}\label{ch29:note-20241016-12}
+\textbf{What Gaussian means.} A Gaussian random field is completely determined by its mean and covariance (or spectrum): all odd moments vanish and all higher even moments factorise into products of second moments (flatness $3$, a unit-variance variable has $\langle x^4\rangle=3$, $\langle x^6\rangle=15$). Such a field has independent random Fourier phases.
+
+\textbf{Where turbulence departs from it.} (1) \emph{Single-point velocity} in homogeneous turbulence is close to Gaussian, but is strongly non-Gaussian at the edge of a jet, in a wake or near a wall where turbulent and non-turbulent fluid alternate. (2) \emph{Velocity increments} $\delta u_r=u(x+r)-u(x)$: the third moment is \emph{not} zero, $\langle\delta u_r^3\rangle=-\frac45\varepsilon r$ (Kolmogorov's four-fifths law), so the skewness is negative; and the flatness $F(r)=\langle\delta u_r^4\rangle/\langle\delta u_r^2\rangle^2$ equals about $3$ at large separations and grows above $3$ as $r$ decreases: the PDF develops heavy tails. (3) \emph{Velocity gradients} $\partial u/\partial x$ have a negative skewness (of order $-0.5$) and a flatness much larger than $3$ that increases with Reynolds number.
+
+\textbf{Why odd moments are the signature of the cascade.} If the velocity field were Gaussian the third-order moment would vanish and, by the four-fifths law, the mean energy flux $\varepsilon$ through the inertial range would be zero: a Gaussian field cannot carry a cascade. The energy transfer is produced by the triple correlations that couple the Fourier phases.
+
+\textbf{What causes the heavy tails: intermittency.} Vortex stretching concentrates the dissipation and the vorticity in rare, intense, localised structures (vortex tubes, thin shear layers). Most of the time and space the field is quiet; occasionally it is violent. A simple model: $\delta u_r=A\,g$ with $g$ a standard Gaussian and $A$ an independent random amplitude proportional to the local activity. Then $\langle\delta u^2\rangle=\langle A^2\rangle$, $\langle\delta u^4\rangle=3\langle A^4\rangle$ and the flatness is $F=3\langle A^4\rangle/\langle A^2\rangle^2\ge3$ (Jensen's inequality), with equality only for a constant $A$. For a lognormal amplitude $A=\ee^{sZ}$, $Z\sim\mathcal N(0,1)$: $\langle A^4\rangle=\ee^{8s^2}$, $\langle A^2\rangle^2=\ee^{4s^2}$, so $F=3\ee^{4s^2}$: $4.30$ for $s=0.3$ and $8.15$ for $s=0.5$ (\cref{ch29:fig-note-nongauss}). The same ``Gaussian with a random variance'' construction gives the Student-$t$ law.
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch29_note_nb3_nongauss}
+\caption{Probability density (logarithmic axis) of a standardised variable $\delta u/\sigma$ that is Gaussian with a lognormal random amplitude $\mathrm e^{sZ}$ (a model of intermittent increments): $s=0$ (black, Gaussian, flatness $F=3$), $s=0.3$ (red dashed, $F=4.3$) and $s=0.5$ (blue dash-dot, $F=8.2$). The densities are rescaled to unit variance; the centre is narrower and the tails are much heavier than the Gaussian, so rare events of $5\sigma$ become many orders of magnitude more probable.}\label{ch29:fig-note-nongauss}\end{figure}
+
+\textbf{What to remember.} Non-Gaussianity of the odd moments (negative skewness of increments and gradients) is the signature of the energy cascade; non-Gaussianity of the even moments (flatness above $3$, growing as $r\to0$) is the signature of intermittency. \textbf{Common mistake:} assuming that Gaussian one-point statistics imply a Gaussian field with Gaussian dynamics.
+\end{qa}
+
+\begin{qa}[interview; 20241016\#14]{What exactly are the results of Kolmogorov's 1941 (K41) theory of turbulence: its hypotheses, the Kolmogorov scales, the two-thirds law for the second-order structure function, the $-5/3$ energy spectrum and the exact four-fifths law?}\label{ch29:note-20241016-14}
+\textbf{Crisp answer (30 seconds).} At very high Reynolds number the small scales of turbulence forget the geometry of the large scales and are statistically universal. In the inertial range, between the energy-containing scale $L$ and the viscous scale $\eta$, they depend only on the energy flux $\varepsilon$ (energy per unit mass per unit time passed from scale to scale). Dimensional analysis then gives $\langle\delta u_r^2\rangle\propto(\varepsilon r)^{2/3}$ and $E(k)\propto\varepsilon^{2/3}k^{-5/3}$; and one result is exact, $\langle\delta u_r^3\rangle=-\frac45\varepsilon r$.
+
+\textbf{Hypotheses.} (H0) Local isotropy of the small scales at high $\Re$. (H1) First similarity: for scales $r\ll L$ the statistics of velocity increments are universal and depend only on $\nu$ and $\varepsilon$. (H2) Second similarity: for $\eta\ll r\ll L$ they depend on $\varepsilon$ alone, not on $\nu$.
+
+\textbf{Derivations by dimensions.} The only length from $\nu$ (m$^2$/s) and $\varepsilon$ (m$^2$/s$^3$) is $\eta=(\nu^3/\varepsilon)^{1/4}$; the time $\tau_\eta=(\nu/\varepsilon)^{1/2}$; the velocity $u_\eta=(\nu\varepsilon)^{1/4}=\eta/\tau_\eta$. In the inertial range the only combination of $\varepsilon$ and $r$ with the units of velocity is $(\varepsilon r)^{1/3}$, hence $\langle|\delta u_r|^p\rangle=C_p(\varepsilon r)^{p/3}$. In wavenumber space $[E(k)]=\mathrm m^3/\mathrm s^2$ and $E=C\varepsilon^{2/3}k^{-5/3}$ has the right units ($\mathrm m^{4/3}\mathrm s^{-2}\cdot\mathrm m^{5/3}$). The four-fifths law is not dimensional: it follows from the Navier--Stokes (K\'arm\'an--Howarth) equation for isotropic turbulence, which in the inertial range reduces to a balance in which the flux of energy through scale $r$ equals $\varepsilon$.
+
+\textbf{Further consequences.} The dissipation is independent of viscosity, $\varepsilon\sim U^3/L$ (dissipative anomaly); the scale ratios are $L/\eta\sim\Re^{3/4}$, $T/\tau_\eta\sim\Re^{1/2}$; a DNS needs $\sim\Re^{9/4}$ grid points.
+
+\textbf{Numbers (air, $\varepsilon=1$ m$^2$/s$^3$, $\nu=1.5\times10^{-5}$ m$^2$/s, $L=1$ m).} $\eta=0.241$ mm, $\tau_\eta=3.87$ ms, $u_\eta=0.0622$ m/s, $L/\eta=4150$, which equals $\Re^{3/4}$: with $U=(\varepsilon L)^{1/3}=1$ m/s, $\Re=UL/\nu=6.67\times10^4$ and $\Re^{3/4}=4150$. At $r=0.1$ m (inertial range) $(\varepsilon r)^{1/3}=0.46$ m/s, the typical increment, and $\langle\delta u_r^3\rangle=-0.8\times0.1=-0.08$ m$^3$/s$^3$.
+
+\textbf{What is not right.} K41 assumes $\varepsilon$ is uniform. In reality dissipation fluctuates strongly (intermittency), so the exponents of $\langle|\delta u_r|^p\rangle\propto r^{\zeta_p}$ deviate from $p/3$ for $p\ne3$ (for $p=3$ the exponent $1$ is exact). The $-5/3$ spectrum is therefore accurate to within a small correction.
+
+\textbf{Follow-up the interviewer will ask:} ``Why $-5/3$?'' Because flux conservation with only $\varepsilon$ available fixes $E(k)k\sim\varepsilon^{2/3}k^{-2/3}$; and ``what is exact?'' Only the four-fifths law (and the corresponding $\zeta_3=1$).
+\end{qa}
+
+
+%%CH 31
+\begin{qa}[20241012\#11]{Show that the Gaussian profile $c(x,t)=\frac{M}{\sqrt{4\pi Dt}}\exp\bigl[-\frac{(x-Ut)^2}{4Dt}\bigr]$ is a solution of the one-dimensional convection--diffusion equation $\partial_tc+U\,\partial_xc=D\,\partial_x^2c$ for a scalar concentration $c(x,t)$ carried by a uniform velocity $U$ with molecular diffusivity $D$, and say what it represents.}\label{ch31:note-20241012-11}
+\textbf{Step 1: remove the convection.} Use the coordinate that moves with the flow, $\xi=x-Ut$, and write $c(x,t)=g(\xi,t)$. By the chain rule $\partial_tc=g_t-Ug_\xi$ and $\partial_xc=g_\xi$, $\partial_x^2c=g_{\xi\xi}$. Substituting, the terms $-Ug_\xi$ and $+Ug_\xi$ cancel and the equation becomes the pure diffusion equation $g_t=Dg_{\xi\xi}$ (Galilean invariance: in a frame moving with the fluid there is no convection).
+
+\textbf{Step 2: check the Gaussian.} Take $g=M(4\pi Dt)^{-1/2}\exp(-\xi^2/4Dt)$. Differentiating,
+\begin{equation}g_t=g\Bigl(-\frac1{2t}+\frac{\xi^2}{4Dt^2}\Bigr),\quad g_\xi=-\frac{\xi}{2Dt}g,\quad g_{\xi\xi}=g\Bigl(\frac{\xi^2}{4D^2t^2}-\frac1{2Dt}\Bigr),\end{equation}
+so $Dg_{\xi\xi}=g\bigl(\frac{\xi^2}{4Dt^2}-\frac1{2t}\bigr)=g_t$. The equation is satisfied for every $t>0$.
+
+\textbf{Meaning.} The total amount is conserved, $\int c\,\dd x=M$ (a Gaussian integral); the centre moves with the flow, $\bar x=Ut$; and the variance grows linearly in time, $\sigma^2=2Dt$. As $t\to0^+$ the profile tends to $M\delta(x)$: it is the \emph{fundamental solution} (Green's function) for an instantaneous point release; the solution for any initial profile $c_0$ is the convolution of $c_0$ with this kernel. Any initial lump therefore ends up Gaussian (a manifestation of the central limit theorem: diffusion is the sum of many small random steps).
+
+\textbf{Numbers.} Dye in a laminar channel with $U=0.01$ m/s and an effective diffusivity $D=10^{-5}$ m$^2$/s (the Peclet number over $1$ m is $UL/D=1000$): at $t=10,50,100$ s the centre is at $0.1,0.5,1.0$ m, the width is $\sigma=\sqrt{2Dt}=14.1,\,31.6,\,44.7$ mm, and the peak concentration $M/\sqrt{4\pi Dt}$ is $28.2,\,12.6,\,8.9$ in units of $M$ (per metre) (\cref{ch31:fig-note-adv}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch31_note_nb3_adv}
+\caption{Concentration profiles $c/M_0$ of the Gaussian solution at $t=10$ s (black), $50$ s (red dashed) and $100$ s (blue dash-dot) for $U=0.01$ m/s and $D=10^{-5}$ m$^2$/s. The cloud is carried downstream at speed $U$ while its width grows like $\sqrt{2Dt}$ and its height falls like $t^{-1/2}$ so that the area stays constant.}\label{ch31:fig-note-adv}\end{figure}
+
+\textbf{What to remember.} Convection shifts, diffusion spreads: shift the coordinates, then verify the heat-kernel identity $g_t=Dg_{\xi\xi}$.
+\end{qa}
+
+\begin{qa}[20241012\#12]{How does one obtain the integral (moment) form of the convection--diffusion equation $\partial_tc+U\partial_xc=D\partial_x^2c$ by multiplying it by $1$, $x$ and $x^2$ and integrating over the whole $x$ axis, and what do the resulting equations say about the total mass, the mean position and the variance of the plume?}\label{ch31:note-20241012-12}
+\textbf{Method.} Define the moments $M_n(t)=\int_{-\infty}^\infty x^nc(x,t)\,\dd x$. Multiply the equation by $x^n$ and integrate. We assume $c$ and $\partial_xc$ decay fast enough at $\pm\infty$ that boundary terms vanish (true for a localised plume). The three terms:
+\begin{equation}\int x^n\partial_tc\,\dd x=\dot M_n,\qquad\int x^nU\partial_xc\,\dd x=-nUM_{n-1},\qquad\int x^nD\partial_x^2c\,\dd x=n(n-1)DM_{n-2}.\end{equation}
+The second follows by one integration by parts ($\int x^nc_x=[x^nc]-n\int x^{n-1}c$), the third by two.
+
+\textbf{The first three moments.}
+\begin{align}
+n=0:&\quad\dot M_0=0\ \Rightarrow\ M_0=M\ \text{(mass is conserved)};\\
+n=1:&\quad\dot M_1=UM_0\ \Rightarrow\ \bar x=M_1/M_0=\bar x_0+Ut;\\
+n=2:&\quad\dot M_2=2UM_1+2DM_0 .
+\end{align}
+The variance $\sigma^2=M_2/M_0-\bar x^2$ then satisfies $\dot{(\sigma^2)}=\dot M_2/M_0-2\bar x\dot{\bar x}=2U\bar x+2D-2\bar xU=2D$, i.e.\ $\sigma^2(t)=\sigma_0^2+2Dt$. The equations decouple in the order $M_0,M_1,M_2,\dots$: each moment is driven by lower ones, so no closure problem appears (in contrast to nonlinear turbulence equations).
+
+\textbf{Meaning.} The centre of the plume moves at the flow speed and the variance grows at the rate $2D$ whatever the shape of the initial profile. Check: two equal point releases at $x=\pm1$ m (mass $M/2$ each): $\bar x_0=0$ and $\sigma_0^2=1$ m$^2$, so after $t=100$ s with $D=10^{-5}$ m$^2$/s the variance is $1+2\cdot10^{-5}\cdot100=1.002$ m$^2$: the diffusion barely alters the width of a cloud that is initially so wide, and the centre sits at $Ut=1$ m. For a point release the same result gives the Gaussian of the previous question ($\sigma^2=2Dt$).
+
+\textbf{Why this is useful.} One can read off the spreading rate without solving the PDE. In a shear flow the same method, applied to the velocity-weighted concentration, gives Taylor dispersion: averaged over the cross-section, the cloud still obeys convection--diffusion but with an effective diffusivity $D_{\rm eff}=D+a^2\bar U^2/(48D)$ in a circular pipe of radius $a$ with mean speed $\bar U$ (Taylor, 1953; Aris, 1956). For $a=1$ mm, $\bar U=1$ cm/s, $D=10^{-9}$ m$^2$/s this gives $D_{\rm eff}=2.1\times10^{-3}$ m$^2$/s, two million times the molecular value (valid only after times of order $a^2/D=10^3$ s).
+
+\textbf{What to remember.} Multiplying by $x^n$ and integrating turns the PDE into a chain of ODEs for the moments: mass conserved, mean advected with $U$, variance growing at $2D$.
+\end{qa}
+
+\begin{qa}[20241017\#26]{What does ``simple time dependence'' mean in the statement that chaotic advection (chaotic paths of fluid particles in a smooth, laminar flow) requires only a simple time dependence of the flow, and why does chaotic advection in two dimensions require the flow to depend on time at all (periodically, for example)?}\label{ch31:note-20241017-26}
+\textbf{The phenomenon.} The path of a fluid particle obeys $\dot{\bm x}=\bm u(\bm x,t)$. Aref (1984) showed that even when the velocity field $\bm u$ is smooth, laminar (for example Stokes flow at vanishing Reynolds number) and has a \emph{simple} time dependence (periodic, or with two or three incommensurate frequencies, in contrast to the broadband random time dependence of turbulence), the particle paths can be chaotic: neighbouring particles separate exponentially and a blob of dye is stretched and folded into a thin, space-filling tangle. This is called chaotic advection or Lagrangian chaos. ``Simple'' is an assertion about how little is needed: turbulence is not required. Random time dependence works too (and generally mixes more); periodicity is chosen because it allows a stroboscopic (Poincar\'e) map.
+
+\textbf{Why a steady 2D flow cannot do it.} For incompressible two-dimensional flow there is a streamfunction $\psi(x,y)$ with $\dot x=-\partial_y\psi$, $\dot y=\partial_x\psi$, which is a Hamiltonian system with one degree of freedom whose ``energy'' $\psi$ is conserved. Each particle stays on a level curve of $\psi$: the motion is integrable (a two-dimensional autonomous system cannot be chaotic, by Poincar\'e--Bendixson). If $\psi=\psi(x,y,t)$ depends on time, then $\psi$ is no longer conserved along paths; the phase space is $(x,y,t)$, three-dimensional, and chaos is possible: the closed streamlines of the steady flow are broken up and a ``chaotic sea'' replaces them (KAM theory: the tori that survive are the islands).
+
+\textbf{Example (double gyre, $\bm u$ given by $\psi=A\sin(\pi f(x,t))\sin(\pi y)$ with $f=\epsilon\sin(\omega t)x^2+(1-2\epsilon\sin\omega t)x$, $A=0.1$, $\omega=2\pi/10$, in the box $0\le x\le2$, $0\le y\le1$, the model of Shadden, Lekien and Marsden).} For $\epsilon=0$ the flow is steady with two closed-streamline gyres (\cref{ch31:fig-note-doublegyre}a: stroboscopic points stay on closed curves). For $\epsilon=0.25$ the separatrix between the gyres oscillates and the stroboscopic points of one initial condition spread over a large region (b), with some regular islands left. The largest Lyapunov exponent, estimated by following two nearby particles for $400$ time units, was $0.008$--$0.011$ per unit time in the steady case (this is a finite-time artefact; the exponent is zero) and $0.05$--$0.10$ for $\epsilon=0.25$ (initial conditions in the chaotic region), i.e.\ stretching by a factor of $1.6$ to $2.7$ per period of $10$ time units.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch31_note_nb3_doublegyre}
+\caption{Stroboscopic (Poincar\'e) sections, one point per forcing period, of $30$ particles in the double-gyre flow. (a) Steady flow $\epsilon=0$: every particle stays on a closed streamline. (b) Time-periodic flow $\epsilon=0.25$: the particles wander over most of the box (chaotic sea) apart from a few islands of regular motion. $100$ periods are plotted in (a) and $300$ in (b).}\label{ch31:fig-note-doublegyre}\end{figure}
+
+\textbf{What to remember.} Steady 2D flow $\Rightarrow$ conserved $\psi$ $\Rightarrow$ no chaos; 2D with periodic (or quasi-periodic) time dependence $\Rightarrow$ chaos is generic. ``Simple'' time dependence is enough, turbulence is not needed.
+\end{qa}
+
+\begin{qa}[20241017\#29]{Why can chaotic mixing (chaotic particle paths) not occur in a steady two-dimensional (planar) flow, does chaotic advection therefore occur only in three dimensions, and what makes it effective for mixing?}\label{ch31:note-20241017-29}
+\textbf{Answer.} No, it is not restricted to three-dimensional flows. The condition is that the \emph{phase space of the particle ODE} $\dot{\bm x}=\bm u(\bm x,t)$ be at least three-dimensional. That can happen in two ways: a three-dimensional steady flow ($x,y,z$), or a two-dimensional flow that depends on time ($x,y,t$).
+
+\textbf{Planar steady: integrable.} For an incompressible planar flow with streamfunction $\psi(x,y)$ the particles move along level curves of $\psi$ (see the previous answer), so the paths are regular: closed loops or curves going to infinity or to stagnation points. Mixing across streamlines is only by molecular diffusion.
+
+\textbf{Planar unsteady: chaotic possible.} A periodic perturbation (the blinking vortex of Aref, an oscillating double gyre, a rhythmically moving wall) destroys the conservation of $\psi$. Example in the double-gyre of the previous answer: $\epsilon=0.25$ gives exponents $0.05$--$0.10$ per unit time.
+
+\textbf{Three-dimensional steady: chaotic possible.} A streamline of a steady 3D incompressible flow is a curve in 3D and integrability would require \emph{two} conserved quantities, which is non-generic. A classic example is the ABC flow $\bm u=(A\sin z+C\cos y,\ B\sin x+A\cos z,\ C\sin y+B\cos x)$ with $A=\sqrt3$, $B=\sqrt2$, $C=1$: following two particles initially $10^{-8}$ apart with renormalisation we obtained a largest exponent of $0.13$--$0.14$ per unit time for two different starting points. Steady axisymmetric flows, even with swirl, remain integrable: the azimuthal angle decouples. Chaos needs the symmetry to be broken (a bent or twisted pipe, an off-centre rotating stirrer).
+
+\textbf{Why it matters for mixing.} At low Reynolds number (microchannels, viscous liquids) turbulence is absent and diffusion is slow: a scalar mixes by molecular diffusion over a time $\sim L^2/D$, which in advective units $L/U$ is the Peclet number, $\mathrm{Pe}=UL/D$. With chaotic advection the interface is stretched exponentially at rate $\lambda\sim U/L$ until its striation thickness reaches the diffusion scale, a time $\sim\lambda^{-1}\ln\mathrm{Pe}$. For $\mathrm{Pe}=10^3$ the ratio of the two is $\mathrm{Pe}/\ln\mathrm{Pe}\approx145$ (an estimate that assumes $\lambda\sim U/L$).
+
+\textbf{What to remember.} Chaotic mixing needs a three-dimensional phase space of the particle equations: 3D space or 2D plus time. A steady planar flow is the one case where it cannot happen.
+\end{qa}
+

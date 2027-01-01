@@ -1,0 +1,181 @@
+%%CH 02
+\begin{qa}[notebook Q700]{For a source with pmf $Q$ on a finite alphabet $\mathcal A$, the type $P_{x^n}$ of a sequence $x^n$ is its empirical distribution and the type class $T(P)$ is the set of sequences of length $n$ with type $P$. Explain the role of the log-sum inequality $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$ ($a=\sum a_i$, $b=\sum b_i$) in the method of types: the probability of a sequence, the size of a type class, and the probability $Q^n(T(P))$ of a type class.}\label{ch02:cp-q700}
+\textbf{Probability of one sequence.} Use natural logarithms. If $x^n\in T(P)$, letter $a$ occurs $nP(a)$ times, so $\log Q^n(x^n)=n\sum_aP(a)\log Q(a)=-n\big[H(P)+\D PQ\big]$, because $\sum_aP\log Q=\sum_aP\log\frac QP+\sum_aP\log P$. This step is pure algebra: every sequence of the class has the same probability $e^{-n(H(P)+D(P\|Q))}$.
+
+\textbf{Size of the class.} $|T(P)|$ is a multinomial coefficient and obeys $(n+1)^{-|\mathcal A|}e^{nH(P)}\le|T(P)|\le e^{nH(P)}$. The upper bound is the case $Q=P$ of the previous line: $1\ge P^n(T(P))=|T(P)|e^{-nH(P)}$ (probabilities do not exceed one). The lower bound uses that $T(P)$ is the most probable class under $P^n$ among at most $(n+1)^{|\mathcal A|}$ classes.
+
+\textbf{Probability of the class.} Multiplying, $(n+1)^{-|\mathcal A|}e^{-nD(P\|Q)}\le Q^n(T(P))\le e^{-nD(P\|Q)}$: an atypical empirical distribution has exponentially small probability with exponent $\D PQ$.
+
+\textbf{Where log-sum enters.} (i) $\D PQ\ge0$ (take $\sum a_i=\sum b_i=1$ so the right side vanishes): the exponent is never negative, and zero only for $P=Q$, so the type of a long sequence concentrates at $Q$. (ii) Joint convexity of $D$ (apply log-sum to mixtures) makes $\inf_{P\in\Gamma}\D PQ$ over a convex set $\Gamma$ of types well defined and attained at a unique point: this is the exponent of rare events (Sanov). (iii) Grouping letters (marginalising) cannot increase $D$, which gives $\D{P_{XY}}{Q_{XY}}\ge\D{P_X}{Q_X}$ and the exponents $e^{-n\I XY}$ for independent pairs.
+
+\textbf{Correction to the source.} The notebook states that the decomposition itself follows from log-sum; it is an algebraic identity. Log-sum supplies the sign and convexity of $D$, not the identity. The remark ``$Q^n(T(P))\le1$ with equality only when $P=Q$'' should read $Q^n(T(P))\le e^{-nD(P\|Q)}$.
+\end{qa}
+%%CH 20
+\begin{qa}[notebook Q701]{The log-sum inequality $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$ ($a=\sum a_i$, $b=\sum b_i$) underlies the joint convexity and monotonicity of the relative entropy $\D PQ$. Describe where it is used in rate--distortion theory, large deviations, the information bottleneck, and machine learning (the EM algorithm, variational inference, cross-entropy).}\label{ch20:cp-q701}
+\textbf{The mechanism.} Log-sum gives: (a) $\D PQ\ge0$; (b) joint convexity of $(P,Q)\mapsto\D PQ$; (c) monotonicity: merging outcomes (marginalising, passing through a channel) cannot increase $D$. Since $\I XY=\D{P_{XY}}{P_XP_Y}$, all mutual informations inherit these.
+
+\textbf{Rate--distortion.} $R(D)=\min\I X{\hat X}$ over test channels $p(\hat x|x)$ with $\E d\le D$. $\I X{\hat X}$ is convex in the test channel (joint convexity of $D$ with arguments linear in the channel) and the distortion constraint is linear, so the problem is convex: $R(D)$ is convex, non-increasing, and local minima are global. The Blahut--Arimoto iteration is an alternating minimisation of a relative-entropy functional, which decreases monotonically.
+
+\textbf{Large deviations.} For i.i.d. samples from $Q$ the empirical law $L_n$ satisfies $\Pr(L_n\approx P)\asymp e^{-n\D PQ}$; the rate function is non-negative, convex, and zero only at $Q$. Monotonicity gives the contraction principle: the rate function of a coarse-grained observable is the infimum of $\D PQ$ over the fibre, never larger than the fine-grained one.
+
+\textbf{Information bottleneck.} Minimise $\I XT-\beta\I TY$ over $p(t|x)$. Both terms are relative entropies; each is convex in $p(t|x)$, but their difference is not, so the problem is non-convex. Log-sum yields the monotone alternating updates, with self-consistent equation $p(t|x)\propto p(t)\exp[-\beta\D{p(y|x)}{p(y|t)}]$.
+
+\textbf{EM and variational inference.} For any $q(z)$, $\log p_\theta(x)=\mathcal L(q,\theta)+\D{q(z)}{p_\theta(z|x)}$ with $\mathcal L=\E_q\log p_\theta(x,z)+H(q)$. Since $D\ge0$, $\mathcal L\le\log p_\theta(x)$ (the ELBO). EM: E-step sets $q=p_\theta(z|x)$ (makes $D=0$), M-step maximises $\mathcal L$ over $\theta$, so the likelihood never decreases. Variational inference minimises $\D{q}{p(z|x)}$ over a tractable family, equivalent to maximising $\mathcal L$.
+
+\textbf{Cross-entropy.} $H(P,Q)=H(P)+\D PQ\ge H(P)$, so minimising cross-entropy (maximum likelihood) is consistent: the minimum is at $Q=P$.
+
+\textbf{Remember.} The derivations of the ELBO and of the cross-entropy bound need only $D\ge0$ (Jensen or log-sum); the structural uses of log-sum proper are convexity and monotonicity.
+\end{qa}
+\begin{qa}[notebook Q702]{Let $a_{ki}\ge0$ and $b_{ki}>0$ for $k=1,\dots,m$ and $i=1,\dots,n$, and set $A_i=\sum_ka_{ki}$, $B_i=\sum_kb_{ki}$. Prove the generalised log-sum inequality $\sum_{i}\sum_ka_{ki}\log\frac{a_{ki}}{b_{ki}}\ge\sum_iA_i\log\frac{A_i}{B_i}$ with its equality condition, and derive the weighted form $\sum_k\lambda_k\D{P_k}{Q_k}\ge\D{\sum_k\lambda_kP_k}{\sum_k\lambda_kQ_k}$ (joint convexity of relative entropy) for pmfs $P_k,Q_k$ and weights $\lambda_k\ge0$, $\sum_k\lambda_k=1$.}\label{ch20:cp-q702}
+\textbf{Step 1: one value of $i$.} The ordinary log-sum inequality for the $m$ numbers $a_{1i},\dots,a_{mi}$ and $b_{1i},\dots,b_{mi}$ says $\sum_ka_{ki}\log\frac{a_{ki}}{b_{ki}}\ge A_i\log\frac{A_i}{B_i}$ (proof: with weights $w_k=b_{ki}/B_i$ and $\varphi(t)=t\log t$ convex, Jensen gives $\sum_ka_{ki}\log\frac{a_{ki}}{b_{ki}}=B_i\sum_kw_k\varphi(\frac{a_{ki}}{b_{ki}})\ge B_i\varphi(\frac{A_i}{B_i})$).
+
+\textbf{Step 2: sum over $i$.} Adding the $n$ inequalities gives the generalised statement. The sum over $i$ plays no active role, because the inequality already holds term by term.
+
+\textbf{Equality.} Equality in Step 1 requires (strict convexity of $t\log t$) that $a_{ki}/b_{ki}$ be the same for all $k$, for each $i$: $\frac{a_{1i}}{b_{1i}}=\dots=\frac{a_{mi}}{b_{mi}}$ whenever $A_i>0$.
+
+\textbf{Weighted form.} Put $a_{ki}=\lambda_kP_k(i)$, $b_{ki}=\lambda_kQ_k(i)$ (for $\lambda_k>0$). Then $A_i=\sum_k\lambda_kP_k(i)$ and $B_i=\sum_k\lambda_kQ_k(i)$ are the mixtures. The $\lambda_k$ cancel inside the logarithms on the left, so
+\[\sum_k\lambda_k\D{P_k}{Q_k}=\sum_{i,k}\lambda_kP_k(i)\log\frac{P_k(i)}{Q_k(i)}\ge\sum_iA_i\log\frac{A_i}{B_i}=\D{\textstyle\sum_k\lambda_kP_k}{\textstyle\sum_k\lambda_kQ_k}.\]
+Equality iff $P_k(i)/Q_k(i)$ does not depend on $k$ (among components with $\lambda_k>0$).
+
+\textbf{Meaning.} Mixing several (truth, model) pairs forgets which pair was used, and forgetting cannot increase distinguishability. Check: $P_1=\mathrm{Bern}(0.1),Q_1=\mathrm{Bern}(0.3)$, $P_2=\mathrm{Bern}(0.8),Q_2=\mathrm{Bern}(0.5)$, $\lambda=\frac12$: the mixtures give $D=0.0074$ bit against the average $0.223$ bit.
+\end{qa}
+\begin{qa}[notebook Q703]{Compare the log-sum inequality with three other classical information inequalities: Fano's inequality, the entropy power inequality, and Mrs.\ Gerber's lemma. For each state precisely what it says, what it is used for, and how it relates to convexity.}\label{ch20:cp-q703}
+\textbf{Log-sum.} For $a_i\ge0$, $b_i>0$: $\sum_ia_i\log\frac{a_i}{b_i}\ge a\log\frac ab$. It is Jensen for the convex function $t\log t$. It is elementary and algebraic, and gives $\D PQ\ge0$, joint convexity of $D$, concavity of $H$ and the data-processing inequality.
+
+\textbf{Fano.} For $X$ on $M$ values and an estimate $\hat X(Y)$ with error probability $P_e$: $H(X|Y)\le h_b(P_e)+P_e\log(M-1)$. It is a decision-theoretic bound (residual uncertainty forces errors) used in converse proofs of coding theorems. Its proof uses the chain rule, ``conditioning reduces entropy'' and the bound $H\le\log(\text{number of values})$; the first two ultimately rest on $\D PQ\ge0$, hence on log-sum.
+
+\textbf{Entropy power inequality (EPI).} For independent continuous vectors $X,Y\in\R^n$ with entropy power $N(X)=\frac1{2\pi e}e^{2h(X)/n}$: $N(X+Y)\ge N(X)+N(Y)$, with equality iff $X,Y$ are Gaussian with proportional covariances. It controls entropy growth under convolution (additive noise, diffusion) and is used in Gaussian-channel converses. It is analytic and much deeper: standard proofs use Fisher information and de Bruijn's identity (heat flow), or Young's inequality with sharp constants; it does not follow from log-sum.
+
+\textbf{Mrs.\ Gerber's lemma.} Let $h$ be the binary entropy, $a*b=a(1-b)+(1-a)b$, and $Y=X\oplus Z$ with $Z\sim\mathrm{Bern}(p)$ independent of the binary $X$ (or of an $n$-block $X^n$, in the normalised form). Then $H(Y)\ge h\big(h^{-1}(H(X))*p\big)$. Its core is the fact that $u\mapsto h\big(h^{-1}(u)*p\big)$ is convex on $[0,1]$. It is used in binary problems (binary symmetric broadcast channel, Wyner--Ziv with binary source) where it gives the extremal answer that generic contraction arguments cannot.
+
+\textbf{Comparison.} All four express convexity in some form, but: log-sum is a universal local inequality (discrete or after integration, continuous); Fano links information to error probability; EPI is a continuous, geometric statement about sums; Mrs.\ Gerber is exact for binary convolution. Noise increases uncertainty in the last two.
+
+\textbf{Correction to the source.} The notebook says that $H^{-1}(H(Y))$ is convex in $H(X)$; the correct statement is the convexity of $u\mapsto h(h^{-1}(u)*p)$ above. The ``concavity of entropy under Gaussian smoothing'' is only a loose heuristic for the EPI, and the EPI is not a corollary of log-sum.
+\end{qa}
+\begin{qa}[notebook Q704]{How does the log-sum inequality extend from sums over a finite alphabet to integrals (continuous random variables, measures), and to quantum information, where probabilities become density matrices? State the continuous inequality with a proof, and the quantum counterparts (Klein's inequality, monotonicity of quantum relative entropy).}\label{ch20:cp-q704}
+\textbf{Continuous version.} Let $f\ge0$ and $g>0$ be integrable on a measure space $(\Omega,\mu)$ and $A=\int f\,d\mu$, $B=\int g\,d\mu$. Then $\int f\log\frac fg\,d\mu\ge A\log\frac AB$. Proof: $p=f/A$ is a probability density, and $-\log$ is convex, so by Jensen $\int p\,(-\log\frac gf)\,d\mu\ge-\log\int p\frac gf\,d\mu=-\log\frac BA$ (using $\int p\frac gf=\frac1A\int g=\frac BA$). Multiplying by $A$ gives the claim. For densities $p,q$ of total mass one, $\D pq=\int p\log\frac pq\ge0$, with equality iff $p=q$ almost everywhere. Mutual information $\I XY=\D{f_{XY}}{f_Xf_Y}$ is therefore non-negative, and it (and $D$) is invariant under invertible changes of variables, unlike differential entropy.
+
+\textbf{Measure form.} For $\nu\ll\mu$ the relative entropy is $\int\log\frac{d\nu}{d\mu}\,d\nu=\int\varphi(\frac{d\nu}{d\mu})\,d\mu$ with $\varphi(u)=u\log u$, and the same convexity argument applies; this is the setting of Sanov's theorem and Gibbs variational principles.
+
+\textbf{Quantum version.} For density matrices $\rho,\sigma$ (positive semidefinite, unit trace) the quantum relative entropy is $\D\rho\sigma=\mathrm{Tr}[\rho(\log\rho-\log\sigma)]$. Klein's inequality $\mathrm{Tr}[\rho(\log\rho-\log\sigma)]\ge\mathrm{Tr}(\rho-\sigma)$ (a trace inequality for the convex function $t\log t$, the matrix analogue of $\log x\le x-1$) gives $\D\rho\sigma\ge0$ with equality iff $\rho=\sigma$. Deeper, and not a simple consequence of the scalar proof: joint convexity of $D$ (Lieb's concavity theorem), monotonicity under completely positive trace-preserving maps $\Phi$, $\D{\Phi(\rho)}{\Phi(\sigma)}\le\D\rho\sigma$ (the quantum data-processing inequality), and strong subadditivity $S(ABC)+S(B)\le S(AB)+S(BC)$.
+
+\textbf{What changes.} Operators do not commute, so the pointwise argument fails; one needs operator convexity and trace inequalities. The meaning is unchanged: averaging or coarse-graining reduces distinguishability.
+
+\textbf{Correction.} Klein's inequality is the quantum analogue of $\D PQ\ge0$ (Gibbs' inequality), and the true quantum analogue of joint convexity/log-sum is Lieb's theorem, not Klein's inequality alone.
+\end{qa}
+\begin{qa}[notebook Q707]{Prove that the conditional entropy $H(Y|X)$ is a concave function of the joint pmf $p(x,y)$ on a finite set $\mathcal X\times\mathcal Y$, and explain why this is useful.}\label{ch20:cp-q707}
+\textbf{Key identity.} Let $U$ be the uniform pmf on $\mathcal Y$ and $p_X$ the $X$-marginal of $p$. Then
+\[\D{p_{XY}}{p_X\otimes U}=\sum_{x,y}p(x,y)\log\frac{p(y|x)}{1/|\mathcal Y|}=\log|\mathcal Y|-H(Y|X),\qquad\text{so}\qquad H(Y|X)=\log|\mathcal Y|-\D{p_{XY}}{p_X\otimes U}.\]
+\textbf{Proof.} The pair $(p_{XY},\,p_X\otimes U)$ depends \emph{linearly} on $p_{XY}$: the marginal $p_X=\sum_yp(x,y)$ is linear, and so is $p_X\otimes U$. The relative entropy is jointly convex in its two arguments (log-sum inequality), and a convex function of a linear map is convex. Hence $p_{XY}\mapsto\D{p_{XY}}{p_X\otimes U}$ is convex and $H(Y|X)$ is concave: $H_{\lambda p+(1-\lambda)q}(Y|X)\ge\lambda H_p(Y|X)+(1-\lambda)H_q(Y|X)$. Equality iff $p(y|x)=q(y|x)$ wherever both marginals are positive.
+
+\textbf{Why not ``difference of concave functions''.} $H(Y|X)=H(X,Y)-H(X)$ is a difference of two concave functions, which settles nothing by itself; the divergence form above (or the perspective of the concave function $H$) is needed.
+
+\textbf{Check.} $p=\frac12(\delta_{00}+\delta_{11})$ (perfectly correlated bits) and $q=\frac12(\delta_{01}+\delta_{10})$: both have $H(Y|X)=0$. The mixture $\frac12p+\frac12q$ is uniform on four points with $H(Y|X)=1\ge0$.
+
+\textbf{Use.} The residual uncertainty of $Y$ given $X$ is then well behaved under mixing of models: it makes $I(X;Y)=H(Y)-H(Y|X)$ convex in $p_{XY}$ when $p_Y$ is held fixed, and justifies concave-maximisation arguments in channel analysis and variational bounds.
+\end{qa}
+\begin{qa}[notebook Q709]{Is the mutual information $\I XY$ jointly concave in the pair (input pmf $p(x)$, channel $p(y|x)$)? Decide, with counterexamples, state what concavity/convexity properties do hold, and say what they imply for optimisation problems such as channel capacity and rate--distortion.}\label{ch20:cp-q709}
+\textbf{Answer: no.} The statement ``jointly concave in $(p(x),p(y|x))$'' is false. What holds: $I$ is concave in $p(x)$ for a fixed channel, and convex in $p(y|x)$ for a fixed input law.
+
+\textbf{Counterexample to joint concavity.} Binary symmetric inputs $p=(\frac12,\frac12)$, channels $W_1=$ identity (noiseless) and $W_2=$ swap (also noiseless): $I=1$ bit for both. Their average is $W=\bigl(\begin{smallmatrix}1/2&1/2\\1/2&1/2\end{smallmatrix}\bigr)$, which carries no information, $I=0<1$. This violates concavity in $W$ (in agreement with convexity in $W$).
+
+\textbf{Counterexample to joint convexity.} Fix $W=$ identity. The point inputs $p_a=(1,0)$ and $p_b=(0,1)$ give $I=0$ each, but the mixture $(\frac12,\frac12)$ gives $I=1>0$. So $I$ is neither jointly concave nor jointly convex.
+
+\textbf{Constrained statements.} If the joint pmf $p_{XY}$ is the variable and the output marginal $p_Y$ is held fixed, $I=H(Y)-H(Y|X)$ is convex in $p_{XY}$ since $H(Y|X)$ is concave there. If the input law $p_X$ is held fixed, $I$ is convex in $p_{XY}$ for the same reason applied to $\D{p_{XY}}{p_Xp_Y}$ (joint convexity of $D$).
+
+\textbf{Implications.} Capacity $\max_{p_X}I$ with $W$ fixed maximises a concave function over a simplex: local maxima are global and Blahut--Arimoto converges. Rate--distortion $\min_{p(\hat x|x)}I$ with $p_X$ fixed minimises a convex function over a polytope (linear distortion constraint): also convex. Optimising over input and channel together is not a convex problem; one alternates, or restricts to one block of variables.
+
+\textbf{Remember.} Check the curvature in the right variable before invoking ``convex optimisation''.
+\end{qa}
+\begin{qa}[notebook Q711]{Is the cross-entropy $H(p,q)=-\sum_ip_i\log q_i$ of two pmfs jointly convex in $(p,q)$? Determine its convexity in each argument separately, and relate it to the joint convexity of the relative entropy $\D pq=H(p,q)-H(p)$.}\label{ch20:cp-q711}
+\textbf{Not jointly convex.} The scalar summand is $f(p,q)=-p\log q$ ($p\ge0$, $q>0$). Its Hessian is $\begin{pmatrix}0&-1/q\\-1/q&p/q^2\end{pmatrix}$ with determinant $-1/q^2<0$, so it is indefinite and $f$ is not jointly convex; neither is $H(p,q)$. A direct check (bits): the points $(p,q)=(1,0.9)$ and $(0,0.1)$ have $f=0.152$ and $0$, average $0.076$, but their midpoint $(\frac12,\frac12)$ has $f=0.5>0.076$, violating convexity.
+
+\textbf{Separate convexity.} For fixed $q$, $H(p,q)$ is \emph{linear} in $p$. For fixed $p$, it is convex in $q$ because each $-\log q_i$ is convex. So it is biconvex, not jointly convex.
+
+\textbf{Relation to $D$.} $\D pq=H(p,q)-H(p)$ is the difference of the cross-entropy and the concave $H(p)$, so convexity in $q$ is inherited from $H(p,q)$, and convexity in $p$ from the sum of a linear function and the convex $-H(p)$. Joint convexity of $D$ is not a consequence of that of $H(p,q)$, which fails: it comes from the perspective structure $q\,\varphi(p/q)$ of $\varphi(u)=u\log u$ (equivalently the log-sum inequality). The term $-H(p)$ exactly repairs the indefinite part of the Hessian.
+
+\textbf{Consequence.} Minimising $H(p,q)$ over $q$ for fixed $p$ is a convex problem with minimiser $q=p$ (value $H(p)$), which is why cross-entropy is a valid training loss.
+\end{qa}
+\begin{qa}[notebook Q713]{For a pmf $p$ on a finite alphabet the R\'enyi entropy of order $\alpha>0$, $\alpha\ne1$, is $H_\alpha(p)=\frac1{1-\alpha}\log\sum_ip_i^\alpha$, and an $f$-divergence is $D_f(p\|q)=\sum_iq_if(p_i/q_i)$ with $f$ convex and $f(1)=0$. Discuss concavity of $H_\alpha$ and convexity of $D_f$, and how they generalise the concavity of Shannon entropy and the joint convexity of $\D pq$.}\label{ch20:cp-q713}
+\textbf{$f$-divergences: jointly convex for every $f$.} The map $(p,q)\mapsto qf(p/q)$ is the perspective of the convex function $f$, hence jointly convex, and summing over $i$ preserves this. So $D_f(\lambda p_1+\bar\lambda p_2\|\lambda q_1+\bar\lambda q_2)\le\lambda D_f(p_1\|q_1)+\bar\lambda D_f(p_2\|q_2)$ with $\bar\lambda=1-\lambda$. Choosing $f(t)=t\log t$ gives the relative entropy; $f=|t-1|/2$ total variation; $f=(t-1)^2$ the $\chi^2$-divergence. Hence data processing and non-negativity ($D_f\ge f(1)=0$ by Jensen) hold for all of them.
+
+\textbf{R\'enyi entropy, $0<\alpha<1$: concave.} The function $p\mapsto\sum_ip_i^\alpha$ is concave for $\alpha<1$, and $\log$ is concave and increasing, so $\log\sum p_i^\alpha$ is concave, and the factor $\frac1{1-\alpha}>0$ keeps concavity. At $\alpha\to1$ one recovers Shannon entropy (concave).
+
+\textbf{$\alpha>1$: concavity fails in general.} Take $\alpha=3$ (logarithms base 2), $p=(0,0,1)$ with $H_3=0$, $q=(0.2,0.2,0.6)$ with $\sum q^3=0.232$ and $H_3=\frac12\log_2\frac1{0.232}=1.054$, and the midpoint $(0.1,0.1,0.8)$ with $H_3=0.480$. Then $0.480<\frac12(0+1.054)=0.527$, so $H_3$ is not concave. It is however Schur-concave (maximal at the uniform law, symmetric), and it is additive over independent variables.
+
+\textbf{Summary.} $f$-divergences keep the \emph{joint convexity} of KL for every convex $f$ (the structure is perspective convexity), while R\'enyi entropy keeps the concavity of Shannon entropy only for orders $0\le\alpha\le1$.
+\end{qa}
+\begin{qa}[notebook Q714]{Explain how convexity and concavity of entropic quantities is used in four problems: channel capacity, variational inference with the ELBO, rate--distortion theory, and the information bottleneck. For each say which quantity is convex or concave in which variable, and what follows.}\label{ch20:cp-q714}
+\textbf{Channel capacity.} $C=\max_{p(x)}\I XY$ for a fixed channel. $I$ is concave in $p(x)$, the feasible set (probability simplex) is convex, so the Kuhn--Tucker conditions are necessary and sufficient: $D(W(\cdot|x)\|p_Y)=C$ for used inputs and $\le C$ for unused ones. The optimal output law is unique, and alternating/iterative algorithms (Blahut--Arimoto) cannot get stuck.
+
+\textbf{Variational inference.} $\log p_\theta(x)=\mathcal L(q,\theta)+\D{q(z)}{p_\theta(z|x)}$. Since $D\ge0$, $\mathcal L\le\log p_\theta(x)$ is a lower bound (ELBO) with equality iff $q$ is the posterior. $\mathcal L=\E_q\log p_\theta(x,z)+H(q)$ is concave in $q$ for fixed $\theta$ (linear plus concave entropy), and $D$ is convex in $q$, so the $q$-step is a convex problem: an information projection of the posterior onto the chosen family (the full problem in $(q,\theta)$ is not jointly convex).
+
+\textbf{Rate--distortion.} $R(D)=\min_{p(\hat x|x):\,\E d\le D}\I X{\hat X}$. $I$ is convex in the test channel for a fixed source, the constraint is linear: a convex program, so $R(D)$ is itself convex and non-increasing, and any local minimum is global.
+
+\textbf{Information bottleneck.} Minimise $\I XT-\beta\I TY$ over $p(t|x)$. The first term is convex in $p(t|x)$, and so is $\I TY$ (through $p(t,y)=\sum_xp(t|x)p(x,y)$ linear in the encoder), so the difference is a difference of convex functions: the problem is non-convex in general and has local minima, though it is solved by Blahut--Arimoto-type self-consistent iterations that decrease the objective monotonically.
+
+\textbf{Common theme.} Concavity of $H$ and joint convexity of $D$ give uniqueness of the optimum, global optimality of stationary points and monotone algorithms; when two terms have opposite curvature (bottleneck), these guarantees are lost.
+\end{qa}
+\begin{qa}[notebook Q717]{Let $\Delta_n$ be the set of pmfs on $n$ points and $h$ a number. Prove that the set $C_h=\{p\in\Delta_n:H(p)\ge h\}$ of distributions with entropy at least $h$ is convex. Is the set with entropy at most $h$ convex?}\label{ch20:cp-q717}
+\textbf{Proof.} Take $p,q\in C_h$ and $\lambda\in[0,1]$. Entropy is concave, so $H(\lambda p+(1-\lambda)q)\ge\lambda H(p)+(1-\lambda)H(q)\ge\lambda h+(1-\lambda)h=h$. Hence $\lambda p+(1-\lambda)q\in C_h$ ($\Delta_n$ itself is convex, so the mixture is again a pmf). This is the general fact that superlevel sets $\{f\ge h\}$ of a concave function are convex.
+
+\textbf{Interpretation.} Mixing two distributions that are each at least as uncertain as $h$ gives one at least that uncertain: the high-entropy region of the simplex is a convex ``cap'' around the uniform point.
+
+\textbf{The other set is not convex.} $\{H\le h\}$ is a sublevel set of a concave function. Example (bits, $n=2$, $h=0.469$): $p=(0.9,0.1)$ and $q=(0.1,0.9)$ both have $H=0.469\le h$, but their midpoint $(0.5,0.5)$ has $H=1>h$. For $0<h<\log n$ it is the part of the simplex near the vertices, and is not convex.
+
+\textbf{Remember.} Concave functions have convex superlevel sets, convex functions have convex sublevel sets, which is why constraints such as $D(p\|q)\le\epsilon$ (a sublevel set of a convex function) define convex feasible sets in information projections.
+\end{qa}
+\begin{qa}[notebook Q716]{Show that the concavity of Shannon entropy makes the maximum-entropy problem $\max H(p)$ subject to $\sum_xp(x)=1$ and linear moment constraints $\sum_xp(x)f_k(x)=c_k$ well posed, and derive the form of its solution.}\label{ch20:cp-q716}
+\textbf{Why concavity matters.} The constraints are linear in $p$, so the feasible set is convex (an affine subspace intersected with the simplex). The objective $H$ is strictly concave. Therefore (i) any stationary point of the Lagrangian satisfying the constraints is the global maximiser (no local traps), and (ii) the maximiser is unique, because two different maximisers $p,q$ would give $H(\frac{p+q}2)>H(p)$ by strict concavity, a contradiction.
+
+\textbf{Derivation.} With multipliers $\lambda_0,\lambda_k$ form $\mathcal L=-\sum_xp\log p-\lambda_0(\sum_xp-1)-\sum_k\lambda_k(\sum_xpf_k-c_k)$. Setting $\partial\mathcal L/\partial p(x)=0$: $-\log p(x)-1-\lambda_0-\sum_k\lambda_kf_k(x)=0$, so
+\[p^*(x)=\frac1{Z(\lambda)}\exp\Big[-\sum_k\lambda_kf_k(x)\Big],\qquad Z=\sum_x\exp\Big[-\sum_k\lambda_kf_k(x)\Big],\]
+where the $\lambda_k$ are fixed by the moment constraints (the Gibbs/exponential family). The positivity $p^*>0$ shows that the interior stationary point is feasible, so no boundary case needs to be checked.
+
+\textbf{Interpretation.} $p^*$ is the least biased distribution compatible with the known averages: for another feasible $p$, $H(p^*)-H(p)=\D p{p^*}\ge0$ (since $\log p^*$ is linear in the constraint functions and so has the same average under $p$ and $p^*$). Example: with only normalisation the answer is uniform; with a fixed mean energy it is the Boltzmann law.
+\end{qa}
+\begin{qa}[notebook Q718]{Show how joint convexity of the relative entropy (log-sum inequality) and concavity of entropy are used to prove the data-processing inequality $\I XZ\le\I XY$ for a Markov chain $X\to Y\to Z$, and the inequality that conditioning reduces entropy, $H(Y|X)\le H(Y)$.}\label{ch20:cp-q718}
+\textbf{Step 1: relative entropy contracts under a channel.} Let $K(z|y)$ be a channel and $p,q$ pmfs on $y$, with outputs $pK(z)=\sum_yp(y)K(z|y)$ and $qK$. For a fixed $z$ apply the log-sum inequality to $a_y=p(y)K(z|y)$, $b_y=q(y)K(z|y)$: $\sum_yp(y)K(z|y)\log\frac{p(y)}{q(y)}\ge pK(z)\log\frac{pK(z)}{qK(z)}$. Summing over $z$ gives $\D pq\ge\D{pK}{qK}$.
+
+\textbf{Step 2: data processing.} Take the joint laws on $(x,y)$: $P_{XY}$ and $P_X\otimes P_Y$. Apply the channel $K(z|y)$ to the $y$ component only (leaving $x$ alone, i.e.\ use the channel $(x,y)\mapsto(x,z)$). Because $X\to Y\to Z$ is Markov, the outputs are $P_{XZ}$ and $P_X\otimes P_Z$. By Step 1, $\I XY=\D{P_{XY}}{P_XP_Y}\ge\D{P_{XZ}}{P_XP_Z}=\I XZ$.
+
+\textbf{Step 3: conditioning reduces entropy.} $p_Y=\sum_xp(x)p_{Y|X=x}$ is a mixture, so concavity gives $H(p_Y)\ge\sum_xp(x)H(p_{Y|X=x})=H(Y|X)$. Equivalent statement: $\I XY\ge0$.
+
+\textbf{Other consequences.} Joint convexity gives Gibbs' inequality, Pinsker-type bounds, information projections and the rate functions of large deviations; concavity of $H$ underlies maximum entropy, typicality and capacity maximisation. Note that conditioning reduces entropy \emph{on average}: $H(Y|X=x)$ can exceed $H(Y)$ for particular $x$.
+\end{qa}
+\begin{qa}[notebook Q720]{Which of the classical concavity and convexity properties (concavity of entropy, joint convexity of relative entropy, monotonicity under channels, non-negativity of conditional entropy) survive for the von Neumann entropy $S(\rho)=-\mathrm{Tr}\,\rho\log\rho$ of a density matrix, and which change?}\label{ch20:cp-q720}
+\textbf{Survives.} (i) $S$ is concave: $S(\lambda\rho+\bar\lambda\sigma)\ge\lambda S(\rho)+\bar\lambda S(\sigma)$, and for a diagonal $\rho$ with eigenvalues $p_i$ it equals the Shannon entropy $-\sum p_i\log p_i$. (ii) The quantum relative entropy $\D\rho\sigma=\mathrm{Tr}\,\rho(\log\rho-\log\sigma)$ is non-negative (Klein), jointly convex (Lieb), and monotone under completely positive trace-preserving maps: $\D{\Phi(\rho)}{\Phi(\sigma)}\le\D\rho\sigma$ (quantum data processing). (iii) Strong subadditivity $S(ABC)+S(B)\le S(AB)+S(BC)$, equivalently $S(A|BC)\le S(A|B)$, equivalently $I(A;C|B)\ge0$.
+
+\textbf{What changes.} The classical proofs use scalar logarithms and the log-sum inequality; with non-commuting operators they must be replaced by operator convexity, Lieb's concavity theorem and trace inequalities. Strong subadditivity is a deep theorem (Lieb--Ruskai), not a few-line consequence of concavity.
+
+\textbf{What fails.} Classical conditional entropy is non-negative; the quantum one $S(A|B)=S(AB)-S(B)$ can be negative for entangled states. Example: a maximally entangled pair of qubits has $S(AB)=0$ and $S(B)=1$ bit, so $S(A|B)=-1$. Likewise $S(A)$ can exceed $S(AB)$, unlike the classical $H(X)\le H(X,Y)$.
+
+\textbf{Summary.} The convexity structure survives, but its interpretation changes, because quantum conditioning involves entanglement and non-commuting observables.
+\end{qa}
+\begin{qa}[notebook Q724]{Fano's inequality for $X$ taking $M$ values, estimated as $\hat X(Y)$ from an observation $Y$ with error probability $P_e$, reads $H(X|Y)\le h_b(P_e)+P_e\log(M-1)$ with $h_b$ the binary entropy. Derive from it the weaker simplified lower bounds on $P_e$ (in bits), and say when the weak forms are sufficient.}\label{ch20:cp-q724}
+\textbf{Weakening.} Because $h_b(P_e)\le1$ bit, $H(X|Y)\le1+P_e\log(M-1)$, i.e.
+\[P_e\ge\frac{H(X|Y)-1}{\log(M-1)}.\]
+\textbf{Mutual-information form.} Since $H(X|Y)=H(X)-\I XY$ and, for uniform $X$, $H(X)=\log M$, we get $P_e\ge\frac{\log M-\I XY-1}{\log(M-1)}$. Because $\log(M-1)<\log M$ and the numerator is positive in the interesting regime, replacing the denominator by $\log M$ only loosens the bound: $P_e\ge1-\frac{\I XY+1}{\log M}$.
+
+\textbf{Example (checked numerically).} $M=1024$ messages, uniform, and an observation with $\I XY=5$ bits. The exact Fano bound solves $h_b(P_e)+P_e\log_21023=5$ and gives $P_e\ge0.403$; the weak form gives $(10-5-1)/\log_21023=0.400$; the loosest form $1-6/10=0.400$. They agree to three digits, because for $M$ large $h_b(P_e)$ is a small correction.
+
+\textbf{When the weak form suffices.} In asymptotic converses, where constants are irrelevant: with $M_n=2^{nR}$ equiprobable messages through a channel with $\I{X^n}{Y^n}\le nC$ (bits), the loosest form gives $P_e\ge1-\frac CR-\frac1{nR}$, which stays bounded away from zero for $R>C$ as $n\to\infty$: the weak converse. It is also enough in minimax lower bounds, where the aim is only to show $P_e$ cannot be made small. It is \emph{not} enough for small $M$ (for $M=2$ it is vacuous), or when sharp constants or the exact error exponent are needed; then the full $h_b$ form must be used.
+\end{qa}
+%%CH 06
+\begin{qa}[notebook Q715]{Is the differential entropy $h(f)=-\int f\log f\,dx$ of a probability density $f$ a concave or convex functional of $f$? What subtleties distinguish it from the entropy of a discrete variable?}\label{ch06:cp-q715}
+\textbf{Concave.} The function $\varphi(u)=-u\log u$ is concave on $u\ge0$, so for densities $f_1,f_2$ and $f_\lambda=\lambda f_1+(1-\lambda)f_2$ the inequality $\varphi(f_\lambda(x))\ge\lambda\varphi(f_1(x))+(1-\lambda)\varphi(f_2(x))$ holds at every $x$, and integrating gives $h(f_\lambda)\ge\lambda h(f_1)+(1-\lambda)h(f_2)$, provided the integrals exist. A mixture of two velocity-fluctuation laws is at least as uncertain as the average of its parts.
+
+\textbf{Subtleties.} (i) $h$ can be negative (a uniform density on $[0,a]$ has $h=\log a<0$ if $a<1$), infinite, or undefined. (ii) It is not invariant under a change of variables: for $Y=g(X)$, $h(Y)=h(X)+\E\log|\det Dg(X)|$; in particular $h(aX)=h(X)+\log|a|$, so it depends on the units. (iii) It is not the limit of the discrete entropy of a quantised variable, which diverges like $h(X)+\log(1/\Delta)$ for bin width $\Delta$. (iv) Distributions without a density (point masses, singular measures) have no $h$.
+
+\textbf{What is invariant.} Relative entropy $\D fg=\int f\log\frac fg$ and mutual information $\I XY=\D{f_{XY}}{f_Xf_Y}$ do not change under smooth invertible changes of variables, because the Jacobians cancel in the ratio. They are the safe quantities; differences of differential entropies (as in $\I XY=h(X)-h(X|Y)$) are also safe, individual values only make sense relative to a stated coordinate system or resolution.
+\end{qa}
+%%CH 04
+\begin{qa}[notebook Q719]{Explain why the convexity and concavity of mutual information give the Blahut--Arimoto algorithm for the capacity $C=\max_{p(x)}\I XY$ of a discrete memoryless channel $W(y|x)$ its monotone improvement and global convergence. Run it for a binary symmetric channel with flip probability $0.1$ starting from $p=(0.9,0.1)$.}\label{ch04:cp-q719}
+\textbf{Variational form.} For any conditional law $Q(x|y)$, $\sum_{x,y}p(x)W(y|x)\log\frac{Q(x|y)}{p(x)}\le\I XY$, with equality iff $Q(x|y)=p(x)W(y|x)/p_Y(y)$ (the difference is the non-negative divergence $\D{p(x|y)}{Q(x|y)}$ averaged over $y$). Hence $C=\max_p\max_QJ(p,Q)$ with $J$ the left-hand side.
+
+\textbf{Alternating maximisation.} (1) For fixed $p$ the best $Q$ is the posterior above. (2) For fixed $Q$ the best $p$ maximises $\sum_xp(x)[c(x)-\log p(x)]$ with $c(x)=\sum_yW(y|x)\log Q(x|y)$; the Lagrange condition gives $p_{new}(x)\propto\exp c(x)$, which with the posterior $Q$ equals $p(x)\exp\D{W(\cdot|x)}{p_Y}$. Each step cannot decrease $J$, so $\I X Y$ increases monotonically; it is bounded by $C$, so it converges. $J$ is jointly concave in $(p,Q)$ (a sum of linear terms and entropy), so any limit point satisfying the Kuhn--Tucker conditions is the global maximum (Csisz\'ar--Tusn\'ady). Stopping rule: $\max_xD(W(\cdot|x)\|p_Y)\ge C\ge I(p)$.
+
+\textbf{Numerical run (bits).} Iteration $k$: $I=0.2111,\ 0.4328,\ 0.5153,\ 0.5289,\ 0.5307,\ 0.5310$, with $p(1)=0.1,\ 0.272,\ 0.408,\ 0.466,\ 0.488,\ 0.496$, tending to the uniform input; the upper bound $\max_xD$ falls $1.786,1.075,0.718,0.595,0.554,0.539$. The limit is $C=1-h_b(0.1)=0.531$ bit.
+
+\textbf{Remember.} Without the concavity in $p$ the fixed point could be a local trap; here it cannot. The rate--distortion version alternates in the same way on a convex (not concave) problem.
+\end{qa}

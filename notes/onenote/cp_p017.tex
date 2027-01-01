@@ -1,0 +1,119 @@
+%%CH 02
+\begin{qa}[notebook P411]{Non-ergodic Gaussian process. A constant signal $V\sim\mathcal N(0,S)$ is observed in additive noise, $X_i=V+Z_i$, where the $Z_i$ are i.i.d.\ $\mathcal N(0,N)$ and independent of $V$. (a) Is $\{X_i\}$ stationary? (b) Find $\lim_{n\to\infty}\frac1n\sum_{i=1}^nX_i$; is the limit random? (c) What is the entropy rate $h$ of $\{X_i\}$? (d) Find the least-mean-squared-error predictor $\hat X_{n+1}(X^n)$ of $X_{n+1}$ from $X_1,\dots,X_n$ and the limiting error $\sigma_\infty^2=\lim_n\E(\hat X_{n+1}-X_{n+1})^2$. (e) Does the process have an AEP, i.e.\ does $-\frac1n\log f(X^n)\to h$?}\label{ch02:cp-p411}
+\textbf{Idea.} Each realisation of the process is a fixed level $V$ plus white noise. Think of a steady wind-tunnel reading: the mean level is set once and for all by the run (random from run to run, but constant within a run) and the turbulence is fluctuation around it. A time average over one run sees the level of that run, not the ensemble mean, so the process is stationary but not ergodic.
+
+\textbf{(a) Stationary: yes.} $(X_1,\dots,X_n)$ is jointly Gaussian with mean $0$ and covariance $\E X_iX_j=S+N\delta_{ij}$, which depends on the indices only through $i-j$. A Gaussian process is determined by its mean and covariance, so every shift leaves the joint law unchanged: the process is strictly stationary. The covariance matrix is $K_n=N I+S\,\bm1\bm1^{\mathsf T}$.
+
+\textbf{(b) The time average is random.} $\frac1n\sum X_i=V+\frac1n\sum Z_i$. By the strong law of large numbers the noise average tends to $0$ almost surely, so
+\[\frac1n\sum_{i=1}^nX_i\to V\sim\mathcal N(0,S)\quad\text{a.s.}\]
+The limit is random, not the ensemble mean $0$: the process is not ergodic (for $S>0$).
+
+\textbf{(c) Entropy rate.} The eigenvalues of $K_n$ are $N+nS$ (once, eigenvector $\bm1$) and $N$ ($n-1$ times), so $\det K_n=N^{n-1}(N+nS)$ and
+\[h(X^n)=\tfrac12\log\big[(2\pi\mathrm e)^n\det K_n\big]=\tfrac n2\log(2\pi\mathrm eN)+\tfrac12\log\Big(1+\frac{nS}{N}\Big).\]
+Dividing by $n$, the last term is of order $\frac{\log n}{n}\to0$, hence
+\[h=\lim_n\tfrac1nh(X^n)=\tfrac12\log(2\pi\mathrm eN).\]
+The random constant $V$ costs only a vanishing amount of information per sample: it is the entropy rate of the noise alone.
+
+\textbf{(d) Prediction.} Given $X^n$, the unknown level $V$ has a Gaussian posterior with mean $\hat V_n=\frac{nS}{nS+N}\bar X_n$ ($\bar X_n=\frac1n\sum X_i$) and variance $\frac{SN}{nS+N}$ (standard Gaussian conditioning: the sufficient statistic is $\bar X_n\sim\mathcal N(V,N/n)$). Because $Z_{n+1}$ is independent of the past,
+\[\hat X_{n+1}=\E[X_{n+1}|X^n]=\hat V_n=\frac{nS}{nS+N}\bar X_n ,\qquad \E(\hat X_{n+1}-X_{n+1})^2=N+\frac{SN}{nS+N}.\]
+Hence $\sigma_\infty^2=N$ (equal to $\frac{5}{3}N$ at $n=1$, $S=2N$, and $1.01N$ at $n=100$). The prediction error never goes below the noise variance, and $\frac12\log(2\pi\mathrm e\sigma_\infty^2)=h$, as it must for a Gaussian process.
+
+\textbf{(e) The AEP holds.} Using $K_n^{-1}=\frac1N\big(I-\frac{S}{N+nS}\bm1\bm1^{\mathsf T}\big)$,
+\[-\tfrac1n\ln f(X^n)=\tfrac12\ln2\pi+\frac{1}{2n}\ln\big[N^{n-1}(N+nS)\big]+\frac{1}{2N}\Big[\frac1n\sum X_i^2-\frac{S}{N+nS}\,n\bar X_n^2\Big].\]
+As $n\to\infty$: $\frac1n\sum X_i^2=\frac1n\sum(V+Z_i)^2\to V^2+N$ and $\frac{nS}{N+nS}\bar X_n^2\to V^2$ almost surely. The two $V^2$ terms cancel and the bracket tends to $N$, so
+\[-\tfrac1n\ln f(X^n)\to\tfrac12\ln2\pi+\tfrac12\ln N+\tfrac12=\tfrac12\ln(2\pi\mathrm eN)=h\quad\text{(in nats)}.\]
+Numerical check ($S=2$, $N=1$): $-\frac1n\log_2f(X^n)=1.89,\,2.13,\,1.91$ for $n=100$ (three runs), $2.08,\,2.09,\,2.00$ for $n=1000$ and $2.04,\,2.03,\,2.03$ for $n=10000$, against $h=2.047$ bit, with fluctuations of order $n^{-1/2}$.
+
+\textbf{What to remember.} Stationary and AEP do not imply ergodic: here the time average depends on the run ($\to V$), yet the log-likelihood per sample is still $h$ because $V$ has finite entropy that is not extensive in $n$. The classical Shannon--McMillan--Breiman theorem needs ergodicity, but the AEP can survive without it. Common mistake: concluding that a non-ergodic process has no entropy rate.
+\end{qa}
+
+%%CH 06
+\begin{qa}[notebook P402]{Concavity of determinants (Ky Fan). Let $K_1$ and $K_2$ be symmetric non-negative-definite $n\times n$ matrices and $0\le\lambda\le1$, $\bar\lambda=1-\lambda$. Prove that $|\lambda K_1+\bar\lambda K_2|\ge|K_1|^\lambda|K_2|^{\bar\lambda}$, where $|K|$ is the determinant. (Hint: let $X_1\sim\mathcal N(0,K_1)$, $X_2\sim\mathcal N(0,K_2)$ be independent of a Bernoulli variable $\theta$ with $\Pr(\theta=1)=\lambda$, put $Z=X_\theta$, and use $h(Z|\theta)\le h(Z)$.)}\label{ch06:cp-p402}
+\textbf{Idea.} Differential entropy of a Gaussian vector is $\frac12\log[(2\pi\mathrm e)^n\det K]$, so inequalities for entropy become inequalities for determinants. Here: a random mixture of two Gaussians is more uncertain than each one separately (mixing flips a coin that you do not see), but it is less uncertain than the Gaussian that has the same covariance.
+
+\textbf{Step 1: conditioning reduces entropy.} Given the coin $\theta$, $Z$ is Gaussian with covariance $K_1$ or $K_2$, so
+\[h(Z|\theta)=\lambda\tfrac12\log\big[(2\pi\mathrm e)^n|K_1|\big]+\bar\lambda\tfrac12\log\big[(2\pi\mathrm e)^n|K_2|\big]=\tfrac12\log(2\pi\mathrm e)^n+\tfrac12\log\big(|K_1|^\lambda|K_2|^{\bar\lambda}\big).\]
+Conditioning cannot increase entropy: $h(Z)\ge h(Z|\theta)$.
+
+\textbf{Step 2: maximum entropy.} $Z$ has mean $0$ and covariance $\E ZZ^{\mathsf T}=\lambda K_1+\bar\lambda K_2$. Among all densities with that covariance the Gaussian has the largest differential entropy, so
+\[h(Z)\le\tfrac12\log\big[(2\pi\mathrm e)^n|\lambda K_1+\bar\lambda K_2|\big].\]
+
+\textbf{Step 3: combine.} $h(Z|\theta)\le h(Z)\le\frac12\log[(2\pi\mathrm e)^n|\lambda K_1+\bar\lambda K_2|]$. Cancelling $\frac12\log(2\pi\mathrm e)^n$ and exponentiating gives
+\[|\lambda K_1+\bar\lambda K_2|\ge|K_1|^\lambda|K_2|^{\bar\lambda}.\]
+If $K_1$ or $K_2$ is singular, apply the result to $K_i+\varepsilon I>0$ and let $\varepsilon\to0$ (determinants are continuous).
+
+\textbf{Numerical check.} $K_1=\mathrm{diag}(1,4)$, $K_2=\begin{psmallmatrix}2&1\\1&1\end{psmallmatrix}$ (determinants $4$ and $1$), $\lambda=0.3$: left side $|0.3K_1+0.7K_2|=2.740$, right side $4^{0.3}1^{0.7}=1.516$.
+
+\textbf{What to remember.} The statement says $\log|K|$ is concave on positive-definite matrices. The gap between $h(Z)$ and $h(Z|\theta)$ is $I(Z;\theta)\ge0$, the information the sample carries about which Gaussian it came from. Common mistake: using $h(Z)=\frac12\log(2\pi\mathrm e)^n|\mathrm{Cov}|$ with equality; $Z$ is a non-Gaussian mixture and the formula is only an upper bound.
+\end{qa}
+
+\begin{qa}[notebook P403]{Uniformly distributed noise. The input $X$ of a channel is uniformly distributed on $-\frac12\le x\le\frac12$ and the output is $Y=X+Z$, where the noise $Z$ is independent of $X$ and uniform on $-\frac a2\le z\le\frac a2$. (a) Find $I(X;Y)$ as a function of $a$. (b) For $a=1$ find the capacity when the input is peak-limited to $-\frac12\le x\le\frac12$ (maximum over input distributions), and the distribution on $X$ that attains it. (c) (Optional) Find the capacity for all $a$ under the same peak limit.}\label{ch06:cp-p403}
+\textbf{Idea.} With additive noise, $I(X;Y)=h(Y)-h(Z)$: the noise entropy $h(Z)=\log a$ is the part of the output uncertainty that is not information. The output is the convolution of the input density and the noise density, so a sum of two uniform variables (a trapezoid) is all that is needed. Fluid analogy: smearing a sharp top-hat concentration profile by a top-hat diffusion kernel.
+
+\textbf{(a) Trapezoid.} The density of $Y=X+Z$ is the convolution of a height-$1$ box of width $1$ with a height-$1/a$ box of width $a$.
+\begin{itemize}
+\item $a\le1$: the density rises linearly from $0$ to $1$ over a length $a$, equals $1$ on a plateau of width $1-a$, and falls linearly over a length $a$. The plateau contributes $-1\cdot\log1=0$ to $h(Y)$; each ramp (density $t/a$, $0\le t\le a$) contributes $-\int_0^a\frac ta\log\frac ta\,\mathrm dt=a\frac{\log\mathrm e}{4}$. Hence $h(Y)=\frac a2\log\mathrm e$ and
+\[I(X;Y)=\tfrac a2\log\mathrm e-\log a\quad(a\le1).\]
+\item $a\ge1$: now the ramps have length $1$ and the plateau (width $a-1$) has height $1/a$. Then $h(Y)=\frac{a-1}{a}\log a+\frac1a\log a+\frac{\log\mathrm e}{2a}=\log a+\frac{\log\mathrm e}{2a}$, so
+\[I(X;Y)=\frac{\log\mathrm e}{2a}\quad(a\ge1).\]
+\end{itemize}
+Both agree at $a=1$ (triangle): $\frac12\log\mathrm e=0.721$ bit. Numerical integration reproduces e.g.\ $2.180$ bit at $a=\frac14$, $1.361$ at $a=\frac12$, $0.361$ at $a=2$.
+
+\textbf{(b) Capacity at $a=1$.} Then $h(Z)=0$ and $C=\max h(Y)$. The output always lies in $[-1,1]$, so $h(Y)\le\log2=1$ bit (the uniform density has the largest entropy on a bounded interval). The bound is met by $Y$ uniform on $[-1,1]$, which happens when $X=\pm\frac12$ with probability $\frac12$ each: $+\frac12+Z$ is uniform on $[0,1]$ and $-\frac12+Z$ uniform on $[-1,0]$, so $Y$ is uniform on $[-1,1]$. The two output windows do not overlap, so the receiver recovers the bit without error. Hence
+\[C=1\ \text{bit},\quad X=\pm\tfrac12\ \text{equiprobable}.\]
+(This input is the only one: the characteristic function of a uniform $Y$ divided by that of $Z$ is $2\cos(\omega/2)$, that of the symmetric two-point law.)
+
+\textbf{(c) All $a$.} \emph{For $a\ge1$} the two-point input $X=\pm\frac12$ is optimal and $C=\frac1a$ bit: the output windows $[\frac{1-a}2,\frac{1+a}2]$ and $[-\frac{1+a}2,\frac{a-1}2]$ overlap on a length $a-1$ (probability $\frac{a-1}a$ of landing there, where $X$ is a fair coin toss, $1$ bit of equivocation) and are distinguishable elsewhere, so $I=1-\frac{a-1}a=\frac1a$. It beats the uniform input of part (a), $\frac{\log\mathrm e}{2a}=\frac{0.721}a$. \emph{For $a<1$} the output lies in an interval of length $1+a$, so $C\le\log(1+a)-\log a=\log(1+\frac1a)$. When $1/a$ is an integer $m$ this is reached by $m+1$ equally likely equispaced inputs $-\frac12,-\frac12+a,\dots,\frac12$, whose output windows tile the interval exactly and give a uniform $Y$: $C=\log(m+1)$ (for $a=1$: $1$ bit; $a=\frac12$: $\log3=1.585$). When $1/a$ is not an integer no input makes $Y$ uniform and $C$ is smaller than that bound (a Blahut--Arimoto computation on a grid gives about $1.77$ bit for $a=0.4$ against the bound $1.807$); the same computation gives $0.664$ and $0.498$ bit for $a=1.5$ and $2$ (grid-limited values of $\frac1a=0.667$ and $0.5$).
+
+\textbf{What to remember.} $I=h(Y)-h(Z)$ turns the capacity of an additive-noise channel into an output-entropy maximisation. Peak limits make the optimal input discrete: here a few mass points, not a continuous density. Common mistake: using the Gaussian formula $\frac12\log(1+P/N)$.
+\end{qa}
+
+\begin{qa}[notebook P404]{Quantised random variables. The decay time $T$ (in years) of a radium atom is exponentially distributed with half-life $80$ years (the half-life is the median of the distribution). Roughly how many bits are needed on average to describe $T$ to three-digit accuracy?}\label{ch06:cp-p404}
+\textbf{Idea.} To describe a continuous variable to accuracy $\Delta$ one quantises it into cells of width $\Delta$; the entropy of the quantised variable is approximately $h(T)-\log\Delta$ (the differential entropy plus the number of bits needed to resolve the cell). It is the number of bits in a measurement of finite resolution, exactly as a sensor of resolution $\Delta$ digitising a velocity signal.
+
+\textbf{Step 1: the exponential law.} $f(t)=\lambda\mathrm e^{-\lambda t}$, $t\ge0$. The median $m$ satisfies $\mathrm e^{-\lambda m}=\frac12$, so $\lambda=\frac{\ln2}{80}=0.008664\ \mathrm{yr}^{-1}$ and the mean is $\frac1\lambda=\frac{80}{\ln2}=115.4$ years.
+
+\textbf{Step 2: differential entropy.} $h(T)=-\E\log f=-\log\lambda+\lambda\E T\log\mathrm e=\log\frac{\mathrm e}{\lambda}=\log_2(\mathrm e\cdot115.42)=\log_2313.7=8.29$ bit.
+
+\textbf{Step 3: resolution.} The quantised variable $T^\Delta$ has $H(T^\Delta)\approx h(T)-\log\Delta$. Reading ``three-digit accuracy'' as three decimal places, $\Delta=10^{-3}$ year, $-\log_2\Delta=\log_21000=9.97$ bit, so
+\[H\approx8.29+9.97\approx18.3\ \text{bits}.\]
+If instead one means three significant digits for a typical value $\approx100$ years ($\Delta\approx1$ year) the answer would be $\approx8.3$ bit; the principle $h-\log\Delta$ is the same and only the cell size changes.
+
+\textbf{What to remember.} Each factor $10$ of finer resolution costs $\log_210=3.32$ bits; the entropy of the distribution itself (here $8.29$ bit) is the cost of ``where in the spread of possible values''. Common mistake: forgetting that $h$ alone is not a number of bits (it depends on the unit; $h$ in days would differ by $\log_2365$).
+\end{qa}
+
+\begin{qa}[notebook P405]{Scaling of differential entropy. For a random vector $X\in\mathbb R^n$ with density $f$ and differential entropy $h(X)=-\int f(x)\log f(x)\,\mathrm dx$, and an invertible $n\times n$ matrix $A$, show that $h(AX)=h(X)+\log|\det A|$.}\label{ch06:cp-p405}
+\textbf{Idea.} A linear map stretches volumes by the factor $|\det A|$, exactly as a homogeneous deformation of a fluid element changes its volume by the Jacobian $J=\det(\partial x_i/\partial X_j)$. Probability is conserved, so the density must be divided by that stretch; the entropy, which is the average of $-\log$ density, therefore increases by the average of $\log$ stretch.
+
+\textbf{Step 1: density of $Y=AX$.} By the change-of-variables formula, with $x=A^{-1}y$ and $|\det A^{-1}|=1/|\det A|$,
+\[f_Y(y)=\frac{f_X(A^{-1}y)}{|\det A|}.\]
+\textbf{Step 2: entropy.}
+\[h(Y)=-\int f_Y(y)\log f_Y(y)\,\mathrm dy=-\int\frac{f_X(A^{-1}y)}{|\det A|}\log\frac{f_X(A^{-1}y)}{|\det A|}\,\mathrm dy.\]
+Substituting $x=A^{-1}y$, $\mathrm dy=|\det A|\,\mathrm dx$, the factor $\frac1{|\det A|}$ in front cancels the Jacobian:
+\[h(Y)=-\int f_X(x)\big[\log f_X(x)-\log|\det A|\big]\mathrm dx=h(X)+\log|\det A|\int f_X\,\mathrm dx.\]
+Since $\int f_X=1$,
+\[h(AX)=h(X)+\log|\det A|.\]
+Special cases: $A=aI$ gives $h(aX)=h(X)+n\log|a|$; an orthogonal $A$ (rotation or reflection, $|\det A|=1$) leaves $h$ unchanged. For a Gaussian $X\sim\mathcal N(0,K)$, $AX\sim\mathcal N(0,AKA^{\mathsf T})$ and $\frac12\log|AKA^{\mathsf T}|=\frac12\log|K|+\log|\det A|$, consistent.
+
+\textbf{What to remember.} Differential entropy is not invariant under change of coordinates or units (changing from m/s to cm/s adds $\log_2100=6.64$ bit per component); only differences such as $I(X;Y)=h(X)-h(X|Y)$ are invariant. Common mistake: forgetting the absolute value, or applying the formula to a non-square or singular $A$ (for singular $A$ the vector has no density and $h=-\infty$).
+\end{qa}
+
+\begin{qa}[notebook P407]{Differential-entropy bound on discrete entropy. Let $X$ be a discrete random variable taking the values $a_1,a_2,\dots$ with probabilities $p_i=\Pr(X=a_i)$. Show that
+\[H(p_1,p_2,\dots)\le\tfrac12\log\Big[2\pi\mathrm e\Big(\sum_{i=1}^\infty p_ii^2-\Big(\sum_{i=1}^\infty ip_i\Big)^2+\tfrac1{12}\Big)\Big],\]
+and that the same bound holds with $p_i$ replaced by $p_{\sigma(i)}$ for every permutation $\sigma$ of the indices. (Hint: take an integer variable $X'$ with $\Pr(X'=i)=p_i$, an independent uniform variable $U$ on $(0,1]$, and $Y=X'+U$; use the maximum-entropy bound on $Y$.)}\label{ch06:cp-p407}
+\textbf{Idea.} The entropy of a discrete variable depends only on the probabilities, not on the labels, yet the Gaussian maximum-entropy bound involves a variance, which does depend on how one orders the values. The trick: smear each integer into a unit interval so that the discrete entropy becomes a differential entropy of a continuous variable, to which the Gaussian bound applies.
+
+\textbf{Step 1: smearing.} Let $X'\in\{1,2,\dots\}$ with $\Pr(X'=i)=p_i$ and $Y=X'+U$ with $U\sim\mathrm{Unif}(0,1]$ independent of $X'$. Then $Y\in(i,i+1]$ with probability $p_i$, and its density is the staircase $f_Y(y)=p_i$ for $i<y\le i+1$.
+
+\textbf{Step 2: $h(Y)=H(p)$.} $h(Y)=-\sum_ip_i\log p_i\int_i^{i+1}\mathrm dy=-\sum_ip_i\log p_i=H(p_1,p_2,\dots)$.
+
+\textbf{Step 3: variance.} By independence, $\mathrm{Var}(Y)=\mathrm{Var}(X')+\mathrm{Var}(U)=\sum_ip_ii^2-(\sum_iip_i)^2+\frac1{12}$.
+
+\textbf{Step 4: maximum entropy.} Among all densities with variance $\mathrm{Var}(Y)$ the Gaussian has the largest differential entropy, $h(Y)\le\frac12\log(2\pi\mathrm e\,\mathrm{Var}(Y))$. Combining Steps 2 to 4 gives the first inequality.
+
+\textbf{Step 5: permutations.} $H$ is unchanged if the probabilities are relabelled: $H(p_1,p_2,\dots)=H(p_{\sigma(1)},p_{\sigma(2)},\dots)$. Applying the first inequality to the relabelled distribution gives the second one, with $p_{\sigma(i)}$ in place of $p_i$. So one may choose the best ordering (the one with the smallest variance, i.e.\ the largest probabilities clustered around the mean position).
+
+\textbf{Numerical check.} Geometric law $p_i=2^{-i}$: $H=2$ bits, $\mathrm{Var}(X')=2$, bound $\frac12\log_2[2\pi\mathrm e(2+\frac1{12})]=2.577$ bits. For $p=(\frac12,\frac14,\frac18,\frac18)$, $H=1.75$ bits; the bound is $2.174$ for the given order and $2.005$ after swapping to the order $(\frac14,\frac12,\frac18,\frac18)$ (a better permutation), both above $1.75$.
+
+\textbf{What to remember.} Adding $\frac1{12}$ is the variance of the unit uniform that does the smearing. The bound is useful for distributions on integers with a known variance (e.g.\ Poisson counts) where $H$ has no closed form. Common mistake: dropping the $\frac1{12}$ term, which breaks the inequality for narrow distributions (for a point mass $H=0$ and $\mathrm{Var}=0$).
+\end{qa}

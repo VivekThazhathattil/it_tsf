@@ -1,0 +1,232 @@
+%%CH 40
+\begin{qa}[notebook Q283]{Solve the heat equation $u_t=\alpha u_{xx}$ ($\alpha>0$ the thermal diffusivity) on the half line $x>0$, $t>0$, with zero initial temperature $u(x,0)=0$, a prescribed boundary temperature $u(0,t)=f(t)$ and $u$ bounded as $x\to\infty$, using the Laplace transform in time. Show the reduction to an ordinary differential equation in $x$ and the inversion step.}\label{ch40:cp-q283}
+\textbf{Transform in time.} Let $U(x,s)=\int_0^\infty \ee^{-st}u(x,t)\,\dd t$ and $F(s)=\mathcal L\{f\}$. Because $u(x,0)=0$, $\mathcal L\{u_t\}=sU-u(x,0)=sU$; the space derivative does not touch the time integral, so $\mathcal L\{u_{xx}\}=U_{xx}$. The PDE becomes the ODE
+\[ U_{xx}-\frac{s}{\alpha}U=0,\qquad x>0. \]
+\textbf{Solve the ODE.} $U=A(s)\ee^{-x\sqrt{s/\alpha}}+B(s)\ee^{x\sqrt{s/\alpha}}$. Boundedness for $x\to\infty$ forces $B=0$; the boundary condition $U(0,s)=F(s)$ gives $A=F$. Hence
+\[ U(x,s)=F(s)\,\ee^{-x\sqrt{s/\alpha}}. \]
+\textbf{Invert.} The standard pair is $\mathcal L^{-1}\{\ee^{-a\sqrt s}\}=\dfrac{a}{2\sqrt\pi\,t^{3/2}}\ee^{-a^2/4t}$ ($a>0$). With $a=x/\sqrt\alpha$,
+\[ k(x,t)=\mathcal L^{-1}\{\ee^{-x\sqrt{s/\alpha}}\}=\frac{x}{2\sqrt{\pi\alpha}\,t^{3/2}}\exp\!\Big(-\frac{x^2}{4\alpha t}\Big). \]
+A product in $s$-space is a convolution in time, so
+\[ u(x,t)=\int_0^t f(\tau)\,\frac{x}{2\sqrt{\pi\alpha}\,(t-\tau)^{3/2}}\exp\!\Big(-\frac{x^2}{4\alpha(t-\tau)}\Big)\dd\tau. \]
+(I checked numerically that $\int_0^\infty \ee^{-st}k\,\dd t=\ee^{-x\sqrt{s/\alpha}}$ and that $k$ solves the heat equation.)
+
+\textbf{Meaning.} The temperature at depth $x$ is a causal weighted sum of all earlier boundary temperatures; for fixed $x>0$ the kernel is exponentially small for $t-\tau\ll x^2/\alpha$ (heat has not had time to diffuse to depth $x$) yet non-zero for any $t-\tau>0$ (infinite propagation speed of diffusion). \textbf{Check:} for $f\equiv1$ the same steps give $U=\ee^{-x\sqrt{s/\alpha}}/s$ and $u=\mathrm{erfc}\big(x/2\sqrt{\alpha t}\big)$, the classic suddenly-heated-wall solution (Talbot inversion confirms this).
+\end{qa}
+
+\begin{qa}[notebook Q284]{Solve the wave equation $u_{tt}=c^2u_{xx}$ on the whole line ($c>0$ the wave speed) with initial displacement $u(x,0)=g(x)$ and initial velocity $u_t(x,0)=h(x)$ using the Laplace transform in time. Explain how the second time derivative is handled and what ordinary differential equation results.}\label{ch40:cp-q284}
+\textbf{Second derivative.} With $U(x,s)=\int_0^\infty \ee^{-st}u\,\dd t$, integrating by parts twice gives $\mathcal L\{u_{tt}\}=s^2U-su(x,0)-u_t(x,0)=s^2U-sg(x)-h(x)$: both initial conditions enter as source terms, so no further initial data are needed. Since the transform is only in $t$, $\mathcal L\{u_{xx}\}=U_{xx}$.
+
+\textbf{ODE in $x$.} The PDE becomes
+\[ U_{xx}-\frac{s^2}{c^2}U=-\frac{s}{c^2}g(x)-\frac{1}{c^2}h(x), \]
+an inhomogeneous second-order ODE in which $s$ is a parameter.
+
+\textbf{Green's function.} The bounded solution of $G_{xx}-(s^2/c^2)G=\delta(x-\xi)$ is $G=-\dfrac{c}{2s}\ee^{-s|x-\xi|/c}$. Therefore
+\[ U(x,s)=\frac1{2c}\int_{-\infty}^{\infty}\ee^{-s|x-\xi|/c}g(\xi)\,\dd\xi+\frac1{2cs}\int_{-\infty}^{\infty}\ee^{-s|x-\xi|/c}h(\xi)\,\dd\xi. \]
+\textbf{Invert.} Use $\mathcal L^{-1}\{\ee^{-as}\}=\delta(t-a)$ and $\mathcal L^{-1}\{\ee^{-as}/s\}=H(t-a)$ with $a=|x-\xi|/c$:
+\[ u=\frac1{2c}\int g(\xi)\,\delta\!\Big(t-\frac{|x-\xi|}{c}\Big)\dd\xi+\frac1{2c}\int h(\xi)\,H\!\Big(t-\frac{|x-\xi|}{c}\Big)\dd\xi. \]
+The delta has roots $\xi=x\pm ct$, each with weight $c$ (from $|\partial_\xi(|x-\xi|/c)|=1/c$), and $H$ is non-zero for $|x-\xi|<ct$. The result is d'Alembert's formula
+\[ u(x,t)=\tfrac12\big[g(x-ct)+g(x+ct)\big]+\frac1{2c}\int_{x-ct}^{x+ct}h(\xi)\,\dd\xi. \]
+\textbf{Meaning.} The transform turns a hyperbolic initial-value problem into a spatial resolvent problem; the factor $\ee^{-s|x-\xi|/c}$ is a pure time delay $|x-\xi|/c$, which is how finite-speed propagation and the domain of dependence $[x-ct,x+ct]$ appear.
+\end{qa}
+
+\begin{qa}[notebook Q287]{Explain why the Laplace-transform method for partial differential equations becomes difficult when the coefficients depend on position, when there are several space dimensions, and when the equation is nonlinear. Give an example of each.}\label{ch40:cp-q287}
+\textbf{What the method does.} A Laplace transform in time ($U=\int_0^\infty \ee^{-st}u\,\dd t$) removes $\partial_t$ algebraically, leaving a \emph{spatial} problem with $s$ as a parameter. It is easy only when that spatial problem is easy and the inversion is feasible.
+
+\textbf{Variable coefficients.} For $u_t=a(x)u_{xx}+b(x)u_x+c(x)u$ the transform gives $sU-u(x,0)=aU_{xx}+bU_x+cU$, still an ODE with variable coefficients (no exponential solutions, no explicit Green's function in general). Physically this is a heterogeneous medium (varying diffusivity or wave speed); translation invariance, which made $\ee^{\pm x\sqrt{s/\alpha}}$ the solutions, is lost.
+
+\textbf{Several space dimensions.} For $u_t=\alpha\nabla^2u$ one gets $\alpha\nabla^2U-sU=-u(x,0)$, a Helmholtz-type \emph{elliptic PDE} in 2D/3D. Only time has been removed, so one still needs Green's functions, eigenfunction expansions or boundary integrals, and awkward boundaries do not separate. In practice one combines the Laplace transform with Fourier, Hankel or eigenfunction transforms in the space variables.
+
+\textbf{Nonlinearity.} For Burgers' equation $u_t+uu_x=\nu u_{xx}$ the term $uu_x$ has no algebraic image: a product in time maps to a \emph{convolution in the complex $s$-plane}, $\mathcal L\{uv\}(s)=\frac1{2\pi\mathrm i}\int_{\gamma-\mathrm i\infty}^{\gamma+\mathrm i\infty}U(p)V(s-p)\,\dd p\neq UV$. (A real convolution $\int_0^t$ in time corresponds to a \emph{product} $FG$; the roles are reversed.) The transformed equation couples all values of $s$, so superposition and the independent evolution of modes are gone; Navier--Stokes behaves the same way, which is why the energy transfer between scales cannot be diagonalised.
+
+\textbf{Inversion.} Even when $U(x,s)$ is found it may have branch cuts, many poles or be known only numerically, so the Bromwich inversion needs contour integration or a numerical algorithm.
+
+\textbf{What to remember.} The Laplace method is best for linear, constant-coefficient initial-value problems in simple geometry; otherwise it is a building block combined with other methods, not a standalone solution.
+\end{qa}
+
+\begin{qa}[notebook Q288]{When a time-dependent PDE is solved by the Laplace transform one obtains $U(x,s)=\mathcal L\{u(x,t)\}$ and must invert it. Discuss the main inversion techniques (partial fractions, residue theorem, convolution theorem, Bromwich integral) and say when numerical inversion is needed.}\label{ch40:cp-q288}
+\textbf{Bromwich integral.} The exact inverse is $u(x,t)=\dfrac1{2\pi\mathrm i}\int_{\gamma-\mathrm i\infty}^{\gamma+\mathrm i\infty}\ee^{st}U(x,s)\,\dd s$, with $\gamma$ to the right of every singularity of $U$. All other methods are ways of evaluating it by contour deformation.
+
+\textbf{Partial fractions.} If $U$ is rational, e.g. $P(s)/[(s-a)(s-b)]=A/(s-a)+B/(s-b)$, each term inverts from the table, $\mathcal L^{-1}\{1/(s-a)\}=\ee^{at}$. This occurs after separation of variables, where each pole is an exponentially evolving mode.
+
+\textbf{Residue theorem.} Close the contour to the left: $u=\sum_n\mathrm{Res}\big[\ee^{st}U\big]_{s=s_n}$. For bounded-domain problems the poles are $s=-\lambda_n$ and the result is a modal series $\sum_na_n\varphi_n(x)\ee^{-\lambda_nt}$. Example: $1/[(s-1)(s+2)]\to(\ee^{t}-\ee^{-2t})/3$.
+
+\textbf{Convolution theorem.} If $U=F(s)G(x,s)$ then $u=\int_0^tf(\tau)g(x,t-\tau)\,\dd\tau$, as for boundary or forcing histories ($U=F\ee^{-x\sqrt{s/\alpha}}$ for the half-line heat problem). It expresses causality and memory.
+
+\textbf{Branch cuts.} Terms such as $\ee^{-x\sqrt s}$ are not meromorphic; the contour must be wrapped round the cut on the negative real axis and the inverse is an integral over a continuous spectrum, not a residue sum (diffusion on an unbounded domain).
+
+\textbf{When numerical inversion is needed.} When no closed form exists (e.g. $\tanh\sqrt s/s$ for finite slabs gives slowly converging series), when singularities are too complicated, when transforms in several variables appear, or when $U$ itself is computed numerically (variable coefficients, layered media, viscoelastic laws). Standard algorithms: Talbot contour deformation, Stehfest (Gaver) formula, Fourier-series (Dubner--Abate) and Weeks methods. Inversion is ill-conditioned because $\ee^{st}$ grows along the contour and amplifies round-off; Talbot is accurate for smooth transforms, Stehfest is quick but loses accuracy for oscillatory results. (I confirmed numerically that Talbot inversion of $\ee^{-x\sqrt s}/s$ reproduces $\mathrm{erfc}(x/2\sqrt t)$.)
+\end{qa}
+
+\begin{qa}[notebook Q289]{Compare the Laplace-transform and Fourier-transform methods for the heat equation $u_t=\alpha u_{xx}$ and the wave equation $u_{tt}=c^2u_{xx}$. When is the Laplace transform more suitable, and why?}\label{ch40:cp-q289}
+\textbf{Fourier in space (infinite line).} For $u_t=\alpha u_{xx}$, $\hat u(k,t)=\int u\,\ee^{-\mathrm ikx}\dd x$ satisfies $\hat u_t=-\alpha k^2\hat u$, so $\hat u=\hat u_0\ee^{-\alpha k^2t}$; the inverse is the Gaussian convolution $u=\frac1{\sqrt{4\pi\alpha t}}\int \ee^{-(x-\xi)^2/4\alpha t}u_0(\xi)\,\dd\xi$. For $u_{tt}=c^2u_{xx}$, $\hat u_{tt}+c^2k^2\hat u=0$, so $\hat u=A\cos ckt+B\sin ckt$ with dispersion relation $\omega=ck$. Fourier uses plane waves, the eigenfunctions of translation, and exposes each wavenumber's decay or propagation.
+
+\textbf{Laplace in time.} $\mathcal L\{u_t\}=sU-u(x,0)$, $\mathcal L\{u_{tt}\}=s^2U-su(x,0)-u_t(x,0)$ turn the PDE into an \emph{ODE in $x$} (e.g. $sU-u_0=\alpha U_{xx}$); initial conditions enter automatically and $s$ is a decay/growth parameter.
+
+\textbf{Summary of the contrast.} Fourier: spectral decomposition in space (or frequency); the time variable remains. Laplace: causal evolution in time; the space variable remains.
+
+\textbf{Fourier is best} for an infinite or periodic spatial domain, constant coefficients, and when the wavenumber content or oscillation matters.
+
+\textbf{Laplace is better} when (i) the problem is an initial-value problem in $t\ge0$ and the spatial domain is semi-infinite or finite, where translation invariance is lost, (ii) boundary conditions or forcing depend on time, (iii) inputs are discontinuous or impulsive ($\delta$, $H$), and (iv) the transient is of interest. Example: for $u(0,t)=f(t)$ on $x>0$, Laplace gives at once $U=F(s)\ee^{-x\sqrt{s/\alpha}}$, i.e. a causal convolution. The Laplace kernel $\ee^{-st}$ also damps growing signals, whereas the Fourier integral over $t$ needs integrability and fails for exponentially growing functions.
+
+\textbf{In practice} they are combined (Fourier in space, Laplace in time) for multidimensional diffusion, reducing the PDE to algebra: $\hat U=\hat u_0/(s+\alpha k^2)$.
+\end{qa}
+
+\begin{qa}[notebook Q290]{How are discontinuous or impulsive forcing terms, such as a Heaviside step $H(t-a)$ or a Dirac delta $\delta(t-a)$ in time, handled by the Laplace transform in PDEs? Illustrate with the forced heat equation and with the impulsive point source for the heat and wave equations.}\label{ch40:cp-q290}
+\textbf{Transforms of the singular inputs.} $\mathcal L\{H(t-a)\}=\ee^{-as}/s$, $\mathcal L\{\delta(t-a)\}=\ee^{-as}$ ($a\ge0$), and generally $\mathcal L\{\delta^{(n)}(t-a)\}=s^n\ee^{-as}$. A singular function of time becomes an ordinary algebraic factor, and a delay $a$ becomes the shift factor $\ee^{-as}$.
+
+\textbf{Forced heat equation.} For $u_t-\alpha u_{xx}=\delta(t-a)f(x)$, $u(x,0)=0$ the transform gives $sU-\alpha U_{xx}=\ee^{-as}f(x)$. If $G(x,s)$ solves the same problem with right-hand side $f(x)$ and $g=\mathcal L^{-1}G$, then $U=\ee^{-as}G$ and by the time-shift theorem $u(x,t)=H(t-a)\,g(x,t-a)$: nothing happens until the impulse, afterwards the response is the free evolution started at $t=a$. This is causality.
+
+\textbf{Point impulse, heat.} For $u_t-\alpha u_{xx}=\delta(x)\delta(t)$: $sU-\alpha U_{xx}=\delta(x)$, whose bounded solution is $U=\dfrac{\ee^{-|x|\sqrt{s/\alpha}}}{2\sqrt{\alpha s}}$. With $\mathcal L^{-1}\{\ee^{-a\sqrt s}/\sqrt s\}=\ee^{-a^2/4t}/\sqrt{\pi t}$,
+\[ u=\frac1{\sqrt{4\pi\alpha t}}\ee^{-x^2/4\alpha t}\quad(t>0), \]
+the heat kernel.
+
+\textbf{Point impulse, wave.} For $u_{tt}-c^2u_{xx}=\delta(x)\delta(t)$: $s^2U-c^2U_{xx}=\delta(x)$, so $U=\dfrac{\ee^{-s|x|/c}}{2cs}$ and $u=\dfrac1{2c}H(ct-|x|)$: a front travelling at the finite speed $c$ with signal confined to $|x|<ct$ (the integral $\int \ee^{-st}/(2c)\,\dd t$ over $t>|x|/c$ confirms the transform).
+
+\textbf{Arbitrary forcing.} If $U=F(s)G(x,s)$ then $u=\int_0^tf(\tau)g(x,t-\tau)\,\dd\tau$: any input history is a superposition of impulse responses. This is why the method is natural for switching, shocks and impulsive loads.
+\end{qa}
+
+\begin{qa}[notebook Q291]{Show that the solution of the Cauchy problem for the heat equation, $u_t=\alpha u_{xx}$ for $x\in\mathbb R$, $t>0$, $u(x,0)=g(x)$ ($\alpha>0$), obtained by transform methods exists, and prove that it is unique among bounded solutions.}\label{ch40:cp-q291}
+\textbf{Construction.} Fourier in $x$ and Laplace in $t$ give $(s+\alpha k^2)\hat U=\hat g$, so $\hat u=\hat g\ee^{-\alpha k^2t}$ and
+\[ u(x,t)=\int_{\mathbb R}G_t(x-\xi)g(\xi)\,\dd\xi,\qquad G_t(x)=\frac{\ee^{-x^2/4\alpha t}}{\sqrt{4\pi\alpha t}}. \]
+\textbf{Existence.} For bounded (or integrable) continuous $g$ the integral converges because $\int G_t\,\dd x=1$. $G_t$ is $C^\infty$ for $t>0$ with Gaussian decay, so one may differentiate under the integral; since $\partial_tG_t=\alpha\partial_{xx}G_t$ (checked symbolically), $u_t=\alpha u_{xx}$. As $t\downarrow0$, $G_t$ is an approximate identity (positive, unit mass, concentrating at $0$), so $u(x,t)\to g(x)$ at continuity points (and in $L^p$, $1\le p<\infty$).
+
+\textbf{Uniqueness (maximum principle).} Let $w$ be the difference of two bounded solutions: $w_t=\alpha w_{xx}$, $w(x,0)=0$, $|w|\le M$. For $\varepsilon>0$ set $v=w-\varepsilon(x^2+2\alpha t)$; since $x^2+2\alpha t$ solves the heat equation, so does $v$. On $|x|=R$ with $\varepsilon R^2>M$ we have $v<0$, and $v(x,0)\le0$. The weak maximum principle on the rectangle $[-R,R]\times[0,T]$ gives $v\le0$ there; letting $R\to\infty$ gives $w\le\varepsilon(x^2+2\alpha t)$, and $\varepsilon\to0$ gives $w\le0$. Applying this to $-w$ gives $w\ge0$, so $w\equiv0$.
+
+\textbf{Uniqueness (energy, $L^2$ class).} Multiply by $w$ and integrate: $\frac12\frac{\dd}{\dd t}\int w^2\dd x=\alpha\int ww_{xx}\dd x=-\alpha\int w_x^2\dd x\le0$ (boundary terms vanish for decaying $w$). With $\int w^2(x,0)\dd x=0$ it follows that $\int w^2\dd x=0$ for all $t$.
+
+\textbf{Caveat.} Some growth condition is essential: Tychonoff's counterexample has non-zero solutions with zero initial data growing like $\ee^{cx^2}$, so uniqueness holds in the bounded (or $|u|\le C\ee^{ax^2}$) class only.
+\end{qa}
+
+\begin{qa}[notebook Q292]{Describe how the Laplace transform is applied to coupled linear PDE systems, taking one-dimensional thermoelasticity ($\rho u_{tt}=Eu_{xx}-\beta\theta_x$, $\theta_t=\kappa\theta_{xx}-\gamma u_{xt}$ for displacement $u$ and temperature perturbation $\theta$) as example, and to a higher-order equation such as the Euler--Bernoulli beam $\rho Aw_{tt}+EIw_{xxxx}=p(x,t)$.}\label{ch40:cp-q292}
+\textbf{Thermoelastic system.} Here $\rho$ is density, $E$ elastic modulus, $\kappa$ thermal diffusivity, $\beta,\gamma$ coupling constants. With $U=\mathcal L\{u\}$, $\Theta=\mathcal L\{\theta\}$ and initial data $u_0,v_0=u_t(0),\theta_0$:
+\[ \rho(s^2U-su_0-v_0)=EU_{xx}-\beta\Theta_x,\qquad s\Theta-\theta_0=\kappa\Theta_{xx}-\gamma\,\partial_x(sU-u_0). \]
+Rearranged, $EU_{xx}-\rho s^2U-\beta\Theta_x=-\rho su_0-\rho v_0$ and $\kappa\Theta_{xx}-s\Theta-\gamma sU_x=-\theta_0-\gamma u_0'$: a coupled ODE system in $x$ with parameter $s$. Time evolution $\dot{\mathbf q}=\mathsf A\mathbf q$ has become the resolvent problem $(s\mathsf I-\mathsf A)\mathbf Q=\mathbf q_0$, $\mathbf Q=(s\mathsf I-\mathsf A)^{-1}\mathbf q_0$.
+
+\textbf{Normal modes.} For constant coefficients try $U,\Theta\propto\ee^{-\lambda x}$. The homogeneous system is
+\[ \begin{pmatrix}E\lambda^2-\rho s^2&\beta\lambda\\ \gamma s\lambda&\kappa\lambda^2-s\end{pmatrix}\begin{pmatrix}U\\\Theta\end{pmatrix}=0, \]
+so $\det=0$: $E\kappa\lambda^4-(Es+\rho\kappa s^2+\beta\gamma s)\lambda^2+\rho s^3=0$ (expanded symbolically). The elastic part supplies $s^2$ (hyperbolic) and the thermal part $s$ (parabolic); $\beta\gamma$ couples them into mixed thermoelastic modes with attenuation. The roots $\lambda(s)$ fix the spatial decay and the singularity structure of the solution.
+
+\textbf{Beam.} $\rho A(s^2W-sw_0-v_0)+EIW_{xxxx}=P(x,s)$, a fourth-order ODE $EIW_{xxxx}+\rho As^2W=P+\rho A(sw_0+v_0)$. Boundary conditions transform directly, e.g. clamped end $W(0,s)=W_x(0,s)=0$. Homogeneous solutions are $\ee^{r_jx}$ with $EIr^4+\rho As^2=0$, so $W=\sum_{j=1}^4A_j(s)\ee^{r_jx}$ with $A_j$ fixed by the four boundary conditions.
+
+\textbf{Inversion.} The solutions have multiple poles, branch cuts and matrix Green's functions, so inversion uses residues, modal expansions, convolution or numerical Bromwich inversion. The advantage of the method is that initial data enter exactly and time is reduced to an algebraic parameter.
+\end{qa}
+
+\begin{qa}[notebook Q293]{Explain the role of the Bromwich contour integral in the rigorous inversion of Laplace transforms for PDE problems: what is the formula, why is the contour vertical and to the right of all singularities, and how do poles and branch cuts of $U(x,s)$ translate into the behaviour of $u(x,t)$?}\label{ch40:cp-q293}
+\textbf{Formula.} If $U(x,s)=\int_0^\infty\ee^{-st}u\,\dd t$ converges for $\mathrm{Re}\,s>\sigma_0$ ($\sigma_0$ set by the growth rate of $u$), then
+\[ u(x,t)=\frac1{2\pi\mathrm i}\int_{\gamma-\mathrm i\infty}^{\gamma+\mathrm i\infty}\ee^{st}U(x,s)\,\dd s,\qquad\gamma>\sigma_0. \]
+It is the inverse Fourier transform in $\mathrm{Im}\,s$ of $\ee^{-\gamma t}u$, so the vertical line must lie where $U$ is analytic, i.e. to the right of all singularities. Closing the contour to the right for $t<0$ gives $u=0$: causality is built in.
+
+\textbf{Link with PDEs.} The transformed heat problem $u_t=\alpha u_{xx}$, $u(x,0)=g$ reads $(s-\alpha\partial_{xx})U=g$, so $U=(s-A)^{-1}g$ with $A=\alpha\partial_{xx}$: $U$ is the resolvent, and Bromwich inversion reconstructs the semigroup $\ee^{tA}$ from it.
+
+\textbf{Singularities determine dynamics.} (i) Poles $s=-\lambda_n$ (bounded domains, $\lambda_n$ eigenvalues of $-A$): deform the contour to the left, pick up residues, and obtain $u=\sum a_n\varphi_n(x)\ee^{-\lambda_nt}$, decaying thermal modes. (ii) Branch point $s=0$ for $\ee^{-x\sqrt{s/\alpha}}$ (unbounded domain): the contour wraps a cut on the negative real axis, giving a continuous superposition (diffusive spreading, not discrete modes). (iii) Poles near the imaginary axis (wave problems): oscillatory propagating waves.
+
+\textbf{Practice.} The integral is rarely evaluated directly; residue calculus, partial fractions, convolution and tables are all contour deformations of it. It is evaluated numerically when no closed form exists (complicated singularities, multi-dimensional transforms, variable coefficients) using Talbot contours, Fourier-series or steepest-descent methods. Numerical check: Talbot inversion of $1/[(s-1)(s+2)]$ at $t=1.5$ gives $(\ee^{1.5}-\ee^{-3})/3=1.4773$, as it must.
+\end{qa}
+
+\begin{qa}[notebook Q294]{Explain the method of characteristics for first-order partial differential equations, for the linear equation $a(x,t)u_x+b(x,t)u_t=c(x,t,u)$, the quasi-linear case where the coefficients depend on $u$ (use the advection equation and the inviscid Burgers equation as examples), and indicate how it extends to second order.}\label{ch40:cp-q294}
+\textbf{Idea.} Look for curves $(x(s),t(s))$ along which the PDE becomes an ODE. By the chain rule $\dfrac{\dd u}{\dd s}=u_x\dfrac{\dd x}{\dd s}+u_t\dfrac{\dd t}{\dd s}$; choosing $\dfrac{\dd x}{\dd s}=a$, $\dfrac{\dd t}{\dd s}=b$ makes the right side $au_x+bu_t=c$. The characteristic ODEs are
+\[ \frac{\dd x}{\dd s}=a,\qquad\frac{\dd t}{\dd s}=b,\qquad\frac{\dd u}{\dd s}=c. \]
+\textbf{Procedure.} (1) Solve the first two ODEs from starting points $(x_0,0)$; (2) solve $u$ along each curve with $u=u_0(x_0)$; (3) invert $(x_0,s)\mapsto(x,t)$ to write $u(x,t)$; (4) check that characteristics do not cross.
+
+\textbf{Advection.} $u_t+cu_x=0$: $\dd t/\dd s=1$, $\dd x/\dd s=c$, $\dd u/\dd s=0$ give $x=x_0+ct$, $u=u_0(x_0)$, so $u=u_0(x-ct)$: rigid translation.
+
+\textbf{Burgers.} $u_t+uu_x=0$: $\dd x/\dd t=u$, $\dd u/\dd t=0$, so $u$ is constant on straight lines $x=x_0+u_0(x_0)t$ whose slope depends on the data. If $u_0'<0$ somewhere, faster characteristics catch slower ones at the breaking time $t_b=-1/\min u_0'(x_0)$ (see the separate question on Burgers), where $u_x\to\infty$ and a shock forms.
+
+\textbf{Fully nonlinear} $F(x,t,u,p,q)=0$, $p=u_x$, $q=u_t$ (Charpit): $\dot x=F_p$, $\dot t=F_q$, $\dot u=pF_p+qF_q$, $\dot p=-(F_x+pF_u)$, $\dot q=-(F_t+qF_u)$: five ODEs for characteristic strips.
+
+\textbf{Second order.} For $Au_{xx}+2Bu_{xt}+Cu_{tt}+\dots=0$ the characteristic slopes $\xi=\dd t/\dd x$ of curves $t(x)$ satisfy $A\xi^2-2B\xi+C=0$; real distinct roots if $B^2-AC>0$ (hyperbolic), one if $=0$ (parabolic), none if $<0$ (elliptic). For the hyperbolic case the characteristic coordinates reduce the PDE to $u_{\alpha\beta}=\Phi$; for the wave equation $\alpha=x-ct$, $\beta=x+ct$ give $u=f(x-ct)+g(x+ct)$.
+\end{qa}
+
+\begin{qa}[notebook Q295]{Derive the method of characteristics for the first-order linear PDE $a(x,t)u_x+b(x,t)u_t=c(x,t)u$ with given coefficient functions $a,b,c$. What are the characteristic equations and what is constant along a characteristic?}\label{ch40:cp-q295}
+\textbf{Derivation.} Parametrise a curve by $x(s),t(s)$ and write $u(s)=u(x(s),t(s))$. The chain rule gives $\dfrac{\dd u}{\dd s}=u_x\dfrac{\dd x}{\dd s}+u_t\dfrac{\dd t}{\dd s}$. The PDE says that the vector $(u_x,u_t)$ has the fixed inner product $cu$ with the coefficient vector $(a,b)$. So choose the curve whose tangent is $(a,b)$:
+\[ \frac{\dd x}{\dd s}=a(x,t),\qquad\frac{\dd t}{\dd s}=b(x,t). \]
+Then $\dfrac{\dd u}{\dd s}=au_x+bu_t=c(x,t)\,u$, so the characteristic system is
+\[ \frac{\dd x}{\dd s}=a,\qquad\frac{\dd t}{\dd s}=b,\qquad\frac{\dd u}{\dd s}=c\,u. \]
+If $b\ne0$ use $t$ as the parameter: $\dfrac{\dd x}{\dd t}=\dfrac ab$, $\dfrac{\dd u}{\dd t}=\dfrac cb\,u$, hence
+\[ u(t)=u(t_0)\exp\!\Big(\int_{t_0}^t\frac{c(x(\tau),\tau)}{b(x(\tau),\tau)}\,\dd\tau\Big)\]
+along the curve $x(\tau)$.
+
+\textbf{What is constant.} The curves themselves are fixed by the first two ODEs (they do not depend on $u$ because the equation is linear), and each is labelled by a constant, for example its foot $x_0$ at $t=0$; that label is what is constant along a characteristic. The solution $u$ is constant on it only in the homogeneous case $c=0$ (pure transport). For $c\neq0$ it is amplified or damped by the factor $\exp\int(c/b)\,\dd t$, so the PDE has been reduced to a scalar ODE along each characteristic.
+
+\textbf{Using it.} Solve for $x(t)$ with $x(0)=x_0$, integrate $u$ from $u_0(x_0)$, then eliminate $x_0=x_0(x,t)$. \textbf{Meaning.} Characteristics are the paths along which information travels; the source term changes the amplitude carried, not the path.
+\end{qa}
+
+\begin{qa}[notebook Q296]{Solve the advection equation $u_t+cu_x=0$ (constant speed $c$) with initial condition $u(x,0)=f(x)$ by the method of characteristics, and interpret the result physically as wave propagation.}\label{ch40:cp-q296}
+\textbf{Characteristics.} Along a curve $x(t)$, $\dfrac{\dd u}{\dd t}=u_t+\dfrac{\dd x}{\dd t}u_x$. Choosing $\dfrac{\dd x}{\dd t}=c$ gives $\dfrac{\dd u}{\dd t}=u_t+cu_x=0$, so $u$ is constant along $x(t)=\xi+ct$, where $\xi$ is the foot of the characteristic at $t=0$.
+
+\textbf{Solution.} A point $(x,t)$ lies on the characteristic with foot $\xi=x-ct$, and there $u=u(\xi,0)=f(\xi)$. Hence
+\[ u(x,t)=f(x-ct). \]
+Substitution confirms $u_t=-cf'$, $u_x=f'$, $u(x,0)=f(x)$.
+
+\textbf{Interpretation.} The initial profile is translated rigidly with speed $c$: to the right if $c>0$, to the left if $c<0$. Since $f$ is carried unchanged along the straight lines $x-ct=\text{const}$, there is no diffusion, no dispersion and no change in amplitude or shape; this is pure transport (a non-dispersive wave of any shape travelling at the phase speed $c$). The value at $(x,t)$ depends on exactly one initial point, $\xi=x-ct$ (domain of dependence is a single point), and any discontinuity in $f$ is preserved and carried along a characteristic. If the equation has a source or damping term, the amplitude is changed along each characteristic but the paths are the same.
+\end{qa}
+
+\begin{qa}[notebook Q298]{For the one-dimensional wave equation $u_{tt}=c^2u_{xx}$, define the domain of dependence and the domain of influence. How do they express finite speed of propagation, and why does the heat equation $u_t=\alpha u_{xx}$ not have this property?}\label{ch40:cp-q298}
+\textbf{Wave equation.} The characteristics are $x\mp ct=\text{const}$. D'Alembert's formula for data $u(x,0)=f$, $u_t(x,0)=g$ is
+\[ u(x_0,t_0)=\tfrac12\big[f(x_0-ct_0)+f(x_0+ct_0)\big]+\frac1{2c}\int_{x_0-ct_0}^{x_0+ct_0}g(s)\,\dd s. \]
+\textbf{Domain of dependence} of $(x_0,t_0)$: the set of initial points that can affect $u(x_0,t_0)$; from the formula only data in $[x_0-ct_0,\,x_0+ct_0]$ matter, i.e. the base of the backward characteristic cone $|x-x_0|\le c(t_0-t)$. \textbf{Domain of influence} of an initial point $x_*$: the set of space-time points it can affect, $|x-x_*|\le ct$, the forward cone. A disturbance localised at $x_*$ leaves the solution unchanged outside this cone: signals travel at speed at most $c$.
+
+\textbf{Heat equation.} On $\mathbb R$, $u(x,t)=\int G(x-\xi,t)f(\xi)\,\dd\xi$ with $G=\ee^{-x^2/4\alpha t}/\sqrt{4\pi\alpha t}>0$ for every $x$ and $t>0$. So a compactly supported non-negative initial temperature (not identically zero) gives $u>0$ everywhere immediately: the domain of dependence of every point is the whole line and the propagation speed is formally infinite. The reason is that the equation is parabolic: the highest-order time derivative is first order and there are no real characteristic cones, so the diffusive coupling acts at all distances at once.
+
+\textbf{Physical contrast.} Waves carry disturbances along characteristics with sharp fronts; diffusion smooths them everywhere instantly. The effect at distance $x$ is not large, though: it is of order $\ee^{-x^2/4\alpha t}$, so the effective spreading distance still grows only like $\sqrt{\alpha t}$.
+\end{qa}
+
+\begin{qa}[notebook Q299]{Apply the method of characteristics to the inviscid Burgers equation $u_t+uu_x=0$ with initial data $u(x,0)=f(x)$. What are the characteristics, why do they eventually cross, and at what time does the smooth solution break down?}\label{ch40:cp-q299}
+\textbf{Characteristics.} Along $\dfrac{\dd x}{\dd t}=u$ we have $\dfrac{\dd u}{\dd t}=u_t+uu_x=0$: $u$ is constant on each characteristic, so its speed is constant and the characteristic is a straight line. A characteristic starting at $x=\xi$ carries $f(\xi)$ and is $x=\xi+f(\xi)t$. The solution is given implicitly by
+\[ u(x,t)=f(\xi),\qquad x=\xi+f(\xi)\,t,\quad\text{i.e. } u=f(x-ut). \]
+\textbf{Crossing.} This is a valid single-valued solution as long as $\xi\mapsto x=\xi+f(\xi)t$ is invertible, whose Jacobian is $\partial x/\partial\xi=1+f'(\xi)t$. Since $f$ is the speed, a point with larger $f$ to the left of a smaller one catches up, which happens if $f'<0$ somewhere. The first crossing occurs when $1+f'(\xi)t=0$ at some $\xi$, that is at
+\[ t_s=-\frac1{\min_\xi f'(\xi)}\quad(\text{if }\min f'<0). \]
+If $f'\ge0$ everywhere, characteristics fan out and there is no breakdown for any $t>0$. Differentiating gives $u_x=\dfrac{f'(\xi)}{1+f'(\xi)t}$, so $|u_x|\to\infty$ as $t\to t_s^-$: gradient catastrophe.
+
+\textbf{Example.} $f=\ee^{-x^2}$: the minimum slope is $-\sqrt2\,\ee^{-1/2}$ at $\xi=1/\sqrt2$, so $t_s=\ee^{1/2}/\sqrt2=1.1658$ (confirmed numerically).
+
+\textbf{Physical meaning.} The wave speed equals the local amplitude, so larger values travel faster; if the back of a pulse is larger than its front it steepens until characteristics intersect. Afterwards the classical solution would be multi-valued and one needs a weak solution containing a shock (Rankine--Hugoniot condition).
+\end{qa}
+
+\begin{qa}[notebook Q300]{What is a shock wave for a conservation law $u_t+f(u)_x=0$ in the context of the method of characteristics? State the Rankine--Hugoniot condition, derive it, evaluate it for Burgers' equation, and explain its physical and mathematical meaning.}\label{ch40:cp-q300}
+\textbf{Shock.} Characteristics satisfy $\dd x/\dd t=f'(u)$ with $u$ constant along them. If $f''\ne0$ the speed depends on $u$, so characteristics converge and cross and the solution becomes discontinuous across a curve $x=s(t)$ (the shock path), with left and right states $u_L,u_R$ (the limits at $s(t)^\mp$).
+
+\textbf{Derivation.} A weak solution satisfies the integral law on any interval containing the shock, $\dfrac{\dd}{\dd t}\int_{x_1}^{x_2}u\,\dd x=f(u(x_1,t))-f(u(x_2,t))$. Split the integral at $s(t)$ and apply Leibniz' rule: $\dfrac{\dd}{\dd t}\int=\dot s\,(u_L-u_R)+\int u_t\,\dd x$. Shrinking the interval onto the shock makes the last integral vanish, and the right side tends to $f(u_L)-f(u_R)$. So $\dot s(u_L-u_R)=f(u_L)-f(u_R)$, i.e.
+\[ \dot s=\frac{f(u_R)-f(u_L)}{u_R-u_L}=\frac{[f]}{[u]}. \]
+\textbf{Burgers.} For $f=u^2/2$, $\dot s=\dfrac{u_R^2-u_L^2}{2(u_R-u_L)}=\dfrac{u_L+u_R}2$: the shock moves at the average of the two states (e.g. $u_L=2$, $u_R=0$ gives $\dot s=1$).
+
+\textbf{Meaning.} Mathematically, derivatives do not exist at a discontinuity, so the PDE is replaced by its integral (weak) form; the jump condition says that the total amount of the conserved quantity changes only through the flux. Physically, the shock is a thin compressive layer (a viscous shock in the limit of vanishing viscosity), as in gas dynamics, traffic flow or shallow-water bores; it is irreversible, and information is absorbed.
+
+\textbf{Entropy condition.} Weak solutions are not unique, so one also demands the Lax condition $f'(u_L)>\dot s>f'(u_R)$: characteristics enter the shock from both sides. Jumps violating it (expansion shocks) are replaced by rarefaction fans.
+\end{qa}
+
+\begin{qa}[notebook Q301]{What is a rarefaction wave? For Burgers' equation $u_t+uu_x=0$ with the Riemann data $u=u_L$ for $x<0$ and $u=u_R$ for $x>0$, solve the case $u_L<u_R$ and explain how a rarefaction differs from the shock obtained when $u_L>u_R$.}\label{ch40:cp-q301}
+\textbf{Why a fan.} The characteristic speed is $u$, so left characteristics have speed $u_L$ and right ones $u_R>u_L$: they diverge, leaving a wedge $u_Lt<x<u_Rt$ in the $(x,t)$ plane with no characteristic from the initial data. The jump therefore spreads into a continuous \emph{rarefaction fan}.
+
+\textbf{Self-similar solution.} The data and the equation are invariant under $x\to\lambda x,\,t\to\lambda t$, so try $u=U(\xi)$, $\xi=x/t$. Then $u_t=-\xi U'/t$, $u_x=U'/t$, and the equation becomes $(U-\xi)U'=0$. Either $U'=0$ (constant states) or $U=\xi$. Matching to the two constant states:
+\[ u(x,t)=\begin{cases}u_L,&x<u_Lt,\\ x/t,&u_Lt\le x\le u_Rt,\\ u_R,&x>u_Rt.\end{cases} \]
+It is continuous, and $u=x/t$ satisfies $u_t+uu_x=-x/t^2+x/t^2=0$. In the fan the characteristics are the straight lines $x=ut$ through the origin, each carrying a different value.
+
+\textbf{Shock versus rarefaction.} If $u_L>u_R$ the left characteristics are faster than the right ones, so they converge and cross; the solution is a discontinuity moving at $(u_L+u_R)/2$ (Rankine--Hugoniot), compressive, and satisfies $u_L>\dot s>u_R$. If $u_L<u_R$ one could also write a weak solution with a jump travelling at $(u_L+u_R)/2$, but characteristics would then leave the discontinuity on both sides, violating the entropy condition; the physically correct, unique solution is the fan above. So: shock = compression, characteristics converge, entropy-satisfying discontinuity; rarefaction = expansion, characteristics diverge, continuous weak solution.
+\end{qa}
+
+\begin{qa}[notebook Q303]{A student solves the wave equation $u_{tt}=4u_{xx}$ with $u(x,0)=\sin(\pi x)$ and $u_t(x,0)=0$ using d'Alembert's formula but forgets to take the correct wave speed. Find $u(1,1)$ correctly and identify the common error.}\label{ch40:cp-q303}
+\textbf{Wave speed.} The equation is $u_{tt}=c^2u_{xx}$, so $c^2=4$ and $c=2$ (the coefficient of $u_{xx}$ is $c^2$, not $c$).
+
+\textbf{D'Alembert.} For $u(x,0)=f$, $u_t(x,0)=g=0$: $u=\tfrac12[f(x-ct)+f(x+ct)]=\tfrac12\big[\sin\pi(x-2t)+\sin\pi(x+2t)\big]$. Using $\sin A+\sin B=2\sin\frac{A+B}2\cos\frac{A-B}2$ this is $u(x,t)=\sin(\pi x)\cos(2\pi t)$ (a standing wave; I checked that it satisfies the PDE). At $(1,1)$:
+\[ u(1,1)=\tfrac12[\sin(-\pi)+\sin 3\pi]=\sin\pi\cos2\pi=0. \]
+\textbf{Common error.} Using $c=4$ (the value of $c^2$) or $c=1$ instead of $c=\sqrt4=2$: the feet of the characteristics are then $x\pm4t$ or $x\pm t$ instead of $x\pm2t$, so the left- and right-moving waves are sampled at the wrong points (wrong domain of dependence, wrong propagation speed).
+
+\textbf{A warning about this test point.} At $x=1$ we have $\sin\pi x=0$, so $u(1,t)=0$ for \emph{every} wave speed $c$ with the formula $u=\sin(\pi x)\cos(c\pi t)$: for $c=1,2,4$ all three give $0$ at $(1,1)$. The point cannot detect the mistake. At $(x,t)=(\tfrac12,\tfrac18)$ the correct value is $\cos(\pi/4)=0.7071$, whereas $c=1$ gives $\cos(\pi/8)=0.9239$ and $c=4$ gives $0$ (numerically verified). So a better check of a solution uses a point where $u$ is not trivially zero.
+\end{qa}
+
+\begin{qa}[notebook Q304]{How does the method of characteristics extend to first-order hyperbolic systems $\mathbf u_t+A(\mathbf u)\mathbf u_x=0$ (for example the shallow-water equations or the linearised Euler equations)? What are Riemann invariants?}\label{ch40:cp-q304}
+\textbf{Hyperbolic system.} Let $\mathbf u(x,t)\in\mathbb R^n$ and let $A(\mathbf u)$ be an $n\times n$ matrix with real eigenvalues $\lambda_k$ and a full set of eigenvectors, $A\mathbf r_k=\lambda_k\mathbf r_k$. Each eigenvalue defines a characteristic family $\dd x/\dd t=\lambda_k(\mathbf u)$, the speed of one wave mode.
+
+\textbf{Decoupling.} Multiply by a left eigenvector, $\mathbf l_k^TA=\lambda_k\mathbf l_k^T$: $\mathbf l_k^T\mathbf u_t+\lambda_k\mathbf l_k^T\mathbf u_x=0$. This is a derivative of $\mathbf u$ along the $k$-th characteristic only. If a scalar $R_k(\mathbf u)$ exists with $\nabla_{\mathbf u}R_k\parallel\mathbf l_k$ (an integrating factor; always possible for $n=2$), then $(R_k)_t+\lambda_k(R_k)_x=0$, i.e.
+\[ \frac{\dd R_k}{\dd t}=0\ \text{ along }\ \frac{\dd x}{\dd t}=\lambda_k. \]
+$R_k$ is a \emph{Riemann invariant}: a combination of the variables transported unchanged along its characteristic family. The system is thereby reduced to scalar advection laws.
+
+\textbf{Shallow water.} $h_t+(hu)_x=0$, $u_t+uu_x+gh_x=0$ ($h$ depth, $u$ velocity). For $\mathbf u=(h,u)^T$, $A=\begin{pmatrix}u&h\\ g&u\end{pmatrix}$ with eigenvalues $\lambda_\pm=u\pm\sqrt{gh}$ (flow speed plus or minus the gravity-wave speed $\sqrt{gh}$). The invariants are
+\[ R_\pm=u\pm2\sqrt{gh},\qquad\frac{\partial R_\pm}{\partial t}+\lambda_\pm\frac{\partial R_\pm}{\partial x}=0 \]
+(verified symbolically): $R_+$ is constant on forward characteristics $\dd x/\dd t=u+\sqrt{gh}$ and $R_-$ on backward ones. Then $u=(R_++R_-)/2$ and $\sqrt{gh}=(R_+-R_-)/4$.
+
+\textbf{Linearised Euler (uniform state $\rho_0,u_0,p_0$, sound speed $c_0$).} The acoustic modes travel at $u_0\pm c_0$, and their invariants are the combinations $p'\pm\rho_0c_0u'$ of pressure and velocity perturbations; an entropy mode travels at $u_0$ (with the full equations).
+
+\textbf{Meaning.} Each eigenvalue is a wave type (acoustic, gravity, entropy) with its own cone of propagation. Because $\lambda_k$ depends on $\mathbf u$ for nonlinear systems, the waves steepen into shocks or spread into rarefaction fans, exactly as for Burgers' equation.
+\end{qa}

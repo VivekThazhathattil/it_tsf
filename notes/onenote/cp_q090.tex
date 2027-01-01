@@ -1,0 +1,71 @@
+%%CH 13
+\begin{qa}[notebook Q1817]{In statistically stationary incompressible turbulence of kinematic viscosity $\nu$, the mean turbulent kinetic energy per unit mass obeys $\partial k/\partial t+\text{transport}=\mathcal P-\varepsilon$ with production $\mathcal P$. Show from the Navier--Stokes equations that the dissipation rate is $\varepsilon=2\nu\langle s_{ij}s_{ij}\rangle$ ($s_{ij}$ the fluctuating strain-rate tensor), why this quantity governs the smallest scales, and how this leads to Kolmogorov's first similarity hypothesis.}\label{ch13:cp-q1817}
+\textbf{Where $\varepsilon$ comes from.} Take the momentum equation for the velocity fluctuation $u_i$, $\partial_tu_i+u_j\partial_ju_i=-\rho^{-1}\partial_ip+\nu\nabla^2u_i$, multiply by $u_i$ and average. The viscous term gives $\nu\langle u_i\nabla^2u_i\rangle=-\nu\langle\partial_ju_i\,\partial_ju_i\rangle$ plus a transport (divergence) term. Hence $k=\tfrac12\langle u_iu_i\rangle$ loses energy at the rate $\varepsilon=\nu\langle\partial_ju_i\partial_ju_i\rangle$. Split the gradient into strain and rotation, $\partial_ju_i=s_{ij}+\omega_{ij}$ ($s_{ij}=\tfrac12(\partial_ju_i+\partial_iu_j)$). In homogeneous incompressible turbulence $\langle\partial_ju_i\partial_iu_j\rangle=0$, so $\varepsilon=2\nu\langle s_{ij}s_{ij}\rangle$: dissipation is viscosity times the mean-square strain rate (a fluid element is deformed, not just rotated, and the deformation is resisted by viscous stress).
+
+\textbf{Why the small scales.} Eddies of size $r$ have velocity $u_r$ and strain $s_r\sim u_r/r$. With the inertial-range velocity $u_r\sim(\varepsilon r)^{1/3}$ (energy flux $\varepsilon$ through every scale), the dissipation \emph{that scales of size $r$ would produce} is
+\[\nu s_r^2\sim\nu\varepsilon^{2/3}r^{-4/3}=\varepsilon\,(\eta/r)^{4/3},\qquad\eta=(\nu^3/\varepsilon)^{1/4}.\]
+Large eddies hold the energy but have small gradients: for $r=100\,\eta$ the fraction is $(1/100)^{4/3}=2\times10^{-3}$; at $r=10\eta$ it is $0.046$; it reaches $1$ only at $r\sim\eta$ (numbers checked numerically). So viscosity can only drain energy at scales of order $\eta$, and the rate at which energy must be delivered there is the cascade flux, which in a stationary state equals the production: $\mathcal P\approx\Pi\approx\varepsilon$. It does not depend on $\nu$: viscosity only decides at which scale the drain acts.
+
+\textbf{First similarity hypothesis.} The small eddies therefore know the large scales only through the flux $\varepsilon$ they must pass on; geometry, mean shear and forcing are forgotten after many cascade steps. Their only parameters are $\varepsilon$ and $\nu$, so at high Reynolds number, for $r\ll L$ ($L$ the energy-containing scale), the statistics in the units $\eta,u_\eta=(\nu\varepsilon)^{1/4},\tau_\eta=(\nu/\varepsilon)^{1/2}$ are universal.
+
+\textbf{Remember.} $\varepsilon$ is set by the large scales ($\sim u^3/L$) but is spent by gradients at the smallest scales; that decoupling is what makes the small scales universal.
+\end{qa}
+
+\begin{qa}[notebook Q1821]{The Kolmogorov microscales $\eta=(\nu^3/\varepsilon)^{1/4}$, $u_\eta=(\nu\varepsilon)^{1/4}$ and $\tau_\eta=(\nu/\varepsilon)^{1/2}$ are built only from the viscosity $\nu$ and the dissipation rate $\varepsilon$. What assumptions underlie them, and in which flows (low Reynolds number, strong stratification with buoyancy frequency $N$, rotation at rate $\Omega$, walls, intermittency, compressibility) do they lose their universality?}\label{ch13:cp-q1821}
+\textbf{Assumptions.} (i) High Reynolds number, so that $L\gg\eta$ and an inertial range exists; (ii) local homogeneity and isotropy of the small scales; (iii) a constant flux $\varepsilon$ through the cascade; (iv) a Newtonian, incompressible fluid with no other parameter (no buoyancy, rotation, magnetic field). Dimensional analysis with $\nu$ and $\varepsilon$ alone then gives the three scales.
+
+\textbf{Low Reynolds number.} Using $\varepsilon\sim u'^3/L$, $L/\eta\sim\mathrm{Re}_L^{3/4}$. If $\mathrm{Re}_L$ is small $L\sim\eta$: the cascade has no room and viscosity acts on the energy-containing scales themselves, which remember the forcing (see \qref{ch13:qa-ranges} for the Reynolds number needed for a clean inertial range).
+
+\textbf{Stratification.} Buoyancy adds $N$ and a new length, the Ozmidov scale $L_O=(\varepsilon/N^3)^{1/2}$, below which overturning eddies are not controlled by buoyancy. Isotropic Kolmogorov turbulence needs $L_O\gg\eta$, i.e.\ buoyancy Reynolds number $\mathrm{Re}_b=\varepsilon/(\nu N^2)=(L_O/\eta)^{4/3}\gg1$. Example (computed): $\varepsilon=10^{-8}$ m$^2$s$^{-3}$, $N^2=10^{-5}$ s$^{-2}$, $\nu=10^{-6}$ m$^2$/s gives $\eta=3.2$ mm, $L_O=0.56$ m, $\mathrm{Re}_b=1000$; if $\mathrm{Re}_b\lesssim1$ the small scales are anisotropic and layered.
+
+\textbf{Rotation.} The Zeman scale $L_\Omega=(\varepsilon/\Omega^3)^{1/2}$ plays the same role; isotropy needs $L_\Omega\gg\eta$. For $\varepsilon=10^{-8}$ and the Earth's $\Omega=7.29\times10^{-5}$ s$^{-1}$, $L_\Omega\approx160$ m.
+
+\textbf{Other cases.} Near walls the distance $y$ is a parameter and the dissipative structures are anisotropic; in compressible flows dilatational dissipation and shocks add dissipation not captured by $\nu$ and $\varepsilon$; in magnetised flows the Alfv\'en speed enters. Finally, $\varepsilon$ fluctuates in space and time (intermittency), so $\eta$ is a statistical scale: the \emph{local} $\eta(\bm x,t)=(\nu^3/\varepsilon(\bm x,t))^{1/4}$ varies strongly, and high-order statistics deviate from Kolmogorov scaling.
+
+\textbf{Remember.} The microscales are exact consequences of dimensional analysis only if $\nu,\varepsilon$ are the only parameters; any additional parameter ($N,\Omega,y$) introduces a competing length that must be compared with $\eta$.
+\end{qa}
+
+\begin{qa}[notebook Q1831]{The Taylor-scale Reynolds number is $\mathrm{Re}_\lambda=u'\lambda/\nu$ ($u'$ rms velocity of one component, $\lambda$ the Taylor microscale, $\nu$ viscosity). What do low ($\mathrm{Re}_\lambda<50$), moderate ($50$--$200$) and high ($>500$) values of $\mathrm{Re}_\lambda$ mean for the separation between the large scales $L$ and the small scales $\eta$ (Kolmogorov length), and for the cost of simulating them?}\label{ch13:cp-q1831}
+\textbf{Scale ratios.} With $L=k^{3/2}/\varepsilon$ ($k$ the turbulent kinetic energy, $\varepsilon$ its dissipation), $\mathrm{Re}_L=3\mathrm{Re}_\lambda^2/20$ and
+\[\frac L\eta=\mathrm{Re}_L^{3/4}=\Big(\frac{3\mathrm{Re}_\lambda^2}{20}\Big)^{3/4}\propto\mathrm{Re}_\lambda^{3/2},\qquad\frac\lambda\eta=15^{1/4}\mathrm{Re}_\lambda^{1/2},\qquad\frac L\lambda=\sqrt{\frac{\mathrm{Re}_L}{10}}\propto\mathrm{Re}_\lambda.\]
+Prefactors depend on the definition of $L$; the exponents do not. Computed values:
+\begin{center}\small\begin{tabular}{rcccc}\toprule
+$\mathrm{Re}_\lambda$ & $L/\eta$ & $\lambda/\eta$ & $L/\lambda$ & $(L/\eta)^3$\\\midrule
+30&40&10.8&3.7&$6\times10^4$\\50&85&13.9&6.1&$6\times10^5$\\100&241&19.7&12&$1.4\times10^7$\\200&682&27.8&24&$3.2\times10^8$\\500&2695&44&61&$2.0\times10^{10}$\\1000&7622&62&122&$4.4\times10^{11}$\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Low ($<50$).} $L/\eta<90$ and $L/\lambda\lesssim6$: all scales feel viscosity, there is no inertial range, the spectrum falls from the energy-containing range straight into the dissipation range, and the flow keeps memory of its forcing. Cheap to simulate ($\sim10^5$--$10^6$ points).
+
+\textbf{Moderate (50--200).} A recognisable but short cascade: with the empirical convention that the inertial subrange lies between $\ell_{DI}\approx60\eta$ and $\ell_{EI}\approx L/6$, the ratio $\ell_{EI}/\ell_{DI}=(L/\eta)/360$ equals $1$ at $\mathrm{Re}_\lambda\approx130$ and $1.9$ at $200$. So most laboratory and DNS data here show only the first hint of a $-5/3$ range.
+
+\textbf{High ($>500$).} $L/\eta>2000$, the ratio $\ell_{EI}/\ell_{DI}\approx7.5$; a full decade needs $\mathrm{Re}_\lambda\approx600$ (computed). The time scales separate in the same way, $\tau_L/\tau_\eta\sim\mathrm{Re}_L^{1/2}\propto\mathrm{Re}_\lambda$. DNS points grow as $(L/\eta)^3\propto\mathrm{Re}_\lambda^{9/2}$ (a factor $10^{4.5}\approx3\times10^4$ per decade of $\mathrm{Re}_\lambda$, as the table shows), and with time steps the cost goes as $\mathrm{Re}_\lambda^6$.
+
+\textbf{Remember.} $\mathrm{Re}_\lambda$ is a measure of how long the ladder $L\gg\lambda\gg\eta$ is; the quoted bands are rules of thumb, not sharp thresholds.
+\end{qa}
+
+\begin{qa}[notebook Q1833]{The Taylor microscale $\lambda$ and the Taylor-scale Reynolds number $\mathrm{Re}_\lambda=u'\lambda/\nu$ are defined for homogeneous isotropic turbulence through $\varepsilon=15\nu u'^2/\lambda^2$. In which flows (anisotropic, wall-bounded, stratified, rotating, compressible, very low Reynolds number) is this definition less meaningful, and why?}\label{ch13:cp-q1833}
+\textbf{What the definition assumes.} In isotropic turbulence the velocity correlation $f(r)=\langle u(x)u(x+r)\rangle/u'^2$ behaves as $f\simeq1-r^2/(2\lambda^2)$ near $r=0$ (this defines $\lambda$), so $f''(0)=-1/\lambda^2$, which equals $-\langle(\partial_xu)^2\rangle/u'^2$ by homogeneity; and isotropy relates all nine components of the velocity-gradient correlation to this single one, giving the factor $15$: $\varepsilon=15\nu\langle(\partial_xu)^2\rangle=15\nu u'^2/\lambda^2$ (derived in \qref{ch13:qa-eps-lg}). Three things are needed: homogeneity, isotropy of the gradients, and a single dissipation mechanism ($\nu$ acting on gradients).
+
+\textbf{Anisotropy.} If $\langle(\partial_iu_j)^2\rangle$ depends on direction, each component and each direction has its own microscale ($\lambda_x,\lambda_y,\lambda_z$ for $u,v,w$ and different gradient directions), the factor $15$ is no longer valid, and $15\nu u'^2/\lambda^2$ is only an estimate of $\varepsilon$, not an identity.
+
+\textbf{Wall-bounded flows.} Statistics vary with the wall distance $y$ (inhomogeneous), mean shear makes the gradients anisotropic and strongly production-driven, and $\mathrm{Re}_\lambda=\mathrm{Re}_\lambda(y)$ becomes a local quantity that depends on which $u'$ and $\varepsilon$ are used. Near-wall streaks and quasi-streamwise vortices are not described by an isotropic scale.
+
+\textbf{Stratified and rotating flows.} Buoyancy ($N$) or rotation ($\Omega$) makes the flow quasi-two-dimensional at scales larger than $L_O=(\varepsilon/N^3)^{1/2}$ or $L_\Omega=(\varepsilon/\Omega^3)^{1/2}$. If $\lambda$ is not much smaller than these, then $\lambda$ is not an isotropic scale. Computed example: $\varepsilon=10^{-8}$ m$^2$s$^{-3}$, $N=3.16\times10^{-3}$ s$^{-1}$, $\nu=10^{-6}$ m$^2$/s, $u'=0.01$ m/s gives $\lambda=0.39$ m, $\mathrm{Re}_\lambda\approx3900$ ("high") but $L_O=0.56$ m is only $1.45\lambda$: buoyancy controls the Taylor scale, so $\mathrm{Re}_\lambda$ says nothing about isotropic scale separation.
+
+\textbf{Compressible, reacting, magnetised flows.} The dissipation contains extra parts (dilatational, shock, Joule), so $\varepsilon=15\nu\langle(\partial_xu)^2\rangle$ fails.
+
+\textbf{Low Reynolds number.} Then $L\sim\lambda\sim\eta$ and $\lambda$ is no longer ``intermediate''.
+
+\textbf{Remember.} $\lambda$ is a second-order, local-gradient statistic; it is a useful single number only when one gradient correlation represents all of them, i.e.\ in near-isotropic turbulence. Elsewhere report directional or local values.
+\end{qa}
+
+\begin{qa}[notebook Q1834]{How is the Taylor-scale Reynolds number $\mathrm{Re}_\lambda=u'\lambda/\nu$ used (a) to follow the decay of grid turbulence, (b) to estimate the resolution needed by a direct numerical simulation, and (c) to judge whether an inertial range exists, and why is $\mathrm{Re}_\lambda\gtrsim100$ often quoted as the minimum for a well-developed inertial range?}\label{ch13:cp-q1834}
+Here $u'$ is the rms velocity fluctuation of one component, $\lambda=(15\nu u'^2/\varepsilon)^{1/2}$ the Taylor microscale, $\varepsilon$ the dissipation rate, $k=\tfrac32u'^2$, $\eta$ and $L$ the Kolmogorov and energy-containing lengths.
+
+\textbf{(a) Grid turbulence.} Downstream of a grid the turbulence decays freely: $k\propto t^{-n}$ with $t=(x-x_0)/U$ ($x_0$ virtual origin, $U$ mean speed). Since $\varepsilon=-\mathrm dk/\mathrm dt=nk/t$, $\lambda^2=15\nu u'^2/\varepsilon=10\nu t/n$, so $\lambda\propto t^{1/2}$ grows while $u'\propto t^{-n/2}$ falls, and $\mathrm{Re}_\lambda\propto t^{(1-n)/2}$. For $n=1.25$ the exponent is $-0.125$: between $x-x_0=4$ and $16$ units, $\mathrm{Re}_\lambda$ only drops to $4^{-0.125}=0.84$ of its value. It is a slowly varying label of the stage of decay, and a decay exponent $n=1$ would keep $\mathrm{Re}_\lambda$ constant.
+
+\textbf{(b) DNS.} Resolving $\eta$ needs $N\propto L/\eta=(3\mathrm{Re}_\lambda^2/20)^{3/4}\propto\mathrm{Re}_\lambda^{3/2}$ points per direction (derivation in \qref{ch13:qa-ReL}), $N^3\propto\mathrm{Re}_\lambda^{9/2}$ in total and, since the time step scales with $\eta/u'$, about $\mathrm{Re}_\lambda^{3/2}$ steps: cost $\propto\mathrm{Re}_\lambda^6$. In numbers $L/\eta=241$ at $\mathrm{Re}_\lambda=100$ and $7622$ at $1000$, so $N^3$ grows from $1.4\times10^7$ to $4.4\times10^{11}$ and the total cost by about $10^6$.
+
+\textbf{(c) Inertial range.} It lies between the dissipation range ($\ell_{DI}\approx60\eta$) and the energy-containing range ($\ell_{EI}\approx L/6$), so it exists only if $L/\eta\gtrsim360$. With $L/\eta=241$ at $\mathrm{Re}_\lambda=100$ that ratio is $0.67$; it becomes $1$ at $\mathrm{Re}_\lambda\approx130$ and $10$ (one decade) at $\approx600$ (computed). So $\mathrm{Re}_\lambda\gtrsim100$ is where a $-5/3$-like region first appears, with strong viscous and energy-containing contamination, and is a lower rule-of-thumb limit rather than a threshold for a clean decade. Below $\mathrm{Re}_\lambda\sim50$ the spectrum goes straight from the large scales to dissipation.
+
+\textbf{Remember.} Prefactors depend on the definitions; the exponents $3/2$ and $9/2$ are robust.
+\end{qa}

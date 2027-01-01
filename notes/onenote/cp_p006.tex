@@ -1,0 +1,330 @@
+%%CH 13
+\begin{qa}[notebook P122]{A scalar field $g(\bm x)$ is periodic in a cubic box of side $\Lambda$ and has the Fourier coefficients $\hat g(\bm\kappa)=\langle g\,\ee^{-\ii\bm\kappa\cdot\bm x}\rangle_\Lambda$, where $\langle\cdot\rangle_\Lambda$ is the average over the box and $\bm\kappa=2\pi\bm n/\Lambda$ with $\bm n$ an integer vector. Show that the Fourier coefficient of the Laplacian is $\widehat{\nabla^2g}(\bm\kappa)=-\kappa^2\hat g(\bm\kappa)$, with $\kappa=|\bm\kappa|$.}\label{ch13:cp-p122}
+\textbf{Idea.} Each Fourier mode $\ee^{\ii\bm\kappa\cdot\bm x}$ is an eigenfunction of every derivative, so differentiation becomes multiplication; the Laplacian is the sum of three second derivatives.
+
+\textbf{Step 1: one derivative.} By definition $\widehat{\partial_jg}(\bm\kappa)=\Lambda^{-3}\int_{\rm box}\partial_jg\;\ee^{-\ii\bm\kappa\cdot\bm x}\,\dd\bm x$. Integrate by parts in $x_j$:
+\[
+\widehat{\partial_jg}=\Lambda^{-3}\Big[g\,\ee^{-\ii\bm\kappa\cdot\bm x}\Big]_{\rm faces}+\ii\kappa_j\Lambda^{-3}\int g\,\ee^{-\ii\bm\kappa\cdot\bm x}\dd\bm x=\ii\kappa_j\hat g(\bm\kappa).
+\]
+The boundary term vanishes because $g$ and $\ee^{-\ii\bm\kappa\cdot\bm x}$ take the same values on opposite faces of the box (periodicity, $\kappa_j\Lambda\in2\pi\mathbb Z$) while the outward normals are opposite, so the two face contributions cancel.
+
+\textbf{Step 2: repeat.} Apply the rule to $\partial_jg$ in place of $g$: $\widehat{\partial_j\partial_jg}=\ii\kappa_j\,\widehat{\partial_jg}=(\ii\kappa_j)^2\hat g=-\kappa_j^2\hat g$ (no sum on $j$).
+
+\textbf{Step 3: sum over $j=1,2,3$.}
+\[
+\widehat{\nabla^2g}=\sum_{j=1}^3\widehat{\partial_j\partial_jg}=-(\kappa_1^2+\kappa_2^2+\kappa_3^2)\hat g=-\kappa^2\hat g(\bm\kappa).\qquad\blacksquare
+\]
+\textbf{Check.} For $g=\cos(2x_1)$ one has $\nabla^2g=-4g$, and $\hat g$ is non-zero only at $\bm\kappa=(\pm2,0,0)$ where $\kappa^2=4$. \emph{What to remember.} $\nabla\to\ii\bm\kappa$, $\nabla^2\to-\kappa^2$: the viscous term $\nu\nabla^2\bm u$ damps a mode at the rate $\nu\kappa^2$, fastest for the smallest eddies.
+\end{qa}
+
+\begin{qa}[notebook P123]{A velocity field $\bm u(\bm x,t)$ is periodic in a cubic box of side $\Lambda$ and has the Fourier coefficients $\hat{\bm u}(\bm\kappa,t)=\langle\bm u\,\ee^{-\ii\bm\kappa\cdot\bm x}\rangle_\Lambda$, where $\langle\cdot\rangle_\Lambda$ is the volume average over the box. If the box-averaged velocity $\langle\bm u\rangle_\Lambda$ is zero, show that the coefficient of the zeroth (zero-wavenumber) mode vanishes, $\hat{\bm u}(\bm 0,t)=\bm 0$.}\label{ch13:cp-p123}
+Set $\bm\kappa=\bm0$ in the definition. The exponential becomes $\ee^{0}=1$, so
+\[
+\hat{\bm u}(\bm0,t)=\big\langle\bm u(\bm x,t)\cdot1\big\rangle_\Lambda=\langle\bm u\rangle_\Lambda=\bm0 .
+\]
+\textbf{Meaning.} The mode $\bm\kappa=\bm0$ is a uniform velocity, i.e.\ a steady translation of the whole box; it is the mean flow. Its coefficient is exactly the box average. Removing the mean flow (working in a frame moving with it, which is allowed by Galilean invariance) leaves only $\bm\kappa\neq\bm0$ modes, and in the expansion $\bm u=\sum_{\bm\kappa}\hat{\bm u}\,\ee^{\ii\bm\kappa\cdot\bm x}$ the sum may omit $\bm\kappa=\bm0$. For incompressible flow in a periodic box the mean velocity is in fact constant in time (the mean pressure gradient is zero), so once it is zero it stays zero.
+\end{qa}
+
+\begin{qa}[notebook P127]{A homogeneous turbulent velocity field is represented in a periodic box of side $\Lambda$ by $u_i(\bm x)=\sum_{\bm\kappa}\hat u_i(\bm\kappa)\ee^{\ii\bm\kappa\cdot\bm x}$ with $\hat u_i(\bm\kappa)=\langle u_i\ee^{-\ii\bm\kappa\cdot\bm x}\rangle_\Lambda$, and the two-point correlation is $R_{ij}(\bm r)=\langle u_i(\bm x')u_j(\bm x'+\bm r)\rangle$ with Fourier coefficient $\hat R_{ij}(\bm\kappa)=\langle R_{ij}(\bm r)\ee^{-\ii\bm\kappa\cdot\bm r}\rangle_\Lambda$. Show that the covariance of two Fourier coefficients is $\langle\hat u_i(\bm\kappa')\hat u_j(\bm\kappa)\rangle=\hat R_{ij}(\bm\kappa)\,\delta_{\bm\kappa,-\bm\kappa'}$ (a Kronecker delta), and by setting $\bm\kappa'=-\bm\kappa$ conclude that $\hat R_{ij}(\bm\kappa)=\langle\hat u_i^*(\bm\kappa)\hat u_j(\bm\kappa)\rangle$.}\label{ch13:cp-p127}
+\textbf{Step 1: write the product as a double box average.} Insert the definitions, $\hat u_i(\bm\kappa')=\Lambda^{-3}\int u_i(\bm x')\ee^{-\ii\bm\kappa'\cdot\bm x'}\dd\bm x'$ and the same for $\hat u_j(\bm\kappa)$ with $\bm x$. Then
+\[
+\langle\hat u_i(\bm\kappa')\hat u_j(\bm\kappa)\rangle=\Lambda^{-6}\iint\langle u_i(\bm x')u_j(\bm x)\rangle\,\ee^{-\ii(\bm\kappa'\cdot\bm x'+\bm\kappa\cdot\bm x)}\dd\bm x'\dd\bm x,
+\]
+where the ensemble average $\langle\cdot\rangle$ can be taken inside the integrals because the integrals are linear.
+
+\textbf{Step 2: use homogeneity.} Substitute $\bm x=\bm x'+\bm r$. In homogeneous turbulence $\langle u_i(\bm x')u_j(\bm x'+\bm r)\rangle=R_{ij}(\bm r)$ does not depend on $\bm x'$, and by periodicity $\bm r$ also runs over one box. The exponent splits: $\bm\kappa'\cdot\bm x'+\bm\kappa\cdot(\bm x'+\bm r)=\bm x'\cdot(\bm\kappa'+\bm\kappa)+\bm\kappa\cdot\bm r$. Hence the double integral factorises into two single box averages:
+\[
+\langle\hat u_i(\bm\kappa')\hat u_j(\bm\kappa)\rangle=\big\langle R_{ij}(\bm r)\ee^{-\ii\bm\kappa\cdot\bm r}\big\rangle_\Lambda\,\big\langle\ee^{-\ii\bm x'\cdot(\bm\kappa'+\bm\kappa)}\big\rangle_\Lambda .
+\]
+\textbf{Step 3: evaluate the factors.} The first factor is by definition $\hat R_{ij}(\bm\kappa)$. The second is the orthogonality relation of the Fourier modes: the average of $\ee^{-\ii\bm x'\cdot\bm q}$ over the box is $1$ if $\bm q=\bm0$ and $0$ for every other wavevector $\bm q=2\pi\bm n/\Lambda$ (each exponential then completes a whole number of periods), i.e.\ it equals $\delta_{\bm\kappa',-\bm\kappa}$. Therefore
+\[
+\langle\hat u_i(\bm\kappa')\hat u_j(\bm\kappa)\rangle=\hat R_{ij}(\bm\kappa)\,\delta_{\bm\kappa',-\bm\kappa}.
+\]
+\textbf{Step 4: the special case.} Take $\bm\kappa'=-\bm\kappa$. Because $u_i$ is real, $\hat u_i(-\bm\kappa)=\hat u_i^*(\bm\kappa)$ (conjugate symmetry), so
+\[
+\hat R_{ij}(\bm\kappa)=\langle\hat u_i^*(\bm\kappa)\hat u_j(\bm\kappa)\rangle.
+\]
+\textbf{What it says.} In homogeneous turbulence different Fourier modes are uncorrelated (only $\bm\kappa$ and $-\bm\kappa$, which are conjugates of each other, are tied); the correlation tensor is the diagonal of the covariance matrix of the modes. \emph{Common mistake}: forgetting that homogeneity is what makes the average independent of $\bm x'$; for inhomogeneous turbulence different wavenumbers are correlated.
+\end{qa}
+
+\begin{qa}[notebook P128]{In homogeneous turbulence in a periodic box of side $\Lambda$ the velocity is $u_i(\bm x)=\sum_{\bm\kappa'}\hat u_i(\bm\kappa')\ee^{\ii\bm\kappa'\cdot\bm x}$ and $u_j(\bm x+\bm r)=\sum_{\bm\kappa}\hat u_j(\bm\kappa)\ee^{\ii\bm\kappa\cdot(\bm x+\bm r)}$. Starting from these two expansions, show that the two-point correlation $R_{ij}(\bm r)=\langle u_i(\bm x)u_j(\bm x+\bm r)\rangle$ is the Fourier series $R_{ij}(\bm r)=\sum_{\bm\kappa}\ee^{\ii\bm\kappa\cdot\bm r}\langle\hat u_i^*(\bm\kappa)\hat u_j(\bm\kappa)\rangle$.}\label{ch13:cp-p128}
+\textbf{Step 1: multiply and average over the box.} Insert the two expansions:
+\[
+u_i(\bm x)u_j(\bm x+\bm r)=\sum_{\bm\kappa'}\sum_{\bm\kappa}\hat u_i(\bm\kappa')\hat u_j(\bm\kappa)\,\ee^{\ii\bm\kappa\cdot\bm r}\,\ee^{\ii(\bm\kappa'+\bm\kappa)\cdot\bm x}.
+\]
+Average over the position $\bm x$ in the box (in homogeneous turbulence the ensemble average equals this average, and does not depend on $\bm x$). The only $\bm x$-dependence is $\ee^{\ii(\bm\kappa'+\bm\kappa)\cdot\bm x}$, whose box average is the Kronecker delta $\delta_{\bm\kappa',-\bm\kappa}$ (orthogonality of Fourier modes): the double sum collapses to a single sum over $\bm\kappa$ with $\bm\kappa'=-\bm\kappa$.
+
+\textbf{Step 2: conjugate symmetry.} With $\bm\kappa'=-\bm\kappa$ the coefficient is $\hat u_i(-\bm\kappa)=\hat u_i^*(\bm\kappa)$ since $u_i$ is real. Hence
+\[
+R_{ij}(\bm r)=\langle R_{ij}(\bm r)\rangle_\Lambda=\sum_{\bm\kappa}\ee^{\ii\bm\kappa\cdot\bm r}\,\langle\hat u_i^*(\bm\kappa)\hat u_j(\bm\kappa)\rangle=\sum_{\bm\kappa}\ee^{\ii\bm\kappa\cdot\bm r}\hat R_{ij}(\bm\kappa).
+\]
+\textbf{Reading.} This is the inverse of $\hat R_{ij}=\langle R_{ij}\ee^{-\ii\bm\kappa\cdot\bm r}\rangle_\Lambda$: the correlation function is a superposition of waves $\ee^{\ii\bm\kappa\cdot\bm r}$, each weighted by the mean-square strength of the corresponding velocity mode. At $\bm r=\bm0$ it gives $\langle u_iu_j\rangle=\sum_{\bm\kappa}\hat R_{ij}$, the Reynolds stress as a sum over eddy sizes.
+\end{qa}
+
+\begin{qa}[notebook P129]{For a velocity field in a periodic box define the spectrum tensor of the Fourier coefficients $\hat R_{ij}(\bm\kappa)=\langle\hat u_i^*(\bm\kappa)\hat u_j(\bm\kappa)\rangle$, where $\hat u_i(\bm\kappa)$ are the Fourier coefficients of the velocity and $u_i$ is real and incompressible ($\kappa_j\hat u_j=0$). Show that (a) $\hat R_{ii}(\bm\kappa)\ge0$ for each $i$ without summation, and that the trace $\hat R_{ii}$ (summed over $i$) is non-negative; (b) $\hat R_{ij}(\bm\kappa)=\hat R_{ji}(-\bm\kappa)=\hat R_{ji}^*(\bm\kappa)$; (c) $\kappa_i\hat R_{ij}(\bm\kappa)=\kappa_j\hat R_{ij}(\bm\kappa)=0$. These also hold for the velocity-spectrum tensor $\Phi_{ij}(\bm\kappa)$.}\label{ch13:cp-p129}
+\textbf{(a) Positivity.} For $i=j$ (no sum) $\hat R_{ii}=\langle\hat u_i^*\hat u_i\rangle=\langle|\hat u_i|^2\rangle\ge0$, an average of non-negative numbers. Summing over $i$, $\hat R_{ii}=\langle|\hat{\bm u}|^2\rangle\ge0$.
+
+\textbf{(b) Symmetries.} Since $\hat R_{ij}(\bm\kappa)=\langle\hat u_i^*(\bm\kappa)\hat u_j(\bm\kappa)\rangle$,
+\[
+\hat R_{ji}^*(\bm\kappa)=\langle\hat u_j^*(\bm\kappa)\hat u_i(\bm\kappa)\rangle^*=\langle\hat u_j(\bm\kappa)\hat u_i^*(\bm\kappa)\rangle=\hat R_{ij}(\bm\kappa),
+\]
+so $\hat R_{ij}$ is a Hermitian matrix. Further $\hat R_{ji}(-\bm\kappa)=\langle\hat u_j^*(-\bm\kappa)\hat u_i(-\bm\kappa)\rangle=\langle\hat u_j(\bm\kappa)\hat u_i^*(\bm\kappa)\rangle$ because $\hat u(-\bm\kappa)=\hat u^*(\bm\kappa)$ for a real field; this equals $\hat R_{ij}(\bm\kappa)$.
+
+\textbf{(c) Incompressibility.} $\nabla\cdot\bm u=0$ gives $\kappa_j\hat u_j(\bm\kappa)=0$ (each derivative is multiplication by $\ii\kappa_j$). Then $\kappa_j\hat R_{ij}=\langle\hat u_i^*\,\kappa_j\hat u_j\rangle=0$. For the other index, $\kappa$ is real, so also $\kappa_i\hat u_i^*=(\kappa_i\hat u_i)^*=0$ and $\kappa_i\hat R_{ij}=\langle(\kappa_i\hat u_i^*)\hat u_j\rangle=0$.
+
+\textbf{Why $\Phi_{ij}$ too.} In the limit of an infinite box, $\Phi_{ij}(\bm\kappa)=\hat R_{ij}(\bm\kappa)/(2\pi/\Lambda)^3$: the same tensor divided by a positive constant (the volume per mode in wavenumber space). All three properties are unchanged by positive scaling. \emph{Physical reading}: each mode carries non-negative energy; the velocity of a mode is perpendicular to its wavevector (incompressible waves are transverse).
+\end{qa}
+
+\begin{qa}[notebook P130]{Let $\hat u_i(\bm\kappa)$ be the Fourier coefficients of a real incompressible velocity field in a periodic box, $\hat R_{ij}(\bm\kappa)=\langle\hat u_i^*\hat u_j\rangle$ their spectrum tensor, and $\bm Y$ any constant real vector. With $\hat g(\bm\kappa)=\bm Y\cdot\hat{\bm u}(\bm\kappa)$, show that $Y_iY_j\hat R_{ij}(\bm\kappa)=\langle\hat g^*\hat g\rangle\ge0$, so that both $\hat R_{ij}$ and the velocity-spectrum tensor $\Phi_{ij}$ are positive semi-definite, $Y_iY_j\hat R_{ij}\ge0$ and $Y_iY_j\Phi_{ij}\ge0$ for every $\bm Y$.}\label{ch13:cp-p130}
+\textbf{Step 1.} Because $\bm Y$ is real, $\hat g^*=Y_i\hat u_i^*$ (conjugation does not touch $Y_i$), and $\hat g=Y_j\hat u_j$. Thus
+\[
+\langle\hat g^*\hat g\rangle=Y_iY_j\langle\hat u_i^*\hat u_j\rangle=Y_iY_j\hat R_{ij}(\bm\kappa).
+\]
+\textbf{Step 2.} The left side is $\langle|\hat g|^2\rangle\ge0$, so $Y_iY_j\hat R_{ij}\ge0$ for every constant vector $\bm Y$: the matrix $\hat R_{ij}$ is positive semi-definite (non-negative real quadratic form; it is also Hermitian, \qref{ch13:cp-p129}). Since $\Phi_{ij}=\hat R_{ij}/(2\pi/\Lambda)^3$ differs by a positive factor, $Y_iY_j\Phi_{ij}\ge0$ too.
+
+\textbf{Why it is stronger.} Choosing $\bm Y=\bm e_i$ gives only the diagonal statement $\hat R_{ii}\ge0$ (no sum). The quadratic form being non-negative for all $\bm Y$ means all eigenvalues of the Hermitian matrix are non-negative; in particular $|\hat R_{ij}|^2\le\hat R_{ii}\hat R_{jj}$ (no sum), a Cauchy--Schwarz bound on how large the cross-correlation of two components of a mode can be. This bound is used when the small-wavenumber behaviour of $\Phi_{ij}$ is restricted (it forces the term linear in $\bm\kappa$ to vanish).
+\end{qa}
+
+\begin{qa}[notebook P131]{For a real incompressible velocity field in a periodic box with Fourier coefficients $\hat u_i(\bm\kappa)$ the energy of mode $\bm\kappa$ is $\hat E(\bm\kappa)=\tfrac12\hat R_{ii}(\bm\kappa)=\tfrac12\langle\hat u_i^*(\bm\kappa)\hat u_i(\bm\kappa)\rangle$ (summed over $i$). Show that $\hat E(\bm\kappa)$ is real and non-negative and that $\hat E(\bm\kappa)=\hat E(-\bm\kappa)$.}\label{ch13:cp-p131}
+\textbf{Real and non-negative.} The sum over $i$ gives $\hat u_i^*\hat u_i=|\hat u_1|^2+|\hat u_2|^2+|\hat u_3|^2$, a sum of squared moduli: real and $\ge0$ for every realisation, so its average is real and $\ge0$. Equivalently, it is the trace of the positive semi-definite Hermitian matrix $\hat R_{ij}$.
+
+\textbf{Even in $\bm\kappa$.} The field $u_i$ is real, hence $\hat u_i(-\bm\kappa)=\hat u_i^*(\bm\kappa)$. Therefore
+\[
+\hat E(-\bm\kappa)=\tfrac12\langle\hat u_i^*(-\bm\kappa)\hat u_i(-\bm\kappa)\rangle=\tfrac12\langle\hat u_i(\bm\kappa)\hat u_i^*(\bm\kappa)\rangle=\hat E(\bm\kappa).
+\]
+\textbf{Consequence.} Summing over all modes gives the kinetic energy per unit mass, $k=\tfrac12\langle u_iu_i\rangle=\sum_{\bm\kappa}\hat E(\bm\kappa)$, and the two modes $\pm\bm\kappa$ always carry equal shares (they are the cosine and sine parts of one real wave). The spectrum $E(\kappa)$ of a given wavenumber magnitude is the sum of $\hat E$ over the shell.
+\end{qa}
+
+\begin{qa}[notebook P132]{For a real incompressible homogeneous velocity field in a periodic box, $u_i=\sum_{\bm\kappa}\hat u_i(\bm\kappa)\ee^{\ii\bm\kappa\cdot\bm x}$, show that $\partial u_i/\partial x_k=\sum_{\bm\kappa}\ii\kappa_k\hat u_i(\bm\kappa)\ee^{\ii\bm\kappa\cdot\bm x}$, hence that $\langle\partial_ku_i\,\partial_\ell u_j\rangle=\sum_{\bm\kappa}\kappa_k\kappa_\ell\hat R_{ij}(\bm\kappa)=\int\kappa_k\kappa_\ell\Phi_{ij}(\bm\kappa)\,\dd\bm\kappa$ (the sum becoming an integral in a large box), and that the dissipation rate $\varepsilon=2\nu\langle S_{ij}S_{ij}\rangle$ ($S_{ij}$ the strain rate, $\nu$ the viscosity) equals $\sum_{\bm\kappa}2\nu\kappa^2\hat E(\bm\kappa)=\int\nu\kappa^2\Phi_{ii}(\bm\kappa)\,\dd\bm\kappa$.}\label{ch13:cp-p132}
+\textbf{Derivative.} Differentiate the series term by term; only the exponential depends on $x_k$: $\partial_k\ee^{\ii\bm\kappa\cdot\bm x}=\ii\kappa_k\ee^{\ii\bm\kappa\cdot\bm x}$. So the coefficient of $\partial_ku_i$ is $\ii\kappa_k\hat u_i$.
+
+\textbf{Covariance of gradients.} Multiply the series of $\partial_ku_i$ (wavenumber $\bm\kappa'$) and $\partial_\ell u_j$ (wavenumber $\bm\kappa$) and average. Orthogonality of the modes with homogeneity leaves only $\bm\kappa'=-\bm\kappa$ (\qref{ch13:cp-p127}). For that pair, $\ii\kappa'_k\hat u_i(\bm\kappa')=-\ii\kappa_k\hat u_i^*(\bm\kappa)$ and $\ii\kappa_\ell\hat u_j(\bm\kappa)$, whose product is $(-\ii)(\ii)\kappa_k\kappa_\ell\hat u_i^*\hat u_j=\kappa_k\kappa_\ell\hat u_i^*\hat u_j$. Averaging gives $\langle\partial_ku_i\partial_\ell u_j\rangle=\sum_{\bm\kappa}\kappa_k\kappa_\ell\hat R_{ij}(\bm\kappa)$. With $\Phi_{ij}=\hat R_{ij}/(2\pi/\Lambda)^3$ and $\sum_{\bm\kappa}\to(\Lambda/2\pi)^3\int\dd\bm\kappa$ the sum is the integral of $\kappa_k\kappa_\ell\Phi_{ij}$.
+
+\textbf{Dissipation.} In homogeneous incompressible flow $2\nu\langle S_{ij}S_{ij}\rangle=\nu\langle\partial_ku_i\partial_ku_i\rangle+\nu\langle\partial_ku_i\partial_iu_k\rangle$ and the second term is $\nu\,\partial_i\partial_k\langle u_iu_k\rangle=0$ (derivative of a homogeneous average, then incompressibility). Hence $\varepsilon=\nu\langle\partial_ku_i\partial_ku_i\rangle$. Take $k=\ell$, $i=j$ and sum: $\varepsilon=\nu\sum\kappa^2\hat R_{ii}=\sum2\nu\kappa^2\hat E$, and in integral form $\int\nu\kappa^2\Phi_{ii}\,\dd\bm\kappa=\int2\nu\kappa^2\cdot\tfrac12\Phi_{ii}\dd\bm\kappa$ (the form $\tfrac12\Phi_{ii}$ is the energy density).
+
+\textbf{What to remember.} Gradients weight each mode by $\kappa$: $\varepsilon$ is the $\kappa^2$-weighted energy. A mode at $\kappa=10$ with the same energy as one at $\kappa=1$ dissipates $100$ times faster. (The same result for the energy spectrum alone, $\varepsilon=2\nu\int_0^\infty\kappa^2E\,\dd\kappa$, is derived in the periodic-box question on the dissipation spectrum.)
+\end{qa}
+
+\begin{qa}[notebook P133]{Let $S(\kappa)$ be the sphere of radius $\kappa$ in wavenumber space with area element $\dd S$. Show that $\oint\dd S=4\pi\kappa^2$ and that $\oint\kappa_i\kappa_j\,\dd S=\tfrac43\pi\kappa^4\delta_{ij}$.}\label{ch13:cp-p133}
+\textbf{First integral.} The sphere area is $\oint\dd S=\int_0^{2\pi}\!\!\int_0^\pi\kappa^2\sin\theta\,\dd\theta\,\dd\phi=2\pi\kappa^2\cdot2=4\pi\kappa^2$.
+
+\textbf{Second integral by symmetry.} Define $T_{ij}=\oint\kappa_i\kappa_j\dd S$. A sphere looks the same after any rotation or reflection of the axes, so $T_{ij}$ cannot single out a direction: it is an isotropic second-rank tensor, i.e.\ a multiple of the identity, $T_{ij}=a\,\delta_{ij}$. Fix $a$ by the trace: $T_{ii}=\oint\kappa_i\kappa_i\dd S=\kappa^2\oint\dd S=4\pi\kappa^4$ (every point has $\kappa_i\kappa_i=\kappa^2$), while $a\delta_{ii}=3a$. Hence $a=\tfrac43\pi\kappa^4$ and
+\[
+\oint\kappa_i\kappa_j\dd S=\tfrac43\pi\kappa^4\delta_{ij}.
+\]
+\textbf{Direct check.} With $\kappa_3=\kappa\cos\theta$, $\oint\kappa_3^2\dd S=2\pi\kappa^4\int_0^\pi\cos^2\theta\sin\theta\,\dd\theta=2\pi\kappa^4\cdot\tfrac23=\tfrac43\pi\kappa^4$, and an off-diagonal element such as $\oint\kappa_1\kappa_2\dd S$ contains $\int_0^{2\pi}\cos\phi\sin\phi\,\dd\phi=0$ (I also confirmed all three with a symbolic integration). \emph{Use}: these two identities are what turn the shell integral of an isotropic spectrum tensor into the scalar spectrum $E(\kappa)$ (next questions).
+\end{qa}
+
+\begin{qa}[notebook P134]{In isotropic turbulence the velocity-spectrum tensor has the general isotropic form $\Phi_{ij}(\bm\kappa)=A(\kappa)\delta_{ij}+B(\kappa)\kappa_i\kappa_j$ with scalar functions $A,B$ of $\kappa=|\bm\kappa|$, and the energy spectrum is $E(\kappa)=\oint\tfrac12\Phi_{ii}\,\dd S$ over the sphere of radius $\kappa$. Show that incompressibility, $\kappa_i\Phi_{ij}=0$, requires $B=-A/\kappa^2$; that $E(\kappa)=6\pi\kappa^2A+2\pi\kappa^4B$; and hence that $\Phi_{ij}(\bm\kappa)=\dfrac{E(\kappa)}{4\pi\kappa^2}\Big(\delta_{ij}-\dfrac{\kappa_i\kappa_j}{\kappa^2}\Big)$.}\label{ch13:cp-p134}
+\textbf{Incompressibility.} Contract with $\kappa_i$: $\kappa_i\Phi_{ij}=A\kappa_j+B\kappa^2\kappa_j=(A+B\kappa^2)\kappa_j$. This must vanish for every $\bm\kappa\neq\bm0$, so $A+B\kappa^2=0$, i.e.\ $B=-A/\kappa^2$: the tensor is a projector perpendicular to $\bm\kappa$, times $A$.
+
+\textbf{Energy spectrum.} The trace is $\Phi_{ii}=3A+B\kappa^2$, constant on the sphere. With $\oint\dd S=4\pi\kappa^2$,
+\[
+E=\tfrac12(3A+B\kappa^2)\,4\pi\kappa^2=6\pi\kappa^2A+2\pi\kappa^4B .
+\]
+\textbf{Eliminate $A,B$.} Insert $B=-A/\kappa^2$: $E=6\pi\kappa^2A-2\pi\kappa^2A=4\pi\kappa^2A$, so $A=E/(4\pi\kappa^2)$ and $B=-E/(4\pi\kappa^4)$. Therefore
+\[
+\Phi_{ij}=\frac{E(\kappa)}{4\pi\kappa^2}\Big(\delta_{ij}-\frac{\kappa_i\kappa_j}{\kappa^2}\Big).
+\]
+\textbf{Check.} The trace is $\Phi_{ii}=\dfrac{E}{4\pi\kappa^2}(3-1)=\dfrac{E}{2\pi\kappa^2}$ and $\oint\tfrac12\Phi_{ii}\dd S=\dfrac{E}{4\pi\kappa^2}\cdot4\pi\kappa^2=E$. \emph{Meaning}: in isotropic incompressible turbulence the whole tensor is fixed by the single scalar function $E(\kappa)$; the factor $\delta_{ij}-\kappa_i\kappa_j/\kappa^2$ keeps only the velocity components perpendicular to $\bm\kappa$.
+\end{qa}
+
+\begin{qa}[notebook P135]{The velocity-spectrum tensor $\Phi_{ij}(\bm\kappa)$ of incompressible homogeneous turbulence is analytic at $\bm\kappa=\bm0$, $\Phi_{ij}=\Phi^{(0)}_{ij}+\Phi^{(1)}_{ijk}\kappa_k+\Phi^{(2)}_{ijk\ell}\kappa_k\kappa_\ell+\cdots$ with constant tensors, and it is Hermitian, positive semi-definite and obeys $\kappa_i\Phi_{ij}=0$. Show that $\Phi^{(0)}_{ij}=0$, that $\Phi^{(1)}_{ijk}=0$, and that to leading order for small $\kappa$ the energy spectrum $E(\kappa)=\oint\tfrac12\Phi_{ii}\dd S$ is proportional to $\kappa^4$, $E(\kappa)=\tfrac{2\pi}3\kappa^4\Phi^{(2)}_{iik\ell}\delta_{k\ell}+\cdots$.}\label{ch13:cp-p135}
+\textbf{(1) $\Phi^{(0)}=0$.} Insert the expansion in $\kappa_i\Phi_{ij}=0$: $\kappa_i\Phi^{(0)}_{ij}+\kappa_i\kappa_k\Phi^{(1)}_{ijk}+\cdots=0$. The first term is the only one linear in $\bm\kappa$; for the sum to vanish for all small $\bm\kappa$ each power must vanish separately, so $\kappa_i\Phi^{(0)}_{ij}=0$ for every $\bm\kappa$, which forces $\Phi^{(0)}_{ij}=0$ (choose $\bm\kappa$ along each axis).
+
+\textbf{(2) $\Phi^{(1)}=0$.} Now the leading term is linear, $\Phi_{ii}\approx\Phi^{(1)}_{iik}\kappa_k$ for each $i$ (no sum on $i$). The diagonal element is a variance, $\Phi_{ii}\ge0$ at $\bm\kappa$ and also at $-\bm\kappa$; but the linear term changes sign, $\Phi^{(1)}_{iik}(-\kappa_k)=-\Phi^{(1)}_{iik}\kappa_k$, so both signs are non-negative only if $\Phi^{(1)}_{iik}=0$. Hence the diagonal is $O(\kappa^2)$. Positive semi-definiteness gives $|\Phi_{ij}|^2\le\Phi_{ii}\Phi_{jj}=O(\kappa^4)$ (the Cauchy--Schwarz bound of \qref{ch13:cp-p130}), so the off-diagonal elements are $O(\kappa^2)$ too. Thus no linear term survives: $\Phi^{(1)}_{ijk}=0$.
+
+\textbf{(3) Energy spectrum.} With $\Phi_{ii}=\Phi^{(2)}_{iik\ell}\kappa_k\kappa_\ell+O(\kappa^3)$ and $\oint\kappa_k\kappa_\ell\dd S=\tfrac43\pi\kappa^4\delta_{k\ell}$ (\qref{ch13:cp-p133}),
+\[
+E(\kappa)=\tfrac12\Phi^{(2)}_{iik\ell}\cdot\tfrac43\pi\kappa^4\delta_{k\ell}=\frac{2\pi}{3}\,\kappa^4\,\Phi^{(2)}_{iikk}+\cdots .
+\]
+\textbf{Caveat.} With $E=\oint\tfrac12\Phi_{ii}\dd S$ (the normalisation used in the preceding questions) the prefactor is $2\pi/3$; the exercise as copied shows $4\pi/3$, which would be the result with the factor $\tfrac12$ omitted (I checked the contraction numerically on a random tensor). \emph{Physical meaning}: analyticity plus incompressibility plus positivity make $E\propto\kappa^4$ the smallest power allowed for an analytic spectrum (Batchelor spectrum; the $\kappa^2$ Saffman spectrum needs a non-analytic $\Phi_{ij}$).
+\end{qa}
+
+\begin{qa}[notebook P143]{In the inertial range of high-Reynolds-number turbulence the energy spectrum is $E(\kappa)=C\varepsilon^{2/3}\kappa^{-5/3}$ ($C\approx1.5$, $\varepsilon$ the dissipation rate), with kinetic energy $k=\int_0^\infty E\,\dd\kappa$ and integral scale $L=k^{3/2}/\varepsilon$. Estimate the fraction of kinetic energy carried by wavenumbers larger than a given inertial-range wavenumber $\kappa$, and show that it is $1-k(0,\kappa)/k\approx\tfrac32C(\kappa L)^{-2/3}\approx1.28(\kappa L_{11})^{-2/3}$, where $L_{11}$ is the longitudinal integral length scale and $L\approx2.3L_{11}$; how good is this estimate?}\label{ch13:cp-p143}
+\textbf{Step 1: integrate the tail.} The energy at wavenumbers above $\kappa$ is
+\[
+\int_\kappa^\infty C\varepsilon^{2/3}\kappa'^{-5/3}\dd\kappa'=\tfrac32C\varepsilon^{2/3}\kappa^{-2/3},
+\]
+(the convergent upper limit means the dissipation range changes the integral negligibly while $\kappa\eta\ll1$, $\eta$ the Kolmogorov length).
+
+\textbf{Step 2: divide by $k$.} With $L=k^{3/2}/\varepsilon$, i.e.\ $k=(\varepsilon L)^{2/3}$:
+\[
+1-\frac{k(0,\kappa)}{k}=\frac{\tfrac32C\varepsilon^{2/3}\kappa^{-2/3}}{(\varepsilon L)^{2/3}}=\tfrac32C(\kappa L)^{-2/3}\approx2.25(\kappa L)^{-2/3}.
+\]
+\textbf{Step 3: use $L_{11}$.} For the model spectrum at high Reynolds number (Pope's model of \qref{ch29:pope}, which fixes $c_L$ so that $k=(\varepsilon L)^{2/3}$), the longitudinal integral scale $L_{11}=\frac{\pi}{2u_1^2}\int_0^\infty\frac{E}{\kappa}\dd\kappa$, $u_1^2=\tfrac23k$, evaluates to $L_{11}=0.430\,L$, i.e.\ $L=2.32\,L_{11}$ (computed numerically, and in closed form $\tfrac{9\pi}{20}Cc_L^{-5/6}$). Then $(\kappa L)^{-2/3}=(2.32)^{-2/3}(\kappa L_{11})^{-2/3}=0.570(\kappa L_{11})^{-2/3}$ and $2.25\times0.570=1.28$.
+
+\textbf{Accuracy.} Against the exact model-spectrum tail (energy fraction above $\kappa$, with $\kappa L_{11}$ in the first column) I find
+\begin{center}\begin{tabular}{rcccc}\toprule$\kappa L_{11}$&$3$&$10$&$30$&$100$\\\midrule model&$0.581$&$0.275$&$0.133$&$0.0595$\\estimate&$0.615$&$0.276$&$0.133$&$0.0594$\\\bottomrule\end{tabular}\end{center}
+so the estimate is within $1\%$ for $\kappa L_{11}\ge10$ and about $6\%$ high at $\kappa L_{11}=3$, where the spectrum starts to leave the $-5/3$ law. The notebook's Table 6.2 (energy fractions at fixed $\kappa L_{11}$) is not reproduced in the source text, but the same conclusion holds there: it is an inertial-range estimate that is good once $\kappa L_{11}\gtrsim10$. \emph{Meaning}: at $\kappa L_{11}=10$ still $28\%$ of the energy lies at smaller scales; the large eddies hold most of the energy but not all of it, and the energy above a wavenumber falls only as $\kappa^{-2/3}$, very slowly.
+\end{qa}
+
+%%CH 25
+\begin{qa}[notebook P124]{A velocity field $\bm u(\bm x)$ is periodic in a box and has the Fourier coefficients $\hat{\bm u}(\bm\kappa)$; its vorticity is $\bm\omega=\nabla\times\bm u$. Show that the vorticity coefficient is $\hat{\bm\omega}(\bm\kappa)=\ii\bm\kappa\times\hat{\bm u}(\bm\kappa)$ and that, for an incompressible field, $\bm\kappa$, $\hat{\bm u}$ and $\hat{\bm\omega}$ are mutually orthogonal (in the sense of the ordinary dot product $\bm a\cdot\bm b=a_ib_i$ without complex conjugation).}\label{ch25:cp-p124}
+\textbf{Transform of the curl.} In index form $\omega_i=\varepsilon_{ijk}\partial_ju_k$. Differentiation turns into multiplication by $\ii\kappa_j$ (integration by parts with periodic boundaries, as for any Fourier series), so $\hat\omega_i=\varepsilon_{ijk}\,\ii\kappa_j\hat u_k=\ii(\bm\kappa\times\hat{\bm u})_i$.
+
+\textbf{Orthogonality.}
+\begin{itemize}
+\item $\bm\kappa\cdot\hat{\bm u}=0$: this is incompressibility, $\nabla\cdot\bm u=0\Rightarrow\ii\kappa_j\hat u_j=0$.
+\item $\bm\kappa\cdot\hat{\bm\omega}=\ii\bm\kappa\cdot(\bm\kappa\times\hat{\bm u})=0$, since a vector dotted with its own cross product with another vector vanishes (the triple product with a repeated vector).
+\item $\hat{\bm u}\cdot\hat{\bm\omega}=\ii\hat{\bm u}\cdot(\bm\kappa\times\hat{\bm u})=0$ for the same reason.
+\end{itemize}
+\textbf{Picture.} Each Fourier mode is a plane wave of wavevector $\bm\kappa$. Its velocity and its vorticity both lie in the plane perpendicular to $\bm\kappa$, and $\hat{\bm\omega}=\ii\bm\kappa\times\hat{\bm u}$ is $\hat{\bm u}$ turned by $90^\circ$ in that plane and multiplied by $\kappa$: vorticity is velocity gradient, so it is larger at small scales by a factor $\kappa$. \emph{Caveat}: for complex vectors the orthogonality is for the bilinear product; with the Hermitian product, writing $\hat{\bm u}=\bm p+\ii\bm q$ with real $\bm p,\bm q$, one finds $\hat{\bm u}^*\!\cdot\hat{\bm\omega}=2\bm\kappa\cdot(\bm p\times\bm q)$, which is non-zero for a swirling (helical) mode.
+\end{qa}
+
+\begin{qa}[notebook P125]{An incompressible velocity field periodic in a box with zero mean, $\langle\bm u\rangle=\bm0$, is written as $\bm u=\nabla\phi+\nabla\times\bm B$, the sum of an irrotational part (velocity potential $\phi$) and a rotational part (vector potential $\bm B$ with $\nabla\cdot\bm B=0$). Show that $\phi$ is uniform, and find the relation between the Fourier coefficients $\hat{\bm B}(\bm\kappa)$ of $\bm B$ and $\hat{\bm\omega}(\bm\kappa)$ of the vorticity $\bm\omega=\nabla\times\bm u$.}\label{ch25:cp-p125}
+\textbf{Transform the decomposition.} With $\nabla\to\ii\bm\kappa$ (Fourier series, periodic fields),
+\[
+\hat{\bm u}=\ii\bm\kappa\,\hat\phi+\ii\bm\kappa\times\hat{\bm B}.
+\]
+\textbf{The potential is uniform.} Take the dot product with $\bm\kappa$. Incompressibility gives $\bm\kappa\cdot\hat{\bm u}=0$ and $\bm\kappa\cdot(\bm\kappa\times\hat{\bm B})=0$, leaving $0=\ii\kappa^2\hat\phi$. So $\hat\phi(\bm\kappa)=0$ for every $\bm\kappa\neq\bm0$. The only mode that could remain is $\bm\kappa=\bm0$, a constant, and a constant has zero gradient; ($\hat{\bm u}(\bm0)=\langle\bm u\rangle=\bm0$ confirms it adds no velocity). Hence $\phi$ is uniform and $\bm u=\nabla\times\bm B$ entirely: a periodic zero-mean incompressible flow is purely rotational.
+
+\textbf{Relation to vorticity.} Then $\hat{\bm u}=\ii\bm\kappa\times\hat{\bm B}$ and
+\[
+\hat{\bm\omega}=\ii\bm\kappa\times\hat{\bm u}=-\bm\kappa\times(\bm\kappa\times\hat{\bm B})=-\big[\bm\kappa(\bm\kappa\cdot\hat{\bm B})-\kappa^2\hat{\bm B}\big]=\kappa^2\hat{\bm B},
+\]
+using the identity $\bm a\times(\bm b\times\bm c)=\bm b(\bm a\cdot\bm c)-\bm c(\bm a\cdot\bm b)$ and $\bm\kappa\cdot\hat{\bm B}=0$ from $\nabla\cdot\bm B=0$. Thus
+\[
+\hat{\bm B}(\bm\kappa)=\hat{\bm\omega}(\bm\kappa)/\kappa^2\quad(\bm\kappa\neq\bm0).
+\]
+In physical space this is $-\nabla^2\bm B=\bm\omega$: the vector potential solves a Poisson equation with the vorticity as source, exactly as the electrostatic potential does with the charge density (this is the Biot--Savart law, $\bm u=\nabla\times\bm B$). \emph{Use}: given the vorticity one gets the velocity from $\hat{\bm u}=\ii\bm\kappa\times\hat{\bm\omega}/\kappa^2$.
+\end{qa}
+
+%%CH 29
+\begin{qa}[notebook P126]{Take a periodic incompressible velocity field with Fourier coefficients $\hat{\bm u}(\bm\kappa,t)$ and three wavevectors with $\bm\kappa_a+\bm\kappa_b+\bm\kappa_c=\bm0$. Let $\bm a=\hat{\bm u}(\bm\kappa_a)$, $\bm b=\hat{\bm u}(\bm\kappa_b)$, $\bm c=\hat{\bm u}(\bm\kappa_c)$, and suppose that at $t=0$ the only non-zero coefficients are at $\pm\bm\kappa_a,\pm\bm\kappa_b,\pm\bm\kappa_c$. Using the Fourier form of the Euler equations (the Navier--Stokes equations with $\nu=0$), $\dd\hat u_j/\dd t=-\ii\kappa_\ell P_{jk}(\bm\kappa)\sum_{\bm\kappa'}\hat u_k(\bm\kappa')\hat u_\ell(\bm\kappa-\bm\kappa')$ with $P_{jk}=\delta_{jk}-\kappa_j\kappa_k/\kappa^2$, show that at $t=0$: $\dd a_j/\dd t=-\ii\kappa_{a\ell}P_{jk}(\bm\kappa_a)(b_k^*c_\ell^*+c_k^*b_\ell^*)$; $\tfrac{\dd}{\dd t}\tfrac12\bm a\cdot\bm a^*=-\mathrm{Im}\{\bm a\!\cdot\!\bm b\,\bm\kappa_a\!\cdot\!\bm c+\bm a\!\cdot\!\bm c\,\bm\kappa_a\!\cdot\!\bm b\}$; the total $\tfrac{\dd}{\dd t}(\bm a\cdot\bm a^*+\bm b\cdot\bm b^*+\bm c\cdot\bm c^*)=0$; and find how many modes have a non-zero rate of change.}\label{ch29:cp-p126}
+\textbf{The equation in Fourier space.} The momentum equation $\partial_tu_j+\partial_\ell(u_\ell u_j)=-\rho^{-1}\partial_jp$ (written with $\partial_\ell u_\ell=0$) transforms to $\dd\hat u_j/\dd t+\ii\kappa_\ell\widehat{u_\ell u_j}=-\ii\kappa_j\hat p/\rho$. The pressure is fixed by $\kappa_j\hat u_j=0$: multiplying by $\kappa_j$ gives $\hat p\propto\kappa_j\kappa_\ell\widehat{u_\ell u_j}/\kappa^2$, which removes the part of the nonlinear term along $\bm\kappa$ (the projector $P_{jk}$). The product $u_ku_\ell$ becomes the convolution $\sum_{\bm\kappa'}\hat u_k(\bm\kappa')\hat u_\ell(\bm\kappa-\bm\kappa')$, the formula quoted in the question.
+
+\textbf{Which pairs feed $\bm\kappa_a$?} Only the six listed wavevectors are populated, so we need pairs $\bm\kappa'+\bm\kappa''=\bm\kappa_a$ from the set. Since $\bm\kappa_b+\bm\kappa_c=-\bm\kappa_a$, the pairs are $(-\bm\kappa_b,-\bm\kappa_c)$ and $(-\bm\kappa_c,-\bm\kappa_b)$ (no other pair of the six adds to $\bm\kappa_a$). Reality of the field gives $\hat{\bm u}(-\bm\kappa)=\hat{\bm u}^*(\bm\kappa)$, so the two pairs give $b_k^*c_\ell^*+c_k^*b_\ell^*$ and
+\[
+\frac{\dd a_j}{\dd t}=-\ii\kappa_{a\ell}P_{jk}(\bm\kappa_a)\big(b^*_kc^*_\ell+c^*_kb^*_\ell\big).
+\]
+\textbf{Energy of mode $a$.} Since $\bm\kappa_a\cdot\bm a=0$ (incompressible), $\bm a^*$ is perpendicular to $\bm\kappa_a$ and the projector leaves it unchanged, $a^*_jP_{jk}=a^*_k$. Then
+\[
+\tfrac{\dd}{\dd t}\tfrac12\bm a\cdot\bm a^*=\mathrm{Re}\Big(a_j^*\frac{\dd a_j}{\dd t}\Big)=\mathrm{Re}\Big(-\ii\big[(\bm a^*\!\cdot\!\bm b^*)(\bm\kappa_a\!\cdot\!\bm c^*)+(\bm a^*\!\cdot\!\bm c^*)(\bm\kappa_a\!\cdot\!\bm b^*)\big]\Big).
+\]
+The bracket is the complex conjugate $W^*$ of $W=(\bm a\!\cdot\!\bm b)(\bm\kappa_a\!\cdot\!\bm c)+(\bm a\!\cdot\!\bm c)(\bm\kappa_a\!\cdot\!\bm b)$ (the $\bm\kappa$ are real), and $\mathrm{Re}(-\ii W^*)=\mathrm{Re}(-\ii(W_r-\ii W_i))=-W_i$. So $\tfrac{\dd}{\dd t}\tfrac12\bm a\cdot\bm a^*=-\mathrm{Im}\,W$, as stated.
+
+\textbf{Conservation.} The same argument for $b$ and $c$ (cyclic permutation) gives
+\[
+\tfrac{\dd}{\dd t}\tfrac12\bm b\cdot\bm b^*=-\mathrm{Im}\{(\bm b\!\cdot\!\bm c)(\bm\kappa_b\!\cdot\!\bm a)+(\bm b\!\cdot\!\bm a)(\bm\kappa_b\!\cdot\!\bm c)\},\quad
+\tfrac{\dd}{\dd t}\tfrac12\bm c\cdot\bm c^*=-\mathrm{Im}\{(\bm c\!\cdot\!\bm a)(\bm\kappa_c\!\cdot\!\bm b)+(\bm c\!\cdot\!\bm b)(\bm\kappa_c\!\cdot\!\bm a)\}.
+\]
+Collect the coefficient of $\bm a\!\cdot\!\bm b$ in the sum: $\bm\kappa_a\!\cdot\!\bm c+\bm\kappa_b\!\cdot\!\bm c=(\bm\kappa_a+\bm\kappa_b)\!\cdot\!\bm c=-\bm\kappa_c\!\cdot\!\bm c=0$; likewise the coefficient of $\bm b\!\cdot\!\bm c$ is $-\bm\kappa_a\!\cdot\!\bm a=0$ and that of $\bm a\!\cdot\!\bm c$ is $-\bm\kappa_b\!\cdot\!\bm b=0$. Hence $\tfrac{\dd}{\dd t}(\bm a\!\cdot\!\bm a^*+\bm b\!\cdot\!\bm b^*+\bm c\!\cdot\!\bm c^*)=0$: the triad exchanges energy among its three members, with no loss, as the Euler equations demand.
+
+\textbf{How many modes change?} A mode $\bm\kappa$ has a non-zero rate if it is a sum of two populated wavevectors. All sums: $\pm\bm\kappa_a,\pm\bm\kappa_b,\pm\bm\kappa_c$ (e.g.\ $\bm\kappa_b+\bm\kappa_c=-\bm\kappa_a$): $6$ modes; the differences $\pm(\bm\kappa_a-\bm\kappa_b)$, $\pm(\bm\kappa_b-\bm\kappa_c)$, $\pm(\bm\kappa_c-\bm\kappa_a)$: $6$ new modes; the doubles $\pm2\bm\kappa_a,\pm2\bm\kappa_b,\pm2\bm\kappa_c$: the rate is proportional to $\bm\kappa_a\!\cdot\!\bm a=0$, so these stay zero; the zero mode $\bm\kappa=\bm0$ has a factor $\kappa_\ell=0$. So \textbf{12 modes} change at $t=0$ (I confirmed this numerically with random complex amplitudes: 12 non-zero rates among the 18 candidate wavevectors, and the three energy rates, $-0.97,\,2.38,\,-1.41$ in one example, sum to $10^{-16}$). The exercise as copied states $24$; I could not reproduce that number and believe it is a misprint (or counts the same modes differently).
+
+\textbf{Sketch.} $\bm\kappa_a,\bm\kappa_b,\bm\kappa_c$ close into a triangle, so they lie in one plane through the origin. Draw the six original points $\pm\bm\kappa_{a,b,c}$ (the vertices of the triangle and of its point reflection, a hexagon for an equilateral triad), and the six difference points $\pm(\bm\kappa_a-\bm\kappa_b)$ etc., which lie further out in the directions halfway between the hexagon vertices, at $\sqrt3$ times the radius for an equilateral triad. \emph{Lesson}: the quadratic nonlinearity creates modes at sums and differences of existing wavevectors (energy spreads to new wavenumbers) but the triad sum $\bm\kappa_a+\bm\kappa_b+\bm\kappa_c=\bm0$ conserves energy exactly.
+\end{qa}
+
+\begin{qa}[notebook P136]{In homogeneous turbulence the two-point correlation $R_{ij}(\bm r)=\langle u_i(\bm x)u_j(\bm x+\bm r)\rangle$ and the velocity-spectrum tensor $\Phi_{ij}(\bm\kappa)$ form a Fourier pair, $R_{ij}(\bm r)=\int\Phi_{ij}(\bm\kappa)\ee^{\ii\bm\kappa\cdot\bm r}\dd\bm\kappa$, and the one-dimensional spectrum $E_{22}(\kappa_1)$ is defined by $R_{22}(\bm e_1r_1)=\int_{-\infty}^\infty\tfrac12E_{22}(\kappa_1)\ee^{\ii\kappa_1r_1}\dd\kappa_1$, the correlation of $u_2$ along the $x_1$ axis. Show that $R_{22}(\bm e_1r_1)=\int_{-\infty}^\infty\big[\iint\Phi_{22}\dd\kappa_2\dd\kappa_3\big]\ee^{\ii\kappa_1r_1}\dd\kappa_1$ and hence that $E_{22}(\kappa_1)=2\iint\Phi_{22}(\bm\kappa)\dd\kappa_2\dd\kappa_3$.}\label{ch29:cp-p136}
+\textbf{Step 1: restrict the separation to the $x_1$ axis.} Put $\bm r=r_1\bm e_1$ in the Fourier pair. Then $\bm\kappa\cdot\bm r=\kappa_1r_1$ and the exponential no longer contains $\kappa_2,\kappa_3$:
+\[
+R_{22}(\bm e_1r_1)=\int_{-\infty}^\infty\Big[\int_{-\infty}^\infty\!\!\int_{-\infty}^\infty\Phi_{22}(\bm\kappa)\,\dd\kappa_2\dd\kappa_3\Big]\ee^{\ii\kappa_1r_1}\dd\kappa_1 ,
+\]
+a Fourier integral in $\kappa_1$ alone, with the two other wavenumbers integrated out (the one-dimensional measurement along a line cannot tell the directions of the waves apart, it folds them onto $\kappa_1$).
+
+\textbf{Step 2: compare with the definition.} The definition writes the same function as $\int\tfrac12E_{22}(\kappa_1)\ee^{\ii\kappa_1r_1}\dd\kappa_1$. A function and its Fourier transform determine each other uniquely, so the two integrands must agree:
+\[
+\tfrac12E_{22}(\kappa_1)=\iint\Phi_{22}\,\dd\kappa_2\dd\kappa_3\quad\Rightarrow\quad E_{22}(\kappa_1)=2\iint\Phi_{22}\,\dd\kappa_2\dd\kappa_3 .
+\]
+\textbf{Check of normalisation.} Setting $r_1=0$: $\langle u_2^2\rangle=\int_{-\infty}^\infty\tfrac12E_{22}\dd\kappa_1=\int_0^\infty E_{22}\dd\kappa_1$ (the spectrum is even in $\kappa_1$), i.e.\ $E_{22}$ is the one-sided spectrum of the component $u_2$.
+\end{qa}
+
+\begin{qa}[notebook P137]{In isotropic turbulence the longitudinal one-dimensional spectrum $E_{11}(\kappa_1)$ (one-sided, $\int_0^\infty E_{11}\dd\kappa_1=\langle u_1^2\rangle$) is related to the three-dimensional energy spectrum $E(\kappa)$ by $E_{11}(\kappa_1)=\int_{\kappa_1}^\infty\dfrac{E(\kappa)}{\kappa}\Big(1-\dfrac{\kappa_1^2}{\kappa^2}\Big)\dd\kappa$. Differentiate to show that $\dfrac{\dd E_{11}}{\dd\kappa_1}=-2\kappa_1\int_{\kappa_1}^\infty E\kappa^{-3}\dd\kappa$ and $\dfrac{\dd^2E_{11}}{\dd\kappa_1^2}=\dfrac{2E(\kappa_1)}{\kappa_1^2}-2\int_{\kappa_1}^\infty E\kappa^{-3}\dd\kappa$; hence obtain $E(\kappa)=\tfrac12\kappa^3\dfrac{\dd}{\dd\kappa}\Big(\dfrac1\kappa\dfrac{\dd E_{11}}{\dd\kappa}\Big)$ and show that $E_{11}$ is a monotonically decreasing function of $\kappa_1$, so that it is largest at $\kappa_1=0$.}\label{ch29:cp-p137}
+\textbf{First derivative.} Use Leibniz's rule for an integral with $\kappa_1$ in the lower limit and in the integrand. The boundary term is minus the integrand at $\kappa=\kappa_1$, which contains the factor $1-\kappa_1^2/\kappa_1^2=0$, so it vanishes. The integrand depends on $\kappa_1$ through $-\kappa_1^2\kappa^{-3}E$:
+\[
+\frac{\dd E_{11}}{\dd\kappa_1}=-2\kappa_1\int_{\kappa_1}^\infty E(\kappa)\kappa^{-3}\dd\kappa .
+\]
+\textbf{Second derivative.} Differentiate the product. The integral gives $-2\int_{\kappa_1}^\infty E\kappa^{-3}\dd\kappa$; differentiating the lower limit gives $+2\kappa_1E(\kappa_1)\kappa_1^{-3}$:
+\[
+\frac{\dd^2E_{11}}{\dd\kappa_1^2}=\frac{2E(\kappa_1)}{\kappa_1^2}-2\int_{\kappa_1}^\infty E\kappa^{-3}\dd\kappa .
+\]
+\textbf{Inversion.} Divide the first derivative by $\kappa_1$: $\frac1{\kappa_1}E_{11}'=-2\int_{\kappa_1}^\infty E\kappa^{-3}\dd\kappa$. Differentiating once more, only the lower limit contributes: $\frac{\dd}{\dd\kappa_1}\big(\frac1{\kappa_1}E_{11}'\big)=2E(\kappa_1)\kappa_1^{-3}$. Multiply by $\tfrac12\kappa_1^3$:
+\[
+E(\kappa)=\tfrac12\kappa^3\frac{\dd}{\dd\kappa}\Big(\frac1\kappa\frac{\dd E_{11}}{\dd\kappa}\Big).
+\]
+This is how one obtains the three-dimensional spectrum from a measured one-dimensional one (it needs two derivatives of noisy data, which is why it is rarely used in practice).
+
+\textbf{Monotonic decrease.} The energy spectrum satisfies $E(\kappa)\ge0$, so $\int_{\kappa_1}^\infty E\kappa^{-3}\dd\kappa\ge0$ and the first derivative gives $\dd E_{11}/\dd\kappa_1=-2\kappa_1\times(\text{non-negative})\le0$ for $\kappa_1>0$. Thus $E_{11}$ never increases with $\kappa_1$ and its maximum is at $\kappa_1=0$, $E_{11}(0)=\int_0^\infty E/\kappa\,\dd\kappa$ (the integral-scale relation). \emph{Contrast}: $E(\kappa)$ itself vanishes at $\kappa=0$ and has a peak at finite $\kappa$, whereas $E_{11}$ peaks at zero, because $E_{11}$ at a given $\kappa_1$ adds energy from every higher wavenumber.
+\end{qa}
+
+\begin{qa}[notebook P138]{In isotropic turbulence the one-dimensional spectra $E_{ij}(\kappa_1)$ (one-sided, $E_{ii}$ summed over $i$, $\int_0^\infty E_{ii}\dd\kappa_1=2k$ with $k$ the kinetic energy per unit mass) are related to the three-dimensional energy spectrum $E(\kappa)$. Show that $E(\kappa)=-\kappa\dfrac{\dd}{\dd\kappa}\Big(\tfrac12E_{ii}(\kappa)\Big)=-\kappa\dfrac{\dd}{\dd\kappa}\Big(\tfrac12E_{11}(\kappa)+E_{22}(\kappa)\Big)$.}\label{ch29:cp-p138}
+\textbf{Step 1: the trace of the one-dimensional spectrum.} As in the previous question, $E_{ii}(\kappa_1)=2\iint\Phi_{ii}\dd\kappa_2\dd\kappa_3$, and for isotropic incompressible turbulence $\Phi_{ii}=E(\kappa)/(2\pi\kappa^2)$ (trace of $\frac{E}{4\pi\kappa^2}(\delta_{ij}-\kappa_i\kappa_j/\kappa^2)$). Use polar coordinates $s$ in the $(\kappa_2,\kappa_3)$ plane, $\kappa^2=\kappa_1^2+s^2$, so $s\,\dd s=\kappa\,\dd\kappa$ and $\dd\kappa_2\dd\kappa_3=2\pi s\,\dd s=2\pi\kappa\,\dd\kappa$:
+\[
+E_{ii}(\kappa_1)=2\int_{\kappa_1}^\infty\frac{E(\kappa)}{2\pi\kappa^2}\,2\pi\kappa\,\dd\kappa=2\int_{\kappa_1}^\infty\frac{E(\kappa)}{\kappa}\dd\kappa .
+\]
+\textbf{Step 2: differentiate.} $\tfrac12E_{ii}(\kappa_1)=\int_{\kappa_1}^\infty E/\kappa\,\dd\kappa$, whose derivative with respect to the lower limit is $-E(\kappa_1)/\kappa_1$. Hence $-\kappa_1\,\dd(\tfrac12E_{ii})/\dd\kappa_1=E(\kappa_1)$, which is the first equality.
+
+\textbf{Step 3: the second form.} By isotropy and symmetry about the axis $x_1$, $E_{22}=E_{33}$, so $E_{ii}=E_{11}+E_{22}+E_{33}=E_{11}+2E_{22}$ and $\tfrac12E_{ii}=\tfrac12E_{11}+E_{22}$. (Direct check with the formulas $E_{11}=\int\frac E\kappa(1-x)\dd\kappa$, $E_{22}=\tfrac12\int\frac E\kappa(1+x)\dd\kappa$, $x=\kappa_1^2/\kappa^2$: $E_{11}+2E_{22}=2\int E/\kappa\,\dd\kappa$.) Therefore
+\[
+E(\kappa)=-\kappa\frac{\dd}{\dd\kappa}\Big(\tfrac12E_{11}+E_{22}\Big).
+\]
+(The exercise prints the bracket as $\tfrac12(E_{11}+E_{22})$; with $E_{22}=E_{33}$ the correct combination is $\tfrac12E_{11}+E_{22}$, as I verified symbolically for a test spectrum.) \emph{Use}: measuring both $E_{11}$ and $E_{22}$ gives $E(\kappa)$ with a single derivative, instead of the two derivatives needed from $E_{11}$ alone.
+\end{qa}
+
+\begin{qa}[notebook P140]{In isotropic turbulence with three-dimensional energy spectrum $E(\kappa)$, show that the transverse one-dimensional spectrum is $E_{22}(\kappa_1)=\tfrac12\int_{\kappa_1}^\infty\dfrac{E(\kappa)}{\kappa}\Big(1+\dfrac{\kappa_1^2}{\kappa^2}\Big)\dd\kappa$, and that the three-dimensional spectrum can be recovered from it as $E(\kappa)=-\kappa\dfrac{\dd E_{22}}{\dd\kappa}-\kappa\displaystyle\int_\kappa^\infty\frac1{\kappa_1}\frac{\dd E_{22}}{\dd\kappa_1}\dd\kappa_1$.}\label{ch29:cp-p140}
+\textbf{Part 1: the integral.} The one-dimensional spectrum is $E_{22}(\kappa_1)=2\iint\Phi_{22}\dd\kappa_2\dd\kappa_3$ with $\Phi_{22}=\frac{E}{4\pi\kappa^2}(1-\kappa_2^2/\kappa^2)$. In the $(\kappa_2,\kappa_3)$ plane use polar coordinates, $\kappa_2=s\cos\phi$; the azimuthal average of $\kappa_2^2$ is $s^2/2=(\kappa^2-\kappa_1^2)/2$ (since $\kappa^2=\kappa_1^2+s^2$). So the azimuthally averaged bracket is $1-\frac{\kappa^2-\kappa_1^2}{2\kappa^2}=\tfrac12\big(1+\kappa_1^2/\kappa^2\big)$. With $\dd\kappa_2\dd\kappa_3=2\pi\kappa\,\dd\kappa$:
+\[
+E_{22}=2\int_{\kappa_1}^\infty\frac{E}{4\pi\kappa^2}\cdot\tfrac12\Big(1+\frac{\kappa_1^2}{\kappa^2}\Big)2\pi\kappa\,\dd\kappa=\tfrac12\int_{\kappa_1}^\infty\frac{E}{\kappa}\Big(1+\frac{\kappa_1^2}{\kappa^2}\Big)\dd\kappa .
+\]
+\textbf{Part 2: inversion.} Write $E_{22}=\tfrac12J+\tfrac12\kappa_1^2I$ with $J=\int_{\kappa_1}^\infty E/\kappa\,\dd\kappa$ and $I(\kappa_1)=\int_{\kappa_1}^\infty E\kappa^{-3}\dd\kappa$. Differentiating (the limit terms are $-\tfrac12E/\kappa_1$ from $J$ and $-\tfrac12E/\kappa_1$ from $\kappa_1^2I$):
+\[
+E_{22}'(\kappa_1)=-\frac{E(\kappa_1)}{\kappa_1}+\kappa_1I(\kappa_1).
+\]
+Multiply by $-\kappa_1$: $-\kappa_1E_{22}'=E-\kappa_1^2I$, so $E=-\kappa_1E_{22}'+\kappa_1^2I$ and only $I$ must still be expressed by $E_{22}$. Divide $E_{22}'$ by $\kappa_1$: $H(\kappa_1)=E_{22}'/\kappa_1=-E/\kappa_1^2+I$. Integrate $H$ from $\kappa$ to $\infty$, exchanging the order of the double integral in $\int_\kappa^\infty I\,\dd\kappa_1=\int_\kappa^\infty E(q)q^{-3}(q-\kappa)\dd q=\int_\kappa^\infty Eq^{-2}\dd q-\kappa I(\kappa)$:
+\[
+\int_\kappa^\infty H\,\dd\kappa_1=-\int_\kappa^\infty\frac{E}{\kappa_1^2}\dd\kappa_1+\int_\kappa^\infty Eq^{-2}\dd q-\kappa I(\kappa)=-\kappa I(\kappa).
+\]
+Hence $\kappa^2I=-\kappa\int_\kappa^\infty\frac1{\kappa_1}E_{22}'\dd\kappa_1$, and
+\[
+E(\kappa)=-\kappa E_{22}'(\kappa)-\kappa\int_\kappa^\infty\frac1{\kappa_1}\frac{\dd E_{22}}{\dd\kappa_1}\dd\kappa_1 .
+\]
+\textbf{Verification and remark.} I checked both formulas symbolically for the test spectrum $E=\kappa^4\ee^{-\kappa^2}$ (residual $0$). The exercise as copied prints the second term as a bare integral; the factor $\kappa$ in front is needed, as the derivation shows ($\kappa^2I=-\kappa\int H\,\dd\kappa_1$). \emph{Use}: with both $E_{11}$ and $E_{22}$ measured, these relations test isotropy: $E_{22}=\tfrac12(E_{11}-\kappa_1E_{11}')$ must hold.
+\end{qa}
+
+\begin{qa}[notebook P141]{Pope's model spectrum is $E(\kappa)=C\varepsilon^{2/3}\kappa^{-5/3}f_L(\kappa L)f_\eta(\kappa\eta)$ with $C=1.5$, dissipation rate $\varepsilon$, and $f_L(x)=\big[x/\sqrt{x^2+c_L}\big]^{5/3+p_0}$ with $p_0=2$. At very high Reynolds number ($f_\eta\to1$) the integral of $E$ over all $\kappa$ is the kinetic energy $k=C(\varepsilon L)^{2/3}\int_0^\infty(\kappa L)^{-5/3}f_L(\kappa L)\,\dd(\kappa L)$. Show that this integral is $c_L^{-1/3}\int_0^\infty x^2(x^2+1)^{-11/6}\dd x=c_L^{-1/3}\,\dfrac{3\Gamma(\frac13)\Gamma(\frac32)}{5\Gamma(\frac56)}\approx1.262\,c_L^{-1/3}$, and that requiring $k=(\varepsilon L)^{2/3}$ (i.e.\ $L=k^{3/2}/\varepsilon$) gives $c_L=(1.262\,C)^3\approx6.783$.}\label{ch29:cp-p141}
+\textbf{Step 1: scale out $L$.} Substitute $x=\kappa L$: $\int E\,\dd\kappa=C\varepsilon^{2/3}L^{2/3}\int_0^\infty x^{-5/3}f_L(x)\dd x$, since $\kappa^{-5/3}\dd\kappa=L^{2/3}x^{-5/3}\dd x$. This is the first stated form.
+
+\textbf{Step 2: insert $f_L$.} With $p_0=2$ the exponent is $\tfrac53+2=\tfrac{11}3$. Then $x^{-5/3}f_L=x^{-5/3+11/3}(x^2+c_L)^{-11/6}=x^2(x^2+c_L)^{-11/6}$. Substitute $x=\sqrt{c_L}\,y$: $x^2\dd x=c_L^{3/2}y^2\dd y$ and $(x^2+c_L)^{-11/6}=c_L^{-11/6}(y^2+1)^{-11/6}$, so the integral equals $c_L^{3/2-11/6}\int_0^\infty y^2(y^2+1)^{-11/6}\dd y=c_L^{-1/3}\int_0^\infty\frac{y^2}{(y^2+1)^{11/6}}\dd y$.
+
+\textbf{Step 3: the Beta integral.} Put $t=y^2$: $\int_0^\infty y^{2}(1+y^2)^{-11/6}\dd y=\tfrac12\int_0^\infty t^{1/2}(1+t)^{-11/6}\dd t=\tfrac12B\big(\tfrac32,\tfrac{11}6-\tfrac32\big)=\tfrac12B\big(\tfrac32,\tfrac13\big)=\dfrac{\Gamma(\frac32)\Gamma(\frac13)}{2\Gamma(\frac{11}6)}$. With $\Gamma(\frac{11}6)=\tfrac56\Gamma(\tfrac56)$ this is $\dfrac{3\,\Gamma(\frac13)\Gamma(\frac32)}{5\,\Gamma(\frac56)}=\dfrac{3(2.6789)(0.8862)}{5(1.1288)}=1.2620$ (numerical quadrature gives $1.26196$; the source prints $\Gamma(\frac23)$ in place of $\Gamma(\frac32)$, which would give $1.93$, an evident garbling).
+
+\textbf{Step 4: fix $c_L$.} The model must reproduce $k=(\varepsilon L)^{2/3}$ at high Reynolds number: $1=C\cdot1.262\,c_L^{-1/3}$, so $c_L^{1/3}=1.262\,C$ and
+\[
+c_L=(1.262\,C)^3=(1.893)^3\approx6.783\qquad(C=1.5),
+\]
+which is the value $6.78$ quoted for Pope's model. \emph{Meaning}: $c_L$ is not a free fit parameter but the number that makes the spectrum integrate to the right energy for the stated $L$.
+\end{qa}
+
+\begin{qa}[notebook P142]{In Pope's model spectrum $E=C\varepsilon^{2/3}\kappa^{-5/3}f_L(\kappa L)f_\eta(\kappa\eta)$ ($C=1.5$, Kolmogorov length $\eta=(\nu^3/\varepsilon)^{1/4}$, $\nu$ the viscosity) show that at high Reynolds number the dissipation $\varepsilon=2\nu\int_0^\infty\kappa^2E\,\dd\kappa$ becomes $\varepsilon=2C\nu\varepsilon^{2/3}\eta^{-4/3}\int_0^\infty(\kappa\eta)^{1/3}f_\eta(\kappa\eta)\,\dd(\kappa\eta)$; that for $f_\eta=\ee^{-\beta_0\kappa\eta}$ the integral is $\int_0^\infty x^{1/3}\ee^{-\beta_0x}\dd x=\beta_0^{-4/3}\Gamma(\tfrac43)$; hence that $\beta_0=[2C\Gamma(\tfrac43)]^{3/4}\approx2.094$; and that Pao's spectrum $E=C\varepsilon^{2/3}\kappa^{-5/3}\exp[-\tfrac32C(\kappa\eta)^{4/3}]$ satisfies the same normalisation.}\label{ch29:cp-p142}
+\textbf{Step 1: reduce to $f_\eta$.} At high Reynolds number the dissipation lives at wavenumbers $\kappa\gg1/L$ where $f_L\to1$. Then $2\nu\int\kappa^2E\,\dd\kappa=2\nu C\varepsilon^{2/3}\int\kappa^{1/3}f_\eta(\kappa\eta)\dd\kappa$. Put $x=\kappa\eta$: $\kappa^{1/3}\dd\kappa=\eta^{-4/3}x^{1/3}\dd x$, hence the stated formula $\varepsilon=2C\nu\varepsilon^{2/3}\eta^{-4/3}\int_0^\infty x^{1/3}f_\eta(x)\dd x$.
+
+\textbf{Step 2: a constraint on $f_\eta$.} The definition $\eta^{4/3}=\nu\varepsilon^{-1/3}$ gives $\nu\varepsilon^{2/3}\eta^{-4/3}=\varepsilon$. Cancelling $\varepsilon$:
+\[
+\int_0^\infty x^{1/3}f_\eta(x)\,\dd x=\frac1{2C}\qquad(\ast)
+\]
+(a universal requirement: the model must dissipate exactly $\varepsilon$).
+
+\textbf{Step 3: exponential $f_\eta$.} Substitute $u=\beta_0x$: $\int_0^\infty x^{1/3}\ee^{-\beta_0x}\dd x=\beta_0^{-4/3}\int_0^\infty u^{1/3}\ee^{-u}\dd u=\beta_0^{-4/3}\Gamma(\tfrac43)$. Equate to $1/2C$: $\beta_0^{4/3}=2C\Gamma(\tfrac43)$, so
+\[
+\beta_0=\big[2C\,\Gamma(\tfrac43)\big]^{3/4}=(3\times0.89298)^{3/4}=2.679^{3/4}=2.094 .
+\]
+(Numerical quadrature of $(\ast)$ with this $\beta_0$ gives $0.33333$ against $1/(2C)=1/3$.) The printed form $2C\Gamma(4/3)^{3/4}$ would give $2.8$; the exponent $3/4$ applies to the whole bracket.
+
+\textbf{Step 4: Pao's spectrum.} Here $f_\eta=\exp[-\tfrac32Cx^{4/3}]$. Put $u=x^{4/3}$, $\dd u=\tfrac43x^{1/3}\dd x$, so $\int x^{1/3}\ee^{-\frac32Cx^{4/3}}\dd x=\tfrac34\int_0^\infty\ee^{-\frac32Cu}\dd u=\dfrac{3}{4}\cdot\dfrac{2}{3C}=\dfrac1{2C}$, satisfying $(\ast)$ exactly for any $C$ (quadrature: $0.33333$). \emph{Meaning}: the exponent's coefficient $\tfrac32C$ in Pao's spectrum is not fitted, it is forced by $\int2\nu\kappa^2E\dd\kappa=\varepsilon$. The exponential model needs $\beta_0\approx2.09$ to do the same; Pope's final model uses $\beta=5.2$ with a shift $c_\eta$ that fixes the same constraint at finite Reynolds number.
+\end{qa}
+
+%%CH 10
+\begin{qa}[notebook P144]{In a simple turbulent shear flow with mean velocity gradient $S=\partial\langle U_1\rangle/\partial x_2$, turbulent kinetic energy $k$, dissipation rate $\varepsilon$ and production $\mathcal P=-\langle u_1u_2\rangle S$, assume local equilibrium $\mathcal P/\varepsilon\approx1$ and a stress-to-energy ratio $\alpha=-\langle u_1u_2\rangle/k\approx0.3$. Show that the shear parameter is $Sk/\varepsilon=\mathcal P/(\alpha\varepsilon)\approx3$; that the shear rate in Kolmogorov time units is $S\tau_\eta=\mathcal P/(\alpha\varepsilon)\,\Re_L^{-1/2}\approx3\Re_L^{-1/2}=\sqrt{20/3}\,\mathcal P/(\alpha\varepsilon)\,\Re_\lambda^{-1}\approx9\Re_\lambda^{-1}$; and that the shear length and velocity scales $L_S=(\varepsilon/S^3)^{1/2}$ and $u_S=(\varepsilon/S)^{1/2}$ satisfy $L_S=(\mathcal P/\varepsilon)^{-3/2}\alpha^{3/2}L\approx L/6$ and $u_S=\alpha^{1/2}(\mathcal P/\varepsilon)^{-1/2}k^{1/2}\approx k^{1/2}/2$ ($L=k^{3/2}/\varepsilon$, $\tau_\eta=(\nu/\varepsilon)^{1/2}$, $\Re_L=k^2/(\varepsilon\nu)$, $\Re_\lambda=(20\Re_L/3)^{1/2}$).}\label{ch10:cp-p144}
+\textbf{Shear parameter.} By definition $-\langle u_1u_2\rangle=\alpha k$, so $\mathcal P=\alpha kS$ and $S=\mathcal P/(\alpha k)$. Therefore $Sk/\varepsilon=\dfrac{\mathcal P}{\alpha\varepsilon}\approx\dfrac1{0.3}=3.3\approx3$: the mean shear rate is about three times the large-eddy rate $\varepsilon/k$, so the large eddies are strongly sheared.
+
+\textbf{Shear rate against the smallest eddies.} Write $S\tau_\eta=\dfrac{Sk}{\varepsilon}\cdot\dfrac{\varepsilon\tau_\eta}{k}$ and $\dfrac{\varepsilon\tau_\eta}{k}=\dfrac{(\varepsilon\nu)^{1/2}}{k}=\Re_L^{-1/2}$ (since $\Re_L=k^2/(\varepsilon\nu)$). Hence $S\tau_\eta=\dfrac{\mathcal P}{\alpha\varepsilon}\Re_L^{-1/2}\approx3\Re_L^{-1/2}$. From $\Re_\lambda=(20\Re_L/3)^{1/2}$, $\Re_L^{-1/2}=\sqrt{20/3}\,\Re_\lambda^{-1}$, so $S\tau_\eta=\sqrt{20/3}\,\dfrac{\mathcal P}{\alpha\varepsilon}\Re_\lambda^{-1}=2.58\times3.33\,\Re_\lambda^{-1}\approx9\Re_\lambda^{-1}$. At $\Re_\lambda=100$, $S\tau_\eta\approx0.09$: the mean shear is slow compared with the Kolmogorov eddies, so these are nearly unaffected (local isotropy plausible).
+
+\textbf{Shear scales.} $L_S=\varepsilon^{1/2}S^{-3/2}$ with $S=\mathcal P/(\alpha k)$:
+\[
+L_S=\varepsilon^{1/2}\Big(\frac{\alpha k}{\mathcal P}\Big)^{3/2}=\Big(\frac{\mathcal P}\varepsilon\Big)^{-3/2}\alpha^{3/2}\frac{k^{3/2}}{\varepsilon}=\Big(\frac{\mathcal P}\varepsilon\Big)^{-3/2}\alpha^{3/2}L\approx0.164\,L\approx\frac L6,
+\]
+since $0.3^{3/2}=0.164$. Similarly $u_S=(\varepsilon/S)^{1/2}=\big(\varepsilon\alpha k/\mathcal P\big)^{1/2}=\alpha^{1/2}(\mathcal P/\varepsilon)^{-1/2}k^{1/2}\approx0.55\,k^{1/2}\approx k^{1/2}/2$.
+
+\textbf{Interpretation.} $L_S$ is the largest scale not dominated by the shear (the Corrsin scale): eddies smaller than $L_S$ turn over faster than the shear acts and tend to isotropy; larger ones feel the shear directly. $L_S\approx L/6$ says that the energy-containing eddies are 6 times larger than this, hence anisotropic, while $u_S\approx k^{1/2}/2$ says that the velocity at the shear scale is about half the rms velocity. \emph{Remember}: the ratio $\mathcal P/(\alpha\varepsilon)\approx3$ is the single number behind all of these.
+\end{qa}

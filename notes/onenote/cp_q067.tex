@@ -1,0 +1,245 @@
+%%CH 24
+\begin{qa}[notebook Q1331]{A control volume cuts across a duct section of area $A$ where the velocity $u(\bm x)$ normal to the section is not uniform. A student evaluates the momentum flux through the section as $\rho\bar U^2A$ with $\bar U=\frac1A\int_Au\,\mathrm dA$ instead of the exact value $\int_A\rho u^2\,\mathrm dA$. When is this replacement acceptable, how large is the error otherwise, and how is it corrected?}\label{ch24:cp-q1331}
+\textbf{Exact flux.} The flux of $x$-momentum carried through a surface with unit normal $\bm n$ is $\int_A\rho\,u\,(\bm u\cdot\bm n)\,\mathrm dA$. For flow normal to the section this is $\rho\int_Au^2\,\mathrm dA$. The mass flux is $\rho\int_Au\,\mathrm dA=\rho\bar UA$, exactly, with no profile correction, because it is linear in $u$. Momentum flux is quadratic in $u$, and the average of a square is not the square of the average.
+
+\textbf{Momentum-flux correction factor.} Define
+\[\beta=\frac{\int_Au^2\,\mathrm dA}{\bar U^2A}\ \ge 1,\qquad\text{so}\qquad \int_A\rho u^2\,\mathrm dA=\beta\,\rho\bar U^2A .\]
+$\beta\ge1$ by the Cauchy--Schwarz inequality, with equality only for a uniform profile. The student's formula is the case $\beta=1$ and always underestimates the flux.
+
+\textbf{Numbers (circular pipe, radius $R$).} Laminar (parabolic) profile $u=u_{\max}(1-r^2/R^2)$: $\bar U=u_{\max}/2$ and $\beta=4/3$, a 33\% error. Turbulent $1/7$-power profile $u=u_{\max}(1-r/R)^{1/7}$: $\bar U=0.817\,u_{\max}$ and $\beta=1.020$, a 2\% error. Top-hat jet: $\beta=1$. (Computed by direct quadrature.)
+
+\textbf{When the replacement is acceptable.} (i) The profile is nearly flat: turbulent pipe flow far from the walls, a top-hat jet, a flow outside the boundary layers. (ii) The accuracy needed is a few per cent. (iii) The profile has the same shape at inlet and outlet (fully developed pipe flow), so that $\beta_1=\beta_2$ and the correction affects only the common factor. It must not be used for laminar flow, for developing boundary layers, wakes or shear layers where the profile changes shape between the two sections: there the momentum balance reads $\sum F=\rho Q(\beta_2\bar U_2-\beta_1\bar U_1)$ and ignoring $\beta$ can change the computed force by tens of per cent.
+
+\textbf{What to remember.} Mass flux uses the mean velocity exactly; momentum (and kinetic-energy, with a factor $\alpha=\int u^3\mathrm dA/\bar U^3A$) fluxes need profile factors.
+\end{qa}
+\begin{qa}[notebook Q1332]{How should the shape and position of a control volume be chosen (a) to find the drag $D$ on a bluff body held in a steady stream of speed $U_\infty$ and (b) to find the shaft torque and power of a turbomachine stage? What makes each choice convenient, and what is the resulting working formula?}\label{ch24:cp-q1332}
+\textbf{General principle.} Choose the surface so that the unknown, complicated forces (surface stresses on the body or blades) lie inside the control volume, and every boundary integral that remains is either known or measurable.
+
+\textbf{(a) Bluff body, drag.} Take a large fixed box enclosing the body: inlet plane far upstream with $u=U_\infty$, $p=p_\infty$; outlet plane in the wake, far enough downstream that the pressure has returned to $p_\infty$; lateral boundaries far away where $u\to U_\infty$, $p\to p_\infty$. Then pressure and viscous forces on the outer boundary cancel or vanish, and the only unknown force is the force $-D$ of the body on the fluid. For a two-dimensional body, with $H$ the height of the box, mass conservation gives a net mass outflow through the lateral sides $\dot m_s=\rho U_\infty H-\rho\int u\,\mathrm dy$, which carries $x$-momentum $U_\infty$ per unit mass. The steady $x$-momentum balance, outflow minus inflow, is $-D=\rho\int u^2\mathrm dy+U_\infty\dot m_s-\rho U_\infty^2H$, which simplifies to
+\[D=\rho\int_{\text{wake}}u\,(U_\infty-u)\,\mathrm dy\quad(\text{per unit span}).\]
+Advantage: only a wake-velocity survey is needed, not the surface pressure and shear distribution. Numerical example: Gaussian wake $u=U_\infty(1-a\ee^{-y^2/b^2})$ with $U_\infty=10$ m/s, $a=0.3$, $b=0.05$ m, air $\rho=1.2$ kg/m$^3$ gives $D=\rho U_\infty^2ab\sqrt\pi\,(1-a/\sqrt2)=2.51$ N per metre of span (checked by quadrature); for a body of height $0.1$ m this is $C_D=D/(\tfrac12\rho U_\infty^2\cdot0.1)=0.42$.
+
+\textbf{(b) Turbomachine stage, shaft work.} Take a fixed (inertial) control volume bounded by the annular inlet and outlet surfaces perpendicular to the axis, and by the casing/hub on the sides, enclosing the whole rotor (or rotor and stator). Apply the \emph{angular} momentum balance about the shaft axis. The unknown blade forces and the pressure forces on the axisymmetric casing exert no net torque that we do not want, so the shaft torque is
+\[T=\dot m\,(r_2V_{\theta2}-r_1V_{\theta1}),\qquad \dot W_{\rm shaft}=\Omega T=\dot m(U_2V_{\theta2}-U_1V_{\theta1}),\quad U=\Omega r .\]
+Advantage: no blade-surface integral is needed; only the swirl velocities at inlet and outlet, which are measurable or nearly uniform, enter (derived in the separate question on the Euler turbomachine equation). The control volume need not rotate: the flow is only steady in the mean.
+
+\textbf{What to remember.} Drag comes from the linear-momentum deficit in the wake; shaft work comes from the change of angular-momentum flux across the stage.
+\end{qa}
+\begin{qa}[notebook Q1333]{Is the Reynolds transport theorem (RTT), which converts the rate of change of an integral over a moving material volume into integrals over a control volume, a physical law or a purely mathematical identity? Where exactly does the physics enter when it is used to derive the conservation equations for mass, momentum and energy?}\label{ch24:cp-q1333}
+\textbf{Answer: a mathematical (kinematic) identity.} Let $B=\int_{V_m(t)}\rho\beta\,\mathrm dV$ be an extensive property of the material volume $V_m(t)$ (it contains the same fluid particles at all times), with $\beta$ the property per unit mass. For a control volume $V_c(t)$ that coincides with $V_m$ at time $t$ and whose boundary moves with velocity $\bm w$,
+\[\frac{\mathrm D}{\mathrm Dt}\int_{V_m}\rho\beta\,\mathrm dV=\frac{\mathrm d}{\mathrm dt}\int_{V_c}\rho\beta\,\mathrm dV+\oint_{\partial V_c}\rho\beta\,(\bm u-\bm w)\cdot\bm n\,\mathrm dA .\]
+Its proof uses only calculus: differentiation of an integral with a moving boundary (Leibniz rule) and the divergence theorem. It holds for \emph{any} smooth field $\beta$, even a meaningless one such as $\beta=x^2$, in any fluid or even a solid. It contains no information about what is conserved or how the material responds. It is the continuum analogue of the chain rule: a change of viewpoint from ``follow the particles'' to ``watch a region''.
+
+\textbf{Where the physics enters.} Physics is the left-hand side, supplied from outside:
+\begin{itemize}
+\item mass: $\mathrm Dm/\mathrm Dt=0$ (no mass created); with $\beta=1$ this gives the continuity equation;
+\item momentum: $\mathrm D\bm P/\mathrm Dt=\sum\bm F$ (Newton's second law for a material system); with $\beta=\bm u$ it gives the momentum equation;
+\item energy: $\mathrm DE/\mathrm Dt=\dot Q-\dot W$ (first law of thermodynamics); with $\beta=e+\tfrac12u^2$ it gives the energy equation.
+\end{itemize}
+Further physics enters still later, in the force and flux models: the Newtonian law $\bm\tau=\mu(\nabla\bm u+\nabla\bm u^{\mathsf T})$, Fourier's law of heat conduction, the equation of state $p=p(\rho,T)$.
+
+\textbf{What to remember.} RTT supplies the kinematics, the conservation laws supply the dynamics, and constitutive relations close the system. A common mistake is to say that RTT ``implies'' conservation of mass: it only expresses it once $\mathrm Dm/\mathrm Dt=0$ is imposed.
+\end{qa}
+\begin{qa}[notebook Q1335]{Write the integral form of the continuity (mass conservation) equation for a control volume with surface $S$ and outward unit normal $\bm n$, and explain when the integral form should be preferred over the differential form $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$. Illustrate with a normal shock.}\label{ch24:cp-q1335}
+\textbf{Integral form.} For a fixed control volume $V$ with boundary $S$,
+\[\frac{\mathrm d}{\mathrm dt}\int_V\rho\,\mathrm dV+\oint_S\rho\,\bm u\cdot\bm n\,\mathrm dS=0 .\]
+The first term is the rate of accumulation of mass inside; the second is the net outflow of mass through the surface (positive where $\bm u\cdot\bm n>0$). For steady flow the first term vanishes and $\sum\dot m_{\rm out}=\sum\dot m_{\rm in}$. If the control volume moves, replace $\bm u$ by $\bm u-\bm w$ in the surface term, $\bm w$ being the boundary velocity.
+
+\textbf{Relation to the differential form.} The divergence theorem turns the surface term into $\int_V\nabla\!\cdot(\rho\bm u)\,\mathrm dV$. Because $V$ is arbitrary, the integrand $\partial_t\rho+\nabla\!\cdot(\rho\bm u)$ must vanish pointwise. The differential form is thus the more demanding statement: it \emph{needs} $\rho$ and $\bm u$ to be differentiable, whereas the integral form needs only that the integrals exist.
+
+\textbf{When to prefer the integral form.}
+\begin{itemize}
+\item Finite devices (pipes, nozzles, tanks, engines) where only inlet and outlet fluxes are known or measured, not the interior field.
+\item Flows with discontinuities (shocks, contact surfaces, hydraulic jumps), where derivatives do not exist but the integral balance still holds across the jump.
+\item Numerical finite-volume methods, which discretise exactly this balance for each cell and therefore conserve mass to round-off.
+\end{itemize}
+Prefer the differential form to derive field equations (vorticity, stream function, pressure Poisson equation) or when the fields are smooth.
+
+\textbf{Example: normal shock.} Across a stationary normal shock the integral balance for a thin control volume gives $\rho_1u_1=\rho_2u_2$. For air ($\gamma=1.4$) at upstream Mach number $2$ the Rankine--Hugoniot relation $\rho_2/\rho_1=(\gamma+1)M^2/[(\gamma-1)M^2+2]=2.667$ fixes the density jump from the full set of integral balances, so $u_2/u_1=0.375$; no derivative of $\rho$ at the shock is ever needed.
+\end{qa}
+\begin{qa}[notebook Q1338]{Use the integral continuity equation to derive $A_1V_1=A_2V_2$ for steady incompressible flow through a pipe of varying cross-section (sections $1$ and $2$ of areas $A_1,A_2$ and mean velocities $V_1,V_2$). What does $V_i$ mean when the velocity profile is not uniform, and how does the result change for compressible flow?}\label{ch24:cp-q1338}
+\textbf{Setup.} Take a fixed control volume bounded by the pipe wall and the two cross-sections. The steady integral continuity equation is
+\[\oint_S\rho\,\bm u\cdot\bm n\,\mathrm dS=0 .\]
+\textbf{Step 1: wall.} Impermeable wall means $\bm u\cdot\bm n=0$ there, so only the two sections contribute.
+
+\textbf{Step 2: sections.} At the inlet the outward normal points against the flow, so $\bm u\cdot\bm n=-u$; at the outlet $\bm u\cdot\bm n=+u$. Hence
+\[-\int_{A_1}\rho_1u\,\mathrm dA+\int_{A_2}\rho_2u\,\mathrm dA=0 .\]
+\textbf{Step 3: incompressible, mean velocity.} With $\rho$ constant and divided out, define the area-averaged normal velocity $V_i=\frac1{A_i}\int_{A_i}u\,\mathrm dA$. The balance becomes $-A_1V_1+A_2V_2=0$, i.e.
+\[A_1V_1=A_2V_2=Q,\]
+the volume flow rate. Because mass flux is linear in $u$, the result is exact for any profile provided $V_i$ is the true area average; no uniformity assumption is needed (unlike for momentum flux).
+
+\textbf{Compressible case.} Keep $\rho$: $\rho_1A_1\bar V_1=\rho_2A_2\bar V_2=\dot m$, with densities that are section averages weighted by $u$.
+
+\textbf{Numerical example.} Water in a pipe that contracts from diameter $0.10$ m to $0.05$ m, with $V_1=2$ m/s: $Q=\pi(0.05)^2\cdot2=0.0157$ m$^3$/s $=15.7$ L/s and $V_2=Q/(\pi\,0.025^2)=8$ m/s. A contraction by area ratio $4$ speeds the flow up four-fold.
+
+\textbf{What to remember.} Narrower section means faster flow, and $Q=AV$ is conserved. The relation is mass conservation only: it says nothing about the pressure, which needs momentum or Bernoulli.
+\end{qa}
+\begin{qa}[notebook Q1341]{A tank of constant cross-sectional area $A_T$ drains through a small sharp orifice of area $A_o$ at its bottom. Use the integral continuity equation to find the ODE for the liquid height $h(t)$, close it with Torricelli's law with discharge coefficient $C_d$, solve it, and compute the draining time for $A_T=1$ m$^2$, orifice diameter $2$ cm, $C_d=0.6$ and initial height $h_0=1$ m.}\label{ch24:cp-q1341}
+\textbf{Continuity (kinematics).} Take a control volume containing the liquid. The free surface moves down, so the volume is $V=A_Th(t)$, and the liquid is incompressible, so mass conservation reduces to the volume balance
+\[\frac{\mathrm d}{\mathrm dt}(A_Th)=-Q_o=-A_ov_o ,\qquad\text{i.e.}\qquad \frac{\mathrm dh}{\mathrm dt}=-\frac{A_o}{A_T}v_o .\]
+Continuity alone cannot give $v_o$: it only says that the fall of the surface equals the outflow.
+
+\textbf{Dynamics (closure).} Bernoulli along a streamline from the free surface (pressure $p_{\rm atm}$, speed $\approx0$ if $A_o\ll A_T$) to the vena contracta (also $p_{\rm atm}$) gives $v_o=\sqrt{2gh}$ (Torricelli). The jet contracts and there are losses, which the discharge coefficient $C_d\approx0.6$ for a sharp orifice accounts for: $v_o=C_d\sqrt{2gh}$.
+
+\textbf{ODE and solution.}
+\[\frac{\mathrm dh}{\mathrm dt}=-\frac{C_dA_o}{A_T}\sqrt{2gh}\ \Longrightarrow\ \sqrt h=\sqrt{h_0}-\frac{C_dA_o}{A_T}\sqrt{\frac g2}\,t,\qquad t_{\rm empty}=\frac{A_T}{C_dA_o}\sqrt{\frac{2h_0}{g}} .\]
+(Separate variables: $\mathrm dh/\sqrt h=-k\,\mathrm dt$ with $k=C_dA_o\sqrt{2g}/A_T$, and integrate.)
+
+\textbf{Numbers.} $A_o=\pi(0.01)^2=3.14\times10^{-4}$ m$^2$, so $A_o/A_T=3.14\times10^{-4}$. Initial fall speed: $0.6\times3.14\times10^{-4}\times\sqrt{2\cdot9.81\cdot1}=8.35\times10^{-4}$ m/s. Draining time $t_{\rm empty}=\frac{1}{0.6\times3.14\times10^{-4}}\sqrt{2/9.81}=2395$ s $\approx40$ min (confirmed by numerical integration of the ODE). The level reaches $h_0/2$ after $702$ s, only $29\%$ of the total time: the flow slows down as $h$ falls, so the last half of the height takes $71\%$ of the time.
+
+\textbf{Limitations.} Quasi-steady Bernoulli needs $A_o\ll A_T$; for a tank with variable area $A_T(h)$ replace $A_T$ by $A_T(h)$ inside the derivative.
+\end{qa}
+\begin{qa}[notebook Q1342]{Derive the continuity equation for an incompressible flow in cylindrical coordinates $(r,\theta,z)$ with velocity components $(u_r,u_\theta,u_z)$ by a mass balance on a small ring-shaped control volume, then specialise to axisymmetric flow. What does the term $u_r/r$ mean, and what follows for a flow with $u_r=0$?}\label{ch24:cp-q1342}
+\textbf{Control volume.} Take an annular element between radii $r$ and $r+\mathrm dr$, axial positions $z$ and $z+\mathrm dz$, and (in the general case) angles $\theta$ and $\theta+\mathrm d\theta$. For constant density the net volume outflow must vanish.
+
+\textbf{Axisymmetric case ($\partial_\theta=0$), full ring.} Radial volume flow out through the cylinder of radius $r+\mathrm dr$ minus in through radius $r$:
+\[\big[(r+\mathrm dr)u_r(r+\mathrm dr)-r\,u_r(r)\big]\,2\pi\,\mathrm dz=2\pi\,\mathrm dz\,\mathrm dr\,\partial_r(ru_r).\]
+The area of a cylindrical surface depends on $r$, so $ru_r$ rather than $u_r$ is differentiated. Axial flow: $2\pi r\,\mathrm dr\,\partial_zu_z\,\mathrm dz$. Setting the sum to zero and dividing by $2\pi r\,\mathrm dr\,\mathrm dz$:
+\[\frac1r\frac{\partial(ru_r)}{\partial r}+\frac{\partial u_z}{\partial z}=0\quad\Longleftrightarrow\quad\frac{\partial u_r}{\partial r}+\frac{u_r}{r}+\frac{\partial u_z}{\partial z}=0 .\]
+\textbf{General case.} The extra azimuthal faces, of area $\mathrm dr\,\mathrm dz$, give $\frac1r\partial_\theta u_\theta$, so $\nabla\!\cdot\bm u=\frac1r\partial_r(ru_r)+\frac1r\partial_\theta u_\theta+\partial_zu_z=0$.
+
+\textbf{Meaning of $u_r/r$.} It is purely geometric: moving outward, the circumference $2\pi r$ grows, so a uniform radial velocity ($\partial_ru_r=0$) still stretches the ring and spreads the fluid, a divergence that must be compensated by axial convergence. Example: axisymmetric stagnation-point flow $u_r=-ar/2$, $u_z=az$ has $\partial_ru_r+u_r/r=-a/2-a/2=-a$ and $\partial_zu_z=a$, which sum to zero (checked symbolically).
+
+\textbf{If $u_r=0$.} Then $\partial_zu_z=0$: a unidirectional axisymmetric incompressible flow cannot vary along its axis, which is why fully developed pipe flow has $u_z=u_z(r)$. Axisymmetric incompressible flow can also be described by a Stokes stream function $\psi$ with $u_r=-\frac1r\partial_z\psi$, $u_z=\frac1r\partial_r\psi$, which satisfies continuity identically.
+\end{qa}
+\begin{qa}[notebook Q1343]{What are the limitations of the continuity equation $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$? Under which circumstances does it break down or have to be modified (continuum assumption, discontinuities, several species, relativity)?}\label{ch24:cp-q1343}
+The equation expresses conservation of mass of a \emph{continuum}. It assumes (i) smooth fields $\rho(\bm x,t)$, $\bm u(\bm x,t)$ exist, (ii) the total mass of the material is conserved. Each assumption can fail.
+
+\textbf{1. Continuum breakdown.} A density at a point exists only if a volume containing many molecules can be averaged. The criterion is the Knudsen number $\mathrm{Kn}=\lambda/L$ (mean free path over flow length scale). For air at $288$ K and $1$ atm with molecular diameter $3.7\times10^{-10}$ m, $\lambda=k_BT/(\sqrt2\pi d^2p)\approx65$ nm. A $1\ \mu$m channel has $\mathrm{Kn}=0.065$ (slip-flow regime: continuum equations with modified wall conditions), and at $\mathrm{Kn}\gtrsim0.1$ to $1$ (rarefied gas at high altitude, micro- and nano-channels, vacuum systems) one must use kinetic theory (Boltzmann equation) or particle methods.
+
+\textbf{2. Discontinuities.} At a shock or a contact surface the derivatives in the differential form do not exist. Mass is still conserved, though, and the integral form holds, giving jump conditions $[\rho(u-s)]=0$ ($s$ the shock speed). So it is the \emph{local differential statement}, not mass conservation, that fails.
+
+\textbf{3. Species and phase change.} For a single component of a mixture (or a phase) the balance has a source,
+\[\partial_t\rho_k+\nabla\!\cdot(\rho_k\bm u)=\dot\omega_k\ (\text{plus diffusion flux}),\]
+with chemical production or interphase mass transfer $\dot\omega_k$. The sum over all species still gives $\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0$ with $\bm u$ the mass-averaged velocity, because $\sum_k\dot\omega_k=0$.
+
+\textbf{4. Relativity and nuclear processes.} At speeds comparable to $c$ or when mass is converted to energy, only $\partial_\mu(\rho_0U^\mu)=0$ (rest-mass current) or full energy-momentum conservation is exact.
+
+\textbf{What to remember.} Mass conservation is robust; the differential continuity equation is a statement about smooth, continuum, single-species flow.
+\end{qa}
+\begin{qa}[notebook Q1345]{Explain the physical meaning of each term of the incompressible Navier--Stokes momentum equation $\rho(\partial_t\bm u+(\bm u\cdot\nabla)\bm u)=-\nabla p+\mu\nabla^2\bm u+\rho\bm f$ ($\bm u$ velocity, $p$ pressure, $\rho$ density, $\mu$ viscosity, $\bm f$ body force per unit mass), estimate their sizes, and give a flow in which each one is the dominant balance.}\label{ch24:cp-q1345}
+The equation is Newton's second law per unit volume of fluid: mass times acceleration equals surface forces plus body forces.
+
+\textbf{Local acceleration $\rho\,\partial_t\bm u$.} Rate of change of velocity at a fixed point; non-zero only if the flow is unsteady (start-up, waves, vortex shedding). Scale $\rho U/T$.
+
+\textbf{Convective acceleration $\rho(\bm u\cdot\nabla)\bm u$.} Fluid particles carry their velocity into regions where the velocity is different, so they accelerate even in steady flow (water speeding up in a nozzle). It is momentum transport by the flow itself, and it is nonlinear. Scale $\rho U^2/L$.
+
+\textbf{Pressure gradient $-\nabla p$.} Net force from the isotropic part of the stress; it pushes fluid from high to low pressure. For incompressible flow $p$ has no evolution equation: it adjusts instantaneously so that $\nabla\!\cdot\bm u=0$ (taking the divergence gives $\nabla^2p=-\rho\,\partial_iu_j\partial_ju_i$). Scale: $\rho U^2$ in inertia-dominated flow, $\mu U/L$ in creeping flow.
+
+\textbf{Viscous term $\mu\nabla^2\bm u$.} Net force from shear stresses, i.e.\ diffusion of momentum with kinematic viscosity $\nu=\mu/\rho$; it smooths velocity gradients and converts kinetic energy to heat. Scale $\mu U/L^2$.
+
+\textbf{Body force $\rho\bm f$.} Acts throughout the volume: gravity $\bm g$, Coriolis and centrifugal forces in rotating frames, electromagnetic forces.
+
+\textbf{Sizes and balances.} The ratio of convective to viscous terms is $\rho U^2/L\div\mu U/L^2=UL/\nu=\mathrm{Re}$. For water ($\nu=10^{-6}$ m$^2$/s) at $U=1$ m/s, $L=0.1$ m, $\mathrm{Re}=10^5$: viscosity matters only in thin layers. Dominant balances: pressure against viscous term in Hagen--Poiseuille pipe flow; $\partial_t\bm u$ against viscous term in the impulsively started plate (Stokes layer, $\partial_tu=\nu\partial_y^2u$); convective against pressure term in steady inviscid flow (Bernoulli); gravity against pressure in hydrostatics.
+
+\textbf{What to remember.} Local plus convective acceleration is the material derivative $\mathrm D\bm u/\mathrm Dt$; the Reynolds number measures its ratio to the viscous term.
+\end{qa}
+\begin{qa}[notebook Q1346]{How are the Euler equations obtained from the compressible Navier--Stokes equations? List every assumption explicitly, say how the boundary condition at a solid wall changes, and explain why the Euler equations fail inside boundary layers and at the smallest scales of turbulence.}\label{ch24:cp-q1346}
+\textbf{Starting point.} Compressible Navier--Stokes momentum equation with the Newtonian stress $\bm\tau=\mu(\nabla\bm u+\nabla\bm u^{\mathsf T})+\lambda(\nabla\!\cdot\bm u)\bm I$:
+\[\rho\frac{\mathrm D\bm u}{\mathrm Dt}=-\nabla p+\nabla\!\cdot\bm\tau+\rho\bm f .\]
+\textbf{Euler limit.} Set $\mu=\lambda=0$ (and, in the energy equation, the thermal conductivity $k=0$). Then
+\[\rho\frac{\mathrm D\bm u}{\mathrm Dt}=-\nabla p+\rho\bm f,\qquad\partial_t\rho+\nabla\!\cdot(\rho\bm u)=0,\]
+closed by an energy equation and equation of state (for incompressible flow, $\rho=$ const and $\nabla\!\cdot\bm u=0$).
+
+\textbf{Assumptions.} (i) The continuum hypothesis holds. (ii) The fluid is Newtonian and ideal: no viscous stress, no heat conduction; this is justified when the Reynolds number $\mathrm{Re}=\rho UL/\mu\gg1$, so that the viscous term is $O(1/\mathrm{Re})$ relative to inertia. (iii) The flow is considered away from walls, wakes and shear layers, where gradients are not steep enough to make $\mu\nabla^2\bm u$ comparable to inertia. (iv) Body forces are retained if they matter; no dissipation, so entropy is constant along particle paths.
+
+\textbf{Boundary condition changes.} The viscous term carries the highest derivative. Removing it lowers the order of the equations, so the no-slip condition cannot be imposed: only impermeability $\bm u\cdot\bm n=0$ is allowed, and the tangential velocity slips. This is a \emph{singular} perturbation: the limit $\mathrm{Re}\to\infty$ of NS does not uniformly equal the Euler solution.
+
+\textbf{Where Euler fails.} Within the thin boundary layer, the viscous term balances inertia because $\partial_y^2u$ is huge: thickness $\delta/L\sim\mathrm{Re}^{-1/2}$, about $10^{-3}$ for $\mathrm{Re}=10^6$. Euler also gives zero drag (d'Alembert's paradox) since it cannot represent boundary-layer separation and wakes. At small scales, the velocity gradients grow until viscosity acts at the Kolmogorov scale $\eta=(\nu^3/\epsilon)^{1/4}$; in turbulence the energy dissipation rate stays finite as $\nu\to0$, so the Euler equations alone do not describe it.
+
+\textbf{What to remember.} Euler is the $\mathrm{Re}\to\infty$ outer solution; viscous layers must be added back to satisfy no-slip.
+\end{qa}
+\begin{qa}[notebook Q1348]{Write the integral form of the linear momentum equation for a fixed control volume, explain each term, and use it to find the force on a $90^\circ$ reducing elbow carrying water at flow rate $Q=0.02$ m$^3$/s from diameter $0.10$ m to $0.05$ m, with inlet gauge pressure $150$ kPa (horizontal plane, uniform profiles, friction neglected).}\label{ch24:cp-q1348}
+\textbf{Equation.} For a fixed control volume $V$ with surface $S$ and outward normal $\bm n$,
+\[\frac{\mathrm d}{\mathrm dt}\int_V\rho\bm u\,\mathrm dV+\oint_S\rho\bm u\,(\bm u\cdot\bm n)\,\mathrm dS=\bm F_b+\bm F_s,\quad \bm F_b=\int_V\rho\bm f\,\mathrm dV,\ \ \bm F_s=\oint_S\bm\sigma\!\cdot\!\bm n\,\mathrm dS=-\oint_Sp\bm n\,\mathrm dS+\oint_S\bm\tau\!\cdot\!\bm n\,\mathrm dS .\]
+\textbf{Terms.} First: rate of accumulation of momentum inside (zero for steady flow). Second: net outflow of momentum through the surface; $\bm u\cdot\bm n$ says how much volume leaves, and $\rho\bm u$ is the momentum it carries per unit volume. Right side: body forces (gravity) plus surface forces from pressure and viscous stress, including the reaction $\bm R$ of any solid parts. For steady flow the net force equals the momentum outflow minus inflow. If the control volume moves with velocity $\bm w$, use the relative velocity $\bm u-\bm w$ in the flux.
+
+\textbf{Elbow.} Areas $A_1=7.85\times10^{-3}$ m$^2$ and $A_2=1.96\times10^{-3}$ m$^2$; velocities $V_1=2.55$ m/s and $V_2=10.19$ m/s; mass flow $\dot m=\rho Q=20$ kg/s. Bernoulli (no losses) gives the outlet gauge pressure $p_2=p_1+\tfrac12\rho(V_1^2-V_2^2)=101.4$ kPa. Use gauge pressures: a uniform atmospheric pressure over the whole surface exerts zero net force. The flow enters along $+x$ and leaves along $+y$. Let $\bm R$ be the force of the elbow on the fluid. The inlet pressure pushes the fluid along $+x$ and the outlet pressure pushes it along $-y$ (the outward normal there is $+y$). Momentum out minus momentum in is $(0,\dot mV_2)-(\dot mV_1,0)$, so
+\[x:\ p_1A_1+R_x=-\dot mV_1,\qquad y:\ -p_2A_2+R_y=\dot mV_2 .\]
+Hence $R_x=-\dot mV_1-p_1A_1=-51-1178=-1229$ N and $R_y=\dot mV_2+p_2A_2=204+199=403$ N. The force of the fluid on the elbow is $-\bm R=(+1229,-403)$ N, of magnitude $1293$ N; the pipe supports must carry it. Note that the pressure force dominates the momentum-flux contribution here.
+
+\textbf{What to remember.} Use gauge pressure, put the unknown reaction force on the fluid, and take momentum \emph{out minus in}; the sign of every term follows from the outward normal.
+\end{qa}
+\begin{qa}[notebook Q1351]{Why is the convective acceleration $(\bm u\cdot\nabla)\bm u$ in the Navier--Stokes equations nonlinear, and what are the consequences for fluid mechanics (superposition, energy transfer between scales, instability, solvability)?}\label{ch24:cp-q1351}
+\textbf{Why nonlinear.} In Cartesian components $[(\bm u\cdot\nabla)\bm u]_i=u_j\partial_ju_i$: the unknown velocity multiplies its own derivative. If $\bm u_1$ and $\bm u_2$ are solutions, then $(\bm u_1+\bm u_2)\cdot\nabla(\bm u_1+\bm u_2)$ contains the cross terms $\bm u_1\cdot\nabla\bm u_2+\bm u_2\cdot\nabla\bm u_1$, so the sum is not a solution: \emph{superposition fails}. (Potential flows, whose pressure term absorbs the nonlinearity, and Stokes flow, where it is dropped, are the exceptions that allow superposition.) Physically, the velocity field both transports momentum and is the momentum being transported. The identity $(\bm u\cdot\nabla)\bm u=\nabla(\tfrac12u^2)-\bm u\times\bm\omega$ shows that the nonlinearity has a gradient part (absorbed by pressure) and a vorticity part $\bm u\times\bm\omega$.
+
+\textbf{Consequences.}
+\begin{enumerate}
+\item \emph{Generation of new scales.} Take $u=\sin kx$ in one dimension: $u\,\partial_xu=\tfrac k2\sin2kx$, wavenumber $2k$ appears from wavenumber $k$ (verified symbolically). Products of modes $\bm k_1,\bm k_2$ create $\bm k_1\pm\bm k_2$. Energy is passed between scales (the cascade: the nonlinear term conserves total kinetic energy, $\int\bm u\cdot(\bm u\cdot\nabla)\bm u\,\mathrm dV=0$ in a periodic box, so it only transfers it) down to the viscous scale.
+\item \emph{Steepening.} For inviscid Burgers $u_t+uu_x=0$ with $u_0=\sin kx$, the gradient becomes infinite at $t=1/k$ (for unit amplitude): shocks or, with viscosity, thin viscous layers.
+\item \emph{Instability and chaos.} Small perturbations can grow by interacting with the base flow, giving transition to turbulence, and sensitive dependence on initial conditions.
+\item \emph{Closure problem.} Averaging gives the Reynolds stress $\overline{u_i'u_j'}$, an unknown, so the mean equations are not closed.
+\item \emph{Solvability.} Exact solutions exist only in special cases; one needs asymptotics, numerical simulation or modelling. Global regularity of 3D solutions is open.
+\end{enumerate}
+\textbf{Relative size.} Convective to viscous term is $\mathrm{Re}=UL/\nu$; for $\mathrm{Re}\ll1$ the term is negligible and the equations reduce to the linear Stokes equations.
+\end{qa}
+\begin{qa}[notebook Q1352]{What are the main mathematical and physical differences between the incompressible Navier--Stokes equations and the Euler equations (character of the PDE, boundary conditions, energy, circulation, singularities), and in which flows does each description apply?}\label{ch24:cp-q1352}
+The two momentum equations are identical except for the viscous term $\nu\nabla^2\bm u$:
+\[\partial_t\bm u+(\bm u\cdot\nabla)\bm u=-\tfrac1\rho\nabla p+\nu\nabla^2\bm u+\bm f\ \ (\text{NS}),\qquad \nu=0\ \ (\text{Euler}),\quad\nabla\!\cdot\bm u=0 .\]
+\textbf{Character.} NS has a second-order diffusion term: parabolic-like, smoothing, one needs initial data and boundary conditions on all velocity components. Euler is first order. For compressible flow it is hyperbolic with characteristic speeds $u$ and $u\pm c$ ($c$ the speed of sound), so information travels along characteristics and shocks form; for incompressible flow the pressure is still given by an elliptic equation.
+
+\textbf{Boundary conditions.} NS at a solid wall: no-slip $\bm u=\bm u_{\rm wall}$ (all components). Euler: only $\bm u\cdot\bm n=0$, so the fluid slips.
+
+\textbf{Energy.} In a periodic box (or with no-slip walls) NS satisfies $\frac{\mathrm d}{\mathrm dt}\int\tfrac12u^2\mathrm dV=-\nu\int|\bm\omega|^2\mathrm dV\le0$ (without forcing), so kinetic energy is dissipated. Smooth Euler solutions conserve it. Example: a Fourier mode of wavenumber $k=2\pi/(0.1\ \mathrm m)$ in water ($\nu=10^{-6}$ m$^2$/s) loses energy as $\ee^{-2\nu k^2t}$, an $e$-folding time of $127$ s, while in Euler the mode is not damped.
+
+\textbf{Circulation and vorticity.} Euler: Kelvin's theorem, vortex lines are frozen into the fluid, vorticity is not created. NS: vorticity diffuses and is generated at solid walls.
+
+\textbf{Singularities.} Euler solutions may develop (or are conjectured to develop) finite-time singularities, and compressible Euler forms shocks. For NS, viscosity smooths the field, but global regularity in 3D is an open problem; the viscosity-induced smallest scale is the Kolmogorov scale.
+
+\textbf{Where each applies.} Euler: high-Reynolds-number flow outside boundary layers (potential flow, lift, wave propagation, shock tubes, large-scale atmosphere in the inviscid approximation). NS: everything with walls, shear layers, low $\mathrm{Re}$, drag, turbulence, heat transfer. Euler cannot give drag (d'Alembert's paradox) nor describe the no-slip layer.
+\end{qa}
+\begin{qa}[notebook Q1353]{Derive the integral form of the moment-of-momentum (angular momentum) equation for a fixed control volume about a fixed point $O$, starting from Newton's second law for a material system and using the Reynolds transport theorem. Specialise to steady flow through discrete inlets and outlets and to the component about an axis.}\label{ch24:cp-q1353}
+\textbf{Material system.} For a material volume $V_s(t)$, the angular momentum about the fixed point $O$ (position vector $\bm r$) is $\bm H_O=\int_{V_s}\bm r\times\rho\bm u\,\mathrm dV$. Newton's second law for rotation states $\mathrm d\bm H_O/\mathrm dt=\sum\bm M_O$, where the moment of external forces has a body-force and a surface part,
+\[\sum\bm M_O=\int_{V_s}\bm r\times\rho\bm b\,\mathrm dV+\oint_{\partial V_s}\bm r\times(\bm\sigma\!\cdot\!\bm n)\,\mathrm dA .\]
+Here $\bm b$ is the body force per unit mass and $\bm t=\bm\sigma\!\cdot\!\bm n$ the traction. (No internal couples are assumed, which is equivalent to symmetry of the stress tensor $\bm\sigma$.)
+
+\textbf{Reynolds transport theorem.} Apply the RTT with the extensive property $B=\bm H_O$, so $\beta=\bm r\times\bm u$. For a fixed control volume ($\bm w=0$) coinciding with $V_s$ at time $t$,
+\[\sum\bm M_O=\frac{\partial}{\partial t}\int_{CV}\bm r\times\rho\bm u\,\mathrm dV+\oint_{CS}(\bm r\times\bm u)\,\rho\,(\bm u\cdot\bm n)\,\mathrm dA .\]
+\textbf{Interpretation.} The left side is the resultant external torque; the first term is the rate of change of angular momentum stored inside; the surface integral is the net efflux of angular momentum through the control surface (mass flux times specific angular momentum $\bm r\times\bm u$).
+
+\textbf{Steady flow through ports.} With uniform conditions at each port,
+\[\sum\bm M_O=\sum_{\rm out}\dot m\,(\bm r\times\bm u)-\sum_{\rm in}\dot m\,(\bm r\times\bm u).\]
+\textbf{Axis component.} About the $z$-axis, $(\bm r\times\bm u)_z=r\,u_\theta$ (with $u_\theta$ the azimuthal velocity), so
+\[M_z=\sum_{\rm out}\dot m\,(ru_\theta)-\sum_{\rm in}\dot m\,(ru_\theta).\]
+A torque arises only from a change in the swirl $ru_\theta$ of the fluid. Radial and axial velocity components carry mass but no moment about the axis.
+\end{qa}
+\begin{qa}[notebook Q1354]{How does the moment-of-momentum equation parallel the linear momentum equation term by term? Illustrate with a lawn sprinkler with two arms of radius $R=0.15$ m, each nozzle of diameter $4$ mm discharging water at $3$ m/s relative to the arm: find the torque when the sprinkler is held fixed and its rotation speed when it is free, with and without bearing friction of $0.01$ N\,m.}\label{ch24:cp-q1354}
+\textbf{Parallel structure} (fixed control volume, steady in the mean):
+\begin{center}
+\begin{tabular}{lll}
+ & linear momentum & angular momentum about $O$ \\ \hline
+external action & force $\sum\bm F$ & torque $\sum\bm M_O$ \\
+stored quantity & $\int\rho\bm u\,\mathrm dV$ & $\int\bm r\times\rho\bm u\,\mathrm dV$ \\
+flux through surface & $\rho\bm u\,(\bm u\cdot\bm n)\,\mathrm dA$ & $(\bm r\times\bm u)\,\rho\,(\bm u\cdot\bm n)\,\mathrm dA$ \\
+steady, uniform ports & $\dot m\,(\bm u_{\rm out}-\bm u_{\rm in})$ & $\dot m\,(\bm r\times\bm u)_{\rm out}-\dot m\,(\bm r\times\bm u)_{\rm in}$ \\
+\end{tabular}
+\end{center}
+Everything is obtained by replacing the momentum $\rho\bm u$ by its moment $\bm r\times\rho\bm u$. The extra element is the lever arm $\bm r$: the same velocity gives a different angular momentum depending on the chosen origin, and pressure forces on surfaces that pass through the axis give no torque.
+
+\textbf{Sprinkler.} Water enters at the axis ($r=0$, no angular momentum). Total flow $Q=2\times\tfrac\pi4(0.004)^2\times3=7.54\times10^{-5}$ m$^3$/s, $\dot m=0.0754$ kg/s. A nozzle moving at $\Omega R$ expels water with absolute tangential speed $V_j-\Omega R$ opposite to the rotation, so the torque on the sprinkler is $T=\dot mR\,(V_j-\Omega R)$.
+
+\textbf{Held fixed.} $T=\dot mRV_j=0.0754\times0.15\times3=0.0339$ N\,m.
+
+\textbf{Free, frictionless.} $T=0$ gives $\Omega R=V_j$: $\Omega=3/0.15=20$ rad/s $=191$ rpm. The water leaves with zero absolute swirl, so no angular momentum is carried away.
+
+\textbf{With friction torque $T_f=0.01$ N\,m.} $\dot mR(V_j-\Omega R)=T_f\Rightarrow V_j-\Omega R=0.884$ m/s, $\Omega=14.1$ rad/s $=135$ rpm. (All numbers checked numerically.)
+
+\textbf{What to remember.} A rotor turns because it changes the swirl of the fluid; the free sprinkler spins until the water leaves with no net swirl.
+\end{qa}
+\begin{qa}[notebook Q1355]{Derive the Euler turbomachine equation for the shaft torque $T=\rho Q(r_2V_{\theta2}-r_1V_{\theta1})$ of a rotor with steady incompressible flow rate $Q$, where $V_{\theta1},V_{\theta2}$ are the azimuthal (swirl) velocity components at the inlet radius $r_1$ and the outlet radius $r_2$, from the moment-of-momentum equation. Apply it to a pump with $Q=0.05$ m$^3$/s, $r_1=0.05$ m, $r_2=0.15$ m, $1500$ rpm, no inlet swirl and exit swirl $V_{\theta2}=0.8\,\Omega r_2$.}\label{ch24:cp-q1355}
+\textbf{Moment of momentum about the shaft axis ($z$).} For a fixed control volume enclosing the rotor,
+\[\sum M_z=\frac{\partial}{\partial t}\int_{CV}\rho rV_\theta\,\mathrm dV+\oint_{CS}\rho rV_\theta\,(\bm V\cdot\bm n)\,\mathrm dA .\]
+\textbf{Step 1: steady.} The volume integral vanishes (the flow is steady in the mean; the rotor itself is axisymmetric on average).
+
+\textbf{Step 2: ports.} Assume one inlet and one outlet with uniform $rV_\theta$ and constant density. The flux integral becomes $\dot m(r_2V_{\theta2})-\dot m(r_1V_{\theta1})$, where $\dot m=\rho Q$ is the same at both ports by continuity.
+
+\textbf{Step 3: torque on the fluid.} $\sum M_z$ is the torque exerted \emph{on the fluid} by the blades (pressure forces on axisymmetric casings give no moment). The torque exerted on the fluid is thus
+\[T=\rho Q\,(r_2V_{\theta2}-r_1V_{\theta1}),\]
+and the shaft power is $\dot W=\Omega T=\rho Q(U_2V_{\theta2}-U_1V_{\theta1})$ with $U=\Omega r$. For a turbine the sign is reversed: the fluid gives torque to the rotor as $rV_\theta$ decreases.
+
+\textbf{Physical content.} Only the change of $rV_\theta$ matters; radial and axial velocities set the flow rate but carry no moment about the axis. The ideal head is $H=\dot W/(\rho gQ)=(U_2V_{\theta2}-U_1V_{\theta1})/g$.
+
+\textbf{Numerical example.} $\Omega=1500\cdot2\pi/60=157.1$ rad/s, $U_2=\Omega r_2=23.56$ m/s, $V_{\theta2}=0.8U_2=18.85$ m/s. Then $T=1000\cdot0.05\cdot0.15\cdot18.85=141$ N\,m, $\dot W=\Omega T=22.2$ kW and the ideal head $H=U_2V_{\theta2}/g=45.3$ m of water.
+
+\textbf{Limitations.} Uniform profiles at the ports are assumed; real pumps have losses and the slip of the fluid at the blade exit, so the delivered head is lower than this ideal value.
+\end{qa}

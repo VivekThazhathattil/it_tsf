@@ -1,0 +1,122 @@
+%%CH 37
+\begin{qa}[interview; AIQF\#39]{Interview question (reliability of an AI service). A product depends on three services each available $99.9\%$ of the time. Compute its availability, show what a fallback provider buys (independent and correlated failures), and explain how retries and hedged requests can make an outage worse or the tail latency better.}\label{ch37:ai-1}
+\textbf{Series and parallel.} Availability multiplies along a chain (all must work): $0.999^3=0.997003$, about $26$ hours of downtime per year instead of $8.8$. A fallback in parallel multiplies the \emph{unavailabilities}: a primary at $99.9\%$ with a backup at $99\%$ gives, if failures are independent, $1-0.001\times0.01=0.99999$ (about $5$ minutes per year). If $30\%$ of the primary's failures also take down the backup (shared cloud region, shared outage of an upstream model provider), the unavailability is $0.001\,(0.3+0.7\times0.01)=3.07\times10^{-4}$, availability $0.99969$ (computed): the correlated part dominates, so choose backups with independent failure domains (different provider and region) and test the failover regularly.
+
+\textbf{Retry amplification.} If each call fails with probability $p$ and the client retries up to $r=3$ times, the expected number of calls per request is $\sum_{k=0}^{3}p^k$: $1.01$ for $p=0.01$, $1.11$ for $p=0.1$, $1.875$ for $p=0.5$. If three layers of the stack each retry three times, the multipliers compound to $1.03,\ 1.37$ and $6.6$ (computed): a half-failing dependency receives $6.6\times$ its normal load, which keeps it down (a retry storm). Remedies: retry only at one layer, exponential backoff with jitter, a retry budget (retries at most $10\%$ of traffic), circuit breakers that stop calling a failing dependency, and load shedding.
+
+\textbf{Hedging for tail latency.} Send a second request if the first has not returned after the $p_{90}$ latency, and take the first answer. Simulation (computed, log-normal latency with median $1$ and log-standard-deviation $0.8$, arbitrary units): $p_{99}$ falls from $6.43$ to $4.32$ at an extra $10\%$ load (hedge at $p_{90}$), and to $4.89$ at $5\%$ extra load (hedge at $p_{95}$); the median is unchanged. Hedging helps only when slow responses come from independent random delays, not from a global overload, where it adds load.
+
+\textbf{Graceful degradation.} Prefer a cheaper model, cached or templated answer, or a disabled feature to an error; return partial results; make the degraded mode explicit to the user.
+
+\textbf{What to remember.} Series multiplies availabilities, parallel multiplies failures, correlation destroys the parallel gain, and retries multiply load. Common mistake: counting a backup in the same region as independent.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#40]{Interview question (rate limiting for AI APIs). Design rate limiting and cost control for a language-model API where the cost of a request (tokens) is unknown until it finishes. Compare reserving the maximum output length, reserving an estimate and charging afterwards, and describe what a simulation shows.}\label{ch37:ai-2}
+\textbf{Idea.} Requests per second is the wrong unit; the resource is tokens (and concurrent sequences). A token bucket in units of tokens refills at the contracted rate and each request withdraws its cost. The difficulty is that the output length is unknown at admission.
+
+\textbf{Three policies.} (i) Reserve input plus the maximum output tokens, then refund the unused part when the response completes: safe (never over-admits) but pessimistic while requests are in flight; with a mean output of $300$ tokens and a limit \texttt{max\_tokens}$=4096$ the reserved amount per request can be $13\times$ the used amount, so the effective in-flight capacity is $\approx7\%$ of nominal. (ii) Reserve input plus an estimated output (a rolling mean or a model prediction), reconcile on completion (possibly going negative): admits more, tolerates mild overshoot. (iii) Charge input at admission and output as it streams, stopping the stream when the bucket empties: no pessimism but needs mid-stream enforcement.
+
+\textbf{Simulation (computed).} Limit $100\,000$ tokens/minute, input $1000$ tokens, output exponential with mean $300$ capped at $4096$, generation at $50$ tokens/s, refunds on completion, Poisson arrivals. At an offered rate of $1.2$ requests/s (about $94\,000$ tokens/min demanded) all three policies admit everything; at $1.5$ requests/s the admitted fractions were $88.6\%$ (reserve maximum), $88.3\%$ (reserve mean) and $85.5\%$ (charge afterwards), with token usage $102.9$k, $105.0$k and $104.6$k per minute (including the full initial bucket). In this setting the choice matters little because requests finish in seconds, much shorter than the one-minute bucket window; reserving the maximum costs more when generations are long (reasoning models), when the window is short, or when many requests are in flight. Not a model of a real provider.
+
+\textbf{Further elements.} Per-key and per-organisation buckets with burst capacity; concurrency limits; priority classes; fair sharing (a noisy tenant cannot starve others; see the multi-tenant question); budget alarms and hard caps in currency; responses with \texttt{429} and a retry-after hint; distributed enforcement with local counters synchronised to a central store, accepting small overshoot.
+
+\textbf{What to remember.} Limit in tokens, reserve conservatively, refund exactly. Common mistake: limiting requests per minute and letting one long-prompt tenant consume the cluster.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#41]{Interview question (capacity planning). A service receives $2000$ requests per second and each takes $1.5$ s of a server slot. How many slots are needed, how does the waiting probability depend on utilisation (Erlang C), and what changes for multi-region deployment because of the speed of light?}\label{ch37:ai-3}
+\textbf{Little's law.} The average number of requests in the system is $L=\lambda W=2000\times1.5=3000$ (erlangs of offered load $A$). Fewer than $3000$ slots means an unbounded queue; the number needed for a target utilisation $\rho$ is $N=A/\rho$.
+
+\textbf{Waiting probability.} For a pooled system with Poisson arrivals and exponential service times (M/M/N), the Erlang-C probability that an arriving request has to wait is $C(N,A)=B/(1-\rho(1-B))$, where $B$ is the Erlang-B blocking probability. Computed for $A=3000$: $\rho=0.95$ ($N=3158$) gives $C=0.24\%$; $\rho=0.9$ ($N=3334$), $0.8$, $0.7$ give $C<10^{-4}$. A large pooled system can run at high utilisation because fluctuations are about $\sqrt A=55$ slots, much smaller than $A$ (the Halfin--Whitt regime: spare capacity of a few $\sqrt A$ suffices). A small pool of $10$ slots at $90\%$ utilisation, in contrast, makes most arrivals wait.
+
+\textbf{Caveats.} Real arrivals are bursty and service times heavy-tailed (LLM outputs vary by orders of magnitude), so the Poisson/exponential model is optimistic: add headroom ($70$--$80\%$ target utilisation), plan for the peak hour, and for the loss of a zone ($N+1$ or $N+k$). Autoscaling takes minutes to bring up GPU nodes, so buffer with queues or degrade meanwhile.
+
+\textbf{Multi-region.} Light in fibre travels at about $200$ km/ms, so round trips are bounded below by $2d/200$ ms: $56$ ms for $5\,570$ km (New York--London) and $66$ ms for $6\,600$ km (computed from rough distances); real routes are longer. Consequences: route users to the nearest region; replicate data and models there; make cross-region calls asynchronous; decide per datum between strong consistency (pays the round trip) and eventual consistency; keep data-residency rules (some data must not leave a country); fail over to another region with capacity reserved for it, and test failover traffic.
+
+\textbf{What to remember.} $L=\lambda W$ for the mean, Erlang C for waiting, headroom for burstiness, physics for latency. Common mistake: sizing at $100\%$ utilisation of the mean.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#42]{Design a multi-tenant chatbot platform in which each business gets its own customised chatbot: isolation, per-tenant customisation, and protection against a noisy neighbour. Show with a simulation why fair queueing protects well-behaved tenants.}\label{ch37:ai-4}
+\textbf{Isolation.} Data: separate namespaces or indices per tenant with tenant id enforced in the data layer (not in prompts), encryption keys per tenant, separate logs. Compute: shared base model for efficiency; per-tenant behaviour through system prompts, retrieval over the tenant's documents, tools and, where worthwhile, small adapters (LoRA) loaded on demand. Prompt-injection from one tenant's documents must not cross tenants.
+
+\textbf{Noisy neighbour.} One tenant sends $10\times$ the traffic of the others. With a single first-in-first-out (FIFO) queue every tenant sees the same long wait. Simulation (computed, one job served per tick; tenant A arrives with probability $0.8$ per tick, B and C with $0.08$ each, total load $0.96$): FIFO mean wait $3.0$, $3.8$, $3.9$ ticks for A, B, C with $99$th percentile $13$--$14$; round-robin over per-tenant queues gives A a mean wait of $4.5$ ($p_{99}=21$) and B and C $0.2$ ($p_{99}=2$). The heavy tenant pays for its own load and the light tenants are protected.
+
+\textbf{Mechanisms.} Per-tenant queues served by weighted fair queueing or deficit round-robin (weights by plan), token-based rate limits and concurrency caps per tenant, quotas of GPU-seconds, priority lanes for paid tiers, admission control that rejects a tenant exceeding its quota rather than queueing it for ever, and autoscaling on aggregate demand. Cost accounting per tenant (tokens, retrieval calls) for billing and abuse detection.
+
+\textbf{Customisation lifecycle.} Versioned configuration and prompts, evaluation set per tenant, staged roll-out, rollback, and tenant-visible logs. Guardrails common to all and tenant-specific ones layered on top.
+
+\textbf{What to remember.} Share the model, isolate the data, schedule fairly. Common mistake: a global FIFO queue plus a global rate limit, which lets one tenant dominate.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#43]{Coding question (sensor ring buffer). Implement a fixed-capacity ring buffer for a high-rate sensor stream that overwrites the oldest samples when full and can return a time-ordered snapshot. What is the memory for ten seconds of data, and how would you make it safe for one producer and one consumer thread?}\label{ch37:ai-5}
+\textbf{Idea.} Pre-allocate $n$ slots and keep a head index (the oldest sample) and a count; the write position is $(h+c)\bmod n$. No allocation after start-up, so no garbage-collection or malloc pauses.
+
+\textbf{Implementation (tested).}
+\begin{flushleft}\small\ttfamily\raggedright
+\hspace*{0.0em}class Ring: \\
+\hspace*{2.4em}def \_\_init\_\_(s, n): s.b=[None]*n; s.n=n; s.h=0; s.c=0 \\
+\hspace*{2.4em}def push(s, x): \\
+\hspace*{4.8em}s.b[(s.h+s.c) \% s.n] = x \\
+\hspace*{4.8em}if s.c < s.n: s.c += 1 \\
+\hspace*{4.8em}else: s.h = (s.h+1) \% s.n        \# overwrite oldest \\
+\hspace*{2.4em}def snapshot(s): \\
+\hspace*{4.8em}return [s.b[(s.h+i) \% s.n] for i in range(s.c)]
+\end{flushleft}
+Pushing $0,\dots,9$ into a buffer of capacity $4$ and taking a snapshot returned $[6,7,8,9]$ (run). Both operations are $O(1)$ and the snapshot is $O(n)$.
+
+\textbf{Memory.} A $6$-channel sensor sampled at $10$ kHz with 4-byte floats over a $2$ s window needs $10^4\cdot6\cdot4\cdot2=480$ kB (computed); ten seconds needs $2.4$ MB. Choose capacity as a power of two so that the modulo becomes a bit mask.
+
+\textbf{Concurrency.} For one producer and one consumer a lock-free single-producer single-consumer design works with two monotonically increasing counters, \texttt{head} (written only by the consumer) and \texttt{tail} (written only by the producer), with the slot index $=\text{counter}\,\&\,(n-1)$ and release/acquire memory ordering: the producer writes the slot then publishes \texttt{tail}; the consumer reads \texttt{tail}, then the slot. With overwrite semantics the consumer may be overtaken; handle by checking that \texttt{tail}$-$\texttt{head}$\le n$ after copying (a sequence-lock pattern) and discarding the copy if not. Several producers need atomic fetch-and-add on the tail or a lock. Keep false sharing away by padding the counters to separate cache lines.
+
+\textbf{What to remember.} Fixed memory, constant time, overwrite policy chosen explicitly. Common mistake: using a list with \texttt{pop(0)} (linear time) or forgetting to advance the head when full. The memory-ordering details are described, not run.
+\end{qa}
+
+%%CH 33
+\begin{qa}[interview; AIQF\#44]{Interview question (anomaly detection for infrastructure metrics). Design an anomaly detector for a cloud metric with a daily cycle, such as requests per minute. Why does a fixed threshold fail, how does a seasonal robust baseline work, and how many history samples are needed for a stable false-alarm rate?}\label{ch33:ai-1}
+\textbf{Idea.} Anomaly means ``far from what is expected at this time of day'': first model the expected value, then score the residual relative to its normal spread, as in separating a mean flow from fluctuations before computing turbulence statistics.
+
+\textbf{Why a fixed threshold fails.} The signal has a daily swing; a threshold above the daily peak cannot see a spike that occurs at the nightly trough (in the synthetic series below, mean $100$, daily amplitude $30$, noise $5$; a $+40$ spike at the trough reaches only $110$, far below a threshold of $\approx130$).
+
+\textbf{Seasonal robust baseline.} For minute $t$ take the history at the same minute of the previous $D$ days, the median as the expected value and the median absolute deviation (MAD, scaled by $1.4826$ to estimate a Gaussian standard deviation) as the spread; the score is $z=(x_t-\mathrm{median})/\mathrm{MAD}$, alarm when $|z|>4$. Median and MAD are robust to earlier anomalies in the history.
+
+\textbf{Sample size matters (computed on $14$ synthetic days).} With only $D=7$ values per minute the MAD is a noisy estimate and the false-alarm rate with $|z|>4$ was $5.4\%$ per minute ($\approx77$ per day!) even though the spike ($+40$, $20$ minutes) was detected every time. Pooling the same minute $\pm5$ minutes over $7$ days ($77$ values) reduced the false alarms to $0.59$ per day with the spike still fully detected. The lesson: the threshold in units of $z$ is only meaningful when the scale estimate is based on enough samples; with $n$ samples the estimated scale has relative error $\sim1/\sqrt{2n}$ (for a Gaussian standard deviation), so the effective threshold fluctuates.
+
+\textbf{Production concerns.} Trends and level shifts (re-estimate or de-trend), holidays, alert fatigue (aggregate consecutive anomalous minutes, require persistence, route by severity), multivariate correlated metrics (alert on a causal graph or on the service's SLO instead of every metric), and evaluation by labelled incidents (precision and recall of incidents, time to detect). Learned models (forecasting residuals, autoencoders) need the same discipline.
+
+\textbf{What to remember.} Seasonal baseline, robust scale from enough samples, persistence rules. Common mistake: judging a detector by the spikes it catches without counting daily false alarms.
+\end{qa}
+
+\begin{qa}[AIQF\#45]{Design an AI-assisted dynamic pricing engine. What does the demand curve imply for the optimal price, how does price elasticity enter, and what are the practical constraints (learning, fairness, guardrails)?}\label{ch33:ai-2}
+\textbf{Idea.} Profit is price times demand minus cost; the optimum balances a higher margin against lost sales, as an interior maximum of a smooth function.
+
+\textbf{Constant-elasticity demand.} Let demand be $D(p)=ap^{-\varepsilon}$ with $\varepsilon>1$ the price elasticity (the percentage fall in demand per percentage rise in price) and unit cost $c$. Profit $\pi=(p-c)D(p)$. Setting $\mathrm d\pi/\mathrm dp=0$ gives $p^\star=c\,\varepsilon/(\varepsilon-1)$ (the Lerner rule: mark-up over cost $=1/\varepsilon$). For $c=10$: $\varepsilon=1.5$ gives $p^\star=30$, $\varepsilon=2$ gives $20$, $\varepsilon=3$ gives $15$ (formula evaluated). Inelastic products (small $\varepsilon$) carry high mark-ups; if $\varepsilon\le1$ there is no interior optimum and the model is mis-specified.
+
+\textbf{Estimation.} Elasticity cannot be read from observational data naively, because prices are raised when demand is high (confounding). Use randomised price experiments or instruments, or a causal model with controls for season and promotions; a contextual bandit explores prices while limiting regret. Forecast demand as a function of price, day, competitor prices, stock.
+
+\textbf{Constraints.} Price floors and caps, maximum change per day, consistency across channels, inventory (a perishable stock changes the effective cost), competitors' reaction (a game, not a fixed curve), legal limits on price discrimination, and fairness: surge pricing in emergencies damages trust. Monitor customer complaints, and keep a holdout with a fixed price to measure the true uplift.
+
+\textbf{What to remember.} $p^\star=c\varepsilon/(\varepsilon-1)$, and the hard part is a causal estimate of $\varepsilon$. Common mistake: fitting a demand curve to historical prices and optimising it blindly.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#46]{Interview question (hiring-screen fairness). An automated resume screen selects the top $10\%$ of $100\,000$ weekly applications. If score distributions differ slightly between two groups, how large can the difference in selection rates be, what is the four-fifths rule, and what would you do about it?}\label{ch33:ai-3}
+\textbf{Idea.} A threshold on a score amplifies a small shift in the score distribution into a large difference in selection rates, because selection looks at the tail. It is the same as the strong sensitivity of exceedance probabilities in the tail of a Gaussian to a small shift of the mean.
+
+\textbf{Numbers (computed).} Group $1$ ($60\,000$ applicants) has scores $N(0,1)$, group $2$ ($40\,000$ applicants) $N(-0.3,1)$; the overall top-$10\%$ threshold gives selection rates $12.0\%$ and $7.0\%$, a ratio of $0.59$. The ``four-fifths rule'' of thumb in US employment practice flags a ratio below $0.8$ as evidence of adverse impact; here $0.59$ would be flagged. A shift of only $0.3$ standard deviations produced it.
+
+\textbf{What to do.} (i) Find the cause: is the score measuring job-relevant ability, or proxies (names, schools, employment gaps, wording)? Audit features and remove proxies; test the model on counterfactual resumes that differ only in a protected attribute. (ii) Validate the screen against actual job performance, not against past hiring decisions, which encode past bias. (iii) Measure several fairness criteria (selection-rate ratio, equal opportunity: equal true-positive rate among qualified candidates, calibration) and note that they cannot all hold at once when base rates differ. (iv) Mitigate with thresholds that respect legal advice, re-ranking, or use the model only to assist human reviewers rather than as a hard filter; monitor continuously. (v) Document, allow candidates to request review, and comply with local laws on automated decisions.
+
+\textbf{Scale.} $100\,000$ applications per week is $0.17$ per second on average; with $4\,000$ tokens of resume and prompt each, $0.4$ billion tokens a week (computed): cost is modest, so the engineering is dominated by the audit, not the throughput.
+
+\textbf{What to remember.} Thresholds amplify small differences; audit and validate against outcomes. Common mistake: ``blind'' models that drop the protected attribute but keep its proxies. Not legal advice.
+\end{qa}
+
+\begin{qa}[interview; AIQF\#47]{Interview question (medical assistant). A diagnostic assistant flags a condition. Why does a sensitive and specific test still give a low probability of disease when the condition is rare, how should the decision threshold be set from the costs of errors, and what does ``calibrated'' have to do with it?}\label{ch33:ai-4}
+\textbf{Positive predictive value.} By Bayes' rule, with prevalence $\pi$, sensitivity $s$ and specificity $c$: $\mathrm{PPV}=\dfrac{s\pi}{s\pi+(1-c)(1-\pi)}$. For $\pi=2\%$, $s=0.95$, $c=0.90$: $\mathrm{PPV}=0.019/(0.019+0.098)=16.2\%$ (computed). Five of six flagged patients do not have the condition, so the flag must be phrased as ``needs further testing'' and the alert load must be planned.
+
+\textbf{Threshold from costs.} Let the model output the probability $p$ that the patient has the condition, assumed calibrated (among cases scored $p$, a fraction $p$ truly have it). Acting (testing, treating) costs $C_{\text{FP}}$ if the patient is healthy and not acting costs $C_{\text{FN}}$ if the patient is ill. Act when $pC_{\text{FN}}>(1-p)C_{\text{FP}}$, that is $p>p^\star=C_{\text{FP}}/(C_{\text{FP}}+C_{\text{FN}})$. If missing the disease is $20$ times worse than a needless test, $p^\star=1/21=4.8\%$: the assistant should flag at a probability far below one half.
+
+\textbf{Why calibration.} The rule only works if $p$ means what it says. Check the reliability diagram and the expected calibration error on held-out data from the \emph{target} hospital population; calibrate with a held-out recalibration step (Platt or isotonic), and re-check after deployment, since a shift in prevalence changes the PPV and the calibration.
+
+\textbf{System aspects.} Support abstention and uncertainty, present evidence (the findings behind the flag) rather than only a score, keep the clinician in charge, track outcomes, subgroup performance, and automation bias (clinicians trusting a wrong flag). A language-model component needs source citations and checks that every statement is supported by the record.
+
+\textbf{What to remember.} PPV depends on prevalence; threshold $=C_{\text{FP}}/(C_{\text{FP}}+C_{\text{FN}})$ for calibrated probabilities. Common mistake: quoting sensitivity and specificity without prevalence. Not clinical guidance.
+\end{qa}

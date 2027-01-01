@@ -1,0 +1,239 @@
+%%CH 24
+\begin{qa}[notebook Q1418]{A fluid of density $\rho$ flows steadily through a control volume with inlet and outlet cross-sections $A_i$. Explain how the pressure forces and the momentum fluxes combine to give the force needed to hold a pipe bend, a nozzle, a diffuser and a pipe junction in place, and why this anchoring force matters in design. Illustrate with water in a $90^\circ$ bend.}\label{ch24:cp-q1418}
+\textbf{Principle.} For a fixed control volume in steady flow the momentum balance is $\sum\bm F=\oint\rho\bm u(\bm u\cdot\bm n)\,\dd A$: the net force on the fluid equals the net outflow of momentum. The force on the fluid is the pressure on the inlet and outlet planes, $-\oint p\bm n\,\dd A$, plus the force $\bm F_{\rm wall}$ exerted by the walls (equal and opposite to the load on the support) plus weight. With uniform profiles, $\bm F_{\rm wall}+\sum_{\rm ports}(p_i A_i\,\bm n_{\rm in,i})=\sum_{\rm out}\dot m\bm u-\sum_{\rm in}\dot m\bm u$, with $p$ the gauge pressure (atmosphere acts on the outside as well).
+\textbf{Cases.} \emph{Bend}: speed is roughly unchanged but the direction turns, so the momentum flux $\dot m\bm u$ changes direction; both $p A$ terms and $\dot m\bm u$ terms act. \emph{Nozzle}: $U_{\rm out}>U_{\rm in}$, the momentum flux grows, the pressure falls; the wall must supply a force that holds the fluid back against the accelerating pressure difference, so the nozzle is pulled towards the flow. \emph{Diffuser}: $U$ falls and $p$ rises, so the wall pushes against the fluid and the diffuser is pushed along the flow if pressure recovery is large. \emph{Junction}: the same balance, with the sum over every branch of $p_iA_i$ and $\dot m_i\bm u_i$ (mass flows sum to zero).
+\textbf{Example (checked numerically).} Water, $\rho=1000$ kg/m$^3$, pipe diameter $0.1$ m ($A=7.85\times10^{-3}$ m$^2$), $U=6$ m/s so $\dot m=47.1$ kg/s, gauge pressure $200$ kPa at both ends (friction neglected), inflow along $+x$, outflow along $+y$. Then $pA=1571$ N and $\dot mU=283$ N. The $x$-balance gives the wall force on the fluid $F_x=-(pA+\dot mU)$ and the $y$-balance $F_y=+(pA+\dot mU)$, so the fluid pushes the bend with $1853$ N in each direction, resultant $2621$ N, directed away from the corner. Note the pressure term dominates at this speed.
+\textbf{Why it matters.} The loads scale as $pA$ and $\dot mU$; flexible joints and thrust blocks must carry them, and transients (water hammer) multiply them. \emph{Common mistake}: using absolute instead of gauge pressure, which adds a spurious atmospheric force.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1419]{The integral momentum equation for a control volume is usually applied with a one-dimensional (uniform velocity over each cross-section) profile, uniform pressure on each port, and steady flow. What errors do these three assumptions produce? Define the momentum correction factor and compute it for laminar pipe flow.}\label{ch24:cp-q1419}
+\textbf{Uniform velocity.} The momentum flux through a port is $\int\rho u^2\,\dd A$, but the one-dimensional estimate is $\rho U^2A$ with $U$ the mean velocity. Because the integrand is quadratic, $\int u^2\dd A\ge U^2A$ (Cauchy--Schwarz). The correction is $\beta=\dfrac1{AU^2}\int_Au^2\,\dd A\ge1$, so $\dot P=\beta\dot mU$. For laminar Poiseuille flow $u=2U(1-r^2/R^2)$ one finds $\beta=\tfrac43$ (checked by direct integration); for a fully turbulent pipe profile $u/u_{\max}=(1-r/R)^{1/7}$ the flatter profile gives $\beta\approx1.02$. Neglecting $\beta=4/3$ underestimates the momentum flux of a laminar jet or pipe flow by 25\%. Boundary layers, swirl and separation make $\beta$ larger still.
+\textbf{Uniform pressure.} Treating $p$ as constant across a port is correct only for straight, parallel streamlines (hydrostatic variation across the section). In a curved passage, a swirling flow or near a separated region the pressure varies by order $\rho U^2$ across the section, so $\int p\,\dd A\ne pA$.
+\textbf{Steady flow.} Dropping $\partial_t\int_{CV}\rho\bm u\,\dd V$ is invalid for start-up, pulsation, shock motion, or when the fluctuations correlate ($\overline{\rho u'u'}$ adds to the flux of the mean).
+\textbf{Consequence.} The balance is still exact, but the closure by averaged quantities hides secondary flow, recirculation and anisotropy; the error from ignoring $\beta$ is 33\% of the momentum flux in laminar pipe flow. \emph{Remember}: $\beta$ and the analogous kinetic-energy factor $\alpha$ ($\alpha=2$ for laminar pipe flow) are the two ``profile corrections''.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1420]{Compare the integral momentum balance for incompressible and compressible flow. Why do pressure forces become especially important in high-speed (high Mach number) flow? Use a normal shock as an example.}\label{ch24:cp-q1420}
+\textbf{Same structure.} In both cases $\dfrac{\partial}{\partial t}\int_{CV}\rho\bm u\,\dd V+\oint_{CS}\rho\bm u(\bm u\cdot\bm n)\,\dd A=\sum\bm F$. The difference is in the closure. For incompressible flow $\rho$ is constant, mass conservation is $\nabla\cdot\bm u=0$, and pressure is a Lagrange multiplier that adjusts instantaneously to enforce it. For compressible flow $\rho$ varies, the momentum flux is $\rho u_iu_j$ with $\rho$ unknown, and $p=p(\rho,T)$ couples momentum to the energy equation; pressure disturbances travel at the finite speed $a$.
+\textbf{Why pressure dominates at high speed.} The dynamic pressure $\tfrac12\rho U^2=\tfrac12\gamma p\,\mathrm{Ma}^2$ (with $\mathrm{Ma}=U/a$, $a^2=\gamma p/\rho$) is of order $p$ already at $\mathrm{Ma}\sim1$, so pressure changes needed to change the momentum flux are of the same size as the pressure itself, and the density changes appreciably.
+\textbf{Normal shock.} Across a stationary normal shock the momentum balance is $p_1+\rho_1u_1^2=p_2+\rho_2u_2^2$. The momentum flux per unit pressure upstream is $\rho_1u_1^2/p_1=\gamma\mathrm{Ma}_1^2$. For $\gamma=1.4$, $\mathrm{Ma}_1=2$ this equals $5.6$, and the Rankine--Hugoniot result is $p_2/p_1=1+\tfrac{2\gamma}{\gamma+1}(\mathrm{Ma}_1^2-1)=4.5$ (computed). Almost all of the momentum-flux change is carried by the pressure jump, not by a viscous or body force.
+\textbf{Consequence.} Aerodynamic loads on supersonic vehicles are pressure-dominated and set by shocks and expansion fans.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1421]{Explain how viscous stresses enter the integral momentum equation for a control volume. Why are they often neglected in global force balances at high Reynolds number, yet essential near walls?}\label{ch24:cp-q1421}
+\textbf{Entry.} The stress tensor is $\bm\sigma=-p\bm I+\bm\tau$, where for a Newtonian fluid $\tau_{ij}=\mu(\partial_ju_i+\partial_iu_j)-\tfrac23\mu(\nabla\cdot\bm u)\delta_{ij}$. The surface force on the control surface is $\oint\bm\sigma\cdot\bm n\,\dd A$, so
+$$\frac{\dd}{\dd t}\int_{CV}\rho\bm u\,\dd V+\oint_{CS}\rho\bm u(\bm u\cdot\bm n)\,\dd A=-\oint_{CS}p\bm n\,\dd A+\oint_{CS}\bm\tau\cdot\bm n\,\dd A+\int_{CV}\rho\bm g\,\dd V .$$
+The viscous term is the momentum diffusion caused by velocity gradients, applied on the surface only; internal viscous forces cancel pairwise.
+\textbf{Why often dropped.} Choose the control surface in the free stream or across a section where the flow is uniform: there the velocity gradient is small and $\bm\tau\cdot\bm n\sim\mu U/L$ compared with the pressure and momentum-flux scale $\rho U^2$, a ratio of order $1/\mathrm{Re}$ with $\mathrm{Re}=\rho UL/\mu\gg1$. Viscous forces are also confined to boundary layers of relative thickness $\delta/L\sim\mathrm{Re}^{-1/2}$, so their integral over the control surface is small.
+\textbf{Why essential at walls.} The no-slip condition forces a velocity gradient at the wall, so the wall shear stress $\tau_w=\mu(\partial u/\partial y)_w$ is the only mechanism that transmits friction drag to the body. It sets drag, boundary-layer growth, separation and (via $u_\tau=\sqrt{\tau_w/\rho}$) the turbulence production and dissipation. If the control surface hugs the wall, the viscous term is of leading order. Example: a pipe force balance $\Delta p\,A=\tau_w\pi DL$ has no momentum-flux change at all and is purely viscous.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1422]{State the limitations of integral (control-volume) momentum methods for turbulent flow, unsteady flow, separated flow, multiphase flow and flow with strong velocity gradients. Why can different internal flow fields give exactly the same global balance?}\label{ch24:cp-q1422}
+\textbf{What the method delivers.} Integral balances $\partial_t\int\rho\bm u\,\dd V+\oint\rho\bm u(\bm u\cdot\bm n)\,\dd A=\sum\bm F$ give exact relations between net fluxes through the surface and net force, whatever happens inside. This is also their weakness: only surface integrals enter.
+\textbf{Limitations.}
+\begin{itemize}
+\item \emph{Turbulence}: the flux through a port includes the Reynolds stress, $\overline{\rho u_iu_j}=\rho\bar u_i\bar u_j+\rho\overline{u_i'u_j'}$; an estimate with the mean velocity alone misses the second part, and anisotropy, intermittency and the cascade are invisible.
+\item \emph{Unsteady}: the storage term $\partial_t\int\rho\bm u\,\dd V$ needs the instantaneous internal field; with time-averaged fluxes, vortex shedding, resonance and wave phase are lost.
+\item \emph{Separated flow}: recirculation and reverse flow make the port profiles and pressure strongly nonuniform, so one-dimensional port closures fail.
+\item \emph{Multiphase}: interfaces carry surface tension, slip velocity and phase change; averaged balances need extra closure laws.
+\item \emph{Strong gradients}: local vorticity and dissipation are internal quantities that do not appear in the surface balance.
+\end{itemize}
+\textbf{Why the hiding.} The balance is one vector equation for the net momentum exchange. Many different internal fields (laminar or turbulent, attached or separated, with different vortex structures) can produce the same net momentum outflow and the same net force, so the balance constrains but does not determine the flow. \emph{Remember}: it predicts the total force, never the mechanism.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1423]{Starting from the linear-momentum equation for a control volume, derive the angular-momentum (moment-of-momentum) equation about a fixed point. What additional geometric quantity appears, and what is the result for steady flow through a rotating machine?}\label{ch24:cp-q1423}
+\textbf{Starting point.} For a control volume fixed in an inertial frame the linear-momentum equation is $\sum\bm F=\dfrac{\dd}{\dd t}\int_{CV}\rho\bm u\,\dd V+\oint_{CS}\rho\bm u(\bm u\cdot\bm n)\,\dd A$.
+\textbf{Step 1.} Newton's law holds for every fluid element, so take the cross product of the position vector $\bm r$ (from a fixed origin $O$) with the force on each element; the sum over the material system is the total moment $\sum\bm M_O=\sum\bm r\times\bm F$ (internal forces between elements cancel because they are equal, opposite and collinear in the absence of couples).
+\textbf{Step 2.} Because $\bm r$ is fixed in space for a fixed control volume, it passes through the time derivative and the flux integral:
+$$\sum\bm M_O=\frac{\dd}{\dd t}\int_{CV}\bm r\times\rho\bm u\,\dd V+\oint_{CS}\bm r\times\rho\bm u\,(\bm u\cdot\bm n)\,\dd A .$$
+The conserved density is $\bm r\times\rho\bm u$, the angular-momentum density.
+\textbf{The extra geometric factor} is the moment arm $\bm r$ (entering through $\bm r\times$): forces and momentum fluxes are weighted by their distance from the axis, and only their component perpendicular to $\bm r$ counts.
+\textbf{Steady flow with uniform ports about the axis $z$.} With $V_\theta$ the tangential velocity, $T_z=\dot m(r_2V_{\theta2}-r_1V_{\theta1})$ is the torque exerted on the fluid (equal and opposite to the torque on the machine). \emph{Common mistake}: using absolute velocity components in a rotating frame without adding the Coriolis terms; the form above is for the inertial frame.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1424]{What is the angular-momentum flux through a control surface, and why is it the central quantity in the analysis of turbomachines (pumps, compressors, turbines)?}\label{ch24:cp-q1424}
+\textbf{Meaning.} A fluid particle moving with velocity $\bm u$ at position $\bm r$ carries specific angular momentum $\bm r\times\bm u$ about the axis; about the machine axis $z$ its value is $rV_\theta$, where $V_\theta$ is the tangential (swirl) component. The angular-momentum flux through a port is
+$$\dot L_z=\int_{CS}\rho\,rV_\theta\,(\bm u\cdot\bm n)\,\dd A ,$$
+the rate at which rotational motion is carried into or out of the control volume by the through-flow. Particles with larger radius or larger swirl carry more.
+\textbf{Turbomachine balance.} For steady flow the torque exerted by the rotor on the fluid equals the net outflow of angular momentum flux: $T=\dot m(r_2V_{\theta2}-r_1V_{\theta1})$. Pressure and viscous forces from the blades are the source of this torque, but the control-volume balance lets us find $T$ without knowing the blade forces: only inlet and outlet states are needed.
+\textbf{Why central.} Shaft power is $\dot W=T\Omega$ (torque times angular speed). Hence work transfer requires a change of angular momentum flux. A flow with only axial or radial motion and no change in $rV_\theta$ cannot exchange shaft work; the blades must turn the flow tangentially. The relation links blade geometry (which sets $V_\theta$) directly to power, which is why the Euler turbomachine equation is the starting point of every pump, fan, compressor and turbine design. \emph{Remember}: swirl in $\leftrightarrow$ swirl out is what the shaft pays for.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1425]{Derive Euler's turbomachine equation $\Delta h_0=U_2V_{\theta2}-U_1V_{\theta1}$ for steady adiabatic flow through a rotor. Define each symbol ($h_0$, $U$, $V_\theta$), and compute the temperature rise for $U_2=300$ m/s, $V_{\theta2}=150$ m/s, $V_{\theta1}=0$ in air.}\label{ch24:cp-q1425}
+\textbf{Step 1: torque.} Applying the angular-momentum balance to a control volume around the rotor (axis $z$, mass flow $\dot m$, stations 1 inlet and 2 outlet) gives the torque exerted on the fluid $T=\dot m(r_2V_{\theta2}-r_1V_{\theta1})$.
+\textbf{Step 2: power.} The rotor, turning at angular speed $\Omega$, supplies the shaft power $\dot W=T\Omega$. The blade (peripheral) speed at radius $r_i$ is $U_i=r_i\Omega$, so $\dot W=\dot m(U_2V_{\theta2}-U_1V_{\theta1})$.
+\textbf{Step 3: energy.} For steady adiabatic flow the energy balance over the same control volume is $\dot W=\dot m(h_{02}-h_{01})$, where $h_0=h+\tfrac12V^2$ is the stagnation enthalpy ($h$ static enthalpy, $V$ absolute speed; potential energy neglected). Equating gives
+$$\Delta h_0=h_{02}-h_{01}=U_2V_{\theta2}-U_1V_{\theta1}.$$
+\textbf{Meaning.} $U$ is the blade speed, $V_\theta$ the tangential component of the absolute velocity; the product $UV_\theta$ is the work per unit mass the blade can transfer. Only the swirl component contributes, because only the tangential momentum exerts torque. $\Delta h_0>0$ for a compressor or pump, $<0$ for a turbine.
+\textbf{Numbers.} $\Delta h_0=300\times150=45\,000$ J/kg; with $c_p=1005$ J/(kg K) the stagnation temperature rise is $\Delta T_0=44.8$ K.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1426]{Using the angular-momentum principle, explain how torque and shaft work arise in a turbine, a compressor and a pump, and how a change in the tangential velocity produces shaft work.}\label{ch24:cp-q1426}
+\textbf{Torque from swirl change.} The specific angular momentum about the shaft axis is $\ell=rV_\theta$. Steady angular-momentum conservation gives the torque on the fluid, $T=\dot m(r_2V_{\theta2}-r_1V_{\theta1})$: a change of $\ell$ between inlet and outlet requires a tangential force on the fluid. That force is delivered by the pressure (and viscous) forces on the blade surfaces, and by Newton's third law the fluid exerts the opposite torque on the rotor.
+\textbf{Power.} The shaft power is $\dot W=T\Omega$ and with blade speed $U=r\Omega$, $\dot W=\dot m(U_2V_{\theta2}-U_1V_{\theta1})$ (positive when delivered to the fluid).
+\textbf{Sign.} \emph{Compressor or pump}: $U_2V_{\theta2}>U_1V_{\theta1}$; the blades add swirl (typically the inlet has $V_{\theta1}\approx0$), work is supplied to the fluid, and $h_0$ (or the head) rises. \emph{Turbine}: $U_2V_{\theta2}<U_1V_{\theta1}$; the blades or nozzle guide vanes give the fluid swirl at inlet and the rotor removes it, so the fluid does work on the rotor and $h_0$ falls.
+\textbf{Physical picture.} A blade turns the flow; turning a flow of mass flux $\dot m$ requires a force; a force at radius $r$ is a torque; torque times rotation is power. \emph{Remember}: no change in $rV_\theta$, no shaft work.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1427]{What are velocity triangles in turbomachinery? Write the vector relation between absolute velocity $\bm V$, velocity $\bm W$ relative to the blade and blade velocity $\bm U$, and explain what the triangles tell the designer.}\label{ch24:cp-q1427}
+\textbf{Definition.} At a given radius the blade moves with velocity $\bm U=r\Omega\,\bm e_\theta$ (rotor angular speed $\Omega$). An observer on the blade sees the flow with relative velocity $\bm W$, an observer in the casing sees the absolute velocity $\bm V$. Galilean addition gives
+$$\bm V=\bm W+\bm U .$$
+The three vectors form a triangle; one triangle is drawn at the inlet and one at the outlet of each blade row.
+\textbf{Components.} Using axial and tangential directions: $\bm V=V_x\bm e_x+V_\theta\bm e_\theta$ and $\bm W=V_x\bm e_x+(V_\theta-U)\bm e_\theta$ so $W_\theta=V_\theta-U$ and the axial component is common to both frames.
+\textbf{What it tells.} (i) The relative flow angle at inlet should match the blade metal angle (incidence); (ii) the difference of $V_\theta$ between inlet and outlet triangles gives the work via $\Delta h_0=U(V_{\theta2}-V_{\theta1})$ (axial machine, same radius); (iii) a drop of $|\bm W|$ through the rotor indicates diffusion (compressor) and the risk of blade boundary-layer separation, a rise indicates acceleration (turbine); (iv) the absolute outlet velocity gives the kinetic energy that must be recovered in the next stator or diffuser.
+\textbf{Remember}: the work depends on the absolute swirl, the blade loading and the stall margin on the relative velocity.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1428]{Compare how Euler's turbomachine equation $\Delta h_0=U_2V_{\theta2}-U_1V_{\theta1}$ is applied to turbines, compressors and pumps. Why does the sign of the energy transfer differ, and how does $\Delta h_0$ relate to the pressure rise in an incompressible pump?}\label{ch24:cp-q1428}
+\textbf{One equation, two directions.} The equation is derived from torque and energy balance without assuming the direction of the transfer; the sign of $U_2V_{\theta2}-U_1V_{\theta1}$ decides it. $\Delta h_0$ is the work per unit mass done \emph{on} the fluid.
+\textbf{Compressor, pump, fan.} $\Delta h_0>0$: the rotor adds swirl (often from $V_{\theta1}=0$ to $V_{\theta2}>0$) and the fluid gains angular momentum, stagnation enthalpy and (after diffusion in the stator/volute) pressure.
+\textbf{Turbine.} $\Delta h_0<0$: the inlet vanes create swirl with large $U_1V_{\theta1}$; the rotor reduces the fluid's angular momentum (often exits nearly axially, $V_{\theta2}\approx0$) and the fluid gives up energy to the shaft.
+\textbf{Pump with incompressible liquid.} Density is constant and no heat is added, so with $h=u+p/\rho$ and negligible temperature change $\Delta h_0\approx\Delta(p/\rho+V^2/2)$. Dividing by $g$ gives the head $H=\Delta h_0/g$, so $\Delta p_0\approx\rho\,\Delta h_0$ (ideal, no loss). For a compressor the gas density changes along the machine, so the temperature, density and pressure rise must be tracked together via the equation of state (for an ideal gas $\Delta h_0=c_p\Delta T_0$ and the pressure ratio follows from the efficiency).
+\textbf{Physics.} The sign reflects whether the rotor supplies or extracts angular momentum: input of shaft work pressurises the flow, extraction slows the swirl and produces shaft power.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1429]{Which assumptions underlie Euler's turbomachine equation (steady flow, axisymmetric flow, negligible body torques, one-dimensional mean-flow analysis), and when do they become inaccurate?}\label{ch24:cp-q1429}
+\textbf{Steady flow ($\partial_t=0$).} The derivation drops the storage term of angular momentum and energy. Valid for a time-averaged operating point; it fails with blade-passing unsteadiness, rotor--stator interaction, stall, surge and start-up.
+\textbf{Axisymmetry ($\partial_\theta=0$).} The flow at each radius is taken as circumferentially uniform, i.e. averaged over the pitch. It ignores wakes behind blades, tip vortices, and non-uniform inlet distortion; for few blades or high loading the pitch-averaged $V_\theta$ no longer represents the actual flow.
+\textbf{Negligible body torques.} Gravity and electromagnetic torques on the fluid are small compared with blade torques. Normally excellent in aerodynamic machines; not for very slow liquid machines with large fluid mass and vertical shafts, or magnetohydrodynamic devices.
+\textbf{One-dimensional mean flow.} Each port is replaced by a single streamline, with $\dot m=\rho AV_x$ and mean values $U$, $V_\theta$. Radial variation of $U=r\Omega$, secondary flows and the boundary layers on casing and hub are neglected; the exact result needs the mass-weighted integral $\int\rho V_xrV_\theta\,\dd A$ at each station.
+\textbf{Where it fails.} Highly loaded blades, transonic or supersonic relative flow (shocks), strong turbulence, stall or surge, tip-clearance-dominated flow. \emph{Remember}: Euler's equation gives the ideal work for given velocity triangles, but not the losses or the achievable triangles.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1430]{How are angular-momentum conservation and swirl related in fluid machinery, and why is the tangential velocity component the only one that carries energy transfer between rotor and fluid?}\label{ch24:cp-q1430}
+\textbf{Swirl as angular momentum.} The tangential velocity $V_\theta$ about the machine axis is the swirl. A particle at radius $r$ has specific angular momentum $\ell=rV_\theta$; the axial and radial components $V_x$, $V_r$ have no moment about the axis (their moment arm is parallel to the force line or the position vector).
+\textbf{Balance.} Steady angular-momentum conservation gives $T=\dot m(r_2V_{\theta2}-r_1V_{\theta1})$ and $\dot W=\Omega T$. Only $V_\theta$ appears, so axial and radial velocities carry kinetic energy through the machine but cannot exert torque on the shaft. A rotor must therefore add swirl (pump, compressor, fan) or remove it (turbine).
+\textbf{Mechanism.} The blade surface pressure is higher on the pressure side than the suction side; the net tangential force on the fluid changes $V_\theta$ in time (as the fluid crosses the blade row) and the equal and opposite force on the blade is the torque. In a turbine the inlet swirl (from stators or volute) is partly removed, leaving little exit swirl; in a pump the swirl given to the liquid is converted to pressure by the diffuser or volute.
+\textbf{Remember.} A swirl component left at the machine exit is wasted kinetic energy ($\tfrac12V_{\theta2}^2$), which is why the last stage of a turbine is designed for nearly axial exit flow. This is the same mechanism as the ice skater who spins faster by pulling in her arms.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1431]{Why does a real turbomachine deliver less than Euler's ideal work transfer? Explain the roles of viscous dissipation, blade boundary layers, secondary flows, tip leakage and shock losses.}\label{ch24:cp-q1431}
+\textbf{Idea.} Euler's equation $\Delta h_0=U_2V_{\theta2}-U_1V_{\theta1}$ gives the work put into the fluid from the velocity triangles, and is exact for the swirl that actually exists. What a real machine loses is not work input but the usefulness of that energy: entropy is generated, so for a compressor the stagnation pressure rise is less than the ideal isentropic value $p_{02,\rm is}$, and for a turbine the extracted work is less than the available isentropic drop. The efficiency is $\eta=$ ideal change in $h_0$ at the same pressure ratio divided by actual change (or the inverse for a turbine).
+\textbf{Mechanisms.}
+\begin{itemize}
+\item \emph{Viscous dissipation}: mechanical energy becomes internal energy through $\Phi=\tau_{ij}\partial u_i/\partial x_j$ (plus turbulent dissipation); stagnation pressure falls at constant $h_0$.
+\item \emph{Blade boundary layers}: they grow in adverse pressure gradient, thicken and may separate (stall); the flow is turned less than the metal angle, reducing $V_\theta$ and hence work.
+\item \emph{Secondary flows}: pressure gradients across a passage, together with the endwall boundary layer, create streamwise vortices that redistribute momentum and mix, increasing loss.
+\item \emph{Tip leakage}: the finite clearance lets fluid flow from pressure to suction side; the leakage vortex mixes with the main flow and reduces the blade loading and pressure rise.
+\item \emph{Shocks}: in transonic flow, shocks give $\Delta s>0$ and, interacting with boundary layers, trigger separation and large total-pressure loss.
+\end{itemize}
+\textbf{Result.} Ordered rotational energy is degraded into turbulent motion and heat; actual performance is below the Euler-based ideal.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1432]{Why is the classical angular-momentum (Euler) analysis of a turbomachine insufficient for modern research? Discuss unsteady blade-row interaction, turbulence, compressibility, cavitation and three-dimensional effects.}\label{ch24:cp-q1432}
+\textbf{What Euler gives.} A one-dimensional, steady, mean-flow relation $\Delta h_0=U_2V_{\theta2}-U_1V_{\theta1}$ between the velocity triangles and the work. It is an integral balance, so it says nothing about how the triangles are achieved, nor about losses.
+\textbf{Limitations.}
+\begin{itemize}
+\item \emph{Unsteady blade-row interaction}: wakes of upstream blades and potential fields of downstream ones make $\partial_t\bm V\neq0$ at the blade-passing frequency; this drives vibration, noise and high-cycle fatigue, and the time-mean triangles are not the instantaneous ones.
+\item \emph{Turbulence}: Reynolds stresses $-\rho\overline{u_i'u_j'}$ set boundary-layer growth, mixing and loss; they need modelling (RANS) or resolution (LES, DNS).
+\item \emph{Compressibility}: at high Mach number, shocks, choking and density variation couple momentum and thermodynamics; the work is still Euler's, but the achievable pressure ratio and operating range are not.
+\item \emph{Cavitation} (pumps, hydro turbines): the local pressure falls below the vapour pressure, $p<p_v$; bubble collapse causes erosion, noise and loss of head.
+\item \emph{Three-dimensional effects}: radial equilibrium, tip leakage, secondary vortices and spanwise mixing make the flow non-axisymmetric.
+\end{itemize}
+\textbf{Consequence.} Modern design uses Euler's equation as a constraint and sizing tool, but needs unsteady RANS, LES or DNS and multiphysics coupling (structures, thermal, acoustics) for the real flow.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1433]{Derive the extended Bernoulli (energy) equation for steady incompressible flow in a pipe system from the steady-flow energy equation, and define the pressure head, velocity head, elevation head, pump head $h_p$, turbine head $h_t$ and head loss $h_L$.}\label{ch24:cp-q1433}
+\textbf{Energy equation.} For a control volume with one inlet (1) and one outlet (2), steady flow, heat $\dot Q$ added and shaft work $\dot W$ delivered by the fluid: $\dot Q-\dot W=\dot m\bigl[(h_2-h_1)+\tfrac12(V_2^2-V_1^2)+g(z_2-z_1)\bigr]$ with $h$ the specific enthalpy, $V$ the mean velocity, $z$ height.
+\textbf{Incompressible fluid.} With constant $\rho$ and specific heat, $h=u+p/\rho$ and $h_2-h_1=(u_2-u_1)+(p_2-p_1)/\rho$. The internal energy rise $u_2-u_1-\dot Q/\dot m$ is the mechanical energy irreversibly degraded into heat by friction; call it $g\,h_L$ ($h_L\ge0$). Write the shaft terms as $\dot W=\dot m g(h_t-h_p)$. Divide by $\dot m g$:
+$$\frac{p_1}{\rho g}+\frac{V_1^2}{2g}+z_1+h_p=\frac{p_2}{\rho g}+\frac{V_2^2}{2g}+z_2+h_t+h_L .$$
+\textbf{Meaning (energy per unit weight, units of length).} $p/(\rho g)$ pressure head: flow work stored as static pressure. $V^2/2g$ velocity head: kinetic energy. $z$ elevation head: potential energy. $h_p$: energy added by a pump. $h_t$: energy extracted by a turbine. $h_L$: head loss, mechanical energy degraded by viscous dissipation and turbulence.
+\textbf{Limits.} With $h_p=h_t=h_L=0$ it reduces to classical Bernoulli (the total head is constant). \emph{Common mistake}: kinetic-energy correction: with non-uniform profiles $V^2/2g$ should be $\alpha V^2/2g$, $\alpha=2$ (laminar pipe), $\approx1.05$ (turbulent).
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1434]{What is the physical difference between the classical Bernoulli equation and the extended Bernoulli equation $\frac{p_1}{\rho g}+\frac{V_1^2}{2g}+z_1+h_p=\frac{p_2}{\rho g}+\frac{V_2^2}{2g}+z_2+h_t+h_L$? Why must shaft work and losses be included in engineering systems?}\label{ch24:cp-q1434}
+\textbf{Classical Bernoulli.} For steady, inviscid, incompressible flow along a streamline, $p/(\rho g)+V^2/(2g)+z=$ const. It follows from integrating Euler's equation: no viscosity, no shaft, no heat, so mechanical energy only converts between pressure, kinetic and potential forms; nothing is created or destroyed.
+\textbf{Extended form.} It is an energy balance for a control volume between two sections, in which two non-conservative terms appear. (i) Shaft work: $h_p$ in, $h_t$ out. (ii) Irreversible dissipation $h_L\ge0$: viscous stresses convert organised mechanical energy into internal energy (heat) and turbulent motion; this cannot be recovered.
+\textbf{Why needed in practice.} A straight horizontal pipe of constant diameter has $V_1=V_2$ and $z_1=z_2$; classical Bernoulli would then predict $p_1=p_2$, i.e. no pressure drop, which contradicts experience: the extended form gives $p_1-p_2=\rho g h_L$. Real systems contain valves, elbows, tees, expansions and rough walls that each dissipate energy. Pumps are needed to raise liquid or overcome friction ($h_p=\Delta z+h_L$ for a given reservoir-to-reservoir transfer), and turbines extract power ($h_t$).
+\textbf{Summary.} Classical Bernoulli is the conservative limit; the extended equation describes engineering flows where energy is added, removed and dissipated.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1435]{Define head loss in pipe flow. How are major (friction) and minor (fitting) losses included in the extended Bernoulli equation, and what are their formulas? Compute them for water at $V=2$ m/s in $L=100$ m of pipe of diameter $D=0.05$ m with $f=0.02$ and one fitting with $K=0.5$.}\label{ch24:cp-q1435}
+\textbf{Definition.} Head loss $h_L$ is the irreversible loss of mechanical energy per unit weight of fluid (in metres of fluid), caused by viscous dissipation and turbulence. It enters the extended Bernoulli equation on the downstream side, $\dfrac{p_1}{\rho g}+\dfrac{V_1^2}{2g}+z_1+h_p=\dfrac{p_2}{\rho g}+\dfrac{V_2^2}{2g}+z_2+h_t+h_L$, with $h_L=h_f+h_m$.
+\textbf{Major losses.} Distributed friction in a straight pipe of length $L$ and diameter $D$ follows the Darcy--Weisbach law, $h_f=f\dfrac LD\dfrac{V^2}{2g}$, with $f$ the Darcy friction factor ($64/\mathrm{Re}$ for laminar flow, a function of $\mathrm{Re}$ and wall roughness for turbulent flow).
+\textbf{Minor losses.} Localised losses at valves, bends, tees, entrances, exits and area changes: $h_m=\sum K\dfrac{V^2}{2g}$ with an empirical loss coefficient $K$ for each fitting (the name does not imply they are small: in a short system with many fittings they can dominate). They are local because turbulence generated at the disturbance dissipates within a few diameters.
+\textbf{Numbers (checked).} $V^2/2g=0.2039$ m; $h_f=0.02\times\frac{100}{0.05}\times0.2039=8.15$ m; $h_m=0.5\times0.2039=0.10$ m; $h_L=8.26$ m. The pressure drop is $\rho gh_L=81$ kPa. Friction dominates in a long pipe.
+\textbf{Remember.} Both mean the same physics (conversion of mechanical energy to heat); the split is geometric, distributed versus localised.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1436]{What do pump head $h_p$ and turbine head $h_t$ mean in the extended Bernoulli equation? How do pumps add and turbines extract mechanical energy? Compute the hydraulic power for a pump delivering $Q=0.02$ m$^3$/s of water at head $h_p=30$ m.}\label{ch24:cp-q1436}
+\textbf{Definitions.} Pump head is the mechanical energy per unit weight of fluid added by the pump: $h_p=\dot W_p/(\dot m g)$, where $\dot W_p$ is the power delivered to the fluid and $\dot mg$ the weight flow rate (N/s). Likewise $h_t=\dot W_t/(\dot mg)$ is the energy per unit weight extracted by a turbine.
+\textbf{Equations.} Define total head $H=p/(\rho g)+V^2/(2g)+z$. The extended Bernoulli equation reads $H_2=H_1+h_p-h_L$ across a pump section, and $H_2=H_1-h_t-h_L$ across a turbine. The pump increases pressure head, velocity head, elevation head, or a combination; the turbine's head extraction appears as a drop in $H$.
+\textbf{How.} A pump's rotating impeller exerts tangential forces on the fluid (pressure forces on the blades); by the angular-momentum balance it raises the swirl and energy of the fluid, which the volute or diffuser converts into pressure. A turbine is the inverse: the fluid pushes on the blades, loses swirl and pressure or velocity head, and the shaft delivers torque.
+\textbf{Number (checked).} The hydraulic power (to the fluid) is $\dot W_p=\rho gQh_p=1000\times9.81\times0.02\times30=5886$ W $\approx5.9$ kW. The shaft power is larger by the pump efficiency: with $\eta=0.8$, $7.4$ kW.
+\textbf{Remember}: $h_p$ and $h_t$ are heads (metres), so power is $\rho gQh$, independent of fluid properties except through $\rho g$; the loss $h_L$ is separate and is not recoverable.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1437]{Derive the Darcy--Weisbach equation $h_f=f\,\dfrac LD\dfrac{V^2}{2g}$ for the head loss in steady, fully developed flow in a horizontal circular pipe of diameter $D$ and length $L$ with mean velocity $V$. How does the friction factor $f$ relate to the wall shear stress and to energy dissipation?}\label{ch24:cp-q1437}
+\textbf{Force balance.} Take a control volume of the fluid in the pipe between stations 1 and 2. Fully developed means the velocity profile does not change along the pipe, so the momentum flux in equals the flux out. Then the pressure force balances the wall shear force: $(p_1-p_2)\dfrac{\pi D^2}{4}=\tau_w\,\pi DL$, so $\Delta p=\dfrac{4\tau_wL}{D}$.
+\textbf{Head loss.} For a horizontal pipe of constant $D$ the extended Bernoulli equation gives $h_f=\dfrac{\Delta p}{\rho g}=\dfrac{4\tau_wL}{\rho gD}$.
+\textbf{Friction factor.} Define the Darcy factor as the dimensionless wall stress, $f=\dfrac{8\tau_w}{\rho V^2}$ (equivalently $\tau_w=\tfrac18f\rho V^2$; $f=4C_f$ with $C_f=\tau_w/(\tfrac12\rho V^2)$). Substituting,
+$$h_f=\frac{4L}{\rho gD}\cdot\frac{f\rho V^2}{8}=f\,\frac LD\,\frac{V^2}{2g}.$$
+\textbf{Energy meaning.} The power lost to friction per unit volume is $\Delta p\,V/L=4\tau_wV/D$, the pressure work done per unit volume of fluid moved (no kinetic energy is gained); this equals the total dissipation in the volume, so $f$ measures how much mechanical power per unit of $\tfrac12\rho V^3$ is dissipated: larger $f$ means larger $\tau_w$ and larger irreversible loss. Laminar flow: $f=64/\mathrm{Re}$ with $\mathrm{Re}=\rho VD/\mu$ (for $\mathrm{Re}=1000$, $f=0.064$); turbulent flow: $f=f(\mathrm{Re},\epsilon/D)$ from the Moody chart or the Colebrook formula.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1438]{Define the hydraulic grade line (HGL) and the energy grade line (EGL) of a pipe flow. What physical quantities do they represent, and how are they related?}\label{ch24:cp-q1438}
+\textbf{Definitions.} For pressure $p$ (gauge), mean velocity $V$ and elevation $z$ of the pipe axis:
+$$\mathrm{HGL}=\frac{p}{\rho g}+z,\qquad \mathrm{EGL}=\frac{p}{\rho g}+\frac{V^2}{2g}+z .$$
+Both are heights (lengths) plotted above a datum along the pipe.
+\textbf{Meaning.} The HGL is the piezometric head: the height to which fluid would rise in a vertical piezometer tube (open standpipe) attached to the pipe wall; it combines the pressure energy and the gravitational potential energy per unit weight. The EGL is the total mechanical energy head: the height reached in a Pitot tube facing the flow (with the stagnation pressure).
+\textbf{Relation.} $\mathrm{EGL}-\mathrm{HGL}=V^2/(2g)$: the EGL always lies the velocity head above the HGL.
+\textbf{Behaviour.} In ideal (inviscid, no shaft work) flow the EGL is horizontal, since the total head is constant. In real flow the EGL falls in the flow direction by the head loss, with slope $-h_f/L=-f V^2/(2gD)$ in a uniform pipe. A free jet outlet or an open reservoir surface into the atmosphere puts the HGL at the free surface or the outlet elevation ($p=0$ gauge). \emph{Use}: the HGL tells whether the pressure is above or below atmospheric (if the pipe rises above the HGL, $p<0$ gauge and cavitation or air ingress is possible).
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1439]{Describe how the hydraulic grade line (HGL) and energy grade line (EGL) change along a constant-diameter pipe, across a pump, across a turbine, and at a sudden expansion and a sudden contraction. For a sudden expansion from $V_1=4$ m/s to $V_2=1$ m/s compute the change.}\label{ch24:cp-q1439}
+\textbf{Constant-diameter pipe.} $V$ is constant, so the gap $V^2/(2g)$ between the two lines is constant; friction makes both fall linearly with slope $-fV^2/(2gD)$.
+\textbf{Pump.} The EGL jumps upward by the pump head $h_p$ (energy added). With equal inlet and outlet diameters the velocity head is unchanged so the HGL rises by $h_p$ too.
+\textbf{Turbine.} The EGL drops abruptly by $h_t$; HGL by the same amount if the diameter is unchanged.
+\textbf{Sudden expansion.} The velocity falls, so the gap shrinks, and the pressure partly recovers: the HGL rises. But the jet separates and mixes in the larger section, dissipating energy, so the EGL falls by a loss $h_L$. A momentum balance on the enlargement (pressure on the step face equal to $p_1$) gives the Borda--Carnot loss $h_L=(V_1-V_2)^2/2g$, hence the HGL rise is $\frac{V_1^2-V_2^2}{2g}-h_L=\frac{V_2(V_1-V_2)}{g}$. Numbers (checked): ideal rise $0.765$ m, loss $0.459$ m, actual HGL rise $0.306$ m, a 60\% fraction of the ideal.
+\textbf{Sudden contraction.} The velocity rises, the gap grows, the HGL drops sharply (pressure converted to kinetic energy), and the EGL falls by the contraction loss (vena contracta, $K\approx0.5$ for a large reduction; of order).
+\textbf{Remember.} EGL tracks total energy (only falls, except at a pump); HGL tracks static pressure and moves with the velocity head.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1440]{Why does the energy grade line (EGL) always lie at or above the hydraulic grade line (HGL) of a flow? Under what conditions do the two lines coincide?}\label{ch24:cp-q1440}
+\textbf{Definitions.} $\mathrm{EGL}=\dfrac p{\rho g}+\dfrac{V^2}{2g}+z$ and $\mathrm{HGL}=\dfrac p{\rho g}+z$, where $p$ is the pressure (gauge or absolute, the same in both), $V$ the speed, $z$ the elevation.
+\textbf{Why above.} Subtracting, $\mathrm{EGL}-\mathrm{HGL}=\dfrac{V^2}{2g}\ge0$. The difference is the kinetic energy per unit weight, which cannot be negative, so the EGL is never below the HGL, and the separation is exactly the velocity head: it grows as $V^2$ (for water at $V=2$ m/s the gap is $0.20$ m, at $6$ m/s it is $1.8$ m).
+\textbf{Coincidence.} The two lines coincide only where $V=0$: in a stagnant reservoir (the free surface is both the HGL and the EGL) and at a stagnation point, where all kinetic energy has been converted to pressure (a Pitot tube reads the EGL, a piezometer the HGL).
+\textbf{Physical reading.} The separation of the two lines is a direct picture of how much of the mechanical energy is currently in kinetic form. \emph{Note}: this holds for any definition with a positive velocity head; if a kinetic-energy correction $\alpha>1$ is used the separation is $\alpha V^2/2g$.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1441]{State and discuss the assumptions behind the extended Bernoulli equation (incompressible flow, steady flow, one-dimensional mean velocity, negligible thermal effects). When do they fail? Give the density change at Mach number $0.3$ as a quantitative check.}\label{ch24:cp-q1441}
+\textbf{Incompressible flow.} The derivation uses $\rho=$ const so the pressure work is $\Delta p/\rho$ (that is $\int\dd p/\rho$ with $\rho$ constant). For gases it fails at high speed: for isentropic flow the stagnation-to-static density ratio is $\rho_0/\rho=(1+\tfrac{\gamma-1}{2}\mathrm{Ma}^2)^{1/(\gamma-1)}$, which for $\gamma=1.4$ and $\mathrm{Ma}=0.3$ is $1.046$ (computed): a 4.6\% density change, roughly the limit where compressibility is negligible; above $\mathrm{Ma}\approx0.3$ errors grow like $\mathrm{Ma}^2/4$ in the pressure.
+\textbf{Steady flow.} $\partial_t=0$ removes the storage and local-acceleration terms. It fails for pulsatile flow, valve closure (water hammer), start-up and oscillating columns, where $\rho L\,\partial_tV$ adds to the balance.
+\textbf{One-dimensional mean velocity.} A single bulk velocity represents each section and the kinetic energy flux $\int\tfrac12\rho u^3\,\dd A$ is replaced by $\tfrac12\rho V^3A$ (or corrected with $\alpha$). It fails with swirl, strong secondary flow, separation or recirculation, where profile shapes vary.
+\textbf{Negligible thermal effects.} Internal energy changes are lumped in $h_L$ and heat transfer is ignored. It fails with strong heating or cooling, chemical reaction, large temperature changes (property variation, buoyancy), or when viscous heating raises $T$ appreciably.
+\textbf{In short.} The equation is a mechanical-energy balance on averaged quantities; it needs the full energy equation when thermodynamics, unsteadiness or profile shapes matter.
+\end{qa}
+
+%%CH 24
+\begin{qa}[notebook Q1442]{Discuss the limitations of the extended Bernoulli equation in turbulent, compressible, multiphase, highly unsteady flow and in flows with strong viscous or thermal effects. Why is the full energy equation sometimes required?}\label{ch24:cp-q1442}
+\textbf{Turbulent flow.} Dissipation appears only through empirical head losses $h_L=f\frac LD\frac{V^2}{2g}+\sum K\frac{V^2}{2g}$. These coefficients are measured for particular geometries and Reynolds numbers; they do not resolve Reynolds stresses, turbulent transport of energy or the fluctuating kinetic energy, and fail with strong separation and anisotropic turbulence.
+\textbf{Compressible flow.} Pressure work is no longer $\Delta p/\rho$: $\int\dd p/\rho$ depends on the thermodynamic path, density changes, and kinetic, internal and thermal energies couple through the equation of state.
+\textbf{Multiphase flow.} The phases have different velocities (slip), exchange mass and momentum at interfaces and may change phase; a single-fluid one-dimensional head balance is invalid.
+\textbf{Highly unsteady flow.} The local acceleration $\partial_t\bm u$ cannot be dropped (water hammer, cavitation transients, oscillating flow); mechanical energy is not conserved along a streamline at one instant.
+\textbf{Strong viscous or thermal effects.} Viscous heating, conduction and entropy generation become first-order; mechanical energy converts substantially into internal energy.
+\textbf{Full energy equation.} One needs $\rho\,\dfrac{\mathrm De}{\mathrm Dt}=-\nabla\cdot\bm q-p\nabla\cdot\bm u+\Phi$ for the internal energy $e$ (with $\bm q$ heat flux, $\Phi=\tau_{ij}\partial_ju_i$ the dissipation), or with kinetic energy added, $\rho\,\mathrm D(e+\tfrac12u^2)/\mathrm Dt=-\nabla\cdot\bm q-\nabla\cdot(p\bm u)+\nabla\cdot(\bm\tau\cdot\bm u)$. It retains internal-energy transport, heat transfer, viscous work and compressibility. \emph{Remember}: the extended Bernoulli equation is a reduced mechanical-energy balance, valid only when non-mechanical energy pathways are secondary.
+\end{qa}

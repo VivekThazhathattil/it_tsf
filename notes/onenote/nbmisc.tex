@@ -1,0 +1,64 @@
+% nbmisc staging file: Gephi usage questions of page 20240927 (chapter 36 notes)
+%%CH 36
+\begin{qa}[20240927\#1]{In the network visualisation program Gephi, how can one produce two drawings of two networks in which the node sizes and colours of the first network are determined by the values (for example the degree or centrality) of the second network?}\label{ch36:note-20240927-1}
+\textbf{Idea.} In Gephi each workspace holds one graph, and the \emph{Appearance} panel maps a \emph{column of the node table of the graph in the current workspace} to size or colour. Values that live in another network are therefore not available until they are copied into the node table of the first one. The condition is that the nodes of the two networks can be matched, usually by an identifier that is the same in both (the same sensor, the same grid point, the same vortex label).
+
+\textbf{Workflow (menu names vary slightly between versions).}
+\begin{enumerate}
+\item Compute the quantity on the second network (Statistics panel, for instance average degree, betweenness) or in a script, and export the node table with its identifiers (Data Laboratory $\to$ Export table).
+\item In the workspace of the first network open the Data Laboratory and import the table as a node table (``Import spreadsheet'', choosing \emph{Nodes table}); give the column a distinct name such as \texttt{degree\_B}. If the import dialog offers a choice, select \emph{Append to existing workspace}, so that the values are merged into the existing nodes with the same identifier.
+\item In Appearance choose Nodes $\to$ Size (or Colour) $\to$ Ranking, select the attribute \texttt{degree\_B}, set the minimum and maximum size or the colour gradient, and press Apply.
+\item Draw the second network in its own workspace with its own attributes; use the same layout coordinates (copy the \texttt{x} and \texttt{y} columns of the node table) if the two drawings should be directly comparable.
+\end{enumerate}
+\textbf{Simpler alternative.} Build one table outside Gephi (with a scripting language) that carries the attributes of both networks for each node, import it once and map either attribute in either drawing. This avoids matching problems.
+
+\textbf{What to remember.} Gephi maps only attributes of the node table in the current workspace; bring the other network's values in as a column. \textbf{Common mistake:} identifiers that look equal but differ in spelling or type, which silently create new nodes instead of merging.
+\end{qa}
+
+%%CH 36
+\begin{qa}[20240927\#3]{How can several networks be loaded into the same workspace of Gephi?}\label{ch36:note-20240927-3}
+\textbf{Answer.} Open the first network normally. For each further network use File $\to$ Open or Import spreadsheet, and in the \emph{import report} dialog that appears choose \emph{Append to existing workspace} instead of \emph{New workspace}. Gephi then adds the nodes and edges to the current graph.
+
+\textbf{What happens at the merge.} Nodes with the \emph{same identifier} in the two files are treated as the same node (their attributes are combined); nodes with different identifiers are added as new nodes. This is what is wanted when the files are different layers of one node set, but it is wrong when two unrelated networks happen to number their nodes $1,2,3,\ldots$: they would be fused. To keep them separate, give the nodes of each network a distinct prefix (\texttt{A\_1}, \texttt{B\_1}) before import and, if desired, a column \texttt{layer} that records the origin, which can then be used in Appearance (Partition) to colour the layers or in Filters to show one layer at a time. Also check the graph type: mixing a directed and an undirected file produces a mixed graph, and edge weights are kept only if the column is present in both files.
+
+\textbf{Alternative.} Merge the edge lists in a script (concatenating the tables with a \texttt{layer} column) and load one file. Gephi itself does not model multilayer networks with inter-layer links as a separate object, so the layer column is a convention.
+
+\textbf{What to remember.} Append to the existing workspace; keep the identifiers unique unless the same node is meant.
+\end{qa}
+
+%%CH 36
+\begin{qa}[20240927\#4]{In Gephi, why does the exported (saved) figure look different from the picture seen in the Overview or Preview window, and how can both be made identical?}\label{ch36:note-20240927-4}
+\textbf{Idea.} Gephi has two separate renderers. The \emph{Overview} is an interactive display for exploring and laying out the graph; its sizes are in screen units and it is fast and approximate. The \emph{Preview} is a different renderer for publication quality pictures, controlled by its own \emph{Preview Settings} (node border width, label size and font, edge thickness and curvature, edge opacity, ``rescale weight'', whether node size is proportional, and so on). Exporting to PNG, PDF or SVG (File $\to$ Export, or the export buttons of the Preview window) uses the \emph{Preview}, so the file follows the Preview settings and not what the Overview shows.
+
+\textbf{Typical reasons for a mismatch.}
+\begin{enumerate}
+\item The Preview has not been refreshed: after changing layout positions, sizes or colours, press the \emph{Refresh} button of the Preview window; otherwise it shows the state at the last refresh.
+\item Edge and node scaling differ: edge thickness in the Preview follows the weight through the rescale option, and node size may be scaled in the Preview (the radius is not the same quantity as in the Overview).
+\item Labels, which are not shown in the Overview, are shown or hidden in the Preview according to its settings; their font size may be proportional to the node size.
+\item Edge colour: the Preview has its own rule (original, source, target or mixed colour), and edge opacity can be below $100\%$.
+\item The export size or resolution and the margins of the exported canvas differ from the window.
+\end{enumerate}
+\textbf{How to make them match.} Treat the Preview as the master: adjust the settings until the Preview looks as wanted, press Refresh, and export from it (SVG or PDF for vector graphics that one can finish in a drawing program). Use the Overview only for choosing positions. Save a Preview preset if several figures must look the same. I cannot see the specific picture that prompted the question, so the list above gives the usual causes and not a diagnosis.
+
+\textbf{What to remember.} The export is a Preview picture; refresh the Preview, set it there, and export from it.
+\end{qa}
+
+%%CH 36
+\begin{qa}[20240927\#5]{What is the working principle of the ForceAtlas layout in Gephi, and what do its main parameters control?}\label{ch36:note-20240927-5}
+\textbf{Principle (in words).} The derivation of force-directed layouts, including the attraction and repulsion forces of ForceAtlas2, its gravity term and the Barnes--Hut approximation, is given in the question on force-directed layouts of this chapter (\qref{ch36:layout}), so only the use of the parameters is added here. In short, the program treats nodes as charged particles that repel each other and links as springs that pull their ends together, and it moves the nodes step by step along the net force until the picture stops changing; groups with many internal links form clusters, hubs are pushed to the middle of their neighbours.
+
+\textbf{Main parameters of the Gephi panel (names as in the panel).} \emph{Scaling} multiplies the repulsion strength: larger values give a more spread-out picture. \emph{Gravity} pulls all nodes towards the centre and prevents disconnected components from drifting away. \emph{LinLog mode} replaces the linear attraction by a logarithmic one, which separates clusters more strongly. \emph{Prevent Overlap} adds a short-range repulsion so that node discs (drawn with their sizes) do not overlap, useful for the final picture but not for the first rough layout. \emph{Dissuade Hubs} reduces the pull of hubs on the periphery. \emph{Edge Weight Influence} sets how strongly the link weights affect the spring strength. \emph{Approximate Repulsion} switches the Barnes--Hut approximation on, important for large networks. \emph{Tolerance (speed)} trades the speed of the iteration for its accuracy.
+
+\textbf{What to remember.} Repel all, attract linked, add gravity; iterate. Distances in the picture are not quantitative.
+\end{qa}
+
+%%CH 36
+\begin{qa}[20240927\#6]{What does a ``continuous layout'' mean in Gephi, and when does a layout algorithm stop?}\label{ch36:note-20240927-6}
+\textbf{Answer.} In Gephi a layout is an algorithm that repeatedly moves the nodes. Some layouts are \emph{one-shot}: they compute the positions in a single pass and stop (for example the random layout, the circular layout, or operations such as expansion, contraction or rotation of the existing picture). Others, such as the force-directed ForceAtlas and ForceAtlas~2, are \emph{iterative and continuous}: after pressing \emph{Run} they keep updating the positions step after step, and the picture changes on the screen, until the user presses \emph{Stop}; they have no built-in point at which they declare themselves finished (some other layouts do stop by themselves when their internal convergence criterion or iteration count is met). I describe the usual behaviour, and the details depend on the version and on the layout chosen.
+
+\textbf{Fluid-dynamics reading.} A force-directed layout is a relaxation to a steady state, like pseudo-time marching to a steady solution with the net force as the residual. A continuous layout is a time-marching run without a convergence test: one watches the picture (or the energy) and stops when the changes become small. In the late stage the nodes jitter a little because of the adaptive step size, like a residual that does not fall below a noise floor.
+
+\textbf{Practical use.} Run the layout until the picture is stable, stop it, then optionally switch on \emph{Prevent Overlap} and run briefly; apply the one-shot \emph{Label Adjust} at the end. To get a reproducible layout, save the positions (the \texttt{x}, \texttt{y} columns of the node table) because the start is random.
+
+\textbf{What to remember.} Continuous means that it runs until stopped; judge the end by eye or by the movement of nodes.
+\end{qa}
